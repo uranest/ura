@@ -719,12 +719,6 @@ void check_name(Node *node) {
         return;
     }
     Node *var = find_variable(token->name, token->s);
-    Node *builtin = var ? NULL : find_builtin_value(token->name);
-    if (builtin) {
-        token->type = builtin->token->type;
-        node->data_type = builtin->ret_type;
-        return;
-    }
     if (var == NULL && find_function(token->name)) {
         add_error(
             token->s,
@@ -980,15 +974,8 @@ void check_function(Node *node, Node *scope) {
         bool is_earlier = other->token->type == PROTO && other->token->s < token->s;
         if (!is_earlier || !strcmp2(other->token->name, token->name))
             continue;
-        bool is_same = other->args->children_count == count;
-        for (int j = 0; j < count && is_same; j++) {
-            Node *left = other->args->children[j];
-            Node *right = params[j];
-            bool has_types = left->data_type && right->data_type;
-            is_same = has_types ? same_type(left->data_type, right->data_type)
-                                : left->token->type == right->token->type;
-        }
-        if (is_same && same_type(ret_type_of(node), ret_type_of(other)))
+        bool is_same_ret = same_type(ret_type_of(node), ret_type_of(other));
+        if (same_params(other, node) && is_same_ret)
             continue;
         add_error(
             name_s,
@@ -1061,11 +1048,9 @@ void check_function(Node *node, Node *scope) {
         Node *other = scope->children[i];
         bool is_function = includes(other->token->type, FN_DEC, PROTO, 0) && other != node;
         bool is_same_name = is_function && strcmp2(other->token->name, node->token->name);
-        if (!is_same_name || other->args->children_count != count)
+        if (!is_same_name)
             continue;
-        bool is_same = true;
-        for (int j = 0; j < count && is_same; j++)
-            is_same = same_type(other->args->children[j]->data_type, params[j]->data_type);
+        bool is_same = same_params(other, node);
         bool is_earlier_fn = other->token->type == FN_DEC && other->token->s < node->token->s;
         bool is_proto = other->token->type == PROTO;
         Node *ret = ret_type_of(node);
@@ -1597,14 +1582,6 @@ void check_call(Node *node) {
         );
         return;
     }
-    bool takes_type = includes(node->to_call->token->type, SIZEOF, TYPEOF, DROP, IS_ZERO, 0);
-    if (takes_type && node->children_count != 1)
-        add_error(
-            token->s,
-            token->e,
-            format("'%s' takes one argument, got %d", name, node->children_count),
-            format("use %s(x)", name)
-        );
     for (int i = 0; i < node->children_count; i++)
         analyze(node->children[i]);
     Node *overload = find_overload(name, node->children, node->children_count);
@@ -1613,19 +1590,7 @@ void check_call(Node *node) {
     Node *params = node->to_call->args;
     if (params && includes(node->to_call->token->type, FN_DEC, PROTO, 0))
         check_arg_count(node);
-    bool is_write = node->to_call->token->type == WRITE;
     for (int i = 0; i < node->children_count; i++) {
-        if (is_write && node->children[i]->token->type == CHARS)
-            check_type(node->children[i], chars_type(), NULL);
-        if (is_write && node->children[i]->token->type == LBRACK) {
-            Token *array = node->children[i]->token;
-            add_error(
-                array->s,
-                array->e,
-                "output can't print an array literal yet",
-                "print its elements one by one"
-            );
-        }
         if (params == NULL || i >= params->children_count)
             continue;
         Node *param = params->children[i];
@@ -1648,17 +1613,39 @@ void check_call(Node *node) {
         check_type(arg, param->data_type, help);
         check_copy(&node->children[i], param->data_type);
     }
-    bool is_drop = node->to_call->token->type == DROP;
-    bool has_one_arg = node->children_count == 1;
-    if (is_drop && has_one_arg && !lives_in_variable(node->children[0])) {
-        Token *arg = node->children[0]->token;
+}
+
+void check_builtin(Node *node) {
+    Token *token = node->token;
+    bool takes_one = includes(token->type, SIZEOF, TYPEOF, DROP, IS_ZERO, 0);
+    if (takes_one && node->children_count != 1)
         add_error(
-            arg->s,
-            arg->e,
+            token->s,
+            token->e,
+            format("'%s' takes one argument, got %d", token->name, node->children_count),
+            format("use %s(x)", token->name)
+        );
+    for (int i = 0; i < node->children_count; i++) {
+        Node *arg = node->children[i];
+        analyze(arg);
+        if (token->type == WRITE && arg->token->type == CHARS)
+            check_type(arg, chars_type(), NULL);
+        if (token->type == WRITE && arg->token->type == LBRACK)
+            add_error(
+                arg->token->s,
+                arg->token->e,
+                "output can't print an array literal yet",
+                "print its elements one by one"
+            );
+    }
+    bool has_one_arg = node->children_count == 1;
+    if (token->type == DROP && has_one_arg && !lives_in_variable(node->children[0]))
+        add_error(
+            node->children[0]->token->s,
+            node->children[0]->token->e,
             "drop takes a variable, an attribute or an element",
             NULL
         );
-    }
 }
 
 void check_operation(Node *node) {

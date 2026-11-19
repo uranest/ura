@@ -8,7 +8,7 @@
 #            compile_commands.json; ura prints nothing but errors unless
 #            built with -D DEBUG=true (tokens, AST, IR, then runs the program)
 #   ucg [-D DEBUG=true] [number]
-#            build ucg.c alone into <repo>/bin/ucg and run its test <number>
+#            build ucg_test.c (ucg.c and its tests) into <repo>/bin/ucg and run its test <number>
 #            (every test when none); -D DEBUG=true prints the ucg nodes
 #   tests [target] [number]
 #            rebuild, then compile tests and compare the generated LLVM IR
@@ -237,7 +237,7 @@ build() {
 }
 
 # ============================================================================
-# ucg [number] - compile ucg.c alone, with its test main, into bin/ucg and run
+# ucg [number] - compile ucg_test.c (ucg.c plus its tests) into bin/ucg and run
 # test <number> (every test when none): prints its nodes, writes
 # build/out.ll, then links and runs the program
 # ============================================================================
@@ -247,7 +247,7 @@ ucg() {
         flags+=(-D "$2")
         shift 2
     done
-    _ura_build ucg.c ucg -DUCG=1 "${flags[@]}" || return 1
+    _ura_build ucg_test.c ucg -DUCG=1 "${flags[@]}" || return 1
     (cd "$URA_ROOT" && "$URA_BIN_DIR/ucg" "$@")
 }
 
@@ -793,11 +793,14 @@ EOF
 # Diffs <fresh_value> against the recorded <section_heading> block inside
 # <entry_text>. Prints nothing on match; on mismatch, the entry's line in
 # red plus a few lines of diff. Returns 1 on mismatch, 0 on match.
+# The "target triple" line is skipped on both sides: it names the machine
+# (x86_64-pc-linux-gnu, x86_64-unknown-linux-gnu, ...), not ura's output.
 # ============================================================================
 _ura_compare() {
     local entry="$1" heading="$2" fresh="$3" number="$4" name="$5" link="$6"
     local recorded
-    recorded=$(printf '%s\n' "$entry" | _ura_extract_fence "$heading")
+    recorded=$(printf '%s\n' "$entry" | _ura_extract_fence "$heading" | grep -v '^target triple = ')
+    fresh=$(printf '%s\n' "$fresh" | grep -v '^target triple = ')
 
     [ "$recorded" = "$fresh" ] && return 0
 
