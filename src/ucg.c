@@ -113,7 +113,8 @@ enum Type {
     AS,
 	BLOC,
     IF, ELIF, ELSE, THEN,
-    LOOP, BRK, CNT, MATCH, CASE, DEFAULT,
+    LOOP, BRK, CNT, MATCH, CASE, DEFAULT, CLEAN,
+    TRY, CATCH, THROW, CHECK,
     END,
     LAST,
     // clang-format on
@@ -211,6 +212,7 @@ struct Ucg {
         Ucg *attr;
         Ucg *index;
     };
+    expand(Ucg *, cleans);
 };
 
 struct {
@@ -241,6 +243,19 @@ struct {
     expand(Ucg *, insts);
     Ucg *read_fn;
     Ucg *write_fn;
+
+    expand(Ucg *, blocks);
+    int clean_start;
+    Ucg *clean_var;
+
+    bool is_cleaning;
+    bool throws;
+    expand(Ucg *, tries);
+    Ucg *thrown;
+    Ucg *error;
+    Ucg *error_type;
+    expand(Ucg *, error_types);
+    expand(Ucg *, error_ids);
 } gb_ucg;
 
 void ucg_start(char *name) {
@@ -317,6 +332,14 @@ void ucg_finish(void) {
     LLVMDisposeModule(gb_ucg.module);
     LLVMDisposeTargetMachine(gb_ucg.machine);
     LLVMContextDispose(gb_ucg.context);
+    gb_ucg.throws = false;
+    gb_ucg.thrown = NULL;
+    gb_ucg.error = NULL;
+    gb_ucg.error_type = NULL;
+    gb_ucg.error_types_count = 0;
+    gb_ucg.error_ids_count = 0;
+    gb_ucg.tries_count = 0;
+    gb_ucg.blocks_count = 0;
     // arena_free();
 }
 
@@ -1089,10 +1112,76 @@ Ucg *ucg_proto(char *name, Ucg *ret, Ucg **params, int params_count) {
     return new;
 }
 
+void ucg_clean(Ucg *var) {
+    gb_ucg.clean_start = gb_ucg.insts_count;
+    gb_ucg.clean_var = var;
+    gb_ucg.is_cleaning = true;
+}
+
+void ucg_clean_end(void) {
+    Ucg *clean = ucg_new(CLEAN);
+    clean->left = gb_ucg.clean_var;
+    for (int i = gb_ucg.clean_start; i < gb_ucg.insts_count; i++) {
+        Ucg *inst = gb_ucg.insts[i];
+        if (inst->type == FN_CALL)
+            inst->to_call->used--;
+        append(clean->cleans, inst);
+    }
+    gb_ucg.insts_count = gb_ucg.clean_start;
+    gb_ucg.is_cleaning = false;
+    Ucg *block = gb_ucg.blocks[gb_ucg.blocks_count - 1];
+    append(block->cleans, clean);
+}
+
+void ucg_run_cleans(Ucg *block, Ucg *moved) {
+    for (int i = block->cleans_count - 1; i >= 0; i--) {
+        Ucg *clean = block->cleans[i];
+        if (moved && clean->left == moved)
+            continue;
+        for (int j = 0; j < clean->cleans_count; j++) {
+            Ucg *inst = clean->cleans[j];
+            if (inst->type == FN_CALL)
+                inst->to_call->used++;
+            append(gb_ucg.insts, inst);
+        }
+    }
+}
+
+bool ucg_ends_with_jump(void) {
+    Ucg *last = gb_ucg.insts[gb_ucg.insts_count - 1];
+    return last->type == RETURN || last->type == BRK || last->type == CNT;
+}
+
+void ucg_close_block(void) {
+    Ucg *block = gb_ucg.blocks[gb_ucg.blocks_count - 1];
+    gb_ucg.blocks_count--;
+    if (!ucg_ends_with_jump())
+        ucg_run_cleans(block, NULL);
+}
+
+bool ucg_is_block_of(Ucg *block, Ucg *target) {
+    if (target == NULL)
+        return block->type == FN_DEC;
+    for (Ucg *stmt = target; stmt; stmt = stmt->next)
+        if (stmt == block)
+            return true;
+    return false;
+}
+
+void ucg_leave_blocks(Ucg *target, Ucg *moved) {
+    for (int i = gb_ucg.blocks_count - 1; i >= 0; i--) {
+        Ucg *block = gb_ucg.blocks[i];
+        ucg_run_cleans(block, moved);
+        if (ucg_is_block_of(block, target))
+            return;
+    }
+}
+
 Ucg *ucg_entry(Ucg *fn) {
     Ucg *new = ucg_new(FN_ENTRY);
     new->to_enter = fn;
     append(gb_ucg.insts, new);
+    append(gb_ucg.blocks, fn);
     return new;
 }
 
@@ -1110,6 +1199,8 @@ Ucg *ucg_fn_call(Ucg *fn_dec, Ucg **args, int args_count) {
     for (int i = 0; i < args_count; i++)
         append(new->fn.params, ucg_value(args[i]));
     append(gb_ucg.insts, new);
+    if (gb_ucg.throws && !gb_ucg.is_cleaning)
+        ucg_check(fn_dec);
     return new;
 }
 
@@ -1134,12 +1225,14 @@ Ucg *ucg_ret(Ucg *ret) {
     // new->fn.ret = ret;
     // new->fn.params = params;
 
+    ucg_leave_blocks(NULL, ret);
     append(gb_ucg.insts, new);
     return new;
 }
 
 Ucg *ucg_return() {
     Ucg *new = ucg_new(RETURN);
+    ucg_leave_blocks(NULL, NULL);
     append(gb_ucg.insts, new);
     return new;
 }
@@ -1181,15 +1274,11 @@ Ucg *ucg_attr(char *name, Ucg *data_type) {
     return new;
 }
 
-Ucg *ucg_add_attr(Ucg *st, Ucg *attr) {
-    attr->obj.index = st->obj.attrs_count;
-    append(st->obj.attrs, attr);
-    return attr;
-}
-
-void ucg_add_attrs(Ucg *st, Ucg **attrs, int attrs_count) {
-    for (int i = 0; i < attrs_count; i++)
-        ucg_add_attr(st, attrs[i]);
+void ucg_attrs(Ucg *st, Ucg **attrs, int attrs_count) {
+    for (int i = 0; i < attrs_count; i++) {
+        attrs[i]->obj.index = st->obj.attrs_count;
+        append(st->obj.attrs, attrs[i]);
+    }
 }
 
 Ucg *ucg_type_of(Ucg *place) {
@@ -1206,6 +1295,7 @@ Ucg *ucg_value_type(Ucg *value) {
     switch (value->type) { // clang-format off
     case DREF:       return ucg_type_of(value->to_dref);
     case VAL_CREATE: return value->to_create;
+    case REF:        return ucg_ref_type(ucg_type_of(value->to_ref));
     case FN_CALL:    return value->to_call->fn.ret;
     case AS:         return value->to_type;
     case SIZEOF:     return ucg_i32_type();
@@ -1610,10 +1700,12 @@ Ucg *ucg_if(void) {
 }
 
 Ucg *ucg_elif(Ucg *prev_stmt) {
+    ucg_close_block();
     return ucg_branch(ELIF, prev_stmt);
 }
 
 Ucg *ucg_else(Ucg *prev_stmt) {
+    ucg_close_block();
     return ucg_branch(ELSE, prev_stmt);
 }
 
@@ -1622,10 +1714,12 @@ Ucg *ucg_then(Ucg *stmt, Ucg *cond) {
     stmt->cond = cond ? ucg_value(cond) : NULL;
     new->stmt = stmt;
     append(gb_ucg.insts, new);
+    append(gb_ucg.blocks, stmt);
     return new;
 }
 
 Ucg *ucg_end(Ucg *stmt) {
+    ucg_close_block();
     Ucg *new = ucg_new(END);
     new->to_end = stmt;
     while (stmt) {
@@ -1639,15 +1733,132 @@ Ucg *ucg_end(Ucg *stmt) {
 Ucg *ucg_brk(Ucg *loop) {
     Ucg *new = ucg_new(BRK);
     new->stmt = loop;
+    ucg_leave_blocks(loop, NULL);
     append(gb_ucg.insts, new);
     return new;
 }
 
 Ucg *ucg_cnt(Ucg *loop) {
+    ucg_leave_blocks(loop, NULL);
     Ucg *new = ucg_new(CNT);
     new->stmt = loop;
     append(gb_ucg.insts, new);
     return new;
+}
+
+void ucg_throws(void) {
+    gb_ucg.throws = true;
+    gb_ucg.thrown = ucg_global("ucg.thrown", ucg_bool_type());
+}
+
+Ucg *ucg_thrown(void) {
+    return gb_ucg.thrown;
+}
+
+Ucg *ucg_error_type(void) {
+    if (gb_ucg.error_type == NULL)
+        gb_ucg.error_type = ucg_global("ucg.error_type", ucg_i32_type());
+    return gb_ucg.error_type;
+}
+
+Ucg *ucg_type_id(Ucg *type) {
+    Ucg *id = ucg_i32_value(0);
+    append(gb_ucg.error_types, type);
+    append(gb_ucg.error_ids, id);
+    return id;
+}
+
+Ucg *ucg_error(Ucg *type) {
+    if (gb_ucg.error == NULL)
+        gb_ucg.error = ucg_global("ucg.error", ucg_int_type(64));
+    Ucg *at = ucg_var("error.at", ucg_ref_type(type));
+    ucg_assign(at, ucg_cast(ucg_ref(gb_ucg.error), ucg_ref_type(type)));
+    return ucg_point_to(at);
+}
+
+Ucg *ucg_find_try(void) {
+    for (int i = gb_ucg.blocks_count - 1; i >= 0; i--) {
+        Ucg *block = gb_ucg.blocks[i];
+        if (block->type == FN_DEC)
+            return NULL;
+        for (int j = 0; j < gb_ucg.tries_count; j++)
+            if (gb_ucg.tries[j] == block)
+                return block;
+    }
+    return NULL;
+}
+
+Ucg *ucg_unwind(void) {
+    Ucg *try_stmt = ucg_find_try();
+    if (try_stmt)
+        return ucg_brk(try_stmt);
+    Ucg *fn = NULL;
+    for (int i = gb_ucg.blocks_count - 1; i >= 0 && fn == NULL; i--)
+        if (gb_ucg.blocks[i]->type == FN_DEC)
+            fn = gb_ucg.blocks[i];
+    if (fn->fn.ret->type == VOID)
+        return ucg_return();
+    return ucg_ret(ucg_null(fn->fn.ret));
+}
+
+Ucg *ucg_throw(Ucg *value) {
+    value = ucg_value(value);
+    Ucg *type = ucg_value_type(value);
+    ucg_assign(ucg_error(type), value);
+    ucg_assign(ucg_error_type(), ucg_type_id(type));
+    ucg_assign(ucg_thrown(), ucg_bool_value(1));
+    return ucg_unwind();
+}
+
+void ucg_check(Ucg *fn) {
+    if (gb_ucg.blocks_count == 0)
+        return;
+    int start = gb_ucg.insts_count;
+    Ucg *stmt = ucg_if();
+    ucg_then(stmt, ucg_thrown());
+    ucg_unwind();
+    ucg_end(stmt);
+    Ucg *check = ucg_new(CHECK);
+    check->to_call = fn;
+    for (int i = start; i < gb_ucg.insts_count; i++)
+        append(check->cleans, gb_ucg.insts[i]);
+    gb_ucg.insts_count = start;
+    append(gb_ucg.insts, check);
+}
+
+Ucg *ucg_try(void) {
+    Ucg *stmt = ucg_if();
+    ucg_then(stmt, ucg_bool_value(1));
+    append(gb_ucg.tries, stmt);
+    return stmt;
+}
+
+Ucg *ucg_end_try(Ucg *try_stmt) {
+    gb_ucg.tries_count--;
+    return ucg_end(try_stmt);
+}
+
+Ucg *ucg_catch(Ucg *stmt, Ucg *type) {
+    bool is_first = gb_ucg.tries_count && gb_ucg.tries[gb_ucg.tries_count - 1] == stmt;
+    Ucg *catch_stmt = NULL;
+    if (is_first) {
+        ucg_end_try(stmt);
+        catch_stmt = ucg_if();
+    } else
+        catch_stmt = ucg_elif(stmt);
+    Ucg *is_type = ucg_op(EQ, ucg_error_type(), ucg_type_id(type));
+    ucg_then(catch_stmt, ucg_op(AND, ucg_thrown(), is_type));
+    ucg_assign(ucg_thrown(), ucg_bool_value(0));
+    return catch_stmt;
+}
+
+Ucg *ucg_end_catch(Ucg *catch_stmt) {
+    Ucg *end = ucg_end(catch_stmt);
+    Ucg *uncaught = ucg_if();
+    ucg_then(uncaught, ucg_thrown());
+    ucg_unwind();
+    ucg_end(uncaught);
+    return end;
 }
 
 void print_ucg(Ucg *inst, char end) {
@@ -1685,6 +1896,64 @@ void print_ucg(Ucg *inst, char end) {
     if (inst->right)
         text = format("%s [%03d]", text, inst->right->inst_index);
     print("%s%c", text, end);
+}
+
+bool ucg_has_body(Ucg *fn) {
+    for (int i = 0; i < gb_ucg.insts_count; i++) {
+        Ucg *inst = gb_ucg.insts[i];
+        if (inst->type == FN_ENTRY && inst->to_enter == fn)
+            return true;
+    }
+    return false;
+}
+
+void ucg_splice_checks(void) {
+    int total = gb_ucg.insts_count;
+    for (int i = 0; i < gb_ucg.insts_count; i++)
+        total += gb_ucg.insts[i]->cleans_count;
+    Ucg **insts = arena_alloc(total + 2, sizeof(Ucg *));
+    int count = 0;
+    for (int i = 0; i < gb_ucg.insts_count; i++) {
+        Ucg *inst = gb_ucg.insts[i];
+        if (inst->type != CHECK) {
+            insts[count++] = inst;
+            continue;
+        }
+        bool has_body = ucg_has_body(inst->to_call);
+        for (int j = 0; j < inst->cleans_count; j++) {
+            Ucg *part = inst->cleans[j];
+            if (has_body)
+                insts[count++] = part;
+            else if (part->type == FN_CALL)
+                part->to_call->used--;
+        }
+    }
+    gb_ucg.insts = insts;
+    gb_ucg.insts_count = count;
+    gb_ucg.insts_size = total + 2;
+}
+
+void ucg_number_errors(void) {
+    if (gb_ucg.error == NULL)
+        return;
+    TargetData layout = LLVMCreateTargetDataLayout(gb_ucg.machine);
+    TypeRef *seen = arena_alloc(gb_ucg.error_types_count + 1, sizeof(TypeRef));
+    int seen_count = 0;
+    unsigned long long size = 8;
+    for (int i = 0; i < gb_ucg.error_types_count; i++) {
+        TypeRef type = llvm_type(gb_ucg.error_types[i]);
+        int id = 0;
+        while (id < seen_count && seen[id] != type)
+            id++;
+        if (id == seen_count)
+            seen[seen_count++] = type;
+        gb_ucg.error_ids[i]->to_create->num.value = id + 1;
+        unsigned long long type_size = LLVMABISizeOfType(layout, type);
+        if (type_size > size)
+            size = type_size;
+    }
+    gb_ucg.error->data_type = ucg_array_type(ucg_int_type(64), (size + 7) / 8);
+    LLVMDisposeTargetData(layout);
 }
 
 void ucg_optimize(void) {
@@ -1730,6 +1999,7 @@ void ucg_optimize(void) {
 }
 
 void ucg_compile() {
+    ucg_splice_checks();
     ucg_optimize();
     Value fn = NULL;
     int stmt_index = 0;
@@ -1743,6 +2013,7 @@ void ucg_compile() {
         if (curr->type == STRUCT)
             llvm_struct_body(curr);
     }
+    ucg_number_errors();
     for (int i = 0; i < gb_ucg.insts_count; i++) {
         Ucg *curr = gb_ucg.insts[i];
         switch (curr->type) {
@@ -2785,15 +3056,24 @@ bool run_test(int p) {
     }
     case 23: {
         Ucg *point = ucg_struct("Point");
-        Ucg *point_attrs[] = {
-            ucg_attr("x", ucg_i32_type()),
-            ucg_attr("y", ucg_i32_type()),
-        };
-        ucg_add_attrs(point, point_attrs, 2);
+        ucg_attrs(
+            point,
+            (Ucg *[]){
+                ucg_attr("x", ucg_i32_type()),
+                ucg_attr("y", ucg_i32_type()),
+            },
+            2
+        );
 
         Ucg *rect = ucg_struct("Rect");
-        ucg_add_attr(rect, ucg_attr("a", point));
-        ucg_add_attr(rect, ucg_attr("b", point));
+        ucg_attrs(
+            rect,
+            (Ucg *[]){
+                ucg_attr("a", point),
+                ucg_attr("b", point),
+            },
+            2
+        );
 
         Ucg *make = ucg_fn(
             "make",
@@ -2833,8 +3113,14 @@ bool run_test(int p) {
     }
     case 24: {
         Ucg *point = ucg_struct("Point");
-        ucg_add_attr(point, ucg_attr("x", ucg_i32_type()));
-        ucg_add_attr(point, ucg_attr("y", ucg_i32_type()));
+        ucg_attrs(
+            point,
+            (Ucg *[]){
+                ucg_attr("x", ucg_i32_type()),
+                ucg_attr("y", ucg_i32_type()),
+            },
+            2
+        );
 
         Ucg *fn_main = ucg_fn("main", ucg_i32_type(), NULL, 0);
         Ucg *p = ucg_var("p", point);
@@ -2846,8 +3132,14 @@ bool run_test(int p) {
     }
     case 25: {
         Ucg *point = ucg_struct("Point");
-        ucg_add_attr(point, ucg_attr("x", ucg_i32_type()));
-        ucg_add_attr(point, ucg_attr("y", ucg_i32_type()));
+        ucg_attrs(
+            point,
+            (Ucg *[]){
+                ucg_attr("x", ucg_i32_type()),
+                ucg_attr("y", ucg_i32_type()),
+            },
+            2
+        );
 
         Ucg *fn_main = ucg_fn("main", ucg_i32_type(), NULL, 0);
         Ucg *p = ucg_var("p", point);
@@ -2867,8 +3159,14 @@ bool run_test(int p) {
     }
     case 26: {
         Ucg *point = ucg_struct("Point");
-        ucg_add_attr(point, ucg_attr("x", ucg_i32_type()));
-        ucg_add_attr(point, ucg_attr("y", ucg_i32_type()));
+        ucg_attrs(
+            point,
+            (Ucg *[]){
+                ucg_attr("x", ucg_i32_type()),
+                ucg_attr("y", ucg_i32_type()),
+            },
+            2
+        );
 
         Ucg *swap = ucg_fn(
             "swap",
@@ -3060,6 +3358,116 @@ bool run_test(int p) {
         ucg_end(fn_main);
         break;
     }
+    case 32: {
+        Ucg *fn_main = ucg_fn("main", ucg_i32_type(), NULL, 0);
+        Ucg *a = ucg_var("a", ucg_i32_type());
+        ucg_clean(a);
+        ucg_write(
+            ucg_i32_value(1),
+            (Ucg *[]){
+                ucg_string_value("clean a\n"),
+            },
+            1
+        );
+        ucg_clean_end();
+        Ucg *i = ucg_var("i", ucg_i32_type());
+        ucg_assign(i, ucg_i32_value(0));
+        Ucg *loop = ucg_loop();
+        ucg_then(loop, ucg_op(LT, i, ucg_i32_value(3)));
+        Ucg *b = ucg_var("b", ucg_i32_type());
+        ucg_assign(b, i);
+        ucg_clean(b);
+        ucg_write(
+            ucg_i32_value(1),
+            (Ucg *[]){
+                ucg_string_value("clean b "),
+                b,
+                ucg_string_value("\n"),
+            },
+            3
+        );
+        ucg_clean_end();
+        ucg_op(ADD_ASSIGN, i, ucg_i32_value(1));
+        Ucg *stop = ucg_if();
+        ucg_then(stop, ucg_op(EQ, i, ucg_i32_value(2)));
+        ucg_brk(loop);
+        ucg_end(stop);
+        ucg_write(
+            ucg_i32_value(1),
+            (Ucg *[]){
+                ucg_string_value("loop\n"),
+            },
+            1
+        );
+        ucg_end(loop);
+        ucg_ret(ucg_i32_value(0));
+        ucg_end(fn_main);
+        break;
+    }
+    case 33: {
+        ucg_throws();
+        Ucg *boom = ucg_fn(
+            "boom",
+            ucg_void_type(),
+            (Ucg *[]){
+                ucg_param("n", ucg_i32_type()),
+            },
+            1
+        );
+        Ucg *pick = ucg_if();
+        ucg_then(pick, ucg_op(EQ, ucg_get_param(boom, 0), ucg_i32_value(1)));
+        ucg_throw(ucg_i32_value(7));
+        ucg_then(ucg_else(pick), NULL);
+        ucg_throw(ucg_float_value(64, 2.5));
+        ucg_end(pick);
+        ucg_end(boom);
+
+        Ucg *fn_main = ucg_fn("main", ucg_i32_type(), NULL, 0);
+        for (int n = 1; n <= 2; n++) {
+            Ucg *try_stmt = ucg_try();
+            Ucg *x = ucg_var("x", ucg_i32_type());
+            ucg_clean(x);
+            ucg_write(
+                ucg_i32_value(1),
+                (Ucg *[]){
+                    ucg_string_value("clean x\n"),
+                },
+                1
+            );
+            ucg_clean_end();
+            ucg_fn_call(
+                boom,
+                (Ucg *[]){
+                    ucg_i32_value(n),
+                },
+                1
+            );
+            Ucg *as_int = ucg_catch(try_stmt, ucg_i32_type());
+            ucg_write(
+                ucg_i32_value(1),
+                (Ucg *[]){
+                    ucg_string_value("caught i32 "),
+                    ucg_error(ucg_i32_type()),
+                    ucg_string_value("\n"),
+                },
+                3
+            );
+            ucg_catch(as_int, ucg_float_type(64));
+            ucg_write(
+                ucg_i32_value(1),
+                (Ucg *[]){
+                    ucg_string_value("caught f64 "),
+                    ucg_error(ucg_float_type(64)),
+                    ucg_string_value("\n"),
+                },
+                3
+            );
+            ucg_end_catch(as_int);
+        }
+        ucg_ret(ucg_i32_value(0));
+        ucg_end(fn_main);
+        break;
+    }
     default: {
         return false;
     }
@@ -3233,7 +3641,8 @@ const char *to_string(Type type) {
 		[THEN] = "THEN", [END] = "END",
 		[BLOC] = "BLOC",
 		[LOOP] = "LOOP", [BRK] = "BRK", [CNT] = "CNT",
-		[MATCH] = "MATCH", [CASE] = "CASE", [DEFAULT] = "DEFAULT",
+		[MATCH] = "MATCH", [CASE] = "CASE", [DEFAULT] = "DEFAULT", [CLEAN] = "CLEAN",
+		[TRY] = "TRY", [CATCH] = "CATCH", [THROW] = "THROW", [CHECK] = "CHECK",
 		[AS] = "AS",
 		[LAST] = "LAST",
         // clang-format on
