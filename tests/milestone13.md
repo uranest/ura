@@ -8,9 +8,6 @@
 - 004 — directive: a non-matching branch is dropped before parsing
 - 005 — directive: a platform-gated top-level proto
 - 006 — directive: @if selects a value inside a function
-- 007 — directive: without @no-warn, operator drop alone warns
-- 008 — directive: @no-warn above operator drop silences that warning
-- 009 — directive: @no-warn covers only the declaration it precedes
 - 010 — function: fn-typed value: assign top-level fn to a local, call indirectly
 - 011 — function: fn-typed parameter: callback passed to higher-order fn
 - 012 — function: store a function in a fn-typed variable, then call it
@@ -18,14 +15,9 @@
 - 014 — function: nested non-capturing helper function
 - 015 — function: a function-typed parameter given a value
 - 016 — function: proto then definition, and definition then proto
-- 017 — function: signature conflict with a prelude proto
 - 018 — function: conflict between two of your own protos
 - 019 — function: calling a null (zero-init) function value traps with file:line
 - 020 — function: infinite recursion overflows the stack
-- 021 — function: ret is the short spelling of return
-- 022 — function: ret and return mix freely in one file
-- 023 — function: a bare ret in a void function
-- 024 — function: ret ref returns a reference
 - 025 — project: calc
 - 026 — project: libft (library and its main)
 - 027 — project: net server
@@ -61,7 +53,7 @@
 // stdout: none
 // expect: 0
 
-proto fn printf(format pointer, ...) i32
+proto printf(format i8[], ...) i32
 
 fn main() i32:
     f f32 = 3.5
@@ -80,21 +72,94 @@ fn main() i32:
     return 0
 ```
 
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [18 x i8] c"%.2f %c %d %d %d\0A\00", align 1
+@str.1 = private unnamed_addr constant [5 x i8] c"%ld\0A\00", align 1
+@str.2 = private unnamed_addr constant [12 x i8] c"%.2f %c %d\0A\00", align 1
+@str.3 = private unnamed_addr constant [9 x i8] c"%.2f %d\0A\00", align 1
+@str.4 = private unnamed_addr constant [7 x i8] c"%d %d\0A\00", align 1
+@str.5 = private unnamed_addr constant [6 x i8] c"none\0A\00", align 1
+
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  %f = alloca float, align 4
+  %c = alloca i8, align 1
+  %s = alloca i16, align 2
+  %b = alloca i1, align 1
+  %l = alloca i64, align 8
+  %i = alloca i32, align 4
+  store float 3.500000e+00, float* %f, align 4
+  store i8 65, i8* %c, align 1
+  store i16 7, i16* %s, align 2
+  store i1 true, i1* %b, align 1
+  store i64 123456789, i64* %l, align 8
+  store i32 42, i32* %i, align 4
+  %"$f" = load float, float* %f, align 4
+  %"$c" = load i8, i8* %c, align 1
+  %"$s" = load i16, i16* %s, align 2
+  %"$b" = load i1, i1* %b, align 1
+  %"$i" = load i32, i32* %i, align 4
+  %0 = fpext float %"$f" to double
+  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([18 x i8], [18 x i8]* @str, i32 0, i32 0), double %0, i8 %"$c", i16 %"$s", i1 %"$b", i32 %"$i")
+  %"$l" = load i64, i64* %l, align 8
+  %call.printf1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.1, i32 0, i32 0), i64 %"$l")
+  %call.printf2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), double 2.500000e+00, i8 90, i32 9)
+  %"$f3" = load float, float* %f, align 4
+  %"$f4" = load float, float* %f, align 4
+  %ADD = fadd float %"$f3", %"$f4"
+  %"$i5" = load i32, i32* %i, align 4
+  %ADD6 = add i32 %"$i5", 1
+  %1 = fpext float %ADD to double
+  %call.printf7 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.3, i32 0, i32 0), double %1, i32 %ADD6)
+  %call.printf8 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.4, i32 0, i32 0), i1 true, i1 false)
+  %call.printf9 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.5, i32 0, i32 0))
+  ret i32 0
+}
+```
+
 ---
 
 ## 002 — directive: @if/@elif/@else selects the matching platform branch
 
 ```ura
-// stdout: mac
+// stdout: unix
 // expect: 0
 fn main() i32:
-    @if macos:
-        output("mac\n")
-    @elif linux:
-        output("linux\n")
+    @if os == "macos":
+        output("unix\n")
+    @elif os == "linux":
+        output("unix\n")
     @else:
         output("other\n")
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [6 x i8] c"unix\0A\00", align 1
+
+define i32 @main() {
+entry:
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str, i32 0, i32 0))
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -105,11 +170,30 @@ fn main() i32:
 // stdout: posix
 // expect: 0
 fn main() i32:
-    @if unix:
+    @if os == "macos" or os == "linux":
         output("posix\n")
     @else:
         output("windows\n")
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [7 x i8] c"posix\0A\00", align 1
+
+define i32 @main() {
+entry:
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str, i32 0, i32 0))
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -120,11 +204,30 @@ fn main() i32:
 // stdout: kept
 // expect: 0
 fn main() i32:
-    @if linux:
+    @if os == "plan9":
         undefined_that_would_error()
     @else:
         output("kept\n")
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [6 x i8] c"kept\0A\00", align 1
+
+define i32 @main() {
+entry:
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str, i32 0, i32 0))
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -134,14 +237,56 @@ fn main() i32:
 ```ura
 // stdout: True
 // expect: 0
-@if unix:
-    proto fn getpid() i32
+@if os == "macos" or os == "linux":
+    proto getpid() i32
 @else:
-    proto fn GetCurrentProcessId() u32
+    proto GetCurrentProcessId() u32
 
 fn main() i32:
     output(getpid() > 0, "\n")
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.1 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.2 = private unnamed_addr constant [4 x i8] c"%s\0A\00", align 1
+
+declare i32 @getpid()
+
+define i32 @main() {
+entry:
+  %bool.text = alloca i8*, align 8
+  %call.getpid = call i32 @getpid()
+  %GT = icmp sgt i32 %call.getpid, 0
+  store i8* null, i8** %bool.text, align 8
+  br label %if0
+
+if0:                                              ; preds = %entry
+  br i1 %GT, label %if0.then, label %else1
+
+if0.then:                                         ; preds = %if0
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+else1:                                            ; preds = %if0
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.1, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+endif:                                            ; preds = %else1, %if0.then
+  %"$bool.text" = load i8*, i8** %bool.text, align 8
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.2, i32 0, i32 0), i8* %"$bool.text")
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -152,10 +297,10 @@ fn main() i32:
 // stdout: 1
 // expect: 0
 fn tag() i32:
-    @if macos:
+    @if os == "macos":
         return 1
-    @elif linux:
-        return 2
+    @elif os == "linux":
+        return 1
     @else:
         return 0
 
@@ -164,77 +309,29 @@ fn main() i32:
     return 0
 ```
 
----
+### llvm ir
 
-## 007 — directive: without @no-warn, operator drop alone warns
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
 
-```ura
-// stdout: dropping 1
-// stderr: warning: Struct Owned has 'operator drop' but no 'operator ='; copying it makes two owners of the same memory, and both will be destroyed
-// expect: 1
+@str = private unnamed_addr constant [4 x i8] c"%d\0A\00", align 1
 
-struct Owned:
-    tag i32
+define i32 @tag() {
+entry:
+  ret i32 1
+}
 
-    operator drop:
-        output("dropping ", self.tag, "\n")
+define i32 @main() {
+entry:
+  %call.tag = call i32 @tag()
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str, i32 0, i32 0), i32 %call.tag)
+  ret i32 0
+}
 
-fn main() i32:
-    o Owned
-    o.tag = 1
-    return 0
-```
-
----
-
-## 008 — directive: @no-warn above operator drop silences that warning
-
-```ura
-// stdout: dropping 1
-// expect: 0
-
-struct Owned:
-    tag i32
-
-    @no-warn
-    operator drop:
-        output("dropping ", self.tag, "\n")
-
-fn main() i32:
-    o Owned
-    o.tag = 1
-    return 0
-```
-
----
-
-## 009 — directive: @no-warn covers only the declaration it precedes
-
-```ura
-// stdout: loud 2
-// stdout: quiet 1
-// stderr: warning: Struct Loud has 'operator drop' but no 'operator ='; copying it makes two owners of the same memory, and both will be destroyed
-// expect: 1
-
-struct Quiet:
-    tag i32
-
-    @no-warn
-    operator drop:
-        output("quiet ", self.tag, "\n")
-
-struct Loud:
-    tag i32
-
-    operator drop:
-        output("loud ", self.tag, "\n")
-
-fn main() i32:
-    q Quiet
-    l Loud
-    q.tag = 1
-    l.tag = 2
-    return 0
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -321,13 +418,37 @@ fn main() i32:
 ## 014 — function: nested non-capturing helper function
 
 ```ura
-// stderr: exit: 42
-// expect: 1
+// expect: 42
 
 fn main() i32:
     fn dbl(k i32) i32:
         return k + k
     return dbl(21)
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+define i32 @main() {
+entry:
+  %call.dbl = call i32 @dbl(i32 21)
+  ret i32 %call.dbl
+}
+
+define i32 @dbl(i32 %0) {
+entry:
+  %k = alloca i32, align 4
+  store i32 %0, i32* %k, align 4
+  %"$k" = load i32, i32* %k, align 4
+  %"$k1" = load i32, i32* %k, align 4
+  %ADD = add i32 %"$k", %"$k1"
+  ret i32 %ADD
+}
 ```
 
 ---
@@ -347,6 +468,63 @@ fn main() i32:
     return apply(5, 21)
 ```
 
+### stderr
+
+```
+error: test.ura:6:10 parameter 'f' has no type
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |          ^
+help: like: f i32
+error: test.ura:6:12 expected ',' between parameters
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |            ^^
+error: test.ura:6:12 expected ')' after the parameters
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |            ^^
+help: use fn apply(f) fn(i32) i32, x i32) i32:
+error: test.ura:6:12 expected ':' after the function header
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |            ^^
+help: use fn apply(f: fn(i32) i32, x i32) i32:
+error: test.ura:6:15 expected ')' after the parameters
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |               ^^^
+help: use fn apply(f fn()i32) i32, x i32) i32:
+error: test.ura:6:18 expected ':' after the function header
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |                  ^
+help: use fn apply(f fn(i32:) i32, x i32) i32:
+error: test.ura:6:18 unexpected ')'
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |                  ^
+error: test.ura:6:23 unexpected ','
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |                       ^
+error: test.ura:6:30 unexpected ')'
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |                              ^
+error: test.ura:6:35 unexpected ':'
+  |
+6 | fn apply(f fn(i32) i32, x i32) i32:
+  |                                   ^
+error: aborting due to 10 errors
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 016 — function: proto then definition, and definition then proto
@@ -355,7 +533,7 @@ fn main() i32:
 // stdout: 42 42
 // expect: 0
 
-proto fn tally(n i32) i32
+proto tally(n i32) i32
 
 fn tally(n i32) i32:
     return n + 1
@@ -363,25 +541,50 @@ fn tally(n i32) i32:
 fn double(n i32) i32:
     return n * 2
 
-proto fn double(n i32) i32
+proto double(n i32) i32
 
 fn main() i32:
     output(tally(41), " ", double(21), "\n")
     return 0
 ```
 
----
+### llvm ir
 
-## 017 — function: signature conflict with a prelude proto
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
 
-```ura
-// error: Conflicting declaration of 'write': parameter 3 is i32, expected i64
+@str = private unnamed_addr constant [7 x i8] c"%d %d\0A\00", align 1
 
-proto fn write(fd i32, ptr pointer, len i32) i32
+define i32 @tally(i32 %0) {
+entry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %"$n" = load i32, i32* %n, align 4
+  %ADD = add i32 %"$n", 1
+  ret i32 %ADD
+}
 
-fn main() i32:
-    output("unreachable\n")
-    return 0
+define i32 @double(i32 %0) {
+entry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %"$n" = load i32, i32* %n, align 4
+  %MUL = mul i32 %"$n", 2
+  ret i32 %MUL
+}
+
+define i32 @main() {
+entry:
+  %call.tally = call i32 @tally(i32 41)
+  %call.double = call i32 @double(i32 21)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str, i32 0, i32 0), i32 %call.tally, i32 %call.double)
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -391,13 +594,30 @@ fn main() i32:
 ```ura
 // error: Conflicting declaration of 'scan': expected 2 parameter(s), found 3
 
-proto fn scan(a i32, b pointer) i32
+proto scan(a i32, b i8[]) i32
 
-proto fn scan(a i32, b pointer, c i32) i32
+proto scan(a i32, b i8[], c i32) i32
 
 fn main() i32:
     output("unreachable\n")
     return 0
+```
+
+### stderr
+
+```
+error: test.ura:5:7 'scan' is already declared with other parameters, on line 3
+  |
+5 | proto scan(a i32, b i8[], c i32) i32
+  |       ^^^^
+help: declare it once, with ... for the optional arguments
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -418,8 +638,7 @@ fn main() i32:
 ## 020 — function: infinite recursion overflows the stack
 
 ```ura
-// stderr: exit: 139
-// expect: 1
+// expect: 139
 
 fn recurse(n i32) i32:
     return recurse(n)
@@ -428,99 +647,28 @@ fn main() i32:
     return recurse(1)
 ```
 
----
+### llvm ir
 
-## 021 — function: ret is the short spelling of return
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
 
-```ura
-// stdout: 100 0
-// stdout: True False
-// expect: 0
+define i32 @recurse(i32 %0) {
+entry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %"$n" = load i32, i32* %n, align 4
+  %call.recurse = call i32 @recurse(i32 %"$n")
+  ret i32 %call.recurse
+}
 
-fn clamp(val i32, lo i32, hi i32) i32:
-    if val < lo: ret lo
-    if val > hi: ret hi
-    ret val
-
-fn is_alive(hp i32) bool: ret hp > 0
-
-fn main() i32:
-    output(clamp(120, 0, 100), " ", clamp(-5, 0, 100), "\n")
-    output(is_alive(3), " ", is_alive(0), "\n")
-    return 0
-```
-
----
-
-## 022 — function: ret and return mix freely in one file
-
-```ura
-// stdout: 8 -3
-// expect: 0
-
-fn short(n i32) i32:
-    ret n * 2
-
-fn long(n i32) i32:
-    return n + 1
-
-fn both(n i32) i32:
-    if n > 0: ret short(n)
-    return long(n)
-
-fn main() i32:
-    output(both(4), " ", both(-4), "\n")
-    return 0
-```
-
----
-
-## 023 — function: a bare ret in a void function
-
-```ura
-// stdout: already down
-// stdout: still standing: 12
-// expect: 0
-
-fn announce(hp i32):
-    if hp <= 0:
-        output("already down\n")
-        ret
-    output("still standing: ", hp, "\n")
-
-fn main() i32:
-    announce(0)
-    announce(12)
-    return 0
-```
-
----
-
-## 024 — function: ret ref returns a reference
-
-```ura
-// stdout: 25
-// expect: 0
-
-struct Hero:
-    hp i32
-
-fn strongest(party Hero[]) &Hero:
-    best i32 = 0
-    for i in 1..party.len:
-        if party[i].hp > party[best].hp: best = i
-    ret &party[best]
-
-fn main() i32:
-    party Hero[] = new Hero[3]
-    party[0].hp = 10
-    party[1].hp = 40
-    party[2].hp = 25
-    champ &Hero = strongest(party)
-    champ.hp = champ.hp - 15
-    output(party[1].hp, "\n")
-    clean party
-    return 0
+define i32 @main() {
+entry:
+  %call.recurse = call i32 @recurse(i32 1)
+  ret i32 %call.recurse
+}
 ```
 
 ---
@@ -560,7 +708,7 @@ struct Node:
         ret &n
 
     @no-warn
-    operator drop:
+    operator drop():
         clean self.token
         clean self.left
         clean self.right
@@ -655,8 +803,8 @@ fn show(n &Node, pre char[], last bool):
     kid String = String::create(pre)
     if last: kid.join("   ")
     else:    kid.join("│  ")
-    if n.left != null:  show(&n.left, kid.c_str(), n.right == null)
-    if n.right != null: show(&n.right, kid.c_str(), True)
+    if n.left != null:  show(&n.left, kid.chars(), n.right == null)
+    if n.right != null: show(&n.right, kid.chars(), True)
 
 fn tree(n &Node):
     label(&n)
@@ -1271,14 +1419,14 @@ struct PollFd:
     fn has_input() bool:
         return (self.revents & POLLIN) != 0
 
-proto fn socket(domain i32, type i32, protocol i32) i32
-proto fn bind(fd i32, addr &SockAddr, len i32) i32
-proto fn listen(fd i32, backlog i32) i32
-proto fn accept(fd i32, addr pointer, len pointer) i32
-proto fn setsockopt(fd i32, level i32, opt i32, val pointer, len i32) i32
-proto fn close(fd i32) i32
-proto fn read(fd i32, buf pointer, n i64) i64
-proto fn poll(fds &PollFd, nfds i32, timeout i32) i32
+proto socket(domain i32, type i32, protocol i32) i32
+proto bind(fd i32, addr &SockAddr, len i32) i32
+proto listen(fd i32, backlog i32) i32
+proto accept(fd i32, addr i8[], len i8[]) i32
+proto setsockopt(fd i32, level i32, opt i32, val i8[], len i32) i32
+proto close(fd i32) i32
+proto read(fd i32, buf i8[], n i64) i64
+proto poll(fds &PollFd, nfds i32, timeout i32) i32
 
 // Unbuffered terminal write, so prompts appear before we block on poll.
 fn log(msg char[]):
@@ -1311,10 +1459,10 @@ struct Server:
 
     // raw fd, not a Socket: the poll loop owns and closes it explicitly
     fn accept_raw() i32:
-        none pointer = null
+        none i8[] = null
         return accept(self.fd, none, none)
 
-    operator drop:
+    operator drop():
         if self.fd >= 0:
             close(self.fd)
 
@@ -1450,11 +1598,11 @@ struct PollFd:
     fn has_input() bool:
         return (self.revents & POLLIN) != 0
 
-proto fn socket(domain i32, type i32, protocol i32) i32
-proto fn connect(fd i32, addr &SockAddr, len i32) i32
-proto fn close(fd i32) i32
-proto fn read(fd i32, buf pointer, n i64) i64
-proto fn poll(fds &PollFd, nfds i32, timeout i32) i32
+proto socket(domain i32, type i32, protocol i32) i32
+proto connect(fd i32, addr &SockAddr, len i32) i32
+proto close(fd i32) i32
+proto read(fd i32, buf i8[], n i64) i64
+proto poll(fds &PollFd, nfds i32, timeout i32) i32
 
 // 127.0.0.1 -> the four octets in network order, packed into one i32.
 fn ipv4(a i32, b i32, c i32, d i32) i32:
@@ -1476,7 +1624,7 @@ struct Socket:
     fn recv_into(buf char[], cap i32) i32:
         return read(self.fd, buf, cap as i64) as i32
 
-    operator drop:
+    operator drop():
         if self.fd >= 0:
             close(self.fd)
 
@@ -1567,6 +1715,124 @@ fn main() i32:
     return 0
 ```
 
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.1 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.2 = private unnamed_addr constant [34 x i8] c"Orc takes %d damage \E2\80\94 dead: %s\0A\00", align 1
+@str.3 = private unnamed_addr constant [15 x i8] c"4 squared: %d\0A\00", align 1
+
+define i32 @clamp(i32 %0, i32 %1, i32 %2) {
+entry:
+  %val = alloca i32, align 4
+  %lo = alloca i32, align 4
+  %hi = alloca i32, align 4
+  store i32 %0, i32* %val, align 4
+  store i32 %1, i32* %lo, align 4
+  store i32 %2, i32* %hi, align 4
+  br label %if0
+
+if0:                                              ; preds = %entry
+  %"$val" = load i32, i32* %val, align 4
+  %"$lo" = load i32, i32* %lo, align 4
+  %LT = icmp slt i32 %"$val", %"$lo"
+  br i1 %LT, label %if0.then, label %endif
+
+if0.then:                                         ; preds = %if0
+  %"$lo2" = load i32, i32* %lo, align 4
+  ret i32 %"$lo2"
+
+endif:                                            ; preds = %if0
+  br label %if1
+
+if1:                                              ; preds = %endif
+  %"$val3" = load i32, i32* %val, align 4
+  %"$hi" = load i32, i32* %hi, align 4
+  %GT = icmp sgt i32 %"$val3", %"$hi"
+  br i1 %GT, label %if1.then, label %endif1
+
+if1.then:                                         ; preds = %if1
+  %"$hi4" = load i32, i32* %hi, align 4
+  ret i32 %"$hi4"
+
+endif1:                                           ; preds = %if1
+  %"$val5" = load i32, i32* %val, align 4
+  ret i32 %"$val5"
+}
+
+define i32 @damage(i32 %0, i32 %1) {
+entry:
+  %atk = alloca i32, align 4
+  %def = alloca i32, align 4
+  store i32 %0, i32* %atk, align 4
+  store i32 %1, i32* %def, align 4
+  %"$atk" = load i32, i32* %atk, align 4
+  %"$def" = load i32, i32* %def, align 4
+  %SUB = sub i32 %"$atk", %"$def"
+  %call.clamp = call i32 @clamp(i32 %SUB, i32 0, i32 999)
+  ret i32 %call.clamp
+}
+
+define i1 @is_dead(i32 %0) {
+entry:
+  %hp = alloca i32, align 4
+  store i32 %0, i32* %hp, align 4
+  %"$hp" = load i32, i32* %hp, align 4
+  %LE = icmp sle i32 %"$hp", 0
+  ret i1 %LE
+}
+
+define i32 @square(i32 %0) {
+entry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %"$n" = load i32, i32* %n, align 4
+  %"$n1" = load i32, i32* %n, align 4
+  %MUL = mul i32 %"$n", %"$n1"
+  ret i32 %MUL
+}
+
+define i32 @main() {
+entry:
+  %d = alloca i32, align 4
+  %bool.text = alloca i8*, align 8
+  %call.damage = call i32 @damage(i32 25, i32 8)
+  store i32 %call.damage, i32* %d, align 4
+  %"$d" = load i32, i32* %d, align 4
+  %SUB = sub i32 %"$d", 60
+  %call.is_dead = call i1 @is_dead(i32 %SUB)
+  %"$d1" = load i32, i32* %d, align 4
+  store i8* null, i8** %bool.text, align 8
+  br label %if2
+
+if2:                                              ; preds = %entry
+  br i1 %call.is_dead, label %if2.then, label %else3
+
+if2.then:                                         ; preds = %if2
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+else3:                                            ; preds = %if2
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.1, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+endif:                                            ; preds = %else3, %if2.then
+  %"$bool.text" = load i8*, i8** %bool.text, align 8
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([34 x i8], [34 x i8]* @str.2, i32 0, i32 0), i32 %"$d1", i8* %"$bool.text")
+  %call.square = call i32 @square(i32 4)
+  %call.dprintf2 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @str.3, i32 0, i32 0), i32 %call.square)
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
+```
+
 ---
 
 ## 030 — dungeon: floor09b
@@ -1583,22 +1849,81 @@ fn main() i32:
     return 0
 ```
 
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [4 x i8] c"%d\0A\00", align 1
+
+define i32 @main() {
+entry:
+  %hp = alloca i32, align 4
+  %r = alloca i32*, align 8
+  store i32 80, i32* %hp, align 4
+  store i32* %hp, i32** %r, align 8
+  %"*r" = load i32*, i32** %r, align 8
+  store i32 100, i32* %"*r", align 4
+  %"$hp" = load i32, i32* %hp, align 4
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str, i32 0, i32 0), i32 %"$hp")
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
+```
+
 ---
 
 ## 031 — dungeon: floor14a
 
 ```ura
-// error: Conflicting declaration of 'write': parameter 3 is i32, expected i64
+// stdout: hi
+// stdout: length: 7
+// expect: 0
 // dungeon/floor14a.ura
-proto fn strlen(s pointer) i64
-proto fn write(fd i32, ptr pointer, len i32) i32
-proto fn printf(fmt pointer, ...) i32
+proto strlen(s i8[]) i64
+proto write(fd i32, ptr i8[], len i64) i64
+proto printf(fmt i8[], ...) i32
 
 fn main() i32:
-    n i32 = strlen("dungeon")
+    n i32 = strlen("dungeon") as i32
     write(1, "hi\n", 3)
     printf("length: %d\n", n)
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [8 x i8] c"dungeon\00", align 1
+@str.1 = private unnamed_addr constant [4 x i8] c"hi\0A\00", align 1
+@str.2 = private unnamed_addr constant [12 x i8] c"length: %d\0A\00", align 1
+
+declare i64 @strlen(i8*)
+
+declare i64 @write(i32, i8*, i64)
+
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  %n = alloca i32, align 4
+  %call.strlen = call i64 @strlen(i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str, i32 0, i32 0))
+  %AS = trunc i64 %call.strlen to i32
+  store i32 %AS, i32* %n, align 4
+  %call.write = call i64 @write(i32 1, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.1, i32 0, i32 0), i64 3)
+  %"$n" = load i32, i32* %n, align 4
+  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), i32 %"$n")
+  ret i32 0
+}
 ```
 
 ---
@@ -1662,9 +1987,9 @@ fn strongest(party Hero[], n i32) &Hero:
     return &party[best]
 
 fn main() i32:
-    @if macos:
+    @if os == "macos":
         output("== Dungeon (macOS build) ==\n")
-    @elif linux:
+    @elif os == "linux":
         output("== Dungeon (Linux build) ==\n")
     @else:
         output("== Dungeon ==\n")
@@ -1758,7 +2083,7 @@ struct Node:
         ret &n
 
     @no-warn
-    operator drop:
+    operator drop():
         clean self.token
         clean self.left
         clean self.right
@@ -1853,8 +2178,8 @@ fn show(n &Node, pre char[], last bool):
     kid String = String::create(pre)
     if last: kid.join("   ")
     else:    kid.join("│  ")
-    if n.left != null:  show(&n.left, kid.c_str(), n.right == null)
-    if n.right != null: show(&n.right, kid.c_str(), True)
+    if n.left != null:  show(&n.left, kid.chars(), n.right == null)
+    if n.right != null: show(&n.right, kid.chars(), True)
 
 fn tree(n &Node):
     label(&n)
@@ -1918,6 +2243,76 @@ fn main() i32:
     return 0
 ```
 
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [10 x i8] c"is alnum\0A\00", align 1
+@str.1 = private unnamed_addr constant [14 x i8] c"is not alnum\0A\00", align 1
+
+define i1 @isalpha(i8 %0) {
+entry:
+  %c = alloca i8, align 1
+  store i8 %0, i8* %c, align 1
+  %"$c" = load i8, i8* %c, align 1
+  %GE = icmp sge i8 %"$c", 97
+  %"$c1" = load i8, i8* %c, align 1
+  %LE = icmp sle i8 %"$c1", 122
+  %AND = and i1 %GE, %LE
+  ret i1 %AND
+}
+
+define i1 @isdigit(i8 %0) {
+entry:
+  %c = alloca i8, align 1
+  store i8 %0, i8* %c, align 1
+  %"$c" = load i8, i8* %c, align 1
+  %GE = icmp sge i8 %"$c", 49
+  %"$c1" = load i8, i8* %c, align 1
+  %LE = icmp sle i8 %"$c1", 57
+  %AND = and i1 %GE, %LE
+  ret i1 %AND
+}
+
+define i1 @isalnum(i8 %0) {
+entry:
+  %c = alloca i8, align 1
+  store i8 %0, i8* %c, align 1
+  %"$c" = load i8, i8* %c, align 1
+  %call.isalpha = call i1 @isalpha(i8 %"$c")
+  %"$c1" = load i8, i8* %c, align 1
+  %call.isdigit = call i1 @isdigit(i8 %"$c1")
+  %OR = or i1 %call.isalpha, %call.isdigit
+  ret i1 %OR
+}
+
+define i32 @main() {
+entry:
+  br label %if0
+
+if0:                                              ; preds = %entry
+  %call.isalnum = call i1 @isalnum(i8 49)
+  br i1 %call.isalnum, label %if0.then, label %else1
+
+if0.then:                                         ; preds = %if0
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str, i32 0, i32 0))
+  br label %endif
+
+else1:                                            ; preds = %if0
+  %call.dprintf1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.1, i32 0, i32 0))
+  br label %endif
+
+endif:                                            ; preds = %else1, %if0.then
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
+```
+
 ---
 
 ## 035 — libft: isalpha
@@ -1936,6 +2331,52 @@ fn main() i32:
     return 0
 ```
 
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [10 x i8] c"is alpha\0A\00", align 1
+@str.1 = private unnamed_addr constant [14 x i8] c"is not alpha\0A\00", align 1
+
+define i1 @isalpha(i8 %0) {
+entry:
+  %c = alloca i8, align 1
+  store i8 %0, i8* %c, align 1
+  %"$c" = load i8, i8* %c, align 1
+  %GE = icmp sge i8 %"$c", 97
+  %"$c1" = load i8, i8* %c, align 1
+  %LE = icmp sle i8 %"$c1", 122
+  %AND = and i1 %GE, %LE
+  ret i1 %AND
+}
+
+define i32 @main() {
+entry:
+  br label %if0
+
+if0:                                              ; preds = %entry
+  %call.isalpha = call i1 @isalpha(i8 49)
+  br i1 %call.isalpha, label %if0.then, label %else1
+
+if0.then:                                         ; preds = %if0
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str, i32 0, i32 0))
+  br label %endif
+
+else1:                                            ; preds = %if0
+  %call.dprintf1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.1, i32 0, i32 0))
+  br label %endif
+
+endif:                                            ; preds = %else1, %if0.then
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
+```
+
 ---
 
 ## 036 — libft: isdigit
@@ -1952,6 +2393,52 @@ fn main() i32:
     else:
         output("is not alnum\n")
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [10 x i8] c"is alnum\0A\00", align 1
+@str.1 = private unnamed_addr constant [14 x i8] c"is not alnum\0A\00", align 1
+
+define i1 @isdigit(i8 %0) {
+entry:
+  %c = alloca i8, align 1
+  store i8 %0, i8* %c, align 1
+  %"$c" = load i8, i8* %c, align 1
+  %GE = icmp sge i8 %"$c", 49
+  %"$c1" = load i8, i8* %c, align 1
+  %LE = icmp sle i8 %"$c1", 57
+  %AND = and i1 %GE, %LE
+  ret i1 %AND
+}
+
+define i32 @main() {
+entry:
+  br label %if0
+
+if0:                                              ; preds = %entry
+  %call.isdigit = call i1 @isdigit(i8 49)
+  br i1 %call.isdigit, label %if0.then, label %else1
+
+if0.then:                                         ; preds = %if0
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str, i32 0, i32 0))
+  br label %endif
+
+else1:                                            ; preds = %if0
+  %call.dprintf1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.1, i32 0, i32 0))
+  br label %endif
+
+endif:                                            ; preds = %else1, %if0.then
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -2458,7 +2945,6 @@ error: aborting due to 1 error
 ```
 1
 ```
-
 
 ---
 

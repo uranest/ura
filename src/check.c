@@ -1,6 +1,6 @@
 void add_error(int s, int e, char *msg, char *help) {
-    uraError error = { .s = s, .e = e, .msg = msg, .help = help };
-    append(ura.errors, error);
+    File *file = file_at(s);
+    ucg_add_error(file, s - file->start, e - file->start, msg, help);
 }
 
 void expect(Type type, char *msg, char *fix) {
@@ -27,26 +27,47 @@ void expect(Type type, char *msg, char *fix) {
     );
 }
 
-void check_lexeme(char *buff, int s, int e) {
+bool check_lexeme(char *buff, int s, int e) {
     char c = buff[s];
+    if (isdigit(c)) {
+        bool is_real = memchr(buff + s, '.', e - s) != NULL;
+        errno = 0;
+        if (is_real)
+            strtod(buff + s, NULL);
+        else
+            strtoll(buff + s, NULL, 10);
+        if (errno != ERANGE)
+            return true;
+        ucg_add_error(
+            ura.file,
+            s,
+            e,
+            format("%.*s is too big for %s", e - s, buff + s, is_real ? "f64" : "i64"),
+            NULL
+        );
+        return false;
+    }
     if (strncmp2(buff + s, "/*", 2)) {
-        if (buff[e] == '\0')
-            add_error(
-                s,
-                s + 2,
-                "unclosed comment",
-                "add */ to close it"
-            );
-        return;
+        if (buff[e] != '\0')
+            return true;
+        ucg_add_error(
+            ura.file,
+            s,
+            s + 2,
+            "unclosed comment",
+            "add */ to close it"
+        );
+        return false;
     }
     if (c != '"' && c != '\'') {
-        add_error(
+        ucg_add_error(
+            ura.file,
             s,
             s + 1,
             format("unknown character '%c'", c),
             "remove it"
         );
-        return;
+        return false;
     }
     bool is_valid = true;
     int letters = 0;
@@ -56,7 +77,8 @@ void check_lexeme(char *buff, int s, int e) {
         bool is_escape = buff[i] == '\\' && next != '\0' && !strchr2("\n", next);
         bool is_known = isprint(next) && escaped[(unsigned char)next];
         if (is_escape && !is_known) {
-            add_error(
+            ucg_add_error(
+                ura.file,
                 i,
                 i + 2,
                 format("unknown escape '\\%c'", next),
@@ -69,19 +91,26 @@ void check_lexeme(char *buff, int s, int e) {
     }
     if (buff[i] != c) {
         int start = line_start_in(buff, s);
-        add_error(
+        ucg_add_error(
+            ura.file,
             s,
             i,
             c == '"' ? "unclosed string" : "unclosed character",
             format("use %.*s%c", i - start, buff + start, c)
         );
-    } else if (is_valid && c == '\'' && letters > 1)
-        add_error(
+        return false;
+    }
+    if (is_valid && c == '\'' && letters > 1) {
+        ucg_add_error(
+            ura.file,
             s,
             e,
             format("a character holds one letter, not %d", letters),
             format("use \"%.*s\" for a string", e - s - 2, buff + s + 1)
         );
+        return false;
+    }
+    return is_valid;
 }
 
 void check_unexpected(Token *token) {
@@ -203,6 +232,21 @@ bool check_package(Token *name, char *path) {
     return false;
 }
 
+bool check_reuse(Token *name, File *file) {
+    for (int i = 0; i < ura.uses_count; i++) {
+        if (!strcmp2(ura.uses[i]->path, file->path))
+            continue;
+        add_error(
+            name->s,
+            name->e,
+            format("circular use of '%s'", name->chars.value),
+            "a used file can't use itself again"
+        );
+        return false;
+    }
+    return true;
+}
+
 bool check_parent(Token *name, Node *parent) {
     if (parent)
         return true;
@@ -230,50 +274,6 @@ void check_operand(Node *node) {
         format("expected %s after '%s'", what, token_text(token)),
         NULL
     );
-}
-
-void check_errors(void) {
-    if (ura.errors_count == 0)
-        return;
-    char *cwd = getcwd2();
-    size_t cwd_len = strlen(cwd);
-    for (int i = 0; i < ura.errors_count; i++) {
-        uraError *error = &ura.errors[i];
-        File *file = file_at(error->s);
-        char *buff = file->buff;
-        int s = error->s - file->start;
-        int e = error->e - file->start;
-        char *path = file->path;
-        if (strncmp2(path, cwd, cwd_len) && path[cwd_len] == '/')
-            path += cwd_len + 1;
-        int line = line_at(error->s);
-        int start = s;
-        while (start > 0 && buff[start - 1] != '\n')
-            start--;
-        int end = line_end_in(buff, s);
-        int col = s - start;
-        int width = snprintf(NULL, 0, "%d", line);
-
-        fprintf(
-            stderr, "%s: %s:%d:%d %s\n", RED("error"), path, line, col + 1, error->msg
-        );
-        fprintf(stderr, "%*s |\n", width, "");
-        fprintf(stderr, "%d | %.*s\n", line, end - start, buff + start);
-        fprintf(stderr, "%*s | %*s", width, "", col, "");
-        for (int j = s; j < e || j == s; j++)
-            fprintf(stderr, "^");
-        fprintf(stderr, "\n");
-        if (error->help)
-            fprintf(stderr, "help: %s\n", error->help);
-    }
-    fprintf(
-        stderr,
-        "%s: aborting due to %d error%s\n",
-        RED("error"),
-        (int)ura.errors_count,
-        ura.errors_count > 1 ? "s" : ""
-    );
-    exit(1);
 }
 
 void check_type_first(Token *token) {
@@ -462,6 +462,10 @@ void check_type(Node *value, Node *expected, char *help) {
         check_struct_value(value, expected);
         return;
     }
+    if (value->token->type == LBRACK) {
+        check_array_literal(value, expected);
+        return;
+    }
     bool is_numeric_math = is_math(value) && is_numeric(expected) &&
                            is_numeric(type_of(value->left)) &&
                            is_numeric(type_of(value->right));
@@ -479,20 +483,23 @@ void check_type(Node *value, Node *expected, char *help) {
     if (found == NULL || expected == NULL || unknown)
         return;
     Token *token = value->token;
-    if (is_number(value) && is_number(expected)) {
+    bool is_negated = token->type == NEG && is_number(value->operand);
+    Node *literal_number = is_negated ? value->operand : value;
+    if (is_number(literal_number) && is_number(expected)) {
+        Token *digits = literal_number->token;
         int bits = expected->token->shift - !expected->token->is_uint;
         long long max = bits == 64 ? ~0ULL >> 1 : (1ULL << bits) - 1;
         long long min = expected->token->is_uint ? 0 : -max - 1;
-        long long number = token->num.value;
+        long long number = is_negated ? -digits->num.value : digits->num.value;
         if (number < min || number > max)
             add_error(
                 token->s,
-                token->e,
+                digits->e,
                 format("%lld doesn't fit in %s", number, type_name(expected)),
                 format("%s goes from %lld to %lld", type_name(expected), min, max)
             );
-        token->shift = expected->token->shift;
-        token->is_uint = expected->token->is_uint;
+        digits->shift = expected->token->shift;
+        digits->is_uint = expected->token->is_uint;
         return;
     }
     bool is_real = value->token->type == FLOAT && !value->token->is_type;
@@ -511,6 +518,30 @@ void check_type(Node *value, Node *expected, char *help) {
             format("expected '%s', found '%s'", type_name(expected), type_name(found)),
             help
         );
+}
+
+void check_array_literal(Node *node, Node *expected) {
+    Token *token = node->token;
+    if (expected == NULL) {
+        Node *first = node->children_count ? type_of(node->children[0]) : NULL;
+        node->data_type = first ? new_type(ARRAY, 0, first) : NULL;
+        return;
+    }
+    if (expected->token->type == ID && expected->declared == NULL)
+        expected->declared = find_struct(expected->token->name);
+    Node *elem = element_type_of(expected);
+    if (elem == NULL) {
+        add_error(
+            token->s,
+            token->e,
+            format("expected '%s', found an array literal", type_name(expected)),
+            NULL
+        );
+        return;
+    }
+    for (int i = 0; i < node->children_count; i++)
+        check_type(node->children[i], elem, NULL);
+    node->data_type = expected;
 }
 
 void check_struct_value(Node *value, Node *expected) {
@@ -750,7 +781,8 @@ void check_param_type(Token *token, Node *param) {
 
 bool check_comma(Token *item, Token *after, char *list) {
     bool is_comma = item->type == COMA;
-    bool is_end = includes(after->type, COMA, RPARENT, DOTS, LAST, 0) || after->is_type;
+    bool is_closing = includes(after->type, COMA, RPARENT, RBRACK, DOTS, LAST, 0);
+    bool is_end = is_closing || after->is_type;
     bool is_trailing = is_comma && after->type == RPARENT;
     bool is_missing = !is_comma && !is_end && after->line == item->line;
     if (is_trailing)
@@ -880,6 +912,33 @@ void check_function(Node *node, Node *scope) {
                 NULL
             );
     }
+    for (int i = 0; token->type == PROTO && i < scope->children_count; i++) {
+        Node *other = scope->children[i];
+        bool is_earlier = other->token->type == PROTO && other->token->s < token->s;
+        if (!is_earlier || !strcmp2(other->token->name, token->name))
+            continue;
+        bool is_same = other->args->children_count == count;
+        for (int j = 0; j < count && is_same; j++) {
+            Node *left = other->args->children[j];
+            Node *right = params[j];
+            bool has_types = left->data_type && right->data_type;
+            is_same = has_types ? same_type(left->data_type, right->data_type)
+                                : left->token->type == right->token->type;
+        }
+        if (is_same && same_type(ret_type_of(node), ret_type_of(other)))
+            continue;
+        add_error(
+            name_s,
+            name_e,
+            format(
+                "'%s' is already declared with other parameters, on line %d",
+                token->name,
+                line_at(other->token->s)
+            ),
+            "declare it once, with ... for the optional arguments"
+        );
+        break;
+    }
     if (token->type == PROTO)
         return;
     for (int i = 0; i < count; i++)
@@ -894,7 +953,27 @@ void check_function(Node *node, Node *scope) {
     char *owner = scope->token->name;
     Node *symbol = node->args->symbol;
     bool is_operator = symbol && !token->is_pub;
-    if (is_operator && count > 2)
+    bool is_in_struct = scope->token->type == STRUCT;
+    if (!is_in_struct && (symbol || token->is_pub))
+        add_error(
+            token->s,
+            token->e,
+            symbol ? "'operator' may only be declared inside a struct"
+                   : "'pub' may only be used inside a struct",
+            NULL
+        );
+    bool is_drop = is_operator && strcmp2(token->name, "drop");
+    bool returns_value = ret_type_of(node)->token->type != VOID;
+    if (is_drop && (count > 1 || returns_value))
+        add_error(
+            token->s,
+            token->e,
+            count > 1 ? "operator drop takes no parameters"
+                      : "operator drop returns nothing",
+            "write operator drop():"
+        );
+    bool is_in = is_operator && strcmp2(token->name, "in");
+    if (is_operator && count > 2 && !is_drop && !is_in)
         add_error(
             token->s,
             token->e,
@@ -1072,17 +1151,54 @@ void check_array(Node *node) {
     );
 }
 
-void check_neg(Node *node) {
+void check_cast(Node *node) {
+    Node *from = type_of(node->left);
+    Node *to = node->to_type;
+    if (from == NULL || to == NULL || same_type(from, to))
+        return;
+    bool has_struct = from->token->type == ID || to->token->type == ID;
+    if (!has_struct)
+        return;
+    add_error(
+        node->token->s,
+        node->token->e,
+        format("can't cast '%s' to '%s'", type_name(from), type_name(to)),
+        NULL
+    );
+}
+
+void check_unary(Node *node) {
     Token *token = node->token;
     Node *type = type_of(node->operand);
-    if (type == NULL || is_numeric(type))
+    bool is_integer = is_numeric(type) && type->token->type == INT;
+    bool fits = token->type == BNOT ? is_integer : is_numeric(type);
+    if (type == NULL || fits)
         return;
     add_error(
         token->s,
         token->e,
-        format("can't apply '-' to '%s'", type_name(type)),
+        format("can't apply '%s' to '%s'", binary_ops[token->type], type_name(type)),
         NULL
     );
+}
+
+void check_for(Node *node) {
+    Node *type = type_of(node->right);
+    Node *st = type && type->token->type == ID ? type->declared : NULL;
+    Node *in = st ? find_method_named(st, "in") : NULL;
+    bool fits = in && in->args->children_count == 3;
+    if (fits) {
+        node->var->data_type = in->args->children[2]->data_type->data_type;
+        return;
+    }
+    Token *token = node->right->token;
+    add_error(
+        token->s,
+        token->e,
+        format("can't loop over '%s'", type ? type_name(type) : token_text(token)),
+        "give it operator in(i &i32, x &T) bool"
+    );
+    node->var->data_type = new_type(INT, 32, NULL);
 }
 
 void check_jump(Node *node) {
@@ -1295,6 +1411,19 @@ void check_member(Node *node) {
         call->to_call = find_method(
             st, call->token->name, call->children, call->children_count, false
         );
+        bool is_operator = call->to_call && call->to_call->args->symbol;
+        if (is_operator) {
+            char *name = call->token->name;
+            add_error(
+                call->token->s,
+                call->token->e,
+                format("operator %s is not a method", name),
+                strcmp2(name, "drop")
+                    ? format("write drop(%s) to drop it early", token_text(base))
+                    : NULL
+            );
+            return;
+        }
         if (call->to_call == NULL) {
             Node *named = find_method_named(st, call->token->name);
             char *message = format("'%s' has no method '%s'", st->token->name, call->token->name);
@@ -1418,6 +1547,15 @@ void check_call(Node *node) {
     for (int i = 0; i < node->children_count; i++) {
         if (is_write && node->children[i]->token->type == CHARS)
             check_type(node->children[i], chars_type(), NULL);
+        if (is_write && node->children[i]->token->type == LBRACK) {
+            Token *array = node->children[i]->token;
+            add_error(
+                array->s,
+                array->e,
+                "output can't print an array literal yet",
+                "print its elements one by one"
+            );
+        }
         if (params == NULL || i >= params->children_count)
             continue;
         Node *param = params->children[i];
@@ -1425,6 +1563,14 @@ void check_call(Node *node) {
             continue;
         Node *arg = node->children[i];
         bool takes_ref = param->data_type && param->data_type->token->type == REF;
+        bool is_member = includes(arg->token->type, DOT, DOUBLE_DOTS, 0);
+        Node *call = is_member ? arg->right : arg;
+        bool is_ref_call = call->token->type == FN_CALL && lives_in_variable(arg);
+        if (takes_ref && is_ref_call) {
+            Node *ref = new_node(new_token(REF, arg->token));
+            ref->operand = arg;
+            node->children[i] = arg = ref;
+        }
         bool is_variable = arg->token->type != REF && lives_in_variable(arg);
         char *help = NULL;
         if (takes_ref && is_variable)
@@ -1525,14 +1671,42 @@ void check_operation(Node *node) {
         );
         return;
     }
+    bool is_bitwise = includes(
+        node->token->type,
+        BAND,
+        BOR,
+        BXOR,
+        LSHIFT,
+        RSHIFT,
+        BAND_ASSIGN,
+        BOR_ASSIGN,
+        BXOR_ASSIGN,
+        LSHIFT_ASSIGN,
+        RSHIFT_ASSIGN,
+        0
+    );
+    bool is_left_real = left_type && left_type->token->type == FLOAT;
+    bool is_right_real = right_type && right_type->token->type == FLOAT;
+    if (is_bitwise && (is_left_real || is_right_real)) {
+        Node *real = is_left_real ? left_type : right_type;
+        add_error(
+            node->token->s,
+            node->token->e,
+            format("can't apply '%s' to '%s'", binary_ops[node->token->type], type_name(real)),
+            "bitwise operators work on integers"
+        );
+        return;
+    }
     bool is_logic = includes(node->token->type, AND, OR, 0);
     Node *left_bool = type_of(node->left);
     bool is_left_bool = !left_bool || same_type(left_bool, bool_type());
     bool is_address = node->right->token->type == REF;
     Node *ref_type = node->left->data_type;
+    bool is_both_numbers = is_number(node->left) && is_number(node->right);
+    bool is_left_wider = is_both_numbers && node->left->token->shift > node->right->token->shift;
     if (is_ref_binding(node))
         check_type(node->right, is_address ? ref_type : ref_type->data_type, NULL);
-    else if (!is_logic && is_number(node->left))
+    else if (!is_logic && is_number(node->left) && !is_left_wider)
         check_type(node->left, type_of(node->right), NULL);
     else if (!is_logic)
         check_type(node->right, type_of(node->left), NULL);

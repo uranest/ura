@@ -75,7 +75,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @str.1 = private unnamed_addr constant [5 x i8] c"boom\00", align 1
 @str.2 = private unnamed_addr constant [12 x i8] c"caught: %s\0A\00", align 1
 
-define i8* @"alloc<i8>"(i32 %0) {
+define i8* @"new<i8>"(i32 %0) {
 entry:
   %count = alloca i32, align 4
   store i32 %0, i32* %count, align 4
@@ -153,7 +153,7 @@ if1.then:                                         ; preds = %if1
 
 endif1:                                           ; preds = %if1
   %"$cap10" = load i32, i32* %cap, align 4
-  %"call.alloc<i8>" = call i8* @"alloc<i8>"(i32 %"$cap10")
+  %"call.new<i8>" = call i8* @"new<i8>"(i32 %"$cap10")
   br label %thrown2
 
 thrown2:                                          ; preds = %endif1
@@ -166,7 +166,7 @@ thrown2.then:                                     ; preds = %thrown2
   ret void
 
 endthrown:                                        ; preds = %thrown2
-  store i8* %"call.alloc<i8>", i8** %bigger, align 8
+  store i8* %"call.new<i8>", i8** %bigger, align 8
   %"*self11" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self11", i32 0, i32 0
   %"*self12" = load %String*, %String** %self, align 8
@@ -227,15 +227,64 @@ endif4:                                           ; preds = %endthrown3, %if4
   ret void
 }
 
-define void @String.push_back(%String* %0, i8 %1) {
+define void @String.clear(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  br label %if6
+
+if6:                                              ; preds = %entry
+  %"*self" = load %String*, %String** %self, align 8
+  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
+  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
+  %EQ = icmp eq i32 %"$*self.cap", 0
+  br i1 %EQ, label %if6.then, label %endif
+
+if6.then:                                         ; preds = %if6
+  %"*self1" = load %String*, %String** %self, align 8
+  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
+  store i32 0, i32* %"*self.count", align 4
+  br label %endif
+
+endif:                                            ; preds = %if6.then, %if6
+  br label %while7
+
+while7:                                           ; preds = %while7.then, %endif
+  %"*self2" = load %String*, %String** %self, align 8
+  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
+  %"$*self.count" = load i32, i32* %"*self.count3", align 4
+  %GT = icmp sgt i32 %"$*self.count", 0
+  br i1 %GT, label %while7.then, label %endloop
+
+while7.then:                                      ; preds = %while7
+  %"*self4" = load %String*, %String** %self, align 8
+  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
+  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
+  %SUB = sub i32 %"$*self.count6", 1
+  store i32 %SUB, i32* %"*self.count5", align 4
+  %"*self7" = load %String*, %String** %self, align 8
+  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
+  %"*self8" = load %String*, %String** %self, align 8
+  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
+  %"$*self.data" = load i8*, i8** %"*self.data", align 8
+  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
+  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
+  store i8 0, i8* %"*self.data[]", align 1
+  br label %while7
+
+endloop:                                          ; preds = %while7
+  ret void
+}
+
+define void @String.append(%String* %0, i8 %1) {
 entry:
   %self = alloca %String*, align 8
   %value = alloca i8, align 1
   store %String* %0, %String** %self, align 8
   store i8 %1, i8* %value, align 1
-  br label %if6
+  br label %if8
 
-if6:                                              ; preds = %entry
+if8:                                              ; preds = %entry
   %"*self" = load %String*, %String** %self, align 8
   %"*self.count" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 1
   %"*self1" = load %String*, %String** %self, align 8
@@ -243,9 +292,9 @@ if6:                                              ; preds = %entry
   %"$*self.count" = load i32, i32* %"*self.count", align 4
   %"$*self.cap" = load i32, i32* %"*self.cap", align 4
   %GE = icmp sge i32 %"$*self.count", %"$*self.cap"
-  br i1 %GE, label %if6.then, label %endif
+  br i1 %GE, label %if8.then, label %endif
 
-if6.then:                                         ; preds = %if6
+if8.then:                                         ; preds = %if8
   %"*self2" = load %String*, %String** %self, align 8
   %"*self3" = load %String*, %String** %self, align 8
   %"*self.count4" = getelementptr inbounds %String, %String* %"*self3", i32 0, i32 1
@@ -253,21 +302,21 @@ if6.then:                                         ; preds = %if6
   %MUL = mul i32 %"$*self.count5", 2
   %ADD = add i32 %MUL, 4
   call void @String.reserve(%String* %"*self2", i32 %ADD)
-  br label %thrown7
+  br label %thrown9
 
-thrown7:                                          ; preds = %if6.then
+thrown9:                                          ; preds = %if8.then
   %"$ucg.thrown" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown", label %thrown7.then, label %endthrown
+  br i1 %"$ucg.thrown", label %thrown9.then, label %endthrown
 
-thrown7.then:                                     ; preds = %thrown7
+thrown9.then:                                     ; preds = %thrown9
   store i1 false, i1* @ucg.thrown, align 1
   store i1 true, i1* @ucg.thrown, align 1
   ret void
 
-endthrown:                                        ; preds = %thrown7
+endthrown:                                        ; preds = %thrown9
   br label %endif
 
-endif:                                            ; preds = %endthrown, %if6
+endif:                                            ; preds = %endthrown, %if8
   %"*self6" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self6", i32 0, i32 0
   %"*self7" = load %String*, %String** %self, align 8
@@ -282,55 +331,6 @@ endif:                                            ; preds = %endthrown, %if6
   %"$*self.count12" = load i32, i32* %"*self.count11", align 4
   %ADD13 = add i32 %"$*self.count12", 1
   store i32 %ADD13, i32* %"*self.count11", align 4
-  ret void
-}
-
-define void @String.clear(%String* %0) {
-entry:
-  %self = alloca %String*, align 8
-  store %String* %0, %String** %self, align 8
-  br label %if8
-
-if8:                                              ; preds = %entry
-  %"*self" = load %String*, %String** %self, align 8
-  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
-  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
-  %EQ = icmp eq i32 %"$*self.cap", 0
-  br i1 %EQ, label %if8.then, label %endif
-
-if8.then:                                         ; preds = %if8
-  %"*self1" = load %String*, %String** %self, align 8
-  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
-  store i32 0, i32* %"*self.count", align 4
-  br label %endif
-
-endif:                                            ; preds = %if8.then, %if8
-  br label %while9
-
-while9:                                           ; preds = %while9.then, %endif
-  %"*self2" = load %String*, %String** %self, align 8
-  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
-  %"$*self.count" = load i32, i32* %"*self.count3", align 4
-  %GT = icmp sgt i32 %"$*self.count", 0
-  br i1 %GT, label %while9.then, label %endloop
-
-while9.then:                                      ; preds = %while9
-  %"*self4" = load %String*, %String** %self, align 8
-  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
-  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
-  %SUB = sub i32 %"$*self.count6", 1
-  store i32 %SUB, i32* %"*self.count5", align 4
-  %"*self7" = load %String*, %String** %self, align 8
-  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
-  %"*self8" = load %String*, %String** %self, align 8
-  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
-  %"$*self.data" = load i8*, i8** %"*self.data", align 8
-  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
-  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
-  store i8 0, i8* %"*self.data[]", align 1
-  br label %while9
-
-endloop:                                          ; preds = %while9
   ret void
 }
 
@@ -510,7 +510,7 @@ while17.then:                                     ; preds = %while17
   %"$i2" = load i32, i32* %i, align 4
   %"text[]3" = getelementptr inbounds i8, i8* %"$text1", i32 %"$i2"
   %"$text[]4" = load i8, i8* %"text[]3", align 1
-  call void @String.push_back(%String* %"*self", i8 %"$text[]4")
+  call void @String.append(%String* %"*self", i8 %"$text[]4")
   br label %thrown18
 
 thrown18:                                         ; preds = %while17.then
@@ -532,7 +532,7 @@ endloop:                                          ; preds = %while17
   ret void
 }
 
-define i8* @String.c_str(%String* %0) {
+define i8* @String.chars(%String* %0) {
 entry:
   %self = alloca %String*, align 8
   store %String* %0, %String** %self, align 8
@@ -622,7 +622,7 @@ entry:
   store %Error* %0, %Error** %error, align 8
   %"*error" = load %Error*, %Error** %error, align 8
   %"*error.message" = getelementptr inbounds %Error, %Error* %"*error", i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %"*error.message")
+  %call.String.chars = call i8* @String.chars(%String* %"*error.message")
   br label %thrown22
 
 thrown22:                                         ; preds = %entry
@@ -635,7 +635,7 @@ thrown22.then:                                    ; preds = %thrown22
   ret i32 0
 
 endthrown:                                        ; preds = %thrown22
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.chars)
   ret i32 1
 }
 
@@ -708,7 +708,7 @@ catch27.then:                                     ; preds = %catch27
   %"$*error.at" = load %Error, %Error* %"*error.at9", align 8
   store %Error %"$*error.at", %Error* %e, align 8
   %e.message = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %e.message)
+  %call.String.chars = call i8* @String.chars(%String* %e.message)
   br label %thrown28
 
 thrown28:                                         ; preds = %catch27.then
@@ -723,7 +723,7 @@ thrown28.then:                                    ; preds = %thrown28
   br label %endtry3
 
 endthrown2:                                       ; preds = %thrown28
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), i8* %call.String.chars)
   %e.message12 = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
   call void @String.drop(%String* %e.message12)
   br label %endcatch
@@ -838,7 +838,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @str.2 = private unnamed_addr constant [12 x i8] c"caught: %s\0A\00", align 1
 @str.3 = private unnamed_addr constant [7 x i8] c"after\0A\00", align 1
 
-define i8* @"alloc<i8>"(i32 %0) {
+define i8* @"new<i8>"(i32 %0) {
 entry:
   %count = alloca i32, align 4
   store i32 %0, i32* %count, align 4
@@ -916,7 +916,7 @@ if1.then:                                         ; preds = %if1
 
 endif1:                                           ; preds = %if1
   %"$cap10" = load i32, i32* %cap, align 4
-  %"call.alloc<i8>" = call i8* @"alloc<i8>"(i32 %"$cap10")
+  %"call.new<i8>" = call i8* @"new<i8>"(i32 %"$cap10")
   br label %thrown2
 
 thrown2:                                          ; preds = %endif1
@@ -929,7 +929,7 @@ thrown2.then:                                     ; preds = %thrown2
   ret void
 
 endthrown:                                        ; preds = %thrown2
-  store i8* %"call.alloc<i8>", i8** %bigger, align 8
+  store i8* %"call.new<i8>", i8** %bigger, align 8
   %"*self11" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self11", i32 0, i32 0
   %"*self12" = load %String*, %String** %self, align 8
@@ -990,15 +990,64 @@ endif4:                                           ; preds = %endthrown3, %if4
   ret void
 }
 
-define void @String.push_back(%String* %0, i8 %1) {
+define void @String.clear(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  br label %if6
+
+if6:                                              ; preds = %entry
+  %"*self" = load %String*, %String** %self, align 8
+  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
+  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
+  %EQ = icmp eq i32 %"$*self.cap", 0
+  br i1 %EQ, label %if6.then, label %endif
+
+if6.then:                                         ; preds = %if6
+  %"*self1" = load %String*, %String** %self, align 8
+  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
+  store i32 0, i32* %"*self.count", align 4
+  br label %endif
+
+endif:                                            ; preds = %if6.then, %if6
+  br label %while7
+
+while7:                                           ; preds = %while7.then, %endif
+  %"*self2" = load %String*, %String** %self, align 8
+  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
+  %"$*self.count" = load i32, i32* %"*self.count3", align 4
+  %GT = icmp sgt i32 %"$*self.count", 0
+  br i1 %GT, label %while7.then, label %endloop
+
+while7.then:                                      ; preds = %while7
+  %"*self4" = load %String*, %String** %self, align 8
+  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
+  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
+  %SUB = sub i32 %"$*self.count6", 1
+  store i32 %SUB, i32* %"*self.count5", align 4
+  %"*self7" = load %String*, %String** %self, align 8
+  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
+  %"*self8" = load %String*, %String** %self, align 8
+  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
+  %"$*self.data" = load i8*, i8** %"*self.data", align 8
+  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
+  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
+  store i8 0, i8* %"*self.data[]", align 1
+  br label %while7
+
+endloop:                                          ; preds = %while7
+  ret void
+}
+
+define void @String.append(%String* %0, i8 %1) {
 entry:
   %self = alloca %String*, align 8
   %value = alloca i8, align 1
   store %String* %0, %String** %self, align 8
   store i8 %1, i8* %value, align 1
-  br label %if6
+  br label %if8
 
-if6:                                              ; preds = %entry
+if8:                                              ; preds = %entry
   %"*self" = load %String*, %String** %self, align 8
   %"*self.count" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 1
   %"*self1" = load %String*, %String** %self, align 8
@@ -1006,9 +1055,9 @@ if6:                                              ; preds = %entry
   %"$*self.count" = load i32, i32* %"*self.count", align 4
   %"$*self.cap" = load i32, i32* %"*self.cap", align 4
   %GE = icmp sge i32 %"$*self.count", %"$*self.cap"
-  br i1 %GE, label %if6.then, label %endif
+  br i1 %GE, label %if8.then, label %endif
 
-if6.then:                                         ; preds = %if6
+if8.then:                                         ; preds = %if8
   %"*self2" = load %String*, %String** %self, align 8
   %"*self3" = load %String*, %String** %self, align 8
   %"*self.count4" = getelementptr inbounds %String, %String* %"*self3", i32 0, i32 1
@@ -1016,21 +1065,21 @@ if6.then:                                         ; preds = %if6
   %MUL = mul i32 %"$*self.count5", 2
   %ADD = add i32 %MUL, 4
   call void @String.reserve(%String* %"*self2", i32 %ADD)
-  br label %thrown7
+  br label %thrown9
 
-thrown7:                                          ; preds = %if6.then
+thrown9:                                          ; preds = %if8.then
   %"$ucg.thrown" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown", label %thrown7.then, label %endthrown
+  br i1 %"$ucg.thrown", label %thrown9.then, label %endthrown
 
-thrown7.then:                                     ; preds = %thrown7
+thrown9.then:                                     ; preds = %thrown9
   store i1 false, i1* @ucg.thrown, align 1
   store i1 true, i1* @ucg.thrown, align 1
   ret void
 
-endthrown:                                        ; preds = %thrown7
+endthrown:                                        ; preds = %thrown9
   br label %endif
 
-endif:                                            ; preds = %endthrown, %if6
+endif:                                            ; preds = %endthrown, %if8
   %"*self6" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self6", i32 0, i32 0
   %"*self7" = load %String*, %String** %self, align 8
@@ -1045,55 +1094,6 @@ endif:                                            ; preds = %endthrown, %if6
   %"$*self.count12" = load i32, i32* %"*self.count11", align 4
   %ADD13 = add i32 %"$*self.count12", 1
   store i32 %ADD13, i32* %"*self.count11", align 4
-  ret void
-}
-
-define void @String.clear(%String* %0) {
-entry:
-  %self = alloca %String*, align 8
-  store %String* %0, %String** %self, align 8
-  br label %if8
-
-if8:                                              ; preds = %entry
-  %"*self" = load %String*, %String** %self, align 8
-  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
-  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
-  %EQ = icmp eq i32 %"$*self.cap", 0
-  br i1 %EQ, label %if8.then, label %endif
-
-if8.then:                                         ; preds = %if8
-  %"*self1" = load %String*, %String** %self, align 8
-  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
-  store i32 0, i32* %"*self.count", align 4
-  br label %endif
-
-endif:                                            ; preds = %if8.then, %if8
-  br label %while9
-
-while9:                                           ; preds = %while9.then, %endif
-  %"*self2" = load %String*, %String** %self, align 8
-  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
-  %"$*self.count" = load i32, i32* %"*self.count3", align 4
-  %GT = icmp sgt i32 %"$*self.count", 0
-  br i1 %GT, label %while9.then, label %endloop
-
-while9.then:                                      ; preds = %while9
-  %"*self4" = load %String*, %String** %self, align 8
-  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
-  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
-  %SUB = sub i32 %"$*self.count6", 1
-  store i32 %SUB, i32* %"*self.count5", align 4
-  %"*self7" = load %String*, %String** %self, align 8
-  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
-  %"*self8" = load %String*, %String** %self, align 8
-  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
-  %"$*self.data" = load i8*, i8** %"*self.data", align 8
-  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
-  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
-  store i8 0, i8* %"*self.data[]", align 1
-  br label %while9
-
-endloop:                                          ; preds = %while9
   ret void
 }
 
@@ -1273,7 +1273,7 @@ while17.then:                                     ; preds = %while17
   %"$i2" = load i32, i32* %i, align 4
   %"text[]3" = getelementptr inbounds i8, i8* %"$text1", i32 %"$i2"
   %"$text[]4" = load i8, i8* %"text[]3", align 1
-  call void @String.push_back(%String* %"*self", i8 %"$text[]4")
+  call void @String.append(%String* %"*self", i8 %"$text[]4")
   br label %thrown18
 
 thrown18:                                         ; preds = %while17.then
@@ -1295,7 +1295,7 @@ endloop:                                          ; preds = %while17
   ret void
 }
 
-define i8* @String.c_str(%String* %0) {
+define i8* @String.chars(%String* %0) {
 entry:
   %self = alloca %String*, align 8
   store %String* %0, %String** %self, align 8
@@ -1385,7 +1385,7 @@ entry:
   store %Error* %0, %Error** %error, align 8
   %"*error" = load %Error*, %Error** %error, align 8
   %"*error.message" = getelementptr inbounds %Error, %Error* %"*error", i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %"*error.message")
+  %call.String.chars = call i8* @String.chars(%String* %"*error.message")
   br label %thrown22
 
 thrown22:                                         ; preds = %entry
@@ -1398,7 +1398,7 @@ thrown22.then:                                    ; preds = %thrown22
   ret i32 0
 
 endthrown:                                        ; preds = %thrown22
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.chars)
   ret i32 1
 }
 
@@ -1507,7 +1507,7 @@ catch29.then:                                     ; preds = %catch29
   %"$*error.at" = load %Error, %Error* %"*error.at", align 8
   store %Error %"$*error.at", %Error* %e, align 8
   %e.message = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %e.message)
+  %call.String.chars = call i8* @String.chars(%String* %e.message)
   br label %thrown30
 
 thrown30:                                         ; preds = %catch29.then
@@ -1522,7 +1522,7 @@ thrown30.then:                                    ; preds = %thrown30
   br label %endtry2
 
 endthrown1:                                       ; preds = %thrown30
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), i8* %call.String.chars)
   %e.message8 = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
   call void @String.drop(%String* %e.message8)
   br label %endcatch
@@ -1639,7 +1639,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @str.3 = private unnamed_addr constant [7 x i8] c"second\00", align 1
 @str.4 = private unnamed_addr constant [10 x i8] c"main: %s\0A\00", align 1
 
-define i8* @"alloc<i8>"(i32 %0) {
+define i8* @"new<i8>"(i32 %0) {
 entry:
   %count = alloca i32, align 4
   store i32 %0, i32* %count, align 4
@@ -1717,7 +1717,7 @@ if1.then:                                         ; preds = %if1
 
 endif1:                                           ; preds = %if1
   %"$cap10" = load i32, i32* %cap, align 4
-  %"call.alloc<i8>" = call i8* @"alloc<i8>"(i32 %"$cap10")
+  %"call.new<i8>" = call i8* @"new<i8>"(i32 %"$cap10")
   br label %thrown2
 
 thrown2:                                          ; preds = %endif1
@@ -1730,7 +1730,7 @@ thrown2.then:                                     ; preds = %thrown2
   ret void
 
 endthrown:                                        ; preds = %thrown2
-  store i8* %"call.alloc<i8>", i8** %bigger, align 8
+  store i8* %"call.new<i8>", i8** %bigger, align 8
   %"*self11" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self11", i32 0, i32 0
   %"*self12" = load %String*, %String** %self, align 8
@@ -1791,15 +1791,64 @@ endif4:                                           ; preds = %endthrown3, %if4
   ret void
 }
 
-define void @String.push_back(%String* %0, i8 %1) {
+define void @String.clear(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  br label %if6
+
+if6:                                              ; preds = %entry
+  %"*self" = load %String*, %String** %self, align 8
+  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
+  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
+  %EQ = icmp eq i32 %"$*self.cap", 0
+  br i1 %EQ, label %if6.then, label %endif
+
+if6.then:                                         ; preds = %if6
+  %"*self1" = load %String*, %String** %self, align 8
+  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
+  store i32 0, i32* %"*self.count", align 4
+  br label %endif
+
+endif:                                            ; preds = %if6.then, %if6
+  br label %while7
+
+while7:                                           ; preds = %while7.then, %endif
+  %"*self2" = load %String*, %String** %self, align 8
+  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
+  %"$*self.count" = load i32, i32* %"*self.count3", align 4
+  %GT = icmp sgt i32 %"$*self.count", 0
+  br i1 %GT, label %while7.then, label %endloop
+
+while7.then:                                      ; preds = %while7
+  %"*self4" = load %String*, %String** %self, align 8
+  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
+  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
+  %SUB = sub i32 %"$*self.count6", 1
+  store i32 %SUB, i32* %"*self.count5", align 4
+  %"*self7" = load %String*, %String** %self, align 8
+  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
+  %"*self8" = load %String*, %String** %self, align 8
+  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
+  %"$*self.data" = load i8*, i8** %"*self.data", align 8
+  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
+  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
+  store i8 0, i8* %"*self.data[]", align 1
+  br label %while7
+
+endloop:                                          ; preds = %while7
+  ret void
+}
+
+define void @String.append(%String* %0, i8 %1) {
 entry:
   %self = alloca %String*, align 8
   %value = alloca i8, align 1
   store %String* %0, %String** %self, align 8
   store i8 %1, i8* %value, align 1
-  br label %if6
+  br label %if8
 
-if6:                                              ; preds = %entry
+if8:                                              ; preds = %entry
   %"*self" = load %String*, %String** %self, align 8
   %"*self.count" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 1
   %"*self1" = load %String*, %String** %self, align 8
@@ -1807,9 +1856,9 @@ if6:                                              ; preds = %entry
   %"$*self.count" = load i32, i32* %"*self.count", align 4
   %"$*self.cap" = load i32, i32* %"*self.cap", align 4
   %GE = icmp sge i32 %"$*self.count", %"$*self.cap"
-  br i1 %GE, label %if6.then, label %endif
+  br i1 %GE, label %if8.then, label %endif
 
-if6.then:                                         ; preds = %if6
+if8.then:                                         ; preds = %if8
   %"*self2" = load %String*, %String** %self, align 8
   %"*self3" = load %String*, %String** %self, align 8
   %"*self.count4" = getelementptr inbounds %String, %String* %"*self3", i32 0, i32 1
@@ -1817,21 +1866,21 @@ if6.then:                                         ; preds = %if6
   %MUL = mul i32 %"$*self.count5", 2
   %ADD = add i32 %MUL, 4
   call void @String.reserve(%String* %"*self2", i32 %ADD)
-  br label %thrown7
+  br label %thrown9
 
-thrown7:                                          ; preds = %if6.then
+thrown9:                                          ; preds = %if8.then
   %"$ucg.thrown" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown", label %thrown7.then, label %endthrown
+  br i1 %"$ucg.thrown", label %thrown9.then, label %endthrown
 
-thrown7.then:                                     ; preds = %thrown7
+thrown9.then:                                     ; preds = %thrown9
   store i1 false, i1* @ucg.thrown, align 1
   store i1 true, i1* @ucg.thrown, align 1
   ret void
 
-endthrown:                                        ; preds = %thrown7
+endthrown:                                        ; preds = %thrown9
   br label %endif
 
-endif:                                            ; preds = %endthrown, %if6
+endif:                                            ; preds = %endthrown, %if8
   %"*self6" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self6", i32 0, i32 0
   %"*self7" = load %String*, %String** %self, align 8
@@ -1846,55 +1895,6 @@ endif:                                            ; preds = %endthrown, %if6
   %"$*self.count12" = load i32, i32* %"*self.count11", align 4
   %ADD13 = add i32 %"$*self.count12", 1
   store i32 %ADD13, i32* %"*self.count11", align 4
-  ret void
-}
-
-define void @String.clear(%String* %0) {
-entry:
-  %self = alloca %String*, align 8
-  store %String* %0, %String** %self, align 8
-  br label %if8
-
-if8:                                              ; preds = %entry
-  %"*self" = load %String*, %String** %self, align 8
-  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
-  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
-  %EQ = icmp eq i32 %"$*self.cap", 0
-  br i1 %EQ, label %if8.then, label %endif
-
-if8.then:                                         ; preds = %if8
-  %"*self1" = load %String*, %String** %self, align 8
-  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
-  store i32 0, i32* %"*self.count", align 4
-  br label %endif
-
-endif:                                            ; preds = %if8.then, %if8
-  br label %while9
-
-while9:                                           ; preds = %while9.then, %endif
-  %"*self2" = load %String*, %String** %self, align 8
-  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
-  %"$*self.count" = load i32, i32* %"*self.count3", align 4
-  %GT = icmp sgt i32 %"$*self.count", 0
-  br i1 %GT, label %while9.then, label %endloop
-
-while9.then:                                      ; preds = %while9
-  %"*self4" = load %String*, %String** %self, align 8
-  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
-  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
-  %SUB = sub i32 %"$*self.count6", 1
-  store i32 %SUB, i32* %"*self.count5", align 4
-  %"*self7" = load %String*, %String** %self, align 8
-  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
-  %"*self8" = load %String*, %String** %self, align 8
-  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
-  %"$*self.data" = load i8*, i8** %"*self.data", align 8
-  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
-  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
-  store i8 0, i8* %"*self.data[]", align 1
-  br label %while9
-
-endloop:                                          ; preds = %while9
   ret void
 }
 
@@ -2074,7 +2074,7 @@ while17.then:                                     ; preds = %while17
   %"$i2" = load i32, i32* %i, align 4
   %"text[]3" = getelementptr inbounds i8, i8* %"$text1", i32 %"$i2"
   %"$text[]4" = load i8, i8* %"text[]3", align 1
-  call void @String.push_back(%String* %"*self", i8 %"$text[]4")
+  call void @String.append(%String* %"*self", i8 %"$text[]4")
   br label %thrown18
 
 thrown18:                                         ; preds = %while17.then
@@ -2096,7 +2096,7 @@ endloop:                                          ; preds = %while17
   ret void
 }
 
-define i8* @String.c_str(%String* %0) {
+define i8* @String.chars(%String* %0) {
 entry:
   %self = alloca %String*, align 8
   store %String* %0, %String** %self, align 8
@@ -2186,7 +2186,7 @@ entry:
   store %Error* %0, %Error** %error, align 8
   %"*error" = load %Error*, %Error** %error, align 8
   %"*error.message" = getelementptr inbounds %Error, %Error* %"*error", i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %"*error.message")
+  %call.String.chars = call i8* @String.chars(%String* %"*error.message")
   br label %thrown22
 
 thrown22:                                         ; preds = %entry
@@ -2199,7 +2199,7 @@ thrown22.then:                                    ; preds = %thrown22
   ret i32 0
 
 endthrown:                                        ; preds = %thrown22
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.chars)
   ret i32 1
 }
 
@@ -2266,7 +2266,7 @@ catch26.then:                                     ; preds = %catch26
   %"$*error.at" = load %Error, %Error* %"*error.at8", align 8
   store %Error %"$*error.at", %Error* %e, align 8
   %e.message = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %e.message)
+  %call.String.chars = call i8* @String.chars(%String* %e.message)
   br label %thrown27
 
 thrown27:                                         ; preds = %catch26.then
@@ -2281,7 +2281,7 @@ thrown27.then:                                    ; preds = %thrown27
   ret void
 
 endthrown2:                                       ; preds = %thrown27
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.2, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.2, i32 0, i32 0), i8* %call.String.chars)
   %call.String.create11 = call %String @String.create(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.3, i32 0, i32 0))
   br label %thrown28
 
@@ -2387,7 +2387,7 @@ catch34.then:                                     ; preds = %catch34
   %"$*error.at" = load %Error, %Error* %"*error.at", align 8
   store %Error %"$*error.at", %Error* %e, align 8
   %e.message = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %e.message)
+  %call.String.chars = call i8* @String.chars(%String* %e.message)
   br label %thrown35
 
 thrown35:                                         ; preds = %catch34.then
@@ -2402,7 +2402,7 @@ thrown35.then:                                    ; preds = %thrown35
   br label %endtry2
 
 endthrown1:                                       ; preds = %thrown35
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.4, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.4, i32 0, i32 0), i8* %call.String.chars)
   %e.message8 = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
   call void @String.drop(%String* %e.message8)
   br label %endcatch
@@ -2512,7 +2512,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @str.2 = private unnamed_addr constant [11 x i8] c"inner: %s\0A\00", align 1
 @str.3 = private unnamed_addr constant [11 x i8] c"outer: %s\0A\00", align 1
 
-define i8* @"alloc<i8>"(i32 %0) {
+define i8* @"new<i8>"(i32 %0) {
 entry:
   %count = alloca i32, align 4
   store i32 %0, i32* %count, align 4
@@ -2590,7 +2590,7 @@ if1.then:                                         ; preds = %if1
 
 endif1:                                           ; preds = %if1
   %"$cap10" = load i32, i32* %cap, align 4
-  %"call.alloc<i8>" = call i8* @"alloc<i8>"(i32 %"$cap10")
+  %"call.new<i8>" = call i8* @"new<i8>"(i32 %"$cap10")
   br label %thrown2
 
 thrown2:                                          ; preds = %endif1
@@ -2603,7 +2603,7 @@ thrown2.then:                                     ; preds = %thrown2
   ret void
 
 endthrown:                                        ; preds = %thrown2
-  store i8* %"call.alloc<i8>", i8** %bigger, align 8
+  store i8* %"call.new<i8>", i8** %bigger, align 8
   %"*self11" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self11", i32 0, i32 0
   %"*self12" = load %String*, %String** %self, align 8
@@ -2664,15 +2664,64 @@ endif4:                                           ; preds = %endthrown3, %if4
   ret void
 }
 
-define void @String.push_back(%String* %0, i8 %1) {
+define void @String.clear(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  br label %if6
+
+if6:                                              ; preds = %entry
+  %"*self" = load %String*, %String** %self, align 8
+  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
+  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
+  %EQ = icmp eq i32 %"$*self.cap", 0
+  br i1 %EQ, label %if6.then, label %endif
+
+if6.then:                                         ; preds = %if6
+  %"*self1" = load %String*, %String** %self, align 8
+  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
+  store i32 0, i32* %"*self.count", align 4
+  br label %endif
+
+endif:                                            ; preds = %if6.then, %if6
+  br label %while7
+
+while7:                                           ; preds = %while7.then, %endif
+  %"*self2" = load %String*, %String** %self, align 8
+  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
+  %"$*self.count" = load i32, i32* %"*self.count3", align 4
+  %GT = icmp sgt i32 %"$*self.count", 0
+  br i1 %GT, label %while7.then, label %endloop
+
+while7.then:                                      ; preds = %while7
+  %"*self4" = load %String*, %String** %self, align 8
+  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
+  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
+  %SUB = sub i32 %"$*self.count6", 1
+  store i32 %SUB, i32* %"*self.count5", align 4
+  %"*self7" = load %String*, %String** %self, align 8
+  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
+  %"*self8" = load %String*, %String** %self, align 8
+  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
+  %"$*self.data" = load i8*, i8** %"*self.data", align 8
+  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
+  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
+  store i8 0, i8* %"*self.data[]", align 1
+  br label %while7
+
+endloop:                                          ; preds = %while7
+  ret void
+}
+
+define void @String.append(%String* %0, i8 %1) {
 entry:
   %self = alloca %String*, align 8
   %value = alloca i8, align 1
   store %String* %0, %String** %self, align 8
   store i8 %1, i8* %value, align 1
-  br label %if6
+  br label %if8
 
-if6:                                              ; preds = %entry
+if8:                                              ; preds = %entry
   %"*self" = load %String*, %String** %self, align 8
   %"*self.count" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 1
   %"*self1" = load %String*, %String** %self, align 8
@@ -2680,9 +2729,9 @@ if6:                                              ; preds = %entry
   %"$*self.count" = load i32, i32* %"*self.count", align 4
   %"$*self.cap" = load i32, i32* %"*self.cap", align 4
   %GE = icmp sge i32 %"$*self.count", %"$*self.cap"
-  br i1 %GE, label %if6.then, label %endif
+  br i1 %GE, label %if8.then, label %endif
 
-if6.then:                                         ; preds = %if6
+if8.then:                                         ; preds = %if8
   %"*self2" = load %String*, %String** %self, align 8
   %"*self3" = load %String*, %String** %self, align 8
   %"*self.count4" = getelementptr inbounds %String, %String* %"*self3", i32 0, i32 1
@@ -2690,21 +2739,21 @@ if6.then:                                         ; preds = %if6
   %MUL = mul i32 %"$*self.count5", 2
   %ADD = add i32 %MUL, 4
   call void @String.reserve(%String* %"*self2", i32 %ADD)
-  br label %thrown7
+  br label %thrown9
 
-thrown7:                                          ; preds = %if6.then
+thrown9:                                          ; preds = %if8.then
   %"$ucg.thrown" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown", label %thrown7.then, label %endthrown
+  br i1 %"$ucg.thrown", label %thrown9.then, label %endthrown
 
-thrown7.then:                                     ; preds = %thrown7
+thrown9.then:                                     ; preds = %thrown9
   store i1 false, i1* @ucg.thrown, align 1
   store i1 true, i1* @ucg.thrown, align 1
   ret void
 
-endthrown:                                        ; preds = %thrown7
+endthrown:                                        ; preds = %thrown9
   br label %endif
 
-endif:                                            ; preds = %endthrown, %if6
+endif:                                            ; preds = %endthrown, %if8
   %"*self6" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self6", i32 0, i32 0
   %"*self7" = load %String*, %String** %self, align 8
@@ -2719,55 +2768,6 @@ endif:                                            ; preds = %endthrown, %if6
   %"$*self.count12" = load i32, i32* %"*self.count11", align 4
   %ADD13 = add i32 %"$*self.count12", 1
   store i32 %ADD13, i32* %"*self.count11", align 4
-  ret void
-}
-
-define void @String.clear(%String* %0) {
-entry:
-  %self = alloca %String*, align 8
-  store %String* %0, %String** %self, align 8
-  br label %if8
-
-if8:                                              ; preds = %entry
-  %"*self" = load %String*, %String** %self, align 8
-  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
-  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
-  %EQ = icmp eq i32 %"$*self.cap", 0
-  br i1 %EQ, label %if8.then, label %endif
-
-if8.then:                                         ; preds = %if8
-  %"*self1" = load %String*, %String** %self, align 8
-  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
-  store i32 0, i32* %"*self.count", align 4
-  br label %endif
-
-endif:                                            ; preds = %if8.then, %if8
-  br label %while9
-
-while9:                                           ; preds = %while9.then, %endif
-  %"*self2" = load %String*, %String** %self, align 8
-  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
-  %"$*self.count" = load i32, i32* %"*self.count3", align 4
-  %GT = icmp sgt i32 %"$*self.count", 0
-  br i1 %GT, label %while9.then, label %endloop
-
-while9.then:                                      ; preds = %while9
-  %"*self4" = load %String*, %String** %self, align 8
-  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
-  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
-  %SUB = sub i32 %"$*self.count6", 1
-  store i32 %SUB, i32* %"*self.count5", align 4
-  %"*self7" = load %String*, %String** %self, align 8
-  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
-  %"*self8" = load %String*, %String** %self, align 8
-  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
-  %"$*self.data" = load i8*, i8** %"*self.data", align 8
-  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
-  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
-  store i8 0, i8* %"*self.data[]", align 1
-  br label %while9
-
-endloop:                                          ; preds = %while9
   ret void
 }
 
@@ -2947,7 +2947,7 @@ while17.then:                                     ; preds = %while17
   %"$i2" = load i32, i32* %i, align 4
   %"text[]3" = getelementptr inbounds i8, i8* %"$text1", i32 %"$i2"
   %"$text[]4" = load i8, i8* %"text[]3", align 1
-  call void @String.push_back(%String* %"*self", i8 %"$text[]4")
+  call void @String.append(%String* %"*self", i8 %"$text[]4")
   br label %thrown18
 
 thrown18:                                         ; preds = %while17.then
@@ -2969,7 +2969,7 @@ endloop:                                          ; preds = %while17
   ret void
 }
 
-define i8* @String.c_str(%String* %0) {
+define i8* @String.chars(%String* %0) {
 entry:
   %self = alloca %String*, align 8
   store %String* %0, %String** %self, align 8
@@ -3059,7 +3059,7 @@ entry:
   store %Error* %0, %Error** %error, align 8
   %"*error" = load %Error*, %Error** %error, align 8
   %"*error.message" = getelementptr inbounds %Error, %Error* %"*error", i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %"*error.message")
+  %call.String.chars = call i8* @String.chars(%String* %"*error.message")
   br label %thrown22
 
 thrown22:                                         ; preds = %entry
@@ -3072,7 +3072,7 @@ thrown22.then:                                    ; preds = %thrown22
   ret i32 0
 
 endthrown:                                        ; preds = %thrown22
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.chars)
   ret i32 1
 }
 
@@ -3153,7 +3153,7 @@ catch28.then:                                     ; preds = %catch28
   %"$*error.at" = load %Error, %Error* %"*error.at13", align 8
   store %Error %"$*error.at", %Error* %e, align 8
   %e.message = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %e.message)
+  %call.String.chars = call i8* @String.chars(%String* %e.message)
   br label %thrown29
 
 thrown29:                                         ; preds = %catch28.then
@@ -3168,7 +3168,7 @@ thrown29.then:                                    ; preds = %thrown29
   br label %endtry3
 
 endthrown2:                                       ; preds = %thrown29
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.2, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.2, i32 0, i32 0), i8* %call.String.chars)
   %e.message16 = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
   call void @String.drop(%String* %e.message16)
   br label %endcatch
@@ -3205,7 +3205,7 @@ catch31.then:                                     ; preds = %catch31
   %"$*error.at25" = load %Error, %Error* %"*error.at24", align 8
   store %Error %"$*error.at25", %Error* %e22, align 8
   %e.message26 = getelementptr inbounds %Error, %Error* %e22, i32 0, i32 0
-  %call.String.c_str27 = call i8* @String.c_str(%String* %e.message26)
+  %call.String.chars27 = call i8* @String.chars(%String* %e.message26)
   br label %thrown32
 
 thrown32:                                         ; preds = %catch31.then
@@ -3220,7 +3220,7 @@ thrown32.then:                                    ; preds = %thrown32
   br label %endtry7
 
 endthrown4:                                       ; preds = %thrown32
-  %call.dprintf30 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.3, i32 0, i32 0), i8* %call.String.c_str27)
+  %call.dprintf30 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.3, i32 0, i32 0), i8* %call.String.chars27)
   %e.message31 = getelementptr inbounds %Error, %Error* %e22, i32 0, i32 0
   call void @String.drop(%String* %e.message31)
   br label %endcatch5
@@ -3328,7 +3328,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @str = private unnamed_addr constant [3 x i8] c"%s\00", align 1
 @str.1 = private unnamed_addr constant [10 x i8] c"ret = %d\0A\00", align 1
 
-define i8* @"alloc<i8>"(i32 %0) {
+define i8* @"new<i8>"(i32 %0) {
 entry:
   %count = alloca i32, align 4
   store i32 %0, i32* %count, align 4
@@ -3406,7 +3406,7 @@ if1.then:                                         ; preds = %if1
 
 endif1:                                           ; preds = %if1
   %"$cap10" = load i32, i32* %cap, align 4
-  %"call.alloc<i8>" = call i8* @"alloc<i8>"(i32 %"$cap10")
+  %"call.new<i8>" = call i8* @"new<i8>"(i32 %"$cap10")
   br label %thrown2
 
 thrown2:                                          ; preds = %endif1
@@ -3419,7 +3419,7 @@ thrown2.then:                                     ; preds = %thrown2
   ret void
 
 endthrown:                                        ; preds = %thrown2
-  store i8* %"call.alloc<i8>", i8** %bigger, align 8
+  store i8* %"call.new<i8>", i8** %bigger, align 8
   %"*self11" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self11", i32 0, i32 0
   %"*self12" = load %String*, %String** %self, align 8
@@ -3579,7 +3579,7 @@ endif:                                            ; preds = %endthrown1, %if9
   ret void
 }
 
-define i8* @String.c_str(%String* %0) {
+define i8* @String.chars(%String* %0) {
 entry:
   %self = alloca %String*, align 8
   store %String* %0, %String** %self, align 8
@@ -3621,7 +3621,7 @@ entry:
   store %Error* %0, %Error** %error, align 8
   %"*error" = load %Error*, %Error** %error, align 8
   %"*error.message" = getelementptr inbounds %Error, %Error* %"*error", i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %"*error.message")
+  %call.String.chars = call i8* @String.chars(%String* %"*error.message")
   br label %thrown12
 
 thrown12:                                         ; preds = %entry
@@ -3634,7 +3634,7 @@ thrown12.then:                                    ; preds = %thrown12
   ret i32 0
 
 endthrown:                                        ; preds = %thrown12
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.chars)
   ret i32 1
 }
 
@@ -3805,7 +3805,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @str.2 = private unnamed_addr constant [3 x i8] c"x\0A\00", align 1
 @str.3 = private unnamed_addr constant [6 x i8] c"done\0A\00", align 1
 
-define i8* @"alloc<i8>"(i32 %0) {
+define i8* @"new<i8>"(i32 %0) {
 entry:
   %count = alloca i32, align 4
   store i32 %0, i32* %count, align 4
@@ -3883,7 +3883,7 @@ if1.then:                                         ; preds = %if1
 
 endif1:                                           ; preds = %if1
   %"$cap10" = load i32, i32* %cap, align 4
-  %"call.alloc<i8>" = call i8* @"alloc<i8>"(i32 %"$cap10")
+  %"call.new<i8>" = call i8* @"new<i8>"(i32 %"$cap10")
   br label %thrown2
 
 thrown2:                                          ; preds = %endif1
@@ -3896,7 +3896,7 @@ thrown2.then:                                     ; preds = %thrown2
   ret void
 
 endthrown:                                        ; preds = %thrown2
-  store i8* %"call.alloc<i8>", i8** %bigger, align 8
+  store i8* %"call.new<i8>", i8** %bigger, align 8
   %"*self11" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self11", i32 0, i32 0
   %"*self12" = load %String*, %String** %self, align 8
@@ -4056,7 +4056,7 @@ endif:                                            ; preds = %endthrown1, %if9
   ret void
 }
 
-define i8* @String.c_str(%String* %0) {
+define i8* @String.chars(%String* %0) {
 entry:
   %self = alloca %String*, align 8
   store %String* %0, %String** %self, align 8
@@ -4098,7 +4098,7 @@ entry:
   store %Error* %0, %Error** %error, align 8
   %"*error" = load %Error*, %Error** %error, align 8
   %"*error.message" = getelementptr inbounds %Error, %Error* %"*error", i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %"*error.message")
+  %call.String.chars = call i8* @String.chars(%String* %"*error.message")
   br label %thrown12
 
 thrown12:                                         ; preds = %entry
@@ -4111,7 +4111,7 @@ thrown12.then:                                    ; preds = %thrown12
   ret i32 0
 
 endthrown:                                        ; preds = %thrown12
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.chars)
   ret i32 1
 }
 
@@ -4283,7 +4283,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @str = private unnamed_addr constant [3 x i8] c"%s\00", align 1
 @str.1 = private unnamed_addr constant [10 x i8] c"uncaught\0A\00", align 1
 
-define i8* @"alloc<i8>"(i32 %0) {
+define i8* @"new<i8>"(i32 %0) {
 entry:
   %count = alloca i32, align 4
   store i32 %0, i32* %count, align 4
@@ -4361,7 +4361,7 @@ if1.then:                                         ; preds = %if1
 
 endif1:                                           ; preds = %if1
   %"$cap10" = load i32, i32* %cap, align 4
-  %"call.alloc<i8>" = call i8* @"alloc<i8>"(i32 %"$cap10")
+  %"call.new<i8>" = call i8* @"new<i8>"(i32 %"$cap10")
   br label %thrown2
 
 thrown2:                                          ; preds = %endif1
@@ -4374,7 +4374,7 @@ thrown2.then:                                     ; preds = %thrown2
   ret void
 
 endthrown:                                        ; preds = %thrown2
-  store i8* %"call.alloc<i8>", i8** %bigger, align 8
+  store i8* %"call.new<i8>", i8** %bigger, align 8
   %"*self11" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self11", i32 0, i32 0
   %"*self12" = load %String*, %String** %self, align 8
@@ -4435,15 +4435,64 @@ endif4:                                           ; preds = %endthrown3, %if4
   ret void
 }
 
-define void @String.push_back(%String* %0, i8 %1) {
+define void @String.clear(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  br label %if6
+
+if6:                                              ; preds = %entry
+  %"*self" = load %String*, %String** %self, align 8
+  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
+  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
+  %EQ = icmp eq i32 %"$*self.cap", 0
+  br i1 %EQ, label %if6.then, label %endif
+
+if6.then:                                         ; preds = %if6
+  %"*self1" = load %String*, %String** %self, align 8
+  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
+  store i32 0, i32* %"*self.count", align 4
+  br label %endif
+
+endif:                                            ; preds = %if6.then, %if6
+  br label %while7
+
+while7:                                           ; preds = %while7.then, %endif
+  %"*self2" = load %String*, %String** %self, align 8
+  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
+  %"$*self.count" = load i32, i32* %"*self.count3", align 4
+  %GT = icmp sgt i32 %"$*self.count", 0
+  br i1 %GT, label %while7.then, label %endloop
+
+while7.then:                                      ; preds = %while7
+  %"*self4" = load %String*, %String** %self, align 8
+  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
+  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
+  %SUB = sub i32 %"$*self.count6", 1
+  store i32 %SUB, i32* %"*self.count5", align 4
+  %"*self7" = load %String*, %String** %self, align 8
+  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
+  %"*self8" = load %String*, %String** %self, align 8
+  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
+  %"$*self.data" = load i8*, i8** %"*self.data", align 8
+  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
+  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
+  store i8 0, i8* %"*self.data[]", align 1
+  br label %while7
+
+endloop:                                          ; preds = %while7
+  ret void
+}
+
+define void @String.append(%String* %0, i8 %1) {
 entry:
   %self = alloca %String*, align 8
   %value = alloca i8, align 1
   store %String* %0, %String** %self, align 8
   store i8 %1, i8* %value, align 1
-  br label %if6
+  br label %if8
 
-if6:                                              ; preds = %entry
+if8:                                              ; preds = %entry
   %"*self" = load %String*, %String** %self, align 8
   %"*self.count" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 1
   %"*self1" = load %String*, %String** %self, align 8
@@ -4451,9 +4500,9 @@ if6:                                              ; preds = %entry
   %"$*self.count" = load i32, i32* %"*self.count", align 4
   %"$*self.cap" = load i32, i32* %"*self.cap", align 4
   %GE = icmp sge i32 %"$*self.count", %"$*self.cap"
-  br i1 %GE, label %if6.then, label %endif
+  br i1 %GE, label %if8.then, label %endif
 
-if6.then:                                         ; preds = %if6
+if8.then:                                         ; preds = %if8
   %"*self2" = load %String*, %String** %self, align 8
   %"*self3" = load %String*, %String** %self, align 8
   %"*self.count4" = getelementptr inbounds %String, %String* %"*self3", i32 0, i32 1
@@ -4461,21 +4510,21 @@ if6.then:                                         ; preds = %if6
   %MUL = mul i32 %"$*self.count5", 2
   %ADD = add i32 %MUL, 4
   call void @String.reserve(%String* %"*self2", i32 %ADD)
-  br label %thrown7
+  br label %thrown9
 
-thrown7:                                          ; preds = %if6.then
+thrown9:                                          ; preds = %if8.then
   %"$ucg.thrown" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown", label %thrown7.then, label %endthrown
+  br i1 %"$ucg.thrown", label %thrown9.then, label %endthrown
 
-thrown7.then:                                     ; preds = %thrown7
+thrown9.then:                                     ; preds = %thrown9
   store i1 false, i1* @ucg.thrown, align 1
   store i1 true, i1* @ucg.thrown, align 1
   ret void
 
-endthrown:                                        ; preds = %thrown7
+endthrown:                                        ; preds = %thrown9
   br label %endif
 
-endif:                                            ; preds = %endthrown, %if6
+endif:                                            ; preds = %endthrown, %if8
   %"*self6" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self6", i32 0, i32 0
   %"*self7" = load %String*, %String** %self, align 8
@@ -4490,55 +4539,6 @@ endif:                                            ; preds = %endthrown, %if6
   %"$*self.count12" = load i32, i32* %"*self.count11", align 4
   %ADD13 = add i32 %"$*self.count12", 1
   store i32 %ADD13, i32* %"*self.count11", align 4
-  ret void
-}
-
-define void @String.clear(%String* %0) {
-entry:
-  %self = alloca %String*, align 8
-  store %String* %0, %String** %self, align 8
-  br label %if8
-
-if8:                                              ; preds = %entry
-  %"*self" = load %String*, %String** %self, align 8
-  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
-  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
-  %EQ = icmp eq i32 %"$*self.cap", 0
-  br i1 %EQ, label %if8.then, label %endif
-
-if8.then:                                         ; preds = %if8
-  %"*self1" = load %String*, %String** %self, align 8
-  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
-  store i32 0, i32* %"*self.count", align 4
-  br label %endif
-
-endif:                                            ; preds = %if8.then, %if8
-  br label %while9
-
-while9:                                           ; preds = %while9.then, %endif
-  %"*self2" = load %String*, %String** %self, align 8
-  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
-  %"$*self.count" = load i32, i32* %"*self.count3", align 4
-  %GT = icmp sgt i32 %"$*self.count", 0
-  br i1 %GT, label %while9.then, label %endloop
-
-while9.then:                                      ; preds = %while9
-  %"*self4" = load %String*, %String** %self, align 8
-  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
-  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
-  %SUB = sub i32 %"$*self.count6", 1
-  store i32 %SUB, i32* %"*self.count5", align 4
-  %"*self7" = load %String*, %String** %self, align 8
-  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
-  %"*self8" = load %String*, %String** %self, align 8
-  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
-  %"$*self.data" = load i8*, i8** %"*self.data", align 8
-  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
-  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
-  store i8 0, i8* %"*self.data[]", align 1
-  br label %while9
-
-endloop:                                          ; preds = %while9
   ret void
 }
 
@@ -4718,7 +4718,7 @@ while17.then:                                     ; preds = %while17
   %"$i2" = load i32, i32* %i, align 4
   %"text[]3" = getelementptr inbounds i8, i8* %"$text1", i32 %"$i2"
   %"$text[]4" = load i8, i8* %"text[]3", align 1
-  call void @String.push_back(%String* %"*self", i8 %"$text[]4")
+  call void @String.append(%String* %"*self", i8 %"$text[]4")
   br label %thrown18
 
 thrown18:                                         ; preds = %while17.then
@@ -4740,7 +4740,7 @@ endloop:                                          ; preds = %while17
   ret void
 }
 
-define i8* @String.c_str(%String* %0) {
+define i8* @String.chars(%String* %0) {
 entry:
   %self = alloca %String*, align 8
   store %String* %0, %String** %self, align 8
@@ -4830,7 +4830,7 @@ entry:
   store %Error* %0, %Error** %error, align 8
   %"*error" = load %Error*, %Error** %error, align 8
   %"*error.message" = getelementptr inbounds %Error, %Error* %"*error", i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %"*error.message")
+  %call.String.chars = call i8* @String.chars(%String* %"*error.message")
   br label %thrown22
 
 thrown22:                                         ; preds = %entry
@@ -4843,7 +4843,7 @@ thrown22.then:                                    ; preds = %thrown22
   ret i32 0
 
 endthrown:                                        ; preds = %thrown22
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.chars)
   ret i32 1
 }
 
@@ -4985,7 +4985,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @str.2 = private unnamed_addr constant [9 x i8] c"code %d\0A\00", align 1
 @str.3 = private unnamed_addr constant [7 x i8] c"after\0A\00", align 1
 
-define i8* @"alloc<i8>"(i32 %0) {
+define i8* @"new<i8>"(i32 %0) {
 entry:
   %count = alloca i32, align 4
   store i32 %0, i32* %count, align 4
@@ -5063,7 +5063,7 @@ if1.then:                                         ; preds = %if1
 
 endif1:                                           ; preds = %if1
   %"$cap10" = load i32, i32* %cap, align 4
-  %"call.alloc<i8>" = call i8* @"alloc<i8>"(i32 %"$cap10")
+  %"call.new<i8>" = call i8* @"new<i8>"(i32 %"$cap10")
   br label %thrown2
 
 thrown2:                                          ; preds = %endif1
@@ -5076,7 +5076,7 @@ thrown2.then:                                     ; preds = %thrown2
   ret void
 
 endthrown:                                        ; preds = %thrown2
-  store i8* %"call.alloc<i8>", i8** %bigger, align 8
+  store i8* %"call.new<i8>", i8** %bigger, align 8
   %"*self11" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self11", i32 0, i32 0
   %"*self12" = load %String*, %String** %self, align 8
@@ -5236,7 +5236,7 @@ endif:                                            ; preds = %endthrown1, %if9
   ret void
 }
 
-define i8* @String.c_str(%String* %0) {
+define i8* @String.chars(%String* %0) {
 entry:
   %self = alloca %String*, align 8
   store %String* %0, %String** %self, align 8
@@ -5278,7 +5278,7 @@ entry:
   store %Error* %0, %Error** %error, align 8
   %"*error" = load %Error*, %Error** %error, align 8
   %"*error.message" = getelementptr inbounds %Error, %Error* %"*error", i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %"*error.message")
+  %call.String.chars = call i8* @String.chars(%String* %"*error.message")
   br label %thrown12
 
 thrown12:                                         ; preds = %entry
@@ -5291,7 +5291,7 @@ thrown12.then:                                    ; preds = %thrown12
   ret i32 0
 
 endthrown:                                        ; preds = %thrown12
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.chars)
   ret i32 1
 }
 
@@ -5358,7 +5358,7 @@ catch16.then:                                     ; preds = %catch16
   %"$*error.at" = load %Error, %Error* %"*error.at", align 8
   store %Error %"$*error.at", %Error* %e, align 8
   %e.message = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %e.message)
+  %call.String.chars = call i8* @String.chars(%String* %e.message)
   br label %thrown17
 
 thrown17:                                         ; preds = %catch16.then
@@ -5373,7 +5373,7 @@ thrown17.then:                                    ; preds = %thrown17
   br label %endtry2
 
 endthrown1:                                       ; preds = %thrown17
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.1, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.1, i32 0, i32 0), i8* %call.String.chars)
   %e.message8 = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
   call void @String.drop(%String* %e.message8)
   br label %endcatch
@@ -5529,7 +5529,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @str.1 = private unnamed_addr constant [2 x i8] c"x\00", align 1
 @str.2 = private unnamed_addr constant [12 x i8] c"caught: %s\0A\00", align 1
 
-define i8* @"alloc<i8>"(i32 %0) {
+define i8* @"new<i8>"(i32 %0) {
 entry:
   %count = alloca i32, align 4
   store i32 %0, i32* %count, align 4
@@ -5607,7 +5607,7 @@ if1.then:                                         ; preds = %if1
 
 endif1:                                           ; preds = %if1
   %"$cap10" = load i32, i32* %cap, align 4
-  %"call.alloc<i8>" = call i8* @"alloc<i8>"(i32 %"$cap10")
+  %"call.new<i8>" = call i8* @"new<i8>"(i32 %"$cap10")
   br label %thrown2
 
 thrown2:                                          ; preds = %endif1
@@ -5620,7 +5620,7 @@ thrown2.then:                                     ; preds = %thrown2
   ret void
 
 endthrown:                                        ; preds = %thrown2
-  store i8* %"call.alloc<i8>", i8** %bigger, align 8
+  store i8* %"call.new<i8>", i8** %bigger, align 8
   %"*self11" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self11", i32 0, i32 0
   %"*self12" = load %String*, %String** %self, align 8
@@ -5681,15 +5681,64 @@ endif4:                                           ; preds = %endthrown3, %if4
   ret void
 }
 
-define void @String.push_back(%String* %0, i8 %1) {
+define void @String.clear(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  br label %if6
+
+if6:                                              ; preds = %entry
+  %"*self" = load %String*, %String** %self, align 8
+  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
+  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
+  %EQ = icmp eq i32 %"$*self.cap", 0
+  br i1 %EQ, label %if6.then, label %endif
+
+if6.then:                                         ; preds = %if6
+  %"*self1" = load %String*, %String** %self, align 8
+  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
+  store i32 0, i32* %"*self.count", align 4
+  br label %endif
+
+endif:                                            ; preds = %if6.then, %if6
+  br label %while7
+
+while7:                                           ; preds = %while7.then, %endif
+  %"*self2" = load %String*, %String** %self, align 8
+  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
+  %"$*self.count" = load i32, i32* %"*self.count3", align 4
+  %GT = icmp sgt i32 %"$*self.count", 0
+  br i1 %GT, label %while7.then, label %endloop
+
+while7.then:                                      ; preds = %while7
+  %"*self4" = load %String*, %String** %self, align 8
+  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
+  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
+  %SUB = sub i32 %"$*self.count6", 1
+  store i32 %SUB, i32* %"*self.count5", align 4
+  %"*self7" = load %String*, %String** %self, align 8
+  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
+  %"*self8" = load %String*, %String** %self, align 8
+  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
+  %"$*self.data" = load i8*, i8** %"*self.data", align 8
+  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
+  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
+  store i8 0, i8* %"*self.data[]", align 1
+  br label %while7
+
+endloop:                                          ; preds = %while7
+  ret void
+}
+
+define void @String.append(%String* %0, i8 %1) {
 entry:
   %self = alloca %String*, align 8
   %value = alloca i8, align 1
   store %String* %0, %String** %self, align 8
   store i8 %1, i8* %value, align 1
-  br label %if6
+  br label %if8
 
-if6:                                              ; preds = %entry
+if8:                                              ; preds = %entry
   %"*self" = load %String*, %String** %self, align 8
   %"*self.count" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 1
   %"*self1" = load %String*, %String** %self, align 8
@@ -5697,9 +5746,9 @@ if6:                                              ; preds = %entry
   %"$*self.count" = load i32, i32* %"*self.count", align 4
   %"$*self.cap" = load i32, i32* %"*self.cap", align 4
   %GE = icmp sge i32 %"$*self.count", %"$*self.cap"
-  br i1 %GE, label %if6.then, label %endif
+  br i1 %GE, label %if8.then, label %endif
 
-if6.then:                                         ; preds = %if6
+if8.then:                                         ; preds = %if8
   %"*self2" = load %String*, %String** %self, align 8
   %"*self3" = load %String*, %String** %self, align 8
   %"*self.count4" = getelementptr inbounds %String, %String* %"*self3", i32 0, i32 1
@@ -5707,21 +5756,21 @@ if6.then:                                         ; preds = %if6
   %MUL = mul i32 %"$*self.count5", 2
   %ADD = add i32 %MUL, 4
   call void @String.reserve(%String* %"*self2", i32 %ADD)
-  br label %thrown7
+  br label %thrown9
 
-thrown7:                                          ; preds = %if6.then
+thrown9:                                          ; preds = %if8.then
   %"$ucg.thrown" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown", label %thrown7.then, label %endthrown
+  br i1 %"$ucg.thrown", label %thrown9.then, label %endthrown
 
-thrown7.then:                                     ; preds = %thrown7
+thrown9.then:                                     ; preds = %thrown9
   store i1 false, i1* @ucg.thrown, align 1
   store i1 true, i1* @ucg.thrown, align 1
   ret void
 
-endthrown:                                        ; preds = %thrown7
+endthrown:                                        ; preds = %thrown9
   br label %endif
 
-endif:                                            ; preds = %endthrown, %if6
+endif:                                            ; preds = %endthrown, %if8
   %"*self6" = load %String*, %String** %self, align 8
   %"*self.data" = getelementptr inbounds %String, %String* %"*self6", i32 0, i32 0
   %"*self7" = load %String*, %String** %self, align 8
@@ -5736,55 +5785,6 @@ endif:                                            ; preds = %endthrown, %if6
   %"$*self.count12" = load i32, i32* %"*self.count11", align 4
   %ADD13 = add i32 %"$*self.count12", 1
   store i32 %ADD13, i32* %"*self.count11", align 4
-  ret void
-}
-
-define void @String.clear(%String* %0) {
-entry:
-  %self = alloca %String*, align 8
-  store %String* %0, %String** %self, align 8
-  br label %if8
-
-if8:                                              ; preds = %entry
-  %"*self" = load %String*, %String** %self, align 8
-  %"*self.cap" = getelementptr inbounds %String, %String* %"*self", i32 0, i32 2
-  %"$*self.cap" = load i32, i32* %"*self.cap", align 4
-  %EQ = icmp eq i32 %"$*self.cap", 0
-  br i1 %EQ, label %if8.then, label %endif
-
-if8.then:                                         ; preds = %if8
-  %"*self1" = load %String*, %String** %self, align 8
-  %"*self.count" = getelementptr inbounds %String, %String* %"*self1", i32 0, i32 1
-  store i32 0, i32* %"*self.count", align 4
-  br label %endif
-
-endif:                                            ; preds = %if8.then, %if8
-  br label %while9
-
-while9:                                           ; preds = %while9.then, %endif
-  %"*self2" = load %String*, %String** %self, align 8
-  %"*self.count3" = getelementptr inbounds %String, %String* %"*self2", i32 0, i32 1
-  %"$*self.count" = load i32, i32* %"*self.count3", align 4
-  %GT = icmp sgt i32 %"$*self.count", 0
-  br i1 %GT, label %while9.then, label %endloop
-
-while9.then:                                      ; preds = %while9
-  %"*self4" = load %String*, %String** %self, align 8
-  %"*self.count5" = getelementptr inbounds %String, %String* %"*self4", i32 0, i32 1
-  %"$*self.count6" = load i32, i32* %"*self.count5", align 4
-  %SUB = sub i32 %"$*self.count6", 1
-  store i32 %SUB, i32* %"*self.count5", align 4
-  %"*self7" = load %String*, %String** %self, align 8
-  %"*self.data" = getelementptr inbounds %String, %String* %"*self7", i32 0, i32 0
-  %"*self8" = load %String*, %String** %self, align 8
-  %"*self.count9" = getelementptr inbounds %String, %String* %"*self8", i32 0, i32 1
-  %"$*self.data" = load i8*, i8** %"*self.data", align 8
-  %"$*self.count10" = load i32, i32* %"*self.count9", align 4
-  %"*self.data[]" = getelementptr inbounds i8, i8* %"$*self.data", i32 %"$*self.count10"
-  store i8 0, i8* %"*self.data[]", align 1
-  br label %while9
-
-endloop:                                          ; preds = %while9
   ret void
 }
 
@@ -5964,7 +5964,7 @@ while17.then:                                     ; preds = %while17
   %"$i2" = load i32, i32* %i, align 4
   %"text[]3" = getelementptr inbounds i8, i8* %"$text1", i32 %"$i2"
   %"$text[]4" = load i8, i8* %"text[]3", align 1
-  call void @String.push_back(%String* %"*self", i8 %"$text[]4")
+  call void @String.append(%String* %"*self", i8 %"$text[]4")
   br label %thrown18
 
 thrown18:                                         ; preds = %while17.then
@@ -5986,7 +5986,7 @@ endloop:                                          ; preds = %while17
   ret void
 }
 
-define i8* @String.c_str(%String* %0) {
+define i8* @String.chars(%String* %0) {
 entry:
   %self = alloca %String*, align 8
   store %String* %0, %String** %self, align 8
@@ -6076,7 +6076,7 @@ entry:
   store %Error* %0, %Error** %error, align 8
   %"*error" = load %Error*, %Error** %error, align 8
   %"*error.message" = getelementptr inbounds %Error, %Error* %"*error", i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %"*error.message")
+  %call.String.chars = call i8* @String.chars(%String* %"*error.message")
   br label %thrown22
 
 thrown22:                                         ; preds = %entry
@@ -6089,7 +6089,7 @@ thrown22.then:                                    ; preds = %thrown22
   ret i32 0
 
 endthrown:                                        ; preds = %thrown22
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %call.String.chars)
   ret i32 1
 }
 
@@ -6180,7 +6180,7 @@ catch28.then:                                     ; preds = %catch28
   %"$*error.at" = load %Error, %Error* %"*error.at", align 8
   store %Error %"$*error.at", %Error* %e, align 8
   %e.message = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
-  %call.String.c_str = call i8* @String.c_str(%String* %e.message)
+  %call.String.chars = call i8* @String.chars(%String* %e.message)
   br label %thrown29
 
 thrown29:                                         ; preds = %catch28.then
@@ -6195,7 +6195,7 @@ thrown29.then:                                    ; preds = %thrown29
   br label %endtry2
 
 endthrown1:                                       ; preds = %thrown29
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), i8* %call.String.c_str)
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), i8* %call.String.chars)
   %e.message8 = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
   call void @String.drop(%String* %e.message8)
   br label %endcatch

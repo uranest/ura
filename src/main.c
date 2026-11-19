@@ -2,7 +2,6 @@
 typedef struct Token Token;
 typedef struct Node Node;
 typedef struct NodePrint NodePrint;
-typedef struct uraError uraError;
 
 #define print(...)  (DEBUG ? _print(stdout, __VA_ARGS__) : 0)
 #define help(...)   _print(stdout, __VA_ARGS__)
@@ -98,16 +97,6 @@ struct Node {
     expand(Node *, temporary_types);
 };
 
-struct uraError {
-    Node *file;
-    Token *token;
-    int s;
-    int e;
-    int line;
-    char *msg;
-    char *help;
-};
-
 struct NodePrint {
     expand(int, depths);
     expand(Node *, nodes);
@@ -116,6 +105,7 @@ struct NodePrint {
 // Global Ura
 struct {
     expand(File *, files);
+    expand(File *, uses);
     File *file;
     int line;
 
@@ -126,8 +116,6 @@ struct {
     expand(Node *, scopes);
     Node *scope;
     Node *types;
-
-    expand(uraError, errors);
 
     int exe_pos;
     bool throws;
@@ -177,6 +165,8 @@ struct {
     { "elif", { .type = ELIF } },
     { "else", { .type = ELSE } },
     { "while", { .type = LOOP } },
+    { "for", { .type = FOR } },
+    { "in", { .type = IN } },
     { "break", { .type = BRK } },
     { "continue", { .type = CNT } },
     { "match", { .type = MATCH } },
@@ -215,7 +205,7 @@ struct {
 
     { ">=", GE },         { "<=", LE },         { ">", GT },
     { "<", LT },          { "==", EQ },         { "!=", NQ },
-    { "!", NOT },
+    { "!", NOT },         { "~", BNOT },
 
     { "=", ASSIGN },      { ",", COMA },        { "&&", AND },
     { "||", OR },         { "&", REF },         { "|", BOR },
@@ -241,6 +231,7 @@ char *binary_ops[LAST + 1] = {
 
     [AND] = "&&",       [OR] = "||",
     [AND_LIT] = "and",  [OR_LIT] = "or",
+    [NEG] = "-",        [BNOT] = "~",
 };
 
 int precedence[LAST + 1] = {
@@ -365,8 +356,8 @@ Token *parse_num(int s, int e, int space) {
     Token *new = new_token(INT, NULL);
     char *buff = ura.file->buff;
 
-    new->num.value = strtol(buff + s, NULL, 10);
-    new->shift = 32;
+    new->num.value = strtoll(buff + s, NULL, 10);
+    new->shift = new->num.value > 2147483647 ? 64 : 32;
     if (memchr(buff + s, '.', e - s)) {
         new->type = FLOAT;
         new->num.real = strtod(buff + s, NULL);
@@ -399,7 +390,6 @@ Token *parse_char(int s, int e, int space) {
     char *buff = ura.file->buff;
 
     char *str = parse_escaped(buff, s + 1, e - 1);
-    // TODO: assert_char
     new->num.value = str[0];
 
     new->line = ura.line;
@@ -413,7 +403,6 @@ Token *parse_char(int s, int e, int space) {
 void tokenize(File *file) {
     ura.file = file;
     int first_token = ura.tokens_count;
-    int first_error = ura.errors_count;
     int s = 0;
     int e = 0;
     int space = 0;
@@ -467,9 +456,7 @@ void tokenize(File *file) {
             }
             if (buff[e] == c)
                 e++; // skip last ' or "
-            int errors = ura.errors_count;
-            check_lexeme(buff, s, e);
-            if (ura.errors_count > errors)
+            if (!check_lexeme(buff, s, e))
                 continue;
             if (c == '"')
                 parse_string(s, e, space);
@@ -488,10 +475,8 @@ void tokenize(File *file) {
                 e++;
         }
         if (e != s) {
-            // TODO:
-            // if (!check_number_fits(s, e, line))
-            //     continue;
-            parse_num(s, e, space);
+            if (check_lexeme(buff, s, e))
+                parse_num(s, e, space);
             continue;
         }
         if (buff[s] == '@' && isalpha(buff[s + 1]))
@@ -529,9 +514,48 @@ void tokenize(File *file) {
         ura.tokens[i]->s += file->start;
         ura.tokens[i]->e += file->start;
     }
-    for (int i = first_error; i < ura.errors_count; i++) {
-        ura.errors[i].s += file->start;
-        ura.errors[i].e += file->start;
+    expand_uses(first_token);
+}
+
+void use_file(Token *use, Token *name) {
+    char *path = find_package(name->chars.value, ura.file);
+    if (!check_package(name, path))
+        return;
+    File *file = new_file(path);
+    open_file(file);
+    if (!check_reuse(name, file))
+        return;
+    file->start = end_of_sources();
+    append(ura.files, file);
+    append(ura.uses, file);
+    File *outer = ura.file;
+    int line = ura.line;
+    int start = ura.tokens_count;
+    ura.line = 1;
+    tokenize(file);
+    ura.file = outer;
+    ura.line = line;
+    ura.uses_count--;
+    for (int i = start; i < ura.tokens_count; i++)
+        ura.tokens[i]->space += use->space;
+}
+
+void expand_uses(int first_token) {
+    int count = ura.tokens_count - first_token;
+    Token **tokens = arena_alloc(count + 1, sizeof(Token *));
+    memcpy(tokens, ura.tokens + first_token, count * sizeof(Token *));
+    ura.tokens_count = first_token;
+    for (int i = 0; i < count; i++) {
+        Token *token = tokens[i];
+        Token *name = i + 1 < count ? tokens[i + 1] : NULL;
+        bool is_inner = token->space > 0 || ura.uses_count > 0;
+        bool is_named = name && name->type == CHARS;
+        if (token->type != USE || !is_inner || !is_named) {
+            append(ura.tokens, token);
+            continue;
+        }
+        use_file(token, name);
+        i++; // SKIP the file name
     }
 }
 
@@ -870,7 +894,7 @@ Node *parse_prime() {
     case SCOPE: {
         node = new_node(token);
         enter_scope(node);
-        char *core = find_package("@/core");
+        char *core = find_package("@/core", NULL);
         if (core)
             parse_package(new_file(core));
         while (peek(0)->type != LAST)
@@ -955,9 +979,10 @@ Node *parse_prime() {
         node = parse_expr(0);
         expect(RPARENT, "expected ')' to close this '('", ")");
         return node;
-    }
-    case SUB: {
-        token->type = NEG;
+    } // clang-format off
+    case SUB: case BNOT: { // clang-format on
+        if (token->type == SUB)
+            token->type = NEG;
         node = new_node(token);
         node->operand = parse_expr(precedence[DOT] - 1);
         return node;
@@ -1051,6 +1076,24 @@ Node *parse_prime() {
             branch->next = parse_block(next());
             branch = branch->next;
         }
+        return node;
+    }
+    case FOR: {
+        node = new_node(token);
+        enter_scope(node);
+        Token *name = peek(0);
+        expect(ID, "expected a name after 'for'", " x");
+        Node *declare = new_node(new_token(DECLARE, name));
+        declare->var = new_node(name);
+        declare->var->token->type = VAR;
+        node->var = declare->var;
+        append(node->children, declare);
+        expect(IN, "expected 'in' after the loop name", " in");
+        node->right = parse_expr(0);
+        expect(DOTS, "expected ':' after the for line", ":");
+        while (inside(token->space))
+            append(node->children, parse_expr(0));
+        exit_scope();
         return node;
     }
     case MATCH: {
@@ -1173,6 +1216,19 @@ Node *parse_prime() {
         expect(RCBRACK, "expected '}' to close the struct value", "}");
         return node;
     }
+    case LBRACK: {
+        node = new_node(token);
+        while (!includes(peek(0)->type, RBRACK, LAST, 0)) {
+            append(node->children, parse_expr(0));
+            if (check_comma(token, peek(0), "elements"))
+                continue;
+            if (peek(0)->type != COMA)
+                break;
+            next(); // SKIP ,
+        }
+        expect(RBRACK, "expected ']' to close the array", "]");
+        return node;
+    }
     case NOT: {
         node = new_node(token);
         node->operand = parse_expr(precedence[AND]);
@@ -1218,7 +1274,7 @@ Node *parse_prime() {
             return node;
         }
         Token *name = next();
-        char *path = find_package(name->chars.value);
+        char *path = find_package(name->chars.value, file_at(name->s));
         if (check_package(name, path))
             parse_package(new_file(path));
         return node;
@@ -1340,7 +1396,8 @@ Node *parse_prime() {
         node = new_node(token);
         for (int i = ura.scopes_count - 1; i >= 0 && node->loop == NULL; i--) {
             Type type = ura.scopes[i]->token->type;
-            bool is_target = type == LOOP || (type == MATCH && token->type == BRK);
+            bool is_loop = includes(type, LOOP, FOR, 0);
+            bool is_target = is_loop || (type == MATCH && token->type == BRK);
             if (is_target)
                 node->loop = ura.scopes[i];
         }
@@ -1543,7 +1600,8 @@ bool fits_args(Node *fn, Node **args, int args_count, int self) {
         Node *found = type_of(args[j]);
         bool is_unknown = found == NULL || type == NULL;
         bool is_text = args[j]->token->type == CHARS && is_chars(type);
-        if (is_unknown || is_text || (is_number(args[j]) && is_number(type)))
+        bool is_list = args[j]->token->type == LBRACK && type && element_type_of(type);
+        if (is_unknown || is_text || is_list || (is_number(args[j]) && is_number(type)))
             continue;
         bool takes_ref = type->token->type == REF && found->token->type != REF;
         if (!same_type(found, takes_ref ? type->data_type : type))
@@ -1631,6 +1689,19 @@ bool is_chars(Node *type) {
     return element && element->token->type == INT && element->token->shift == 8;
 }
 
+Node *element_type_of(Node *type) {
+    if (type->token->type == ARRAY)
+        return type->data_type;
+    bool is_array = type->token->type == ID && strncmp2(type->token->name, "Array<", 6);
+    if (is_array && type->declared == NULL)
+        type->declared = find_struct(type->token->name);
+    if (!is_array || type->declared == NULL)
+        return NULL;
+    int index = 0;
+    Node *data = find_attr(type->declared, "data", &index);
+    return data ? data->data_type->data_type : NULL;
+}
+
 Node *string_type(void) {
     Node *st = find_struct("String");
     if (st == NULL)
@@ -1686,6 +1757,7 @@ Node *type_of(Node *node) {
     case INT: case FLOAT: return node;
     case AS:        return node->to_type;
     case LCBRACK:   return node->data_type;
+    case LBRACK:    return node->data_type;
     case DOUBLE_DOTS: return type_of(node->right);
     case DOT: {
         if (node->right->token->type == FN_CALL)
@@ -1709,6 +1781,11 @@ Node *type_of(Node *node) {
     case NEG: {
         Node *type = type_of(node->operand);
         return is_numeric(type) ? type : NULL;
+    }
+    case BNOT: {
+        Node *type = type_of(node->operand);
+        bool is_integer = is_numeric(type) && type->token->type == INT;
+        return is_integer ? type : NULL;
     }
     case COPY:      return type_of(node->to_copy);
     case LT: case GT: case EQ: case LE: case GE: case NQ:
@@ -1835,10 +1912,10 @@ void analyze(Node *node) {
     case LINK: {
         check_link(node);
         break;
-    }
-    case NEG: {
+    } // clang-format off
+    case NEG: case BNOT: { // clang-format on
         analyze(node->operand);
-        check_neg(node);
+        check_unary(node);
         break;
     }
     case NOT: {
@@ -1859,11 +1936,29 @@ void analyze(Node *node) {
     }
     case AS: {
         analyze(node->left);
+        if (node->to_type)
+            analyze(node->to_type);
+        check_cast(node);
         break;
     }
     case LCBRACK: {
         for (int i = 0; i < node->children_count; i++)
             analyze(node->children[i]->left);
+        break;
+    }
+    case LBRACK: {
+        for (int i = 0; i < node->children_count; i++)
+            analyze(node->children[i]);
+        check_array_literal(node, NULL);
+        break;
+    }
+    case FOR: {
+        analyze(node->right);
+        check_for(node);
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++)
+            analyze(node->children[i]);
+        exit_scope();
         break;
     }
     case ACCESS: {
@@ -1911,14 +2006,15 @@ void codegen_drop(Ucg *place, Node *type) {
         ucg_fn_call(drop->token->ucg, &self, 1);
     }
     Node *st = type->declared;
-    int index = 0;
-    for (int i = 0; i < st->children_count; i++) {
+    for (int i = st->children_count - 1; i >= 0; i--) {
         Node *attr = st->children[i];
         if (attr->token->type != DECLARE)
             continue;
-        if (needs_drop(attr->var->data_type))
-            codegen_drop(ucg_get_attr(place, index), attr->var->data_type);
-        index++;
+        if (!needs_drop(attr->var->data_type))
+            continue;
+        int index = 0;
+        find_attr(st, attr->var->token->name, &index);
+        codegen_drop(ucg_get_attr(place, index), attr->var->data_type);
     }
 }
 
@@ -1928,6 +2024,14 @@ void codegen_clean(Ucg *place, Node *type) {
     ucg_clean(place);
     codegen_drop(place, type);
     ucg_clean_end();
+}
+
+void codegen_global_drops(Node *scope) {
+    for (int i = 0; i < scope->children_count; i++) {
+        Node *child = scope->children[i];
+        if (child->token->type == DECLARE)
+            codegen_clean(child->var->token->ucg, child->var->data_type);
+    }
 }
 
 void codegen_drop_temporaries(void) {
@@ -2130,9 +2234,9 @@ void codegen_write(Node *node) {
         Node *type = type_of(child);
         bool is_string = type && type->declared && same_type(type, string_type());
         if (is_string) {
-            Node *c_str = find_method_named(type->declared, "c_str");
+            Node *chars = find_method_named(type->declared, "chars");
             Ucg *self = ucg_ref(codegen_in_variable(child));
-            args[count++] = ucg_fn_call(c_str->token->ucg, (Ucg *[]){self}, 1);
+            args[count++] = ucg_fn_call(chars->token->ucg, (Ucg *[]){self}, 1);
             continue;
         }
         if (!is_struct_value(type)) {
@@ -2318,6 +2422,7 @@ void codegen(Node *node) {
         if (!has_main) {
             Ucg *fn_main = ucg_fn("main", ucg_i32_type(), NULL, 0);
             codegen_statements(node);
+            codegen_global_drops(node);
             ucg_end(fn_main);
         }
         for (int i = 0; i < node->children_count; i++) {
@@ -2339,8 +2444,10 @@ void codegen(Node *node) {
         }
         bool is_main = parent->token->type == SCOPE && strcmp2(node->token->name, "main");
         Ucg *try_stmt = is_main && ura.throws ? ucg_try() : NULL;
-        if (is_main)
+        if (is_main) {
             codegen_statements(parent);
+            codegen_global_drops(parent);
+        }
         codegen_block(node, 0);
         if (try_stmt)
             codegen_uncaught(try_stmt);
@@ -2432,6 +2539,27 @@ void codegen(Node *node) {
         ucg_end(loop);
         break;
     }
+    case FOR: {
+        Node *type = type_of(node->right);
+        Node *in = find_method_named(type->declared, "in");
+        Ucg *iter = codegen_in_variable(node->right);
+        Ucg *counter = ucg_var("i", ucg_i32_type());
+        ucg_assign(counter, ucg_i32_value(0));
+        enter_scope(node);
+        codegen(node->children[0]);
+        Ucg *loop = ucg_loop();
+        node->token->ucg = loop;
+        Ucg *args[] = {
+            ucg_ref(iter),
+            ucg_ref(counter),
+            ucg_ref(node->var->token->ucg),
+        };
+        ucg_then(loop, ucg_fn_call(in->token->ucg, args, 3));
+        codegen_block(node, 1);
+        exit_scope();
+        ucg_end(loop);
+        break;
+    }
     case MATCH: {
         enter_scope(node);
         codegen(node->children[0]);
@@ -2472,6 +2600,33 @@ void codegen(Node *node) {
     }
     case ID: {
         node->token->ucg = node->declared->token->ucg;
+        break;
+    }
+    case LBRACK: {
+        Node *type = node->data_type;
+        Node *elem = element_type_of(type);
+        codegen(elem);
+        Ucg **items = arena_alloc(node->children_count + 1, sizeof(Ucg *));
+        for (int i = 0; i < node->children_count; i++) {
+            codegen(node->children[i]);
+            items[i] = node->children[i]->token->ucg;
+        }
+        Ucg *data = ucg_array_from(elem->token->ucg, items, node->children_count);
+        if (type->token->type == ARRAY) {
+            node->token->ucg = data;
+            break;
+        }
+        codegen(type);
+        Ucg *fields[] = {
+            data,
+            ucg_i32_value(node->children_count),
+            ucg_i32_value(0),
+        };
+        Ucg *array = ucg_var("array", type->token->ucg);
+        ucg_assign(array, ucg_struct_value(type->token->ucg, fields, 3));
+        Node *own = find_method_named(type->declared, "own");
+        ucg_fn_call(own->token->ucg, (Ucg *[]){ucg_ref(array)}, 1);
+        node->token->ucg = array;
         break;
     }
     case LCBRACK: {
@@ -2540,6 +2695,13 @@ void codegen(Node *node) {
         node->token->ucg = ucg_neg(node->operand->token->ucg);
         break;
     }
+    case BNOT: {
+        codegen(node->operand);
+        Node *type = type_of(node->operand);
+        Ucg *ones = ucg_int_value(type->token->shift, -1);
+        node->token->ucg = ucg_op(BXOR, node->operand->token->ucg, ones);
+        break;
+    }
     case NOT: {
         codegen(node->operand);
         node->token->ucg = ucg_not(node->operand->token->ucg);
@@ -2595,13 +2757,6 @@ void codegen(Node *node) {
     }
 }
 
-/*
-TODO:
-    + replace all fprintf with builtins
-    + try buffring instead of calling fprintf everytime
-    + use (reopen already opened file)
-    + reuse (don't reopen opened files)
-*/
 
 int main(int ac, char **av) {
     atexit(arena_free);
@@ -2627,7 +2782,7 @@ int main(int ac, char **av) {
     }
     new_token(LAST, NULL)->space = -TAB;
 
-    check_errors();
+    ucg_check_errors();
 
     print(GREEN("======================================\n"));
     for (int i = 0; i < ura.tokens_count; i++)
@@ -2637,7 +2792,7 @@ int main(int ac, char **av) {
     print(GREEN("======================================\n"));
     print(GREEN("[AST]:\n"));
     ura.tree = parse_expr(0);
-    check_errors();
+    ucg_check_errors();
     // print(GREEN("======================================\n"));
     for (int i = 0; i < ura.tree->children_count; i++) {
         print("%n", ura.tree->children[i]);
@@ -2647,7 +2802,7 @@ int main(int ac, char **av) {
     print(GREEN("======================================\n"));
     print(GREEN("[ANALYZE]:\n"));
     analyze(ura.tree);
-    check_errors();
+    ucg_check_errors();
     // print(GREEN("======================================\n"));
     for (int i = 0; i < ura.tree->children_count; i++) {
         print("%n", ura.tree->children[i]);
@@ -2960,7 +3115,7 @@ bool parse_args(int ac, char **av) {
     }
     bool has_exe = false;
     bool no_link = false;
-    for (int i = 1; i < ac && ura.errors_count == 0; i++) {
+    for (int i = 1; i < ac && !ucg_has_errors(); i++) {
         char *arg = av[i];
         if (strcmp2(arg, "-o")) {
             if (i + 1 >= ac) {
