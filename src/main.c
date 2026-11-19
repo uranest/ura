@@ -809,7 +809,23 @@ char *init_from_template(Node *template, Node *types) {
         return name;
 
     Token *body = template->token;
-    int start = copy_tokens(body->body.start, body->body.end, token->name, name, 0);
+    int start = copy_tokens(body->body.start, body->body.end, NULL, NULL, 0);
+    int end = ura.tokens_count - 1;
+    int top = ura.tokens[start]->space;
+    char *suffix = name + strlen(token->name);
+    for (int i = start; i + 1 < end; i++) {
+        Token *keyword = ura.tokens[i];
+        Token *declared = ura.tokens[i + 1];
+        bool is_declaration = includes(keyword->type, FN_DEC, STRUCT, 0) &&
+                              keyword->space == top && declared->type == ID;
+        if (!is_declaration)
+            continue;
+        char *old = declared->name;
+        char *renamed = format("%s%s", old, suffix);
+        for (int j = start; j < end; j++)
+            if (ura.tokens[j]->type == ID && strcmp2(ura.tokens[j]->name, old))
+                ura.tokens[j]->name = renamed;
+    }
     types->declared = template;
     parse_tokens(template->scope, start, types);
     return name;
@@ -877,6 +893,14 @@ Node *new_builtin(Type type, char *name, int fd, Node *ret_type) {
     return node;
 }
 
+void add_param(Node *fn, Node *type) {
+    if (fn->args == NULL)
+        fn->args = new_node(new_token(ARGS, NULL));
+    Node *param = new_node(new_token(PARAM, NULL));
+    param->data_type = type;
+    append(fn->args->children, param);
+}
+
 Node *parse_block(Token *token) {
     Node *node = new_node(token);
     enter_scope(node);
@@ -924,6 +948,9 @@ Node *parse_prime() {
     case SCOPE: {
         node = new_node(token);
         enter_scope(node);
+        char *core = find_package("@/core");
+        if (core)
+            parse_package(new_file(core));
         while (peek(0)->type != LAST)
             append(node->children, parse_expr(0));
         exit_scope();
@@ -943,16 +970,31 @@ Node *parse_prime() {
             )
         );
         append(node->children, new_builtin(DROP, "drop", 0, NULL));
+        Node *bytes = new_type(ARRAY, 0, new_type(INT, 8, NULL));
+        Node *size = new_type(INT, 32, NULL);
+        Node *void_type = new_type(VOID, 0, NULL);
+        Node *memory_alloc = new_builtin(ALLOC, "memory_alloc", 0, bytes);
+        add_param(memory_alloc, size);
+        append(node->children, memory_alloc);
+        Node *memory_copy = new_builtin(MEMCPY, "memory_copy", 0, void_type);
+        add_param(memory_copy, bytes);
+        add_param(memory_copy, bytes);
+        add_param(memory_copy, size);
+        append(node->children, memory_copy);
+        Node *memory_free = new_builtin(FREE, "memory_free", 0, void_type);
+        add_param(memory_free, bytes);
+        append(node->children, memory_free);
         return node;
     }
     case ID: {
         Node *template_type = find_template_type(token->name);
         Node *template = find_template(token->name);
-        if (template_type || template || find_struct(token->name))
+        bool is_template_use = template && peek(0)->type == LT;
+        if (template_type || is_template_use || find_struct(token->name))
             check_type_first(token);
         if (template_type)
             return template_type;
-        if (template && peek(0)->type == LT)
+        if (is_template_use)
             token->name = init_from_template(template, parse_types(token));
         Node *type = parse_type();
         if (type != NULL) {
@@ -1581,7 +1623,18 @@ Node *find_function_like(char *name, int max_diff) {
         for (int j = 0; j < curr->children_count; j++) {
             Node *child = curr->children[j];
             bool is_function = includes(
-                child->token->type, FN_DEC, PROTO, WRITE, READ, SIZEOF, TYPEOF, DROP, 0
+                child->token->type,
+                FN_DEC,
+                PROTO,
+                WRITE,
+                READ,
+                SIZEOF,
+                TYPEOF,
+                DROP,
+                ALLOC,
+                MEMCPY,
+                FREE,
+                0
             );
             bool is_operator = child->args && child->args->symbol;
             if (!is_function || is_operator)
@@ -1633,7 +1686,10 @@ Node *find_method(Node *st, char *name, Node **args, int args_count, bool is_pub
             Node *type = child->args->children[j + self]->data_type;
             Node *found = type_of(args[j]);
             bool is_unknown = found == NULL || type == NULL;
-            if (is_unknown || (is_number(args[j]) && is_number(type)))
+            Node *element = type && type->token->type == ARRAY ? type->data_type : NULL;
+            bool is_text = args[j]->token->type == CHARS && element &&
+                           element->token->type == INT && element->token->shift == 8;
+            if (is_unknown || is_text || (is_number(args[j]) && is_number(type)))
                 continue;
             bool takes_ref = type->token->type == REF && found->token->type != REF;
             fits = same_type(found, takes_ref ? type->data_type : type);
@@ -1684,6 +1740,17 @@ Node *bool_type(void) {
     return new_type(INT, 1, NULL);
 }
 
+Node *string_type(void) {
+    Node *st = find_struct("String");
+    if (st == NULL)
+        return new_type(ARRAY, 0, new_type(INT, 8, NULL));
+    Node *type = new_node(new_token(ID, NULL));
+    type->token->name = st->token->name;
+    type->token->is_type = true;
+    type->declared = st;
+    return type;
+}
+
 Node *ret_type_of(Node *fn) {
     return fn->ret_type ? fn->ret_type : new_type(VOID, 0, NULL);
 }
@@ -1732,7 +1799,7 @@ Node *type_of(Node *node) {
         Node *type = type_of(node->left);
         return type && type->token->type == ARRAY ? type->data_type : NULL;
     }
-    case CHARS:     return new_type(ARRAY, 0, new_type(INT, 8, NULL));
+    case CHARS:     return node->data_type ? node->data_type : string_type();
     case VAR: case PARAM: return is_ref_variable(node) ? node->data_type->data_type : node->data_type;
     case REF: {
         Node *type = type_of(node->operand);
@@ -1772,6 +1839,7 @@ void analyze(Node *node) {
     case INT: case FLOAT: case VOID: 
     case VAR: case PARAM: case CHARS: case VARIADIC:
     case WRITE: case READ: case SIZEOF: case DROP:
+    case ALLOC: case MEMCPY: case FREE:
     case TYPEOF: case TEMPLATE: case USE:
     case MACRO_IF: case MACRO_ERROR: { // clang-format on
         break;
@@ -2024,9 +2092,18 @@ void codegen_uncaught(Ucg *try_stmt) {
     Node *st = find_struct("Error");
     int index = 0;
     bool has_message = st && find_attr(st, "message", &index);
-    if (has_message) {
+    Node *text = has_message ? find_attr(st, "message", &index)->data_type->declared : NULL;
+    Node *c_str = text ? find_method(text, "c_str", NULL, 0, false) : NULL;
+    if (c_str) {
         Ucg *catch_stmt = ucg_catch(try_stmt, st->token->ucg);
-        Ucg *message = ucg_get_attr(ucg_error(st->token->ucg), index);
+        Ucg *place = ucg_get_attr(ucg_error(st->token->ucg), index);
+        Ucg *message = ucg_fn_call(
+            c_str->token->ucg,
+            (Ucg *[]){
+                ucg_ref(place),
+            },
+            1
+        );
         ucg_write(
             ucg_i32_value(2),
             (Ucg *[]){
@@ -2153,6 +2230,9 @@ void codegen_statements(Node *node) {
                 SIZEOF,
                 TYPEOF,
                 DROP,
+                ALLOC,
+                MEMCPY,
+                FREE,
                 0
             ))
             continue;
@@ -2217,7 +2297,21 @@ void codegen(Node *node) {
         break;
     }
     case CHARS: {
-        node->token->ucg = ucg_string_value(node->token->chars.value);
+        char *text = node->token->chars.value;
+        Node *type = type_of(node);
+        node->token->ucg = ucg_string_value(text);
+        if (type->token->type == ARRAY)
+            break;
+        codegen(type);
+        node->token->ucg = ucg_struct_value(
+            type->token->ucg,
+            (Ucg *[]){
+                node->token->ucg,
+                ucg_i32_value(strlen(text)),
+                ucg_i32_value(0),
+            },
+            3
+        );
         break;
     }
     case DECLARE: {
@@ -2313,7 +2407,13 @@ void codegen(Node *node) {
             codegen(type);
             Ucg *ucg = type->token->ucg;
             node->token->ucg = fn->type == SIZEOF ? ucg_sizeof(ucg) : ucg_typeof(ucg);
-        } else if (fn->type == DROP) {
+        } else if (fn->type == ALLOC)
+            node->token->ucg = ucg_alloc(ucg_i8_type(), args[0]);
+        else if (fn->type == MEMCPY)
+            node->token->ucg = ucg_copy(args[0], args[1], args[2]);
+        else if (fn->type == FREE)
+            node->token->ucg = ucg_free(args[0]);
+        else if (fn->type == DROP) {
             Node *type = type_of(node->children[0]);
             codegen(type);
             if (needs_drop(type))

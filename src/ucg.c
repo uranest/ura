@@ -109,7 +109,7 @@ enum Type {
     FN_DEC, ARGS, VARIADIC, FN_CALL, RETURN, WRITE, READ,
     LINK, USE, MACRO_IF, MACRO_ELIF, MACRO_ELSE, MACRO_ERROR,
 	FN_ENTRY,
-    SIZEOF, TYPEOF, DROP, COPY, IS_NULLABLE,
+    SIZEOF, TYPEOF, DROP, COPY, IS_NULLABLE, ALLOC, MEMCPY, FREE,
     AS,
 	BLOC,
     IF, ELIF, ELSE, THEN,
@@ -243,6 +243,9 @@ struct {
     expand(Ucg *, insts);
     Ucg *read_fn;
     Ucg *write_fn;
+    Ucg *alloc_fn;
+    Ucg *copy_fn;
+    Ucg *free_fn;
 
     expand(Ucg *, blocks);
     int clean_start;
@@ -264,6 +267,9 @@ void ucg_start(char *name) {
     gb_ucg.context = LLVMContextCreate();
     gb_ucg.read_fn = NULL;
     gb_ucg.write_fn = NULL;
+    gb_ucg.alloc_fn = NULL;
+    gb_ucg.copy_fn = NULL;
+    gb_ucg.free_fn = NULL;
     zero_init(gb_ucg.libs);
     gb_ucg.module = LLVMModuleCreateWithNameInContext(name, gb_ucg.context);
     gb_ucg.builder = LLVMCreateBuilderInContext(gb_ucg.context);
@@ -538,6 +544,7 @@ TypeRef llvm_type(Ucg *ir) {
     switch (ir->type) { // clang-format off
     case INT:        	return gb_ucg.types.num[1 << ir->shift];
     case FLOAT:			return llvm_float_type(1 << ir->shift);
+    case CHARS:			return LLVMPointerType(gb_ucg.types.num[8], 0);
     case STRUCT:		return ir->rtype;
     case POINT_TO:		return llvm_type(ucg_type_of(ir));
     case ATTR:			return llvm_type(ir->data_type);
@@ -591,6 +598,18 @@ void llvm_val_create(Ucg *ir) {
                 agg = LLVMBuildInsertValue(gb_ucg.builder, agg, item->elem, i, "");
         }
         ir->elem = agg;
+        break;
+    }
+    case CHARS: {
+        if (ir->used < 0)
+            break;
+        int count = to_create->arr.items_count;
+        char *text = arena_alloc(count + 1, sizeof(char));
+        for (int i = 0; i < count; i++)
+            text[i] = to_create->arr.items[i]->to_create->num.value;
+        Value global = LLVMBuildGlobalString(gb_ucg.builder, text, "str");
+        ir->elem =
+            LLVMBuildPointerCast(gb_ucg.builder, global, llvm_type(to_create), "");
         break;
     }
     case ARRAY: {
@@ -671,7 +690,7 @@ void llvm_struct_body(Ucg *ir) {
 }
 
 char *ucg_string_text(Ucg *value) {
-    if (value->type != VAL_CREATE || value->to_create->type != ARRAY)
+    if (value->type != VAL_CREATE || value->to_create->type != CHARS)
         return NULL;
     Ucg *arr = value->to_create;
     char *text = arena_alloc(arr->arr.items_count * 2 + 1, sizeof(char));
@@ -1056,7 +1075,8 @@ __attribute__((sentinel)) Ucg *ucg_array_value(Ucg *elem, ...) {
 }
 
 Ucg *ucg_string_value(char *str) {
-    Ucg *new = ucg_array_new(ucg_i8_type());
+    Ucg *new = ucg_new(VAL_CREATE);
+    new->to_create = ucg_new(CHARS);
     Ucg *to_create = new->to_create;
     for (int i = 0; i <= strlen(str); i++)
         append(to_create->arr.items, ucg_i8_value(str[i]));
@@ -1327,6 +1347,7 @@ Ucg *ucg_write(Ucg *fd, Ucg **values, int values_count) {
         char *text = ucg_string_text(value);
         if (text) {
             layout = format("%s%s", layout, text);
+            value->used = -1;
             continue;
         }
         Ucg *type = ucg_value_type(value);
@@ -1633,6 +1654,74 @@ Ucg *ucg_sizeof(Ucg *type) {
     return new;
 }
 
+Ucg *ucg_alloc(Ucg *type, Ucg *count) {
+    if (gb_ucg.alloc_fn == NULL)
+        gb_ucg.alloc_fn = ucg_proto(
+            "calloc",
+            ucg_string_type(),
+            (Ucg *[]){
+                ucg_param("count", ucg_int_type(64)),
+                ucg_param("size", ucg_int_type(64)),
+            },
+            2
+        );
+    Ucg *size = ucg_cast(ucg_sizeof(type), ucg_int_type(64));
+    Ucg *memory = ucg_fn_call(
+        gb_ucg.alloc_fn,
+        (Ucg *[]){
+            ucg_cast(count, ucg_int_type(64)),
+            size,
+        },
+        2
+    );
+    return ucg_cast(memory, ucg_ref_type(type));
+}
+
+Ucg *ucg_copy(Ucg *dst, Ucg *src, Ucg *count) {
+    if (gb_ucg.copy_fn == NULL)
+        gb_ucg.copy_fn = ucg_proto(
+            "memcpy",
+            ucg_string_type(),
+            (Ucg *[]){
+                ucg_param("dst", ucg_string_type()),
+                ucg_param("src", ucg_string_type()),
+                ucg_param("size", ucg_int_type(64)),
+            },
+            3
+        );
+    dst = ucg_value(dst);
+    Ucg *type = ucg_value_type(dst)->to_ref;
+    Ucg *size = ucg_cast(ucg_sizeof(type), ucg_int_type(64));
+    return ucg_fn_call(
+        gb_ucg.copy_fn,
+        (Ucg *[]){
+            ucg_cast(dst, ucg_string_type()),
+            ucg_cast(src, ucg_string_type()),
+            ucg_op(MUL, ucg_cast(count, ucg_int_type(64)), size),
+        },
+        3
+    );
+}
+
+Ucg *ucg_free(Ucg *memory) {
+    if (gb_ucg.free_fn == NULL)
+        gb_ucg.free_fn = ucg_proto(
+            "free",
+            ucg_void_type(),
+            (Ucg *[]){
+                ucg_param("memory", ucg_string_type()),
+            },
+            1
+        );
+    return ucg_fn_call(
+        gb_ucg.free_fn,
+        (Ucg *[]){
+            ucg_cast(memory, ucg_string_type()),
+        },
+        1
+    );
+}
+
 char *ucg_type_name(Ucg *type) {
     switch (type->type) {
     case INT: {
@@ -1788,17 +1877,22 @@ Ucg *ucg_find_try(void) {
     return NULL;
 }
 
-Ucg *ucg_unwind(void) {
+Ucg *ucg_goto_catch(void) {
     Ucg *try_stmt = ucg_find_try();
-    if (try_stmt)
-        return ucg_brk(try_stmt);
     Ucg *fn = NULL;
     for (int i = gb_ucg.blocks_count - 1; i >= 0 && fn == NULL; i--)
         if (gb_ucg.blocks[i]->type == FN_DEC)
             fn = gb_ucg.blocks[i];
-    if (fn->fn.ret->type == VOID)
-        return ucg_return();
-    return ucg_ret(ucg_null(fn->fn.ret));
+    ucg_assign(ucg_thrown(), ucg_bool_value(0));
+    ucg_leave_blocks(try_stmt, NULL);
+    ucg_assign(ucg_thrown(), ucg_bool_value(1));
+    Ucg *new = ucg_new(try_stmt ? BRK : RETURN);
+    if (try_stmt)
+        new->stmt = try_stmt;
+    else if (fn->fn.ret->type != VOID)
+        new->to_ret = ucg_value(ucg_null(fn->fn.ret));
+    append(gb_ucg.insts, new);
+    return new;
 }
 
 Ucg *ucg_throw(Ucg *value) {
@@ -1806,8 +1900,7 @@ Ucg *ucg_throw(Ucg *value) {
     Ucg *type = ucg_value_type(value);
     ucg_assign(ucg_error(type), value);
     ucg_assign(ucg_error_type(), ucg_type_id(type));
-    ucg_assign(ucg_thrown(), ucg_bool_value(1));
-    return ucg_unwind();
+    return ucg_goto_catch();
 }
 
 void ucg_check(Ucg *fn) {
@@ -1815,8 +1908,9 @@ void ucg_check(Ucg *fn) {
         return;
     int start = gb_ucg.insts_count;
     Ucg *stmt = ucg_if();
+    stmt->name = "thrown";
     ucg_then(stmt, ucg_thrown());
-    ucg_unwind();
+    ucg_goto_catch();
     ucg_end(stmt);
     Ucg *check = ucg_new(CHECK);
     check->to_call = fn;
@@ -1828,6 +1922,7 @@ void ucg_check(Ucg *fn) {
 
 Ucg *ucg_try(void) {
     Ucg *stmt = ucg_if();
+    stmt->name = "try";
     ucg_then(stmt, ucg_bool_value(1));
     append(gb_ucg.tries, stmt);
     return stmt;
@@ -1846,6 +1941,7 @@ Ucg *ucg_catch(Ucg *stmt, Ucg *type) {
         catch_stmt = ucg_if();
     } else
         catch_stmt = ucg_elif(stmt);
+    catch_stmt->name = "catch";
     Ucg *is_type = ucg_op(EQ, ucg_error_type(), ucg_type_id(type));
     ucg_then(catch_stmt, ucg_op(AND, ucg_thrown(), is_type));
     ucg_assign(ucg_thrown(), ucg_bool_value(0));
@@ -1855,8 +1951,9 @@ Ucg *ucg_catch(Ucg *stmt, Ucg *type) {
 Ucg *ucg_end_catch(Ucg *catch_stmt) {
     Ucg *end = ucg_end(catch_stmt);
     Ucg *uncaught = ucg_if();
+    uncaught->name = "rethrow";
     ucg_then(uncaught, ucg_thrown());
-    ucg_unwind();
+    ucg_goto_catch();
     ucg_end(uncaught);
     return end;
 }
@@ -1990,7 +2087,9 @@ void ucg_optimize(void) {
             removed_fn = inst->to_enter;
         bool is_body_end =
             removed_fn && inst->type == END && inst->to_end == removed_fn;
-        if (!removed_fn && !is_removed)
+        bool is_module_level =
+            inst->type == FN_DEC || inst->type == GLOBAL || inst->type == STRUCT;
+        if ((!removed_fn || is_module_level) && !is_removed)
             gb_ucg.insts[count++] = inst;
         if (is_body_end)
             removed_fn = NULL;
@@ -2037,14 +2136,16 @@ void ucg_compile() {
             break;
         }
         case IF: {
-            curr->bloc = llvm_bloc(fn, format("if%d", stmt_index));
-            curr->then = llvm_bloc(fn, format("if%d.then", stmt_index));
+            char *kind = curr->name ? curr->name : "if";
+            curr->bloc = llvm_bloc(fn, format("%s%d", kind, stmt_index));
+            curr->then = llvm_bloc(fn, format("%s%d.then", kind, stmt_index));
             stmt_index++;
             break;
         }
         case ELIF: {
-            curr->bloc = llvm_bloc(fn, format("elif%d", stmt_index));
-            curr->then = llvm_bloc(fn, format("elif%d.then", stmt_index));
+            char *kind = curr->name ? curr->name : "elif";
+            curr->bloc = llvm_bloc(fn, format("%s%d", kind, stmt_index));
+            curr->then = llvm_bloc(fn, format("%s%d.then", kind, stmt_index));
             stmt_index++;
             break;
         }
@@ -2059,6 +2160,8 @@ void ucg_compile() {
             if (to_end->type == FN_DEC)
                 break;
             char *name = to_end->type == LOOP ? "endloop" : "endif";
+            if (to_end->name)
+                name = format("end%s", to_end->name);
             curr->bloc = llvm_bloc(fn, name);
             // stmt_index++;
             break;
@@ -3468,6 +3571,33 @@ bool run_test(int p) {
         ucg_end(fn_main);
         break;
     }
+    case 34: {
+        Ucg *fn_main = ucg_fn("main", ucg_i32_type(), NULL, 0);
+        Ucg *a = ucg_var("a", ucg_ref_type(ucg_i32_type()));
+        Ucg *b = ucg_var("b", ucg_ref_type(ucg_i32_type()));
+        ucg_assign(a, ucg_alloc(ucg_i32_type(), ucg_i32_value(3)));
+        ucg_assign(b, ucg_alloc(ucg_i32_type(), ucg_i32_value(3)));
+        for (int i = 0; i < 3; i++)
+            ucg_assign(ucg_access(a, ucg_i32_value(i)), ucg_i32_value(10 * (i + 1)));
+        ucg_copy(b, a, ucg_i32_value(3));
+        ucg_write(
+            ucg_i32_value(1),
+            (Ucg *[]){
+                ucg_access(b, ucg_i32_value(0)),
+                ucg_string_value(" "),
+                ucg_access(b, ucg_i32_value(1)),
+                ucg_string_value(" "),
+                ucg_access(b, ucg_i32_value(2)),
+                ucg_string_value("\n"),
+            },
+            6
+        );
+        ucg_free(a);
+        ucg_free(b);
+        ucg_ret(ucg_i32_value(0));
+        ucg_end(fn_main);
+        break;
+    }
     default: {
         return false;
     }
@@ -3635,6 +3765,7 @@ const char *to_string(Type type) {
 		[FN_CALL] = "FN_CALL", [RETURN] = "RETURN", [WRITE] = "WRITE", [READ] = "READ", [LINK] = "LINK", [USE] = "USE",
 		[MACRO_IF] = "MACRO_IF", [MACRO_ELIF] = "MACRO_ELIF", [MACRO_ELSE] = "MACRO_ELSE", [MACRO_ERROR] = "MACRO_ERROR",
 		[SIZEOF] = "SIZEOF", [TYPEOF] = "TYPEOF", [DROP] = "DROP", [COPY] = "COPY",
+		[ALLOC] = "ALLOC", [MEMCPY] = "MEMCPY", [FREE] = "FREE",
 		[IS_NULLABLE] = "IS_NULLABLE",
 
 		[IF] = "IF", [ELIF] = "ELIF", [ELSE] = "ELSE",
