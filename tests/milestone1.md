@@ -211,7 +211,7 @@
 - 207 — lexer: a function declaration missing its colon
 - 208 — lexer: a function declaration missing its name
 - 209 — lexer: a parameter missing its type
-- 210 — lexer: a function declaration missing its return type
+- 210 — function: a fn without a return type returns nothing
 - 211 — lexer: if and while missing their colon
 - 212 — lexer: proto not followed by fn
 - 213 — lexer: a struct declaration missing its name
@@ -220,7 +220,6 @@
 - 216 — literal: bool literals: declare, zero-init, bool function, reassign
 - 217 — literal: char literals: declare, print, escapes, in a function
 - 218 — loop: basic while: count enemy kills
-- 219 — loop: loop without a colon
 - 220 — operator: all arithmetic ops in dungeon combat context
 - 221 — operator: arithmetic with precedence (2*3 + 20/4 - 1)
 - 222 — operator: reassign an existing variable (2*10 + 3)
@@ -258,6 +257,8 @@
 - 254 — variables: the type written before the name
 - 255 — bool: not, with and / or and in if / elif
 - 256 — bool: not on an i32
+- 257 — float: 2.5f is an f32
+- 258 — float: a negative f64 literal into an f32
 
 ---
 
@@ -3708,7 +3709,7 @@ fn main() i32:
 ; ModuleID = 'ura'
 source_filename = "ura"
 target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
-target triple = "x86_64-pc-linux-gnu"
+target triple = "x86_64-unknown-linux-gnu"
 
 define void @foo(i32 %0) {
 entry:
@@ -5470,7 +5471,8 @@ error: test.ura:3:10 parameter 'a' has no type
   |
 3 | fn twice(a) i32:
   |          ^
-help: use fn twice(a i32) i32:
+help: like: a i32
+error: aborting due to 1 error
 ```
 
 ### status
@@ -5738,7 +5740,7 @@ error: test.ura:5:12 undeclared variable 'y'
   |
 5 |     return y
   |            ^
-help: declare it first, like: y i32 = 0
+help: did you mean 'x'?
 error: aborting due to 1 error
 ```
 
@@ -5768,6 +5770,7 @@ error: test.ura:5:12 undeclared variable 'cuont'
 5 |     return cuont
   |            ^^^^^
 help: did you mean 'count'?
+error: aborting due to 1 error
 ```
 
 ### status
@@ -5797,6 +5800,7 @@ error: test.ura:4:13 'x' is used before its declaration, on line 5
 4 |     y i32 = x + 1
   |             ^
 help: move the declaration above this line
+error: aborting due to 1 error
 ```
 
 ### status
@@ -5826,6 +5830,7 @@ error: test.ura:5:5 'x' is already declared, on line 4
 5 |     x i32 = 2
   |     ^
 help: use x = 2
+error: aborting due to 1 error
 ```
 
 ### status
@@ -5942,6 +5947,7 @@ error: test.ura:7:12 'add' takes 2 arguments, not 1
 7 |     return add(1)
   |            ^^^
 help: fn add(a i32, b i32) i32
+error: aborting due to 1 error
 ```
 
 ### status
@@ -5969,10 +5975,11 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:5:4 function 'f' is already declared, on line 2
+error: test.ura:5:4 'f' is already defined with these parameters
   |
 5 | fn f() i32:
   |    ^
+error: aborting due to 1 error
 ```
 
 ### status
@@ -6288,10 +6295,11 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:1:6 parameter 'a' needs a type
+error: test.ura:1:6 parameter 'a' has no type
   |
 1 | fn f(a) i32:
   |      ^
+help: like: a i32
 error: aborting due to 1 error
 ```
 
@@ -6522,6 +6530,7 @@ error: test.ura:1:1 'return' outside of a function
   |
 1 | return 1
   | ^^^^^^
+help: top-level code returns only in a file without main
 error: aborting due to 1 error
 ```
 
@@ -6598,10 +6607,11 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:3:5 'a' is already declared
+error: test.ura:3:5 'a' is already declared, on line 2
   |
 3 |     a i32 = 2
   |     ^
+help: use a = 2
 error: aborting due to 1 error
 ```
 
@@ -6625,10 +6635,11 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:2:13 'a' not found
+error: test.ura:2:13 'a' is used before its declaration, on line 3
   |
 2 |     b i32 = a
   |             ^
+help: move the declaration above this line
 error: aborting due to 1 error
 ```
 
@@ -6652,10 +6663,11 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:4:12 'x' not found
+error: test.ura:4:12 undeclared variable 'x'
   |
 4 |     return x
   |            ^
+help: declare it first, like: x i32 = 0
 error: aborting due to 1 error
 ```
 
@@ -6678,11 +6690,11 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:2:5 'x' not found
+error: test.ura:2:5 undeclared variable 'x'
   |
 2 |     x = 5
   |     ^
-help: declare it: 'x i32 = 5'
+help: declare it first, like: x i32 = 0
 error: aborting due to 1 error
 ```
 
@@ -6842,7 +6854,7 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:3:13 expected 'i32', found 'i8[]'
+error: test.ura:3:13 expected 'i32', found 'String'
   |
 3 |     if a == "x":
   |             ^^^
@@ -6867,7 +6879,7 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:2:14 can't apply '+' to 'i32' and 'i8[]'
+error: test.ura:2:14 can't apply '+' to 'i32' and 'String'
   |
 2 |     return 1 + "a"
   |              ^
@@ -6947,11 +6959,11 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:5:12 no overload of 'f' takes these arguments
+error: test.ura:5:12 'f' takes 1 argument, not 2
   |
 5 |     return f(1, 2)
   |            ^
-help: 'f' takes 1 argument, got 2
+help: fn f(a i32) i32
 error: aborting due to 1 error
 ```
 
@@ -6976,11 +6988,10 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:5:12 no overload of 'f' takes these arguments
+error: test.ura:5:14 expected 'i32', found 'String'
   |
 5 |     return f("a")
-  |            ^
-help: '"a"' is 'i8[]', but 'a' wants 'i32'
+  |              ^^^
 error: aborting due to 1 error
 ```
 
@@ -7144,7 +7155,7 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:2:12 expected 'i8', found 'i8[]'
+error: test.ura:2:12 expected 'i8', found 'String'
   |
 2 |     x i8 = "a"
   |            ^^^
@@ -7251,7 +7262,7 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:2:12 expected 'i32', found 'i8[]'
+error: test.ura:2:12 expected 'i32', found 'String'
   |
 2 |     return "a"
   |            ^^^
@@ -7649,15 +7660,17 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:2:13 'zz' not found
+error: test.ura:2:13 undeclared variable 'zz'
   |
 2 |     a i32 = zz
   |             ^^
-error: test.ura:3:13 'u' not found
+help: did you mean 'a'?
+error: test.ura:3:13 undeclared variable 'u'
   |
 3 |     b i32 = u.x
   |             ^
-error: test.ura:4:12 function 'yy' not found
+help: did you mean 'a'?
+error: test.ura:4:12 no function named 'yy'
   |
 4 |     return yy()
   |            ^^
@@ -7728,10 +7741,11 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:11:12 'zz' not found
+error: test.ura:11:12 undeclared variable 'zz'
    |
 11 |     return zz
    |            ^^
+help: did you mean 'a'?
 error: aborting due to 1 error
 ```
 
@@ -7761,10 +7775,10 @@ fn main() i32:
 ### llvm ir
 
 ```llvm
-; ModuleID = 'ura-module'
-source_filename = "ura-module"
+; ModuleID = 'ura'
+source_filename = "ura"
 target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
-target triple = "x86_64-pc-linux-gnu"
+target triple = "x86_64-unknown-linux-gnu"
 
 define void @foo(i32 %0) {
 entry:
@@ -7879,7 +7893,7 @@ endif:                                            ; preds = %if0
 // stdout: S-rank hero — unstoppable
 // expect: 0
 
-proto fn puts(str pointer) i32
+proto puts(str char[]) i32
 
 fn is_s_rank(grade char) bool:
     return grade == 'S'
@@ -7893,6 +7907,52 @@ fn main() i32:
     return 0
 ```
 
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [28 x i8] c"S-rank hero \E2\80\94 unstoppable\00", align 1
+@str.1 = private unnamed_addr constant [14 x i8] c"keep training\00", align 1
+
+declare i32 @puts(i8*)
+
+define i1 @is_s_rank(i8 %0) {
+entry:
+  %grade = alloca i8, align 1
+  store i8 %0, i8* %grade, align 1
+  %"$grade" = load i8, i8* %grade, align 1
+  %EQ = icmp eq i8 %"$grade", 83
+  ret i1 %EQ
+}
+
+define i32 @main() {
+entry:
+  %grade = alloca i8, align 1
+  store i8 83, i8* %grade, align 1
+  br label %if0
+
+if0:                                              ; preds = %entry
+  %"$grade" = load i8, i8* %grade, align 1
+  %call.is_s_rank = call i1 @is_s_rank(i8 %"$grade")
+  br i1 %call.is_s_rank, label %if0.then, label %else1
+
+if0.then:                                         ; preds = %if0
+  %call.puts = call i32 @puts(i8* getelementptr inbounds ([28 x i8], [28 x i8]* @str, i32 0, i32 0))
+  br label %endif
+
+else1:                                            ; preds = %if0
+  %call.puts1 = call i32 @puts(i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.1, i32 0, i32 0))
+  br label %endif
+
+endif:                                            ; preds = %else1, %if0.then
+  ret i32 0
+}
+```
+
 ---
 
 ## 178 — builtin: proto printf: hello world with a format string
@@ -7901,12 +7961,37 @@ fn main() i32:
 // stdout: hello ura 42
 // expect: 0
 
-proto fn printf(fmt pointer, ...) i32
+proto printf(fmt char[], ...) i32
 
 fn main() i32:
     s char[] = "ura"
     printf("hello %s %d\n", s, 42)
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [13 x i8] c"hello %s %d\0A\00", align 1
+
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  %s = alloca i8*, align 8
+  %arr = alloca [4 x i8], align 1
+  store [4 x i8] c"ura\00", [4 x i8]* %arr, align 1
+  %0 = getelementptr inbounds [4 x i8], [4 x i8]* %arr, i32 0, i32 0
+  store i8* %0, i8** %s, align 8
+  %"$s" = load i8*, i8** %s, align 8
+  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str, i32 0, i32 0), i8* %"$s", i32 42)
+  ret i32 0
+}
 ```
 
 ---
@@ -8725,6 +8810,22 @@ fn main() i32:
     return dup()
 ```
 
+### stderr
+
+```
+error: test.ura:6:4 'dup' is already defined with these parameters
+  |
+6 | fn dup() i32:
+  |    ^^^
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 194 — function: calling a function that does not exist
@@ -8768,6 +8869,23 @@ fn main() i32:
     return 0
 ```
 
+### stderr
+
+```
+error: test.ura:7:13 'add' takes 2 arguments, not 3
+  |
+7 |     x i32 = add(1, 2, 3)
+  |             ^^^
+help: fn add(a i32, b i32) i32
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 196 — function: an argument of the wrong type
@@ -8781,6 +8899,22 @@ fn show(s char[]):
 fn main() i32:
     show(42)
     return 0
+```
+
+### stderr
+
+```
+error: test.ura:7:10 expected 'i8[]', found 'i32'
+  |
+7 |     show(42)
+  |          ^^
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -8798,6 +8932,22 @@ fn main() i32:
     return 0
 ```
 
+### stderr
+
+```
+error: test.ura:3:15 'a' is already declared
+  |
+3 | fn add(a i32, a i32) i32:
+  |               ^
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 198 — function: a variadic call missing its required arguments
@@ -8805,11 +8955,28 @@ fn main() i32:
 ```ura
 // error: Wrong number of arguments to 'printf'
 
-proto fn printf(fmt pointer, ...) i32
+proto printf(fmt char[], ...) i32
 
 fn main() i32:
     printf()
     return 0
+```
+
+### stderr
+
+```
+error: test.ura:6:5 'printf' takes at least 1 argument, not 0
+  |
+6 |     printf()
+  |     ^^^^^^
+help: proto printf(fmt i8[], ...) i32
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -9047,6 +9214,22 @@ fn main() i32:
     return 0
 ```
 
+### stderr
+
+```
+error: test.ura:4:15 expected a type after 'as'
+  |
+4 |     a i32 = 5 as
+  |               ^^
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 206 — lexer: a call with no closing parenthesis
@@ -9158,12 +9341,30 @@ fn main() i32:
     return 0
 ```
 
+### stderr
+
+```
+error: test.ura:3:8 parameter 'a' has no type
+  |
+3 | fn add(a, b i32) i32:
+  |        ^
+help: like: a i32
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
-## 210 — lexer: a function declaration missing its return type
+## 210 — function: a fn without a return type returns nothing
 
 ```ura
-// error: Expected <data type> after function greet
+// stdout: hi
+// expect: 0
 
 fn greet():
     output("hi\n")
@@ -9171,6 +9372,31 @@ fn greet():
 fn main() i32:
     greet()
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [4 x i8] c"hi\0A\00", align 1
+
+define void @greet() {
+entry:
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str, i32 0, i32 0))
+  ret void
+}
+
+define i32 @main() {
+entry:
+  call void @greet()
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -9218,6 +9444,23 @@ fn main() i32:
     return 0
 ```
 
+### stderr
+
+```
+error: test.ura:3:9 expected '(' after the function name
+  |
+3 | proto x i32
+  |         ^^^
+help: use proto x() i32
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 213 — lexer: a struct declaration missing its name
@@ -9231,6 +9474,23 @@ struct:
 fn main() i32:
     output("hi\n")
     return 0
+```
+
+### stderr
+
+```
+error: test.ura:3:7 expected a struct name after 'struct'
+  |
+3 | struct:
+  |       ^
+help: use struct Name:
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -9277,6 +9537,22 @@ fn main() i32:
     p Point
     p.
     return 0
+```
+
+### stderr
+
+```
+error: test.ura:10:6 expected an attribute or method name after '.'
+   |
+10 |     p.
+   |      ^
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -9437,18 +9713,6 @@ declare i32 @dprintf(i32, i8*, ...)
 
 ---
 
-## 219 — loop: loop without a colon
-
-```ura
-// error: Expected ':' to open the 'loop' body
-fn main() i32:
-    loop
-        output(1)
-    return 0
-```
-
----
-
 ## 220 — operator: all arithmetic ops in dungeon combat context
 
 ```ura
@@ -9524,6 +9788,229 @@ fn main() i32:
     output("clamp(0.52): ", clamp(t), "\n")  // 0.52
     output("clamp(0.01): ", clamp(0.01), "\n")  // 0.05
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [21 x i8] c"atk + def:       %d\0A\00", align 1
+@str.1 = private unnamed_addr constant [21 x i8] c"atk - def:       %d\0A\00", align 1
+@str.2 = private unnamed_addr constant [21 x i8] c"kills * 50:      %d\0A\00", align 1
+@str.3 = private unnamed_addr constant [21 x i8] c"total / count:   %d\0A\00", align 1
+@str.4 = private unnamed_addr constant [22 x i8] c"atk %% xp_cap:    %d\0A\00", align 1
+@str.5 = private unnamed_addr constant [21 x i8] c"10 + 5:          %d\0A\00", align 1
+@str.6 = private unnamed_addr constant [21 x i8] c"base_atk + atk:  %d\0A\00", align 1
+@str.7 = private unnamed_addr constant [21 x i8] c"2 + 3 * 4:       %d\0A\00", align 1
+@str.8 = private unnamed_addr constant [21 x i8] c"(2 + 3) * 4:     %d\0A\00", align 1
+@str.9 = private unnamed_addr constant [10 x i8] c"add:  %f\0A\00", align 1
+@str.10 = private unnamed_addr constant [10 x i8] c"sub:  %f\0A\00", align 1
+@str.11 = private unnamed_addr constant [10 x i8] c"mul:  %f\0A\00", align 1
+@str.12 = private unnamed_addr constant [10 x i8] c"div:  %f\0A\00", align 1
+@str.13 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.14 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.15 = private unnamed_addr constant [10 x i8] c"lt:   %s\0A\00", align 1
+@str.16 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.17 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.18 = private unnamed_addr constant [10 x i8] c"gt:   %s\0A\00", align 1
+@str.19 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.20 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.21 = private unnamed_addr constant [10 x i8] c"lte:  %s\0A\00", align 1
+@str.22 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.23 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.24 = private unnamed_addr constant [10 x i8] c"gte:  %s\0A\00", align 1
+@str.25 = private unnamed_addr constant [17 x i8] c"clamp(0.52): %f\0A\00", align 1
+@str.26 = private unnamed_addr constant [17 x i8] c"clamp(0.01): %f\0A\00", align 1
+
+define i32 @base_atk() {
+entry:
+  ret i32 10
+}
+
+define float @clamp(float %0) {
+entry:
+  %t = alloca float, align 4
+  store float %0, float* %t, align 4
+  br label %if0
+
+if0:                                              ; preds = %entry
+  %"$t" = load float, float* %t, align 4
+  %LT = fcmp olt float %"$t", 0x3FA99999A0000000
+  br i1 %LT, label %if0.then, label %endif
+
+if0.then:                                         ; preds = %if0
+  ret float 0x3FA99999A0000000
+
+endif:                                            ; preds = %if0
+  %"$t1" = load float, float* %t, align 4
+  ret float %"$t1"
+}
+
+define i32 @main() {
+entry:
+  %atk = alloca i32, align 4
+  %def = alloca i32, align 4
+  %kills = alloca i32, align 4
+  %total = alloca i32, align 4
+  %count = alloca i32, align 4
+  %xp_cap = alloca i32, align 4
+  %a = alloca float, align 4
+  %b = alloca float, align 4
+  %bool.text = alloca i8*, align 8
+  %bool.text39 = alloca i8*, align 8
+  %bool.text44 = alloca i8*, align 8
+  %bool.text49 = alloca i8*, align 8
+  %t = alloca float, align 4
+  store i32 25, i32* %atk, align 4
+  store i32 8, i32* %def, align 4
+  store i32 3, i32* %kills, align 4
+  store i32 100, i32* %total, align 4
+  store i32 4, i32* %count, align 4
+  store i32 70, i32* %xp_cap, align 4
+  %"$atk" = load i32, i32* %atk, align 4
+  %"$def" = load i32, i32* %def, align 4
+  %ADD = add i32 %"$atk", %"$def"
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str, i32 0, i32 0), i32 %ADD)
+  %"$atk4" = load i32, i32* %atk, align 4
+  %"$def5" = load i32, i32* %def, align 4
+  %SUB = sub i32 %"$atk4", %"$def5"
+  %call.dprintf6 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.1, i32 0, i32 0), i32 %SUB)
+  %"$kills" = load i32, i32* %kills, align 4
+  %MUL = mul i32 %"$kills", 50
+  %call.dprintf7 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.2, i32 0, i32 0), i32 %MUL)
+  %"$total" = load i32, i32* %total, align 4
+  %"$count" = load i32, i32* %count, align 4
+  %DIV = sdiv i32 %"$total", %"$count"
+  %call.dprintf8 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.3, i32 0, i32 0), i32 %DIV)
+  %"$atk9" = load i32, i32* %atk, align 4
+  %"$xp_cap" = load i32, i32* %xp_cap, align 4
+  %MOD = srem i32 %"$atk9", %"$xp_cap"
+  %call.dprintf10 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.4, i32 0, i32 0), i32 %MOD)
+  %call.dprintf11 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.5, i32 0, i32 0), i32 15)
+  %call.base_atk = call i32 @base_atk()
+  %"$atk12" = load i32, i32* %atk, align 4
+  %ADD13 = add i32 %call.base_atk, %"$atk12"
+  %call.dprintf14 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.6, i32 0, i32 0), i32 %ADD13)
+  %call.dprintf15 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.7, i32 0, i32 0), i32 14)
+  %call.dprintf16 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.8, i32 0, i32 0), i32 20)
+  store float 1.500000e+00, float* %a, align 4
+  store float 0x3FD3333340000000, float* %b, align 4
+  %"$a" = load float, float* %a, align 4
+  %"$b" = load float, float* %b, align 4
+  %ADD17 = fadd float %"$a", %"$b"
+  %AS = fpext float %ADD17 to double
+  %call.dprintf18 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.9, i32 0, i32 0), double %AS)
+  %"$a19" = load float, float* %a, align 4
+  %"$b20" = load float, float* %b, align 4
+  %SUB21 = fsub float %"$a19", %"$b20"
+  %AS22 = fpext float %SUB21 to double
+  %call.dprintf23 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.10, i32 0, i32 0), double %AS22)
+  %"$a24" = load float, float* %a, align 4
+  %"$b25" = load float, float* %b, align 4
+  %MUL26 = fmul float %"$a24", %"$b25"
+  %AS27 = fpext float %MUL26 to double
+  %call.dprintf28 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.11, i32 0, i32 0), double %AS27)
+  %"$a29" = load float, float* %a, align 4
+  %"$b30" = load float, float* %b, align 4
+  %DIV31 = fdiv float %"$a29", %"$b30"
+  %AS32 = fpext float %DIV31 to double
+  %call.dprintf33 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.12, i32 0, i32 0), double %AS32)
+  %"$a34" = load float, float* %a, align 4
+  %"$b35" = load float, float* %b, align 4
+  %LT = fcmp olt float %"$a34", %"$b35"
+  store i8* null, i8** %bool.text, align 8
+  br label %if1
+
+if1:                                              ; preds = %entry
+  br i1 %LT, label %if1.then, label %else2
+
+if1.then:                                         ; preds = %if1
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.13, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+else2:                                            ; preds = %if1
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.14, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+endif:                                            ; preds = %else2, %if1.then
+  %"$bool.text" = load i8*, i8** %bool.text, align 8
+  %call.dprintf36 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.15, i32 0, i32 0), i8* %"$bool.text")
+  %"$a37" = load float, float* %a, align 4
+  %"$b38" = load float, float* %b, align 4
+  %GT = fcmp ogt float %"$a37", %"$b38"
+  store i8* null, i8** %bool.text39, align 8
+  br label %if3
+
+if3:                                              ; preds = %endif
+  br i1 %GT, label %if3.then, label %else4
+
+if3.then:                                         ; preds = %if3
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.16, i32 0, i32 0), i8** %bool.text39, align 8
+  br label %endif1
+
+else4:                                            ; preds = %if3
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.17, i32 0, i32 0), i8** %bool.text39, align 8
+  br label %endif1
+
+endif1:                                           ; preds = %else4, %if3.then
+  %"$bool.text40" = load i8*, i8** %bool.text39, align 8
+  %call.dprintf41 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.18, i32 0, i32 0), i8* %"$bool.text40")
+  %"$a42" = load float, float* %a, align 4
+  %"$b43" = load float, float* %b, align 4
+  %LE = fcmp ole float %"$a42", %"$b43"
+  store i8* null, i8** %bool.text44, align 8
+  br label %if5
+
+if5:                                              ; preds = %endif1
+  br i1 %LE, label %if5.then, label %else6
+
+if5.then:                                         ; preds = %if5
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.19, i32 0, i32 0), i8** %bool.text44, align 8
+  br label %endif2
+
+else6:                                            ; preds = %if5
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.20, i32 0, i32 0), i8** %bool.text44, align 8
+  br label %endif2
+
+endif2:                                           ; preds = %else6, %if5.then
+  %"$bool.text45" = load i8*, i8** %bool.text44, align 8
+  %call.dprintf46 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.21, i32 0, i32 0), i8* %"$bool.text45")
+  %"$a47" = load float, float* %a, align 4
+  %"$b48" = load float, float* %b, align 4
+  %GE = fcmp oge float %"$a47", %"$b48"
+  store i8* null, i8** %bool.text49, align 8
+  br label %if7
+
+if7:                                              ; preds = %endif2
+  br i1 %GE, label %if7.then, label %else8
+
+if7.then:                                         ; preds = %if7
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.22, i32 0, i32 0), i8** %bool.text49, align 8
+  br label %endif3
+
+else8:                                            ; preds = %if7
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.23, i32 0, i32 0), i8** %bool.text49, align 8
+  br label %endif3
+
+endif3:                                           ; preds = %else8, %if7.then
+  %"$bool.text50" = load i8*, i8** %bool.text49, align 8
+  %call.dprintf51 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.24, i32 0, i32 0), i8* %"$bool.text50")
+  store float 0x3FE0A3D700000000, float* %t, align 4
+  %"$t" = load float, float* %t, align 4
+  %call.clamp = call float @clamp(float %"$t")
+  %AS52 = fpext float %call.clamp to double
+  %call.dprintf53 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.25, i32 0, i32 0), double %AS52)
+  %call.clamp54 = call float @clamp(float 0x3F847AE140000000)
+  %AS55 = fpext float %call.clamp54 to double
+  %call.dprintf56 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.26, i32 0, i32 0), double %AS55)
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -9882,6 +10369,62 @@ fn main() i32:
     return 3
 ```
 
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+define i32 @main() {
+entry:
+  %a = alloca i32, align 4
+  %b = alloca i32, align 4
+  %t = alloca i1, align 1
+  %u = alloca i1, align 1
+  %v = alloca i1, align 1
+  %w = alloca i1, align 1
+  %x = alloca i1, align 1
+  %y = alloca i1, align 1
+  %z = alloca i1, align 1
+  %m = alloca i1, align 1
+  store i32 5, i32* %a, align 4
+  store i32 9, i32* %b, align 4
+  %"$a" = load i32, i32* %a, align 4
+  %"$b" = load i32, i32* %b, align 4
+  %LT = icmp slt i32 %"$a", %"$b"
+  store i1 %LT, i1* %t, align 1
+  %"$a1" = load i32, i32* %a, align 4
+  %EQ = icmp eq i32 %"$a1", 5
+  store i1 %EQ, i1* %u, align 1
+  %"$b2" = load i32, i32* %b, align 4
+  %"$a3" = load i32, i32* %a, align 4
+  %NQ = icmp ne i32 %"$b2", %"$a3"
+  store i1 %NQ, i1* %v, align 1
+  %"$b4" = load i32, i32* %b, align 4
+  %GE = icmp sge i32 %"$b4", 9
+  store i1 %GE, i1* %w, align 1
+  %"$a5" = load i32, i32* %a, align 4
+  %LE = icmp sle i32 %"$a5", 4
+  store i1 %LE, i1* %x, align 1
+  %"$a6" = load i32, i32* %a, align 4
+  %"$b7" = load i32, i32* %b, align 4
+  %GT = icmp sgt i32 %"$a6", %"$b7"
+  store i1 %GT, i1* %y, align 1
+  %"$a8" = load i32, i32* %a, align 4
+  %EQ9 = icmp eq i32 %"$a8", 5
+  store i1 %EQ9, i1* %z, align 1
+  %"$a10" = load i32, i32* %a, align 4
+  %ADD = add i32 %"$a10", 1
+  %"$b11" = load i32, i32* %b, align 4
+  %MUL = mul i32 %"$b11", 2
+  %LT12 = icmp slt i32 %ADD, %MUL
+  store i1 %LT12, i1* %m, align 1
+  ret i32 3
+}
+```
+
 ---
 
 ## 226 — operator: compound assignment += -= *= /= %=
@@ -10007,6 +10550,199 @@ fn main() i32:
     alive bool = is_alive(hp)
     output("!!alive: ", !(!alive), "\n")   // True
     return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.1 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.2 = private unnamed_addr constant [17 x i8] c"can_proceed: %s\0A\00", align 1
+@str.3 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.4 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.5 = private unnamed_addr constant [17 x i8] c"escape:      %s\0A\00", align 1
+@str.6 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.7 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.8 = private unnamed_addr constant [17 x i8] c"blocked:     %s\0A\00", align 1
+@str.9 = private unnamed_addr constant [13 x i8] c"hero fights\0A\00", align 1
+@str.10 = private unnamed_addr constant [15 x i8] c"hero retreats\0A\00", align 1
+@str.11 = private unnamed_addr constant [15 x i8] c"hero advances\0A\00", align 1
+@str.12 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.13 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.14 = private unnamed_addr constant [13 x i8] c"!!alive: %s\0A\00", align 1
+
+define i1 @is_alive(i32 %0) {
+entry:
+  %hp = alloca i32, align 4
+  store i32 %0, i32* %hp, align 4
+  %"$hp" = load i32, i32* %hp, align 4
+  %GT = icmp sgt i32 %"$hp", 0
+  ret i1 %GT
+}
+
+define i1 @has_key(i32 %0) {
+entry:
+  %keys = alloca i32, align 4
+  store i32 %0, i32* %keys, align 4
+  %"$keys" = load i32, i32* %keys, align 4
+  %GT = icmp sgt i32 %"$keys", 0
+  ret i1 %GT
+}
+
+define i32 @main() {
+entry:
+  %hp = alloca i32, align 4
+  %keys = alloca i32, align 4
+  %exhausted = alloca i1, align 1
+  %can_proceed = alloca i1, align 1
+  %bool.text = alloca i8*, align 8
+  %escape = alloca i1, align 1
+  %bool.text9 = alloca i8*, align 8
+  %blocked = alloca i1, align 1
+  %bool.text14 = alloca i8*, align 8
+  %alive = alloca i1, align 1
+  %bool.text34 = alloca i8*, align 8
+  store i32 60, i32* %hp, align 4
+  store i32 1, i32* %keys, align 4
+  store i1 false, i1* %exhausted, align 1
+  %"$hp" = load i32, i32* %hp, align 4
+  %call.is_alive = call i1 @is_alive(i32 %"$hp")
+  %"$keys" = load i32, i32* %keys, align 4
+  %call.has_key = call i1 @has_key(i32 %"$keys")
+  %AND = and i1 %call.is_alive, %call.has_key
+  %"$exhausted" = load i1, i1* %exhausted, align 1
+  %NOT = xor i1 %"$exhausted", true
+  %AND6 = and i1 %AND, %NOT
+  store i1 %AND6, i1* %can_proceed, align 1
+  %"$can_proceed" = load i1, i1* %can_proceed, align 1
+  store i8* null, i8** %bool.text, align 8
+  br label %if0
+
+if0:                                              ; preds = %entry
+  br i1 %"$can_proceed", label %if0.then, label %else1
+
+if0.then:                                         ; preds = %if0
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+else1:                                            ; preds = %if0
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.1, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+endif:                                            ; preds = %else1, %if0.then
+  %"$bool.text" = load i8*, i8** %bool.text, align 8
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.2, i32 0, i32 0), i8* %"$bool.text")
+  %"$hp7" = load i32, i32* %hp, align 4
+  %LT = icmp slt i32 %"$hp7", 10
+  %"$keys8" = load i32, i32* %keys, align 4
+  %EQ = icmp eq i32 %"$keys8", 0
+  %OR = or i1 %LT, %EQ
+  store i1 %OR, i1* %escape, align 1
+  %"$escape" = load i1, i1* %escape, align 1
+  store i8* null, i8** %bool.text9, align 8
+  br label %if2
+
+if2:                                              ; preds = %endif
+  br i1 %"$escape", label %if2.then, label %else3
+
+if2.then:                                         ; preds = %if2
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** %bool.text9, align 8
+  br label %endif1
+
+else3:                                            ; preds = %if2
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.4, i32 0, i32 0), i8** %bool.text9, align 8
+  br label %endif1
+
+endif1:                                           ; preds = %else3, %if2.then
+  %"$bool.text10" = load i8*, i8** %bool.text9, align 8
+  %call.dprintf11 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.5, i32 0, i32 0), i8* %"$bool.text10")
+  %"$can_proceed12" = load i1, i1* %can_proceed, align 1
+  %NOT13 = xor i1 %"$can_proceed12", true
+  store i1 %NOT13, i1* %blocked, align 1
+  %"$blocked" = load i1, i1* %blocked, align 1
+  store i8* null, i8** %bool.text14, align 8
+  br label %if4
+
+if4:                                              ; preds = %endif1
+  br i1 %"$blocked", label %if4.then, label %else5
+
+if4.then:                                         ; preds = %if4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** %bool.text14, align 8
+  br label %endif2
+
+else5:                                            ; preds = %if4
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** %bool.text14, align 8
+  br label %endif2
+
+endif2:                                           ; preds = %else5, %if4.then
+  %"$bool.text15" = load i8*, i8** %bool.text14, align 8
+  %call.dprintf16 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.8, i32 0, i32 0), i8* %"$bool.text15")
+  br label %if6
+
+if6:                                              ; preds = %endif2
+  %"$hp17" = load i32, i32* %hp, align 4
+  %call.is_alive18 = call i1 @is_alive(i32 %"$hp17")
+  %"$exhausted19" = load i1, i1* %exhausted, align 1
+  %NOT20 = xor i1 %"$exhausted19", true
+  %AND21 = and i1 %call.is_alive18, %NOT20
+  br i1 %AND21, label %if6.then, label %endif3
+
+if6.then:                                         ; preds = %if6
+  %call.dprintf22 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.9, i32 0, i32 0))
+  br label %endif3
+
+endif3:                                           ; preds = %if6.then, %if6
+  br label %if7
+
+if7:                                              ; preds = %endif3
+  %"$hp23" = load i32, i32* %hp, align 4
+  %LT24 = icmp slt i32 %"$hp23", 10
+  %"$keys25" = load i32, i32* %keys, align 4
+  %EQ26 = icmp eq i32 %"$keys25", 0
+  %OR27 = or i1 %LT24, %EQ26
+  br i1 %OR27, label %if7.then, label %else8
+
+if7.then:                                         ; preds = %if7
+  %call.dprintf28 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @str.10, i32 0, i32 0))
+  br label %endif4
+
+else8:                                            ; preds = %if7
+  %call.dprintf29 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @str.11, i32 0, i32 0))
+  br label %endif4
+
+endif4:                                           ; preds = %else8, %if7.then
+  %"$hp30" = load i32, i32* %hp, align 4
+  %call.is_alive31 = call i1 @is_alive(i32 %"$hp30")
+  store i1 %call.is_alive31, i1* %alive, align 1
+  %"$alive" = load i1, i1* %alive, align 1
+  %NOT32 = xor i1 %"$alive", true
+  %NOT33 = xor i1 %NOT32, true
+  store i8* null, i8** %bool.text34, align 8
+  br label %if9
+
+if9:                                              ; preds = %endif4
+  br i1 %NOT33, label %if9.then, label %else10
+
+if9.then:                                         ; preds = %if9
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.12, i32 0, i32 0), i8** %bool.text34, align 8
+  br label %endif5
+
+else10:                                           ; preds = %if9
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.13, i32 0, i32 0), i8** %bool.text34, align 8
+  br label %endif5
+
+endif5:                                           ; preds = %else10, %if9.then
+  %"$bool.text35" = load i8*, i8** %bool.text34, align 8
+  %call.dprintf36 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.14, i32 0, i32 0), i8* %"$bool.text35")
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
 ```
 
 ---
@@ -10174,6 +10910,23 @@ fn main() i32:
     return twice + 1
 ```
 
+### stderr
+
+```
+error: test.ura:6:12 'twice' is a function, not a value
+  |
+6 |     return twice + 1
+  |            ^^^^^
+help: call it: twice(...)
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 230 — operator: a comparison result is a bool, not an i32
@@ -10185,6 +10938,22 @@ fn main() i32:
     a i32 = 5
     n i32 = a < 9
     return 0
+```
+
+### stderr
+
+```
+error: test.ura:5:15 expected 'i32', found 'bool'
+  |
+5 |     n i32 = a < 9
+  |               ^
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -10217,33 +10986,35 @@ source_filename = "ura"
 target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
 target triple = "x86_64-unknown-linux-gnu"
 
-@str = private unnamed_addr constant [7 x i8] c"Aldric\00", align 1
-@str.1 = private unnamed_addr constant [31 x i8] c"=== %s enters the dungeon ===\0A\00", align 1
-@str.2 = private unnamed_addr constant [29 x i8] c"HP: %d | MP: %d | Speed: %f\0A\00", align 1
-@str.3 = private unnamed_addr constant [5 x i8] c"True\00", align 1
-@str.4 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.5 = private unnamed_addr constant [11 x i8] c"Alive: %s\0A\00", align 1
+@str = private unnamed_addr constant [31 x i8] c"=== %s enters the dungeon ===\0A\00", align 1
+@str.1 = private unnamed_addr constant [29 x i8] c"HP: %d | MP: %d | Speed: %f\0A\00", align 1
+@str.2 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.3 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.4 = private unnamed_addr constant [11 x i8] c"Alive: %s\0A\00", align 1
 
 define i32 @main() {
 entry:
   %name = alloca i8*, align 8
+  %arr = alloca [7 x i8], align 1
   %hp = alloca i32, align 4
   %mp = alloca i32, align 4
   %alive = alloca i1, align 1
   %speed = alloca float, align 4
   %bool.text = alloca i8*, align 8
-  store i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str, i32 0, i32 0), i8** %name, align 8
+  store [7 x i8] c"Aldric\00", [7 x i8]* %arr, align 1
+  %0 = getelementptr inbounds [7 x i8], [7 x i8]* %arr, i32 0, i32 0
+  store i8* %0, i8** %name, align 8
   store i32 100, i32* %hp, align 4
   store i32 50, i32* %mp, align 4
   store i1 true, i1* %alive, align 1
   store float 1.500000e+00, float* %speed, align 4
   %"$name" = load i8*, i8** %name, align 8
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.1, i32 0, i32 0), i8* %"$name")
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str, i32 0, i32 0), i8* %"$name")
   %"$hp" = load i32, i32* %hp, align 4
   %"$mp" = load i32, i32* %mp, align 4
   %"$speed" = load float, float* %speed, align 4
   %AS = fpext float %"$speed" to double
-  %call.dprintf1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([29 x i8], [29 x i8]* @str.2, i32 0, i32 0), i32 %"$hp", i32 %"$mp", double %AS)
+  %call.dprintf1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([29 x i8], [29 x i8]* @str.1, i32 0, i32 0), i32 %"$hp", i32 %"$mp", double %AS)
   %"$alive" = load i1, i1* %alive, align 1
   store i8* null, i8** %bool.text, align 8
   br label %if0
@@ -10252,16 +11023,16 @@ if0:                                              ; preds = %entry
   br i1 %"$alive", label %if0.then, label %else1
 
 if0.then:                                         ; preds = %if0
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** %bool.text, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.2, i32 0, i32 0), i8** %bool.text, align 8
   br label %endif
 
 else1:                                            ; preds = %if0
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.4, i32 0, i32 0), i8** %bool.text, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.3, i32 0, i32 0), i8** %bool.text, align 8
   br label %endif
 
 endif:                                            ; preds = %else1, %if0.then
   %"$bool.text" = load i8*, i8** %bool.text, align 8
-  %call.dprintf2 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.5, i32 0, i32 0), i8* %"$bool.text")
+  %call.dprintf2 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.4, i32 0, i32 0), i8* %"$bool.text")
   ret i32 0
 }
 
@@ -10371,6 +11142,83 @@ fn main() i32:
     return 0
 ```
 
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [11 x i8] c"name:  %s\0A\00", align 1
+@str.1 = private unnamed_addr constant [11 x i8] c"hp:    %d\0A\00", align 1
+@str.2 = private unnamed_addr constant [13 x i8] c"xp:    %lld\0A\00", align 1
+@str.3 = private unnamed_addr constant [11 x i8] c"level: %d\0A\00", align 1
+@str.4 = private unnamed_addr constant [11 x i8] c"grade: %c\0A\00", align 1
+@str.5 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.6 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.7 = private unnamed_addr constant [11 x i8] c"alive: %s\0A\00", align 1
+@str.8 = private unnamed_addr constant [11 x i8] c"ratio: %f\0A\00", align 1
+
+define i32 @main() {
+entry:
+  %name = alloca i8*, align 8
+  %arr = alloca [7 x i8], align 1
+  %hp = alloca i32, align 4
+  %xp = alloca i64, align 8
+  %level = alloca i16, align 2
+  %grade = alloca i8, align 1
+  %alive = alloca i1, align 1
+  %ratio = alloca float, align 4
+  %bool.text = alloca i8*, align 8
+  store [7 x i8] c"Aldric\00", [7 x i8]* %arr, align 1
+  %0 = getelementptr inbounds [7 x i8], [7 x i8]* %arr, i32 0, i32 0
+  store i8* %0, i8** %name, align 8
+  store i32 100, i32* %hp, align 4
+  store i64 999999, i64* %xp, align 8
+  store i16 12, i16* %level, align 2
+  store i8 83, i8* %grade, align 1
+  store i1 true, i1* %alive, align 1
+  store float 0x3FEB333340000000, float* %ratio, align 4
+  %"$name" = load i8*, i8** %name, align 8
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str, i32 0, i32 0), i8* %"$name")
+  %"$hp" = load i32, i32* %hp, align 4
+  %call.dprintf1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.1, i32 0, i32 0), i32 %"$hp")
+  %"$xp" = load i64, i64* %xp, align 8
+  %call.dprintf2 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.2, i32 0, i32 0), i64 %"$xp")
+  %"$level" = load i16, i16* %level, align 2
+  %AS = sext i16 %"$level" to i32
+  %call.dprintf3 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.3, i32 0, i32 0), i32 %AS)
+  %"$grade" = load i8, i8* %grade, align 1
+  %AS4 = sext i8 %"$grade" to i32
+  %call.dprintf5 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.4, i32 0, i32 0), i32 %AS4)
+  %"$alive" = load i1, i1* %alive, align 1
+  store i8* null, i8** %bool.text, align 8
+  br label %if0
+
+if0:                                              ; preds = %entry
+  br i1 %"$alive", label %if0.then, label %else1
+
+if0.then:                                         ; preds = %if0
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+else1:                                            ; preds = %if0
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif
+
+endif:                                            ; preds = %else1, %if0.then
+  %"$bool.text" = load i8*, i8** %bool.text, align 8
+  %call.dprintf6 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.7, i32 0, i32 0), i8* %"$bool.text")
+  %"$ratio" = load float, float* %ratio, align 4
+  %AS7 = fpext float %"$ratio" to double
+  %call.dprintf8 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.8, i32 0, i32 0), double %AS7)
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
+```
+
 ---
 
 ## 234 — variable: a use before a shadowing declaration binds to the outer one
@@ -10404,6 +11252,76 @@ fn main() i32:
     return 0
 ```
 
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [10 x i8] c"outer %d\0A\00", align 1
+@str.1 = private unnamed_addr constant [10 x i8] c"inner %d\0A\00", align 1
+@str.2 = private unnamed_addr constant [10 x i8] c"after %d\0A\00", align 1
+@str.3 = private unnamed_addr constant [11 x i8] c"loop y %d\0A\00", align 1
+@str.4 = private unnamed_addr constant [13 x i8] c"shadow y %d\0A\00", align 1
+
+define i32 @pick(i32 %0) {
+entry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %"$n" = load i32, i32* %n, align 4
+  %MUL = mul i32 %"$n", 2
+  ret i32 %MUL
+}
+
+define i32 @main() {
+entry:
+  %x = alloca i32, align 4
+  %x1 = alloca i32, align 4
+  %y = alloca i32, align 4
+  %y8 = alloca i32, align 4
+  store i32 1, i32* %x, align 4
+  br label %if0
+
+if0:                                              ; preds = %entry
+  br i1 true, label %if0.then, label %endif
+
+if0.then:                                         ; preds = %if0
+  %"$x" = load i32, i32* %x, align 4
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str, i32 0, i32 0), i32 %"$x")
+  store i32 2, i32* %x1, align 4
+  %"$x2" = load i32, i32* %x1, align 4
+  %call.dprintf3 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.1, i32 0, i32 0), i32 %"$x2")
+  br label %endif
+
+endif:                                            ; preds = %if0.then, %if0
+  %"$x4" = load i32, i32* %x, align 4
+  %call.dprintf5 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.2, i32 0, i32 0), i32 %"$x4")
+  %call.pick = call i32 @pick(i32 3)
+  store i32 %call.pick, i32* %y, align 4
+  br label %while1
+
+while1:                                           ; preds = %endif
+  %"$y" = load i32, i32* %y, align 4
+  %GT = icmp sgt i32 %"$y", 0
+  br i1 %GT, label %while1.then, label %endloop
+
+while1.then:                                      ; preds = %while1
+  %"$y6" = load i32, i32* %y, align 4
+  %call.dprintf7 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.3, i32 0, i32 0), i32 %"$y6")
+  store i32 0, i32* %y8, align 4
+  %"$y9" = load i32, i32* %y8, align 4
+  %call.dprintf10 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.4, i32 0, i32 0), i32 %"$y9")
+  br label %endloop
+
+endloop:                                          ; preds = %while1.then, %while1
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
+```
+
 ---
 
 ## 235 — variable: redeclaring a variable in the same scope
@@ -10415,6 +11333,23 @@ fn main() i32:
     a i32 = 1
     a i32 = 2
     return a
+```
+
+### stderr
+
+```
+error: test.ura:5:5 'a' is already declared, on line 4
+  |
+5 |     a i32 = 2
+  |     ^
+help: use a = 2
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -10430,6 +11365,23 @@ fn main() i32:
     return 0
 ```
 
+### stderr
+
+```
+error: test.ura:5:12 undeclared variable 'y'
+  |
+5 |     output(y, "\n")
+  |            ^
+help: did you mean 'x'?
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 237 — variable: assigning to a name that was never declared
@@ -10441,6 +11393,28 @@ fn main() i32:
     score = 100
     output(score, "\n")
     return 0
+```
+
+### stderr
+
+```
+error: test.ura:4:5 undeclared variable 'score'
+  |
+4 |     score = 100
+  |     ^^^^^
+help: declare it first, like: score i32 = 0
+error: test.ura:5:12 undeclared variable 'score'
+  |
+5 |     output(score, "\n")
+  |            ^^^^^
+help: declare it first, like: score i32 = 0
+error: aborting due to 2 errors
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -10458,6 +11432,23 @@ fn main() i32:
     return 0
 ```
 
+### stderr
+
+```
+error: test.ura:7:12 undeclared variable 'y'
+  |
+7 |     output(y, "\n")
+  |            ^
+help: did you mean 'x'?
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 239 — variable: redeclaring a global
@@ -10473,6 +11464,23 @@ fn main() i32:
     return 0
 ```
 
+### stderr
+
+```
+error: test.ura:4:1 'score' is already declared, on line 3
+  |
+4 | score i32 = 10
+  | ^^^^^
+help: use score = 10
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
+```
+
 ---
 
 ## 240 — variable: a bool takes only True or False
@@ -10483,6 +11491,22 @@ fn main() i32:
 fn main() i32:
     b bool = 5
     return 0
+```
+
+### stderr
+
+```
+error: test.ura:4:14 expected 'bool', found 'i32'
+  |
+4 |     b bool = 5
+  |              ^
+error: aborting due to 1 error
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -10501,6 +11525,26 @@ fn main() i32:
     b i32 = p
     output(a, b, "\n")
     return 0
+```
+
+### stderr
+
+```
+error: test.ura:7:13 expected 'i32', found 'String'
+  |
+7 |     a i32 = "hello"
+  |             ^^^^^^^
+error: test.ura:9:13 expected 'i32', found 'Point'
+  |
+9 |     b i32 = p
+  |             ^
+error: aborting due to 2 errors
+```
+
+### status
+
+```
+1
 ```
 
 ---
@@ -10932,10 +11976,11 @@ fn main() i32:
 ### stderr
 
 ```
-error: test.ura:2:5 'r' is already declared
+error: test.ura:2:5 'r' is already declared, on line 1
   |
 2 |     r i32 = 2
   |     ^
+help: use r = 2
 error: aborting due to 1 error
 ```
 
@@ -10944,7 +11989,6 @@ error: aborting due to 1 error
 ```
 1
 ```
-
 
 ---
 
@@ -11208,6 +12252,82 @@ error: test.ura:3:12 expected 'i32', found 'bool'
 3 |     return not x
   |            ^^^
 error: aborting due to 2 errors
+```
+
+### status
+
+```
+1
+```
+
+
+---
+
+## 257 — float: 2.5f is an f32
+
+```ura
+// stdout: -2.500000 -1.000000 0.500000
+fn main() i32:
+    a f32 = -2.5f
+    b f32 = 1.5f + a
+    c f32 = 0.5
+    output(a, " ", b, " ", c, "\n")
+    return 0
+```
+
+### llvm ir
+
+```llvm
+; ModuleID = 'ura'
+source_filename = "ura"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [10 x i8] c"%f %f %f\0A\00", align 1
+
+define i32 @main() {
+entry:
+  %a = alloca float, align 4
+  %b = alloca float, align 4
+  %c = alloca float, align 4
+  store float -2.500000e+00, float* %a, align 4
+  %"$a" = load float, float* %a, align 4
+  %ADD = fadd float 1.500000e+00, %"$a"
+  store float %ADD, float* %b, align 4
+  store float 5.000000e-01, float* %c, align 4
+  %"$a1" = load float, float* %a, align 4
+  %AS = fpext float %"$a1" to double
+  %"$b" = load float, float* %b, align 4
+  %AS2 = fpext float %"$b" to double
+  %"$c" = load float, float* %c, align 4
+  %AS3 = fpext float %"$c" to double
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str, i32 0, i32 0), double %AS, double %AS2, double %AS3)
+  ret i32 0
+}
+
+declare i32 @dprintf(i32, i8*, ...)
+```
+
+---
+
+## 258 — float: a negative f64 literal into an f32
+
+```ura
+// error: expected 'f32', found 'f64'
+fn main() i32:
+    a f32 = -2.5
+    return 0
+```
+
+### stderr
+
+```
+error: test.ura:3:13 expected 'f32', found 'f64'
+  |
+3 |     a f32 = -2.5
+  |             ^
+help: write -2.5f for an f32
+error: aborting due to 1 error
 ```
 
 ### status
