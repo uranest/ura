@@ -185,6 +185,21 @@ new 5                         // error
 fn frame():                   // every heap allocation in it is freed when the fn exits
 ```
 
+### operators with both sides written (design fix)
+```ura
+// today: an operator is a method, the left side is always self, so only "into String" exists
+operator =(text i8[]):                 // s = c_text   (inside String)
+
+// right: an operator names both sides, so it works in either direction
+operator =(s &String, text &i8[]):     // s = c_text
+    s.assign(text)
+operator =(text &i8[], s &String):     // c_text = s
+    text = s.data
+```
+- the missing direction (raw array <- struct) caused the whole String/Array -> C detour (implicit .data, proto lowering, operator as)
+- the same form for every operator: `operator +(a &Vec, b &Vec) Vec`, `operator as`, `operator $`
+- never implicit: the operator runs only where `=` (or the operator) is written
+
 ### assignment the C++ way
 ```ura
 x = y                         // operator = runs in place; a move operator for temporaries
@@ -283,6 +298,14 @@ make ucg                      builds only ucg
 - emit assembly / objects straight from LLVM, without writing the .ll file
 - tests / record / copy / run move to a C program (src/test/runner.c, uses header.h): no bash/zsh quirks, works on Windows; then config.sh is deleted
 
+### build static and dynamic libraries
+```
+ura build --lib         libft.a        (static: objects + ar)
+ura build --shared      libft.so / .dylib / .dll
+```
+- a project with no `fn main` builds as a library; another project links it with the existing `link` / `@link` feature
+- example: ura-libft builds libft.a, a C program or a ura program links it
+
 ### VS Code extension: highlight ura::argc, ura::argv, ura::line, ura::filename, ura::function
 - the `ura::` builtins (rows of `builtins[]` in main.c) show as plain names today
 
@@ -300,13 +323,11 @@ done so far: modern syntax, one folder per struct (like vec3), own repo github.c
 ### ura-donut: the spinning donut demo in its own repo
 - github.com/ura-computing/ura-donut, the donut that `ura init` makes today
 
-### rewrite ura-tcp-server in the new syntax
+### done: ura-tcp-server became ura-chatroom
+- rewritten in today's ura as a chat room (rooms, emojis, dice, 8-ball, rainbow, donut), README with a GIF; ura-libft rewritten from the subject
 
 ### rewrite tests/milestone13's projects on today's model (new<T>/free<T>, values own, refs borrow)
 025 calc, 026 libft, 027 net server, 028 net client, 032 dungeon boss, 033 calculator, 037 038 040 libft lists
-
-### fix the READMEs of ura-libft and ura-tcp-server (before graphics)
-they still say: clone ura-lib, download build/ura
 
 ### graphics
 ```
@@ -352,3 +373,5 @@ the vs cod extions keep showing th erro even though i installed the depedecies
 - src/lib/header.h on Windows: `fork` / `waitpid` (run_command), `open_memstream` (format), `realpath`, `dirname` have no Windows path yet
 - `symlink2` already has the Windows path (`CreateSymbolicLinkA`), but it needs Developer Mode without admin rights:
   fall back to a directory junction, which works without it
+- add sanitize, should also chekc memory leaks tests beforei mplem,ented arena allocator
+- review all implict parts in teh codebase and remove them

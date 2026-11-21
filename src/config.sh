@@ -61,8 +61,21 @@ URA_LLVM_FILE="$URA_ROOT/llvm-version.txt" # written by set-llvm, read by build
 # test compiles in its own temporary folder, next to a ura.conf that points
 # at these folders.
 URA_PROJECTS_DIR="$(cd "$URA_ROOT/.." && pwd)/projects"
-URA_DEPENDENCIES_DIR="$URA_TESTS_DIR/dependencies"
-URA_TEST_CONFIG="$(sed -n 's|^@dependency "\([^"]*\)" "\([^"]*\)" "[^"]*".*|@dependency "\1" "\2" "'"$URA_PROJECTS_DIR"'/\1"|p' "$URA_TESTS_DIR/ura.conf")"
+URA_TEST_CONFIG="$(sed -n 's|^@dependency "\([^"]*\)" "\([^"]*\)" "[^"]*/\([^"/]*\)".*|@dependency "\1" "\2" "'"$URA_PROJECTS_DIR"'/\3"|p' "$URA_TESTS_DIR/ura.conf")"
+
+# each library in projects/ gets its own dependencies (like ura-posix's math)
+# as links to the other clones in projects/: nothing is cloned or installed
+_ura_link_projects() {
+    local conf dir dep repo
+    for conf in "$URA_PROJECTS_DIR"/*/ura.conf; do
+        dir="$(dirname "$conf")"
+        sed -n 's|^@dependency "\([^"]*\)" "\([^"]*\)" "[^"]*/\([^"/]*\)".*|\1@\2 \3|p' "$conf" |
+            while read -r dep repo; do
+                mkdir -p "$dir/dependencies"
+                ln -sfn "$URA_PROJECTS_DIR/$repo" "$dir/dependencies/$dep"
+            done
+    done
+}
 
 # put bin/ on PATH so `ura` is callable by name; the case guard keeps
 # re-sourcing from stacking duplicate entries
@@ -260,14 +273,6 @@ build() {
     _ura_build main.c ura "$@" || return 1
     # `ura` from any folder: ~/.local/bin is on PATH
     mkdir -p "$HOME/.local/bin" && ln -sf "$URA_BIN" "$HOME/.local/bin/ura"
-    # a library missing from projects/: clone it; one with dependencies of its
-    # own (ura-posix uses ura-math): install them
-    printf '%s\n' "$URA_TEST_CONFIG" | sed 's/.*"\(.*\)"$/\1/' | while read -r dir; do
-        [ -d "$dir" ] || git clone -q "git@github.com:ura-computing/$(basename "$dir").git" "$dir"
-        if grep -q '^@dependency' "$dir/ura.conf"; then
-            (cd "$dir" && "$URA_BIN" install)
-        fi
-    done
 }
 
 # ============================================================================
@@ -407,13 +412,13 @@ _ura_test_files() {
     local target="$1" number="$2" found
 
     if [ -z "$target" ]; then
-        found=$(find "$URA_TESTS_DIR" -path "$URA_DEPENDENCIES_DIR" -prune -o -name '*.md' -print 2>/dev/null | sort)
+        found=$(find "$URA_TESTS_DIR" -name '*.md' 2>/dev/null | sort)
     elif [ -f "$URA_TESTS_DIR/$target.md" ]; then
         found="$URA_TESTS_DIR/$target.md"
     elif [ -d "$URA_TESTS_DIR/$target" ]; then
         found=$(find "$URA_TESTS_DIR/$target" -name '*.md' 2>/dev/null | sort)
     else
-        found=$(find "$URA_TESTS_DIR" -path "$URA_DEPENDENCIES_DIR" -prune -o -name "$target.md" -print 2>/dev/null | sort)
+        found=$(find "$URA_TESTS_DIR" -name "$target.md" 2>/dev/null | sort)
     fi
     if [ -n "$found" ] && [ -n "$number" ]; then
         found=$(printf '%s\n' "$found" | xargs grep -l "^## $(printf '%03d' "$((10#$number))") ")
@@ -693,6 +698,7 @@ _ura_write_entry() {
 # ============================================================================
 copy() {
     local ura_file="$1" level="$2" description="$3"
+    _ura_link_projects
     if [ -z "$ura_file" ] || [ -z "$level" ] || [ -z "$description" ]; then
         _ura_red "usage: copy <ura_file> <file> <description>"
         return 1
@@ -827,6 +833,7 @@ record() {
     _ura_not_compiling=0
 
     build || return 1
+    _ura_link_projects
     echo
 
     if ! md_files=$(_ura_test_files "$target" "$number"); then
@@ -1057,6 +1064,7 @@ tests() {
 
     # always test the current sources, never a stale bin/ura
     _ura_build_if_changed || return 1
+    _ura_link_projects
     echo
 
     if ! md_files=$(_ura_test_files "$target" "$number"); then
