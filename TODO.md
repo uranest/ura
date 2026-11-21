@@ -48,7 +48,7 @@ fn apply(f fn(i32) i32, x i32) i32:
     return f(x)
 
 apply(square, 3)
-// tests/milestone13.md 010-013, 015, 019, 039 test it
+// tests/milestone13 010-013, 015, 019, 039 test it
 // (fn-typed values, parameters, a zeroed fn value traps)
 ```
 
@@ -80,37 +80,43 @@ fn show(x any): ...        // works like a template
 
 ## milestone 3: fmt and io
 
-### fmt as a parameter type
+### $ strings (in progress)
 ```ura
-fn out(text fmt) i32:
-    return write(1, text.data, text.count)
+s String = $"hp: {hp}, mp: {mp}\n"     // the tokenizer makes it $("hp: ", hp, ", mp: ", mp, "\n")
+throw Error::create($"{ura::filename}:{ura::line} no file")
+```
+- a hidden builtin "$" (FORMAT): snprintf twice into a String that owns its buffer, shares ucg_layout with output
+- a struct inside {} is an error until operator $ exists
+- done: \{ and \} for a literal brace (also in plain strings)
 
-io::out("x = ", x, "\n")   // arguments formatted at compile time
+### output / errput move to ura-core, the compiler loses WRITE
+```ura
+fn output(text String):
+    write(1, text.chars(), text.len())
+
+output($"x = {x}\n")
+```
+then delete WRITE, codegen_write, codegen_write_struct, ucg_write from the compiler
+
+### adjacent string literals join (like C)
+```ura
+text String = "abc"
+              "efg"
+              "xx"            // one literal: "abcefgxx", joined by the tokenizer
 ```
 
-### f strings, sugar over fmt
+### operator $ (a struct formats itself)
 ```ura
-io::out(f"hp: {hp}, mp: {mp}\n")      // same as io::out("hp: ", hp, ", mp: ", mp, "\n")
-```
-then change output calls like this one (the starter's src/shapes.ura, in template_files in src/project.c) to f strings:
-```ura
-output(
-    f" at ($(self.origin.x as i32) ",
-    f"$(self.origin.y as i32) area ",
-    f"area as i32\n"
-)
-```
+operator $() String:
+    return $"({self.x}, {self.y})"
 
-### operator fmt (a struct prints itself)
-```ura
-operator fmt() String:
-    return fmt("(", self.x, ", ", self.y, ")")
+output($"p = {p}\n")      // calls p.operator $()
 ```
 
 ### colours as globals in io
 ```ura
 io::out(io::red, "failed", io::reset, "\n")
-// then rewrite tests/milestone6.md 005, 007, 010, 011 (old errput colour tests) for io::err
+// then rewrite tests/milestone06 005, 007, 010, 011 (old errput colour tests) for io::err
 ```
 
 ### io in core, output / errput builtins removed
@@ -183,7 +189,7 @@ fn frame():                   // every heap allocation in it is freed when the f
 ```ura
 x = y                         // operator = runs in place; a move operator for temporaries
 // then operator drop never sees a never-set (zeroed) value
-// today: operator drop must be safe on zeros (tests/milestone8.md 033 guards with if self.id != 0)
+// today: operator drop must be safe on zeros (tests/milestone08 033 guards with if self.id != 0)
 ```
 
 ### optimization flags
@@ -276,6 +282,12 @@ make ucg                      builds only ucg
 - test ucg with LLVM 12, 15, 21
 - emit assembly / objects straight from LLVM, without writing the .ll file
 
+### VS Code extension: stale errors after ura install
+- `ura init` or a cloned project with missing dependencies shows ura errors (expected)
+- after `ura install` the errors stay until the VS Code window is reloaded
+- same after `build`: errors from the old bin/ura stay (example: `unknown character '$'` after `operator $` was added)
+- fix: re-check open files when `dependencies/`, `ura.conf` or the compiler binary changes (file watcher)
+
 ## milestone 6: projects
 
 ### rewrite the raytracer with the new features (match, try, fmt, io)
@@ -286,7 +298,7 @@ done so far: modern syntax, one folder per struct (like vec3), own repo github.c
 
 ### rewrite ura-tcp-server in the new syntax
 
-### rewrite tests/milestone13.md's projects on today's model (new<T>/free<T>, values own, refs borrow)
+### rewrite tests/milestone13's projects on today's model (new<T>/free<T>, values own, refs borrow)
 025 calc, 026 libft, 027 net server, 028 net client, 032 dungeon boss, 033 calculator, 037 038 040 libft lists
 
 ### fix the READMEs of ura-libft and ura-tcp-server (before graphics)

@@ -72,7 +72,9 @@ bool check_lexeme(char *buff, int s, int e) {
     bool is_valid = true;
     int letters = 0;
     int i = s + 1;
-    while (buff[i] != '\0' && buff[i] != '\n' && buff[i] != c) {
+    while (buff[i] != '\0' && buff[i] != c) {
+        if (ends_string(buff, s, i))
+            break;
         char next = buff[i + 1];
         bool is_escape = buff[i] == '\\' && next != '\0' && !strchr2("\n", next);
         bool is_known = isprint(next) && escaped[(unsigned char)next];
@@ -95,12 +97,13 @@ bool check_lexeme(char *buff, int s, int e) {
     }
     if (buff[i] != c) {
         int start = line_start_in(buff, s);
+        int end = line_end_in(buff, s);
         ucg_add_error(
             ura.file,
             s,
-            i,
+            end,
             c == '"' ? "unclosed string" : "unclosed character",
-            format("use %.*s%c", i - start, buff + start, c)
+            format("use %.*s%c", end - start, buff + start, c)
         );
         return false;
     }
@@ -709,27 +712,26 @@ void check_args(Node *fn, Node **args, int count, int self) {
 
 void analyze_operator(Node *node, Node *st, char *symbol) {
     Token *op = node->token;
-    Node *method = find_method(st, symbol, &node->right, 1, false);
+    int count = node->right != NULL;
+    Node *method = find_method(st, symbol, &node->right, count, false);
     if (method == NULL) {
-        Node *right = type_of(node->right);
+        Node *right = count ? type_of(node->right) : NULL;
+        char *name = right ? type_name(right) : "?";
+        char *takes = count ? format(" that takes '%s'", name) : "";
         add_error(
             op->s,
             op->e,
-            format(
-                "'%s' has no operator '%s' that takes '%s'",
-                st->token->name,
-                symbol,
-                right ? type_name(right) : "?"
-            ),
+            format("'%s' has no operator '%s'%s", st->token->name, symbol, takes),
             NULL
         );
         return;
     }
-    check_args(method, &node->right, 1, 1);
+    check_args(method, &node->right, count, 1);
     Node *call = new_node(new_token(FN_CALL, op));
     call->token->name = symbol;
     call->to_call = method;
-    append(call->children, node->right);
+    if (count)
+        append(call->children, node->right);
     op->type = DOT;
     node->right = call;
 }
@@ -1662,15 +1664,23 @@ void check_builtin(Node *node) {
     for (int i = 0; i < node->children_count; i++) {
         Node *arg = node->children[i];
         analyze(arg);
-        if (token->type == WRITE && arg->token->type == CHARS)
+        bool is_text = includes(token->type, WRITE, FORMAT, 0);
+        if (is_text && arg->token->type == CHARS)
             check_type(arg, chars_type(), NULL);
-        if (token->type == WRITE && arg->token->type == LBRACK)
+        if (is_text && arg->token->type == LBRACK)
             add_error(
                 arg->token->s,
                 arg->token->e,
                 "output can't print an array literal yet",
                 "print its elements one by one"
             );
+        Node *type = type_of(arg);
+        if (token->type == FORMAT && is_struct_value(type)) {
+            Node *op = new_node(new_token(FORMAT, arg->token));
+            op->left = arg;
+            analyze_operator(op, type->declared, "$");
+            node->children[i] = op;
+        }
     }
     bool has_one_arg = node->children_count == 1;
     if (token->type == DROP && has_one_arg && !lives_in_variable(node->children[0]))
