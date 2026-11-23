@@ -27,7 +27,7 @@ void expect(Type type, char *msg, char *fix) {
     );
 }
 
-bool check_lexeme(char *buff, int s, int e) {
+bool assert_lexeme(char *buff, int s, int e) {
     char c = buff[s];
     if (isdigit(c)) {
         bool is_real = memchr(buff + s, '.', e - s) != NULL;
@@ -120,7 +120,7 @@ bool check_lexeme(char *buff, int s, int e) {
     return is_valid;
 }
 
-void check_unexpected(Token *token) {
+void assert_unexpected(Token *token) {
     Token *scope = ura.scope->token;
     bool is_in_match = scope->type == MATCH && token->line != scope->line;
     char *text = token_text(token);
@@ -145,7 +145,7 @@ void check_unexpected(Token *token) {
     );
 }
 
-void check_template(Node *node) {
+void assert_template(Node *node) {
     Token *token = node->token;
     for (int i = 0; i < node->args->children_count; i++) {
         Token *param = node->args->children[i]->token;
@@ -174,7 +174,7 @@ void check_template(Node *node) {
     }
 }
 
-bool check_template_use(Token *token, Node *template, Node *types) {
+bool assert_template_use(Token *token, Node *template, Node *types) {
     if (template == NULL && types == NULL)
         return false;
     if (template == NULL) {
@@ -199,9 +199,10 @@ bool check_template_use(Token *token, Node *template, Node *types) {
     if (types->children_count == params->children_count)
         return true;
     char *declared = "";
-    for (int i = 0; i < params->children_count; i++)
-        declared =
-            format("%s%s%s", declared, i ? ", " : "", params->children[i]->token->name);
+    for (int i = 0; i < params->children_count; i++) {
+        char *name = params->children[i]->token->name;
+        declared = format("%s%s%s", declared, i ? ", " : "", name);
+    }
     add_error(
         token->s,
         token->e,
@@ -217,7 +218,7 @@ bool check_template_use(Token *token, Node *template, Node *types) {
     return false;
 }
 
-void check_macro(Node *node) {
+void assert_macro(Node *node) {
     Token *token = node->token;
     add_error(
         token->s,
@@ -227,7 +228,7 @@ void check_macro(Node *node) {
     );
 }
 
-void check_config(Node *node) {
+void assert_config(Node *node) {
     Token *token = node->token;
     char *text = token_text(token);
     bool is_config = strcmp2(basename(strdup2(file_at(token->s)->path)), "ura.conf");
@@ -251,7 +252,7 @@ void check_config(Node *node) {
     );
 }
 
-bool check_config_field(Node *node, Node *field) {
+bool assert_config_field(Node *node, Node *field) {
     Token *token = field->token;
     bool is_script = node->token->type == MACRO_SCRIPT;
     bool is_cmd = token->type == MACRO_CMD;
@@ -268,7 +269,7 @@ bool check_config_field(Node *node, Node *field) {
     return false;
 }
 
-void check_config_block(Node *node) {
+void assert_config_block(Node *node) {
     Token *token = node->token;
     char *text = token_text(token);
     bool is_script = token->type == MACRO_SCRIPT;
@@ -303,12 +304,54 @@ void check_config_block(Node *node) {
             format("dependency %s is a folder, it has no @version", token->name),
             "remove the @version line"
         );
+    else if (url->version && url->version->children_count)
+        assert_version(is_version(entry_value(url->version, 0)), url->version);
 }
 
-bool check_module(Node *node) {
+bool assert_version(bool ok, Node *version) {
+    if (ok) return true;
+    Token *token = version->children[0]->token;
+    add_error(
+        token->s,
+        token->e,
+        format("version '%s' is not like 0.0.1", token->chars.value),
+        "use three numbers: @version \"0.0.1\""
+    );
+    return false;
+}
+
+bool assert_installed(bool ok, Node *dependency, char *folder) {
+    if (ok) return true;
+    Token *token = dependency->token;
+    Token *url = dependency->url->token;
+    if (url->type == MACRO_PATH)
+        add_error(
+            url->s,
+            url->e,
+            format("dependency %s: no folder %s", token->name, folder),
+            "fix the @path"
+        );
+    else
+        add_error(
+            token->s,
+            token->e,
+            format("dependency %s is not installed", token->name),
+            "run: ura deps install"
+        );
+    return false;
+}
+
+bool assert_true(bool ok, char *msg, char *help) {
+    if (ok) return true;
+    eprint("%s\n", msg);
+    if (help)
+        fprintf(stderr, "help: %s\n", help);
+    exit(1);
+}
+
+bool assert_module(bool ok, Node *node) {
+    if (ok) return true;
     Token *token = node->token;
-    if (ura.scope->token->type == SCOPE)
-        return true;
     add_error(
         token->s,
         token->e,
@@ -318,20 +361,20 @@ bool check_module(Node *node) {
     return false;
 }
 
-bool check_package(Token *name, char *path) {
+bool assert_package(bool ok, Token *name) {
+    if (ok) return true;
     char *package = name->chars.value;
-    if (path)
-        return true;
+    bool is_package = strncmp2(package, "@/", 2);
     add_error(
         name->s,
         name->e,
         format("package '%s' not found", package),
-        strncmp2(package, "@/", 2) ? "add a dependency that has it: ura deps add <name>" : NULL
+        is_package ? "add a dependency that has it: ura deps add <name>" : NULL
     );
     return false;
 }
 
-bool check_reuse(Token *name, File *file) {
+bool assert_reuse(Token *name, File *file) {
     for (int i = 0; i < ura.uses_count; i++) {
         if (!strcmp2(ura.uses[i]->path, file->path))
             continue;
@@ -346,9 +389,8 @@ bool check_reuse(Token *name, File *file) {
     return true;
 }
 
-bool check_parent(Token *name, Node *parent) {
-    if (parent)
-        return true;
+bool assert_parent(bool ok, Token *name) {
+    if (ok) return true;
     add_error(
         name->s,
         name->e,
@@ -358,7 +400,7 @@ bool check_parent(Token *name, Node *parent) {
     return false;
 }
 
-void check_operand(Node *node) {
+void assert_operand(Node *node) {
     Token *token = node->token;
     if (node->right)
         return;
@@ -375,17 +417,15 @@ void check_operand(Node *node) {
     );
 }
 
-void check_type_first(Token *token) {
+void assert_type_first(Token *token) {
     int end = 0;
-    int depth = 0;
-    while (peek(end)->type == LT || depth > 0) {
+    for (int depth = 0; peek(end)->type == LT || depth > 0; end++) {
         if (peek(end)->type == LAST)
             break;
         if (peek(end)->type == LT)
             depth++;
         if (peek(end)->type == GT)
             depth--;
-        end++;
     }
     if (peek(end)->type == LBRACK && peek(end + 1)->type == RBRACK)
         end += 2;
@@ -544,28 +584,38 @@ bool is_math(Node *node) {
 }
 
 bool is_numeric(Node *type) {
-    return type && includes(type->token->type, INT, FLOAT, 0) && type->token->shift != 1;
+    bool is_number_type = type && includes(type->token->type, INT, FLOAT, 0);
+    return is_number_type && type->token->shift != 1;
 }
-
-void check_type(Node *value, Node *expected, char *help) {
+// TODO: this is the ugliest code ever written
+void assert_type(Node *value, Node *expected, char *help) {
     if (expected && value->token->type == LCBRACK) {
-        check_struct_value(value, expected);
+        assert_struct_value(value, expected);
         return;
     }
     if (value->token->type == LBRACK) {
-        check_array_literal(value, expected);
+        assert_array_literal(value, expected);
         return;
     }
     if (value->token->type == ZERO) {
-        check_null(value, expected);
+        assert_null(value, expected);
         return;
     }
-    bool is_numeric_math = is_math(value) && is_numeric(expected) &&
-                           is_numeric(type_of(value->left)) &&
-                           is_numeric(type_of(value->right));
+	// if(value->left == NULL) {
+	// 	raise(SIGSEGV);
+	// 	print(">>%n\n", value);
+	// 	print(">>%n\n", value->left);
+	// 	print(">>%n\n", value->right);
+	// 	exit(1);
+	// }
+	// assert(value->left);
+    bool is_numeric_left = is_numeric(type_of(value));
+    bool is_numeric_right = is_numeric(type_of(value));
+    bool is_numeric_sides = is_numeric_left && is_numeric_right;
+    bool is_numeric_math = is_math(value) && is_numeric(expected) && is_numeric_sides;
     if (is_numeric_math) {
-        check_type(value->left, expected, help);
-        check_type(value->right, expected, help);
+        assert_type(value->left, expected, help);
+        assert_type(value->right, expected, help);
         return;
     }
     if (value->token->type == CHARS && is_chars(expected)) {
@@ -602,7 +652,8 @@ void check_type(Node *value, Node *expected, char *help) {
         return;
     }
     Node *literal = token->type == NEG ? value->operand : NULL;
-    bool is_real_literal = literal && literal->token->type == FLOAT && !literal->token->is_type;
+    bool is_float_literal = literal && literal->token->type == FLOAT;
+    bool is_real_literal = is_float_literal && !literal->token->is_type;
     if (is_real_literal && expected->token->type == FLOAT && help == NULL)
         help = format("write -%sf for an f32", token_text(literal->token));
     bool is_pointer = includes(found->token->type, REF, ARRAY, 0);
@@ -619,7 +670,7 @@ void check_type(Node *value, Node *expected, char *help) {
         );
 }
 
-void check_null_compare(Node *node) {
+void assert_null_compare(Node *node) {
     bool is_right = node->right->token->type == ZERO;
     Node *null = is_right ? node->right : node->left;
     Node *other = is_right ? node->left : node->right;
@@ -635,27 +686,33 @@ void check_null_compare(Node *node) {
     add_error(
         token->s,
         token->e,
-        format("'%s' is never null, so this comparison is always the same", token_text(token)),
+        format(
+            "'%s' is never null, so this comparison is always the same",
+            token_text(token)
+        ),
         NULL
     );
 }
 
-void check_null(Node *node, Node *expected) {
+void assert_null(Node *node, Node *expected) {
     bool is_pointer = expected && includes(expected->token->type, REF, ARRAY, 0);
     if (is_pointer) {
         node->data_type = expected;
         return;
     }
     Token *token = node->token;
+    char *msg = "null needs a type here";
+    if (expected)
+        msg = format("'%s' can't be null", type_name(expected));
     add_error(
         token->s,
         token->e,
-        expected ? format("'%s' can't be null", type_name(expected)) : "null needs a type here",
+        msg,
         "null fits a ref (&T) or an array (T[])"
     );
 }
 
-void check_array_literal(Node *node, Node *expected) {
+void assert_array_literal(Node *node, Node *expected) {
     Token *token = node->token;
     if (expected == NULL) {
         Node *first = node->children_count ? type_of(node->children[0]) : NULL;
@@ -678,11 +735,11 @@ void check_array_literal(Node *node, Node *expected) {
         return;
     }
     for (int i = 0; i < node->children_count; i++)
-        check_type(node->children[i], elem, NULL);
+        assert_type(node->children[i], elem, NULL);
     node->data_type = expected;
 }
 
-void check_struct_value(Node *value, Node *expected) {
+void assert_struct_value(Node *value, Node *expected) {
     Token *token = value->token;
     if (expected->token->type != ID) {
         add_error(
@@ -710,12 +767,12 @@ void check_struct_value(Node *value, Node *expected) {
             );
             continue;
         }
-        check_type(attr->left, attr->declared->data_type, NULL);
-        attr->left = check_copy(attr->left, attr->declared->data_type);
+        assert_type(attr->left, attr->declared->data_type, NULL);
+        attr->left = assert_copy(attr->left, attr->declared->data_type);
     }
 }
 
-Node *check_copy(Node *value, Node *type) {
+Node *assert_copy(Node *value, Node *type) {
     Node *found = type_of(value);
     bool is_named = type && type->token->type == ID;
     if (is_named && type->declared == NULL)
@@ -732,7 +789,7 @@ Node *check_copy(Node *value, Node *type) {
         return value;
     Node *assign = find_operator(ASSIGN, type, &value, 1);
     if (assign) {
-        Node *copy = new_node(new_token(COPY, value->token));
+        Node *copy = new_node(new_token(COPY, *value->token));
         copy->to_call = assign;
         copy->to_copy = value;
         return copy;
@@ -755,24 +812,28 @@ Node *check_copy(Node *value, Node *type) {
     return value;
 }
 
-void check_args(Node *fn, Node **args, int count, int self) {
+void assert_args(Node *fn, Node **args, int count, int self) {
     for (int i = 0; i < count && i + self < fn->args->children_count; i++) {
         Node *type = fn->args->children[i + self]->data_type;
         Node *found = type_of(args[i]);
         bool is_child = is_child_ref(found, type);
         bool is_address = args[i]->token->type == REF;
-        if (type == NULL || (is_address && !is_child))
+        if (type == NULL)
+            continue;
+        if (is_address && !is_child)
             continue;
         bool takes_ref = type->token->type == REF;
         Node *param = takes_ref ? type->data_type : type;
         bool is_other = found && !same_type(found, param) && !is_child;
         if (!takes_ref || is_other)
-            args[i] = check_copy(args[i], param);
+            args[i] = assert_copy(args[i], param);
         if (!is_child)
-            check_type(args[i], param, NULL);
-        if (!takes_ref || is_address)
+            assert_type(args[i], param, NULL);
+        if (!takes_ref)
             continue;
-        Node *ref = new_node(new_token(REF, args[i]->token));
+        if (is_address)
+            continue;
+        Node *ref = new_node(new_token(REF, *args[i]->token));
         ref->operand = args[i];
         args[i] = ref;
     }
@@ -805,10 +866,10 @@ void analyze_operator(Node *node, Type symbol) {
     append(node->children, left);
     if (count)
         append(node->children, right);
-    check_args(fn, node->children, node->children_count, 0);
+    assert_args(fn, node->children, node->children_count, 0);
 }
 
-void check_name(Node *node) {
+void assert_name(Node *node) {
     Token *token = node->token;
     if (token->is_type && find_enum(token->name)) {
         token->type = INT;
@@ -888,7 +949,7 @@ void check_name(Node *node) {
     var->token->is_used = true;
 }
 
-void check_throw(Node *node) {
+void assert_throw(Node *node) {
     Token *token = node->token;
     Node *type = type_of(node->left);
     bool is_void = type == NULL || type->token->type == VOID;
@@ -901,10 +962,10 @@ void check_throw(Node *node) {
         );
         return;
     }
-    node->left = check_copy(node->left, type);
+    node->left = assert_copy(node->left, type);
 }
 
-void check_match(Node *node) {
+void assert_match(Node *node) {
     Token *token = node->token;
     Node *var = node->left->left;
     Node *type = type_of(node->left->right);
@@ -912,7 +973,7 @@ void check_match(Node *node) {
         type = type->data_type;
     var->data_type = type ? type : new_type(INT, 32, NULL);
     if (type)
-        check_operation(node->left);
+        assert_operation(node->left);
     if (node->children_count < 2 || node->children[1]->token->type == DEFAULT)
         add_error(
             token->s,
@@ -932,9 +993,9 @@ void check_match(Node *node) {
     }
 }
 
-void check_param_type(Token *token, Node *param) {
-    if (param->data_type)
-        return;
+bool assert_param_type(bool ok, Node *param) {
+    if (ok) return true;
+    Token *token = param->token;
     add_error(
         token->s,
         token->e,
@@ -942,9 +1003,10 @@ void check_param_type(Token *token, Node *param) {
         format("like: %s i32", token->name)
     );
     param->data_type = new_type(INT, 32, NULL);
+    return false;
 }
 
-bool check_comma(Token *item, Token *after, char *list) {
+bool assert_comma(Token *item, Token *after, char *list) {
     bool is_comma = item->type == COMA;
     bool is_closing = includes(after->type, COMA, RPARENT, RBRACK, DOTS, LAST, 0);
     bool is_end = is_closing || after->is_type;
@@ -974,33 +1036,44 @@ int name_after(Token *keyword) {
     return pos;
 }
 
-void check_attribute(Node *node) {
+bool assert_attribute(bool ok, Node *node) {
+    if (ok) return true;
     Token *token = node->token;
-    if (includes(token->type, VAR, MACRO_IF, MACRO_ERROR, 0))
-        return;
-    bool is_name = token->type == ID;
+    char *msg = "a struct holds only attributes and methods";
+    char *fix = NULL;
+    if (token->type == ID) {
+        msg = format("attribute '%s' needs a type", token->name);
+        fix = format("like: %s i32", token->name);
+    }
     add_error(
         token->s,
         token->e,
-        is_name ? format("attribute '%s' needs a type", token->name)
-                : "a struct holds only attributes and methods",
-        is_name ? format("like: %s i32", token->name) : NULL
+        msg,
+        fix
     );
+    return false;
 }
 
-void check_struct(Node *node, Node *scope) {
+void assert_struct(Node *node, Node *scope) {
     Token *token = node->token;
     int name_s = name_after(token);
     int name_e = name_s + strlen(token->name);
     for (int i = 0; i < scope->children_count; i++) {
         Token *other = scope->children[i]->token;
-        bool is_earlier = other->type == STRUCT && other->s < token->s;
-        if (!is_earlier || !strcmp2(other->name, token->name))
+        if (other->type != STRUCT)
+            continue;
+        if (other->s >= token->s)
+            continue;
+        if (!strcmp2(other->name, token->name))
             continue;
         add_error(
             name_s,
             name_e,
-            format("struct '%s' is already declared, on line %d", token->name, line_at(other->s)),
+            format(
+                "struct '%s' is already declared, on line %d",
+                token->name,
+                line_at(other->s)
+            ),
             NULL
         );
         return;
@@ -1045,7 +1118,7 @@ bool contains_struct(Node *type, char *name, int depth) {
     return false;
 }
 
-void check_function(Node *node, Node *scope) {
+void assert_function(Node *node, Node *scope) {
     Token *token = node->token;
     int name_s = name_after(token);
     int name_e = name_s + strlen(token->name);
@@ -1079,8 +1152,11 @@ void check_function(Node *node, Node *scope) {
     }
     for (int i = 0; token->type == PROTO && i < scope->children_count; i++) {
         Node *other = scope->children[i];
-        bool is_earlier = other->token->type == PROTO && other->token->s < token->s;
-        if (!is_earlier || !strcmp2(other->token->name, token->name))
+        if (other->token->type != PROTO)
+            continue;
+        if (other->token->s >= token->s)
+            continue;
+        if (!strcmp2(other->token->name, token->name))
             continue;
         bool is_same_ret = same_type(ret_type_of(node), ret_type_of(other));
         if (same_params(other, node) && is_same_ret)
@@ -1133,12 +1209,14 @@ void check_function(Node *node, Node *scope) {
         );
     bool is_drop = symbol && strcmp2(token->name, "drop");
     bool returns_value = ret_type_of(node)->token->type != VOID;
+    char *drop_msg = "operator drop returns nothing";
+    if (count != 1)
+        drop_msg = "operator drop takes one parameter, the value";
     if (is_drop && (count != 1 || returns_value))
         add_error(
             token->s,
             token->e,
-            count != 1 ? "operator drop takes one parameter, the value"
-                       : "operator drop returns nothing",
+            drop_msg,
             "write operator drop(value &T):"
         );
     bool is_in = symbol && strcmp2(token->name, "in");
@@ -1164,27 +1242,31 @@ void check_function(Node *node, Node *scope) {
         );
     for (int i = 0; i < scope->children_count; i++) {
         Node *other = scope->children[i];
-        bool is_function = includes(other->token->type, FN_DEC, PROTO, 0) && other != node;
-        bool is_same_name = is_function && strcmp2(other->token->name, node->token->name);
-        if (!is_same_name)
+        if (!includes(other->token->type, FN_DEC, PROTO, 0))
+            continue;
+        if (other == node)
+            continue;
+        if (!strcmp2(other->token->name, node->token->name))
             continue;
         bool is_same = same_params(other, node);
-        bool is_earlier_fn = other->token->type == FN_DEC && other->token->s < node->token->s;
+        bool is_earlier = other->token->s < node->token->s;
+        bool is_earlier_fn = other->token->type == FN_DEC && is_earlier;
         bool is_proto = other->token->type == PROTO;
         Node *ret = ret_type_of(node);
         bool is_same_ret = same_type(ret, ret_type_of(other));
+        char *fn_name = node->token->name;
         if (is_same && is_earlier_fn && is_same_ret)
             add_error(
                 name_s,
                 name_e,
-                format("'%s' is already defined with these parameters", node->token->name),
+                format("'%s' is already defined with these parameters", fn_name),
                 NULL
             );
         else if (is_same && is_earlier_fn)
             add_error(
                 name_s,
                 name_e,
-                format("'%s' can't be overloaded on its return type", node->token->name),
+                format("'%s' can't be overloaded on its return type", fn_name),
                 NULL
             );
         else if (is_same && is_proto && !is_same_ret)
@@ -1193,16 +1275,17 @@ void check_function(Node *node, Node *scope) {
                 name_e,
                 format(
                     "'%s' returns '%s', but its proto returns '%s'",
-                    node->token->name,
+                    fn_name,
                     type_name(ret),
                     type_name(ret_type_of(other))
                 ),
-                "a fn replaces a proto only when both have the same parameters and return type"
+                "a fn replaces a proto only when both have the same parameters and "
+                "return type"
             );
     }
 }
 
-void check_enum(Node *node) {
+void assert_enum(Node *node) {
     Token *token = node->token;
     if (node->children_count == 0)
         add_error(
@@ -1215,7 +1298,8 @@ void check_enum(Node *node) {
         Node *variant = node->children[i];
         Token *name = variant->token;
         Node *value = variant->left;
-        bool is_integer = value == NULL || (value->token->type == INT && !value->token->is_type);
+        bool is_int = value && value->token->type == INT;
+        bool is_integer = value == NULL || (is_int && !value->token->is_type);
         if (!is_integer)
             add_error(
                 value->token->s,
@@ -1234,22 +1318,27 @@ void check_enum(Node *node) {
     }
 }
 
-void check_declare(Node *node) {
+void assert_declare(Node *node) {
     Token *token = node->var->token;
     Node *first = find_in_scope(ura.scope, token->name);
     if (first == node->var)
         return;
     int type_end = node->var->data_type->token->e;
     char *rest = format("%.*s", line_end(type_end) - type_end, text_at(type_end));
+    char *fix = strchr(rest, '=') ? format("use %s%s", token->name, rest) : NULL;
     add_error(
         token->s,
         token->e,
-        format("'%s' is already declared, on line %d", token->name, line_at(first->token->s)),
-        strchr(rest, '=') ? format("use %s%s", token->name, rest) : NULL
+        format(
+            "'%s' is already declared, on line %d",
+            token->name,
+            line_at(first->token->s)
+        ),
+        fix
     );
 }
 
-void check_return(Node *node) {
+void assert_return(Node *node) {
     Token *token = node->token;
     Node *fn = find_scope(FN_DEC);
     if (fn == NULL && find_function("main")) {
@@ -1269,29 +1358,37 @@ void check_return(Node *node) {
             add_error(
                 token->s,
                 token->e,
-                format("'%s' must return a value of type '%s'", fn->token->name, type_name(ret)),
+                format(
+                    "'%s' must return a value of type '%s'",
+                    fn->token->name,
+                    type_name(ret)
+                ),
                 NULL
             );
         return;
     }
-    check_type(node->left, ret_type_of(fn), NULL);
+    assert_type(node->left, ret_type_of(fn), NULL);
     if (!is_local_variable(node->left))
-        node->left = check_copy(node->left, ret_type_of(fn));
+        node->left = assert_copy(node->left, ret_type_of(fn));
 }
 
-void check_ref(Node *node) {
+void assert_ref(Node *node) {
     Token *token = node->token;
     bool is_type = token->is_type;
     Node *to = node->operand;
     Token *at = token;
     char *msg = NULL;
+    bool is_value = to && to->token->type != ID && !lives_in_variable(to);
     if (to == NULL) {
         msg = "expected a type after '&'";
         node->data_type = new_type(INT, 32, NULL);
-    } else if (to->token->type == REF) {
-        msg = is_type ? "a ref can't point to a ref" : "can't take the address of an address";
+    } else if (to->token->type == REF && is_type) {
+        msg = "a ref can't point to a ref";
         node->operand = to->operand;
-    } else if (!is_type && to->token->type != ID && !lives_in_variable(to)) {
+    } else if (to->token->type == REF) {
+        msg = "can't take the address of an address";
+        node->operand = to->operand;
+    } else if (!is_type && is_value) {
         at = to->token;
         msg = "'&' expects a variable or a struct attribute";
     }
@@ -1305,9 +1402,8 @@ void check_ref(Node *node) {
     );
 }
 
-void check_array(Node *node) {
-    if (!node->token->is_type || node->index == NULL)
-        return;
+bool assert_array(bool ok, Node *node) {
+    if (ok) return true;
     Token *size = node->index->token;
     add_error(
         size->s,
@@ -1315,9 +1411,10 @@ void check_array(Node *node) {
         "arrays have no size in the type",
         format("use '%s[]'", type_name(node->data_type))
     );
+    return false;
 }
 
-void check_cast(Node *node) {
+void assert_cast(Node *node) {
     Node *from = type_of(node->left);
     Node *to = node->to_type;
     if (from == NULL || to == NULL || same_type(from, to))
@@ -1335,7 +1432,7 @@ void check_cast(Node *node) {
     );
 }
 
-void check_unary(Node *node) {
+void assert_unary(Node *node) {
     Token *token = node->token;
     Node *type = type_of(node->operand);
     bool is_integer = is_numeric(type) && type->token->type == INT;
@@ -1350,7 +1447,7 @@ void check_unary(Node *node) {
     );
 }
 
-void check_for(Node *node) {
+void assert_for(Node *node) {
     Node *type = type_of(node->right);
     Node *in = find_operator(IN, type, NULL, 0);
     bool fits = in && in->args->children_count == 3;
@@ -1368,7 +1465,7 @@ void check_for(Node *node) {
     node->var->data_type = new_type(INT, 32, NULL);
 }
 
-void check_jump(Node *node) {
+void assert_jump(Node *node) {
     Token *token = node->token;
     if (node->loop)
         return;
@@ -1388,7 +1485,7 @@ void check_jump(Node *node) {
         );
 }
 
-void check_try(Node *node) {
+void assert_try(Node *node) {
     Token *token = node->token;
     char *help = "like: catch e Error:";
     if (token->type == TRY && node->next == NULL)
@@ -1414,7 +1511,7 @@ void check_try(Node *node) {
         );
 }
 
-void check_cond(Node *node) {
+void assert_cond(Node *node) {
     Token *token = node->token;
     Node *cond = node->cond;
     bool takes_cond = !includes(token->type, ELSE, DEFAULT, 0);
@@ -1448,10 +1545,10 @@ void check_cond(Node *node) {
     char *help = NULL;
     if (includes(cond->token->type, VAR, PARAM, 0))
         help = format("write '%s != 0'", cond->token->name);
-    check_type(cond, bool_type(), help);
+    assert_type(cond, bool_type(), help);
 }
 
-void check_variant(Node *node, Node *en) {
+void assert_variant(Node *node, Node *en) {
     Token *name = node->right->token;
     for (int i = 0; i < en->children_count; i++) {
         Token *variant = en->children[i]->token;
@@ -1470,7 +1567,7 @@ void check_variant(Node *node, Node *en) {
     );
 }
 
-void check_static_call(Node *node) {
+void assert_static_call(Node *node) {
     Token *name = node->left->token;
     if (is_module(name->name)) {
         Token *member = node->right->token;
@@ -1481,7 +1578,7 @@ void check_static_call(Node *node) {
     }
     Node *en = find_enum(name->name);
     if (en) {
-        check_variant(node, en);
+        assert_variant(node, en);
         return;
     }
     Node *st = find_struct(name->name);
@@ -1508,10 +1605,10 @@ void check_static_call(Node *node) {
         );
         return;
     }
-    check_args(call->to_call, call->children, call->children_count, 0);
+    assert_args(call->to_call, call->children, call->children_count, 0);
 }
 
-void check_link(Node *node) {
+void assert_link(Node *node) {
     Token *token = node->token;
     if (token->name == NULL)
         return;
@@ -1525,7 +1622,7 @@ void check_link(Node *node) {
         );
 }
 
-void check_index(Node *index) {
+void assert_index(Node *index) {
     Node *type = type_of(index);
     bool is_integer = type && type->token->type == INT && type->token->shift > 1;
     if (type == NULL || is_integer)
@@ -1538,14 +1635,14 @@ void check_index(Node *index) {
     );
 }
 
-void check_access(Node *node) {
+void assert_access(Node *node) {
     Node *type = type_of(node->left);
     bool is_struct = type && type->token->type == ID && type->declared;
     if (is_struct) {
         analyze_operator(node, LBRACK);
         return;
     }
-    check_index(node->index);
+    assert_index(node->index);
     if (type == NULL || type->token->type == ARRAY)
         return;
     Token *base = node->left->token;
@@ -1561,7 +1658,9 @@ char *names_in(Node *st, Type type) {
     char *names = NULL;
     for (int i = 0; i < st->children_count; i++) {
         Node *child = st->children[i];
-        if (child->token->type != type || child->token->is_pub)
+        if (child->token->type != type)
+            continue;
+        if (child->token->is_pub)
             continue;
         char *name = type == DECLARE ? child->var->token->name : child->token->name;
         names = names ? format("%s, %s", names, name) : name;
@@ -1569,7 +1668,7 @@ char *names_in(Node *st, Type type) {
     return names;
 }
 
-void check_member(Node *node) {
+void assert_member(Node *node) {
     Node *type = type_of(node->left);
     if (type == NULL)
         return;
@@ -1595,23 +1694,30 @@ void check_member(Node *node) {
         for (int i = 0; i < call->children_count; i++)
             analyze(call->children[i]);
         call->to_call = find_method(
-            st, call->token->name, call->children, call->children_count, false
+            st,
+            call->token->name,
+            call->children,
+            call->children_count,
+            false
         );
         if (call->to_call == NULL) {
-            Node *named = find_method_named(st, call->token->name);
-            char *message = format("'%s' has no method '%s'", st->token->name, call->token->name);
+            char *method = call->token->name;
+            Node *named = find_method_named(st, method);
+            char *message = format("'%s' has no method '%s'", st->token->name, method);
             char *names = names_in(st, FN_DEC);
             char *help = names ? format("%s has: %s", st->token->name, names) : NULL;
             if (named) {
                 char *given = "";
                 for (int i = 0; i < call->children_count; i++) {
                     Node *type = type_of(call->children[i]);
-                    given = format("%s%s%s", given, i ? ", " : "", type ? type_name(type) : "?");
+                    char *text = type ? type_name(type) : "?";
+                    given = format("%s%s%s", given, i ? ", " : "", text);
                 }
                 char *takes = "";
                 for (int i = 1; i < named->args->children_count; i++) {
                     Node *type = named->args->children[i]->data_type;
-                    takes = format("%s%s%s", takes, i > 1 ? ", " : "", type ? type_name(type) : "?");
+                    char *text = type ? type_name(type) : "?";
+                    takes = format("%s%s%s", takes, i > 1 ? ", " : "", text);
                 }
                 message = format("%s that takes (%s)", message, given);
                 help = format("'%s' takes (%s)", call->token->name, takes);
@@ -1624,7 +1730,7 @@ void check_member(Node *node) {
             );
             return;
         }
-        check_args(call->to_call, call->children, call->children_count, 1);
+        assert_args(call->to_call, call->children, call->children_count, 1);
         return;
     }
     Token *attr = node->right->token;
@@ -1639,21 +1745,22 @@ void check_member(Node *node) {
         );
 }
 
-void check_arg_count(Node *node) {
+void assert_arg_count(Node *node) {
     Node *fn = node->to_call;
     Node *params = fn->args;
     int count = params->children_count;
     bool is_variadic = count && params->children[count - 1]->token->type == VARIADIC;
     int needed = is_variadic ? count - 1 : count;
-    bool is_wrong = is_variadic ? node->children_count < needed : node->children_count != needed;
+    int given = node->children_count;
+    bool is_wrong = is_variadic ? given < needed : given != needed;
     if (!is_wrong)
         return;
     char *signature = "";
     for (int i = 0; i < count; i++) {
         Node *param = params->children[i];
-        char *text = param->token->type == VARIADIC
-                         ? "..."
-                         : format("%s %s", param->token->name, type_name(param->data_type));
+        char *text = "...";
+        if (param->token->type != VARIADIC)
+            text = format("%s %s", param->token->name, type_name(param->data_type));
         signature = format("%s%s%s", signature, i ? ", " : "", text);
     }
     char *ret = fn->ret_type ? format(" %s", type_name(fn->ret_type)) : "";
@@ -1666,7 +1773,7 @@ void check_arg_count(Node *node) {
             is_variadic ? "at least " : "",
             needed,
             needed == 1 ? "" : "s",
-            node->children_count
+            given
         ),
         format(
             "%s %s(%s)%s",
@@ -1678,7 +1785,7 @@ void check_arg_count(Node *node) {
     );
 }
 
-void check_call(Node *node) {
+void assert_call(Node *node) {
     Token *token = node->token;
     char *name = token->name;
     node->to_call = find_function(name);
@@ -1707,9 +1814,11 @@ void check_call(Node *node) {
         node->to_call = overload;
     Node *params = node->to_call->args;
     if (params && includes(node->to_call->token->type, FN_DEC, PROTO, 0))
-        check_arg_count(node);
+        assert_arg_count(node);
     for (int i = 0; i < node->children_count; i++) {
-        if (params == NULL || i >= params->children_count)
+        if (params == NULL)
+            continue;
+        if (i >= params->children_count)
             continue;
         Node *param = params->children[i];
         if (param->token->type == VARIADIC)
@@ -1720,7 +1829,7 @@ void check_call(Node *node) {
         Node *call = is_member ? arg->right : arg;
         bool is_ref_call = call->token->type == FN_CALL && lives_in_variable(arg);
         if (takes_ref && is_ref_call) {
-            Node *ref = new_node(new_token(REF, arg->token));
+            Node *ref = new_node(new_token(REF, *arg->token));
             ref->operand = arg;
             node->children[i] = arg = ref;
         }
@@ -1728,19 +1837,23 @@ void check_call(Node *node) {
         char *help = NULL;
         if (takes_ref && is_variable)
             help = format("pass its address: '&%s'", token_text(arg->token));
-        node->children[i] = arg = check_copy(arg, param->data_type);
-        check_type(arg, param->data_type, help);
+        node->children[i] = arg = assert_copy(arg, param->data_type);
+        assert_type(arg, param->data_type, help);
     }
 }
 
-void check_builtin(Node *node) {
+void assert_builtin(Node *node) {
     Token *token = node->token;
     bool takes_one = includes(token->type, SIZEOF, TYPEOF, DROP, IS_ZERO, 0);
     if (takes_one && node->children_count != 1)
         add_error(
             token->s,
             token->e,
-            format("'%s' takes one argument, got %d", token->name, node->children_count),
+            format(
+                "'%s' takes one argument, got %d",
+                token->name,
+                node->children_count
+            ),
             format("use %s(x)", token->name)
         );
     for (int i = 0; i < node->children_count; i++) {
@@ -1748,7 +1861,7 @@ void check_builtin(Node *node) {
         analyze(arg);
         bool is_text = token->type == FORMAT;
         if (is_text && arg->token->type == CHARS)
-            check_type(arg, chars_type(), NULL);
+            assert_type(arg, chars_type(), NULL);
         if (is_text && arg->token->type == LBRACK)
             add_error(
                 arg->token->s,
@@ -1758,7 +1871,8 @@ void check_builtin(Node *node) {
             );
         Node *type = type_of(arg);
         if (is_text && is_struct_value(type)) {
-            Node *op = new_node(new_token(FORMAT, arg->token));
+			// TODO: FORMAT should have children instead of left
+            Node *op = new_node(new_token(FORMAT, *arg->token));
             op->left = arg;
             analyze_operator(op, FORMAT);
             node->children[i] = op;
@@ -1774,144 +1888,209 @@ void check_builtin(Node *node) {
         );
 }
 
-void check_operation(Node *node) {
-    bool is_assign = includes(
+// TODO: this code is full of shit
+bool assert_assign_operation(Node *var) {
+    bool is_undeclared = var->token->type == ID;
+
+    if (!is_undeclared && !lives_in_variable(var)) {
+        Token *left = var->token;
+        add_error(left->s, left->e, "can't assign to a value", NULL);
+        return false;
+    }
+
+    return true;
+}
+
+bool is_assign_operation(Node *node) {
+    return includes(
         node->token->type,
-        ASSIGN,
-        ADD_ASSIGN,
-        SUB_ASSIGN,
-        MUL_ASSIGN,
-        DIV_ASSIGN,
-        MOD_ASSIGN,
-        BAND_ASSIGN,
-        BOR_ASSIGN,
-        BXOR_ASSIGN,
-        LSHIFT_ASSIGN,
-        RSHIFT_ASSIGN,
+        ASSIGN, ADD_ASSIGN, SUB_ASSIGN,
+        MUL_ASSIGN, DIV_ASSIGN, MOD_ASSIGN,
+        BAND_ASSIGN, BOR_ASSIGN, BXOR_ASSIGN,
+        LSHIFT_ASSIGN, RSHIFT_ASSIGN,
         0
     );
-    bool is_undeclared = node->left->token->type == ID;
-    if (is_assign && !is_undeclared && !lives_in_variable(node->left)) {
-        Token *left = node->left->token;
-        add_error(
-            left->s,
-            left->e,
-            "can't assign to a value",
-            NULL
-        );
-        return;
-    }
+}
+
+bool is_compare_operation(Node *node) {
+    return includes(node->token->type, EQ, NQ, 0);
+}
+
+bool assert_ref_initialization(Node *node) {
     Node *left = node->left;
     Node *right = node->right;
-    bool is_compare = includes(node->token->type, EQ, NQ, 0);
-    bool has_null = left->token->type == ZERO || right->token->type == ZERO;
-    if (is_compare && has_null) {
-        check_null_compare(node);
-        return;
-    }
+
     bool is_ref_declaration = is_ref_variable(left) && left->declared == NULL;
-    if (node->token->type == ASSIGN && is_ref_declaration && !is_ref_binding(node)) {
-        int end = line_end(right->token->s);
-        char *help = NULL;
-        if (lives_in_variable(right))
-            help = format(
-                "write '%.*s&%.*s'",
-                right->token->s - left->token->s,
-                text_at(left->token->s),
-                end - right->token->s,
-                text_at(right->token->s)
-            );
-        add_error(
-            right->token->s,
-            right->token->e,
-            format("'%s' is a ref, initialize it with an address", left->token->name),
-            help
+
+    if (node->token->type != ASSIGN || !is_ref_declaration || is_ref_binding(node))
+        return true;
+
+    int end = line_end(right->token->s);
+    char *help = NULL;
+
+    if (lives_in_variable(right)) {
+        help = format(
+            "write '%.*s&%.*s'",
+            right->token->s - left->token->s,
+            text_at(left->token->s),
+            end - right->token->s,
+            text_at(right->token->s)
         );
-        return;
     }
-    Node *left_type = type_of(node->left);
-    Node *right_type = type_of(node->right);
-    bool is_text = node->right->token->type == CHARS;
-    bool is_left_ref = left_type && left_type->token->type == REF;
-    bool is_right_ref = right_type && right_type->token->type == REF && !is_left_ref;
-    Node *right_value = is_right_ref ? right_type->data_type : right_type;
+
+    add_error(
+        right->token->s,
+        right->token->e,
+        format("'%s' is a ref, initialize it with an address", left->token->name),
+        help
+    );
+
+    return false;
+}
+
+bool assert_struct_operation(Node *node, Node *left_type, Node *right_type) {
     bool is_left_id = left_type && left_type->token->type == ID;
+    bool is_right_ref = right_type && right_type->token->type == REF;
+
+    Node *right_value = right_type;
+
+    if (is_right_ref && (!left_type || left_type->token->type != REF))
+        right_value = right_type->data_type;
+
     bool is_right_id = right_value && right_value->token->type == ID;
-    if (is_left_id && left_type->declared == NULL)
+
+    if (is_left_id && !left_type->declared)
         left_type->declared = find_struct(left_type->token->name);
-    if (is_right_id && right_value->declared == NULL)
+
+    if (is_right_id && !right_value->declared)
         right_value->declared = find_struct(right_value->token->name);
+
     bool is_left_struct = is_left_id && left_type->declared;
-    bool is_right_struct = is_right_id && right_value->declared && !is_text;
+    bool is_right_struct = is_right_id && right_value->declared &&
+        node->right->token->type != CHARS;
+
+    if (!is_left_struct && !is_right_struct)
+        return true;
+
     bool is_known = left_type && right_type;
-    if (is_left_struct || is_right_struct) {
-        bool is_conversion = is_known && !same_type(right_type, left_type);
-        bool has_assign = find_operator(ASSIGN, left_type, &node->right, 1) != NULL;
-        if (node->token->type != ASSIGN || (is_conversion && has_assign)) {
-            analyze_operator(node, node->token->type);
-            return;
-        }
-        if (is_left_struct)
-            node->right = check_copy(node->right, left_type);
-        right_type = type_of(node->right);
+    bool is_conversion = is_known && !same_type(right_type, left_type);
+    bool has_assign = find_operator(ASSIGN, left_type, &node->right, 1) != NULL;
+
+    if (node->token->type != ASSIGN || (is_conversion && has_assign)) {
+        analyze_operator(node, node->token->type);
+        return false;
     }
-    bool is_mismatch = is_known && !same_type(left_type, right_type) &&
-                       !(is_numeric(left_type) && is_numeric(right_type));
-    if (is_math(node) && is_mismatch) {
-        add_error(
-            node->token->s,
-            node->token->e,
-            format(
-                "can't apply '%s' to '%s' and '%s'",
-                binary_ops[node->token->type],
-                type_name(left_type),
-                type_name(right_type)
-            ),
-            NULL
-        );
-        return;
-    }
+
+    if (is_left_struct)
+        node->right = assert_copy(node->right, left_type);
+
+    return true;
+}
+
+bool assert_math_operation(Node *node, Node *left_type, Node *right_type) {
+    bool is_both_numeric = is_numeric(left_type) && is_numeric(right_type);
+    bool is_known = left_type && right_type;
+    bool is_different = is_known && !same_type(left_type, right_type);
+
+    if (!is_math(node) || !is_different || is_both_numeric)
+        return true;
+
+    add_error(
+        node->token->s,
+        node->token->e,
+        format(
+            "can't apply '%s' to '%s' and '%s'",
+            binary_ops[node->token->type],
+            type_name(left_type),
+            type_name(right_type)
+        ),
+        NULL
+    );
+
+    return false;
+}
+
+bool assert_bitwise_operation(Node *node, Node *left_type, Node *right_type) {
     bool is_bitwise = includes(
         node->token->type,
-        BAND,
-        BOR,
-        BXOR,
-        LSHIFT,
-        RSHIFT,
-        BAND_ASSIGN,
-        BOR_ASSIGN,
-        BXOR_ASSIGN,
-        LSHIFT_ASSIGN,
-        RSHIFT_ASSIGN,
+        BAND, BOR, BXOR,
+        LSHIFT, RSHIFT,
+        BAND_ASSIGN, BOR_ASSIGN, BXOR_ASSIGN,
+        LSHIFT_ASSIGN, RSHIFT_ASSIGN,
         0
     );
+
     bool is_left_real = left_type && left_type->token->type == FLOAT;
     bool is_right_real = right_type && right_type->token->type == FLOAT;
-    if (is_bitwise && (is_left_real || is_right_real)) {
-        Node *real = is_left_real ? left_type : right_type;
-        add_error(
-            node->token->s,
-            node->token->e,
-            format("can't apply '%s' to '%s'", binary_ops[node->token->type], type_name(real)),
-            "bitwise operators work on integers"
-        );
+
+    if (!is_bitwise || (!is_left_real && !is_right_real))
+        return true;
+
+    Node *real = is_left_real ? left_type : right_type;
+
+    add_error(
+        node->token->s,
+        node->token->e,
+        format(
+            "can't apply '%s' to '%s'",
+            binary_ops[node->token->type],
+            type_name(real)
+        ),
+        "bitwise operators work on integers"
+    );
+
+    return false;
+}
+
+void assert_operation(Node *node) {
+    Node *left = node->left;
+    Node *right = node->right;
+    Type op = node->token->type;
+
+    if (is_assign_operation(node) && !assert_assign_operation(left))
+        return;
+
+    if (is_compare_operation(node) &&
+        (left->token->type == ZERO || right->token->type == ZERO)) {
+        assert_null_compare(node);
         return;
     }
-    bool is_logic = includes(node->token->type, AND, OR, 0);
-    Node *left_bool = type_of(node->left);
-    bool is_left_bool = !left_bool || same_type(left_bool, bool_type());
-    bool is_address = includes(node->right->token->type, REF, ZERO, 0);
-    Node *ref_type = node->left->data_type;
-    bool is_both_numbers = is_number(node->left) && is_number(node->right);
-    bool is_left_wider = is_both_numbers && node->left->token->shift > node->right->token->shift;
+
+    if (!assert_ref_initialization(node))
+        return;
+
+    Node *left_type = type_of(left);
+    Node *right_type = type_of(right);
+
+    if (!assert_struct_operation(node, left_type, right_type))
+        return;
+
+    // assert_copy() may have replaced the right operand.
+    right_type = type_of(node->right);
+
+    if (!assert_math_operation(node, left_type, right_type))
+        return;
+
+    if (!assert_bitwise_operation(node, left_type, right_type))
+        return;
+
+    bool is_logic = includes(op, AND, OR, 0);
+    bool is_left_bool = !left_type || same_type(left_type, bool_type());
+
+    bool is_address = includes(right->token->type, REF, ZERO, 0);
+    Node *ref_type = left->data_type;
+
+    bool is_both_numbers = is_number(left) && is_number(right);
+    bool is_left_wider = is_both_numbers && left->token->shift > right->token->shift;
+
     if (is_ref_binding(node))
-        check_type(node->right, is_address ? ref_type : ref_type->data_type, NULL);
-    else if (!is_logic && is_number(node->left) && !is_left_wider)
-        check_type(node->left, type_of(node->right), NULL);
+        assert_type(right, is_address ? ref_type : ref_type->data_type, NULL);
+    else if (!is_logic && is_number(left) && !is_left_wider)
+        assert_type(left, right_type, NULL);
     else if (!is_logic)
-        check_type(node->right, type_of(node->left), NULL);
+        assert_type(right, left_type, NULL);
     else if (is_left_bool)
-        check_type(node->right, bool_type(), NULL);
+        assert_type(right, bool_type(), NULL);
     else
-        check_type(node->left, bool_type(), NULL);
+        assert_type(left, bool_type(), NULL);
 }
