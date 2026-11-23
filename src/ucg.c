@@ -110,6 +110,7 @@ enum Type {
     FN_DEC, ARGS, VARIADIC, FN_CALL, RETURN, FORMAT,
     LINK, USE, MACRO_IF, MACRO_ELIF, MACRO_ELSE, MACRO_ERROR,
     MACRO_NAME, MACRO_VERSION, MACRO_ENTRY, MACRO_SCRIPT, MACRO_DEPENDENCY,
+    MACRO_URL, MACRO_PATH, MACRO_CMD,
 	FN_ENTRY,
     SIZEOF, TYPEOF, DROP, COPY, IS_ZERO, ALLOC, MEMCPY, FREE,
     AS, FROM, AND_LIT, OR_LIT, SELF, FOR, IN, MODULE, ARGC, ARGV,
@@ -131,7 +132,7 @@ enum Type {
     }
 
 struct Ucg {
-    int inst_index;
+    unsigned long inst_index;
 
     char *name;
 
@@ -300,7 +301,9 @@ void ucg_check_errors(void) {
         int width = snprintf(NULL, 0, "%d", line);
 
         fprintf(
-            stderr, "%s: %s:%d:%d %s\n", RED("error"), path, line, col + 1, error->msg
+            stderr, 
+            "%s: %s:%d:%d %s\n", RED("error"), 
+            path, line, col + 1, error->msg
         );
         fprintf(stderr, "%*s |\n", width, "");
         fprintf(stderr, "%d | %.*s\n", line, end - start, buff + start);
@@ -2062,6 +2065,38 @@ Ucg *ucg_end_catch(Ucg *catch_stmt) {
     return end;
 }
 
+// void print_ucg(Ucg *inst, char end) {
+//     char *text = "";
+
+//     text = format("%s%s%s", text, to_string(inst->type), " ");
+//     if (inst->name)
+//         text = format("%s(%s)", text, inst->name ? inst->name : "");
+//     else if (inst->is_val) {
+//         switch (inst->type) { // clang-format off
+//         case INT:   text = format("%s(%lld)", text, inst->num.value); break;
+//         case FLOAT: text = format("%s(%f)", text, inst->num.real); break;
+//         // clang-format on
+//         default: {
+//             eprint(
+//                 "%s: %s:%d handle this case %s\n",
+//                 RED("error"),
+//                 FILE,
+//                 LINE,
+//                 to_string(inst->type)
+//             );
+//             exit(1);
+//         }
+//         }
+//     }
+
+//     text = format("[%03d] %-16s", inst->inst_index, text);
+//     if (inst->left)
+//         text = format("%s [%03d]", text, inst->left->inst_index);
+//     if (inst->right)
+//         text = format("%s [%03d]", text, inst->right->inst_index);
+//     print("%s%c", text, end);
+// }
+
 void print_ucg(Ucg *inst, char end) {
     char *text = "";
 
@@ -2500,6 +2535,7 @@ const char *to_string(Type type) {
         NAME(MACRO_IF),      NAME(MACRO_ELIF),    NAME(MACRO_ELSE),
         NAME(MACRO_ERROR),   NAME(MACRO_NAME),    NAME(MACRO_VERSION),
         NAME(MACRO_ENTRY),   NAME(MACRO_SCRIPT),  NAME(MACRO_DEPENDENCY),
+        NAME(MACRO_URL),     NAME(MACRO_PATH),    NAME(MACRO_CMD),
         NAME(SIZEOF),        NAME(TYPEOF),        NAME(DROP),
         NAME(COPY),          NAME(ALLOC),         NAME(MEMCPY),
         NAME(FREE),          NAME(IS_ZERO),
