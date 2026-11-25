@@ -36,6 +36,12 @@ i128 / u128                                   ucg: LLVM i128, __divti3, printing
 bigint (in ucg)                               n bigint = 2 ** 200
 any (undecided)                               fn show(x any):      // works like a template
 
+expand a mod (like C++ using namespace)
+    expand time
+    clock Clock = Clock::create()             // no time:: prefix
+    sleep(250)
+    // the mod's names are found without the prefix, the prefixed names still work
+
 bug: wrong place, wrong message
     for x in Range::create(name.size()):
     error: main.ura:13:19 can't loop over '::'
@@ -219,36 +225,88 @@ later: http lib + FastAPI-like framework, ura init SDL2, other architectures (em
     + 30 push dsrl
 	+ what if new failed
 
-(ura-lang) c4r4p3% ura deps add git@github.com:ura-computing/ura-libft.git
-added git@github.com:ura-computing/ura-libft.git to ura.conf
-error: /goinfre/mhrima/workspace/ura-lang/src/hello-world/ura.conf:25:14 version 'github.com:ura-computing/ura-libft.git' is not like 0.0.1
-   |
-25 |     @version "github.com:ura-computing/ura-libft.git"
-   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-help: use three numbers: @version "0.0.1"
-error: aborting due to 1 error
-(ura-lang) c4r4p3% ura deps add https://github.com/ura-computing/ura-libft.git
-error: 'https://github.com/ura-computing/ura-libft.git' is not a package name
-(ura-lang) c4r4p3% ura deps add ura-libft https://github.com/ura-computing/ura-libft.git
-added ura-libft to ura.conf
-error: /goinfre/mhrima/workspace/ura-lang/src/hello-world/ura.conf:25:14 version 'github.com:ura-computing/ura-libft.git' is not like 0.0.1
-   |
-25 |     @version "github.com:ura-computing/ura-libft.git"
-   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-help: use three numbers: @version "0.0.1"
-error: aborting due to 1 error
-(ura-lang) c4r4p3% ura deps add https://github.com/ura-computing/ura-libft.git          
-error: 'https://github.com/ura-computing/ura-libft.git' is not a package name
-(ura-lang) c4r4p3% ura deps add https://github.com/ura-computing/ura-libft.git
-error: 'https://github.com/ura-computing/ura-libft.git' is not a package name
-(ura-lang) c4r4p3% ura deps add ura-libft https://github.com/ura-computing/ura-libft.git
-added ura-libft to ura.conf
-error: https://github.com/ura-computing/ura-libft.git has no version tag like 0.0.1
-(ura-lang) c4r4p3% ura deps add ura-libft https://github.com/ura-computing/ura-libft.git 0.0.1
-error: expected: ura deps install | add | update | remove | list
-see them with: ura -help
-(ura-lang) c4r4p3% ura deps add ura-libft https://github.com/ura-computing/ura-libft.git@0.0.1
-added ura-libft to ura.conf
-error: can't read the versions of https://github.com/ura-computing/ura-libft.git@0.0.1
-(ura-lang) c4r4p3% 
-on erro still add the path to ura.conf
++ llvm already support i128 ...., we should make use of that
+
++ for preproccesing macros:
+	+ if it's for example awindows but the mahcine is linux
+	+ what's inside should be lack dark background or similar to how vscode does it
++ when i hover over sturct attirbute i much see it's type you know inside {}
++ when {do a new line here it shold luk go one step back or somehting}
++ we should add a code formatter for ura-lang
+
++ no need for expand mode
+
++ all stucts should follow one rule:
+	+ operator/methods/utils folders that's it
+
++ always: 
+	use:	
+		file File = {
+			path: path,
+			fd: cstd::open(path.chars(), flags, cstd::S_IRUSR | cstd::S_IWUSR)
+		}
+		or
+		address Address = {
+    	    raw: {
+				sin_family: cstd::AF_INET as u16,
+				sin_port: cstd::htons(port as u16),
+				sin_addr: {
+					s_addr: cstd::INADDR_ANY
+				}
+			},
+    }
+	rather than:
+		file.path = path
+		file.fd =  cstd::open(path.chars(), flags, cstd::S_IRUSR | cstd::S_IWUSR)
+	
+	use:
+		// TODO: chouldn't we remove
+		// sending adderr to bind ? 
+		// and just access to it inside
+		server.socket.reuse().bind(&server.address).listen(backlog)
+	
+	use:
+	    wait = {
+			tv_sec: ms / 1000,
+    		tv_nsec: (ms % 1000) * 1000000
+		} 
+	rather than:
+	    wait.tv_sec = ms / 1000
+	    wait.tv_nsec = (ms % 1000) * 1000000
+	
+	+ there are lot of unciton that u don't check there returns ??:
+		cstd::nanosleep(&wait, &left)
+	
+	+ i was thinking:
+		+ instead of  hardpcing values like:
+			fn read_all() String:
+				text String
+				part String = self.read(4096)
+		+ they should be stoed in a varibale so i can edit them
+	+ waaait:
+		+ in read_all why reading line by line ??
+		+ in fopen, fread, ....
+		+ we can nkow the size of the file and read it fully ?????? tat's more optimal
+		+ we shdoul review allll you implemntations one by one
+		+ ooor since we are using State why not read the full file
+	+ for the extenion it has loot of bugs:
+		+ for example when ctrl+clique on struct method it does not take me to the file, same hting for inside mod etc....
+		+ same thing on strl + clqieu on mattribute in struct
+		+ when cliquing on struct type
+		+ fn elapsed() i64:??? hwta does tis name even means
+	+ other wise we can do the following:
+		alias process = Process::process or osmehting close
+		eumm process is a long name is there a better naming try getting inspired from zig or rust or something
+	+ i was htiking about rorginizing all ural ibraries when we finish
+	+ add a testing tool integrated in ura-lang:
+		+ add ci for ura-lang compiler and all complex projects built using ura-lang
+		+ should we keep mit licence or chnage it ?
+	+ for varidic argument:
+		+ use 2 approaches:
+			+ ... (the existing one)
+			+ ...args:
+				+ special stucr thaht get splitted 2:
+				fn foo(...args) -> fn foo(array_of_lements, array_of_there_size)
+				should be supported in ucg
+	+ I added some TODO in .ura file check them all
+	+ waht is the tag thing in ura-lang github repo

@@ -1,3 +1,13 @@
+/* *********************************************************** */
+/*                                                             */
+/*    _   _ ____      _        project.c                       */
+/*   | | | |  _ \    / \                                       */
+/*   | | | | |_) |  / _ \      Mohammed Hrima                  */
+/*   | |_| |  _ <  / ___ \     mohammedxhrima@gmail.com        */
+/*    \___/|_| \_\/_/   \_\                                    */
+/*                                                             */
+/* *********************************************************** */
+
 // CONFIG
 Node *find_config(Node *config, char *dir) {
     if (config == NULL || strcmp2(config->token->name, dir))
@@ -267,9 +277,10 @@ void add_dependency(char *project, char *spec, char *where) {
         format("%s is a folder, it has no version", where),
         format("ura deps add %s %s", name, where)
     );
-
     if (where == NULL)
-        where = format("https://github.com/ura-computing/ura-%s", name);
+	where = format("https://github.com/ura-computing/ura-%s", name);
+	print("installing %s\n", name);
+	print("from %s\n", where);
     set_dependency(project, name, is_local ? "@path" : "@url", where, version);
     help("added %s to ura.conf\n", spec);
     install_project(load_config(project), NULL, false, 0);
@@ -415,18 +426,13 @@ char *template_files[][2] = {
       "    return 0\n" },
     { "src/user.ura",
       "use \"@/posix\"\n\n"
-      "fn env(key String) String:\n"
-      "    value char[] = getenv(key.chars())\n"
-      "    if value == null:\n"
-      "        return \"\"\n"
-      "    return String::create(value)\n\n"
       "fn user() String:\n"
       "    @if os == \"windows\":\n"
-      "        return env(\"USERNAME\")\n"
+      "        return env::get(\"USERNAME\")\n"
       "    @elif os == \"linux\":\n"
-      "        return env(\"USER\")\n"
+      "        return env::get(\"USER\")\n"
       "    @elif os == \"macos\":\n"
-      "        return env(\"USER\")\n"
+      "        return env::get(\"USER\")\n"
       "    @else:\n"
       "        return \"unknown user\"\n" },
     { NULL, NULL },
