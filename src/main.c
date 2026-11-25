@@ -2253,6 +2253,7 @@ char *type_name(Node *type) {
     } // clang-format on
 }
 
+// TODO: check if we really need to call new_node inside type_of 
 Node *type_of(Node *node) {
     // assert(node);
     // assert(node->token);
