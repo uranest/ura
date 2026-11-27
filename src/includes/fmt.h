@@ -170,7 +170,8 @@ const char *to_string(Type type) {
         NAME(FLOAT),         NAME(CHARS),         NAME(REF),
         NAME(POINT_TO),      NAME(ZERO),
 
-        NAME(STRUCT),        NAME(DOT),           NAME(ATTR),
+        NAME(STRUCT),        NAME(STRUCT_CALL),   NAME(DOT),           
+		NAME(ATTR),
         NAME(ENUM),          NAME(DREF),          NAME(OWN),
 
         NAME(LPARENT),       NAME(RPARENT),       NAME(LBRACK),
