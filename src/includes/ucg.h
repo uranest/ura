@@ -43,7 +43,7 @@ enum Type {
     REF, POINT_TO, ZERO,
 
     // --- structs and enums ---
-    STRUCT, DOT, ATTR, ENUM,
+    STRUCT, DOT, ATTR, ENUM, OWN,
 
     // --- punctuation ---
     LPARENT, RPARENT, DOTS, DOUBLE_DOTS, COMA,
@@ -81,7 +81,7 @@ enum Type {
     MACRO_URL, MACRO_PATH, MACRO_CMD,
 
     // --- built-ins ---
-    SIZEOF, TYPEOF, DROP, COPY, IS_ZERO, ALLOC, STACK_ALLOC, MEMCPY, FREE,
+    SIZEOF, TYPEOF, DROP, COPY, IS_ZERO, STACK_ALLOC, HEAP_ALLOC, MEMCPY, FREE,
 
     // --- keywords and program info ---
     AS, FROM, AND_LIT, OR_LIT, SELF, FOR, IN, MODULE,
