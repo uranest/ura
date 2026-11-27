@@ -114,6 +114,12 @@ Ucg *ucg_array_type(Ucg *elem, int count) {
     return new;
 }
 
+Ucg *ucg_struct_type(char *name) {
+    Ucg *new = ucg_new(STRUCT);
+    new->name = name;
+    return new;
+}
+
 Ucg *ucg_numeric_value(Ucg *data_type, char *value) {
     Ucg *new = ucg_new(VAL_CREATE);
     new->data_type = data_type;
@@ -194,6 +200,84 @@ Ucg *ucg_load(Ucg *var) {
     new->value_type = var ? var->data_type : NULL;
     append(gb_ucg.insts, new);
     return new;
+}
+
+Ucg *ucg_get_attr(Ucg *base, char *name) {
+    Ucg *type = base->data_type;
+    for (int i = 0; i < type->obj.attrs_count; i++) {
+        Ucg *attr = type->obj.attrs[i];
+        if (!strcmp2(attr->name, name))
+            continue;
+        Ucg *new = ucg_new(ATTR);
+        new->name = format("%s.%s", base->name, name);
+        new->data_type = attr->data_type;
+        new->base = base;
+        new->obj.index = i;
+        append(gb_ucg.insts, new);
+        return new;
+    }
+    return NULL;
+}
+
+Ucg *ucg_get_item(Ucg *base, Ucg *index) {
+    Ucg *new = ucg_new(ACCESS);
+    new->name = format("%s[]", base->name);
+    new->data_type = base->data_type->arr.elem;
+    new->base = base;
+    new->index = index;
+    append(gb_ucg.insts, new);
+    return new;
+}
+
+Ucg *ucg_ref(Ucg *to_ref) {
+    Ucg *new = ucg_new(REF);
+    new->name = format("&%s", to_ref->name);
+    new->to_ref = to_ref;
+    new->value_type = ucg_ref_type(to_ref->data_type);
+    append(gb_ucg.insts, new);
+    return new;
+}
+
+Ucg *ucg_stack_alloc(Ucg *elem, Ucg *count) {
+    Ucg *new = ucg_new(STACK_ALLOC);
+    new->data_type = elem;
+    new->index = count;
+    new->value_type = ucg_array_type(elem, 0);
+    append(gb_ucg.insts, new);
+    return new;
+}
+
+// TODO: to be verified
+Ucg *ucg_stack_array(Ucg *elem, Ucg **sizes, int count) {
+    Ucg *i32 = ucg_int_type(32);
+    expand(Ucg *, totals);
+    zero_init(totals);
+    append(totals, sizes[0]);
+    for (int i = 1; i < count; i++)
+        append(totals, ucg_op(MUL, totals[i - 1], sizes[i]));
+
+    Ucg *type = ucg_array_type(elem, 0);
+    Ucg *below = ucg_var("", type);
+    ucg_assign(below, ucg_stack_alloc(elem, totals[count - 1]));
+    for (int level = count - 2; level >= 0; level--) {
+        Ucg *table = ucg_var("", ucg_array_type(type, 0));
+        ucg_assign(table, ucg_stack_alloc(type, totals[level]));
+        Ucg *index = ucg_var("", i32);
+        ucg_assign(index, ucg_numeric_value(i32, "0"));
+
+        Ucg *loop = ucg_branch(LOOP, NULL);
+        ucg_then(loop, ucg_op(LT, ucg_load(index), totals[level]));
+        Ucg *offset = ucg_op(MUL, ucg_load(index), sizes[level + 1]);
+        Ucg *row = ucg_ref(ucg_get_item(below, offset));
+        ucg_assign(ucg_get_item(table, ucg_load(index)), row);
+        Ucg *one = ucg_numeric_value(i32, "1");
+        ucg_assign(index, ucg_op(ADD, ucg_load(index), one));
+        ucg_end(loop);
+
+        below = table;
+        type = ucg_array_type(type, 0);
+    }
+    return ucg_load(below);
 }
 
 Ucg *ucg_branch(Type type, Ucg *prev) {
@@ -410,20 +494,21 @@ Ucg *llvm_compile(Ucg *ucg) {
     Builder lmb = gb_ucg.builder;
 
     switch (type) {
-    // clang-format off
+        // clang-format off
     case VOID: ucg->lltype = LLVMVoidTypeInContext(ctx);          break;
     case INT:  ucg->lltype = LLVMIntTypeInContext(ctx, ucg->bits); break;
     // clang-format on
     case FLOAT: {
         switch (ucg->bits) {
-        // clang-format off
+            // clang-format off
         case 16:  ucg->lltype = LLVMHalfTypeInContext(ctx);    break;
         case 32:  ucg->lltype = LLVMFloatTypeInContext(ctx);   break;
         case 64:  ucg->lltype = LLVMDoubleTypeInContext(ctx);  break;
         case 80:  ucg->lltype = LLVMX86FP80TypeInContext(ctx); break;
         case 128: ucg->lltype = LLVMFP128TypeInContext(ctx);   break;
         // clang-format on
-        default: assert(0 && "float bits are checked by the front end");
+        default:
+            assert(0 && "float bits are checked by the front end");
         }
         break;
     }
@@ -434,11 +519,56 @@ Ucg *llvm_compile(Ucg *ucg) {
         ucg->lltype = count ? LLVMArrayType(elem, count) : LLVMPointerType(elem, 0);
         break;
     }
+    case STRUCT: {
+        ucg->lltype = LLVMStructCreateNamed(ctx, ucg->name);
+        expand(TypeRef, types);
+        zero_init(types);
+        for (int i = 0; i < ucg->obj.attrs_count; i++)
+            append(types, llvm_compile(ucg->obj.attrs[i]->data_type)->lltype);
+        LLVMStructSetBody(ucg->lltype, types, types_count, false);
+        break;
+    }
+    case ATTR: {
+        Ucg *base = ucg->base;
+        TypeRef lltype = base->data_type->lltype;
+        int index = ucg->obj.index;
+        ucg->elem = LLVMBuildStructGEP2(lmb, lltype, base->elem, index, ucg->name);
+        break;
+    }
+    case ACCESS: {
+        Ucg *array = ucg->base->data_type;
+        TypeRef elem = array->arr.elem->lltype;
+        Value index = ucg->index->elem;
+        Value pointer = ucg->base->elem;
+        if (array->arr.items_count) {
+            Value zero = LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0);
+            Value indexes[] = { zero, index };
+            ucg->elem = LLVMBuildGEP2(lmb, array->lltype, pointer, indexes, 2, "");
+            break;
+        }
+        pointer = LLVMBuildLoad2(lmb, array->lltype, pointer, "");
+        ucg->elem = LLVMBuildGEP2(lmb, elem, pointer, &index, 1, "");
+        break;
+    }
+    case REF: ucg->elem = ucg->to_ref->elem; break;
+    case STACK_ALLOC: {
+        llvm_compile(ucg->data_type);
+        TypeRef elem = ucg->data_type->lltype;
+        TypeRef i64 = LLVMInt64TypeInContext(ctx);
+        Value count = ucg->index->elem;
+        ucg->elem = LLVMBuildArrayAlloca(lmb, elem, count, "");
+        Value count64 = LLVMBuildZExt(lmb, count, i64, "");
+        Value bytes = LLVMBuildMul(lmb, LLVMSizeOf(elem), count64, "");
+        Value zero = LLVMConstInt(LLVMInt8TypeInContext(ctx), 0, 0);
+        LLVMBuildMemSet(lmb, ucg->elem, zero, bytes, 1);
+        break;
+    }
     case VAL_CREATE: {
         Ucg *data_type = ucg->data_type;
         int base = 10; // TODO: handle base
         llvm_compile(data_type);
         TypeRef lltype = data_type->lltype;
+		
         if (data_type->type == ARRAY) {
             TypeRef item_type = data_type->arr.elem->lltype;
             expand(Value, values);
@@ -452,9 +582,8 @@ Ucg *llvm_compile(Ucg *ucg) {
             LLVMSetLinkage(global, LLVMPrivateLinkage);
             TypeRef pointer = LLVMPointerType(item_type, 0);
             ucg->elem = LLVMConstPointerCast(global, pointer);
-            break;
         }
-        if (data_type->type == FLOAT)
+        else if (data_type->type == FLOAT)
             ucg->elem = LLVMConstRealOfString(lltype, ucg->value);
         else
             ucg->elem = LLVMConstIntOfString(lltype, ucg->value, base);
@@ -593,7 +722,8 @@ Ucg *llvm_compile(Ucg *ucg) {
         else if (!from_float && !to_float)
             ucg->elem = LLVMBuildIntCast2(lmb, value, lltype, is_signed, "");
         else
-            ucg->elem = LLVMBuildCast(lmb, to_float ? to_fp : from_fp, value, lltype, "");
+            ucg->elem =
+                LLVMBuildCast(lmb, to_float ? to_fp : from_fp, value, lltype, "");
         break;
     }
     case IF: {
@@ -609,7 +739,7 @@ Ucg *llvm_compile(Ucg *ucg) {
         LLVMPositionBuilderAtEnd(lmb, ucg->bloc);
         break;
     }
-    // clang-format off
+        // clang-format off
     case ELIF: case ELSE: {
         // clang-format on
         if (!is_bloc_terminated())

@@ -81,7 +81,7 @@ enum Type {
     MACRO_URL, MACRO_PATH, MACRO_CMD,
 
     // --- built-ins ---
-    SIZEOF, TYPEOF, DROP, COPY, IS_ZERO, ALLOC, MEMCPY, FREE,
+    SIZEOF, TYPEOF, DROP, COPY, IS_ZERO, ALLOC, STACK_ALLOC, MEMCPY, FREE,
 
     // --- keywords and program info ---
     AS, FROM, AND_LIT, OR_LIT, SELF, FOR, IN, MODULE,
@@ -161,7 +161,6 @@ struct Ucg {
         Ucg *to_end; // used in ENDIF
         Ucg *to_call;
         Ucg *stmt;
-        Ucg *base;
         Ucg *to_point;
         Ucg *to_size;
     };
@@ -169,6 +168,7 @@ struct Ucg {
 		Ucg *cond;
         Ucg *next;
         Ucg *end;
+        Ucg *base;
     };
     union {
         Ucg *right;
