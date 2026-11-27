@@ -45,7 +45,9 @@ Keyword keywords[] = {
     { "void",     { .type = VOID,  .is_type = true } },
 
     // Signed integers
-    { "bool",     { .type = INT,   .is_type = true, .bits = 1 } },
+    { "bool",     { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
+    { "True",     { .type = INT,   .is_uint = true, .bits = 1, .num = "1" } },
+    { "False",    { .type = INT,   .is_uint = true, .bits = 1, .num = "0" } },
     { "i1",       { .type = INT,   .is_type = true, .bits = 1 } },
     { "char",     { .type = INT,   .is_type = true, .bits = 8 } },
     { "i8",       { .type = INT,   .is_type = true, .bits = 8 } },
@@ -285,9 +287,9 @@ bool fits_int(char *num, bool negative, bool is_uint, int bits) {
     for (int i = 0; i < power; i++) {
         int carry = 0;
         for (int j = (int)strlen(limit) - 1; j >= 0; j--) {
-            int n = (limit[j] - '0') * 2 + carry;
-            limit[j] = '0' + n % 10;
-            carry = n / 10;
+            int digit = (limit[j] - '0') * 2 + carry;
+            limit[j] = '0' + digit % 10;
+            carry = digit / 10;
         }
         if (carry) {
             memmove(limit + 1, limit, strlen(limit) + 1);
@@ -435,22 +437,22 @@ int parse_id(int s) {
 Token *parse_char(int s, int e) {
     Token *new = new_token(INT, s, e);
     new->bits = 8;
-    unsigned char *str =
+    unsigned char *bytes =
         (unsigned char *)parse_escaped(escaped, ura.file, s + 1, e - 1);
     int count = 1;
-    int value = str[0];
-    if (str[0] >= 0xF0) {
+    int value = bytes[0];
+    if (bytes[0] >= 0xF0) {
         count = 4;
-        value = str[0] - 0xF0;
-    } else if (str[0] >= 0xE0) {
+        value = bytes[0] - 0xF0;
+    } else if (bytes[0] >= 0xE0) {
         count = 3;
-        value = str[0] - 0xE0;
-    } else if (str[0] >= 0xC0) {
+        value = bytes[0] - 0xE0;
+    } else if (bytes[0] >= 0xC0) {
         count = 2;
-        value = str[0] - 0xC0;
+        value = bytes[0] - 0xC0;
     }
     for (int i = 1; i < count; i++)
-        value = value * 64 + (str[i] - 0x80);
+        value = value * 64 + (bytes[i] - 0x80);
 
     new->num = format("%d", value);
     if (count > 1)
@@ -634,10 +636,10 @@ Node *new_node(Token *token) {
 }
 
 Token *peek(int pos) {
-    int i = ura.exe_pos + pos;
-    if (i >= ura.tokens_count)
-        i = ura.tokens_count - 1;
-    return ura.tokens[i];
+    int index = ura.exe_pos + pos;
+    if (index >= ura.tokens_count)
+        index = ura.tokens_count - 1;
+    return ura.tokens[index];
 }
 
 Token *next(void) {
@@ -661,8 +663,21 @@ void parse_block(Node *node) {
         append(node->children, parse_expr(0));
 }
 
+Node *parse_type(void) {
+    Node *type = new_node(next());
+    bool is_array = peek(0)->type == LBRACK && peek(1)->type == RBRACK;
+    if (!is_array)
+        return type;
+    Node *array = new_node(next()); // skip [
+    next(); // skip ]
+    array->token->type = ARRAY;
+    array->data_type = type;
+    return array;
+}
+
 Node *parse_list(Token *open) {
     Node *list = new_node(open);
+	list->token->type = PARAMS;
     while (!includes(peek(0)->type, RPARENT, LAST, NULL)) {
         append(list->children, parse_expr(0));
         if (peek(0)->type != COMA)
@@ -679,11 +694,12 @@ Node *parse_fn(Token *token) {
     if (name)
         token->name = name->name;
     Token *open = expect(LPARENT, "expected '(' after the function name", NULL);
-    node->args = open ? parse_list(open) : new_node(token);
-    for (int i = 0; i < node->args->children_count; i++)
-        append(node->children, node->args->children[i]);
+    node->params = open ? parse_list(open) : new_node(token);
+	node->params->token->type = PARAMS;
+    for (int i = 0; i < node->params->children_count; i++)
+        append(node->children, node->params->children[i]);
     if (peek(0)->is_type)
-        node->ret_type = new_node(next());
+        node->ret_type = parse_type();
     if (token->type == PROTO)
         return node;
     expect(DOTS, "expected ':' before the function body", NULL);
@@ -701,36 +717,34 @@ Node *parse_return(Token *token) {
 
 Node *parse_prime(void) {
     Token *token = next();
-    switch (token->type) {
-        // clang-format off
-    case INT:    return new_node(token);
+    switch (token->type) { // clang-format off
+    case INT: case FLOAT: case CHARS: return new_node(token);
     case FN_DEC: case PROTO: return parse_fn(token);
     case RETURN: return parse_return(token);
     case BRK: case CNT: return new_node(token);
-    // clang-format on
-    case SUB: {
+    case SUB: { // clang-format on
         Node *node = new_node(token);
-        Node *operand = parse_prime();
-        if (operand->token->type != INT) {
-            token->type = NEG;
-            node->operand = operand;
-            return node;
-        }
-        operand->token->num = format("-%s", operand->token->num);
-        return operand;
+        token->type = NEG;
+        node->operand = parse_prime();
+        return node;
+    }
+    case LPARENT: {
+        Node *node = parse_expr(0);
+        expect(RPARENT, "expected ')'", NULL);
+        return node;
     }
     case ID: {
         Node *node = new_node(token);
         bool is_call = peek(0)->type == LPARENT && peek(0)->line == token->line;
         if (is_call) {
             token->type = FN_CALL;
-            node->args = parse_list(next());
+            node->params = parse_list(next());
             return node;
         }
         bool is_declare = peek(0)->is_type && peek(0)->line == token->line;
         if (is_declare) {
             token->type = DECLARE;
-            node->data_type = new_node(next());
+            node->data_type = parse_type();
         }
         return node;
     } // clang-format off
@@ -768,8 +782,14 @@ Node *parse_expr(int level) {
 // CODEGEN
 Ucg *type_of(Node *node) {
     Token *token = node->token;
+    if (token->type == INT && token->is_uint)
+        return ucg_uint_type(token->bits);
     if (token->type == INT)
         return ucg_int_type(token->bits);
+    if (token->type == FLOAT)
+        return ucg_float_type(token->bits);
+    if (token->type == ARRAY)
+        return ucg_array_type(type_of(node->data_type), 0);
     add_error(token, format("type %t is not supported yet", token->type), NULL);
     return ucg_int_type(32);
 }
@@ -791,24 +811,42 @@ Ucg *find_var(Token *name) {
 
 Ucg *codegen_as(Node *node, Ucg *type) {
     Token *token = node->token;
-    if (!type || type->type != INT)
+    if (!type || !includes(type->type, INT, FLOAT, NULL))
         return codegen(node);
-    if (token->type == INT) {
-        bool negative = token->num[0] == '-';
-        char *digits = token->num + negative;
-        if (!fits_int(digits, negative, type->is_uint, type->bits)) {
-            char *msg = format("%s doesn't fit in %d bits", token->num, type->bits);
+    Node *operand = token->type == NEG ? node->operand : NULL;
+    bool is_neg = operand && includes(operand->token->type, INT, FLOAT, NULL);
+    Token *lit = is_neg ? operand->token : token;
+    char *num = is_neg ? format("-%s", lit->num) : lit->num;
+    if (lit->type == FLOAT && type->type == FLOAT) {
+        double value = strtod(lit->num, NULL);
+        double max = type->bits == 16 ? 65504.0 : type->bits == 32 ? FLT_MAX : DBL_MAX;
+        if (isinf(value) || value > max) {
+            char *msg = format("%s doesn't fit in f%d", num, type->bits);
             add_error(token, msg, NULL);
         }
-        return ucg_numeric_value(type, token->num);
+        return ucg_numeric_value(type, num);
+    }
+    if (lit->type == INT && type->type == INT) {
+        if (!fits_int(lit->num, is_neg, type->is_uint, type->bits)) {
+            char *msg = format("%s doesn't fit in %d bits", num, type->bits);
+            add_error(token, msg, NULL);
+        }
+        return ucg_numeric_value(type, num);
     }
     return ucg_widen(codegen(node), type);
 }
 
 void check_type(Node *node, Ucg *expected, Ucg *value) {
     Ucg *got = value ? value->value_type : NULL;
-    bool ok = expected == NULL || got == NULL || expected == got;
-    if (!ok)
+    if (!expected || !got)
+        return;
+    Ucg *expected_elem = expected;
+    Ucg *got_elem = got;
+    while (expected_elem->type == ARRAY && got_elem->type == ARRAY) {
+        expected_elem = expected_elem->arr.elem;
+        got_elem = got_elem->arr.elem;
+    }
+    if (expected_elem != got_elem)
         add_error(node->token, format("expected %U, got %U", expected, got), NULL);
 }
 
@@ -835,14 +873,14 @@ void codegen_block(Node *node) {
 
 Ucg *codegen_proto(Node *node) {
     Ucg *ret = node->ret_type ? type_of(node->ret_type) : ucg_new(VOID);
-    int count = node->args->children_count;
-    Ucg **params = arena_alloc(count + 1, sizeof(Ucg *));
-    for (int i = 0; i < count; i++) {
-        Node *param = node->args->children[i];
+    expand(Ucg *, params);
+    zero_init(params);
+    for (int i = 0; i < node->params->children_count; i++) {
+        Node *param = node->params->children[i];
         Ucg *type = type_of(param->data_type);
-        params[i] = param->token->ucg = ucg_param(param->token->name, type);
+        append(params, param->token->ucg = ucg_param(param->token->name, type));
     }
-    return node->token->ucg = ucg_proto(node->token->name, ret, params, count);
+    return node->token->ucg = ucg_proto(node->token->name, ret, params, params_count);
 }
 
 Ucg *codegen_fn(Node *node) {
@@ -855,14 +893,14 @@ Ucg *codegen_fn(Node *node) {
 
 Ucg *codegen(Node *node) {
     Token *token = node->token;
-    switch (token->type) {
-        // clang-format off
-    case INT:    return ucg_numeric_value(ucg_int_type(token->bits), token->num);
+    switch (token->type) { // clang-format off
+    case INT:    return ucg_numeric_value(type_of(node), token->num);
+    case FLOAT:  return ucg_numeric_value(type_of(node), token->num);
+    case CHARS:  return ucg_string_value(token->string);
     case FN_DEC: return codegen_fn(node);
     case PROTO:  return token->ucg;
     case ID:     return ucg_load(find_var(token));
-    // clang-format on
-    case RETURN: {
+    case RETURN: { // clang-format on
         Node *fn = find_scope(FN_DEC);
         Ucg *ret = fn->token->ucg->fn.ret;
         Ucg *value = node->to_ret ? codegen_as(node->to_ret, ret) : NULL;
@@ -901,21 +939,22 @@ Ucg *codegen(Node *node) {
             return NULL;
         }
         Ucg *proto = fn->token->ucg;
-        int count = node->args->children_count;
+        int count = node->params->children_count;
         if (count != proto->fn.params_count) {
             int expected = proto->fn.params_count;
             char *msg = format("'%s' takes %d arguments", token->name, expected);
             add_error(token, msg, NULL);
             return NULL;
         }
-        Ucg **params = arena_alloc(count + 1, sizeof(Ucg *));
+        expand(Ucg *, params);
+        zero_init(params);
         for (int i = 0; i < count; i++) {
-            Node *arg = node->args->children[i];
+            Node *param = node->params->children[i];
             Ucg *type = proto->fn.params[i]->data_type;
-            params[i] = codegen_as(arg, type);
-            check_type(arg, type, params[i]);
+            append(params, codegen_as(param, type));
+            check_type(param, type, params[params_count - 1]);
         }
-        return ucg_call(proto, params, count);
+        return ucg_call(proto, params, params_count);
     } // clang-format off
     case BRK: case CNT: { // clang-format on
         Node *loop = find_scope(LOOP);
@@ -924,6 +963,24 @@ Ucg *codegen(Node *node) {
             return NULL;
         }
         return ucg_jump(token->type, loop->token->ucg);
+    }
+    // clang-format off
+    case ADD_ASSIGN: case SUB_ASSIGN: case MUL_ASSIGN: 
+	case DIV_ASSIGN: case MOD_ASSIGN: { // clang-format on
+        Type ops[LAST + 1] = {
+            [ADD_ASSIGN] = ADD, [SUB_ASSIGN] = SUB, [MUL_ASSIGN] = MUL,
+            [DIV_ASSIGN] = DIV, [MOD_ASSIGN] = MOD,
+        };
+        Ucg *var = find_var(node->left->token);
+        Ucg *type = var ? var->data_type : NULL;
+        Ucg *value = codegen_as(node->right, type);
+        Ucg *result = ucg_op(ops[token->type], ucg_load(var), value);
+        return ucg_assign(var, result);
+    }
+    case AS: {
+        Ucg *value = codegen(node->left);
+        Ucg *type = type_of(node->right);
+        return ucg_cast(value, type);
     }
     case NEG: {
         Ucg *operand = codegen(node->operand);
@@ -946,7 +1003,7 @@ Ucg *codegen(Node *node) {
             Ucg *part = is_first ? stmt : ucg_branch(branch->token->type, stmt);
             Ucg *cond = branch->cond ? codegen(branch->cond) : NULL;
             if (cond)
-                check_type(branch->cond, ucg_int_type(1), cond);
+                check_type(branch->cond, ucg_uint_type(1), cond);
             ucg_then(part, cond);
             codegen_block(branch);
         }
@@ -957,7 +1014,7 @@ Ucg *codegen(Node *node) {
         Ucg *loop = ucg_branch(LOOP, NULL);
         token->ucg = loop;
         Ucg *cond = codegen(node->cond);
-        check_type(node->cond, ucg_int_type(1), cond);
+        check_type(node->cond, ucg_uint_type(1), cond);
         ucg_then(loop, cond);
         codegen_block(node);
         ucg_end(loop);
@@ -969,7 +1026,6 @@ Ucg *codegen(Node *node) {
     }
     }
 }
-
 
 int main(int ac, char **av) {
     atexit(arena_free);
