@@ -238,6 +238,15 @@ Ucg *ucg_ref(Ucg *to_ref) {
     return new;
 }
 
+Ucg *ucg_point_to(Ucg *ref) {
+    Ucg *new = ucg_new(POINT_TO);
+    new->name = ref->name;
+    new->data_type = ref->data_type->to_ref;
+    new->base = ref;
+    append(gb_ucg.insts, new);
+    return new;
+}
+
 Ucg *ucg_stack_alloc(Ucg *elem, Ucg *count) {
     Ucg *new = ucg_new(STACK_ALLOC);
     new->data_type = elem;
@@ -549,11 +558,21 @@ Ucg *llvm_compile(Ucg *ucg) {
         pointer = LLVMBuildLoad2(lmb, array->lltype, pointer, "");
         ucg->elem = LLVMBuildGEP2(lmb, elem, pointer, &index, 1, "");
         break;
-    } 
+    }
     case OWN: {
-		ucg->elem = ucg->to_ref->elem;
+        ucg->elem = ucg->to_ref->elem;
         break;
-	}
+    }
+    case REF: {
+        llvm_compile(ucg->to_ref);
+        ucg->lltype = LLVMPointerType(ucg->to_ref->lltype, 0);
+        break;
+    }
+    case POINT_TO: {
+        Ucg *ref = ucg->base;
+        ucg->elem = LLVMBuildLoad2(lmb, ref->data_type->lltype, ref->elem, ref->name);
+        break;
+    }
     case STACK_ALLOC: {
         llvm_compile(ucg->data_type);
         TypeRef elem = ucg->data_type->lltype;
