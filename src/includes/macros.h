@@ -44,9 +44,15 @@
 #    define DEBUG 1
 #endif
 
-#define print(...) (DEBUG ? fputs(format(__VA_ARGS__), stdout) : 0)
-#define eprint(...) fputs(format(__VA_ARGS__), stderr)
+#if defined(__GNUC__) || defined(__clang__)
+#  define PRINTF_ATTR(f, a) __attribute__((__format__(__printf__, f, a)))
+#else
+#  define PRINTF_ATTR(f, a)
+#endif
 
+#define print(...)  (DEBUG ? fputs(format(__VA_ARGS__), stdout) : 0)
+#define eprint(...) fputs(format(__VA_ARGS__), stderr)
+#define help(...) fputs(format(__VA_ARGS__), stdout)
 // DYNAMIC ARRAY
 #define expand(T, e)  \
     T *e;             \

@@ -15,6 +15,7 @@ typedef struct Ucg Ucg;
 typedef struct UcgError UcgError;
 typedef struct Arena Arena;
 typedef struct ucgFile ucgFile;
+typedef struct Token Token;
 typedef enum UcgOutputMode UcgOutputMode;
 
 enum UcgOutputMode {
@@ -118,7 +119,7 @@ struct Ucg {
 
     // llvm stuff
     struct {
-        TypeRef rtype;
+        TypeRef lltype;
         Value elem;
         Bloc bloc;
         Bloc then;
@@ -133,7 +134,7 @@ struct Ucg {
 	char *value;
 	
     struct {
-        bool varg;
+        bool is_varg;
         Ucg *ret;
         expand(Ucg *, params);
     } fn;
@@ -177,6 +178,16 @@ struct Ucg {
         Ucg *index;
     };
     expand(Ucg *, cleans);
+};
+
+struct ucgFile {
+    char *path;
+    char *buff;
+    int len;
+    int start;
+    bool opened;
+    expand(Token *, tokens);
+    bool parsed;
 };
 
 struct UcgError {
