@@ -104,9 +104,9 @@ void format_node(ioFile out, Node *node, char *indent, char *branch, int parent_
         fputs("     │ ", out);
     fprintf(out, "%s%s", indent, branch);
     format_token(out, token, 0);
-    if (node->type) {
+    if (node->value_type) {
         fputc(' ', out);
-        format_type(out, node->type);
+        format_type(out, node->value_type);
     }
     fputc('\n', out);
 

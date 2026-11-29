@@ -5,16 +5,9 @@
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+10
 ```
 
 ## 002 — variables: reassign
@@ -22,16 +15,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+20
 ```
 
 ## 003 — variables: use another variable
@@ -39,16 +25,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+30
 ```
 
 ## 004 — variables: compound assignment
@@ -56,16 +35,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+21
 ```
 
 ## 005 — variables: declare variable
@@ -73,16 +45,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 006 — array: declarations without a value start at zero
@@ -90,16 +55,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 007 — bool: a bool variable
@@ -107,13 +65,6 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
 1
@@ -124,16 +75,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 009 — bool: a comparison stored in a bool, reassigned
@@ -141,16 +85,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+2
 ```
 
 ## 010 — bool: bool parameters and return values
@@ -158,16 +95,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 011 — bool: or between bool variables
@@ -175,16 +105,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+5
 ```
 
 ## 012 — bool: a bool as a while condition
@@ -192,16 +115,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+4
 ```
 
 ## 013 — bool: a bool default value is False
@@ -209,33 +125,20 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+7
 ```
 
 ## 015 — char: print chars
 
 ```stdout
+a b
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 016 — char: compare chars
@@ -243,16 +146,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+2
 ```
 
 ## 017 — char: order of chars
@@ -260,67 +156,45 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 018 — char: escaped chars
 
 ```stdout
+[
+]
+[	]
+['] [\]
 ```
 ```stderr
-error: can't find @/core
-at test.ura:6:5
-  |
-6 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 019 — char: reassign a char
 
 ```stdout
+q
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 020 — char: char parameter and return value
 
 ```stdout
+Y N
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 021 — char: a char decides a loop
@@ -328,16 +202,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+4
 ```
 
 ## 022 — char: default value of a char is '\0'
@@ -345,13 +212,6 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
 1
@@ -362,16 +222,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 024 — if: if / elif / else chain
@@ -379,16 +232,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+123
 ```
 
 ## 025 — if: every comparison
@@ -396,16 +242,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+6
 ```
 
 ## 026 — if: and / or
@@ -413,16 +252,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+11
 ```
 
 ## 027 — if: body on the same line
@@ -430,16 +262,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 028 — if: nested ifs
@@ -447,13 +272,6 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
 1
@@ -464,16 +282,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+9
 ```
 
 ## 030 — if: recursion
@@ -481,16 +292,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+120
 ```
 
 ## 031 — if: a variable declared in a block
@@ -498,16 +302,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 032 — if: basic if
@@ -515,13 +312,6 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
 1
@@ -532,13 +322,6 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
 1
@@ -549,16 +332,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+6
 ```
 
 ## 035 — if: nested ifs
@@ -566,13 +342,6 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
 1
@@ -583,13 +352,6 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
 1
@@ -600,16 +362,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+10
 ```
 
 ## 038 — while: break
@@ -617,16 +372,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 039 — while: continue
@@ -634,16 +382,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+25
 ```
 
 ## 040 — while: nested loops
@@ -651,16 +392,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+12
 ```
 
 ## 041 — while: break leaves only the inner loop
@@ -668,16 +402,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 042 — while: continue in the inner loop
@@ -685,16 +412,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+6
 ```
 
 ## 043 — while: return from inside a loop
@@ -702,16 +422,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+7
 ```
 
 ## 044 — while: loop that never runs
@@ -719,16 +432,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+5
 ```
 
 ## 045 — while: loop in a function, called from main
@@ -736,16 +442,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+55
 ```
 
 ## 046 — while: basic while loop
@@ -753,16 +452,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+10
 ```
 
 ## 047 — while: break
@@ -770,16 +462,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 048 — while: continue
@@ -787,16 +472,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+10
 ```
 
 ## 049 — while: nested whiles
@@ -804,16 +482,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 050 — while: get crazy
@@ -821,16 +492,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+12
 ```
 
 ## 051 — function: parameters and calls
@@ -838,16 +502,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+25
 ```
 
 ## 052 — function: call before the definition
@@ -855,16 +512,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+18
 ```
 
 ## 053 — function: nested calls
@@ -872,16 +522,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 054 — function: a parameter is a copy
@@ -889,16 +532,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+56
 ```
 
 ## 055 — function: call result in a variable
@@ -906,16 +542,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+14
 ```
 
 ## 056 — function: void function and bare return
@@ -923,16 +552,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+4
 ```
 
 ## 057 — function: function inside a function
@@ -940,16 +562,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+7
 ```
 
 ## 058 — function: calling function before declaration
@@ -957,16 +572,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+9
 ```
 
 ## 059 — function: math op on functions
@@ -974,16 +582,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+25
 ```
 
 ## 060 — function: bare return in a void function
@@ -991,50 +592,31 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+7
 ```
 
 ## 061 — proto: printf with a number
 
 ```stdout
+hello 42
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 062 — proto: several extra arguments
 
 ```stdout
+1 + 2 = 3
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 063 — proto: exit from C
@@ -1042,67 +624,43 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+10
 ```
 
 ## 064 — proto: escapes
 
 ```stdout
+a	b
+"quoted" \ done
 ```
 ```stderr
-error: can't find @/core
-at test.ura:4:5
-  |
-4 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 065 — proto: printf returns how many chars it wrote
 
 ```stdout
+abc
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 066 — proto: printf in a loop
 
 ```stdout
+0 1 2
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 067 — proto: proto function
@@ -1110,33 +668,20 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+10
 ```
 
 ## 068 — proto: escaped characters
 
 ```stdout
+tab	here
 ```
 ```stderr
-error: can't find @/core
-at test.ura:1:5
-  |
-1 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 069 — global scope: a global variable changed by a function
@@ -1161,33 +706,20 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+3
 ```
 
 ## 071 — crazy: gcd, printf with many arguments
 
 ```stdout
+12 1 4
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+13
 ```
 
 ## 072 — crazy: collatz: a parameter changed in a loop
@@ -1195,16 +727,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+111
 ```
 
 ## 073 — crazy: the 20th prime: continue, break, a bool function
@@ -1212,16 +737,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+71
 ```
 
 ## 074 — crazy: return from two nested loops
@@ -1229,16 +747,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+67
 ```
 
 ## 075 — crazy: operator precedence soup
@@ -1246,16 +757,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+217
 ```
 
 ## 076 — crazy: negative numbers: signed / and %
@@ -1263,16 +767,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+98
 ```
 
 ## 077 — crazy: ackermann: deep recursion, a call as an argument
@@ -1280,16 +777,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+61
 ```
 
 ## 078 — crazy: one name declared in sibling blocks
@@ -1297,16 +787,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+130
 ```
 
 ## 079 — crazy: script: a global counts recursive calls
@@ -1341,5 +824,62 @@ error: aborting due to 1 error
 ```
 ```status
 1
+```
+
+## 081 — if: inline statement, else on the same line
+
+```stdout
+```
+```stderr
+```
+```status
+100
+```
+
+## 082 — if: an if as the returned value
+
+```stdout
+```
+```stderr
+```
+```status
+12
+```
+
+## 083 — if: an if value with elif
+
+```stdout
+```
+```stderr
+```
+```status
+2
+```
+
+## 084 — if: an if used as a value needs an else
+
+```stdout
+```
+```stderr
+error: an if used as a value needs an else
+at test.ura:4:13
+  |
+4 |     x i32 = if a == 1: 1
+  |             ^^
+help: if a: 1 else: 2
+error: aborting due to 1 error
+```
+```status
+1
+```
+
+## 085 — while: inline loop body
+
+```stdout
+```
+```stderr
+```
+```status
+7
 ```
 
