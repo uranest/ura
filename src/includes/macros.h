@@ -82,6 +82,10 @@
 #define RED(fmt)   BOLD "\033[0;31m" fmt RESET
 #define CYAN(fmt)  BOLD "\033[0;36m" fmt RESET
 #define DIM(fmt)   "\033[2m" fmt RESET
+// #define GREEN(fmt)  fmt 
+// #define RED(fmt)  fmt 
+// #define CYAN(fmt)  fmt
+// #define DIM(fmt)  fmt 
 
 #if APPLE_MACHINE
 #    include <mach-o/dyld.h>

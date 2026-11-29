@@ -421,44 +421,12 @@ void ucg_start(char *name, UcgOutputMode mode) {
 void ucg_print_ll(void) {
     if (gb_ucg.errors_count)
         return;
-    char *text = LLVMPrintModuleToString(gb_ucg.module);
-    bool is_kind = true;
-    for (int i = 0; text[i]; i++) {
-        char c = text[i];
-        int end = i + 1;
-        if (c == ';' || c == '"') {
-            char close = c == ';' ? '\n' : '"';
-            while (text[end] && text[end] != close)
-                end++;
-            if (c == '"' && text[end])
-                end++;
-            print("%.*s", end - i, text + i);
-            i = end - 1;
-            continue;
-        }
-        if (c == '%' || c == '@') {
-            while (isalnum(text[end]) || text[end] == '.' || text[end] == '_')
-                end++;
-            print(GREEN("%.*s"), end - i, text + i);
-            i = end - 1;
-            is_kind = false;
-            continue;
-        }
-        if (isalpha(c) && is_kind) {
-            while (isalnum(text[end]) || text[end] == '_')
-                end++;
-            print(CYAN("%.*s"), end - i, text + i);
-            i = end - 1;
-            is_kind = false;
-            continue;
-        }
-        if (c == '\n' || c == '=')
-            is_kind = true;
-        else if (c != ' ')
-            is_kind = false;
-        print("%c", c);
+    // char *text = LLVMPrintModuleToString(gb_ucg.module);
+    char *error = NULL;
+    if (LLVMPrintModuleToFile(gb_ucg.module, gb_ucg.ll_path, &error)) {
+        eprint("%s:%d LLVMPrintModuleToFile error: \n%s\n", FILE, LINE, error);
+        LLVMDisposeMessage(error);
     }
-    LLVMDisposeMessage(text);
 }
 
 void ucg_finish(void) {
@@ -949,48 +917,48 @@ void ucg_print_inst(Ucg *ucg, int depth) {
         print(") %U%s\n", fn->fn.ret, type == FN_ENTRY ? ":" : "");
         break;
     }
-    // clang-format off
-    case VAR:         print(CYAN("declare ") "%U %U\n", ucg, ucg->data_type);             break;
-    case DREF:        print("%U = " CYAN("load ") "%U\n", ucg, ucg->to_dref);             break;
-    case ASSIGN:      print(CYAN("assign ") "%U, %U\n", ucg->left, ucg->right);           break;
-    case OWN:         print("%U = " CYAN("ref ") "%U\n", ucg, ucg->to_ref);               break;
-    case AS:          print("%U = " CYAN("cast ") "%U to %U\n", ucg, ucg->left, ucg->to_type); break;
-    case ATTR:        print("%U = " CYAN("field ") "%U, %d\n", ucg, ucg->base, ucg->obj.index); break;
-    case ACCESS:      print("%U = " CYAN("item ") "%U, %U\n", ucg, ucg->base, ucg->index); break;
-    case POINT_TO:    print("%U = " CYAN("deref ") "%U\n", ucg, ucg->base);               break;
-    case STACK_ALLOC: print("%U = " CYAN("stack_alloc ") "%U, %U\n", ucg, ucg->data_type, ucg->index); break;
+        // clang-format off
+    case VAR:         print("declare %U %U\n", ucg, ucg->data_type);             break;
+    case DREF:        print("%U = load %U\n", ucg, ucg->to_dref);             break;
+    case ASSIGN:      print("assign %U, %U\n", ucg->left, ucg->right);           break;
+    case OWN:         print("%U = ref %U\n", ucg, ucg->to_ref);               break;
+    case AS:          print("%U = cast %U to %U\n", ucg, ucg->left, ucg->to_type); break;
+    case ATTR:        print("%U = field %U, %d\n", ucg, ucg->base, ucg->obj.index); break;
+    case ACCESS:      print("%U = item %U, %U\n", ucg, ucg->base, ucg->index); break;
+    case POINT_TO:    print("%U = deref %U\n", ucg, ucg->base);               break;
+    case STACK_ALLOC: print("%U = stack_alloc %U, %U\n", ucg, ucg->data_type, ucg->index); break;
     // clang-format on
     case FN_CALL: {
         if (ucg->to_call->fn.ret->type != VOID)
             print("%U = ", ucg);
-        print(CYAN("call ") "%U(", ucg->to_call);
+        print("call %U(", ucg->to_call);
         for (int j = 0; j < ucg->fn.params_count; j++)
             print("%s%U", j ? ", " : "", ucg->fn.params[j]);
         print(")\n");
         break;
     }
     case RETURN: {
-        print(CYAN("return"));
+        print("return");
         if (ucg->to_ret)
             print(" %U", ucg->to_ret);
         print("\n");
         break;
     } // clang-format off
-    case IF:   print(CYAN("if:") "\n");      break;
-    case LOOP: print(CYAN("while:") "\n");   break;
-    case ELIF: print(CYAN("elif:") "\n");    break;
-    case ELSE: print(CYAN("else:") "\n");    break;
-    case BRK:  print(CYAN("break") "\n");    break;
-    case CNT:  print(CYAN("continue") "\n"); break;
-    case END:  print(CYAN("end") "\n");      break;
+    case IF:   print("if:\n");      break;
+    case LOOP: print("while:\n");   break;
+    case ELIF: print("elif:\n");    break;
+    case ELSE: print("else:\n");    break;
+    case BRK:  print("break\n");    break;
+    case CNT:  print("continue\n"); break;
+    case END:  print("end\n");      break;
     // clang-format on
     case THEN: {
         char *word = ucg->stmt->type == LOOP ? "do" : "then";
-        print(CYAN("%s ") "%U:\n", word, ucg->stmt->cond);
+        print("%s %U:\n", word, ucg->stmt->cond);
         break;
     }
     default: {
-        print("%U = " CYAN("%s ") "%U, %U\n", ucg, op, ucg->left, ucg->right);
+        print("%U = %s %U, %U\n", ucg, op, ucg->left, ucg->right);
         break;
     }
     }

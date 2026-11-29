@@ -122,7 +122,6 @@ void analyze(Node *node, Node *type);
 void analyze_block(Node *node, Node *type);
 void analyze_closure(Node *locals, Node *fn, Node *node);
 void parse_block(Node *node);
-void print_header(char *name);
 void print_help(void);
 void read_args(int ac, char **av);
 void tokenize(void);
