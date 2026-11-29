@@ -109,7 +109,7 @@ Ucg *ucg_proto(char *name, Ucg *ret, Ucg **params, int params_count) {
 
     for (int i = 0; i < params_count; i++) {
         Ucg *param = params[i];
-        if (param->type == VARIADIC) {
+        if (param->data_type->type == VARIADIC) {
             new->fn.is_varg = true;
             break;
         } else
@@ -151,6 +151,8 @@ Ucg *ucg_assign(Ucg *var, Ucg *value) {
 }
 
 Ucg *ucg_load(Ucg *to_load) {
+    if (to_load && to_load->value_type)
+        return to_load;
     Ucg *new = ucg_new(DREF);
     new->to_dref = to_load;
     if (to_load) {
@@ -162,11 +164,17 @@ Ucg *ucg_load(Ucg *to_load) {
 }
 
 Ucg *ucg_get_attr_by_index(Ucg *base, int index) {
-    Ucg *attr = base->data_type->obj.attrs[index];
+    Ucg *type = base->data_type;
+    if (base->value_type)
+        type = base->value_type;
+    Ucg *attr = type->obj.attrs[index];
     Ucg *new = ucg_new(ATTR);
     if (base->name)
         new->name = format("%s.%s", base->name, attr->name);
-    new->data_type = attr->data_type;
+    if (base->value_type)
+        new->value_type = attr->data_type;
+    else
+        new->data_type = attr->data_type;
     new->base = base;
     new->obj.index = index;
     append(gb_ucg.insts, new);
@@ -183,10 +191,13 @@ Ucg *ucg_get_attr(Ucg *base, char *name) {
 }
 
 Ucg *ucg_get_item(Ucg *base, Ucg *index) {
+    Ucg *type = base->data_type;
+    if (base->value_type)
+        type = base->value_type;
     Ucg *new = ucg_new(ACCESS);
     if (base->name)
         new->name = format("%s[]", base->name);
-    new->data_type = base->data_type->arr.elem;
+    new->data_type = type->arr.elem;
     new->base = base;
     new->index = index;
     append(gb_ucg.insts, new);
@@ -407,47 +418,15 @@ void ucg_start(char *name, UcgOutputMode mode) {
     LLVMDisposeMessage(target_name);
 }
 
-void ucg_print_ll(void) {
+void ucg_print_ll(char *path) {
     if (gb_ucg.errors_count)
         return;
-    char *text = LLVMPrintModuleToString(gb_ucg.module);
-    bool is_kind = true;
-    for (int i = 0; text[i]; i++) {
-        char c = text[i];
-        int end = i + 1;
-        if (c == ';' || c == '"') {
-            char close = c == ';' ? '\n' : '"';
-            while (text[end] && text[end] != close)
-                end++;
-            if (c == '"' && text[end])
-                end++;
-            print("%.*s", end - i, text + i);
-            i = end - 1;
-            continue;
-        }
-        if (c == '%' || c == '@') {
-            while (isalnum(text[end]) || text[end] == '.' || text[end] == '_')
-                end++;
-            print(GREEN("%.*s"), end - i, text + i);
-            i = end - 1;
-            is_kind = false;
-            continue;
-        }
-        if (isalpha(c) && is_kind) {
-            while (isalnum(text[end]) || text[end] == '_')
-                end++;
-            print(CYAN("%.*s"), end - i, text + i);
-            i = end - 1;
-            is_kind = false;
-            continue;
-        }
-        if (c == '\n' || c == '=')
-            is_kind = true;
-        else if (c != ' ')
-            is_kind = false;
-        print("%c", c);
+    // char *text = LLVMPrintModuleToString(gb_ucg.module);
+    char *error = NULL;
+    if (LLVMPrintModuleToFile(gb_ucg.module, path, &error)) {
+        eprint("%s:%d LLVMPrintModuleToFile error: \n%s\n", FILE, LINE, error);
+        LLVMDisposeMessage(error);
     }
-    LLVMDisposeMessage(text);
 }
 
 void ucg_finish(void) {
@@ -458,16 +437,11 @@ void ucg_finish(void) {
     gb_ucg.module = NULL;
 }
 
-void ucg_bin(char *source) {
+void ucg_bin(char *name) {
     if (gb_ucg.errors_count)
         return;
     Module mod = gb_ucg.module;
     TargetMachine machine = gb_ucg.machine;
-    char *slash = strrchr(source, '/');
-    char *name = strdup2(slash ? slash + 1 : source);
-    char *dot = strrchr(name, '.');
-    if (dot)
-        *dot = '\0';
     char *bin = WINDOWS_MACHINE ? format("%s.exe", name) : name;
     char *obj = format("%s.o", bin);
 
@@ -577,6 +551,10 @@ Ucg *llvm_compile(Ucg *ucg) {
         Ucg *base = ucg->base;
         TypeRef lltype = base->data_type->lltype;
         int index = ucg->obj.index;
+        if (base->value_type) {
+            ucg->elem = LLVMBuildExtractValue(lmb, base->elem, index, name);
+            break;
+        }
         ucg->elem = LLVMBuildStructGEP2(lmb, lltype, base->elem, index, name);
         break;
     }
@@ -593,6 +571,8 @@ Ucg *llvm_compile(Ucg *ucg) {
     }
     case ACCESS: {
         Ucg *array = ucg->base->data_type;
+        if (ucg->base->value_type)
+            array = ucg->base->value_type;
         TypeRef elem = array->arr.elem->lltype;
         Value index = ucg->index->elem;
         Value pointer = ucg->base->elem;
@@ -602,7 +582,8 @@ Ucg *llvm_compile(Ucg *ucg) {
             ucg->elem = LLVMBuildGEP2(lmb, array->lltype, pointer, indexes, 2, "");
             break;
         }
-        pointer = LLVMBuildLoad2(lmb, array->lltype, pointer, "");
+        if (ucg->base->value_type == NULL)
+            pointer = LLVMBuildLoad2(lmb, array->lltype, pointer, "");
         ucg->elem = LLVMBuildGEP2(lmb, elem, pointer, &index, 1, "");
         break;
     }
@@ -845,27 +826,33 @@ void ucg_compile(void) {
     }
 }
 
-void ucg_print_insts(void) {
+void ucg_print_insts(char *path) {
+    ioFile out = fopen(path, "w");
+    if (out == NULL) {
+        ucg_error(NULL, 0, 0, format("can't write %s", path), NULL);
+        return;
+    }
     bool has_printed = false;
     for (int i = 0; i < gb_ucg.insts_count; i++) {
         Ucg *fn = gb_ucg.insts[i];
         bool is_proto_only = fn->type == FN_DEC && fn->end == NULL;
         if (!is_proto_only)
             continue;
-        ucg_print_inst(fn, 0);
+        ucg_print_inst(out, fn, 0);
         has_printed = true;
     }
     for (int i = 0; i < gb_ucg.insts_count; i++) {
         if (gb_ucg.insts[i]->type != FN_ENTRY)
             continue;
         if (has_printed)
-            print("\n");
-        ucg_print_fn(i);
+            fprint(out, "\n");
+        ucg_print_fn(out, i);
         has_printed = true;
     }
+    fclose(out);
 }
 
-void ucg_print_fn(int start) {
+void ucg_print_fn(ioFile out, int start) {
     Ucg *fn = gb_ucg.insts[start]->to_enter;
     int depth = 0;
     unsigned long count = 0;
@@ -878,23 +865,18 @@ void ucg_print_fn(int start) {
                 i++;
             continue;
         }
-        bool is_statement = includes(
+        bool is_statement = includes( // clang-format off
             type,
             VAL_CREATE,
-            FN_DEC,
-            FN_ENTRY,
-            ASSIGN,
+            FN_DEC, FN_ENTRY,
             RETURN,
-            IF,
-            LOOP,
-            ELIF,
-            ELSE,
-            THEN,
-            BRK,
-            CNT,
+            LOOP, IF, ELIF, ELSE,
+            THEN, BRK, CNT,
+            ASSIGN,
             END,
             NULL
-        );
+        ); // clang-format on
+
         bool is_slot = type == VAR && ucg->name;
         if (!is_statement && !is_slot)
             ucg->inst_index = count++;
@@ -903,7 +885,7 @@ void ucg_print_fn(int start) {
         if (type == END)
             depth--;
         if (!is_hidden && !is_else_then)
-            ucg_print_inst(ucg, depth);
+            ucg_print_inst(out, ucg, depth);
         if (includes(type, FN_ENTRY, IF, LOOP, NULL))
             depth++;
         if (ucg == fn->end)
@@ -911,10 +893,10 @@ void ucg_print_fn(int start) {
     }
 }
 
-void ucg_print_inst(Ucg *ucg, int depth) {
+void ucg_print_inst(ioFile out, Ucg *ucg, int depth) {
     Type type = ucg->type;
     bool is_branch = includes(type, THEN, ELIF, ELSE, NULL);
-    print("%*s", (is_branch ? depth - 1 : depth) * 4, "");
+    fprint(out, "%*s", (is_branch ? depth - 1 : depth) * 4, "");
     char *op = strdup2(to_string(type));
     for (int j = 0; op[j]; j++)
         op[j] = tolower(op[j]);
@@ -923,56 +905,56 @@ void ucg_print_inst(Ucg *ucg, int depth) {
         Ucg *fn = ucg;
         if (type == FN_ENTRY)
             fn = ucg->to_enter;
-        print(CYAN("%s ") "%U(", type == FN_DEC ? "proto" : "fn", fn);
+        fprint(out, "%s %U(", type == FN_DEC ? "proto" : "fn", fn);
         for (int j = 0; j < fn->fn.params_count; j++) {
             Ucg *param = fn->fn.params[j];
-            print("%s%U %U", j ? ", " : "", param, param->data_type);
+            fprint(out, "%s%U %U", j ? ", " : "", param, param->data_type);
         }
-        print(") %U%s\n", fn->fn.ret, type == FN_ENTRY ? ":" : "");
+        fprint(out, ") %U%s\n", fn->fn.ret, type == FN_ENTRY ? ":" : "");
         break;
     }
-    // clang-format off
-    case VAR:         print(CYAN("declare ") "%U %U\n", ucg, ucg->data_type);             break;
-    case DREF:        print("%U = " CYAN("load ") "%U\n", ucg, ucg->to_dref);             break;
-    case ASSIGN:      print(CYAN("assign ") "%U, %U\n", ucg->left, ucg->right);           break;
-    case OWN:         print("%U = " CYAN("ref ") "%U\n", ucg, ucg->to_ref);               break;
-    case AS:          print("%U = " CYAN("cast ") "%U to %U\n", ucg, ucg->left, ucg->to_type); break;
-    case ATTR:        print("%U = " CYAN("field ") "%U, %d\n", ucg, ucg->base, ucg->obj.index); break;
-    case ACCESS:      print("%U = " CYAN("item ") "%U, %U\n", ucg, ucg->base, ucg->index); break;
-    case POINT_TO:    print("%U = " CYAN("deref ") "%U\n", ucg, ucg->base);               break;
-    case STACK_ALLOC: print("%U = " CYAN("stack_alloc ") "%U, %U\n", ucg, ucg->data_type, ucg->index); break;
+        // clang-format off
+    case VAR:         fprint(out, "declare %U %U\n", ucg, ucg->data_type);             break;
+    case DREF:        fprint(out, "%U = load %U\n", ucg, ucg->to_dref);             break;
+    case ASSIGN:      fprint(out, "assign %U, %U\n", ucg->left, ucg->right);           break;
+    case OWN:         fprint(out, "%U = ref %U\n", ucg, ucg->to_ref);               break;
+    case AS:          fprint(out, "%U = cast %U to %U\n", ucg, ucg->left, ucg->to_type); break;
+    case ATTR:        fprint(out ,"%U = field %U, %d\n", ucg, ucg->base, ucg->obj.index); break;
+    case ACCESS:      fprint(out, "%U = item %U, %U\n", ucg, ucg->base, ucg->index); break;
+    case POINT_TO:    fprint(out, "%U = deref %U\n", ucg, ucg->base);               break;
+    case STACK_ALLOC: fprint(out, "%U = stack_alloc %U, %U\n", ucg, ucg->data_type, ucg->index); break;
     // clang-format on
     case FN_CALL: {
         if (ucg->to_call->fn.ret->type != VOID)
-            print("%U = ", ucg);
-        print(CYAN("call ") "%U(", ucg->to_call);
+            fprint(out, "%U = ", ucg);
+        fprint(out, "call %U(", ucg->to_call);
         for (int j = 0; j < ucg->fn.params_count; j++)
-            print("%s%U", j ? ", " : "", ucg->fn.params[j]);
-        print(")\n");
+            fprint(out, "%s%U", j ? ", " : "", ucg->fn.params[j]);
+        fprint(out, ")\n");
         break;
     }
     case RETURN: {
-        print(CYAN("return"));
+        fprint(out, "return");
         if (ucg->to_ret)
-            print(" %U", ucg->to_ret);
-        print("\n");
+            fprint(out, " %U", ucg->to_ret);
+        fprint(out, "\n");
         break;
     } // clang-format off
-    case IF:   print(CYAN("if:") "\n");      break;
-    case LOOP: print(CYAN("while:") "\n");   break;
-    case ELIF: print(CYAN("elif:") "\n");    break;
-    case ELSE: print(CYAN("else:") "\n");    break;
-    case BRK:  print(CYAN("break") "\n");    break;
-    case CNT:  print(CYAN("continue") "\n"); break;
-    case END:  print(CYAN("end") "\n");      break;
+    case IF:   fprint(out, "if:\n");      break;
+    case LOOP: fprint(out, "while:\n");   break;
+    case ELIF: fprint(out, "elif:\n");    break;
+    case ELSE: fprint(out, "else:\n");    break;
+    case BRK:  fprint(out, "break\n");    break;
+    case CNT:  fprint(out, "continue\n"); break;
+    case END:  fprint(out, "end\n");      break;
     // clang-format on
     case THEN: {
         char *word = ucg->stmt->type == LOOP ? "do" : "then";
-        print(CYAN("%s ") "%U:\n", word, ucg->stmt->cond);
+        fprint(out, "%s %U:\n", word, ucg->stmt->cond);
         break;
     }
     default: {
-        print("%U = " CYAN("%s ") "%U, %U\n", ucg, op, ucg->left, ucg->right);
+        fprint(out, "%U = %s %U, %U\n", ucg, op, ucg->left, ucg->right);
         break;
     }
     }

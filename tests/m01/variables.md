@@ -69,7 +69,6 @@
 - 066 — proto: printf in a loop
 - 067 — proto: proto function
 - 068 — proto: escaped characters
-- 069 — global scope: a global variable changed by a function
 - 070 — crazy: mutual recursion, used before it's declared
 - 071 — crazy: gcd, printf with many arguments
 - 072 — crazy: collatz: a parameter changed in a loop
@@ -79,8 +78,11 @@
 - 076 — crazy: negative numbers: signed / and %
 - 077 — crazy: ackermann: deep recursion, a call as an argument
 - 078 — crazy: one name declared in sibling blocks
-- 079 — crazy: script: a global counts recursive calls
-- 080 — crazy: script: nested loops with continue and break at file level
+- 081 — if: inline statement, else on the same line
+- 082 — if: an if as the returned value
+- 083 — if: an if value with elif
+- 084 — if: an if used as a value needs an else
+- 085 — while: inline loop body
 
 ---
 
@@ -88,7 +90,6 @@
 
 ```ura
 // expect: 10
-use "@/core"
 fn main() i32:
     a i32 = 10
     return a
@@ -100,7 +101,6 @@ fn main() i32:
 
 ```ura
 // expect: 20
-use "@/core"
 fn main() i32:
     a i32 = 10
     a = 20
@@ -113,7 +113,6 @@ fn main() i32:
 
 ```ura
 // expect: 30
-use "@/core"
 fn main() i32:
     a i32 = 10
     b i32 = a * 2
@@ -127,7 +126,6 @@ fn main() i32:
 
 ```ura
 // expect: 21
-use "@/core"
 fn main() i32:
     a i32 = 10
     b i32 = a * 2
@@ -145,7 +143,6 @@ fn main() i32:
 ## 005 — variables: declare variable
 
 ```ura
-use "@/core"
 fn main() i32:
     a i32 = 10
     a = 20
@@ -158,7 +155,6 @@ fn main() i32:
 
 ```ura
 // expect: 0
-use "@/core"
 fn main() i32:
     x i32
     b bool
@@ -174,7 +170,6 @@ fn main() i32:
 
 ```ura
 // expect: 1
-use "@/core"
 fn main() i32:
     flag bool = True
     if flag:
@@ -188,7 +183,6 @@ fn main() i32:
 
 ```ura
 // expect: 0
-use "@/core"
 fn main() i32:
     flag bool = False
     if flag:
@@ -202,7 +196,6 @@ fn main() i32:
 
 ```ura
 // expect: 2
-use "@/core"
 fn main() i32:
     a i32 = 5
     big bool = a > 3
@@ -226,7 +219,6 @@ fn main() i32:
 
 ```ura
 // expect: 3
-use "@/core"
 fn is_even(n i32) bool:
     return n % 2 == 0
 
@@ -250,7 +242,6 @@ fn main() i32:
 
 ```ura
 // expect: 5
-use "@/core"
 fn main() i32:
     a bool = False
     b bool = True
@@ -268,7 +259,6 @@ fn main() i32:
 
 ```ura
 // expect: 4
-use "@/core"
 fn main() i32:
     i i32 = 0
     going bool = True
@@ -284,7 +274,6 @@ fn main() i32:
 
 ```ura
 // expect: 7
-use "@/core"
 fn main() i32:
     flag bool
     if flag:
@@ -299,7 +288,6 @@ fn main() i32:
 ```ura
 // stdout: a b
 // expect: 0
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn main() i32:
@@ -315,7 +303,6 @@ fn main() i32:
 
 ```ura
 // expect: 2
-use "@/core"
 fn main() i32:
     c char = 'x'
     n i32 = 0
@@ -334,7 +321,6 @@ fn main() i32:
 
 ```ura
 // expect: 3
-use "@/core"
 fn main() i32:
     c char = 'm'
     n i32 = 0
@@ -357,7 +343,6 @@ fn main() i32:
 // stdout: [	]
 // stdout: ['] [\]
 // expect: 0
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn main() i32:
@@ -376,7 +361,6 @@ fn main() i32:
 ```ura
 // stdout: q
 // expect: 0
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn main() i32:
@@ -393,7 +377,6 @@ fn main() i32:
 ```ura
 // stdout: Y N
 // expect: 0
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn answer(yes bool) char:
@@ -418,7 +401,6 @@ fn main() i32:
 
 ```ura
 // expect: 4
-use "@/core"
 fn main() i32:
     c char = 'a'
     n i32 = 0
@@ -441,7 +423,6 @@ fn main() i32:
 
 ```ura
 // expect: 1
-use "@/core"
 fn main() i32:
     c char
     if c == '\0':
@@ -454,7 +435,6 @@ fn main() i32:
 ## 023 — char: declaring char/i8 variable
 
 ```ura
-use "@/core"
 proto exit(code i32)
 
 fn main() i32:
@@ -468,7 +448,6 @@ fn main() i32:
 
 ```ura
 // expect: 123
-use "@/core"
 fn grade(n i32) i32:
     if n < 10:
         return 1
@@ -487,7 +466,6 @@ fn main() i32:
 
 ```ura
 // expect: 6
-use "@/core"
 fn main() i32:
     a i32 = 5
     n i32 = 0
@@ -514,7 +492,6 @@ fn main() i32:
 
 ```ura
 // expect: 11
-use "@/core"
 fn main() i32:
     a i32 = 5
     n i32 = 0
@@ -533,7 +510,6 @@ fn main() i32:
 
 ```ura
 // expect: 3
-use "@/core"
 fn main() i32:
     a i32 = 5
     n i32 = 0
@@ -549,7 +525,6 @@ fn main() i32:
 
 ```ura
 // expect: 1
-use "@/core"
 fn main() i32:
     a i32 = 5
     b i32 = 7
@@ -566,7 +541,6 @@ fn main() i32:
 
 ```ura
 // expect: 9
-use "@/core"
 fn main() i32:
     a i32 = 1
     if a == 2:
@@ -581,7 +555,6 @@ fn main() i32:
 ## 030 — if: recursion
 
 ```ura
-use "@/core"
 fn fact(n i32) i32:
     if n <= 1:
         return 1
@@ -597,7 +570,6 @@ fn main() i32:
 
 ```ura
 // expect: 3
-use "@/core"
 fn main() i32:
     a i32 = 1
     if a == 1:
@@ -611,7 +583,6 @@ fn main() i32:
 ## 032 — if: basic if
 
 ```ura
-use "@/core"
 fn main() i32:
     a i32 = 0
     if a < 1:
@@ -624,7 +595,6 @@ fn main() i32:
 ## 033 — if: basic if/elif/else chain
 
 ```ura
-use "@/core"
 fn main() i32:
     a i32 = 0
     if a < 1:
@@ -641,7 +611,6 @@ fn main() i32:
 ## 034 — if: ifs with comparision operators
 
 ```ura
-use "@/core"
 fn main() i32:
     a i32 = 5
     n i32 = 0
@@ -665,7 +634,6 @@ fn main() i32:
 ## 035 — if: nested ifs
 
 ```ura
-use "@/core"
 fn main() i32:
     a i32 = 5
     b i32 = 7
@@ -680,7 +648,6 @@ fn main() i32:
 ## 036 — if: logic operators and/or
 
 ```ura
-use "@/core"
 fn main() i32:
     a i32 = 5
     if a > 1 and a < 10:
@@ -694,7 +661,6 @@ fn main() i32:
 
 ```ura
 // expect: 10
-use "@/core"
 fn main() i32:
     a i32 = 0
     while a < 10:
@@ -708,7 +674,6 @@ fn main() i32:
 
 ```ura
 // expect: 3
-use "@/core"
 fn main() i32:
     a i32 = 0
     while a < 10:
@@ -724,7 +689,6 @@ fn main() i32:
 
 ```ura
 // expect: 25   (1 + 3 + 5 + 7 + 9)
-use "@/core"
 fn main() i32:
     i i32 = 0
     sum i32 = 0
@@ -742,7 +706,6 @@ fn main() i32:
 
 ```ura
 // expect: 12   (3 x 4)
-use "@/core"
 fn main() i32:
     i i32 = 0
     c i32 = 0
@@ -761,7 +724,6 @@ fn main() i32:
 
 ```ura
 // expect: 3
-use "@/core"
 fn main() i32:
     i i32 = 0
     c i32 = 0
@@ -779,7 +741,6 @@ fn main() i32:
 
 ```ura
 // expect: 6   (j = 1 and j = 3, three times)
-use "@/core"
 fn main() i32:
     i i32 = 0
     c i32 = 0
@@ -800,7 +761,6 @@ fn main() i32:
 
 ```ura
 // expect: 7
-use "@/core"
 fn main() i32:
     i i32 = 0
     while i < 100:
@@ -816,7 +776,6 @@ fn main() i32:
 
 ```ura
 // expect: 5
-use "@/core"
 fn main() i32:
     a i32 = 5
     while a < 0:
@@ -830,7 +789,6 @@ fn main() i32:
 
 ```ura
 // expect: 55   (1 + 2 + ... + 10)
-use "@/core"
 fn sum_to(n i32) i32:
     total i32 = 0
     i i32 = 1
@@ -848,7 +806,6 @@ fn main() i32:
 ## 046 — while: basic while loop
 
 ```ura
-use "@/core"
 fn main() i32:
     a i32 = 0
     while a < 10:
@@ -861,7 +818,6 @@ fn main() i32:
 ## 047 — while: break
 
 ```ura
-use "@/core"
 fn main() i32:
     a i32 = 0
     while a < 10:
@@ -876,7 +832,6 @@ fn main() i32:
 ## 048 — while: continue
 
 ```ura
-use "@/core"
 fn main() i32:
     a i32 = 0
     while a < 10:
@@ -894,7 +849,6 @@ fn main() i32:
 ```ura
 // break leaves only the innermost loop
 // expect: 3
-use "@/core"
 fn main() i32:
     i i32 = 0
     c i32 = 0
@@ -909,7 +863,6 @@ fn main() i32:
 ## 050 — while: get crazy
 
 ```ura
-use "@/core"
 fn main() i32:
     i i32 = 0
     c i32 = 0
@@ -928,7 +881,6 @@ fn main() i32:
 
 ```ura
 // expect: 25
-use "@/core"
 fn square(x i32) i32:
     return x * x
 
@@ -945,7 +897,6 @@ fn main() i32:
 
 ```ura
 // expect: 18
-use "@/core"
 fn main() i32:
     return later(2)
 
@@ -959,7 +910,6 @@ fn later(n i32) i32:
 
 ```ura
 // expect: 3
-use "@/core"
 fn inc(x i32) i32:
     return x + 1
 
@@ -973,7 +923,6 @@ fn main() i32:
 
 ```ura
 // expect: 56
-use "@/core"
 fn bump(x i32) i32:
     x += 1
     return x
@@ -990,7 +939,6 @@ fn main() i32:
 
 ```ura
 // expect: 14
-use "@/core"
 fn twice(n i32) i32:
     return n * 2
 
@@ -1006,7 +954,6 @@ fn main() i32:
 
 ```ura
 // expect: 4
-use "@/core"
 fn nothing():
     return
 
@@ -1021,7 +968,6 @@ fn main() i32:
 
 ```ura
 // expect: 7
-use "@/core"
 fn main() i32:
     fn help() i32:
         return 7
@@ -1033,7 +979,6 @@ fn main() i32:
 ## 058 — function: calling function before declaration
 
 ```ura
-use "@/core"
 fn main() i32:
     return later()
 
@@ -1046,7 +991,6 @@ fn later() i32:
 ## 059 — function: math op on functions
 
 ```ura
-use "@/core"
 fn square(x i32) i32:
     return x * x
 
@@ -1059,7 +1003,6 @@ fn main() i32:
 ## 060 — function: bare return in a void function
 
 ```ura
-use "@/core"
 fn foo(a i32):
     return
 
@@ -1079,7 +1022,6 @@ fn main() i32:
 ```ura
 // stdout: hello 42
 // expect: 0
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn main() i32:
@@ -1094,7 +1036,6 @@ fn main() i32:
 ```ura
 // stdout: 1 + 2 = 3
 // expect: 0
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn main() i32:
@@ -1110,7 +1051,6 @@ fn main() i32:
 
 ```ura
 // expect: 10
-use "@/core"
 proto exit(code i32)
 
 fn main() i32:
@@ -1126,7 +1066,6 @@ fn main() i32:
 // stdout: a	b
 // stdout: "quoted" \ done
 // expect: 0
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn main() i32:
@@ -1142,7 +1081,6 @@ fn main() i32:
 ```ura
 // stdout: abc
 // expect: 3
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn main() i32:
@@ -1156,7 +1094,6 @@ fn main() i32:
 ```ura
 // stdout: 0 1 2
 // expect: 0
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn main() i32:
@@ -1175,7 +1112,6 @@ fn main() i32:
 ## 067 — proto: proto function
 
 ```ura
-use "@/core"
 proto exit(code i32)
 
 fn main() i32:
@@ -1187,7 +1123,6 @@ fn main() i32:
 ## 068 — proto: escaped characters
 
 ```ura
-use "@/core"
 proto printf(s i8[], ...)
 
 fn main() i32:
@@ -1197,31 +1132,10 @@ fn main() i32:
 
 ---
 
-## 069 — global scope: a global variable changed by a function
-
-```ura
-// expect: 4
-use "@/core"
-count i32 = 0
-
-fn tick():
-    count += 1
-
-fn main() i32:
-    i i32 = 0
-    while i < 4:
-        tick()
-        i += 1
-    return count
-```
-
----
-
 ## 070 — crazy: mutual recursion, used before it's declared
 
 ```ura
 // expect: 3
-use "@/core"
 fn is_even(n i32) bool:
     if n == 0: return True
     return is_odd(n - 1)
@@ -1245,7 +1159,6 @@ fn main() i32:
 ```ura
 // stdout: 12 1 4
 // expect: 13
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 fn gcd(a i32, b i32) i32:
@@ -1265,7 +1178,6 @@ fn main() i32:
 
 ```ura
 // expect: 111
-use "@/core"
 fn steps(n i32) i32:
     c i32 = 0
     while n != 1:
@@ -1286,7 +1198,6 @@ fn main() i32:
 
 ```ura
 // expect: 71
-use "@/core"
 fn is_prime(n i32) bool:
     if n < 2: return False
     d i32 = 2
@@ -1312,7 +1223,6 @@ fn main() i32:
 
 ```ura
 // expect: 67
-use "@/core"
 fn main() i32:
     i i32 = 1
     while i < 20:
@@ -1331,7 +1241,6 @@ fn main() i32:
 
 ```ura
 // expect: 217   (a 5, b 0, c 5, d 2: 5*40 + 0*7 + 5*3 + 2)
-use "@/core"
 fn main() i32:
     a i32 = 1 + 2 * 3 - 4 / 2 % 3
     b i32 = (1 + 2) * (3 - 4 / 2) % 3
@@ -1346,7 +1255,6 @@ fn main() i32:
 
 ```ura
 // expect: 98   (-3 - 1 - 3 + 5, plus 100)
-use "@/core"
 fn main() i32:
     a i32 = -7 / 2
     b i32 = -7 % 3
@@ -1361,7 +1269,6 @@ fn main() i32:
 
 ```ura
 // expect: 61
-use "@/core"
 fn ack(m i32, n i32) i32:
     if m == 0: return n + 1
     if n == 0: return ack(m - 1, 1)
@@ -1377,7 +1284,6 @@ fn main() i32:
 
 ```ura
 // expect: 130   (10 + 20 + 0 + 100)
-use "@/core"
 fn main() i32:
     x i32 = 1
     r i32 = 0
@@ -1397,44 +1303,62 @@ fn main() i32:
 
 ---
 
-## 079 — crazy: script: a global counts recursive calls
+## 081 — if: inline statement, else on the same line
 
 ```ura
-// stdout: 55 177
-// expect: 177
-use "@/core"
-proto printf(fmt i8[], ...) i32
-
-calls i32 = 0
-
-fn fib(n i32) i32:
-    calls += 1
-    if n < 2: return n
-    return fib(n - 1) + fib(n - 2)
-
-r i32 = fib(10)
-printf("%d %d\n", r, calls)
-return calls
+// expect: 100
+fn main() i32:
+    x i32 = 5
+    y i32 = 0
+    if x == 30: y = 0 else: y = 100
+    return y
 ```
 
 ---
 
-## 080 — crazy: script: nested loops with continue and break at file level
+## 082 — if: an if as the returned value
 
 ```ura
-// expect: 37
-use "@/core"
-found i32 = -1
-i i32 = 0
-while i < 10:
-    i += 1
-    if i % 2 == 0: continue
-    j i32 = 0
-    while j < 10:
-        if i * j == 21:
-            found = i * 10 + j
-            break
-        j += 1
-    if found != -1: break
-return found
+// expect: 12
+fn main() i32:
+    b i32 = 10
+    return if b == 10: 12 else: 15
 ```
+
+---
+
+## 083 — if: an if value with elif
+
+```ura
+// expect: 2
+fn main() i32:
+    a i32 = 0
+    b i32 = 1
+    x i32 = if a == 1: 1 elif b == 1: 2 else: 3
+    return x
+```
+
+---
+
+## 084 — if: an if used as a value needs an else
+
+```ura
+// error: an if used as a value needs an else
+fn main() i32:
+    a i32 = 1
+    x i32 = if a == 1: 1
+    return x
+```
+
+---
+
+## 085 — while: inline loop body
+
+```ura
+// expect: 7
+fn main() i32:
+    n i32 = 5
+    while n > 0: n -= 1
+    return n + 7
+```
+

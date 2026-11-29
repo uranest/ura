@@ -43,7 +43,6 @@ struct Token {
     int e;
 
     bool is_type;
-    bool is_varg;
     bool is_uint;
 
 #if DEBUG
@@ -60,7 +59,7 @@ struct Token {
 struct Node {
 	Token *token;
     Ucg *ucg;
-    Node *type;
+    Node *value_type;
     Node *declared;
     expand(Node *, locals);
 
