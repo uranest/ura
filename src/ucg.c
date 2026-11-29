@@ -865,23 +865,18 @@ void ucg_print_fn(ioFile out, int start) {
                 i++;
             continue;
         }
-        bool is_statement = includes(
+        bool is_statement = includes( // clang-format off
             type,
             VAL_CREATE,
-            FN_DEC,
-            FN_ENTRY,
-            ASSIGN,
+            FN_DEC, FN_ENTRY,
             RETURN,
-            IF,
-            LOOP,
-            ELIF,
-            ELSE,
-            THEN,
-            BRK,
-            CNT,
+            LOOP, IF, ELIF, ELSE,
+            THEN, BRK, CNT,
+            ASSIGN,
             END,
             NULL
-        );
+        ); // clang-format on
+
         bool is_slot = type == VAR && ucg->name;
         if (!is_statement && !is_slot)
             ucg->inst_index = count++;
