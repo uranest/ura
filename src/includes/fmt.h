@@ -35,30 +35,30 @@ void format_ucg(ioFile out, Ucg *ucg) {
     }
     case VAL_CREATE: {
         if (ucg->data_type->type != ARRAY) {
-            fprintf(out, GREEN("%s") " ", ucg->value);
+            fprintf(out, "%s ", ucg->value);
             format_ucg(out, ucg->data_type);
             break;
         }
-        fputs(GREEN("\""), out);
+        fputs("\"", out);
         for (int i = 0; i + 1 < ucg->arr.items_count; i++) {
             char c = atoi(ucg->arr.items[i]->value);
             if (c == '\n')
-                fputs(GREEN("\\n"), out);
+                fputs("\\n", out);
             else
-                fprintf(out, GREEN("%c"), c);
+                fprintf(out, "%c", c);
         }
-        fputs(GREEN("\""), out);
+        fputs("\"", out);
         break;
     }
     // clang-format off
     case VAR: case PARAM: case FN_DEC: { // clang-format on
         if (ucg->name)
-            fprintf(out, GREEN("%s"), ucg->name);
+            fprintf(out, "%s", ucg->name);
         else
-            fprintf(out, GREEN("t%lu"), ucg->inst_index);
+            fprintf(out, "t%lu", ucg->inst_index);
         break;
     }
-    default: fprintf(out, GREEN("t%lu"), ucg->inst_index); break;
+    default: fprintf(out, "t%lu", ucg->inst_index); break;
     }
 }
 
@@ -68,17 +68,17 @@ void format_token(ioFile out, Token *token, int pad) {
         return;
     }
     Type type = token->type;
-    fprintf(out, CYAN("%-*s"), pad, to_string(type));
+    fprintf(out, "%-*s", pad, to_string(type));
     bool is_number = includes(type, INT, FLOAT, NULL);
     char kind = type == FLOAT ? 'f' : token->is_uint ? 'u' : 'i';
     if (token->name)
-        fprintf(out, " " GREEN("%s"), token->name);
+        fprintf(out, " %s", token->name);
     else if (is_number && token->is_type)
         fprintf(out, " %c%d", kind, token->bits);
     else if (is_number)
-        fprintf(out, " " GREEN("%s"), token->num);
+        fprintf(out, " %s", token->num);
     else if (type == STRING_VALUE)
-        fprintf(out, " " GREEN("\"%s\""), token->string);
+        fprintf(out, " \"%s\"", token->string);
 }
 
 void format_type(ioFile out, Node *type) {

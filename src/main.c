@@ -1517,21 +1517,25 @@ int main(int ac, char **av) {
             print("     │ ");
         print("%k\n", token);
     }
+    char *slash = strrchr(ura.paths[0], '/');
+    char *name = strdup2(slash ? slash + 1 : ura.paths[0]);
+    char *dot = strrchr(name, '.');
+    if (dot) dot[0] = '\0';
     ura.tree = new_node(new_token(URA, 0, 0));
     parse_block(ura.tree);
     analyze(ura.tree, NULL);
     if (ura.print_tree) {
-        print("%n", ura.tree);
+        write_file(format("%s.ast", name), format("%n", ura.tree));
     }
     codegen(ura.tree);
     if (ura.print_insts) {
-        ucg_print_insts();
+        ucg_print_insts(format("%s.ucg", name));
     }
     ucg_compile();
     if (ura.print_ll) {
-        ucg_print_ll();
+        ucg_print_ll(format("%s.ll", name));
     }
-    ucg_bin(ura.paths[0]);
+    ucg_bin(name);
     ucg_check_errors();
     ucg_finish();
     return 0;
@@ -1539,9 +1543,9 @@ int main(int ac, char **av) {
 
 char *compile_flags[][2] = {
     { "-tokens", "print the tokens" },
-    { "-ast", "print the tree after parse and after analyze" },
-    { "-ucg", "print the ucg instructions" },
-    { "-ll", "print the LLVM IR" },
+    { "-ast", "write the analyzed tree to <name>.ast" },
+    { "-ucg", "write the ucg instructions to <name>.ucg" },
+    { "-ll", "write the LLVM IR to <name>.ll" },
     { NULL, NULL },
 };
 

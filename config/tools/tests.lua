@@ -46,15 +46,9 @@ local function clean_ir(text)
     return (table.concat(out, "\n"):gsub("\n+$", ""))
 end
 
--- the text the compiler printed under a "──── name ────" header, up to the next header
-local function printed_part(printed, name)
-    local start = printed:find("──── " .. name .. " ", 1, true)
-    if not start then return "" end
-    local line_end = printed:find("\n", start, true) or #printed
-    local body = printed:sub(line_end + 1)
-    local next_header = body:find("──── ", 1, true)
-    if next_header then body = body:sub(1, next_header - 1) end
-    return (body:gsub("\n+$", ""))
+-- a file the compiler wrote (test.ucg, test.ll) without its trailing newlines; "" when there is none
+local function written_file(path)
+    return ((read_file(path) or ""):gsub("\n+$", ""))
 end
 
 -- Compiles `code` as test.ura in a temporary folder with -ucg -ll, then runs
@@ -71,12 +65,11 @@ local function compile_case(code)
 
     -- the compiler runs from the test's folder, so messages say "test.ura:2:11",
     -- and the program is ./test
-    local _, status = capture(cd .. quote(BIN) .. " test.ura -ucg -ll >printed.txt 2>stderr.txt")
-    local printed = (read_file(dir .. "/printed.txt") or ""):gsub("\27%[[0-9;]*m", "")
+    local _, status = capture(cd .. quote(BIN) .. " test.ura -ucg -ll 2>stderr.txt")
     local result = {
         ok = status == 0,
-        ucg = printed_part(printed, "ucg"),
-        ll = clean_ir(printed_part(printed, "llvm")),
+        ucg = written_file(dir .. "/test.ucg"),
+        ll = clean_ir(written_file(dir .. "/test.ll")),
         stdout = "",
         stderr = clean_stderr(read_file(dir .. "/stderr.txt") or ""),
         status = status,

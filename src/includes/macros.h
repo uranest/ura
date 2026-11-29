@@ -51,6 +51,7 @@
 #endif
 
 #define print(...)  (DEBUG ? fputs(format(__VA_ARGS__), stdout) : 0)
+#define fprint(out, ...) fputs(format(__VA_ARGS__), out)
 #define eprint(...) fputs(format(__VA_ARGS__), stderr)
 #define help(...) fputs(format(__VA_ARGS__), stdout)
 // DYNAMIC ARRAY
