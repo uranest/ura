@@ -9,25 +9,30 @@
 /* *********************************************************** */
 
 #pragma once
-#include <unistd.h>
+
+/* ============================================================ */
+/*  INCLUDES                                                    */
+/* ============================================================ */
+
+#include <assert.h>
+#include <ctype.h>
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <float.h>
+#include <libgen.h>
+#include <math.h>
+#include <signal.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <assert.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <sys/wait.h>
-#include <stdarg.h>
-#include <ctype.h>
-#include <math.h>
-#include <float.h>
-#include <signal.h>
-#include <dirent.h>
 #include <string.h>
-#include <errno.h>
-#include <libgen.h>
-#include <fcntl.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
-// LLVM STUFF
+// LLVM
 #include <llvm/Config/llvm-config.h>
 #include <llvm-c/Analysis.h>
 #include <llvm-c/BitWriter.h>
@@ -35,7 +40,44 @@
 #include <llvm-c/DebugInfo.h>
 #include <llvm-c/Target.h>
 #include <llvm-c/TargetMachine.h>
-#include <llvm/Config/llvm-config.h>
+
+// LLVM JIT
+#include <llvm-c/LLJIT.h>
+#include <llvm-c/Orc.h>
+
+/* ============================================================ */
+/*  PLATFORM                                                    */
+/* ============================================================ */
+
+#if defined(__APPLE__)
+#    define APPLE_MACHINE 1
+#else
+#    define APPLE_MACHINE 0
+#endif
+
+#if defined(__linux__)
+#    define LINUX_MACHINE 1
+#else
+#    define LINUX_MACHINE 0
+#endif
+
+#if defined(_WIN32)
+#    define WINDOWS_MACHINE 1
+#    include <windows.h>
+#else
+#    define WINDOWS_MACHINE 0
+#endif
+
+#if APPLE_MACHINE
+#    include <mach-o/dyld.h>
+#elif LINUX_MACHINE
+typedef struct _IO_FILE *ioFile;
+#endif
+
+/* ============================================================ */
+/*  LLVM COMPATIBILITY                                          */
+/* ============================================================ */
+
 #if LLVM_VERSION_MAJOR >= 13
 #    undef LLVM_C_STRICT_PROTOTYPES_BEGIN
 #    undef LLVM_C_STRICT_PROTOTYPES_END
@@ -48,13 +90,7 @@ typedef LLVMPassBuilderOptionsRef PassBuilderOptions;
 #    include <llvm-c/Transforms/PassManagerBuilder.h>
 #endif
 
-// LLVM JIT STUFF
-#include <llvm-c/Core.h>
-#include <llvm-c/LLJIT.h>
-#include <llvm-c/Orc.h>
-
-
-// TYPEDEFS
+// LLVM TYPEDEFS
 typedef LLVMTypeRef TypeRef;
 typedef LLVMContextRef Context;
 typedef LLVMModuleRef Module;
@@ -72,13 +108,468 @@ typedef LLVMAttributeRef AttributeRef;
 typedef LLVMMetadataRef MetadataRef;
 typedef LLVMOpcode OpCode;
 
+/* ============================================================ */
+/*  BASIC MACROS                                                */
+/* ============================================================ */
 
-// STRUCTS/ENUMS
-struct Token {
-	int age;
+#ifndef bool
+#    define bool  int
+#    define true  1
+#    define false 0
+#endif
+
+#define FILE        __FILE__
+#define LINE        __LINE__
+#define FUNC        __func__
+#define TAB         4
+
+#define URA_VERSION "0.0.1"
+#define UCG_MAX_INT_BITS 256
+
+#ifndef DEBUG
+#    define DEBUG 1
+#endif
+
+#if defined(__GNUC__) || defined(__clang__)
+#    define PRINTF_ATTR(f, a) __attribute__((__format__(__printf__, f, a)))
+#else
+#    define PRINTF_ATTR(f, a)
+#endif
+
+#define print(...)       (DEBUG ? fputs(format(__VA_ARGS__), stdout) : 0)
+#define fprint(out, ...) fputs(format(__VA_ARGS__), out)
+#define eprint(...)      fputs(format(__VA_ARGS__), stderr)
+#define help(...)        fputs(format(__VA_ARGS__), stdout)
+
+#define align_space(space) space / TAB + ((space % TAB) != 0)
+#define ucg_error(f, _s, _e, m, h) append(ucg.errors, ((UcgError){.file = f, .s = _s, .e = _e, .msg = m, .help = h}))
+/* ============================================================ */
+/*  FEATURE FLAGS                                               */
+/* ============================================================ */
+
+#ifndef TOKENIZE
+#    define TOKENIZE 1
+#endif
+
+#if TOKENIZE
+#    define AST 1
+#endif
+
+#if AST
+#    define ANALYZE 1
+#endif
+
+#if ANALYZE
+#    define ASM 1
+#endif
+
+/* ============================================================ */
+/*  DYNAMIC ARRAY                                               */
+/* ============================================================ */
+
+#define expand(T, e) \
+    T *e;            \
+    long e##_count;  \
+    long e##_size;
+
+#define zero_init(e) \
+    e = NULL;        \
+    e##_count = 0;   \
+    e##_size = 0;
+
+#define append(p, c)                                              \
+    {                                                             \
+        __typeof__(*p) appended = (c);                            \
+        if (p##_size == 0)                                        \
+            p = arena_alloc((p##_size = 10), sizeof(*p));         \
+        else if (p##_count + 2 == p##_size) {                     \
+            void *tmp = arena_alloc((p##_size *= 2), sizeof(*p)); \
+            memcpy(tmp, p, (p##_count * sizeof(*p)));             \
+            p = tmp;                                              \
+        }                                                         \
+        p[p##_count++] = appended;                                \
+    }
+
+/* ============================================================ */
+/*  TEXT COLORS                                                 */
+/* ============================================================ */
+
+#define RESET            "\033[0m"
+#define BOLD             "\033[1m"
+#define GREEN(fmt)       BOLD "\033[0;32m" fmt RESET
+#define RED(fmt)         BOLD "\033[0;31m" fmt RESET
+#define CYAN(fmt)        BOLD "\033[0;36m" fmt RESET
+#define DIM(fmt)         "\033[2m" fmt RESET
+
+/* ============================================================ */
+/*  PRINTING	                                                */
+/* ============================================================ */
+
+#define print(...)       (DEBUG ? fputs(format(__VA_ARGS__), stdout) : 0)
+#define fprint(out, ...) fputs(format(__VA_ARGS__), out)
+#define eprint(...)      fputs(format(__VA_ARGS__), stderr)
+#define help(...)        fputs(format(__VA_ARGS__), stdout)
+
+/* ============================================================ */
+/*  FORWARD DECLARATIONS                                        */
+/* ============================================================ */
+
+// ENUMS
+typedef enum Type Type;
+typedef enum UcgOutputMode UcgOutputMode;
+
+// STRUCTS
+typedef struct Arena Arena;
+typedef struct Keyword Keyword;
+typedef struct Node Node;
+typedef struct Token Token;
+typedef struct Ucg Ucg;
+typedef struct UcgError UcgError;
+typedef struct ucgFile ucgFile;
+typedef struct GlobalUra GlobalUra;
+typedef struct GlobalUcg GlobalUcg;
+
+/* ============================================================ */
+/*  ENUMS                                                       */
+/* ============================================================ */
+
+enum UcgOutputMode {
+    OUTPUT_EXE,
+    OUTPUT_SHARED,
+    OUTPUT_STATIC
 };
 
+enum Type {
+    // clang-format off
+
+    // --- special ---
+    NONE, ERR, SCOPE, URA,
+
+    // --- variables (ID becomes VAR after getting declared) ---
+    ID, VAR, PARAM, GLOBAL,
+    DECLARE, INIT_VAR, DREF, ARG,
+    VAL_CREATE,
+
+    // --- types ---
+    TEMPLATE, TYPES, TEMPLATE_TYPE,
+    ANY, VOID,
+    INT, FLOAT,
+    STRING_VALUE,
+    REF, POINT_TO, ZERO,
+
+    // --- structs and enums ---
+    STRUCT, STRUCT_CALL, STRUCT_VALUE, DOT, ATTR, ENUM, OWN,
+
+    // --- punctuation ---
+    LPARENT, RPARENT, DOTS, DOUBLE_DOTS, COMA,
+    OPERATOR, PUB,
+
+    // --- brackets and arrays ---
+    LBRACK, RBRACK,
+    LCBRACK, RCBRACK,
+    ARRAY, ARRAY_VALUE, ACCESS,
+
+    // --- assignment ---
+    ASSIGN,
+    ADD_ASSIGN, SUB_ASSIGN, MUL_ASSIGN, DIV_ASSIGN, MOD_ASSIGN,
+    BAND_ASSIGN, BOR_ASSIGN, BXOR_ASSIGN, LSHIFT_ASSIGN, RSHIFT_ASSIGN,
+
+    // --- arithmetic and bitwise ---
+    ADD, SUB, MUL, DIV, MOD,
+    BAND, BOR, BXOR, LSHIFT, RSHIFT,
+
+    // --- comparison ---
+    GT, LT, GE, LE, EQ, NQ,
+
+    // --- logic ---
+    AND, OR, NOT, NEG, BNOT,
+
+    // --- functions ---
+    PROTO,
+    FN_DEC, ARGS, PARAMS, VARIADIC, FN_CALL, RETURN, FORMAT,
+    FN_ENTRY,
+
+    // --- directives (link, use, #macros) ---
+    LINK, USE,
+    MACRO_IF, MACRO_ELIF, MACRO_ELSE, MACRO_ERROR,
+    MACRO_NAME, MACRO_VERSION, MACRO_ENTRY, MACRO_SCRIPT, MACRO_DEPENDENCY,
+    MACRO_URL, MACRO_PATH, MACRO_CMD,
+
+    // --- built-ins ---
+    SIZEOF, TYPEOF, DROP, COPY, IS_ZERO, STACK_ALLOC, HEAP_ALLOC, MEMCPY, FREE,
+
+    // --- keywords and program info ---
+    AS, FROM, AND_LIT, OR_LIT, SELF, FOR, IN, MODULE,
+    ARGC, ARGV,
+    LINE_NUMBER, FILE_NAME, FN_NAME,
+
+    // --- control flow ---
+    BLOC,
+    IF, ELIF, ELSE, THEN,
+    LOOP, BRK, CNT,
+    MATCH, CASE, DEFAULT, CLEAN,
+
+    // --- error handling ---
+    TRY, CATCH, THROW, CHECK,
+
+    // --- markers ---
+    END,
+    LAST,
+
+    // clang-format on
+};
+
+/* ============================================================ */
+/*  STRUCTS                                                     */
+/* ============================================================ */
+
+struct Arena {
+    unsigned char *buff;
+    size_t size;
+    size_t used;
+    Arena *next;
+};
+
+struct Token {
+    Type type;
+    char *name;
+
+    char *filename;
+    int line;
+    int space;
+    int s;
+    int e;
+
+    bool is_type;
+    bool is_uint;
+
+#if DEBUG
+    int tk_index;
+#endif
+
+    union { // clang-format off
+        struct { int bits; char *num; }; // INT, FLOAT
+        int index; // attribute index
+        char *string; // string litteral
+    }; // clang-format on
+};
+
+struct Keyword {
+    char *value;
+    Token token;
+};
+
+struct Ucg {
+    unsigned long inst_index;
+
+    char *name;
+
+    Type type;
+    int bits;
+    bool is_set;
+    bool is_uint;
+
+    // llvm stuff
+    struct {
+        TypeRef lltype;
+        Value elem;
+        Bloc bloc;
+        Bloc caller_bloc;
+    };
+
+    /*
+    holds:
+        + string value
+        + i32, i64, i128...
+    */
+    char *value;
+    Ucg *value_type;
+
+    struct {
+        bool is_varg;
+        Ucg *ret;
+        expand(Ucg *, params);
+    } fn;
+
+    struct {
+        Ucg *elem;
+        expand(Ucg *, items);
+    } arr;
+
+    struct {
+        expand(Ucg *, attrs);
+        int index;
+    } obj;
+
+    union {
+        Ucg *left;
+
+        Ucg *data_type;
+
+        Ucg *to_enter; // entry
+        Ucg *to_ret;
+        Ucg *to_dref;
+        Ucg *to_ref;
+        Ucg *to_end; // used in ENDIF
+        Ucg *to_call;
+        Ucg *stmt;
+    };
+    struct {
+        Ucg *cond;
+        Ucg *next;
+        Ucg *end;
+        Ucg *base;
+    };
+    union {
+        Ucg *right;
+        Ucg *to_type;
+        Ucg *index;
+    };
+};
+
+struct ucgFile {
+    char *path;
+    char *buff;
+    int len;
+    expand(Token *, tokens);
+    bool parsed;
+};
+
+struct UcgError {
+    ucgFile *file;
+    int s;
+    int e;
+    char *msg;
+    char *help;
+};
+
+struct Node {
+    Token *token;
+    Ucg *ucg;
+    Node *value_type;
+    Node *declared;
+    // expand(Node *, locals);
+
+    union {
+        Node *left;
+        Node *var;
+        Node *base;
+        Node *data_type;
+        Node *ret_type;
+        Node *to_ret;
+        Node *cond;
+        Node *operand;
+    };
+    union {
+        Node *right;
+        Node *params;
+        Node *attr;
+        Node *value;
+        Node *next;
+        Node *from_parent;
+        Node *to_type;
+        Node *index;
+    };
+
+    expand(Node *, children);
+};
+
+struct GlobalUra {
+    ucgFile *file;
+    int line;
+    int space;
+
+    expand(Token *, tokens);
+
+    Node *tree;
+
+    expand(Node *, scopes);
+    Node *scope;
+
+    int exe_pos;
+
+    expand(char *, paths);
+    bool print_tokens;
+    bool print_tree;
+    bool print_insts;
+    bool print_ll;
+};
+
+struct GlobalUcg {
+    Context ctx;
+    Module module;
+    Builder builder;
+    TargetMachine machine;
+
+    expand(ucgFile *, files);
+
+    Ucg *ints[UCG_MAX_INT_BITS + 1];
+    Ucg *uints[UCG_MAX_INT_BITS + 1];
+    Ucg *floats[UCG_MAX_INT_BITS + 1];
+
+    expand(Ucg *, insts);
+    expand(UcgError, errors);
+};
+
+/* ============================================================ */
+/*  GLOBALS	                                                    */
+/* ============================================================ */
+extern GlobalUra ura;
+extern GlobalUcg ucg;
+extern Keyword keywords[];
+extern Keyword specials[];
+extern int precedence[LAST + 1];
+extern char *escaped[256];
+
+/* ============================================================ */
+/*  PROTOTYPES                                                  */
+/* ============================================================ */
+
 // prototype start
-int foo();
-int fsoo();
+void tokenize_range(int s, int end);
+void ucg_report_errors(void);
+Arena *new_arena(size_t size);
+Token *new_token(Type type, int s, int e);
+bool ends_with(char *str, char *end);
+bool fits_int(char *num, bool negative, bool is_uint, int bits);
+bool includes(Type to_find, ...);
+bool strchr2(char *str, int to_find);
+bool strcmp2(char *left, char *right);
+bool strncmp2(char *left, char *right, size_t count);
+char *clean_text(char *text);
+char *dirname2(char *path);
+char *format(char *fmt, ...);
+char *getcwd2(void);
+char *home2(void);
+char *parse_escaped(char **escaped, ucgFile *file, int s, int e);
+char *realpath2(char *path);
+char *relative_path(char *path);
+char *strdup2(char *str);
+char *strndup2(char *str, size_t count);
+char *to_string(Type type);
+char **readdir2(char *path);
+int lex_block_comment(char *buff, int s, int end);
+int lex_id(char *buff, int s, int end);
+int lex_number(char *buff, int s, int end);
+int lex_quoted(char *buff, int s, int end);
+int lex_special(char *buff, int s, int end);
+int run_command(char **argv, char *out_path);
+size_t arena_size();
+ucgFile *open_file(char *path);
+ucgFile *ucg_find_file(char *path);
+ucgFile *ucg_open_file(char *path);
+void *arena_alloc(size_t asked_count, size_t asked_size);
+void arena_free();
+void arena_reserve(size_t size);
+void count_lines(char *buff, int s, int e);
+void format_node(ioFile out, Node *node, char *indent, char *branch, int parent_line);
+void format_token(ioFile out, Token *token, int pad);
+void format_type(ioFile out, Node *type);
+void format_ucg(ioFile out, Ucg *ucg);
+void mkdir2(char *path);
+void print_tokens(char *pathname);
+void remove2(char *path);
+void symlink2(char *target, char *path);
+void vfprint2(ioFile out, char *fmt, va_list ap);
+void write_file(char *path, char *text);
 // prototype end

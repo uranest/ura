@@ -207,11 +207,19 @@ end
 -- compiles <source> with LLVM into bin/<name>; extra_flags go to the C compiler
 local function build_binary(source, name, extra_flags)
     local llvm_config = pick_llvm_config()
-    local function llvm(args) return trim((capture(quote(llvm_config) .. " " .. args))) end
+
+    local function llvm(args)
+        return trim(capture(quote(llvm_config) .. " " .. args))
+    end
+
     print("using LLVM " .. llvm("--version") .. " (" .. llvm_config .. ")")
 
     local flags = {}
-    if ENABLE_SANITIZER then append(flags, { "-fsanitize=address", "-g3" }) end
+
+    if ENABLE_SANITIZER then
+        append(flags, { "-fsanitize=address", "-g3" })
+    end
+
     flags[#flags + 1] = "-Werror"
     append(flags, extra_flags)
 
@@ -221,19 +229,35 @@ local function build_binary(source, name, extra_flags)
     generate_prototypes()
 
     os.execute("mkdir -p " .. quote(BIN_DIR))
-    local ok = base.run("cd " .. quote(SRC_DIR) .. " && clang " .. quote_all(flags) .. " " ..
-        quote_all(cflags) .. " " .. quote(source) .. " " .. quote_all(libs) ..
-        " -o " .. quote(BIN_DIR .. "/" .. name))
-    if shim then os.execute("rm -rf " .. quote(shim)) end
 
-    if not ok then die("build: failed") end
+    local ok = base.run(
+        "cd " .. quote(SRC_DIR) .. " && clang " ..
+        quote_all(flags) .. " " ..
+        quote_all(cflags) .. " " ..
+        quote_all(words(source)) .. " " ..
+        quote_all(libs) ..
+        " -o " .. quote(BIN_DIR .. "/" .. name)
+    )
+
+    if shim then
+        os.execute("rm -rf " .. quote(shim))
+    end
+
+    if not ok then
+        die("build: failed")
+    end
+
     green("build: bin/" .. name .. " ready")
 end
 
 local function build(flags)
-    build_binary("main.c", "ura", flags)
+    build_binary("main.c ucg.c utils.c", "ura", flags)
+
     -- `ura` from any folder: ~/.local/bin is on PATH
-    os.execute('mkdir -p "$HOME/.local/bin" && ln -sf ' .. quote(BIN) .. ' "$HOME/.local/bin/ura"')
+    os.execute(
+        'mkdir -p "$HOME/.local/bin" && ln -sf ' ..
+        quote(BIN) .. ' "$HOME/.local/bin/ura"'
+    )
 end
 
 -- rebuild only when a source is newer than bin/ura

@@ -1,4 +1,4 @@
-count i32 = 0
+count i32 = 10
 
 // fn tick():
 //     count += 1
