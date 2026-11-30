@@ -4,7 +4,7 @@
 --   lua config/main.lua <command> [arguments]
 --
 -- commands:
---   build [-D DEBUG=true]      rebuild <repo>/bin/ura, plus src/includes/protos.h
+--   build [-D DEBUG=true]      rebuild <repo>/bin/ura, plus the prototypes at the bottom of src/header.h
 --   tests [target] [number]    rebuild, compile and run the tests, compare their ucg, LLVM IR and
 --                              output with ucg.md, llvm.md and output.md (and "// stdout:", "// expect:")
 --   record [target] [number]   rebuild, then (re)write ucg.md, llvm.md and output.md for the tests

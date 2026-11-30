@@ -1,8 +1,11 @@
-fn add(a i32, b i32, c i32) i32:
-    return a + b + c
+count i32 = 10
+
+// fn tick():
+//     count += 1
 
 fn main() i32:
-    return add(
-        1,
-        2,
-    3)
+    // i i32 = 0
+    // while i < 4:
+    //     // tick()
+    //     i += 1
+    return count
