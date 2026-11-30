@@ -526,7 +526,7 @@ extern char *escaped[256];
 /* ============================================================ */
 
 // prototype start
-void tokenize_range(int s, int end);
+void tokenize_range(int start, int end);
 void ucg_report_errors(void);
 Arena *new_arena(size_t size);
 Token *new_token(Type type, int s, int e);

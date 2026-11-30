@@ -21,37 +21,56 @@ GlobalUra ura;
 */
 
 
-void tokenize_range(int s, int end) {
+void tokenize_range(int start, int end) {
     char *buff = ura.file->buff;
+    int s = start;
 
     while (s < end && buff[s]) {
         char c = buff[s];
-        char next = s + 1 < end ? buff[s + 1] : '\0';
-        int e = s + 1;
+        int e = s;
 
         if (c == '\n') {
             while (e < end && buff[e] == ' ')
                 e++;
             ura.line++;
-            ura.space = align_space(e - s - 1);
-        } else if (c == ' ') {
-            // skip 
-        } else if (c == '/' && next == '/') {
-            while (e < end && buff[e] && buff[e] != '\n')
-                e++;
-        } else if (c == '/' && next == '*') {
-            e = lex_block_comment(buff, s, end);
-        } else if (c == '"' || c == '\'') {
-            e = lex_quoted(buff, s, end);
-
-        } else if (isdigit((unsigned char)c)) {
-            e = lex_number(buff, s, end); // clang-format off
-        } else if (isalpha((unsigned char)c) || c == '_' || (c == '@' && isalpha((unsigned char)next))) {
-            e = lex_id(buff, s, end); // clang-format onn
-        } else {
-            e = lex_special(buff, s, end);
+            ura.space = align_space(e - s);
+            continue;
         }
-        s = e;
+        if (strncmp2(buff + s, "//", 2)) {
+            while (e < end && buff[e] != '\n')
+                e++;
+            continue;
+        }
+        if (strncmp2(buff + s, "/*", 2)) {
+            e = s + 2;
+			int line = 0;
+            while (e < end && !strncmp2(buff + e, "*/"))
+			{
+				if(buff[e] == '\n')
+					line++;
+                e++;
+			}
+            if (e == end) {
+                ucg_error(ura.file, s, s + 2, "unterminated comment", "close it with */");
+				continue;
+            } 
+			e += 2;
+			ura.line += line;
+            continue;
+        }
+        if (c == '"' || c == '\'') {
+            e = lex_quoted(buff, s, end);
+            continue;
+        }
+        if (isdigit((unsigned char)c)) {
+            e = lex_number(buff, s, end);
+            continue;
+        } // clang-format off
+		if (isalpha((unsigned char)c) || c == '_' || (c == '@' && isalpha((unsigned char)next))) {
+            e = lex_id(buff, s, end); // clang-format onn
+			continue;
+        } 
+		s = e = lex_special(buff, s, end);
     }
 }
 
