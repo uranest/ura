@@ -16,10 +16,18 @@ void format_ucg(ioFile out, Ucg *ucg) {
         return;
     }
     switch (ucg->type) {
-    case VOID: fputs("void", out); break;
-    case INT: fprintf(out, "%c%d", ucg->is_uint ? 'u' : 'i', ucg->bits); break;
-    case FLOAT: fprintf(out, "f%d", ucg->bits); break;
-    case STRUCT: fputs(ucg->name, out); break;
+    case VOID:
+        fputs("void", out);
+        break;
+    case INT:
+        fprintf(out, "%c%d", ucg->is_uint ? 'u' : 'i', ucg->bits);
+        break;
+    case FLOAT:
+        fprintf(out, "f%d", ucg->bits);
+        break;
+    case STRUCT:
+        fputs(ucg->name, out);
+        break;
     case REF: {
         fputc('&', out);
         format_ucg(out, ucg->to_ref);
@@ -50,7 +58,7 @@ void format_ucg(ioFile out, Ucg *ucg) {
         fputs("\"", out);
         break;
     }
-    // clang-format off
+        // clang-format off
     case VAR: case PARAM: case FN_DEC: { // clang-format on
         if (ucg->name)
             fprintf(out, "%s", ucg->name);
@@ -58,7 +66,9 @@ void format_ucg(ioFile out, Ucg *ucg) {
             fprintf(out, "t%lu", ucg->inst_index);
         break;
     }
-    default: fprintf(out, "t%lu", ucg->inst_index); break;
+    default:
+        fprintf(out, "t%lu", ucg->inst_index);
+        break;
     }
 }
 
@@ -92,18 +102,29 @@ void format_type(ioFile out, Node *type) {
         fputs(token->name, out);
         return;
     }
-    fprintf(out, "%c%d", token->type == FLOAT ? 'f' : token->is_uint ? 'u' : 'i', token->bits);
+    fprintf(
+        out,
+        "%c%d",
+        token->type == FLOAT ? 'f'
+        : token->is_uint     ? 'u'
+                             : 'i',
+        token->bits
+    );
 }
 
 void format_node(ioFile out, Node *node, char *indent, char *branch, int parent_line) {
     Token *token = node->token;
     bool has_line = parent_line != -1 && token->line != parent_line;
+
     if (has_line)
-        fprintf(out, "%4d │ ", token->line);
+        fprintf(out, "%*d│ ", 8, token->line);
     else
-        fputs("     │ ", out);
+        fprintf(out, "%*s│ ", 8, "");
+
     fprintf(out, "%s%s", indent, branch);
+
     format_token(out, token, 0);
+
     if (node->value_type) {
         fputc(' ', out);
         format_type(out, node->value_type);
@@ -164,7 +185,8 @@ void vfprint2(ioFile out, const char *fmt, va_list ap) {
             if (fmt[i] == '*') {
                 i++;
                 int prec = va_arg(ap, int);
-                spec_size += snprintf(spec + spec_size, spec_max - spec_size, "%d", prec);
+                spec_size +=
+                    snprintf(spec + spec_size, spec_max - spec_size, "%d", prec);
             } else {
                 while (isdigit(fmt[i]) && spec_size < spec_max)
                     spec[spec_size++] = fmt[i++];

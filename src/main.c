@@ -1531,6 +1531,7 @@ int main(int ac, char **av) {
     if (ura.print_insts) {
         ucg_print_insts(format("%s.ucg", name));
     }
+	print("%n\n", ura.tree);
     ucg_compile();
     if (ura.print_ll) {
         ucg_print_ll(format("%s.ll", name));
