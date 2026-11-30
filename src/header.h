@@ -1,6 +1,6 @@
 /* *********************************************************** */
 /*                                                             */
-/*    _   _ ____      _        llvm.h                          */
+/*    _   _ ____      _        header.h                        */
 /*   | | | |  _ \    / \                                       */
 /*   | | | | |_) |  / _ \      Mohammed Hrima                  */
 /*   | |_| |  _ <  / ___ \     mohammedxhrima@gmail.com        */
@@ -9,6 +9,25 @@
 /* *********************************************************** */
 
 #pragma once
+#include <unistd.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <stdarg.h>
+#include <ctype.h>
+#include <math.h>
+#include <float.h>
+#include <signal.h>
+#include <dirent.h>
+#include <string.h>
+#include <errno.h>
+#include <libgen.h>
+#include <fcntl.h>
+
+// LLVM STUFF
 #include <llvm/Config/llvm-config.h>
 #include <llvm-c/Analysis.h>
 #include <llvm-c/BitWriter.h>
@@ -17,11 +36,6 @@
 #include <llvm-c/Target.h>
 #include <llvm-c/TargetMachine.h>
 #include <llvm/Config/llvm-config.h>
-// LLVM JIT STUFF
-#include <llvm-c/Core.h>
-#include <llvm-c/LLJIT.h>
-#include <llvm-c/Orc.h>
-
 #if LLVM_VERSION_MAJOR >= 13
 #    undef LLVM_C_STRICT_PROTOTYPES_BEGIN
 #    undef LLVM_C_STRICT_PROTOTYPES_END
@@ -34,6 +48,13 @@ typedef LLVMPassBuilderOptionsRef PassBuilderOptions;
 #    include <llvm-c/Transforms/PassManagerBuilder.h>
 #endif
 
+// LLVM JIT STUFF
+#include <llvm-c/Core.h>
+#include <llvm-c/LLJIT.h>
+#include <llvm-c/Orc.h>
+
+
+// TYPEDEFS
 typedef LLVMTypeRef TypeRef;
 typedef LLVMContextRef Context;
 typedef LLVMModuleRef Module;
@@ -50,3 +71,14 @@ typedef LLVMTypeKind TypeKind;
 typedef LLVMAttributeRef AttributeRef;
 typedef LLVMMetadataRef MetadataRef;
 typedef LLVMOpcode OpCode;
+
+
+// STRUCTS/ENUMS
+struct Token {
+	int age;
+};
+
+// prototype start
+int foo();
+int fsoo();
+// prototype end

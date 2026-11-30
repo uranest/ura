@@ -1,28 +1,9 @@
 /* *********************************************************** */
 /*                                                             */
-/*    _   _ ____      _        libc.h                          */
+/*    _   _ ____      _        utils.c                         */
 /*   | | | |  _ \    / \                                       */
 /*   | | | | |_) |  / _ \      Mohammed Hrima                  */
 /*   | |_| |  _ <  / ___ \     mohammedxhrima@gmail.com        */
 /*    \___/|_| \_\/_/   \_\                                    */
 /*                                                             */
 /* *********************************************************** */
-
-#pragma once
-#include <unistd.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <assert.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <sys/wait.h>
-#include <stdarg.h>
-#include <ctype.h>
-#include <math.h>
-#include <float.h>
-#include <signal.h>
-#include <dirent.h>
-#include <string.h>
-#include <errno.h>
-#include <libgen.h>
-#include <fcntl.h>

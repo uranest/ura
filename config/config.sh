@@ -19,6 +19,7 @@
 # started by make dev: load the user's bashrc first, and forget make's variables
 if [ -n "$MAKELEVEL" ]; then
     [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
+    URA_LANG_DEV=1
     unset MAKELEVEL MAKEFLAGS MFLAGS
 fi
 
@@ -29,7 +30,17 @@ else
     _ura_self=${BASH_SOURCE[0]}
 fi
 URA_ROOT="$(cd "$(dirname "$_ura_self")" && pwd)"
+URA_REPO="$(cd "$URA_ROOT/.." && pwd)"
+URA_REPO_PARENT="$(dirname "$URA_REPO")"
 unset _ura_self
+
+# prompt path: relative to the repo's parent, so "ura-lang" then "ura-lang/src"
+_ura_prompt_path() {
+    case "$PWD" in
+        "$URA_REPO"|"$URA_REPO"/*) printf '%s' "${PWD#"$URA_REPO_PARENT"/}" ;;
+        *) printf '%s' "$PWD" ;;
+    esac
+}
 
 # bin/ on PATH, so `ura` is callable by name (once, even when re-sourced)
 URA_BIN_DIR="$(cd "$URA_ROOT/.." && pwd)/bin"
@@ -39,10 +50,16 @@ case ":$PATH:" in
 esac
 export PATH
 
-# prompt: prepend "(ura-lang) " in green, once
+# prompt: "(ura-lang) " in green, once; the make dev shell gets a short prompt
 if [ -z "$URA_LANG_PS1_SET" ]; then
     URA_LANG_PS1_SET=1
-    if [ -n "$ZSH_VERSION" ]; then
+    if [ -n "$URA_LANG_DEV" ]; then
+        if [ -n "$ZSH_VERSION" ]; then
+            PS1="%F{green}(ura-lang)%f %1~ %# "
+        else
+            PS1='\[\033[0;32m\](ura-lang)\[\033[0m\] $(_ura_prompt_path) \$ '
+        fi
+    elif [ -n "$ZSH_VERSION" ]; then
         PS1="%F{green}(ura-lang)%f $PS1"
     else
         PS1="\[\033[0;32m\](ura-lang) \[\033[0m\]$PS1"

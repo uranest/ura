@@ -311,6 +311,7 @@ projects
 - ura-computing -> ura-ecosystem
 - ura grammar in github-linguist (colours .ura on GitHub)
 - VS Code extension in the Marketplace (vsce publish)
+- handle empty file
 
 ## personal
 

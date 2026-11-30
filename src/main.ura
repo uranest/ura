@@ -1,2 +1,11 @@
+count i32 = 0
+
+// fn tick():
+//     count += 1
+
 fn main() i32:
-    return 2 * 3 + 20 / 4 - 1
+    // i i32 = 0
+    // while i < 4:
+    //     // tick()
+    //     i += 1
+    return count
