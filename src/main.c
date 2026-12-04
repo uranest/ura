@@ -44,7 +44,7 @@ void tokenize_range(int start, int end) {
         if (strncmp2(buff + s, "/*", 2)) {
             e = s + 2;
 			int line = 0;
-            while (e < end && !strncmp2(buff + e, "*/"))
+            while (e < end && !strncmp2(buff + e, "*/", 2))
 			{
 				if(buff[e] == '\n')
 					line++;
@@ -66,7 +66,7 @@ void tokenize_range(int start, int end) {
             e = lex_number(buff, s, end);
             continue;
         } // clang-format off
-		if (isalpha((unsigned char)c) || c == '_' || (c == '@' && isalpha((unsigned char)next))) {
+		if (isalpha((unsigned char)c) || c == '_' || (c == '@' && isalpha((unsigned char)buff[s + 1]))) {
             e = lex_id(buff, s, end); // clang-format onn
 			continue;
         } 

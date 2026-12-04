@@ -548,7 +548,6 @@ char *strdup2(char *str);
 char *strndup2(char *str, size_t count);
 char *to_string(Type type);
 char **readdir2(char *path);
-int lex_block_comment(char *buff, int s, int end);
 int lex_id(char *buff, int s, int end);
 int lex_number(char *buff, int s, int end);
 int lex_quoted(char *buff, int s, int end);
