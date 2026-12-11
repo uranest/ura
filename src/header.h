@@ -314,7 +314,7 @@ enum Type {
     // --- control flow ---
     BLOC,
     IF, ELIF, ELSE, THEN, ENDIF,
-    LOOP, BRK, CNT,
+    LOOP, DO, ENDLOOP, BRK, CNT,
     MATCH, CASE, DEFAULT, CLEAN,
 
     // --- error handling ---
@@ -605,6 +605,7 @@ void analyze_operands(Node *node);
 void arena_free();
 void arena_reserve(size_t size);
 void assert_fit(Node *literal, Node *type);
+void assert_jump(Node *node);
 void assert_operation(Node *node);
 void assert_return(Node *node, Node *fn);
 void assert_type(Node *value, Node *expected);

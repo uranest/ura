@@ -214,11 +214,10 @@ char *ir_ops[LAST + 1] = {
 
 char *ir_words[] = {
     // clang-format off
-    "fn", "return", "end", "declare", "to", 
-	"load", "cast",
-    "add", "sub", "mul", "div", "mod", "eq", 
-	"nq", "gt", "lt", "ge", "le",
-    "if", "then", "elif", "else", "define", "ret", NULL,
+    "fn", "return", "end", "declare", "to", "load", "cast",
+    "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
+    "if", "then", "elif", "else", "while", "do", "break", "continue",
+    "define", "ret", NULL,
     // clang-format on
 };
 
@@ -250,7 +249,8 @@ int tokenize_quoted(char *buff, int s, int e) {
 
     while (e1 < e && buff[e1] && buff[e1] != '\n') {
         bool has_next = e1 + 1 < e;
-        if (has_next && buff[e1] == '\\') {
+        bool cond0 = has_next && buff[e1] == '\\';
+        if (cond0) {
             e1 += 2;
             continue;
         }
@@ -280,11 +280,13 @@ closed:
     int i = s + 1;
     int e2 = e1 - 1;
     while (i < e2) {
-        if (buff[i] == '"' && i + 1 < e2) {
+        bool cond1 = buff[i] == '"' && i + 1 < e2;
+        if (cond1) {
             i = strchr(buff + i + 1, '"') - buff + 1;
             continue;
         }
-        if (buff[i] != '\\' || i + 1 == e2) {
+        bool cond2 = buff[i] != '\\' || i + 1 == e2;
+        if (cond2) {
             text[count++] = buff[i++];
             continue;
         }
@@ -352,7 +354,8 @@ int tokenize_number(char *buff, int s, int e) {
         digit_at = e1 + 2;
     bool is_mark = e1 < e && strchr2("eE", buff[e1]);
     bool has_digit = digit_at < e && isdigit((unsigned char)buff[digit_at]);
-    if (is_mark && has_digit) {
+    bool cond0 = is_mark && has_digit;
+    if (cond0) {
         is_float = true;
         e1 = digit_at;
         do {
@@ -392,7 +395,8 @@ int tokenize_number(char *buff, int s, int e) {
 
         bool is_common = bits == 16 || bits == 32 || bits == 64;
         bool is_wide = bits == 80 || bits == 128;
-        if (!is_common && !is_wide) {
+        bool cond1 = !is_common && !is_wide;
+        if (cond1) {
             ucg_error(s, e1, "invalid float width f%d", bits);
             ucg_help("use f16, f32, f64, f80 or f128");
         }
@@ -425,7 +429,8 @@ int tokenize_number(char *buff, int s, int e) {
         bool is_shorter = strlen(digits) < strlen(limit);
         bool is_same_size = strlen(digits) == strlen(limit);
         bool is_lower = is_same_size && strcmp(digits, limit) < 0;
-        if (is_shorter || is_lower) {
+        bool cond2 = is_shorter || is_lower;
+        if (cond2) {
             token->bits = widths[i];
             return e1;
         }
@@ -448,7 +453,8 @@ int tokenize_id(char *buff, int s, int e) {
     for (int i = 0; keywords[i].value; i++) {
         char *value = keywords[i].value;
         bool same_size = e1 - s == (int)strlen(value);
-        if (same_size && strncmp2(buff + s, value, e1 - s)) {
+        bool cond0 = same_size && strncmp2(buff + s, value, e1 - s);
+        if (cond0) {
             *token = keywords[i].token;
             break;
         }
@@ -472,7 +478,8 @@ int tokenize_special(char *buff, int s, int e) {
     for (int i = 0; specials[i].value; i++) {
         int size = (int)strlen(specials[i].value);
         bool is_longer = size > found_size && size <= e - s;
-        if (is_longer && strncmp2(specials[i].value, buff + s, size)) {
+        bool cond0 = is_longer && strncmp2(specials[i].value, buff + s, size);
+        if (cond0) {
             found = i;
             found_size = size;
         }
@@ -518,7 +525,8 @@ void tokenize_range(int s, int e) {
         char *closing = NULL;
         if (is_block)
             closing = strstr(buff + s + 2, "*/");
-        if (is_block && closing == NULL) {
+        bool cond0 = is_block && closing == NULL;
+        if (cond0) {
             ucg_error(s, s + 2, "unterminated comment");
             ucg_help("close it with */");
             s = e;
@@ -531,7 +539,8 @@ void tokenize_range(int s, int e) {
             continue;
         }
 
-        if (c == '"' || c == '\'') {
+        bool cond1 = c == '"' || c == '\'';
+        if (cond1) {
             s = tokenize_quoted(buff, s, e);
             continue;
         }
@@ -541,7 +550,8 @@ void tokenize_range(int s, int e) {
         }
         bool is_letter = isalpha((unsigned char)c) || c == '_';
         bool is_at = c == '@' && isalpha((unsigned char)buff[s + 1]);
-        if (is_letter || is_at) {
+        bool cond2 = is_letter || is_at;
+        if (cond2) {
             s = tokenize_id(buff, s, e);
             continue;
         }
@@ -638,9 +648,10 @@ Node *parse_branch(Node *node) {
     while (inside(token->space))
         append(node->children, parse_expr(0));
     Type type = peek(0)->type;
-    bool is_branch = type == ELIF || type == ELSE;
-    bool is_chain = is_branch && peek(0)->space == token->space;
-    if (is_chain && token->type != ELSE)
+    bool cond0 = type == ELIF || type == ELSE;
+    bool cond1 = token->type == IF || token->type == ELIF;
+    bool cond2 = cond0 && cond1 && peek(0)->space == token->space;
+    if (cond2)
         node->next = parse_branch(new_node(next()));
     return node;
 }
@@ -650,11 +661,12 @@ Node *parse_prime(void) {
     Node *node = new_node(token);
     // clang-format off
     switch (token->type) {
-    case INT: case FLOAT: break;
+    case INT: case FLOAT: case BRK: case CNT: break;
     case FN_DEC:          return parse_fn(node);
-    case IF:              return parse_branch(node);
+    case IF: case LOOP:   return parse_branch(node);
     case ID: {
-        if (peek(0)->is_type && peek(0)->line == token->line) {
+        bool cond0 = peek(0)->is_type && peek(0)->line == token->line;
+        if (cond0) {
             token->type = DECLARE;
             node->data_type = parse_type();
         }
@@ -721,7 +733,8 @@ Node *find_declare(char *name) {
             if (child->token->type == ASSIGN)
                 child = child->left;
             bool is_same = child->token->type == DECLARE;
-            if (is_same && strcmp2(child->token->name, name))
+            bool cond0 = is_same && strcmp2(child->token->name, name);
+            if (cond0)
                 return child;
         }
     }
@@ -741,7 +754,8 @@ Node *new_type(Type type, int bits, bool is_uint) {
 void adapt(Node *literal, Node *type) {
     bool is_literal = literal->token->type == INT && !literal->token->is_type;
     bool is_int = type && type->token->type == INT;
-    if (is_literal && is_int) {
+    bool cond0 = is_literal && is_int;
+    if (cond0) {
         assert_fit(literal, type);
         literal->value_type = type;
     }
@@ -755,7 +769,9 @@ bool widens(Node *from, Node *to) {
 }
 
 Node *widen(Node *value, Node *type) {
-    if (value->value_type == NULL || type == NULL || !widens(value->value_type, type))
+    bool cond0 = value->value_type == NULL || type == NULL;
+    bool cond1 = cond0 || !widens(value->value_type, type);
+    if (cond1)
         return value;
     Token *token = arena_alloc(1, sizeof(Token));
     token->type = AS;
@@ -818,7 +834,12 @@ void ura_analyze(Node *node) {
         node->value_type = node->right;
         break;
     }
-    case IF: case ELIF: case ELSE: {
+    case BRK: case CNT: {
+        node->declared = find_scope(LOOP);
+        assert_jump(node);
+        break;
+    }
+    case IF: case ELIF: case ELSE: case LOOP: {
         if (node->cond) {
             ura_analyze(node->cond);
             assert_type(node->cond, new_type(INT, 1, true));
@@ -1019,6 +1040,21 @@ void ura_codegen(Node *node) {
         ucg_bloc(ENDIF, head);
         break;
     }
+    case LOOP: {
+        Ucg *head = ucg_bloc(LOOP, NULL);
+        node->ucg = head;
+        ura_codegen(node->cond);
+        Ucg *run = ucg_bloc(DO, head);
+        run->cond = node->cond->ucg;
+        for (int i = 0; i < node->children_count; i++)
+            ura_codegen(node->children[i]);
+        ucg_bloc(ENDLOOP, head);
+        break;
+    }
+    case BRK: case CNT: {
+        ucg_bloc(node->token->type, node->declared->ucg);
+        break;
+    }
     case AS: {
         ura_codegen(node->left);
         Ucg *to = ucg_type_of(node->value_type);
@@ -1202,6 +1238,31 @@ void llvm_compile(void) {
             LLVMPositionBuilderAtEnd(lmb, then);
             break;
         }
+        case LOOP: {
+            Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
+            Bloc loop = LLVMAppendBasicBlockInContext(ctx, fn, "loop");
+            inst->bloc = LLVMAppendBasicBlockInContext(ctx, fn, "end");
+            inst->caller_bloc = loop;
+            LLVMBuildBr(lmb, loop);
+            LLVMPositionBuilderAtEnd(lmb, loop);
+            break;
+        }
+        case DO: {
+            Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
+            Bloc body = LLVMAppendBasicBlockInContext(ctx, fn, "do");
+            LLVMBuildCondBr(lmb, llvm_value(inst->cond), body, inst->base->bloc);
+            LLVMPositionBuilderAtEnd(lmb, body);
+            break;
+        }
+        case ENDLOOP: {
+            Ucg *head = inst->base;
+            llvm_leave(head->caller_bloc);
+            LLVMMoveBasicBlockAfter(head->bloc, LLVMGetInsertBlock(lmb));
+            LLVMPositionBuilderAtEnd(lmb, head->bloc);
+            break;
+        }
+        case BRK: LLVMBuildBr(lmb, inst->base->bloc); break;
+        case CNT: LLVMBuildBr(lmb, inst->base->caller_bloc); break;
         case ELIF: case ELSE: {
             llvm_leave(inst->base->bloc);
             LLVMPositionBuilderAtEnd(lmb, inst->base->caller_bloc);
@@ -1273,7 +1334,8 @@ void assert_fit(Node *literal, Node *type) {
 }
 
 bool same_type(Node *left, Node *right) {
-    if (left == NULL || right == NULL)
+    bool cond0 = left == NULL || right == NULL;
+    if (cond0)
         return true;
     Token *first = left->token;
     Token *second = right->token;
@@ -1301,6 +1363,19 @@ void assert_operation(Node *node) {
         ucg_error(s, e, "can't apply '%s' to '%T' and '%T'", op, ltype, rtype);
 }
 
+void assert_jump(Node *node) {
+    Token *token = node->token;
+    if (node->declared)
+        return;
+    if (token->type == BRK) {
+        ucg_error(token->s, token->e, "break outside a loop or match");
+        ucg_help("break only works inside a while or a match");
+    } else {
+        ucg_error(token->s, token->e, "continue outside a loop");
+        ucg_help("continue only works inside a while");
+    }
+}
+
 bool assert_name(Node *node) {
     Token *token = node->token;
     if (node->declared)
@@ -1314,9 +1389,11 @@ void assert_return(Node *node, Node *fn) {
     Token *token = node->token;
     bool has_value = node->left != NULL;
     bool has_type = fn->ret_type != NULL;
-    if (has_value && !has_type)
+    bool cond0 = has_value && !has_type;
+    if (cond0)
         ucg_error(token->s, token->e, "this function returns nothing");
-    if (!has_value && has_type)
+    bool cond1 = !has_value && has_type;
+    if (cond1)
         ucg_error(token->s, token->e, "expected a value after 'return'");
 }
 
@@ -1334,7 +1411,8 @@ void ucg_report_errors(void) {
         char *cwd = getcwd2();
         size_t cwd_size = strlen(cwd);
         bool has_prefix = strncmp2(path, cwd, cwd_size);
-        if (has_prefix && path[cwd_size] == '/')
+        bool cond0 = has_prefix && path[cwd_size] == '/';
+        if (cond0)
             path += cwd_size + 1;
 
         char *buff = error->file->buff;
@@ -1420,7 +1498,8 @@ int main(int ac, char **av) {
         }
         if (is_version)
             help("ura %s (LLVM %s)\n", URA_VERSION, LLVM_VERSION_STRING);
-        if (is_help || is_version)
+        bool cond0 = is_help || is_version;
+        if (cond0)
             exit(0);
         if (strcmp2(arg, "-tokens")) {
             ura.print_tokens = true;
@@ -1678,7 +1757,8 @@ void write_file(char *path, char *text) {
 }
 
 void mkdir2(char *path) {
-    if (mkdir(path, 0755) != 0 && errno != EEXIST) {
+    bool cond0 = mkdir(path, 0755) != 0 && errno != EEXIST;
+    if (cond0) {
         eprint("%s:%d mkdir failed\n", FILE, LINE);
         exit(1);
     }
@@ -1827,9 +1907,9 @@ char *ucg_text(void) {
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
         Type type = inst->type;
-        bool cond1 = type == THEN || type == ELIF || type == ELSE;
-        bool cond2 = cond1 || type == ENDIF || type == END;
-        if (cond2)
+        bool cond0 = type == THEN || type == DO || type == ELIF || type == ELSE;
+        bool cond1 = cond0 || type == ENDIF || type == ENDLOOP || type == END;
+        if (cond1)
             depth--;
         fprintf(out, "%*s", depth * 4, "");
         switch (type) {
@@ -1876,12 +1956,17 @@ char *ucg_text(void) {
         case ELSE: fputs("else:\n", out); break;
         case THEN: fprintf(out, "then %s:\n", fmt("%U", inst->cond)); break;
         case ENDIF: fputs("end\n", out); break;
+        case LOOP: fputs("while:\n", out); break;
+        case DO: fprintf(out, "do %s:\n", fmt("%U", inst->cond)); break;
+        case ENDLOOP: fputs("end\n", out); break;
+        case BRK: fputs("break\n", out); break;
+        case CNT: fputs("continue\n", out); break;
         case END: fputs("end\n", out); break;
         default: break;
         }
-        bool cond3 = type == FN_DEC || type == IF || type == THEN;
-        bool cond4 = cond3 || type == ELIF || type == ELSE;
-        if (cond4)
+        bool cond2 = type == FN_DEC || type == IF || type == LOOP;
+        bool cond3 = cond2 || cond0;
+        if (cond3)
             depth++;
     }
     fclose(out);
@@ -2021,7 +2106,8 @@ void ftoken(ioFile out, Token *token, int pad) {
         return;
     }
     bool is_number = includes(type, INT, FLOAT, NULL);
-    if (is_number && token->is_type) {
+    bool cond0 = is_number && token->is_type;
+    if (cond0) {
         char kind = 'i';
         if (token->is_uint)
             kind = 'u';
@@ -2049,7 +2135,8 @@ void ftype(ioFile out, Node *type) {
         fputs(token->name, out);
         return;
     }
-    if (token->type == INT && token->bits == 1 && token->is_uint) {
+    bool cond0 = token->type == INT && token->bits == 1 && token->is_uint;
+    if (cond0) {
         fputs("bool", out);
         return;
     }
@@ -2088,7 +2175,8 @@ void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) 
     for (int i = 0; i < node->children_count; i++)
         append(kids, node->children[i]);
     bool is_fn = includes(token->type, FN_DEC, PROTO, NULL);
-    if (node->right && !is_fn)
+    bool cond0 = node->right && !is_fn;
+    if (cond0)
         append(kids, node->right);
 
     char *kids_indent = indent;
@@ -2205,15 +2293,18 @@ char *fmt(char *pattern, ...) {
             fprintf(out, spec, va_arg(ap, void *));
             continue;
         }
-        if (is_signed && is_ll) {
+        bool cond0 = is_signed && is_ll;
+        if (cond0) {
             fprintf(out, spec, va_arg(ap, long long));
             continue;
         }
-        if (is_signed && is_l) {
+        bool cond1 = is_signed && is_l;
+        if (cond1) {
             fprintf(out, spec, va_arg(ap, long));
             continue;
         }
-        if (is_signed && is_z) {
+        bool cond2 = is_signed && is_z;
+        if (cond2) {
             fprintf(out, spec, va_arg(ap, ssize_t));
             continue;
         }
@@ -2221,15 +2312,18 @@ char *fmt(char *pattern, ...) {
             fprintf(out, spec, va_arg(ap, int));
             continue;
         }
-        if (is_unsigned && is_ll) {
+        bool cond3 = is_unsigned && is_ll;
+        if (cond3) {
             fprintf(out, spec, va_arg(ap, unsigned long long));
             continue;
         }
-        if (is_unsigned && is_l) {
+        bool cond4 = is_unsigned && is_l;
+        if (cond4) {
             fprintf(out, spec, va_arg(ap, unsigned long));
             continue;
         }
-        if (is_unsigned && is_z) {
+        bool cond5 = is_unsigned && is_z;
+        if (cond5) {
             fprintf(out, spec, va_arg(ap, size_t));
             continue;
         }
@@ -2325,7 +2419,8 @@ char *to_string(Type type) {
     }; // clang-format on
 #undef NAME
 
-    if ((unsigned)type > LAST || types[type] == NULL)
+    bool cond0 = (unsigned)type > LAST || types[type] == NULL;
+    if (cond0)
         return fmt("UNKNOWN(%d)", type);
     return types[type];
 }
