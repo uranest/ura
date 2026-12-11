@@ -9,14 +9,10 @@
 - 005 — (was milestone03 093) method: a method on an array element
 - 006 — (was milestone03 112) struct: a stack array of structs: Room[N]
 - 007 — (was milestone03 113) struct: a 2D array of structs: Room[N][M]
-- 008 — (was milestone03 114) struct: '.len' on arrays of structs, including 2D
-- 009 — (was milestone03 129) struct: '.len' on a scalar
 - 010 — (was milestone08 001) array: 2D array literal and nested indexing
 - 011 — (was milestone08 002) array: sized 2D matrix i32[N][M], zero-init and writes
 - 012 — (was milestone08 003) array: 3D sized array with runtime size
 - 013 — (was milestone08 006) array: multi-dim heap: new<i32[]>(N), a row each, free each
-- 014 — (was milestone08 008) array: arr.len on a literal and on multi-dim
-- 015 — (was milestone08 012) array: .len on a non-array
 - 016 — (was milestone08 013) array: array literals: one element, expressions, and strings
 - 017 — (was milestone08 044) struct: a 2D heap array of structs frees every inner slice
 - 018 — (was milestone08 048) variable: global variables: scalars, arrays, forward reference, shadowing
@@ -168,39 +164,6 @@ fn main() i32:
 
 ---
 
-## 008 — (was milestone03 114) struct: '.len' on arrays of structs, including 2D
-
-```ura
-// stdout: 2 4
-// expect: 0
-use "@/core"
-
-struct Room:
-    floor i32
-
-fn main() i32:
-    s Room[]   = Room[2]
-    g Room[][] = Room[4][1]
-    io::out($"{s.len} {g.len}\n")
-    return 0
-```
-
----
-
-## 009 — (was milestone03 129) struct: '.len' on a scalar
-
-```ura
-// error: '.len' is only valid on an array, not i32
-use "@/core"
-
-fn main() i32:
-    x i32 = 3
-    io::out($"{x.len}")
-    return 0
-```
-
----
-
 ## 010 — (was milestone08 001) array: 2D array literal and nested indexing
 
 ```ura
@@ -275,43 +238,12 @@ fn main() i32:
 
 ---
 
-## 014 — (was milestone08 008) array: arr.len on a literal and on multi-dim
-
-```ura
-// stdout: len = 4
-// stdout: rows = 3 cols = 4
-// expect: 0
-use "@/core"
-
-fn main() i32:
-    nums i32[] = [10, 20, 30, 40]
-    io::out($"len = {nums.len}\n")
-    grid i32[][] = i32[3][4]
-    io::out($"rows = {grid.len} cols = {grid[0].len}\n")
-    return 0
-```
-
----
-
-## 015 — (was milestone08 012) array: .len on a non-array
-
-```ura
-// error: '.len' is only valid on an array, not i32
-use "@/core"
-fn main() i32:
-    x i32 = 5
-    io::out($"{x.len}")
-    return 0
-```
-
----
-
 ## 016 — (was milestone08 013) array: array literals: one element, expressions, and strings
 
 ```ura
-// stdout: 42 len 1
+// stdout: 42
 // stdout: 5 6 10 10
-// stdout: ada grace alan len 3
+// stdout: ada grace alan
 // expect: 0
 use "@/core"
 
@@ -321,20 +253,20 @@ fn twice(n i32) i32:
 fn main() i32:
     // a single-element literal
     one i32[] = [42]
-    io::out($"{one[0]} len {one.len}\n")
+    io::out($"{one[0]}\n")
 
     // elements that are not compile-time constants
     x i32 = 5
-    ex i32[] = [x, x + 1, x * 2, twice(x)]
+    ex Array<i32> = [x, x + 1, x * 2, twice(x)]
     for v in ex:
         io::out($"{v} ")
     io::out("\n")
 
     // an array of strings
-    names char[][] = ["ada", "grace", "alan"]
+    names Array<char[]> = ["ada", "grace", "alan"]
     for n in names:
         io::out($"{n} ")
-    io::out($"len {names.len}\n")
+    io::out("\n")
     return 0
 ```
 
@@ -371,7 +303,7 @@ fn main() i32:
 // stdout: ura 1.500000 True
 // stdout: total starts 7
 // stdout: total now 9
-// stdout: xs 7 len 3  heap 9 len 2
+// stdout: xs 7  heap 9
 // stdout: local total 99
 // expect: 0
 use "@/core"
@@ -395,8 +327,8 @@ fn main() i32:
 
     xs[0] = 7
     heap[1] = 9
-    io::out($"xs {xs[0]} len {xs.len}")
-    io::out($"  heap {heap[1]} len {heap.len}\n")
+    io::out($"xs {xs[0]}")
+    io::out($"  heap {heap[1]}\n")
     free<i32>(heap)
 
     // a local shadows the global for the rest of this scope

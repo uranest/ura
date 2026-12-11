@@ -1373,23 +1373,23 @@ entry:
 define i32 @describe(i32 %0) {
 entry:
   %s = alloca i32, align 4
-  %"match@788" = alloca i32, align 4
+  %"match@811" = alloca i32, align 4
   store i32 %0, i32* %s, align 4
   %"$s" = load i32, i32* %s, align 4
-  store i32 %"$s", i32* %"match@788", align 4
+  store i32 %"$s", i32* %"match@811", align 4
   br label %if6
 
 if6:                                              ; preds = %entry
-  %"$match@788" = load i32, i32* %"match@788", align 4
-  %EQ = icmp eq i32 %"$match@788", 0
+  %"$match@811" = load i32, i32* %"match@811", align 4
+  %EQ = icmp eq i32 %"$match@811", 0
   br i1 %EQ, label %if6.then, label %elif7
 
 if6.then:                                         ; preds = %if6
   ret i32 0
 
 elif7:                                            ; preds = %if6
-  %"$match@7881" = load i32, i32* %"match@788", align 4
-  %EQ2 = icmp eq i32 %"$match@7881", 1
+  %"$match@8111" = load i32, i32* %"match@811", align 4
+  %EQ2 = icmp eq i32 %"$match@8111", 1
   br i1 %EQ2, label %elif7.then, label %else8
 
 elif7.then:                                       ; preds = %elif7
@@ -2305,15 +2305,15 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca i32, align 4
-  %"match@758" = alloca i32, align 4
+  %"match@781" = alloca i32, align 4
   store i32 1, i32* %a, align 4
   %"$a" = load i32, i32* %a, align 4
-  store i32 %"$a", i32* %"match@758", align 4
+  store i32 %"$a", i32* %"match@781", align 4
   br label %if6
 
 if6:                                              ; preds = %entry
-  %"$match@758" = load i32, i32* %"match@758", align 4
-  %EQ = icmp eq i32 %"$match@758", 1
+  %"$match@781" = load i32, i32* %"match@781", align 4
+  %EQ = icmp eq i32 %"$match@781", 1
   br i1 %EQ, label %if6.then, label %else7
 
 if6.then:                                         ; preds = %if6
@@ -2587,20 +2587,20 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca i32, align 4
-  %"match@760" = alloca i32, align 4
+  %"match@783" = alloca i32, align 4
   store i32 3, i32* %a, align 4
   %"$a" = load i32, i32* %a, align 4
-  store i32 %"$a", i32* %"match@760", align 4
+  store i32 %"$a", i32* %"match@783", align 4
   br label %if6
 
 if6:                                              ; preds = %entry
-  %"$match@760" = load i32, i32* %"match@760", align 4
-  %EQ = icmp eq i32 %"$match@760", 1
-  %"$match@7601" = load i32, i32* %"match@760", align 4
-  %EQ2 = icmp eq i32 %"$match@7601", 2
+  %"$match@783" = load i32, i32* %"match@783", align 4
+  %EQ = icmp eq i32 %"$match@783", 1
+  %"$match@7831" = load i32, i32* %"match@783", align 4
+  %EQ2 = icmp eq i32 %"$match@7831", 2
   %OR = or i1 %EQ, %EQ2
-  %"$match@7603" = load i32, i32* %"match@760", align 4
-  %EQ4 = icmp eq i32 %"$match@7603", 3
+  %"$match@7833" = load i32, i32* %"match@783", align 4
+  %EQ4 = icmp eq i32 %"$match@7833", 3
   %OR5 = or i1 %OR, %EQ4
   br i1 %OR5, label %if6.then, label %else7
 
@@ -2875,15 +2875,15 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca i32, align 4
-  %"match@764" = alloca i32, align 4
+  %"match@787" = alloca i32, align 4
   store i32 99, i32* %a, align 4
   %"$a" = load i32, i32* %a, align 4
-  store i32 %"$a", i32* %"match@764", align 4
+  store i32 %"$a", i32* %"match@787", align 4
   br label %if6
 
 if6:                                              ; preds = %entry
-  %"$match@764" = load i32, i32* %"match@764", align 4
-  %EQ = icmp eq i32 %"$match@764", 1
+  %"$match@787" = load i32, i32* %"match@787", align 4
+  %EQ = icmp eq i32 %"$match@787", 1
   br i1 %EQ, label %if6.then, label %else7
 
 if6.then:                                         ; preds = %if6
@@ -3156,15 +3156,15 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca i32, align 4
-  %"match@761" = alloca i32, align 4
+  %"match@784" = alloca i32, align 4
   store i32 1, i32* %a, align 4
   %"$a" = load i32, i32* %a, align 4
-  store i32 %"$a", i32* %"match@761", align 4
+  store i32 %"$a", i32* %"match@784", align 4
   br label %if6
 
 if6:                                              ; preds = %entry
-  %"$match@761" = load i32, i32* %"match@761", align 4
-  %EQ = icmp eq i32 %"$match@761", 1
+  %"$match@784" = load i32, i32* %"match@784", align 4
+  %EQ = icmp eq i32 %"$match@784", 1
   br i1 %EQ, label %if6.then, label %endif
 
 if6.then:                                         ; preds = %if6
@@ -3433,7 +3433,7 @@ entry:
 define i32 @main() {
 entry:
   %i = alloca i32, align 4
-  %"match@821" = alloca i32, align 4
+  %"match@844" = alloca i32, align 4
   %format.size = alloca i32, align 4
   %format.text = alloca i8*, align 8
   store i32 0, i32* %i, align 4
@@ -3449,12 +3449,12 @@ while6.then:                                      ; preds = %while6
   %ADD = add i32 %"$i1", 1
   store i32 %ADD, i32* %i, align 4
   %"$i2" = load i32, i32* %i, align 4
-  store i32 %"$i2", i32* %"match@821", align 4
+  store i32 %"$i2", i32* %"match@844", align 4
   br label %if7
 
 if7:                                              ; preds = %while6.then
-  %"$match@821" = load i32, i32* %"match@821", align 4
-  %EQ = icmp eq i32 %"$match@821", 2
+  %"$match@844" = load i32, i32* %"match@844", align 4
+  %EQ = icmp eq i32 %"$match@844", 2
   br i1 %EQ, label %if7.then, label %endif
 
 if7.then:                                         ; preds = %if7
@@ -3745,7 +3745,7 @@ entry:
 define i32 @main() {
 entry:
   %i = alloca i32, align 4
-  %"match@808" = alloca i32, align 4
+  %"match@831" = alloca i32, align 4
   %format.size = alloca i32, align 4
   %format.text = alloca i8*, align 8
   store i32 0, i32* %i, align 4
@@ -3761,12 +3761,12 @@ while6.then:                                      ; preds = %while6
   %ADD = add i32 %"$i1", 1
   store i32 %ADD, i32* %i, align 4
   %"$i2" = load i32, i32* %i, align 4
-  store i32 %"$i2", i32* %"match@808", align 4
+  store i32 %"$i2", i32* %"match@831", align 4
   br label %if7
 
 if7:                                              ; preds = %while6.then
-  %"$match@808" = load i32, i32* %"match@808", align 4
-  %EQ = icmp eq i32 %"$match@808", 2
+  %"$match@831" = load i32, i32* %"match@831", align 4
+  %EQ = icmp eq i32 %"$match@831", 2
   br i1 %EQ, label %if7.then, label %endif
 
 if7.then:                                         ; preds = %if7
@@ -4483,7 +4483,7 @@ entry:
 define i32 @kind(%String %0) {
 entry:
   %s = alloca %String, align 8
-  %"match@784" = alloca %String, align 8
+  %"match@807" = alloca %String, align 8
   %copy = alloca %String, align 8
   %tmp = alloca %String, align 8
   %tmp1 = alloca %String, align 8
@@ -4494,14 +4494,14 @@ entry:
   %2 = bitcast %String* %s to %"Array<i8>"*
   call void @"Array<i8>.="(%"Array<i8>"* %1, %"Array<i8>"* %2)
   %"$copy" = load %String, %String* %copy, align 8
-  store %String %"$copy", %String* %"match@784", align 8
+  store %String %"$copy", %String* %"match@807", align 8
   br label %if14
 
 if14:                                             ; preds = %entry
   store %String { i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str, i32 0, i32 0), i32 5, i32 0 }, %String* %tmp, align 8
-  %"call.String.==" = call i1 @"String.=="(%String* %"match@784", %String* %tmp)
+  %"call.String.==" = call i1 @"String.=="(%String* %"match@807", %String* %tmp)
   store %String { i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.1, i32 0, i32 0), i32 4, i32 0 }, %String* %tmp1, align 8
-  %"call.String.==2" = call i1 @"String.=="(%String* %"match@784", %String* %tmp1)
+  %"call.String.==2" = call i1 @"String.=="(%String* %"match@807", %String* %tmp1)
   %OR = or i1 %"call.String.==", %"call.String.==2"
   %3 = bitcast %String* %tmp1 to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %3)
@@ -4510,7 +4510,7 @@ if14:                                             ; preds = %entry
   br i1 %OR, label %if14.then, label %elif15
 
 if14.then:                                        ; preds = %if14
-  %5 = bitcast %String* %"match@784" to %"Array<i8>"*
+  %5 = bitcast %String* %"match@807" to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %5)
   %6 = bitcast %String* %s to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %6)
@@ -4518,7 +4518,7 @@ if14.then:                                        ; preds = %if14
 
 elif15:                                           ; preds = %if14
   store %String { i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.2, i32 0, i32 0), i32 4, i32 0 }, %String* %tmp3, align 8
-  %"call.String.==4" = call i1 @"String.=="(%String* %"match@784", %String* %tmp3)
+  %"call.String.==4" = call i1 @"String.=="(%String* %"match@807", %String* %tmp3)
   %7 = bitcast %String* %tmp3 to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %7)
   br i1 %"call.String.==4", label %elif15.then, label %else16
@@ -4527,14 +4527,14 @@ elif15.then:                                      ; preds = %elif15
   br label %endif
 
 else16:                                           ; preds = %elif15
-  %8 = bitcast %String* %"match@784" to %"Array<i8>"*
+  %8 = bitcast %String* %"match@807" to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %8)
   %9 = bitcast %String* %s to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %9)
   ret i32 0
 
 endif:                                            ; preds = %elif15.then
-  %10 = bitcast %String* %"match@784" to %"Array<i8>"*
+  %10 = bitcast %String* %"match@807" to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %10)
   %11 = bitcast %String* %s to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %11)
@@ -4548,7 +4548,7 @@ entry:
   %format.size = alloca i32, align 4
   %format.text = alloca i8*, align 8
   %i = alloca i32, align 4
-  %"match@1164" = alloca %String, align 8
+  %"match@1187" = alloca %String, align 8
   %tmp = alloca %String, align 8
   %format.size16 = alloca i32, align 4
   %format.text21 = alloca i8*, align 8
@@ -4622,24 +4622,24 @@ while18.then:                                     ; preds = %while18
   %ADD14 = add i32 %"$i13", 1
   store i32 %ADD14, i32* %i, align 4
   %call.String.create15 = call %String @String.create(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.8, i32 0, i32 0))
-  store %String %call.String.create15, %String* %"match@1164", align 8
+  store %String %call.String.create15, %String* %"match@1187", align 8
   br label %if19
 
 if19:                                             ; preds = %while18.then
   store %String { i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.9, i32 0, i32 0), i32 3, i32 0 }, %String* %tmp, align 8
-  %"call.String.==" = call i1 @"String.=="(%String* %"match@1164", %String* %tmp)
+  %"call.String.==" = call i1 @"String.=="(%String* %"match@1187", %String* %tmp)
   %5 = bitcast %String* %tmp to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %5)
   br i1 %"call.String.==", label %if19.then, label %endif
 
 if19.then:                                        ; preds = %if19
-  %6 = bitcast %String* %"match@1164" to %"Array<i8>"*
+  %6 = bitcast %String* %"match@1187" to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %6)
   br label %while18
 
 endif:                                            ; preds = %if19
   call void @"io::out"(%String { i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.10, i32 0, i32 0), i32 6, i32 0 })
-  %7 = bitcast %String* %"match@1164" to %"Array<i8>"*
+  %7 = bitcast %String* %"match@1187" to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %7)
   br label %while18
 

@@ -1806,16 +1806,17 @@ entry:
 @str.9 = private unnamed_addr constant [4 x i8] c"   \00", align 1
 @str.10 = private unnamed_addr constant [8 x i8] c"%s%s%s\0A\00", align 1
 @str.11 = private unnamed_addr constant [17 x i8] c"division by zero\00", align 1
-@str.12 = private unnamed_addr constant [26 x i8] c"calculate expr:  %s\0Aast:\0A\00", align 1
-@str.13 = private unnamed_addr constant [4 x i8] c"%s\0A\00", align 1
-@str.14 = private unnamed_addr constant [1 x i8] zeroinitializer, align 1
+@str.12 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.13 = private unnamed_addr constant [26 x i8] c"calculate expr:  %s\0Aast:\0A\00", align 1
+@str.14 = private unnamed_addr constant [4 x i8] c"%s\0A\00", align 1
 @str.15 = private unnamed_addr constant [1 x i8] zeroinitializer, align 1
-@str.16 = private unnamed_addr constant [12 x i8] c"result: %d\0A\00", align 1
-@str.17 = private unnamed_addr constant [51 x i8] c"ura-calc: type an expression, an empty line quits\0A\00", align 1
-@str.18 = private unnamed_addr constant [3 x i8] c"> \00", align 1
-@str.19 = private unnamed_addr constant [11 x i8] c"error: %s\0A\00", align 1
-@str.20 = private unnamed_addr constant [42 x i8] c"========================================\0A\00", align 1
-@str.21 = private unnamed_addr constant [3 x i8] c"> \00", align 1
+@str.16 = private unnamed_addr constant [1 x i8] zeroinitializer, align 1
+@str.17 = private unnamed_addr constant [12 x i8] c"result: %d\0A\00", align 1
+@str.18 = private unnamed_addr constant [51 x i8] c"ura-calc: type an expression, an empty line quits\0A\00", align 1
+@str.19 = private unnamed_addr constant [3 x i8] c"> \00", align 1
+@str.20 = private unnamed_addr constant [11 x i8] c"error: %s\0A\00", align 1
+@str.21 = private unnamed_addr constant [42 x i8] c"========================================\0A\00", align 1
+@str.22 = private unnamed_addr constant [3 x i8] c"> \00", align 1
 
 define i8* @"new<i8>"(i32 %0) {
 entry:
@@ -2846,7 +2847,7 @@ entry:
   %t = alloca %Token, align 8
   %ref12 = alloca i8*, align 8
   %ref19 = alloca i8*, align 8
-  %"match@2123" = alloca i8, align 1
+  %"match@2146" = alloca i8, align 1
   store %String %0, %String* %src, align 8
   store %"Array<Token>" zeroinitializer, %"Array<Token>"* %toks, align 8
   store i32 0, i32* %i, align 4
@@ -2934,12 +2935,12 @@ endloop:                                          ; preds = %while30
 
 endif1:                                           ; preds = %if29
   %"$c25" = load i8, i8* %c, align 1
-  store i8 %"$c25", i8* %"match@2123", align 1
+  store i8 %"$c25", i8* %"match@2146", align 1
   br label %if31
 
 if31:                                             ; preds = %endif1
-  %"$match@2123" = load i8, i8* %"match@2123", align 1
-  %EQ26 = icmp eq i8 %"$match@2123", 43
+  %"$match@2146" = load i8, i8* %"match@2146", align 1
+  %EQ26 = icmp eq i8 %"$match@2146", 43
   br i1 %EQ26, label %if31.then, label %elif32
 
 if31.then:                                        ; preds = %if31
@@ -2948,8 +2949,8 @@ if31.then:                                        ; preds = %if31
   br label %endif2
 
 elif32:                                           ; preds = %if31
-  %"$match@212328" = load i8, i8* %"match@2123", align 1
-  %EQ29 = icmp eq i8 %"$match@212328", 45
+  %"$match@214628" = load i8, i8* %"match@2146", align 1
+  %EQ29 = icmp eq i8 %"$match@214628", 45
   br i1 %EQ29, label %elif32.then, label %elif33
 
 elif32.then:                                      ; preds = %elif32
@@ -2958,8 +2959,8 @@ elif32.then:                                      ; preds = %elif32
   br label %endif2
 
 elif33:                                           ; preds = %elif32
-  %"$match@212331" = load i8, i8* %"match@2123", align 1
-  %EQ32 = icmp eq i8 %"$match@212331", 42
+  %"$match@214631" = load i8, i8* %"match@2146", align 1
+  %EQ32 = icmp eq i8 %"$match@214631", 42
   br i1 %EQ32, label %elif33.then, label %elif34
 
 elif33.then:                                      ; preds = %elif33
@@ -2968,8 +2969,8 @@ elif33.then:                                      ; preds = %elif33
   br label %endif2
 
 elif34:                                           ; preds = %elif33
-  %"$match@212334" = load i8, i8* %"match@2123", align 1
-  %EQ35 = icmp eq i8 %"$match@212334", 47
+  %"$match@214634" = load i8, i8* %"match@2146", align 1
+  %EQ35 = icmp eq i8 %"$match@214634", 47
   br i1 %EQ35, label %elif34.then, label %elif35
 
 elif34.then:                                      ; preds = %elif34
@@ -2978,8 +2979,8 @@ elif34.then:                                      ; preds = %elif34
   br label %endif2
 
 elif35:                                           ; preds = %elif34
-  %"$match@212337" = load i8, i8* %"match@2123", align 1
-  %EQ38 = icmp eq i8 %"$match@212337", 40
+  %"$match@214637" = load i8, i8* %"match@2146", align 1
+  %EQ38 = icmp eq i8 %"$match@214637", 40
   br i1 %EQ38, label %elif35.then, label %elif36
 
 elif35.then:                                      ; preds = %elif35
@@ -2988,8 +2989,8 @@ elif35.then:                                      ; preds = %elif35
   br label %endif2
 
 elif36:                                           ; preds = %elif35
-  %"$match@212340" = load i8, i8* %"match@2123", align 1
-  %EQ41 = icmp eq i8 %"$match@212340", 41
+  %"$match@214640" = load i8, i8* %"match@2146", align 1
+  %EQ41 = icmp eq i8 %"$match@214640", 41
   br i1 %EQ41, label %elif36.then, label %endif2
 
 elif36.then:                                      ; preds = %elif36
@@ -3015,39 +3016,39 @@ endloop3:                                         ; preds = %while27
 define %String @sign(i32 %0) {
 entry:
   %kind = alloca i32, align 4
-  %"match@2470" = alloca i32, align 4
+  %"match@2493" = alloca i32, align 4
   store i32 %0, i32* %kind, align 4
   %"$kind" = load i32, i32* %kind, align 4
-  store i32 %"$kind", i32* %"match@2470", align 4
+  store i32 %"$kind", i32* %"match@2493", align 4
   br label %if37
 
 if37:                                             ; preds = %entry
-  %"$match@2470" = load i32, i32* %"match@2470", align 4
-  %EQ = icmp eq i32 %"$match@2470", 2
+  %"$match@2493" = load i32, i32* %"match@2493", align 4
+  %EQ = icmp eq i32 %"$match@2493", 2
   br i1 %EQ, label %if37.then, label %elif38
 
 if37.then:                                        ; preds = %if37
   ret %String { i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str, i32 0, i32 0), i32 1, i32 0 }
 
 elif38:                                           ; preds = %if37
-  %"$match@24701" = load i32, i32* %"match@2470", align 4
-  %EQ2 = icmp eq i32 %"$match@24701", 3
+  %"$match@24931" = load i32, i32* %"match@2493", align 4
+  %EQ2 = icmp eq i32 %"$match@24931", 3
   br i1 %EQ2, label %elif38.then, label %elif39
 
 elif38.then:                                      ; preds = %elif38
   ret %String { i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.1, i32 0, i32 0), i32 1, i32 0 }
 
 elif39:                                           ; preds = %elif38
-  %"$match@24703" = load i32, i32* %"match@2470", align 4
-  %EQ4 = icmp eq i32 %"$match@24703", 4
+  %"$match@24933" = load i32, i32* %"match@2493", align 4
+  %EQ4 = icmp eq i32 %"$match@24933", 4
   br i1 %EQ4, label %elif39.then, label %elif40
 
 elif39.then:                                      ; preds = %elif39
   ret %String { i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.2, i32 0, i32 0), i32 1, i32 0 }
 
 elif40:                                           ; preds = %elif39
-  %"$match@24705" = load i32, i32* %"match@2470", align 4
-  %EQ6 = icmp eq i32 %"$match@24705", 5
+  %"$match@24935" = load i32, i32* %"match@2493", align 4
+  %EQ6 = icmp eq i32 %"$match@24935", 5
   br i1 %EQ6, label %elif40.then, label %endif
 
 elif40.then:                                      ; preds = %elif40
@@ -3778,7 +3779,7 @@ entry:
   %i = alloca i32, align 4
   %n = alloca %Node, align 8
   %ref = alloca %Node*, align 8
-  %"match@4548" = alloca i32, align 4
+  %"match@4571" = alloca i32, align 4
   %d = alloca i32, align 4
   %error.at = alloca %Error*, align 8
   store %Parser* %0, %Parser** %self, align 8
@@ -3794,30 +3795,30 @@ entry:
   %n.token = getelementptr inbounds %Node, %Node* %n, i32 0, i32 0
   %n.token.kind = getelementptr inbounds %Token, %Token* %n.token, i32 0, i32 0
   %"$n.token.kind" = load i32, i32* %n.token.kind, align 4
-  store i32 %"$n.token.kind", i32* %"match@4548", align 4
+  store i32 %"$n.token.kind", i32* %"match@4571", align 4
   br label %if57
 
 if57:                                             ; preds = %entry
-  %"$match@4548" = load i32, i32* %"match@4548", align 4
-  %EQ = icmp eq i32 %"$match@4548", 1
+  %"$match@4571" = load i32, i32* %"match@4571", align 4
+  %EQ = icmp eq i32 %"$match@4571", 1
   br i1 %EQ, label %if57.then, label %elif58
 
 if57.then:                                        ; preds = %if57
-  %n.token9 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 0
-  %n.token.value = getelementptr inbounds %Token, %Token* %n.token9, i32 0, i32 1
+  %n.token10 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 0
+  %n.token.value = getelementptr inbounds %Token, %Token* %n.token10, i32 0, i32 1
   %"$n.token.value" = load i32, i32* %n.token.value, align 4
   ret i32 %"$n.token.value"
 
 elif58:                                           ; preds = %if57
-  %"$match@454810" = load i32, i32* %"match@4548", align 4
-  %EQ11 = icmp eq i32 %"$match@454810", 2
-  br i1 %EQ11, label %elif58.then, label %elif61
+  %"$match@457111" = load i32, i32* %"match@4571", align 4
+  %EQ12 = icmp eq i32 %"$match@457111", 2
+  br i1 %EQ12, label %elif58.then, label %elif61
 
 elif58.then:                                      ; preds = %elif58
-  %"*self12" = load %Parser*, %Parser** %self, align 8
+  %"*self13" = load %Parser*, %Parser** %self, align 8
   %n.left = getelementptr inbounds %Node, %Node* %n, i32 0, i32 1
   %"$n.left" = load i32, i32* %n.left, align 4
-  %call.Parser.eval = call i32 @Parser.eval(%Parser* %"*self12", i32 %"$n.left")
+  %call.Parser.eval = call i32 @Parser.eval(%Parser* %"*self13", i32 %"$n.left")
   br label %thrown59
 
 thrown59:                                         ; preds = %elif58.then
@@ -3830,15 +3831,15 @@ thrown59.then:                                    ; preds = %thrown59
   ret i32 0
 
 endthrown:                                        ; preds = %thrown59
-  %"*self13" = load %Parser*, %Parser** %self, align 8
+  %"*self14" = load %Parser*, %Parser** %self, align 8
   %n.right = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
   %"$n.right" = load i32, i32* %n.right, align 4
-  %call.Parser.eval14 = call i32 @Parser.eval(%Parser* %"*self13", i32 %"$n.right")
+  %call.Parser.eval15 = call i32 @Parser.eval(%Parser* %"*self14", i32 %"$n.right")
   br label %thrown60
 
 thrown60:                                         ; preds = %endthrown
-  %"$ucg.thrown15" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown15", label %thrown60.then, label %endthrown1
+  %"$ucg.thrown16" = load i1, i1* @ucg.thrown, align 1
+  br i1 %"$ucg.thrown16", label %thrown60.then, label %endthrown1
 
 thrown60.then:                                    ; preds = %thrown60
   store i1 false, i1* @ucg.thrown, align 1
@@ -3846,24 +3847,24 @@ thrown60.then:                                    ; preds = %thrown60
   ret i32 0
 
 endthrown1:                                       ; preds = %thrown60
-  %ADD = add i32 %call.Parser.eval, %call.Parser.eval14
+  %ADD = add i32 %call.Parser.eval, %call.Parser.eval15
   ret i32 %ADD
 
 elif61:                                           ; preds = %elif58
-  %"$match@454816" = load i32, i32* %"match@4548", align 4
-  %EQ17 = icmp eq i32 %"$match@454816", 3
-  br i1 %EQ17, label %elif61.then, label %elif64
+  %"$match@457117" = load i32, i32* %"match@4571", align 4
+  %EQ18 = icmp eq i32 %"$match@457117", 3
+  br i1 %EQ18, label %elif61.then, label %elif64
 
 elif61.then:                                      ; preds = %elif61
-  %"*self18" = load %Parser*, %Parser** %self, align 8
-  %n.left19 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 1
-  %"$n.left20" = load i32, i32* %n.left19, align 4
-  %call.Parser.eval21 = call i32 @Parser.eval(%Parser* %"*self18", i32 %"$n.left20")
+  %"*self19" = load %Parser*, %Parser** %self, align 8
+  %n.left20 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 1
+  %"$n.left21" = load i32, i32* %n.left20, align 4
+  %call.Parser.eval22 = call i32 @Parser.eval(%Parser* %"*self19", i32 %"$n.left21")
   br label %thrown62
 
 thrown62:                                         ; preds = %elif61.then
-  %"$ucg.thrown22" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown22", label %thrown62.then, label %endthrown2
+  %"$ucg.thrown23" = load i1, i1* @ucg.thrown, align 1
+  br i1 %"$ucg.thrown23", label %thrown62.then, label %endthrown2
 
 thrown62.then:                                    ; preds = %thrown62
   store i1 false, i1* @ucg.thrown, align 1
@@ -3871,15 +3872,15 @@ thrown62.then:                                    ; preds = %thrown62
   ret i32 0
 
 endthrown2:                                       ; preds = %thrown62
-  %"*self23" = load %Parser*, %Parser** %self, align 8
-  %n.right24 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
-  %"$n.right25" = load i32, i32* %n.right24, align 4
-  %call.Parser.eval26 = call i32 @Parser.eval(%Parser* %"*self23", i32 %"$n.right25")
+  %"*self24" = load %Parser*, %Parser** %self, align 8
+  %n.right25 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
+  %"$n.right26" = load i32, i32* %n.right25, align 4
+  %call.Parser.eval27 = call i32 @Parser.eval(%Parser* %"*self24", i32 %"$n.right26")
   br label %thrown63
 
 thrown63:                                         ; preds = %endthrown2
-  %"$ucg.thrown27" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown27", label %thrown63.then, label %endthrown3
+  %"$ucg.thrown28" = load i1, i1* @ucg.thrown, align 1
+  br i1 %"$ucg.thrown28", label %thrown63.then, label %endthrown3
 
 thrown63.then:                                    ; preds = %thrown63
   store i1 false, i1* @ucg.thrown, align 1
@@ -3887,24 +3888,24 @@ thrown63.then:                                    ; preds = %thrown63
   ret i32 0
 
 endthrown3:                                       ; preds = %thrown63
-  %SUB = sub i32 %call.Parser.eval21, %call.Parser.eval26
+  %SUB = sub i32 %call.Parser.eval22, %call.Parser.eval27
   ret i32 %SUB
 
 elif64:                                           ; preds = %elif61
-  %"$match@454828" = load i32, i32* %"match@4548", align 4
-  %EQ29 = icmp eq i32 %"$match@454828", 4
-  br i1 %EQ29, label %elif64.then, label %elif67
+  %"$match@457129" = load i32, i32* %"match@4571", align 4
+  %EQ30 = icmp eq i32 %"$match@457129", 4
+  br i1 %EQ30, label %elif64.then, label %elif67
 
 elif64.then:                                      ; preds = %elif64
-  %"*self30" = load %Parser*, %Parser** %self, align 8
-  %n.left31 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 1
-  %"$n.left32" = load i32, i32* %n.left31, align 4
-  %call.Parser.eval33 = call i32 @Parser.eval(%Parser* %"*self30", i32 %"$n.left32")
+  %"*self31" = load %Parser*, %Parser** %self, align 8
+  %n.left32 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 1
+  %"$n.left33" = load i32, i32* %n.left32, align 4
+  %call.Parser.eval34 = call i32 @Parser.eval(%Parser* %"*self31", i32 %"$n.left33")
   br label %thrown65
 
 thrown65:                                         ; preds = %elif64.then
-  %"$ucg.thrown34" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown34", label %thrown65.then, label %endthrown4
+  %"$ucg.thrown35" = load i1, i1* @ucg.thrown, align 1
+  br i1 %"$ucg.thrown35", label %thrown65.then, label %endthrown4
 
 thrown65.then:                                    ; preds = %thrown65
   store i1 false, i1* @ucg.thrown, align 1
@@ -3912,15 +3913,15 @@ thrown65.then:                                    ; preds = %thrown65
   ret i32 0
 
 endthrown4:                                       ; preds = %thrown65
-  %"*self35" = load %Parser*, %Parser** %self, align 8
-  %n.right36 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
-  %"$n.right37" = load i32, i32* %n.right36, align 4
-  %call.Parser.eval38 = call i32 @Parser.eval(%Parser* %"*self35", i32 %"$n.right37")
+  %"*self36" = load %Parser*, %Parser** %self, align 8
+  %n.right37 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
+  %"$n.right38" = load i32, i32* %n.right37, align 4
+  %call.Parser.eval39 = call i32 @Parser.eval(%Parser* %"*self36", i32 %"$n.right38")
   br label %thrown66
 
 thrown66:                                         ; preds = %endthrown4
-  %"$ucg.thrown39" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown39", label %thrown66.then, label %endthrown5
+  %"$ucg.thrown40" = load i1, i1* @ucg.thrown, align 1
+  br i1 %"$ucg.thrown40", label %thrown66.then, label %endthrown5
 
 thrown66.then:                                    ; preds = %thrown66
   store i1 false, i1* @ucg.thrown, align 1
@@ -3928,24 +3929,24 @@ thrown66.then:                                    ; preds = %thrown66
   ret i32 0
 
 endthrown5:                                       ; preds = %thrown66
-  %MUL = mul i32 %call.Parser.eval33, %call.Parser.eval38
+  %MUL = mul i32 %call.Parser.eval34, %call.Parser.eval39
   ret i32 %MUL
 
 elif67:                                           ; preds = %elif64
-  %"$match@454840" = load i32, i32* %"match@4548", align 4
-  %EQ41 = icmp eq i32 %"$match@454840", 5
-  br i1 %EQ41, label %elif67.then, label %endif8
+  %"$match@457141" = load i32, i32* %"match@4571", align 4
+  %EQ42 = icmp eq i32 %"$match@457141", 5
+  br i1 %EQ42, label %elif67.then, label %endif9
 
 elif67.then:                                      ; preds = %elif67
-  %"*self42" = load %Parser*, %Parser** %self, align 8
-  %n.right43 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
-  %"$n.right44" = load i32, i32* %n.right43, align 4
-  %call.Parser.eval45 = call i32 @Parser.eval(%Parser* %"*self42", i32 %"$n.right44")
+  %"*self43" = load %Parser*, %Parser** %self, align 8
+  %n.right44 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
+  %"$n.right45" = load i32, i32* %n.right44, align 4
+  %call.Parser.eval46 = call i32 @Parser.eval(%Parser* %"*self43", i32 %"$n.right45")
   br label %thrown68
 
 thrown68:                                         ; preds = %elif67.then
-  %"$ucg.thrown46" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown46", label %thrown68.then, label %endthrown6
+  %"$ucg.thrown47" = load i1, i1* @ucg.thrown, align 1
+  br i1 %"$ucg.thrown47", label %thrown68.then, label %endthrown6
 
 thrown68.then:                                    ; preds = %thrown68
   store i1 false, i1* @ucg.thrown, align 1
@@ -3953,13 +3954,13 @@ thrown68.then:                                    ; preds = %thrown68
   ret i32 0
 
 endthrown6:                                       ; preds = %thrown68
-  store i32 %call.Parser.eval45, i32* %d, align 4
+  store i32 %call.Parser.eval46, i32* %d, align 4
   br label %if69
 
 if69:                                             ; preds = %endthrown6
   %"$d" = load i32, i32* %d, align 4
-  %EQ47 = icmp eq i32 %"$d", 0
-  br i1 %EQ47, label %if69.then, label %endif
+  %EQ48 = icmp eq i32 %"$d", 0
+  br i1 %EQ48, label %if69.then, label %endif
 
 if69.then:                                        ; preds = %if69
   %call.Error.create = call %Error @Error.create(%String { i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.11, i32 0, i32 0), i32 16, i32 0 })
@@ -3972,15 +3973,15 @@ if69.then:                                        ; preds = %if69
   ret i32 0
 
 endif:                                            ; preds = %if69
-  %"*self48" = load %Parser*, %Parser** %self, align 8
-  %n.left49 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 1
-  %"$n.left50" = load i32, i32* %n.left49, align 4
-  %call.Parser.eval51 = call i32 @Parser.eval(%Parser* %"*self48", i32 %"$n.left50")
+  %"*self49" = load %Parser*, %Parser** %self, align 8
+  %n.left50 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 1
+  %"$n.left51" = load i32, i32* %n.left50, align 4
+  %call.Parser.eval52 = call i32 @Parser.eval(%Parser* %"*self49", i32 %"$n.left51")
   br label %thrown70
 
 thrown70:                                         ; preds = %endif
-  %"$ucg.thrown52" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown52", label %thrown70.then, label %endthrown7
+  %"$ucg.thrown53" = load i1, i1* @ucg.thrown, align 1
+  br i1 %"$ucg.thrown53", label %thrown70.then, label %endthrown7
 
 thrown70.then:                                    ; preds = %thrown70
   store i1 false, i1* @ucg.thrown, align 1
@@ -3988,11 +3989,23 @@ thrown70.then:                                    ; preds = %thrown70
   ret i32 0
 
 endthrown7:                                       ; preds = %thrown70
-  %"$d53" = load i32, i32* %d, align 4
-  %DIV = sdiv i32 %call.Parser.eval51, %"$d53"
+  %"$d54" = load i32, i32* %d, align 4
+  br label %if71
+
+if71:                                             ; preds = %endthrown7
+  %EQ55 = icmp eq i32 %"$d54", 0
+  br i1 %EQ55, label %if71.then, label %endif8
+
+if71.then:                                        ; preds = %if71
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.12, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif8
+
+endif8:                                           ; preds = %if71.then, %if71
+  %DIV = sdiv i32 %call.Parser.eval52, %"$d54"
   ret i32 %DIV
 
-endif8:                                           ; preds = %elif67
+endif9:                                           ; preds = %elif67
   ret i32 0
 }
 
@@ -4013,7 +4026,7 @@ entry:
   %format.text37 = alloca i8*, align 8
   store %String %0, %String* %text, align 8
   %call.String.chars = call i8* @String.chars(%String* %text)
-  %call.snprintf = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([26 x i8], [26 x i8]* @str.12, i32 0, i32 0), i8* %call.String.chars)
+  %call.snprintf = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([26 x i8], [26 x i8]* @str.13, i32 0, i32 0), i8* %call.String.chars)
   store i32 %call.snprintf, i32* %format.size, align 4
   %"$format.size" = load i32, i32* %format.size, align 4
   %ADD = add i32 %"$format.size", 1
@@ -4021,7 +4034,7 @@ entry:
   %call.calloc = call i8* @calloc(i64 %AS, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
   store i8* %call.calloc, i8** %format.text, align 8
   %"$format.text" = load i8*, i8** %format.text, align 8
-  %call.snprintf2 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS, i8* getelementptr inbounds ([26 x i8], [26 x i8]* @str.12, i32 0, i32 0), i8* %call.String.chars)
+  %call.snprintf2 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS, i8* getelementptr inbounds ([26 x i8], [26 x i8]* @str.13, i32 0, i32 0), i8* %call.String.chars)
   %"$format.size3" = load i32, i32* %format.size, align 4
   %ADD4 = add i32 %"$format.size3", 1
   %"$format.text5" = load i8*, i8** %format.text, align 8
@@ -4046,7 +4059,7 @@ entry:
   %call.Parser.label = call %String @Parser.label(%Parser* %p, i32 %"$root")
   store %String %call.Parser.label, %String* %tmp, align 8
   %call.String.chars7 = call i8* @String.chars(%String* %tmp)
-  %call.snprintf9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.13, i32 0, i32 0), i8* %call.String.chars7)
+  %call.snprintf9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.14, i32 0, i32 0), i8* %call.String.chars7)
   store i32 %call.snprintf9, i32* %format.size8, align 4
   %"$format.size10" = load i32, i32* %format.size8, align 4
   %ADD11 = add i32 %"$format.size10", 1
@@ -4054,7 +4067,7 @@ entry:
   %call.calloc14 = call i8* @calloc(i64 %AS12, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
   store i8* %call.calloc14, i8** %format.text13, align 8
   %"$format.text15" = load i8*, i8** %format.text13, align 8
-  %call.snprintf16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text15", i64 %AS12, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.13, i32 0, i32 0), i8* %call.String.chars7)
+  %call.snprintf16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text15", i64 %AS12, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.14, i32 0, i32 0), i8* %call.String.chars7)
   %"$format.size17" = load i32, i32* %format.size8, align 4
   %ADD18 = add i32 %"$format.size17", 1
   %"$format.text19" = load i8*, i8** %format.text13, align 8
@@ -4072,48 +4085,48 @@ entry:
   %"*ref" = load %Node*, %Node** %ref, align 8
   %"$*ref" = load %Node, %Node* %"*ref", align 4
   store %Node %"$*ref", %Node* %n, align 4
-  br label %if71
+  br label %if72
 
-if71:                                             ; preds = %entry
+if72:                                             ; preds = %entry
   %n.left = getelementptr inbounds %Node, %Node* %n, i32 0, i32 1
   %"$n.left" = load i32, i32* %n.left, align 4
   %GE = icmp sge i32 %"$n.left", 0
-  br i1 %GE, label %if71.then, label %endif
+  br i1 %GE, label %if72.then, label %endif
 
-if71.then:                                        ; preds = %if71
+if72.then:                                        ; preds = %if72
   %n.left22 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 1
   %n.right = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
   %"$n.right" = load i32, i32* %n.right, align 4
   %LT = icmp slt i32 %"$n.right", 0
   %"$n.left23" = load i32, i32* %n.left22, align 4
-  call void @Parser.show(%Parser* %p, i32 %"$n.left23", %String { i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.14, i32 0, i32 0), i32 0, i32 0 }, i1 %LT)
+  call void @Parser.show(%Parser* %p, i32 %"$n.left23", %String { i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 0, i32 0 }, i1 %LT)
   br label %endif
 
-endif:                                            ; preds = %if71.then, %if71
-  br label %if72
+endif:                                            ; preds = %if72.then, %if72
+  br label %if73
 
-if72:                                             ; preds = %endif
+if73:                                             ; preds = %endif
   %n.right24 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
   %"$n.right25" = load i32, i32* %n.right24, align 4
   %GE26 = icmp sge i32 %"$n.right25", 0
-  br i1 %GE26, label %if72.then, label %endif1
+  br i1 %GE26, label %if73.then, label %endif1
 
-if72.then:                                        ; preds = %if72
+if73.then:                                        ; preds = %if73
   %n.right27 = getelementptr inbounds %Node, %Node* %n, i32 0, i32 2
   %"$n.right28" = load i32, i32* %n.right27, align 4
-  call void @Parser.show(%Parser* %p, i32 %"$n.right28", %String { i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 0, i32 0 }, i1 true)
+  call void @Parser.show(%Parser* %p, i32 %"$n.right28", %String { i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.16, i32 0, i32 0), i32 0, i32 0 }, i1 true)
   br label %endif1
 
-endif1:                                           ; preds = %if72.then, %if72
+endif1:                                           ; preds = %if73.then, %if73
   %"$root29" = load i32, i32* %root, align 4
   %call.Parser.eval = call i32 @Parser.eval(%Parser* %p, i32 %"$root29")
-  br label %thrown73
+  br label %thrown74
 
-thrown73:                                         ; preds = %endif1
+thrown74:                                         ; preds = %endif1
   %"$ucg.thrown" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown", label %thrown73.then, label %endthrown
+  br i1 %"$ucg.thrown", label %thrown74.then, label %endthrown
 
-thrown73.then:                                    ; preds = %thrown73
+thrown74.then:                                    ; preds = %thrown74
   store i1 false, i1* @ucg.thrown, align 1
   %p.nodes30 = getelementptr inbounds %Parser, %Parser* %p, i32 0, i32 2
   call void @"Array<Node>.drop"(%"Array<Node>"* %p.nodes30)
@@ -4124,8 +4137,8 @@ thrown73.then:                                    ; preds = %thrown73
   store i1 true, i1* @ucg.thrown, align 1
   ret void
 
-endthrown:                                        ; preds = %thrown73
-  %call.snprintf33 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.16, i32 0, i32 0), i32 %call.Parser.eval)
+endthrown:                                        ; preds = %thrown74
+  %call.snprintf33 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.17, i32 0, i32 0), i32 %call.Parser.eval)
   store i32 %call.snprintf33, i32* %format.size32, align 4
   %"$format.size34" = load i32, i32* %format.size32, align 4
   %ADD35 = add i32 %"$format.size34", 1
@@ -4133,7 +4146,7 @@ endthrown:                                        ; preds = %thrown73
   %call.calloc38 = call i8* @calloc(i64 %AS36, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
   store i8* %call.calloc38, i8** %format.text37, align 8
   %"$format.text39" = load i8*, i8** %format.text37, align 8
-  %call.snprintf40 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text39", i64 %AS36, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.16, i32 0, i32 0), i32 %call.Parser.eval)
+  %call.snprintf40 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text39", i64 %AS36, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.17, i32 0, i32 0), i32 %call.Parser.eval)
   %"$format.size41" = load i32, i32* %format.size32, align 4
   %ADD42 = add i32 %"$format.size41", 1
   %"$format.text43" = load i8*, i8** %format.text37, align 8
@@ -4160,61 +4173,61 @@ entry:
   %format.size = alloca i32, align 4
   %format.text = alloca i8*, align 8
   %error.at16 = alloca %Error*, align 8
-  br label %try74
+  br label %try75
 
-try74:                                            ; preds = %entry
-  br i1 true, label %try74.then, label %endtry1
+try75:                                            ; preds = %entry
+  br i1 true, label %try75.then, label %endtry1
 
-try74.then:                                       ; preds = %try74
-  call void @"io::out"(%String { i8* getelementptr inbounds ([51 x i8], [51 x i8]* @str.17, i32 0, i32 0), i32 50, i32 0 })
-  call void @"io::out"(%String { i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.18, i32 0, i32 0), i32 2, i32 0 })
+try75.then:                                       ; preds = %try75
+  call void @"io::out"(%String { i8* getelementptr inbounds ([51 x i8], [51 x i8]* @str.18, i32 0, i32 0), i32 50, i32 0 })
+  call void @"io::out"(%String { i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.19, i32 0, i32 0), i32 2, i32 0 })
   %"call.io::input" = call %String @"io::input"()
   store %String %"call.io::input", %String* %line, align 8
-  br label %while75
+  br label %while76
 
-while75:                                          ; preds = %endrethrow, %try74.then
+while76:                                          ; preds = %endrethrow, %try75.then
   %call.String.is_empty = call i1 @String.is_empty(%String* %line)
   %NOT = xor i1 %call.String.is_empty, true
-  br i1 %NOT, label %while75.then, label %endloop
+  br i1 %NOT, label %while76.then, label %endloop
 
-while75.then:                                     ; preds = %while75
-  br label %try76
+while76.then:                                     ; preds = %while76
+  br label %try77
 
-try76:                                            ; preds = %while75.then
-  br i1 true, label %try76.then, label %endtry
+try77:                                            ; preds = %while76.then
+  br i1 true, label %try77.then, label %endtry
 
-try76.then:                                       ; preds = %try76
+try77.then:                                       ; preds = %try77
   store %String zeroinitializer, %String* %copy, align 8
   %0 = bitcast %String* %copy to %"Array<i8>"*
   %1 = bitcast %String* %line to %"Array<i8>"*
   call void @"Array<i8>.="(%"Array<i8>"* %0, %"Array<i8>"* %1)
   %"$copy" = load %String, %String* %copy, align 8
   call void @calc(%String %"$copy")
-  br label %thrown77
+  br label %thrown78
 
-thrown77:                                         ; preds = %try76.then
+thrown78:                                         ; preds = %try77.then
   %"$ucg.thrown" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown", label %thrown77.then, label %endthrown
+  br i1 %"$ucg.thrown", label %thrown78.then, label %endthrown
 
-thrown77.then:                                    ; preds = %thrown77
+thrown78.then:                                    ; preds = %thrown78
   store i1 false, i1* @ucg.thrown, align 1
   store i1 true, i1* @ucg.thrown, align 1
   br label %endtry
 
-endthrown:                                        ; preds = %thrown77
+endthrown:                                        ; preds = %thrown78
   br label %endtry
 
-endtry:                                           ; preds = %endthrown, %thrown77.then, %try76
-  br label %catch78
+endtry:                                           ; preds = %endthrown, %thrown78.then, %try77
+  br label %catch79
 
-catch78:                                          ; preds = %endtry
+catch79:                                          ; preds = %endtry
   %"$ucg.error_type" = load i32, i32* @ucg.error_type, align 4
   %EQ = icmp eq i32 %"$ucg.error_type", 1
   %"$ucg.thrown3" = load i1, i1* @ucg.thrown, align 1
   %AND = and i1 %"$ucg.thrown3", %EQ
-  br i1 %AND, label %catch78.then, label %endcatch
+  br i1 %AND, label %catch79.then, label %endcatch
 
-catch78.then:                                     ; preds = %catch78
+catch79.then:                                     ; preds = %catch79
   store i1 false, i1* @ucg.thrown, align 1
   store %Error* bitcast ([2 x i64]* @ucg.error to %Error*), %Error** %error.at, align 8
   %"*error.at" = load %Error*, %Error** %error.at, align 8
@@ -4222,7 +4235,7 @@ catch78.then:                                     ; preds = %catch78
   store %Error %"$*error.at", %Error* %e, align 8
   %e.message = getelementptr inbounds %Error, %Error* %e, i32 0, i32 0
   %call.String.chars = call i8* @String.chars(%String* %e.message)
-  %call.snprintf = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.19, i32 0, i32 0), i8* %call.String.chars)
+  %call.snprintf = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.20, i32 0, i32 0), i8* %call.String.chars)
   store i32 %call.snprintf, i32* %format.size, align 4
   %"$format.size" = load i32, i32* %format.size, align 4
   %ADD = add i32 %"$format.size", 1
@@ -4230,7 +4243,7 @@ catch78.then:                                     ; preds = %catch78
   %call.calloc = call i8* @calloc(i64 %AS, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
   store i8* %call.calloc, i8** %format.text, align 8
   %"$format.text" = load i8*, i8** %format.text, align 8
-  %call.snprintf4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.19, i32 0, i32 0), i8* %call.String.chars)
+  %call.snprintf4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.20, i32 0, i32 0), i8* %call.String.chars)
   %"$format.size5" = load i32, i32* %format.size, align 4
   %ADD6 = add i32 %"$format.size5", 1
   %"$format.text7" = load i8*, i8** %format.text, align 8
@@ -4244,62 +4257,62 @@ catch78.then:                                     ; preds = %catch78
   call void @"Array<i8>.drop"(%"Array<i8>"* %5)
   br label %endcatch
 
-endcatch:                                         ; preds = %catch78.then, %catch78
-  br label %rethrow79
+endcatch:                                         ; preds = %catch79.then, %catch79
+  br label %rethrow80
 
-rethrow79:                                        ; preds = %endcatch
+rethrow80:                                        ; preds = %endcatch
   %"$ucg.thrown10" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown10", label %rethrow79.then, label %endrethrow
+  br i1 %"$ucg.thrown10", label %rethrow80.then, label %endrethrow
 
-rethrow79.then:                                   ; preds = %rethrow79
+rethrow80.then:                                   ; preds = %rethrow80
   store i1 false, i1* @ucg.thrown, align 1
   %6 = bitcast %String* %line to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %6)
   store i1 true, i1* @ucg.thrown, align 1
   br label %endtry1
 
-endrethrow:                                       ; preds = %rethrow79
-  call void @"io::out"(%String { i8* getelementptr inbounds ([42 x i8], [42 x i8]* @str.20, i32 0, i32 0), i32 41, i32 0 })
-  call void @"io::out"(%String { i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.21, i32 0, i32 0), i32 2, i32 0 })
+endrethrow:                                       ; preds = %rethrow80
+  call void @"io::out"(%String { i8* getelementptr inbounds ([42 x i8], [42 x i8]* @str.21, i32 0, i32 0), i32 41, i32 0 })
+  call void @"io::out"(%String { i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.22, i32 0, i32 0), i32 2, i32 0 })
   %"call.io::input11" = call %String @"io::input"()
   %7 = bitcast %String* %line to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %7)
   store %String %"call.io::input11", %String* %line, align 8
-  br label %while75
+  br label %while76
 
-endloop:                                          ; preds = %while75
+endloop:                                          ; preds = %while76
   %8 = bitcast %String* %line to %"Array<i8>"*
   call void @"Array<i8>.drop"(%"Array<i8>"* %8)
   ret i32 0
 
-endtry1:                                          ; preds = %rethrow79.then, %try74
-  br label %catch80
+endtry1:                                          ; preds = %rethrow80.then, %try75
+  br label %catch81
 
-catch80:                                          ; preds = %endtry1
+catch81:                                          ; preds = %endtry1
   %"$ucg.error_type12" = load i32, i32* @ucg.error_type, align 4
   %EQ13 = icmp eq i32 %"$ucg.error_type12", 1
   %"$ucg.thrown14" = load i1, i1* @ucg.thrown, align 1
   %AND15 = and i1 %"$ucg.thrown14", %EQ13
-  br i1 %AND15, label %catch80.then, label %endcatch2
+  br i1 %AND15, label %catch81.then, label %endcatch2
 
-catch80.then:                                     ; preds = %catch80
+catch81.then:                                     ; preds = %catch81
   store i1 false, i1* @ucg.thrown, align 1
   store %Error* bitcast ([2 x i64]* @ucg.error to %Error*), %Error** %error.at16, align 8
   %"*error.at17" = load %Error*, %Error** %error.at16, align 8
   %call.uncaught = call i32 @uncaught(%Error* %"*error.at17")
   ret i32 %call.uncaught
 
-endcatch2:                                        ; preds = %catch80
-  br label %if81
+endcatch2:                                        ; preds = %catch81
+  br label %if82
 
-if81:                                             ; preds = %endcatch2
+if82:                                             ; preds = %endcatch2
   %"$ucg.thrown18" = load i1, i1* @ucg.thrown, align 1
-  br i1 %"$ucg.thrown18", label %if81.then, label %endif
+  br i1 %"$ucg.thrown18", label %if82.then, label %endif
 
-if81.then:                                        ; preds = %if81
+if82.then:                                        ; preds = %if82
   ret i32 1
 
-endif:                                            ; preds = %if81
+endif:                                            ; preds = %if82
   ret i32 0
 }
 
@@ -4310,6 +4323,10 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
+
+declare i32 @dprintf(i32, i8*, ...)
+
+declare void @exit(i32)
 ```
 
 ## 027 — project: net server
@@ -10577,31 +10594,31 @@ entry:
 define i32 @enemy_hp(i32 %0) {
 entry:
   %kind = alloca i32, align 4
-  %"match@1562" = alloca i32, align 4
+  %"match@1585" = alloca i32, align 4
   store i32 %0, i32* %kind, align 4
   %"$kind" = load i32, i32* %kind, align 4
-  store i32 %"$kind", i32* %"match@1562", align 4
+  store i32 %"$kind", i32* %"match@1585", align 4
   br label %if12
 
 if12:                                             ; preds = %entry
-  %"$match@1562" = load i32, i32* %"match@1562", align 4
-  %EQ = icmp eq i32 %"$match@1562", 0
+  %"$match@1585" = load i32, i32* %"match@1585", align 4
+  %EQ = icmp eq i32 %"$match@1585", 0
   br i1 %EQ, label %if12.then, label %elif13
 
 if12.then:                                        ; preds = %if12
   ret i32 20
 
 elif13:                                           ; preds = %if12
-  %"$match@15621" = load i32, i32* %"match@1562", align 4
-  %EQ2 = icmp eq i32 %"$match@15621", 1
+  %"$match@15851" = load i32, i32* %"match@1585", align 4
+  %EQ2 = icmp eq i32 %"$match@15851", 1
   br i1 %EQ2, label %elif13.then, label %elif14
 
 elif13.then:                                      ; preds = %elif13
   ret i32 45
 
 elif14:                                           ; preds = %elif13
-  %"$match@15623" = load i32, i32* %"match@1562", align 4
-  %EQ4 = icmp eq i32 %"$match@15623", 2
+  %"$match@15853" = load i32, i32* %"match@1585", align 4
+  %EQ4 = icmp eq i32 %"$match@15853", 2
   br i1 %EQ4, label %elif14.then, label %endif
 
 elif14.then:                                      ; preds = %elif14
@@ -12469,7 +12486,9 @@ declare void @free(i8*)
 %Event = type { i32, i32, i32, i32, i32, i32, i32, i32, i32, i32, i32, i32, i32, i32 }
 
 @str = private unnamed_addr constant [11 x i8] c"ura + SDL2\00", align 1
-@str.1 = private unnamed_addr constant [31 x i8] c"window closed after %d frames\0A\00", align 1
+@str.1 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.2 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.3 = private unnamed_addr constant [31 x i8] c"window closed after %d frames\0A\00", align 1
 
 define i8* @"new<i8>"(i32 %0) {
 entry:
@@ -12759,126 +12778,152 @@ entry:
 
 while6:                                           ; preds = %endloop, %entry
   %"$y" = load i32, i32* %y, align 4
-  %"$height5" = load i32, i32* %height, align 4
-  %LT = icmp slt i32 %"$y", %"$height5"
-  br i1 %LT, label %while6.then, label %endloop1
+  %"$height7" = load i32, i32* %height, align 4
+  %LT = icmp slt i32 %"$y", %"$height7"
+  br i1 %LT, label %while6.then, label %endloop2
 
 while6.then:                                      ; preds = %while6
   store i32 0, i32* %x, align 4
   br label %while7
 
-while7:                                           ; preds = %while7.then, %while6.then
+while7:                                           ; preds = %endif1, %while6.then
   %"$x" = load i32, i32* %x, align 4
-  %"$width6" = load i32, i32* %width, align 4
-  %LT7 = icmp slt i32 %"$x", %"$width6"
-  br i1 %LT7, label %while7.then, label %endloop
+  %"$width8" = load i32, i32* %width, align 4
+  %LT9 = icmp slt i32 %"$x", %"$width8"
+  br i1 %LT9, label %while7.then, label %endloop
 
 while7.then:                                      ; preds = %while7
-  %"$x8" = load i32, i32* %x, align 4
-  %MUL = mul i32 %"$x8", 255
-  %"$width9" = load i32, i32* %width, align 4
-  %DIV = sdiv i32 %MUL, %"$width9"
+  store i8 0, i8* %red, align 1
+  %"$x10" = load i32, i32* %x, align 4
+  %MUL = mul i32 %"$x10", 255
+  %"$width11" = load i32, i32* %width, align 4
+  br label %if8
+
+if8:                                              ; preds = %while7.then
+  %EQ = icmp eq i32 %"$width11", 0
+  br i1 %EQ, label %if8.then, label %endif
+
+if8.then:                                         ; preds = %if8
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.1, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif
+
+endif:                                            ; preds = %if8.then, %if8
+  %DIV = sdiv i32 %MUL, %"$width11"
   %AS = trunc i32 %DIV to i8
   store i8 %AS, i8* %red, align 1
-  %"$y10" = load i32, i32* %y, align 4
-  %MUL11 = mul i32 %"$y10", 255
-  %"$height12" = load i32, i32* %height, align 4
-  %DIV13 = sdiv i32 %MUL11, %"$height12"
-  %AS14 = trunc i32 %DIV13 to i8
-  store i8 %AS14, i8* %green, align 1
+  store i8 0, i8* %green, align 1
+  %"$y12" = load i32, i32* %y, align 4
+  %MUL13 = mul i32 %"$y12", 255
+  %"$height14" = load i32, i32* %height, align 4
+  br label %if9
+
+if9:                                              ; preds = %endif
+  %EQ15 = icmp eq i32 %"$height14", 0
+  br i1 %EQ15, label %if9.then, label %endif1
+
+if9.then:                                         ; preds = %if9
+  %call.dprintf16 = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.2, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif1
+
+endif1:                                           ; preds = %if9.then, %if9
+  %DIV17 = sdiv i32 %MUL13, %"$height14"
+  %AS18 = trunc i32 %DIV17 to i8
+  store i8 %AS18, i8* %green, align 1
   %"$renderer" = load i8*, i8** %renderer, align 8
   %"$red" = load i8, i8* %red, align 1
   %"$green" = load i8, i8* %green, align 1
   %call.SDL_SetRenderDrawColor = call i32 @SDL_SetRenderDrawColor(i8* %"$renderer", i8 %"$red", i8 %"$green", i8 -128, i8 -1)
-  %"$renderer15" = load i8*, i8** %renderer, align 8
-  %"$x16" = load i32, i32* %x, align 4
-  %"$y17" = load i32, i32* %y, align 4
-  %call.SDL_RenderDrawPoint = call i32 @SDL_RenderDrawPoint(i8* %"$renderer15", i32 %"$x16", i32 %"$y17")
-  %"$x18" = load i32, i32* %x, align 4
-  %ADD = add i32 %"$x18", 1
+  %"$renderer19" = load i8*, i8** %renderer, align 8
+  %"$x20" = load i32, i32* %x, align 4
+  %"$y21" = load i32, i32* %y, align 4
+  %call.SDL_RenderDrawPoint = call i32 @SDL_RenderDrawPoint(i8* %"$renderer19", i32 %"$x20", i32 %"$y21")
+  %"$x22" = load i32, i32* %x, align 4
+  %ADD = add i32 %"$x22", 1
   store i32 %ADD, i32* %x, align 4
   br label %while7
 
 endloop:                                          ; preds = %while7
-  %"$y19" = load i32, i32* %y, align 4
-  %ADD20 = add i32 %"$y19", 1
-  store i32 %ADD20, i32* %y, align 4
+  %"$y23" = load i32, i32* %y, align 4
+  %ADD24 = add i32 %"$y23", 1
+  store i32 %ADD24, i32* %y, align 4
   br label %while6
 
-endloop1:                                         ; preds = %while6
-  %"$renderer21" = load i8*, i8** %renderer, align 8
-  call void @SDL_RenderPresent(i8* %"$renderer21")
+endloop2:                                         ; preds = %while6
+  %"$renderer25" = load i8*, i8** %renderer, align 8
+  call void @SDL_RenderPresent(i8* %"$renderer25")
   store %Event zeroinitializer, %Event* %event, align 4
   store i1 true, i1* %running, align 1
   store i32 0, i32* %frames, align 4
-  br label %while8
+  br label %while10
 
-while8:                                           ; preds = %endif3, %endloop1
+while10:                                          ; preds = %endif5, %endloop2
   %"$running" = load i1, i1* %running, align 1
-  br i1 %"$running", label %while8.then, label %endloop4
+  br i1 %"$running", label %while10.then, label %endloop6
 
-while8.then:                                      ; preds = %while8
-  br label %while9
+while10.then:                                     ; preds = %while10
+  br label %while11
 
-while9:                                           ; preds = %endif, %while8.then
+while11:                                          ; preds = %endif3, %while10.then
   %call.SDL_PollEvent = call i32 @SDL_PollEvent(%Event* %event)
   %NQ = icmp ne i32 %call.SDL_PollEvent, 0
-  br i1 %NQ, label %while9.then, label %endloop2
+  br i1 %NQ, label %while11.then, label %endloop4
 
-while9.then:                                      ; preds = %while9
-  br label %if10
+while11.then:                                     ; preds = %while11
+  br label %if12
 
-if10:                                             ; preds = %while9.then
+if12:                                             ; preds = %while11.then
   %event.type = getelementptr inbounds %Event, %Event* %event, i32 0, i32 0
   %"$event.type" = load i32, i32* %event.type, align 4
-  %EQ = icmp eq i32 %"$event.type", 256
-  br i1 %EQ, label %if10.then, label %endif
+  %EQ26 = icmp eq i32 %"$event.type", 256
+  br i1 %EQ26, label %if12.then, label %endif3
 
-if10.then:                                        ; preds = %if10
-  store i1 false, i1* %running, align 1
-  br label %endif
-
-endif:                                            ; preds = %if10.then, %if10
-  br label %while9
-
-endloop2:                                         ; preds = %while9
-  call void @SDL_Delay(i32 16)
-  %"$frames" = load i32, i32* %frames, align 4
-  %ADD22 = add i32 %"$frames", 1
-  store i32 %ADD22, i32* %frames, align 4
-  br label %if11
-
-if11:                                             ; preds = %endloop2
-  %"$frames23" = load i32, i32* %frames, align 4
-  %GT = icmp sgt i32 %"$frames23", 180
-  br i1 %GT, label %if11.then, label %endif3
-
-if11.then:                                        ; preds = %if11
+if12.then:                                        ; preds = %if12
   store i1 false, i1* %running, align 1
   br label %endif3
 
-endif3:                                           ; preds = %if11.then, %if11
-  br label %while8
+endif3:                                           ; preds = %if12.then, %if12
+  br label %while11
 
-endloop4:                                         ; preds = %while8
+endloop4:                                         ; preds = %while11
+  call void @SDL_Delay(i32 16)
+  %"$frames" = load i32, i32* %frames, align 4
+  %ADD27 = add i32 %"$frames", 1
+  store i32 %ADD27, i32* %frames, align 4
+  br label %if13
+
+if13:                                             ; preds = %endloop4
+  %"$frames28" = load i32, i32* %frames, align 4
+  %GT = icmp sgt i32 %"$frames28", 180
+  br i1 %GT, label %if13.then, label %endif5
+
+if13.then:                                        ; preds = %if13
+  store i1 false, i1* %running, align 1
+  br label %endif5
+
+endif5:                                           ; preds = %if13.then, %if13
+  br label %while10
+
+endloop6:                                         ; preds = %while10
   call void @SDL_Quit()
-  %"$frames24" = load i32, i32* %frames, align 4
-  %call.snprintf = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.1, i32 0, i32 0), i32 %"$frames24")
+  %"$frames29" = load i32, i32* %frames, align 4
+  %call.snprintf = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.3, i32 0, i32 0), i32 %"$frames29")
   store i32 %call.snprintf, i32* %format.size, align 4
   %"$format.size" = load i32, i32* %format.size, align 4
-  %ADD25 = add i32 %"$format.size", 1
-  %AS26 = sext i32 %ADD25 to i64
-  %call.calloc = call i8* @calloc(i64 %AS26, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  %ADD30 = add i32 %"$format.size", 1
+  %AS31 = sext i32 %ADD30 to i64
+  %call.calloc = call i8* @calloc(i64 %AS31, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
   store i8* %call.calloc, i8** %format.text, align 8
   %"$format.text" = load i8*, i8** %format.text, align 8
-  %call.snprintf27 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS26, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.1, i32 0, i32 0), i32 %"$frames24")
-  %"$format.size28" = load i32, i32* %format.size, align 4
-  %ADD29 = add i32 %"$format.size28", 1
-  %"$format.text30" = load i8*, i8** %format.text, align 8
-  %"$format.size31" = load i32, i32* %format.size, align 4
-  %0 = insertvalue %String zeroinitializer, i8* %"$format.text30", 0
-  %1 = insertvalue %String %0, i32 %"$format.size31", 1
-  %2 = insertvalue %String %1, i32 %ADD29, 2
+  %call.snprintf32 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS31, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.3, i32 0, i32 0), i32 %"$frames29")
+  %"$format.size33" = load i32, i32* %format.size, align 4
+  %ADD34 = add i32 %"$format.size33", 1
+  %"$format.text35" = load i8*, i8** %format.text, align 8
+  %"$format.size36" = load i32, i32* %format.size, align 4
+  %0 = insertvalue %String zeroinitializer, i8* %"$format.text35", 0
+  %1 = insertvalue %String %0, i32 %"$format.size36", 1
+  %2 = insertvalue %String %1, i32 %ADD34, 2
   call void @"io::out"(%String %2)
   ret i32 0
 }
@@ -12888,6 +12933,10 @@ declare i8* @calloc(i64, i64)
 declare i8* @memcpy(i8*, i8*, i64)
 
 declare void @free(i8*)
+
+declare i32 @dprintf(i32, i8*, ...)
+
+declare void @exit(i32)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```

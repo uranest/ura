@@ -11,6 +11,7 @@
 #include "./header.h"
 
 GlobalUra ura;
+GlobalUcg ucg;
 
 /*
 + parse args
@@ -20,22 +21,480 @@ GlobalUra ura;
 + print ast
 */
 
+/* ============================================================ */
+/*  COMPILER                                                  */
+/* ============================================================ */
 
-void tokenize_range(int start, int end) {
+// TABLES
+Keyword keywords[] = {
+    // clang-format off
+    { "void",     { .type = VOID,  .is_type = true } },
+
+    // Signed integers
+    { "bool",     { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
+    { "i1",       { .type = INT,   .is_type = true, .bits = 1 } },
+    { "char",     { .type = INT,   .is_type = true, .bits = 8 } },
+    { "i8",       { .type = INT,   .is_type = true, .bits = 8 } },
+    { "i16",      { .type = INT,   .is_type = true, .bits = 16 } },
+    { "i32",      { .type = INT,   .is_type = true, .bits = 32 } },
+    { "i64",      { .type = INT,   .is_type = true, .bits = 64 } },
+    { "i128",     { .type = INT,   .is_type = true, .bits = 128 } },
+    { "i256",     { .type = INT,   .is_type = true, .bits = 256 } },
+
+    // Unsigned integers
+    { "u8",       { .type = INT,   .is_type = true, .bits = 8,   .is_uint = true } },
+    { "u16",      { .type = INT,   .is_type = true, .bits = 16,  .is_uint = true } },
+    { "u32",      { .type = INT,   .is_type = true, .bits = 32,  .is_uint = true } },
+    { "u64",      { .type = INT,   .is_type = true, .bits = 64,  .is_uint = true } },
+    { "u128",     { .type = INT,   .is_type = true, .bits = 128, .is_uint = true } },
+    { "u256",     { .type = INT,   .is_type = true, .bits = 256, .is_uint = true } },
+
+	// Unicode
+    { "unic",     { .type = INT,   .is_type = true, .bits = 21 } },
+
+    // Floating-point
+    { "f16",      { .type = FLOAT, .is_type = true, .bits = 16 } },
+    { "f32",      { .type = FLOAT, .is_type = true, .bits = 32 } },
+    { "f64",      { .type = FLOAT, .is_type = true, .bits = 64 } },
+    { "f80",      { .type = FLOAT, .is_type = true, .bits = 80 } },
+    { "f128",     { .type = FLOAT, .is_type = true, .bits = 128 } },
+
+    // Boolean values
+	{ "True",     { .type = INT,   .is_uint = true, .bits = 1, .num = "1" } },
+    { "False",    { .type = INT,   .is_uint = true, .bits = 1, .num = "0" } },
+
+    // Declarations and definitions
+    { "struct",   { .type = STRUCT } }, { "enum",     { .type = ENUM } },
+    { "fn",       { .type = FN_DEC } },
+    { "proto",    { .type = PROTO } },
+    { "operator", { .type = OPERATOR } },
+    { "template", { .type = TEMPLATE } },
+    { "pub",      { .type = PUB } },
+    { "use",      { .type = USE } },
+    { "link",     { .type = LINK } },
+    { "mod",      { .type = MODULE } },
+
+    // Operators and conditions
+    { "and",      { .type = AND_LIT } }, { "or",       { .type = OR_LIT } },
+    { "not",      { .type = NOT } },     { "is",       { .type = EQ } },
+    { "as",       { .type = AS } },
+
+    // Control flow
+    { "if",       { .type = IF } },      { "elif",     { .type = ELIF } },
+    { "else",     { .type = ELSE } },
+    { "while",    { .type = LOOP } },
+    { "for",      { .type = FOR } },     { "in",       { .type = IN } },
+    { "break",    { .type = BRK } },     { "continue", { .type = CNT } },
+    { "match",    { .type = MATCH } },
+    { "case",     { .type = CASE } },    { "default",  { .type = DEFAULT } },
+    { "return",   { .type = RETURN } },
+    { "try",      { .type = TRY } },     { "catch",    { .type = CATCH } },
+    { "throw",    { .type = THROW } },
+
+    // Other keywords
+    { "null",     { .type = ZERO } },
+    { "from",     { .type = FROM } },
+    { "self",     { .type = SELF, .name = "self" } },
+
+    // Macros
+    { "@if",      { .type = MACRO_IF } },      { "@elif",    { .type = MACRO_ELIF } },
+    { "@else",    { .type = MACRO_ELSE } },
+    { "@error",   { .type = MACRO_ERROR } },
+    { "@name",    { .type = MACRO_NAME } },
+    { "@version", { .type = MACRO_VERSION } },
+    { "@entry",   { .type = MACRO_ENTRY } },
+    { "@script",  { .type = MACRO_SCRIPT } },
+    { "@dep",     { .type = MACRO_DEPENDENCY } },
+    { "@url",     { .type = MACRO_URL } },
+    { "@cmd",     { .type = MACRO_CMD } },
+    { "@path",    { .type = MACRO_PATH } },
+
+    { NULL },
+    // clang-format on
+};
+
+Keyword specials[] = {
+    // clang-format off
+    // Delimiters
+    { "(",   { .type = LPARENT } },       { ")",   { .type = RPARENT } },
+    { "[",   { .type = LBRACK } },        { "]",   { .type = RBRACK } },
+    { "{",   { .type = LCBRACK } },       { "}",   { .type = RCBRACK } },
+    { "::",  { .type = DOUBLE_DOTS } },   { ":",   { .type = DOTS } },
+    { "...", { .type = VARIADIC } },      { ".",   { .type = DOT } },
+    { ",",   { .type = COMA } },
+
+    // Assignment
+    { "=",   { .type = ASSIGN } },
+    { "+=",  { .type = ADD_ASSIGN } },    { "-=",  { .type = SUB_ASSIGN } },
+    { "*=",  { .type = MUL_ASSIGN } },    { "/=",  { .type = DIV_ASSIGN } },
+    { "%=",  { .type = MOD_ASSIGN } },
+    { "<<=", { .type = LSHIFT_ASSIGN } }, { ">>=", { .type = RSHIFT_ASSIGN } },
+    { "&=",  { .type = BAND_ASSIGN } },   { "|=",  { .type = BOR_ASSIGN } },
+    { "^=",  { .type = BXOR_ASSIGN } },
+
+    // Arithmetic
+    { "+",   { .type = ADD } },           { "-",   { .type = SUB } },
+    { "*",   { .type = MUL } },           { "/",   { .type = DIV } },
+    { "%",   { .type = MOD } },
+
+    // Comparison
+    { "==",  { .type = EQ } },            { "!=",  { .type = NQ } },
+    { ">=",  { .type = GE } },            { "<=",  { .type = LE } },
+    { ">",   { .type = GT } },            { "<",   { .type = LT } },
+
+    // Bitwise and logical
+    { "&&",  { .type = AND } },           { "||",  { .type = OR } },
+    { "&",   { .type = REF } },           { "|",   { .type = BOR } },
+    { "^",   { .type = BXOR } },
+    { "<<",  { .type = LSHIFT } },        { ">>",  { .type = RSHIFT } },
+    { "!",   { .type = NOT } },           { "~",   { .type = BNOT } },
+
+    // Other
+    { "$",   { .type = FORMAT } },
+
+    { NULL },
+    // clang-format on
+};
+
+int precedence[LAST + 1] = {
+    // clang-format off
+    // Assignment
+    [ASSIGN] = 1,
+    [ADD_ASSIGN] = 1,  [SUB_ASSIGN] = 1,  [MUL_ASSIGN] = 1,
+    [DIV_ASSIGN] = 1,   [MOD_ASSIGN] = 1,
+    [BAND_ASSIGN] = 1, [BOR_ASSIGN] = 1,  [BXOR_ASSIGN] = 1,
+    [LSHIFT_ASSIGN] = 1, [RSHIFT_ASSIGN] = 1,
+
+    // Logical
+    [OR] = 11,          [AND] = 12,
+    [OR_LIT] = 11,      [AND_LIT] = 12,
+
+    // Comparison
+    [EQ] = 21,           [NQ] = 21,
+    [GT] = 22,           [LT] = 22,       [GE] = 22,       [LE] = 22,
+
+    // Bitwise
+    [BOR] = 23,          [BXOR] = 24,     [BAND] = 25,
+    [LSHIFT] = 28,       [RSHIFT] = 28,
+
+    // Arithmetic
+    [ADD] = 30,          [SUB] = 30,
+    [MUL] = 31,          [DIV] = 31,      [MOD] = 31,
+
+    // Cast
+    [AS] = 35,
+
+    // Access
+    [DOT] = 51,          [DOUBLE_DOTS] = 51, [LBRACK] = 51,
+    // clang-format on
+};
+
+char *escaped[256] = {
+    // clang-format off
+    // Escape sequences
+    ['n'] = "\n",   ['t'] = "\t",   ['r'] = "\r",   ['b'] = "\b",
+    ['f'] = "\f",   ['v'] = "\v",   ['a'] = "\a",   ['?'] = "\?",
+    ['0'] = "\0",   ['"'] = "\"",   ['\''] = "\'",  ['\\'] = "\\",
+    ['e'] = "\033",
+
+    // Braces
+    ['{'] = "{",    ['}'] = "}",
+
+    // Escape display strings
+    ['\n'] = "\\n", ['\t'] = "\\t", ['\r'] = "\\r", ['\0'] = "\\0",
+    // clang-format on
+};
+
+// TOKENIZER
+Token *new_token(Type type, int s, int e) {
+    Token *new = arena_alloc(1, sizeof(Token));
+    new->type = type;
+    new->filename = ura.file->path;
+    new->line = ura.line;
+    new->space = ura.space;
+    new->s = s;
+    new->e = e;
+
+#if DEBUG
+    static int debug_index;
+    new->tk_index = ++debug_index;
+    // if(new->tk_index == 125) {
+    // 	raise(SIGSEGV);
+    // }
+    print("new token %k\n", new);
+#endif
+    append(ura.file->tokens, new);
+    append(ura.tokens, new);
+    return new;
+}
+
+int lex_quoted(char *buff, int s, int e) {
+    char quote = buff[s];
+    int e1 = s + 1;
+    char *text = NULL;
+    int count = 0;
+
+    while (e1 < e && buff[e1] && buff[e1] != '\n') {
+        bool has_next = e1 + 1 < e;
+        if (has_next && buff[e1] == '\\') {
+            e1 += 2;
+            continue;
+        }
+        if (buff[e1] != quote) {
+            e1++;
+            continue;
+        }
+
+        int next = e1 + 1;
+        while (next < e && isspace((unsigned char)buff[next]))
+            next++;
+        bool is_quote_next = next < e && buff[next] == '"';
+        bool is_below = memchr(buff + e1 + 1, '\n', next - e1 - 1) != NULL;
+        bool joins = quote == '"' && is_quote_next && is_below;
+        if (!joins) {
+            e1++;
+            goto closed;
+        }
+        e1 = next + 1;
+    }
+    ucg_error(s, e1, "unterminated %c", quote);
+    ucg_help("close it with %c on the same line", quote);
+    goto done;
+
+closed:
+    // the content without the quotes, escapes decoded
+    text = arena_alloc(e1 - s, sizeof(char));
+    int i = s + 1;
+    int e2 = e1 - 1;
+    while (i < e2) {
+        // a closing quote: jump to the content of the joined string
+        if (buff[i] == '"' && i + 1 < e2) {
+            i = strchr(buff + i + 1, '"') - buff + 1;
+            continue;
+        }
+        if (buff[i] != '\\' || i + 1 == e2) {
+            text[count++] = buff[i++];
+            continue;
+        }
+        char *escape = escaped[(unsigned char)buff[i + 1]];
+        if (escape == NULL)
+            ucg_error(i, i + 2, "unknown escape '\\%c'", buff[i + 1]);
+        if (escape != NULL)
+            text[count++] = escape[0];
+        i += 2;
+    }
+
+    if (quote == '"') {
+        new_token(STRING_VALUE, s, e1)->string = text;
+        goto done;
+    }
+
+    // a character is the number of its UTF-8 code point
+    unsigned char *b = (unsigned char *)text;
+    int length = 1;
+    int value = b[0];
+    if (b[0] >= 0xC0) {
+        length = 2;
+        value = b[0] & 0x1F;
+    }
+    if (b[0] >= 0xE0) {
+        length = 3;
+        value = b[0] & 0x0F;
+    }
+    if (b[0] >= 0xF0) {
+        length = 4;
+        value = b[0] & 0x07;
+    }
+    for (int k = 1; k < length && b[k]; k++)
+        value = value * 64 + (b[k] & 0x3F);
+
+    Token *token = new_token(INT, s, e1);
+    token->num = format("%d", value);
+    token->bits = 8;
+    if (length > 1)
+        token->bits = 21;
+
+done:
+    // counted e2: a token keeps the line it starts on
+    for (int k = s; k < e1; k++)
+        ura.line += buff[k] == '\n';
+    return e1;
+}
+
+
+int lex_number(char *buff, int s, int e) {
+    int e1 = s;
+    do {
+        e1++;
+    } while (e1 < e && isdigit((unsigned char)buff[e1]));
+
+    bool has_dot = e1 + 1 < e && buff[e1] == '.';
+    bool is_float = has_dot && isdigit((unsigned char)buff[e1 + 1]);
+    if (is_float) {
+        do {
+            e1++;
+        } while (e1 < e && isdigit((unsigned char)buff[e1]));
+    }
+
+    bool has_sign = e1 + 1 < e && strchr2("+-", buff[e1 + 1]);
+    int digit_at = e1 + 1;
+    if (has_sign)
+        digit_at = e1 + 2;
+    bool is_mark = e1 < e && strchr2("eE", buff[e1]);
+    bool has_digit = digit_at < e && isdigit((unsigned char)buff[digit_at]);
+    if (is_mark && has_digit) {
+        is_float = true;
+        e1 = digit_at;
+        do {
+            e1++;
+        } while (e1 < e && isdigit((unsigned char)buff[e1]));
+    }
+    int e2 = e1;
+
+    bool has_u = e1 < e && buff[e1] == 'u';
+    bool is_uint = !is_float && has_u;
+    if (is_uint)
+        e1++;
+
+    bool has_width = e1 < e && buff[e1] == 'f';
+    int bits = 0;
+    if (has_width) {
+        is_float = true;
+        e1++;
+        while (e1 < e && isdigit((unsigned char)buff[e1]))
+            bits = bits * 10 + (buff[e1++] - '0');
+    }
+
+    Type type = INT;
+    if (is_float)
+        type = FLOAT;
+    Token *token = new_token(type, s, e1);
+    token->num = strndup2(buff + s, e2 - s);
+    token->is_uint = is_uint;
+
+    if (is_float) {
+        // a bare `f` is f32, no suffix at all is f64
+        if (bits == 0)
+            bits = 32;
+        if (!has_width)
+            bits = 64;
+        token->bits = bits;
+
+        bool is_common = bits == 16 || bits == 32 || bits == 64;
+        bool is_wide = bits == 80 || bits == 128;
+        if (!is_common && !is_wide) {
+            ucg_error(s, e1, "invalid float width f%d", bits);
+            ucg_help("use f16, f32, f64, f80 or f128");
+        }
+        return e1;
+    }
+
+    // an integer gets the first width it fits in
+    int widths[] = { 32, 64, 128, 256 };
+    char *signed_limits[] = {
+        "2147483648",
+        "9223372036854775808",
+        "170141183460469231731687303715884105728",
+        "5789604461865809771178549250434395392663499233282028201972879200395656481996"
+        "8",
+    };
+    char *unsigned_limits[] = {
+        "4294967296",
+        "18446744073709551616",
+        "340282366920938463463374607431768211456",
+        "11579208923731619542357098500868790785326998466564056403945758400791312963993"
+        "6",
+    };
+    char *digits = token->num;
+    while (*digits == '0')
+        digits++;
+
+    for (int i = 0; i < 4; i++) {
+        char *limit = signed_limits[i];
+        if (is_uint)
+            limit = unsigned_limits[i];
+        bool is_shorter = strlen(digits) < strlen(limit);
+        bool is_same_size = strlen(digits) == strlen(limit);
+        bool is_lower = is_same_size && strcmp(digits, limit) < 0;
+        if (is_shorter || is_lower) {
+            token->bits = widths[i];
+            return e1;
+        }
+    }
+    ucg_error(s, e1, "integer %s is too big", token->num);
+    ucg_help("the biggest integer is 256 bits");
+    return e1;
+}
+
+int lex_id(char *buff, int s, int e) {
+    int e1 = s + 1;
+    while (e1 < e) {
+        bool is_part = isalnum((unsigned char)buff[e1]) || buff[e1] == '_';
+        if (!is_part)
+            break;
+        e1++;
+    }
+
+    Token *token = new_token(ID, s, e1);
+    for (int i = 0; keywords[i].value; i++) {
+        char *value = keywords[i].value;
+        bool same_size = e1 - s == (int)strlen(value);
+        if (same_size && strncmp2(buff + s, value, e1 - s)) {
+            *token = keywords[i].token;
+            break;
+        }
+    }
+    if (token->type == ID)
+        token->name = strndup2(buff + s, e1 - s);
+
+    token->filename = ura.file->path;
+    token->line = ura.line;
+    token->space = ura.space;
+    token->s = s;
+    token->e = e1;
+
+    return e1;
+}
+
+// the longest symbol that matches
+int lex_special(char *buff, int s, int e) {
+    int found = -1;
+    int found_size = 0;
+
+    for (int i = 0; specials[i].value; i++) {
+        int size = (int)strlen(specials[i].value);
+        bool is_longer = size > found_size && size <= e - s;
+        if (is_longer && strncmp2(specials[i].value, buff + s, size)) {
+            found = i;
+            found_size = size;
+        }
+    }
+
+    if (found < 0) {
+        ucg_error(s, s + 1, "unexpected '%c'", buff[s]);
+        return s + 1;
+    }
+
+    Type type = specials[found].token.type;
+    new_token(type, s, s + found_size);
+
+    if (type == DOTS)
+        ura.space++;
+
+    return s + found_size;
+}
+
+void tokenize_range(int s, int e) {
     char *buff = ura.file->buff;
-    int s = start;
 
-    while (s < end && buff[s]) {
+    while (s < e && buff[s]) {
         char c = buff[s];
-        int e = s;
 
         if (c == '\n') {
-            e = s + 1;
-            while (e < end && buff[e] == ' ')
-                e++;
+            int indent = strspn(buff + s + 1, " ");
             ura.line++;
-            ura.space = align_space(e - s - 1);
-            s = e;
+            ura.space = (indent + TAB - 1) / TAB;
+            s += 1 + indent;
             continue;
         }
         if (isspace((unsigned char)c)) {
@@ -43,50 +502,124 @@ void tokenize_range(int start, int end) {
             continue;
         }
         if (strncmp2(buff + s, "//", 2)) {
-            while (e < end && buff[e] != '\n')
-                e++;
+            s += strcspn(buff + s, "\n");
+            continue;
+        }
+
+        bool is_block = strncmp2(buff + s, "/*", 2);
+        char *closing = NULL;
+        if (is_block)
+            closing = strstr(buff + s + 2, "*/");
+        if (is_block && closing == NULL) {
+            ucg_error(s, s + 2, "unterminated comment");
+            ucg_help("close it with */");
             s = e;
             continue;
         }
-        if (strncmp2(buff + s, "/*", 2)) {
-            e = s + 2;
-            int line = 0;
-            while (e < end && !strncmp2(buff + e, "*/", 2)) {
-                if (buff[e] == '\n')
-                    line++;
-                e++;
-            }
-            if (e == end) {
-                ucg_error(
-                    ura.file, s, s + 2, "unterminated comment", "close it with */"
-                );
-                continue;
-            }
-            e += 2;
-            ura.line += line;
-            s = e;
+        while (is_block && buff + s < closing)
+            ura.line += buff[s++] == '\n';
+        if (is_block) {
+            s += 2;
             continue;
         }
+
         if (c == '"' || c == '\'') {
-            s = lex_quoted(buff, s, end);
+            s = lex_quoted(buff, s, e);
             continue;
         }
         if (isdigit((unsigned char)c)) {
-            s = lex_number(buff, s, end);
+            s = lex_number(buff, s, e);
             continue;
         }
+        bool is_letter = isalpha((unsigned char)c) || c == '_';
         bool is_at = c == '@' && isalpha((unsigned char)buff[s + 1]);
-        if (isalpha((unsigned char)c) || c == '_' || is_at) {
-            s = lex_id(buff, s, end);
+        if (is_letter || is_at) {
+            s = lex_id(buff, s, e);
             continue;
         }
-        s = lex_special(buff, s, end);
+        s = lex_special(buff, s, e);
     }
 }
 
+// USE
+// tokenizes a file once. false: the file can't be opened
+bool ura_use_file(char *path) {
+    ucgFile *file = open_file(path);
+    if (file == NULL)
+        return false;
+    if (file->parsed)
+        return true;
+    file->parsed = true;
+
+    ura.file = file;
+    ura.line = 1;
+    ura.space = 0;
+    tokenize_range(0, file->len);
+    return true;
+}
+
+// ERRORS
+void ucg_report_errors(void) {
+    if (ucg.errors_count == 0)
+        return;
+    for (int i = 0; i < ucg.errors_count; i++) {
+        UcgError *error = &ucg.errors[i];
+        eprint("%s: %s\n", RED("error"), error->msg);
+        if (error->file == NULL)
+            goto show_help;
+
+        // the path, relative when the file is under the current folder
+        char *path = error->file->path;
+        char *cwd = getcwd2();
+        size_t cwd_size = strlen(cwd);
+        bool has_prefix = strncmp2(path, cwd, cwd_size);
+        if (has_prefix && path[cwd_size] == '/')
+            path += cwd_size + 1;
+
+        // the line holding the error, with carets under it
+        // s, e: the error. s1, e1: the line holding it
+        char *buff = error->file->buff;
+        int s = error->s;
+        int e = error->e;
+        if (e <= s)
+            e = s + 1;
+        int line = 1;
+        for (int j = 0; j < s; j++)
+            line += buff[j] == '\n';
+        int s1 = s;
+        while (s1 > 0 && buff[s1 - 1] != '\n')
+            s1--;
+        int e1 = s;
+        while (buff[e1] && buff[e1] != '\n')
+            e1++;
+        int col = s - s1;
+        int width = snprintf(NULL, 0, "%d", line);
+
+        eprint("at %s:%d:%d\n", path, line, col + 1);
+        eprint("%*s |\n", width, "");
+        eprint("%d | %.*s\n", line, e1 - s1, buff + s1);
+        eprint("%*s | %*s", width, "", col, "");
+        for (int j = s; j < e; j++)
+            eprint(RED("^"));
+        eprint("\n");
+
+    show_help:
+        if (error->help)
+            eprint("%s: %s\n", CYAN("help"), error->help);
+    }
+
+    char *plural = "";
+    if (ucg.errors_count > 1)
+        plural = "s";
+    eprint(RED("aborting") " due to %d error%s\n", (int)ucg.errors_count, plural);
+    exit(1);
+}
+
+// MAIN
 int main(int ac, char **av) {
     atexit(arena_free);
     arena_reserve(10000);
+
     // PARSE ARGS
     for (int i = 1; i < ac; i++) {
         char *arg = av[i];
@@ -97,86 +630,69 @@ int main(int ac, char **av) {
         bool is_help = strcmp2(arg, "-help") || strcmp2(arg, "-h");
         bool is_version = strcmp2(arg, "-version") || strcmp2(arg, "-v");
         if (is_help) {
-            char *compile_flags[][2] = {
-                { "-tokens", "print the tokens" },
-                { "-ast", "write the analyzed tree to <name>.ast" },
-                { "-ucg", "write the ucg instructions to <name>.ucg" },
-                { "-ll", "write the LLVM IR to <name>.ll" },
-                { NULL, NULL },
-            };
-
-            help("compile files into an executable named after the first one:\n");
-            help("  ura <file>.ura [more.ura] [flags]\n");
-            help("\n");
-            help("flags:\n");
-            for (int i = 0; compile_flags[i][0]; i++) {
-                help("  %-12s%s\n", compile_flags[i][0], compile_flags[i][1]);
-            }
-            help("\n");
-            help("projects (ura.conf):\n");
-            help("  ura init <name>         create a project\n");
-            help("  ura deps install        get the dependencies\n");
-            help("  ura deps add <name>[@version] [repo url | ./folder]\n");
             help(
+                "compile files into an executable named after the first one:\n"
+                "  ura <file>.ura [more.ura] [flags]\n"
+                "\n"
+                "flags:\n"
+                "  -tokens     print the tokens\n"
+                "  -ast        write the analyzed tree to <name>.ast\n"
+                "  -ucg        write the ucg instructions to <name>.ucg\n"
+                "  -ll         write the LLVM IR to <name>.ll\n"
+                "\n"
+                "projects (ura.conf):\n"
+                "  ura init <name>         create a project\n"
+                "  ura deps install        get the dependencies\n"
+                "  ura deps add <name>[@version] [repo url | ./folder]\n"
                 "                          add a dependency (no url: "
                 "ura-computing/ura-<name>)\n"
-            );
-            help(
                 "  ura deps update [name]  move dependencies to their latest version\n"
-            );
-            help("  ura deps remove <name>[@version] ...\n");
-            help(
+                "  ura deps remove <name>[@version] ...\n"
                 "                          remove dependencies (no version: every "
                 "version)\n"
+                "  ura deps list           show the dependencies\n"
+                "  ura <script>            run a @script (run, build, ...)\n"
+                "\n"
+                "  ura -version / -v       print the ura and LLVM versions\n"
+                "  ura -help / -h          show this help\n"
             );
-            help("  ura deps list           show the dependencies\n");
-            help("  ura <script>            run a @script (run, build, ...)\n");
-            help("\n");
-            help("  ura -version / -v       print the ura and LLVM versions\n");
-            help("  ura -help / -h          show this help\n");
         }
         if (is_version)
             help("ura %s (LLVM %s)\n", URA_VERSION, LLVM_VERSION_STRING);
         if (is_help || is_version)
             exit(0);
-        if (strcmp2(arg, "-tokens"))
+        if (strcmp2(arg, "-tokens")) {
             ura.print_tokens = true;
-        else if (strcmp2(arg, "-ast"))
-            ura.print_tree = true;
-        else if (strcmp2(arg, "-ucg"))
-            ura.print_insts = true;
-        else if (strcmp2(arg, "-ll"))
-            ura.print_ll = true;
-        else { // clang-format off
-			// TODO: check this one, need to take the actual file name
-            ucg_error( NULL, 0, 0,
-                format("unknown flag %s", arg),
-                "ura main.ura "
-                "-tokens -ast -ucg -ll"
-            ); // clang-format on
+            continue;
         }
+        if (strcmp2(arg, "-ast")) {
+            ura.print_tree = true;
+            continue;
+        }
+        if (strcmp2(arg, "-ucg")) {
+            ura.print_insts = true;
+            continue;
+        }
+        if (strcmp2(arg, "-ll")) {
+            ura.print_ll = true;
+            continue;
+        }
+        // TODO: check this one, need to take the actual file name
+        ucg_fail("unknown flag %s", arg);
+        ucg_help("ura main.ura -tokens -ast -ucg -ll");
     }
-    if (ura.paths_count == 0)
-        ucg_error(NULL, 0, 0, "expected a .ura file", "ura main.ura");
+    if (ura.paths_count == 0) {
+        ucg_fail("expected a .ura file");
+        ucg_help("ura main.ura");
+    }
     ucg_report_errors();
 
     // TOKENIZE
     for (int i = 0; i < ura.paths_count; i++) {
         char *path = ura.paths[i];
-        ucgFile *file = open_file(path);
-        if (file == NULL) {
-            ucg_error(NULL, 0, 0, format("can't open %s", path), "check the path");
-            continue;
-        }
-        ura.file = file;
-        ura.line = 1;
-        ura.space = 0;
-
-        if (!file->parsed)
-            tokenize_range(0, file->len);
-        else {
-            // TODO: handle this one
-            assert(0);
+        if (!ura_use_file(path)) {
+            ucg_fail("can't open %s", path);
+            ucg_help("check the path");
         }
     }
     ucg_report_errors();
@@ -184,6 +700,670 @@ int main(int ac, char **av) {
     new_token(LAST, ura.file->len, ura.file->len);
 
 #if DEBUG
-    print_tokens(NULL);
+    for (int i = 0; ura.print_tokens && i < ura.tokens_count; i++) {
+        Token *token = ura.tokens[i];
+        bool is_new_line = i == 0 || token->line != ura.tokens[i - 1]->line;
+        if (is_new_line)
+            print("%8d│ ", token->line);
+        if (!is_new_line)
+            print("        │ ");
+        print("%k\n", token);
+    }
+    if (ura.print_tokens)
+        print("\n");
 #endif
+    return 0;
+}
+
+/* ============================================================ */
+/*  HELPERS                                                   */
+/* ============================================================ */
+
+// ARENA ALLOCATOR
+Arena *arena_head;
+Arena *arena_curr;
+size_t heap_size;
+
+Arena *new_arena(size_t size) {
+    Arena *new = calloc(1, sizeof(Arena));
+    if (new == NULL) {
+        eprint("%s:%d calloc failed\n", FILE, LINE);
+        exit(1);
+    }
+    new->buff = calloc(size, 1);
+    if (new->buff == NULL) {
+        eprint("%s:%d calloc failed\n", FILE, LINE);
+        exit(1);
+    }
+    new->size = size;
+    heap_size += (sizeof(Arena) + size);
+    return new;
+}
+
+void arena_reserve(size_t size) {
+    bool has_arena = arena_curr != NULL;
+    bool has_room = has_arena && arena_curr->size - arena_curr->used >= size;
+    if (has_room)
+        return;
+
+    Arena *new = new_arena((size + 16 - 1) / 16 * 16);
+    if (arena_head == NULL)
+        arena_head = new;
+    if (arena_curr != NULL)
+        arena_curr->next = new;
+    arena_curr = new;
+}
+
+void *arena_alloc(size_t asked_count, size_t asked_size) {
+    size_t asked = asked_count * asked_size;
+    asked = (asked + 16 - 1) / 16 * 16;
+
+    bool is_empty = arena_head == NULL;
+    bool is_full = is_empty || arena_curr->used + asked >= arena_curr->size;
+    if (is_full) {
+        size_t size = 1 << 8;
+        if (arena_curr != NULL)
+            size = arena_curr->size << 1;
+        while (size < asked)
+            size <<= 1;
+        Arena *new = new_arena(size);
+        if (arena_head == NULL)
+            arena_head = new;
+        if (arena_curr != NULL)
+            arena_curr->next = new;
+        arena_curr = new;
+    }
+    void *memory = arena_curr->buff + arena_curr->used;
+    arena_curr->used += asked;
+    return memory;
+}
+
+void arena_free() {
+    Arena *arena = arena_head;
+    while (arena != NULL) {
+        Arena *next = arena->next;
+        free(arena->buff);
+        free(arena);
+        arena = next;
+    }
+    arena_head = NULL;
+    arena_curr = NULL;
+}
+
+size_t arena_size() {
+    return heap_size;
+}
+
+// STRING
+char *strdup2(char *str) {
+    char *copy = arena_alloc(strlen(str) + 1, sizeof(char));
+    strcpy(copy, str);
+    return copy;
+}
+
+char *strndup2(char *str, size_t count) {
+    char *copy = arena_alloc(count + 1, sizeof(char));
+    strncpy(copy, str, count);
+    return copy;
+}
+
+bool strcmp2(char *left, char *right) {
+    return strcmp(left, right) == 0;
+}
+
+bool strncmp2(char *left, char *right, size_t count) {
+    return strncmp(left, right, count) == 0;
+}
+
+bool ends_with(char *str, char *suffix) {
+    size_t size = strlen(str);
+    size_t suffix_size = strlen(suffix);
+    bool fits = size >= suffix_size;
+    return fits && strcmp(str + size - suffix_size, suffix) == 0;
+}
+
+bool strchr2(char *str, int to_find) {
+    return to_find != '\0' && strchr(str, to_find) != NULL;
+}
+
+// FILESYSTEM
+char *getcwd2(void) {
+    char *path = getcwd(NULL, 0);
+    if (path == NULL) {
+        eprint("%s:%d getcwd failed\n", FILE, LINE);
+        exit(1);
+    }
+    char *copy = strdup2(path);
+    free(path);
+    return copy;
+}
+
+char *home2(void) {
+    char *home = getenv("HOME");
+    if (home == NULL)
+        home = getenv("USERPROFILE");
+    if (home == NULL)
+        home = ".";
+    return home;
+}
+
+char *dirname2(char *path) {
+    return dirname(strdup2(path));
+}
+
+char *realpath2(char *path) {
+    char *real = realpath(path, NULL);
+    if (real == NULL)
+        return path;
+    char *copy = strdup2(real);
+    free(real);
+    return copy;
+}
+
+void write_file(char *path, char *text) {
+    ioFile fp = fopen(path, "w");
+    if (fp == NULL) {
+        eprint("%s:%d can't write %s\n", FILE, LINE, path);
+        exit(1);
+    }
+    fputs(text, fp);
+    fclose(fp);
+}
+
+void mkdir2(char *path) {
+    if (mkdir(path, 0755) != 0 && errno != EEXIST) {
+        eprint("%s:%d mkdir failed\n", FILE, LINE);
+        exit(1);
+    }
+}
+
+void symlink2(char *target, char *path) {
+#if WINDOWS_MACHINE
+    DWORD flags =
+        SYMBOLIC_LINK_FLAG_DIRECTORY | SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE;
+    RemoveDirectoryA(path);
+    bool is_linked = CreateSymbolicLinkA(path, target, flags) != 0;
+#else
+    unlink(path);
+    bool is_linked = symlink(target, path) == 0;
+#endif
+    if (!is_linked) {
+        eprint("%s:%d can't link %s to %s\n", FILE, LINE, path, target);
+        exit(1);
+    }
+}
+
+void remove2(char *path) {
+    char *command[] = { "rm", "-rf", path, NULL };
+    run_command(command, NULL);
+}
+
+char **readdir2(char *path) {
+    DIR *dir = opendir(path);
+    expand(char *, names);
+    zero_init(names);
+
+    struct dirent *entry = readdir(dir);
+    while (entry != NULL) {
+        if (entry->d_name[0] != '.')
+            append(names, strdup2(entry->d_name));
+        entry = readdir(dir);
+    }
+    closedir(dir);
+    return names;
+}
+
+int run_command(char **argv, char *out_path) {
+    pid_t pid = fork();
+    if (pid == 0) {
+        int quiet = open("/dev/null", O_WRONLY);
+        int out = quiet;
+        if (out_path != NULL)
+            out = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        dup2(out, 1);
+        dup2(quiet, 2);
+        execvp(argv[0], argv);
+        _exit(127);
+    }
+    int status;
+    waitpid(pid, &status, 0);
+    if (!WIFEXITED(status))
+        return 1;
+    return WEXITSTATUS(status);
+}
+
+// IO
+// reads a file once; tabs become spaces so that columns match what is shown
+ucgFile *open_file(char *path) {
+    char *real = realpath2(path);
+    for (int i = 0; i < ucg.files_count; i++) {
+        if (strcmp2(ucg.files[i]->path, real))
+            return ucg.files[i];
+    }
+
+    ioFile fp = fopen(real, "r");
+    if (fp == NULL)
+        return NULL;
+    fseek(fp, 0, SEEK_END);
+    size_t raw_size = ftell(fp);
+    rewind(fp);
+    char *raw = arena_alloc(raw_size + 1, sizeof(char));
+    fread(raw, raw_size, sizeof(char), fp);
+    fclose(fp);
+
+    ucgFile *file = arena_alloc(1, sizeof(ucgFile));
+    file->path = real;
+    file->buff = arena_alloc(strlen(raw) * TAB + 1, sizeof(char));
+    int size = 0;
+    for (int i = 0; raw[i]; i++) {
+        if (raw[i] == '\t') {
+            memset(file->buff + size, ' ', TAB);
+            size += TAB;
+            continue;
+        }
+        file->buff[size++] = raw[i];
+    }
+    file->len = size;
+    append(ucg.files, file);
+    return file;
+}
+
+// UTILS
+__attribute__((sentinel)) bool includes(Type to_find, ...) {
+    va_list ap;
+    va_start(ap, to_find);
+    bool found = false;
+    Type type = va_arg(ap, Type);
+    while (type && !found) {
+        found = type == to_find;
+        type = va_arg(ap, Type);
+    }
+    va_end(ap);
+    return found;
+}
+
+// PRINTING
+void format_ucg(ioFile out, Ucg *ucg) {
+    if (ucg == NULL) {
+        fputs("(null)", out);
+        return;
+    }
+    if (ucg->type == VOID) {
+        fputs("void", out);
+        return;
+    }
+    if (ucg->type == INT) {
+        char kind = 'i';
+        if (ucg->is_uint)
+            kind = 'u';
+        fprintf(out, "%c%d", kind, ucg->bits);
+        return;
+    }
+    if (ucg->type == FLOAT) {
+        fprintf(out, "f%d", ucg->bits);
+        return;
+    }
+    if (ucg->type == STRUCT) {
+        fputs(ucg->name, out);
+        return;
+    }
+    if (ucg->type == REF) {
+        fputc('&', out);
+        format_ucg(out, ucg->to_ref);
+        return;
+    }
+    if (ucg->type == ARRAY) {
+        format_ucg(out, ucg->arr.elem);
+        fputc('[', out);
+        if (ucg->arr.items_count)
+            fprintf(out, "%zu", ucg->arr.items_count);
+        fputc(']', out);
+        return;
+    }
+
+    bool is_variable = ucg->type == VAR || ucg->type == PARAM;
+    bool is_named = is_variable || ucg->type == FN_DEC;
+    if (is_named && ucg->name) {
+        fprintf(out, "%s", ucg->name);
+        return;
+    }
+    if (ucg->type != VAL_CREATE) {
+        fprintf(out, "t%lu", ucg->inst_index);
+        return;
+    }
+    if (ucg->data_type->type != ARRAY) {
+        fprintf(out, "%s ", ucg->value);
+        format_ucg(out, ucg->data_type);
+        return;
+    }
+
+    // a string: every item but the closing zero
+    fputc('"', out);
+    for (int i = 0; i + 1 < ucg->arr.items_count; i++) {
+        char c = atoi(ucg->arr.items[i]->value);
+        if (c == '\n') {
+            fputs("\\n", out);
+            continue;
+        }
+        fputc(c, out);
+    }
+    fputc('"', out);
+}
+
+void format_token(ioFile out, Token *token, int pad) {
+    if (token == NULL) {
+        fputs("(null token)", out);
+        return;
+    }
+    Type type = token->type;
+    fprintf(out, "%-*s", pad, to_string(type));
+    if (token->name) {
+        fprintf(out, " %s", token->name);
+        return;
+    }
+    bool is_number = includes(type, INT, FLOAT, NULL);
+    if (is_number && token->is_type) {
+        char kind = 'i';
+        if (token->is_uint)
+            kind = 'u';
+        if (type == FLOAT)
+            kind = 'f';
+        fprintf(out, " %c%d", kind, token->bits);
+        return;
+    }
+    if (is_number) {
+        fprintf(out, " %s", token->num);
+        return;
+    }
+    if (type == STRING_VALUE)
+        fprintf(out, " \"%s\"", token->string);
+}
+
+void format_type(ioFile out, Node *type) {
+    Token *token = type->token;
+    if (token->type == ARRAY) {
+        format_type(out, type->data_type);
+        fputs("[]", out);
+        return;
+    }
+    if (token->name) {
+        fputs(token->name, out);
+        return;
+    }
+    char kind = 'i';
+    if (token->is_uint)
+        kind = 'u';
+    if (token->type == FLOAT)
+        kind = 'f';
+    fprintf(out, "%c%d", kind, token->bits);
+}
+
+void format_node(ioFile out, Node *node, char *indent, char *branch, int parent_line) {
+    Token *token = node->token;
+    bool has_parent = parent_line != -1;
+    bool has_line = has_parent && token->line != parent_line;
+
+    if (has_line)
+        fprintf(out, "%*d│ ", 8, token->line);
+    else
+        fprintf(out, "%*s│ ", 8, "");
+
+    fprintf(out, "%s%s", indent, branch);
+
+    format_token(out, token, 0);
+
+    if (node->value_type) {
+        fputc(' ', out);
+        format_type(out, node->value_type);
+    }
+    fputc('\n', out);
+
+    expand(Node *, kids);
+    zero_init(kids);
+    if (node->left)
+        append(kids, node->left);
+    for (int i = 0; i < node->children_count; i++)
+        append(kids, node->children[i]);
+    bool is_fn = includes(token->type, FN_DEC, PROTO, NULL);
+    if (node->right && !is_fn)
+        append(kids, node->right);
+
+    char *kids_indent = indent;
+    if (strcmp2(branch, "├── "))
+        kids_indent = format("%s│   ", indent);
+    if (strcmp2(branch, "└── "))
+        kids_indent = format("%s    ", indent);
+    for (int i = 0; i < kids_count; i++) {
+        char *kid_branch = "├── ";
+        if (i == kids_count - 1)
+            kid_branch = "└── ";
+        format_node(out, kids[i], kids_indent, kid_branch, token->line);
+    }
+}
+
+// printf, plus %t Type, %U Ucg, %T type Node, %k Token, %n Node tree
+char *format(char *fmt, ...) {
+    char *text = NULL;
+    size_t size = 0;
+    ioFile out = open_memstream(&text, &size);
+    if (out == NULL) {
+        fputs("format failed\n", stderr);
+        exit(1);
+    }
+
+    va_list ap;
+    va_start(ap, fmt);
+    for (int i = 0; fmt[i]; i++) {
+        if (fmt[i] != '%') {
+            fputc(fmt[i], out);
+            continue;
+        }
+        i++;
+        if (fmt[i] == '%') {
+            fputc('%', out);
+            continue;
+        }
+
+        char spec[32] = "%"; // TODO: check this might crash
+        size_t sp_size = 1;
+        size_t sp_max = sizeof(spec) - 2;
+
+        while (strchr2("-+ #0", fmt[i]) && sp_size < sp_max)
+            spec[sp_size++] = fmt[i++];
+
+        if (fmt[i] == '*') {
+            i++;
+            int width = va_arg(ap, int);
+            sp_size += snprintf(spec + sp_size, sp_max - sp_size, "%d", width);
+        }
+        while (isdigit(fmt[i]) && sp_size < sp_max)
+            spec[sp_size++] = fmt[i++];
+
+        if (fmt[i] == '.')
+            spec[sp_size++] = fmt[i++];
+        if (fmt[i] == '*') {
+            i++;
+            int prec = va_arg(ap, int);
+            sp_size += snprintf(spec + sp_size, sp_max - sp_size, "%d", prec);
+        }
+        while (isdigit(fmt[i]) && sp_size < sp_max)
+            spec[sp_size++] = fmt[i++];
+
+        while (strchr2("hlz", fmt[i]) && sp_size < sp_max)
+            spec[sp_size++] = fmt[i++];
+
+        if (fmt[i] == '\0')
+            break;
+
+        char conv = fmt[i];
+        spec[sp_size++] = conv;
+        spec[sp_size] = '\0';
+
+        bool is_ll = strstr(spec, "ll") != NULL;
+        bool is_l = !is_ll && strchr(spec, 'l') != NULL;
+        bool is_z = strchr(spec, 'z') != NULL;
+        bool is_signed = conv == 'd' || conv == 'i';
+        bool is_unsigned = strchr2("uxXo", conv);
+        bool is_double = strchr2("fFeEgGaA", conv);
+
+        if (conv == 't') {
+            fputs(to_string(va_arg(ap, Type)), out);
+            continue;
+        }
+        if (conv == 'U') {
+            format_ucg(out, va_arg(ap, Ucg *));
+            continue;
+        }
+        if (conv == 'T') {
+            format_type(out, va_arg(ap, Node *));
+            continue;
+        }
+        if (conv == 'k') {
+            format_token(out, va_arg(ap, Token *), 9);
+            continue;
+        }
+        if (conv == 'n') {
+            format_node(out, va_arg(ap, Node *), "", "", -1);
+            continue;
+        }
+        char *string = "";
+        if (conv == 's')
+            string = va_arg(ap, char *);
+        if (string == NULL)
+            string = "(null)";
+        if (conv == 's') {
+            fprintf(out, spec, string);
+            continue;
+        }
+        if (conv == 'c') {
+            fprintf(out, spec, va_arg(ap, int));
+            continue;
+        }
+        if (conv == 'p') {
+            fprintf(out, spec, va_arg(ap, void *));
+            continue;
+        }
+        if (is_signed && is_ll) {
+            fprintf(out, spec, va_arg(ap, long long));
+            continue;
+        }
+        if (is_signed && is_l) {
+            fprintf(out, spec, va_arg(ap, long));
+            continue;
+        }
+        if (is_signed && is_z) {
+            fprintf(out, spec, va_arg(ap, ssize_t));
+            continue;
+        }
+        if (is_signed) {
+            fprintf(out, spec, va_arg(ap, int));
+            continue;
+        }
+        if (is_unsigned && is_ll) {
+            fprintf(out, spec, va_arg(ap, unsigned long long));
+            continue;
+        }
+        if (is_unsigned && is_l) {
+            fprintf(out, spec, va_arg(ap, unsigned long));
+            continue;
+        }
+        if (is_unsigned && is_z) {
+            fprintf(out, spec, va_arg(ap, size_t));
+            continue;
+        }
+        if (is_unsigned) {
+            fprintf(out, spec, va_arg(ap, unsigned));
+            continue;
+        }
+        if (is_double) {
+            fprintf(out, spec, va_arg(ap, double));
+            continue;
+        }
+        fputs(spec, out);
+    }
+    va_end(ap);
+
+    fclose(out);
+    char *copy = strdup2(text);
+    free(text);
+    return copy;
+}
+
+char *to_string(Type type) {
+#define NAME(t) [t] = #t
+    char *types[LAST + 1] = {
+        // clang-format off
+        NAME(ERR),
+        NAME(ID),            NAME(SCOPE),         NAME(URA),
+
+        NAME(VAR),           NAME(DECLARE),       NAME(INIT_VAR),
+        NAME(ARG),           NAME(PARAM),         NAME(GLOBAL),
+
+        NAME(VAL_CREATE),    NAME(TEMPLATE),      NAME(TEMPLATE_TYPE),
+        NAME(TYPES),
+
+        NAME(ANY),           NAME(VOID),          NAME(FN_TYPE),       NAME(INT),
+        NAME(FLOAT),         NAME(STRING_VALUE),  NAME(REF),
+        NAME(POINT_TO),      NAME(ZERO),
+
+        NAME(STRUCT),        NAME(STRUCT_CALL),   NAME(STRUCT_VALUE),
+        NAME(DOT),           NAME(ATTR),          NAME(ENUM),
+        NAME(DREF),          NAME(OWN),
+
+        NAME(LPARENT),       NAME(RPARENT),       NAME(LBRACK),
+        NAME(RBRACK),        NAME(LCBRACK),       NAME(RCBRACK),
+        NAME(DOTS),          NAME(DOUBLE_DOTS),   NAME(COMA),
+        NAME(OPERATOR),      NAME(PUB),
+
+        NAME(ARRAY),         NAME(ARRAY_VALUE),   NAME(ACCESS),
+
+        NAME(ASSIGN),        NAME(ADD_ASSIGN),    NAME(SUB_ASSIGN),
+        NAME(MUL_ASSIGN),    NAME(DIV_ASSIGN),    NAME(MOD_ASSIGN),
+        NAME(BAND_ASSIGN),   NAME(BOR_ASSIGN),    NAME(BXOR_ASSIGN),
+        NAME(LSHIFT_ASSIGN), NAME(RSHIFT_ASSIGN),
+
+        NAME(ADD),           NAME(SUB),           NAME(MUL),
+        NAME(DIV),           NAME(MOD),
+        NAME(BAND),          NAME(BOR),           NAME(BXOR),
+        NAME(LSHIFT),        NAME(RSHIFT),
+
+        NAME(GT),            NAME(LT),            NAME(GE),
+        NAME(LE),            NAME(EQ),            NAME(NQ),
+
+        NAME(AND),           NAME(OR),            NAME(NOT),
+        NAME(NEG),           NAME(BNOT),
+
+        NAME(PROTO),         NAME(FN_ENTRY),      NAME(FN_DEC),
+        NAME(ARGS),          NAME(PARAMS),        NAME(VARIADIC),
+        NAME(FN_CALL),
+        NAME(RETURN),        NAME(FORMAT),
+        NAME(LINK),          NAME(USE),
+        NAME(MACRO_IF),      NAME(MACRO_ELIF),    NAME(MACRO_ELSE),
+        NAME(MACRO_ERROR),   NAME(MACRO_NAME),    NAME(MACRO_VERSION),
+        NAME(MACRO_ENTRY),   NAME(MACRO_SCRIPT),  NAME(MACRO_DEPENDENCY),
+        NAME(MACRO_URL),     NAME(MACRO_PATH),    NAME(MACRO_CMD),
+        NAME(SIZEOF),        NAME(TYPEOF),        NAME(DROP),
+        NAME(COPY),          NAME(HEAP_ALLOC),    NAME(MEMCPY),
+        NAME(FREE),          NAME(IS_ZERO),       NAME(STACK_ALLOC),
+
+        NAME(IF),            NAME(ELIF),          NAME(ELSE),
+        NAME(THEN),          NAME(END),           NAME(BLOC),
+        NAME(LOOP),          NAME(BRK),           NAME(CNT),
+        NAME(MATCH),         NAME(CASE),          NAME(DEFAULT),
+        NAME(CLEAN),
+        NAME(TRY),           NAME(CATCH),         NAME(THROW),
+        NAME(CHECK),
+
+        NAME(AS),            NAME(FROM),          NAME(AND_LIT),
+        NAME(OR_LIT),        NAME(SELF),          NAME(FOR),
+        NAME(IN),            NAME(MODULE),        NAME(ARGC),
+        NAME(ARGV),          NAME(LINE_NUMBER),   NAME(FILE_NAME),
+        NAME(FN_NAME),
+        NAME(LAST),
+    }; // clang-format on
+#undef NAME
+
+    if ((unsigned)type > LAST || types[type] == NULL)
+        return format("UNKNOWN(%d)", type);
+    return types[type];
 }

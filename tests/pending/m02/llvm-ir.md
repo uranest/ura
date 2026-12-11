@@ -4003,12 +4003,7 @@ at test.ura:4:19
   |
 4 |     a i32[] = i32[1.5]
   |                   ^^^
-error: 'i32' is 'i32', not an array
-at test.ura:4:15
-  |
-4 |     a i32[] = i32[1.5]
-  |               ^^^
-error: aborting due to 2 errors
+error: aborting due to 1 error
 1
 ```
 

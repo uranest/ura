@@ -4948,34 +4948,42 @@ declare i32 @snprintf(i8*, i64, i8*, ...)
 %Vec2 = type { i32, i32 }
 
 @str = private unnamed_addr constant [12 x i8] c"%s(%d, %d)\0A\00", align 1
-@str.1 = private unnamed_addr constant [9 x i8] c"a + b   \00", align 1
-@str.2 = private unnamed_addr constant [9 x i8] c"a - b   \00", align 1
-@str.3 = private unnamed_addr constant [9 x i8] c"a * 3   \00", align 1
-@str.4 = private unnamed_addr constant [9 x i8] c"a / 2   \00", align 1
-@str.5 = private unnamed_addr constant [9 x i8] c"a mod 4 \00", align 1
-@str.6 = private unnamed_addr constant [5 x i8] c"True\00", align 1
-@str.7 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.8 = private unnamed_addr constant [5 x i8] c"True\00", align 1
-@str.9 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.10 = private unnamed_addr constant [14 x i8] c"== %s  != %s\0A\00", align 1
-@str.11 = private unnamed_addr constant [5 x i8] c"True\00", align 1
-@str.12 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.13 = private unnamed_addr constant [5 x i8] c"True\00", align 1
-@str.14 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.15 = private unnamed_addr constant [14 x i8] c"<  %s  >  %s\0A\00", align 1
+@str.1 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.2 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.3 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.4 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.5 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.6 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.7 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.8 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.9 = private unnamed_addr constant [9 x i8] c"a + b   \00", align 1
+@str.10 = private unnamed_addr constant [9 x i8] c"a - b   \00", align 1
+@str.11 = private unnamed_addr constant [9 x i8] c"a * 3   \00", align 1
+@str.12 = private unnamed_addr constant [9 x i8] c"a / 2   \00", align 1
+@str.13 = private unnamed_addr constant [9 x i8] c"a mod 4 \00", align 1
+@str.14 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.15 = private unnamed_addr constant [6 x i8] c"False\00", align 1
 @str.16 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @str.17 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.18 = private unnamed_addr constant [5 x i8] c"True\00", align 1
-@str.19 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.20 = private unnamed_addr constant [14 x i8] c"<= %s  >= %s\0A\00", align 1
-@str.21 = private unnamed_addr constant [10 x i8] c"c = a    \00", align 1
-@str.22 = private unnamed_addr constant [10 x i8] c"c += b   \00", align 1
-@str.23 = private unnamed_addr constant [10 x i8] c"c -= b   \00", align 1
-@str.24 = private unnamed_addr constant [10 x i8] c"c *= 2   \00", align 1
-@str.25 = private unnamed_addr constant [10 x i8] c"c /= 3   \00", align 1
-@str.26 = private unnamed_addr constant [10 x i8] c"c %= 5   \00", align 1
-@str.27 = private unnamed_addr constant [13 x i8] c"a is longer\0A\00", align 1
-@str.28 = private unnamed_addr constant [21 x i8] c"steps to pass a: %d\0A\00", align 1
+@str.18 = private unnamed_addr constant [14 x i8] c"== %s  != %s\0A\00", align 1
+@str.19 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.20 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.21 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.22 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.23 = private unnamed_addr constant [14 x i8] c"<  %s  >  %s\0A\00", align 1
+@str.24 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.25 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.26 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.27 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.28 = private unnamed_addr constant [14 x i8] c"<= %s  >= %s\0A\00", align 1
+@str.29 = private unnamed_addr constant [10 x i8] c"c = a    \00", align 1
+@str.30 = private unnamed_addr constant [10 x i8] c"c += b   \00", align 1
+@str.31 = private unnamed_addr constant [10 x i8] c"c -= b   \00", align 1
+@str.32 = private unnamed_addr constant [10 x i8] c"c *= 2   \00", align 1
+@str.33 = private unnamed_addr constant [10 x i8] c"c /= 3   \00", align 1
+@str.34 = private unnamed_addr constant [10 x i8] c"c %= 5   \00", align 1
+@str.35 = private unnamed_addr constant [13 x i8] c"a is longer\0A\00", align 1
+@str.36 = private unnamed_addr constant [21 x i8] c"steps to pass a: %d\0A\00", align 1
 
 define i8* @"new<i8>"(i32 %0) {
 entry:
@@ -5385,13 +5393,37 @@ entry:
   %"*left.x" = getelementptr inbounds %Vec2, %Vec2* %"*left", i32 0, i32 0
   %"$*left.x" = load i32, i32* %"*left.x", align 4
   %"$n" = load i32, i32* %n, align 4
+  br label %if7
+
+if7:                                              ; preds = %entry
+  %EQ = icmp eq i32 %"$n", 0
+  br i1 %EQ, label %if7.then, label %endif
+
+if7.then:                                         ; preds = %if7
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.1, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif
+
+endif:                                            ; preds = %if7.then, %if7
   %DIV = sdiv i32 %"$*left.x", %"$n"
-  %"*left1" = load %Vec2*, %Vec2** %left, align 8
-  %"*left.y" = getelementptr inbounds %Vec2, %Vec2* %"*left1", i32 0, i32 1
+  %"*left2" = load %Vec2*, %Vec2** %left, align 8
+  %"*left.y" = getelementptr inbounds %Vec2, %Vec2* %"*left2", i32 0, i32 1
   %"$*left.y" = load i32, i32* %"*left.y", align 4
-  %"$n2" = load i32, i32* %n, align 4
-  %DIV3 = sdiv i32 %"$*left.y", %"$n2"
-  %call.Vec2.create = call %Vec2 @Vec2.create(i32 %DIV, i32 %DIV3)
+  %"$n3" = load i32, i32* %n, align 4
+  br label %if8
+
+if8:                                              ; preds = %endif
+  %EQ4 = icmp eq i32 %"$n3", 0
+  br i1 %EQ4, label %if8.then, label %endif1
+
+if8.then:                                         ; preds = %if8
+  %call.dprintf5 = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.2, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif1
+
+endif1:                                           ; preds = %if8.then, %if8
+  %DIV6 = sdiv i32 %"$*left.y", %"$n3"
+  %call.Vec2.create = call %Vec2 @Vec2.create(i32 %DIV, i32 %DIV6)
   ret %Vec2 %call.Vec2.create
 }
 
@@ -5405,13 +5437,37 @@ entry:
   %"*left.x" = getelementptr inbounds %Vec2, %Vec2* %"*left", i32 0, i32 0
   %"$*left.x" = load i32, i32* %"*left.x", align 4
   %"$n" = load i32, i32* %n, align 4
+  br label %if9
+
+if9:                                              ; preds = %entry
+  %EQ = icmp eq i32 %"$n", 0
+  br i1 %EQ, label %if9.then, label %endif
+
+if9.then:                                         ; preds = %if9
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.3, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif
+
+endif:                                            ; preds = %if9.then, %if9
   %MOD = srem i32 %"$*left.x", %"$n"
-  %"*left1" = load %Vec2*, %Vec2** %left, align 8
-  %"*left.y" = getelementptr inbounds %Vec2, %Vec2* %"*left1", i32 0, i32 1
+  %"*left2" = load %Vec2*, %Vec2** %left, align 8
+  %"*left.y" = getelementptr inbounds %Vec2, %Vec2* %"*left2", i32 0, i32 1
   %"$*left.y" = load i32, i32* %"*left.y", align 4
-  %"$n2" = load i32, i32* %n, align 4
-  %MOD3 = srem i32 %"$*left.y", %"$n2"
-  %call.Vec2.create = call %Vec2 @Vec2.create(i32 %MOD, i32 %MOD3)
+  %"$n3" = load i32, i32* %n, align 4
+  br label %if10
+
+if10:                                             ; preds = %endif
+  %EQ4 = icmp eq i32 %"$n3", 0
+  br i1 %EQ4, label %if10.then, label %endif1
+
+if10.then:                                        ; preds = %if10
+  %call.dprintf5 = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.4, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif1
+
+endif1:                                           ; preds = %if10.then, %if10
+  %MOD6 = srem i32 %"$*left.y", %"$n3"
+  %call.Vec2.create = call %Vec2 @Vec2.create(i32 %MOD, i32 %MOD6)
   ret %Vec2 %call.Vec2.create
 }
 
@@ -5619,20 +5675,44 @@ entry:
   store i32 %1, i32* %n, align 4
   %"*left" = load %Vec2*, %Vec2** %left, align 8
   %"*left.x" = getelementptr inbounds %Vec2, %Vec2* %"*left", i32 0, i32 0
-  %"*left1" = load %Vec2*, %Vec2** %left, align 8
-  %"*left.x2" = getelementptr inbounds %Vec2, %Vec2* %"*left1", i32 0, i32 0
-  %"$*left.x" = load i32, i32* %"*left.x2", align 4
+  %"*left2" = load %Vec2*, %Vec2** %left, align 8
+  %"*left.x3" = getelementptr inbounds %Vec2, %Vec2* %"*left2", i32 0, i32 0
+  %"$*left.x" = load i32, i32* %"*left.x3", align 4
   %"$n" = load i32, i32* %n, align 4
+  br label %if11
+
+if11:                                             ; preds = %entry
+  %EQ = icmp eq i32 %"$n", 0
+  br i1 %EQ, label %if11.then, label %endif
+
+if11.then:                                        ; preds = %if11
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.5, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif
+
+endif:                                            ; preds = %if11.then, %if11
   %DIV = sdiv i32 %"$*left.x", %"$n"
   store i32 %DIV, i32* %"*left.x", align 4
-  %"*left3" = load %Vec2*, %Vec2** %left, align 8
-  %"*left.y" = getelementptr inbounds %Vec2, %Vec2* %"*left3", i32 0, i32 1
   %"*left4" = load %Vec2*, %Vec2** %left, align 8
-  %"*left.y5" = getelementptr inbounds %Vec2, %Vec2* %"*left4", i32 0, i32 1
-  %"$*left.y" = load i32, i32* %"*left.y5", align 4
-  %"$n6" = load i32, i32* %n, align 4
-  %DIV7 = sdiv i32 %"$*left.y", %"$n6"
-  store i32 %DIV7, i32* %"*left.y", align 4
+  %"*left.y" = getelementptr inbounds %Vec2, %Vec2* %"*left4", i32 0, i32 1
+  %"*left5" = load %Vec2*, %Vec2** %left, align 8
+  %"*left.y6" = getelementptr inbounds %Vec2, %Vec2* %"*left5", i32 0, i32 1
+  %"$*left.y" = load i32, i32* %"*left.y6", align 4
+  %"$n7" = load i32, i32* %n, align 4
+  br label %if12
+
+if12:                                             ; preds = %endif
+  %EQ8 = icmp eq i32 %"$n7", 0
+  br i1 %EQ8, label %if12.then, label %endif1
+
+if12.then:                                        ; preds = %if12
+  %call.dprintf9 = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.6, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif1
+
+endif1:                                           ; preds = %if12.then, %if12
+  %DIV10 = sdiv i32 %"$*left.y", %"$n7"
+  store i32 %DIV10, i32* %"*left.y", align 4
   ret void
 }
 
@@ -5644,20 +5724,44 @@ entry:
   store i32 %1, i32* %n, align 4
   %"*left" = load %Vec2*, %Vec2** %left, align 8
   %"*left.x" = getelementptr inbounds %Vec2, %Vec2* %"*left", i32 0, i32 0
-  %"*left1" = load %Vec2*, %Vec2** %left, align 8
-  %"*left.x2" = getelementptr inbounds %Vec2, %Vec2* %"*left1", i32 0, i32 0
-  %"$*left.x" = load i32, i32* %"*left.x2", align 4
+  %"*left2" = load %Vec2*, %Vec2** %left, align 8
+  %"*left.x3" = getelementptr inbounds %Vec2, %Vec2* %"*left2", i32 0, i32 0
+  %"$*left.x" = load i32, i32* %"*left.x3", align 4
   %"$n" = load i32, i32* %n, align 4
+  br label %if13
+
+if13:                                             ; preds = %entry
+  %EQ = icmp eq i32 %"$n", 0
+  br i1 %EQ, label %if13.then, label %endif
+
+if13.then:                                        ; preds = %if13
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.7, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif
+
+endif:                                            ; preds = %if13.then, %if13
   %MOD = srem i32 %"$*left.x", %"$n"
   store i32 %MOD, i32* %"*left.x", align 4
-  %"*left3" = load %Vec2*, %Vec2** %left, align 8
-  %"*left.y" = getelementptr inbounds %Vec2, %Vec2* %"*left3", i32 0, i32 1
   %"*left4" = load %Vec2*, %Vec2** %left, align 8
-  %"*left.y5" = getelementptr inbounds %Vec2, %Vec2* %"*left4", i32 0, i32 1
-  %"$*left.y" = load i32, i32* %"*left.y5", align 4
-  %"$n6" = load i32, i32* %n, align 4
-  %MOD7 = srem i32 %"$*left.y", %"$n6"
-  store i32 %MOD7, i32* %"*left.y", align 4
+  %"*left.y" = getelementptr inbounds %Vec2, %Vec2* %"*left4", i32 0, i32 1
+  %"*left5" = load %Vec2*, %Vec2** %left, align 8
+  %"*left.y6" = getelementptr inbounds %Vec2, %Vec2* %"*left5", i32 0, i32 1
+  %"$*left.y" = load i32, i32* %"*left.y6", align 4
+  %"$n7" = load i32, i32* %n, align 4
+  br label %if14
+
+if14:                                             ; preds = %endif
+  %EQ8 = icmp eq i32 %"$n7", 0
+  br i1 %EQ8, label %if14.then, label %endif1
+
+if14.then:                                        ; preds = %if14
+  %call.dprintf9 = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.8, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif1
+
+endif1:                                           ; preds = %if14.then, %if14
+  %MOD10 = srem i32 %"$*left.y", %"$n7"
+  store i32 %MOD10, i32* %"*left.y", align 4
   ret void
 }
 
@@ -5710,22 +5814,22 @@ entry:
   %"$copy" = load %Vec2, %Vec2* %copy, align 4
   %"call.Vec2.+" = call %Vec2 @"Vec2.+"(%Vec2* %a, %Vec2 %"$copy")
   store %Vec2 %"call.Vec2.+", %Vec2* %tmp, align 4
-  call void @Vec2.show(%Vec2* %tmp, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.1, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %tmp, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.9, i32 0, i32 0))
   store %Vec2 zeroinitializer, %Vec2* %copy8, align 4
   call void @"Vec2.="(%Vec2* %copy8, %Vec2* %b)
   %"$copy9" = load %Vec2, %Vec2* %copy8, align 4
   %call.Vec2.- = call %Vec2 @Vec2.-(%Vec2* %a, %Vec2 %"$copy9")
   store %Vec2 %call.Vec2.-, %Vec2* %tmp10, align 4
-  call void @Vec2.show(%Vec2* %tmp10, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.2, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %tmp10, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.10, i32 0, i32 0))
   %"call.Vec2.*" = call %Vec2 @"Vec2.*"(%Vec2* %a, i32 3)
   store %Vec2 %"call.Vec2.*", %Vec2* %tmp11, align 4
-  call void @Vec2.show(%Vec2* %tmp11, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.3, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %tmp11, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.11, i32 0, i32 0))
   %"call.Vec2./" = call %Vec2 @"Vec2./"(%Vec2* %a, i32 2)
   store %Vec2 %"call.Vec2./", %Vec2* %tmp12, align 4
-  call void @Vec2.show(%Vec2* %tmp12, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.4, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %tmp12, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.12, i32 0, i32 0))
   %"call.Vec2.%" = call %Vec2 @"Vec2.%"(%Vec2* %a, i32 4)
   store %Vec2 %"call.Vec2.%", %Vec2* %tmp13, align 4
-  call void @Vec2.show(%Vec2* %tmp13, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.5, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %tmp13, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.13, i32 0, i32 0))
   store %Vec2 zeroinitializer, %Vec2* %copy14, align 4
   call void @"Vec2.="(%Vec2* %copy14, %Vec2* %b)
   %"$copy15" = load %Vec2, %Vec2* %copy14, align 4
@@ -5736,38 +5840,38 @@ entry:
   %"call.Vec2.!=" = call i1 @"Vec2.!="(%Vec2* %a, %Vec2 %"$copy17")
   store i32 0, i32* %format.size, align 4
   store i8* null, i8** %bool.text, align 8
-  br label %if7
+  br label %if15
 
-if7:                                              ; preds = %entry
-  br i1 %"call.Vec2.==", label %if7.then, label %else8
+if15:                                             ; preds = %entry
+  br i1 %"call.Vec2.==", label %if15.then, label %else16
 
-if7.then:                                         ; preds = %if7
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** %bool.text, align 8
+if15.then:                                        ; preds = %if15
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.14, i32 0, i32 0), i8** %bool.text, align 8
   br label %endif
 
-else8:                                            ; preds = %if7
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** %bool.text, align 8
+else16:                                           ; preds = %if15
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.15, i32 0, i32 0), i8** %bool.text, align 8
   br label %endif
 
-endif:                                            ; preds = %else8, %if7.then
+endif:                                            ; preds = %else16, %if15.then
   store i8* null, i8** %bool.text18, align 8
-  br label %if9
+  br label %if17
 
-if9:                                              ; preds = %endif
-  br i1 %"call.Vec2.!=", label %if9.then, label %else10
+if17:                                             ; preds = %endif
+  br i1 %"call.Vec2.!=", label %if17.then, label %else18
 
-if9.then:                                         ; preds = %if9
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** %bool.text18, align 8
+if17.then:                                        ; preds = %if17
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.16, i32 0, i32 0), i8** %bool.text18, align 8
   br label %endif1
 
-else10:                                           ; preds = %if9
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** %bool.text18, align 8
+else18:                                           ; preds = %if17
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.17, i32 0, i32 0), i8** %bool.text18, align 8
   br label %endif1
 
-endif1:                                           ; preds = %else10, %if9.then
+endif1:                                           ; preds = %else18, %if17.then
   %"$bool.text" = load i8*, i8** %bool.text, align 8
   %"$bool.text19" = load i8*, i8** %bool.text18, align 8
-  %call.snprintf = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.10, i32 0, i32 0), i8* %"$bool.text", i8* %"$bool.text19")
+  %call.snprintf = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.18, i32 0, i32 0), i8* %"$bool.text", i8* %"$bool.text19")
   store i32 %call.snprintf, i32* %format.size, align 4
   %"$format.size" = load i32, i32* %format.size, align 4
   %ADD = add i32 %"$format.size", 1
@@ -5777,7 +5881,7 @@ endif1:                                           ; preds = %else10, %if9.then
   %"$format.text" = load i8*, i8** %format.text, align 8
   %"$bool.text20" = load i8*, i8** %bool.text, align 8
   %"$bool.text21" = load i8*, i8** %bool.text18, align 8
-  %call.snprintf22 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.10, i32 0, i32 0), i8* %"$bool.text20", i8* %"$bool.text21")
+  %call.snprintf22 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.18, i32 0, i32 0), i8* %"$bool.text20", i8* %"$bool.text21")
   %"$format.size23" = load i32, i32* %format.size, align 4
   %ADD24 = add i32 %"$format.size23", 1
   %"$format.text25" = load i8*, i8** %format.text, align 8
@@ -5796,38 +5900,38 @@ endif1:                                           ; preds = %else10, %if9.then
   %"call.Vec2.>" = call i1 @"Vec2.>"(%Vec2* %a, %Vec2 %"$copy30")
   store i32 0, i32* %format.size31, align 4
   store i8* null, i8** %bool.text32, align 8
-  br label %if11
+  br label %if19
 
-if11:                                             ; preds = %endif1
-  br i1 %"call.Vec2.<", label %if11.then, label %else12
+if19:                                             ; preds = %endif1
+  br i1 %"call.Vec2.<", label %if19.then, label %else20
 
-if11.then:                                        ; preds = %if11
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.11, i32 0, i32 0), i8** %bool.text32, align 8
+if19.then:                                        ; preds = %if19
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.19, i32 0, i32 0), i8** %bool.text32, align 8
   br label %endif2
 
-else12:                                           ; preds = %if11
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** %bool.text32, align 8
+else20:                                           ; preds = %if19
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.20, i32 0, i32 0), i8** %bool.text32, align 8
   br label %endif2
 
-endif2:                                           ; preds = %else12, %if11.then
+endif2:                                           ; preds = %else20, %if19.then
   store i8* null, i8** %bool.text33, align 8
-  br label %if13
+  br label %if21
 
-if13:                                             ; preds = %endif2
-  br i1 %"call.Vec2.>", label %if13.then, label %else14
+if21:                                             ; preds = %endif2
+  br i1 %"call.Vec2.>", label %if21.then, label %else22
 
-if13.then:                                        ; preds = %if13
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.13, i32 0, i32 0), i8** %bool.text33, align 8
+if21.then:                                        ; preds = %if21
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.21, i32 0, i32 0), i8** %bool.text33, align 8
   br label %endif3
 
-else14:                                           ; preds = %if13
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.14, i32 0, i32 0), i8** %bool.text33, align 8
+else22:                                           ; preds = %if21
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.22, i32 0, i32 0), i8** %bool.text33, align 8
   br label %endif3
 
-endif3:                                           ; preds = %else14, %if13.then
+endif3:                                           ; preds = %else22, %if21.then
   %"$bool.text34" = load i8*, i8** %bool.text32, align 8
   %"$bool.text35" = load i8*, i8** %bool.text33, align 8
-  %call.snprintf36 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.15, i32 0, i32 0), i8* %"$bool.text34", i8* %"$bool.text35")
+  %call.snprintf36 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.23, i32 0, i32 0), i8* %"$bool.text34", i8* %"$bool.text35")
   store i32 %call.snprintf36, i32* %format.size31, align 4
   %"$format.size37" = load i32, i32* %format.size31, align 4
   %ADD38 = add i32 %"$format.size37", 1
@@ -5837,7 +5941,7 @@ endif3:                                           ; preds = %else14, %if13.then
   %"$format.text42" = load i8*, i8** %format.text40, align 8
   %"$bool.text43" = load i8*, i8** %bool.text32, align 8
   %"$bool.text44" = load i8*, i8** %bool.text33, align 8
-  %call.snprintf45 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text42", i64 %AS39, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.15, i32 0, i32 0), i8* %"$bool.text43", i8* %"$bool.text44")
+  %call.snprintf45 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text42", i64 %AS39, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.23, i32 0, i32 0), i8* %"$bool.text43", i8* %"$bool.text44")
   %"$format.size46" = load i32, i32* %format.size31, align 4
   %ADD47 = add i32 %"$format.size46", 1
   %"$format.text48" = load i8*, i8** %format.text40, align 8
@@ -5856,38 +5960,38 @@ endif3:                                           ; preds = %else14, %if13.then
   %"call.Vec2.>=" = call i1 @"Vec2.>="(%Vec2* %a, %Vec2 %"$copy53")
   store i32 0, i32* %format.size54, align 4
   store i8* null, i8** %bool.text55, align 8
-  br label %if15
+  br label %if23
 
-if15:                                             ; preds = %endif3
-  br i1 %"call.Vec2.<=", label %if15.then, label %else16
+if23:                                             ; preds = %endif3
+  br i1 %"call.Vec2.<=", label %if23.then, label %else24
 
-if15.then:                                        ; preds = %if15
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.16, i32 0, i32 0), i8** %bool.text55, align 8
+if23.then:                                        ; preds = %if23
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.24, i32 0, i32 0), i8** %bool.text55, align 8
   br label %endif4
 
-else16:                                           ; preds = %if15
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.17, i32 0, i32 0), i8** %bool.text55, align 8
+else24:                                           ; preds = %if23
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.25, i32 0, i32 0), i8** %bool.text55, align 8
   br label %endif4
 
-endif4:                                           ; preds = %else16, %if15.then
+endif4:                                           ; preds = %else24, %if23.then
   store i8* null, i8** %bool.text56, align 8
-  br label %if17
+  br label %if25
 
-if17:                                             ; preds = %endif4
-  br i1 %"call.Vec2.>=", label %if17.then, label %else18
+if25:                                             ; preds = %endif4
+  br i1 %"call.Vec2.>=", label %if25.then, label %else26
 
-if17.then:                                        ; preds = %if17
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.18, i32 0, i32 0), i8** %bool.text56, align 8
+if25.then:                                        ; preds = %if25
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.26, i32 0, i32 0), i8** %bool.text56, align 8
   br label %endif5
 
-else18:                                           ; preds = %if17
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.19, i32 0, i32 0), i8** %bool.text56, align 8
+else26:                                           ; preds = %if25
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.27, i32 0, i32 0), i8** %bool.text56, align 8
   br label %endif5
 
-endif5:                                           ; preds = %else18, %if17.then
+endif5:                                           ; preds = %else26, %if25.then
   %"$bool.text57" = load i8*, i8** %bool.text55, align 8
   %"$bool.text58" = load i8*, i8** %bool.text56, align 8
-  %call.snprintf59 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.20, i32 0, i32 0), i8* %"$bool.text57", i8* %"$bool.text58")
+  %call.snprintf59 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.28, i32 0, i32 0), i8* %"$bool.text57", i8* %"$bool.text58")
   store i32 %call.snprintf59, i32* %format.size54, align 4
   %"$format.size60" = load i32, i32* %format.size54, align 4
   %ADD61 = add i32 %"$format.size60", 1
@@ -5897,7 +6001,7 @@ endif5:                                           ; preds = %else18, %if17.then
   %"$format.text65" = load i8*, i8** %format.text63, align 8
   %"$bool.text66" = load i8*, i8** %bool.text55, align 8
   %"$bool.text67" = load i8*, i8** %bool.text56, align 8
-  %call.snprintf68 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text65", i64 %AS62, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.20, i32 0, i32 0), i8* %"$bool.text66", i8* %"$bool.text67")
+  %call.snprintf68 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text65", i64 %AS62, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.28, i32 0, i32 0), i8* %"$bool.text66", i8* %"$bool.text67")
   %"$format.size69" = load i32, i32* %format.size54, align 4
   %ADD70 = add i32 %"$format.size69", 1
   %"$format.text71" = load i8*, i8** %format.text63, align 8
@@ -5912,50 +6016,50 @@ endif5:                                           ; preds = %else18, %if17.then
   call void @"Vec2.="(%Vec2* %copy74, %Vec2* %a)
   %"$copy75" = load %Vec2, %Vec2* %copy74, align 4
   store %Vec2 %"$copy75", %Vec2* %c, align 4
-  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.21, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.29, i32 0, i32 0))
   store %Vec2 zeroinitializer, %Vec2* %copy76, align 4
   call void @"Vec2.="(%Vec2* %copy76, %Vec2* %b)
   %"$copy77" = load %Vec2, %Vec2* %copy76, align 4
   call void @"Vec2.+="(%Vec2* %c, %Vec2 %"$copy77")
-  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.22, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.30, i32 0, i32 0))
   store %Vec2 zeroinitializer, %Vec2* %copy78, align 4
   call void @"Vec2.="(%Vec2* %copy78, %Vec2* %b)
   %"$copy79" = load %Vec2, %Vec2* %copy78, align 4
   call void @"Vec2.-="(%Vec2* %c, %Vec2 %"$copy79")
-  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.23, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.31, i32 0, i32 0))
   call void @"Vec2.*="(%Vec2* %c, i32 2)
-  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.24, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.32, i32 0, i32 0))
   call void @"Vec2./="(%Vec2* %c, i32 3)
-  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.25, i32 0, i32 0))
+  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.33, i32 0, i32 0))
   call void @"Vec2.%="(%Vec2* %c, i32 5)
-  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.26, i32 0, i32 0))
-  br label %if19
+  call void @Vec2.show(%Vec2* %c, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.34, i32 0, i32 0))
+  br label %if27
 
-if19:                                             ; preds = %endif5
+if27:                                             ; preds = %endif5
   store %Vec2 zeroinitializer, %Vec2* %copy80, align 4
   call void @"Vec2.="(%Vec2* %copy80, %Vec2* %b)
   %"$copy81" = load %Vec2, %Vec2* %copy80, align 4
   %"call.Vec2.>82" = call i1 @"Vec2.>"(%Vec2* %a, %Vec2 %"$copy81")
-  br i1 %"call.Vec2.>82", label %if19.then, label %endif6
+  br i1 %"call.Vec2.>82", label %if27.then, label %endif6
 
-if19.then:                                        ; preds = %if19
-  call void @"io::out"(%String { i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.27, i32 0, i32 0), i32 12, i32 0 })
+if27.then:                                        ; preds = %if27
+  call void @"io::out"(%String { i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.35, i32 0, i32 0), i32 12, i32 0 })
   br label %endif6
 
-endif6:                                           ; preds = %if19.then, %if19
+endif6:                                           ; preds = %if27.then, %if27
   store i32 0, i32* %n, align 4
   %call.Vec2.create83 = call %Vec2 @Vec2.create(i32 1, i32 1)
   store %Vec2 %call.Vec2.create83, %Vec2* %d, align 4
-  br label %while20
+  br label %while28
 
-while20:                                          ; preds = %while20.then, %endif6
+while28:                                          ; preds = %while28.then, %endif6
   store %Vec2 zeroinitializer, %Vec2* %copy84, align 4
   call void @"Vec2.="(%Vec2* %copy84, %Vec2* %a)
   %"$copy85" = load %Vec2, %Vec2* %copy84, align 4
   %"call.Vec2.<86" = call i1 @"Vec2.<"(%Vec2* %d, %Vec2 %"$copy85")
-  br i1 %"call.Vec2.<86", label %while20.then, label %endloop
+  br i1 %"call.Vec2.<86", label %while28.then, label %endloop
 
-while20.then:                                     ; preds = %while20
+while28.then:                                     ; preds = %while28
   store %Vec2 zeroinitializer, %Vec2* %copy87, align 4
   call void @"Vec2.="(%Vec2* %copy87, %Vec2* %b)
   %"$copy88" = load %Vec2, %Vec2* %copy87, align 4
@@ -5963,11 +6067,11 @@ while20.then:                                     ; preds = %while20
   %"$n" = load i32, i32* %n, align 4
   %ADD89 = add i32 %"$n", 1
   store i32 %ADD89, i32* %n, align 4
-  br label %while20
+  br label %while28
 
-endloop:                                          ; preds = %while20
+endloop:                                          ; preds = %while28
   %"$n91" = load i32, i32* %n, align 4
-  %call.snprintf92 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.28, i32 0, i32 0), i32 %"$n91")
+  %call.snprintf92 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.36, i32 0, i32 0), i32 %"$n91")
   store i32 %call.snprintf92, i32* %format.size90, align 4
   %"$format.size93" = load i32, i32* %format.size90, align 4
   %ADD94 = add i32 %"$format.size93", 1
@@ -5975,7 +6079,7 @@ endloop:                                          ; preds = %while20
   %call.calloc97 = call i8* @calloc(i64 %AS95, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
   store i8* %call.calloc97, i8** %format.text96, align 8
   %"$format.text98" = load i8*, i8** %format.text96, align 8
-  %call.snprintf99 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text98", i64 %AS95, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.28, i32 0, i32 0), i32 %"$n91")
+  %call.snprintf99 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text98", i64 %AS95, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.36, i32 0, i32 0), i32 %"$n91")
   %"$format.size100" = load i32, i32* %format.size90, align 4
   %ADD101 = add i32 %"$format.size100", 1
   %"$format.text102" = load i8*, i8** %format.text96, align 8
@@ -5994,6 +6098,10 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
+
+declare i32 @dprintf(i32, i8*, ...)
+
+declare void @exit(i32)
 ```
 
 ## 024 — operator: bitwise operator overloads, and one returning a scalar

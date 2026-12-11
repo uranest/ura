@@ -141,8 +141,12 @@ typedef LLVMOpcode OpCode;
 #define eprint(...)      fputs(format(__VA_ARGS__), stderr)
 #define help(...)        fputs(format(__VA_ARGS__), stdout)
 
-#define align_space(space) space / TAB + ((space % TAB) != 0)
-#define ucg_error(f, _s, _e, m, h) append(ucg.errors, ((UcgError){.file = f, .s = _s, .e = _e, .msg = m, .help = h}))
+// errors are collected, then ucg_report_errors prints them all
+// ucg_error: at buff[s..e] of ura.file. ucg_fail: not tied to a file
+#define ucg_add(...)          append(ucg.errors, ((UcgError){ __VA_ARGS__ }))
+#define ucg_error(_s, _e, ...) ucg_add(ura.file, _s, _e, format(__VA_ARGS__))
+#define ucg_fail(...)         ucg_add(NULL, 0, 0, format(__VA_ARGS__))
+#define ucg_help(...)         ucg.errors[ucg.errors_count - 1].help = format(__VA_ARGS__)
 /* ============================================================ */
 /*  FEATURE FLAGS                                               */
 /* ============================================================ */
@@ -252,7 +256,7 @@ enum Type {
 
     // --- types ---
     TEMPLATE, TYPES, TEMPLATE_TYPE,
-    ANY, VOID,
+    ANY, VOID, FN_TYPE,
     INT, FLOAT,
     STRING_VALUE,
     REF, POINT_TO, ZERO,
@@ -526,49 +530,41 @@ extern char *escaped[256];
 /* ============================================================ */
 
 // prototype start
-void tokenize_range(int start, int end);
+void tokenize_range(int s, int e);
+bool ura_use_file(char *path);
 void ucg_report_errors(void);
 Arena *new_arena(size_t size);
 Token *new_token(Type type, int s, int e);
-bool ends_with(char *str, char *end);
-bool fits_int(char *num, bool negative, bool is_uint, int bits);
+bool ends_with(char *str, char *suffix);
 bool includes(Type to_find, ...);
 bool strchr2(char *str, int to_find);
 bool strcmp2(char *left, char *right);
 bool strncmp2(char *left, char *right, size_t count);
-char *clean_text(char *text);
 char *dirname2(char *path);
 char *format(char *fmt, ...);
 char *getcwd2(void);
 char *home2(void);
-char *parse_escaped(char **escaped, ucgFile *file, int s, int e);
 char *realpath2(char *path);
-char *relative_path(char *path);
 char *strdup2(char *str);
 char *strndup2(char *str, size_t count);
 char *to_string(Type type);
 char **readdir2(char *path);
-int lex_id(char *buff, int s, int end);
-int lex_number(char *buff, int s, int end);
-int lex_quoted(char *buff, int s, int end);
-int lex_special(char *buff, int s, int end);
+int lex_id(char *buff, int s, int e);
+int lex_number(char *buff, int s, int e);
+int lex_quoted(char *buff, int s, int e);
+int lex_special(char *buff, int s, int e);
 int run_command(char **argv, char *out_path);
 size_t arena_size();
 ucgFile *open_file(char *path);
-ucgFile *ucg_find_file(char *path);
-ucgFile *ucg_open_file(char *path);
 void *arena_alloc(size_t asked_count, size_t asked_size);
 void arena_free();
 void arena_reserve(size_t size);
-void count_lines(char *buff, int s, int e);
 void format_node(ioFile out, Node *node, char *indent, char *branch, int parent_line);
 void format_token(ioFile out, Token *token, int pad);
 void format_type(ioFile out, Node *type);
 void format_ucg(ioFile out, Ucg *ucg);
 void mkdir2(char *path);
-void print_tokens(char *pathname);
 void remove2(char *path);
 void symlink2(char *target, char *path);
-void vfprint2(ioFile out, char *fmt, va_list ap);
 void write_file(char *path, char *text);
 // prototype end

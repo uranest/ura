@@ -1798,6 +1798,9 @@ endloop1:                                         ; preds = %while1
 ```llvm
 %Queue = type { i32*, i32, i32, i32, i32 }
 
+@str = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.1 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+
 define i1 @Queue.put(%Queue* %0, i32 %1) {
 entry:
   %self = alloca %Queue*, align 8
@@ -1809,8 +1812,8 @@ entry:
 if0:                                              ; preds = %entry
   %"*self" = load %Queue*, %Queue** %self, align 8
   %"*self.size" = getelementptr inbounds %Queue, %Queue* %"*self", i32 0, i32 3
-  %"*self1" = load %Queue*, %Queue** %self, align 8
-  %"*self.cap" = getelementptr inbounds %Queue, %Queue* %"*self1", i32 0, i32 4
+  %"*self2" = load %Queue*, %Queue** %self, align 8
+  %"*self.cap" = getelementptr inbounds %Queue, %Queue* %"*self2", i32 0, i32 4
   %"$*self.size" = load i32, i32* %"*self.size", align 4
   %"$*self.cap" = load i32, i32* %"*self.cap", align 4
   %EQ = icmp eq i32 %"$*self.size", %"$*self.cap"
@@ -1820,31 +1823,43 @@ if0.then:                                         ; preds = %if0
   ret i1 false
 
 endif:                                            ; preds = %if0
-  %"*self2" = load %Queue*, %Queue** %self, align 8
-  %"*self.items" = getelementptr inbounds %Queue, %Queue* %"*self2", i32 0, i32 0
   %"*self3" = load %Queue*, %Queue** %self, align 8
-  %"*self.tail" = getelementptr inbounds %Queue, %Queue* %"*self3", i32 0, i32 2
+  %"*self.items" = getelementptr inbounds %Queue, %Queue* %"*self3", i32 0, i32 0
+  %"*self4" = load %Queue*, %Queue** %self, align 8
+  %"*self.tail" = getelementptr inbounds %Queue, %Queue* %"*self4", i32 0, i32 2
   %"$*self.items" = load i32*, i32** %"*self.items", align 8
   %"$*self.tail" = load i32, i32* %"*self.tail", align 4
   %"*self.items[]" = getelementptr inbounds i32, i32* %"$*self.items", i32 %"$*self.tail"
   %"$v" = load i32, i32* %v, align 4
   store i32 %"$v", i32* %"*self.items[]", align 4
-  %"*self4" = load %Queue*, %Queue** %self, align 8
-  %"*self.tail5" = getelementptr inbounds %Queue, %Queue* %"*self4", i32 0, i32 2
-  %"*self6" = load %Queue*, %Queue** %self, align 8
-  %"*self.tail7" = getelementptr inbounds %Queue, %Queue* %"*self6", i32 0, i32 2
-  %"$*self.tail8" = load i32, i32* %"*self.tail7", align 4
-  %ADD = add i32 %"$*self.tail8", 1
-  %"*self9" = load %Queue*, %Queue** %self, align 8
-  %"*self.cap10" = getelementptr inbounds %Queue, %Queue* %"*self9", i32 0, i32 4
-  %"$*self.cap11" = load i32, i32* %"*self.cap10", align 4
-  %MOD = srem i32 %ADD, %"$*self.cap11"
-  store i32 %MOD, i32* %"*self.tail5", align 4
-  %"*self12" = load %Queue*, %Queue** %self, align 8
-  %"*self.size13" = getelementptr inbounds %Queue, %Queue* %"*self12", i32 0, i32 3
-  %"$*self.size14" = load i32, i32* %"*self.size13", align 4
-  %ADD15 = add i32 %"$*self.size14", 1
-  store i32 %ADD15, i32* %"*self.size13", align 4
+  %"*self5" = load %Queue*, %Queue** %self, align 8
+  %"*self.tail6" = getelementptr inbounds %Queue, %Queue* %"*self5", i32 0, i32 2
+  %"*self7" = load %Queue*, %Queue** %self, align 8
+  %"*self.tail8" = getelementptr inbounds %Queue, %Queue* %"*self7", i32 0, i32 2
+  %"$*self.tail9" = load i32, i32* %"*self.tail8", align 4
+  %ADD = add i32 %"$*self.tail9", 1
+  %"*self10" = load %Queue*, %Queue** %self, align 8
+  %"*self.cap11" = getelementptr inbounds %Queue, %Queue* %"*self10", i32 0, i32 4
+  %"$*self.cap12" = load i32, i32* %"*self.cap11", align 4
+  br label %if1
+
+if1:                                              ; preds = %endif
+  %EQ13 = icmp eq i32 %"$*self.cap12", 0
+  br i1 %EQ13, label %if1.then, label %endif1
+
+if1.then:                                         ; preds = %if1
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif1
+
+endif1:                                           ; preds = %if1.then, %if1
+  %MOD = srem i32 %ADD, %"$*self.cap12"
+  store i32 %MOD, i32* %"*self.tail6", align 4
+  %"*self14" = load %Queue*, %Queue** %self, align 8
+  %"*self.size15" = getelementptr inbounds %Queue, %Queue* %"*self14", i32 0, i32 3
+  %"$*self.size16" = load i32, i32* %"*self.size15", align 4
+  %ADD17 = add i32 %"$*self.size16", 1
+  store i32 %ADD17, i32* %"*self.size15", align 4
   ret i1 true
 }
 
@@ -1871,6 +1886,18 @@ entry:
   %"*self7" = load %Queue*, %Queue** %self, align 8
   %"*self.cap" = getelementptr inbounds %Queue, %Queue* %"*self7", i32 0, i32 4
   %"$*self.cap" = load i32, i32* %"*self.cap", align 4
+  br label %if2
+
+if2:                                              ; preds = %entry
+  %EQ = icmp eq i32 %"$*self.cap", 0
+  br i1 %EQ, label %if2.then, label %endif
+
+if2.then:                                         ; preds = %if2
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.1, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif
+
+endif:                                            ; preds = %if2.then, %if2
   %MOD = srem i32 %ADD, %"$*self.cap"
   store i32 %MOD, i32* %"*self.head3", align 4
   %"*self8" = load %Queue*, %Queue** %self, align 8
@@ -1899,55 +1926,55 @@ entry:
   store i32 3, i32* %q.cap, align 4
   store i32 0, i32* %dropped, align 4
   store i32 1, i32* %i, align 4
-  br label %while1
+  br label %while3
 
-while1:                                           ; preds = %endif, %entry
+while3:                                           ; preds = %endif, %entry
   %"$i" = load i32, i32* %i, align 4
   %LE = icmp sle i32 %"$i", 5
-  br i1 %LE, label %while1.then, label %endloop
+  br i1 %LE, label %while3.then, label %endloop
 
-while1.then:                                      ; preds = %while1
-  br label %if2
+while3.then:                                      ; preds = %while3
+  br label %if4
 
-if2:                                              ; preds = %while1.then
+if4:                                              ; preds = %while3.then
   %"$i2" = load i32, i32* %i, align 4
   %call.Queue.put = call i1 @Queue.put(%Queue* %q, i32 %"$i2")
   %NOT = xor i1 %call.Queue.put, true
-  br i1 %NOT, label %if2.then, label %endif
+  br i1 %NOT, label %if4.then, label %endif
 
-if2.then:                                         ; preds = %if2
+if4.then:                                         ; preds = %if4
   %"$dropped" = load i32, i32* %dropped, align 4
   %ADD = add i32 %"$dropped", 1
   store i32 %ADD, i32* %dropped, align 4
   br label %endif
 
-endif:                                            ; preds = %if2.then, %if2
+endif:                                            ; preds = %if4.then, %if4
   %"$i3" = load i32, i32* %i, align 4
   %ADD4 = add i32 %"$i3", 1
   store i32 %ADD4, i32* %i, align 4
-  br label %while1
+  br label %while3
 
-endloop:                                          ; preds = %while1
+endloop:                                          ; preds = %while3
   %call.Queue.take = call i32 @Queue.take(%Queue* %q)
   store i32 %call.Queue.take, i32* %first, align 4
   %call.Queue.put5 = call i1 @Queue.put(%Queue* %q, i32 9)
   store i32 0, i32* %sum, align 4
-  br label %while3
+  br label %while5
 
-while3:                                           ; preds = %while3.then, %endloop
+while5:                                           ; preds = %while5.then, %endloop
   %q.size = getelementptr inbounds %Queue, %Queue* %q, i32 0, i32 3
   %"$q.size" = load i32, i32* %q.size, align 4
   %GT = icmp sgt i32 %"$q.size", 0
-  br i1 %GT, label %while3.then, label %endloop1
+  br i1 %GT, label %while5.then, label %endloop1
 
-while3.then:                                      ; preds = %while3
+while5.then:                                      ; preds = %while5
   %call.Queue.take6 = call i32 @Queue.take(%Queue* %q)
   %"$sum" = load i32, i32* %sum, align 4
   %ADD7 = add i32 %"$sum", %call.Queue.take6
   store i32 %ADD7, i32* %sum, align 4
-  br label %while3
+  br label %while5
 
-endloop1:                                         ; preds = %while3
+endloop1:                                         ; preds = %while5
   %"$first" = load i32, i32* %first, align 4
   %MUL = mul i32 %"$first", 100
   %"$sum8" = load i32, i32* %sum, align 4
@@ -1957,6 +1984,10 @@ endloop1:                                         ; preds = %while3
   %ADD12 = add i32 %ADD10, %"$dropped11"
   ret i32 %ADD12
 }
+
+declare i32 @dprintf(i32, i8*, ...)
+
+declare void @exit(i32)
 ```
 
 ## 039 — crazy: binary tree: recursion through ref attributes

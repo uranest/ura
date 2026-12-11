@@ -165,7 +165,7 @@ local function generate_prototypes()
     end
 
     local found = {}
-    for _, file in ipairs({ "main.c", "ucg.c", "utils.c" }) do
+    for _, file in ipairs({ "main.c" }) do
         if read_file(SRC_DIR .. "/" .. file) then append(found, prototypes(file)) end
     end
 
@@ -251,7 +251,7 @@ local function build_binary(source, name, extra_flags)
 end
 
 local function build(flags)
-    build_binary("main.c ucg.c utils.c", "ura", flags)
+    build_binary("main.c", "ura", flags)
 
     -- `ura` from any folder: ~/.local/bin is on PATH
     os.execute(

@@ -2497,7 +2497,8 @@ endif2:                                           ; preds = %if4.then, %if4
 ## 071 — crazy: gcd, printf with many arguments
 
 ```llvm
-@str = private unnamed_addr constant [10 x i8] c"%d %d %d\0A\00", align 1
+@str = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.1 = private unnamed_addr constant [10 x i8] c"%d %d %d\0A\00", align 1
 
 declare i32 @printf(i8*, ...)
 
@@ -2519,11 +2520,23 @@ if0.then:                                         ; preds = %if0
   ret i32 %"$a"
 
 endif:                                            ; preds = %if0
-  %"$a1" = load i32, i32* %a, align 4
-  %"$b2" = load i32, i32* %b, align 4
-  %MOD = srem i32 %"$a1", %"$b2"
+  %"$a2" = load i32, i32* %a, align 4
   %"$b3" = load i32, i32* %b, align 4
-  %call.gcd = call i32 @gcd(i32 %"$b3", i32 %MOD)
+  br label %if1
+
+if1:                                              ; preds = %endif
+  %EQ4 = icmp eq i32 %"$b3", 0
+  br i1 %EQ4, label %if1.then, label %endif1
+
+if1.then:                                         ; preds = %if1
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif1
+
+endif1:                                           ; preds = %if1.then, %if1
+  %MOD = srem i32 %"$a2", %"$b3"
+  %"$b5" = load i32, i32* %b, align 4
+  %call.gcd = call i32 @gcd(i32 %"$b5", i32 %MOD)
   ret i32 %call.gcd
 }
 
@@ -2539,12 +2552,16 @@ entry:
   %call.gcd2 = call i32 @gcd(i32 %"$x", i32 4)
   %"$x3" = load i32, i32* %x, align 4
   %"$y" = load i32, i32* %y, align 4
-  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str, i32 0, i32 0), i32 %"$x3", i32 %"$y", i32 %call.gcd2)
+  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.1, i32 0, i32 0), i32 %"$x3", i32 %"$y", i32 %call.gcd2)
   %"$x4" = load i32, i32* %x, align 4
   %"$y5" = load i32, i32* %y, align 4
   %ADD = add i32 %"$x4", %"$y5"
   ret i32 %ADD
 }
+
+declare i32 @dprintf(i32, i8*, ...)
+
+declare void @exit(i32)
 ```
 
 ## 072 — crazy: collatz: a parameter changed in a loop
@@ -2606,6 +2623,8 @@ entry:
 ## 073 — crazy: the 20th prime: continue, break, a bool function
 
 ```llvm
+@str = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+
 define i1 @is_prime(i32 %0) {
 entry:
   %n = alloca i32, align 4
@@ -2625,30 +2644,42 @@ endif:                                            ; preds = %if0
   store i32 2, i32* %d, align 4
   br label %while1
 
-while1:                                           ; preds = %endif1, %endif
+while1:                                           ; preds = %endif2, %endif
   %"$d" = load i32, i32* %d, align 4
-  %"$d2" = load i32, i32* %d, align 4
-  %MUL = mul i32 %"$d", %"$d2"
-  %"$n3" = load i32, i32* %n, align 4
-  %LE = icmp sle i32 %MUL, %"$n3"
+  %"$d3" = load i32, i32* %d, align 4
+  %MUL = mul i32 %"$d", %"$d3"
+  %"$n4" = load i32, i32* %n, align 4
+  %LE = icmp sle i32 %MUL, %"$n4"
   br i1 %LE, label %while1.then, label %endloop
 
 while1.then:                                      ; preds = %while1
   br label %if2
 
 if2:                                              ; preds = %while1.then
-  %"$n4" = load i32, i32* %n, align 4
-  %"$d5" = load i32, i32* %d, align 4
-  %MOD = srem i32 %"$n4", %"$d5"
-  %EQ = icmp eq i32 %MOD, 0
-  br i1 %EQ, label %if2.then, label %endif1
+  %"$n5" = load i32, i32* %n, align 4
+  %"$d6" = load i32, i32* %d, align 4
+  br label %if3
 
-if2.then:                                         ; preds = %if2
+if2.then:                                         ; preds = %endif1
   ret i1 false
 
-endif1:                                           ; preds = %if2
-  %"$d6" = load i32, i32* %d, align 4
-  %ADD = add i32 %"$d6", 1
+if3:                                              ; preds = %if2
+  %EQ = icmp eq i32 %"$d6", 0
+  br i1 %EQ, label %if3.then, label %endif1
+
+if3.then:                                         ; preds = %if3
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif1
+
+endif1:                                           ; preds = %if3.then, %if3
+  %MOD = srem i32 %"$n5", %"$d6"
+  %EQ7 = icmp eq i32 %MOD, 0
+  br i1 %EQ7, label %if2.then, label %endif2
+
+endif2:                                           ; preds = %endif1
+  %"$d8" = load i32, i32* %d, align 4
+  %ADD = add i32 %"$d8", 1
   store i32 %ADD, i32* %d, align 4
   br label %while1
 
@@ -2662,49 +2693,53 @@ entry:
   %n = alloca i32, align 4
   store i32 0, i32* %count, align 4
   store i32 0, i32* %n, align 4
-  br label %while3
+  br label %while4
 
-while3:                                           ; preds = %endif1, %if4.then, %entry
+while4:                                           ; preds = %endif1, %if5.then, %entry
   %"$n" = load i32, i32* %n, align 4
   %LT = icmp slt i32 %"$n", 100
-  br i1 %LT, label %while3.then, label %endloop
+  br i1 %LT, label %while4.then, label %endloop
 
-while3.then:                                      ; preds = %while3
+while4.then:                                      ; preds = %while4
   %"$n2" = load i32, i32* %n, align 4
   %ADD = add i32 %"$n2", 1
   store i32 %ADD, i32* %n, align 4
-  br label %if4
+  br label %if5
 
-if4:                                              ; preds = %while3.then
+if5:                                              ; preds = %while4.then
   %"$n3" = load i32, i32* %n, align 4
   %call.is_prime = call i1 @is_prime(i32 %"$n3")
   %EQ = icmp eq i1 %call.is_prime, false
-  br i1 %EQ, label %if4.then, label %endif
+  br i1 %EQ, label %if5.then, label %endif
 
-if4.then:                                         ; preds = %if4
-  br label %while3
+if5.then:                                         ; preds = %if5
+  br label %while4
 
-endif:                                            ; preds = %if4
+endif:                                            ; preds = %if5
   %"$count" = load i32, i32* %count, align 4
   %ADD4 = add i32 %"$count", 1
   store i32 %ADD4, i32* %count, align 4
-  br label %if5
+  br label %if6
 
-if5:                                              ; preds = %endif
+if6:                                              ; preds = %endif
   %"$count5" = load i32, i32* %count, align 4
   %EQ6 = icmp eq i32 %"$count5", 20
-  br i1 %EQ6, label %if5.then, label %endif1
+  br i1 %EQ6, label %if6.then, label %endif1
 
-if5.then:                                         ; preds = %if5
+if6.then:                                         ; preds = %if6
   br label %endloop
 
-endif1:                                           ; preds = %if5
-  br label %while3
+endif1:                                           ; preds = %if6
+  br label %while4
 
-endloop:                                          ; preds = %if5.then, %while3
+endloop:                                          ; preds = %if6.then, %while4
   %"$n7" = load i32, i32* %n, align 4
   ret i32 %"$n7"
 }
+
+declare i32 @dprintf(i32, i8*, ...)
+
+declare void @exit(i32)
 ```
 
 ## 074 — crazy: return from two nested loops
@@ -8320,30 +8355,33 @@ declare i32 @snprintf(i8*, i64, i8*, ...)
 @str = private unnamed_addr constant [21 x i8] c"atk + def:       %d\0A\00", align 1
 @str.1 = private unnamed_addr constant [21 x i8] c"atk - def:       %d\0A\00", align 1
 @str.2 = private unnamed_addr constant [21 x i8] c"kills * 50:      %d\0A\00", align 1
-@str.3 = private unnamed_addr constant [21 x i8] c"total / count:   %d\0A\00", align 1
-@str.4 = private unnamed_addr constant [22 x i8] c"atk %% xp_cap:    %d\0A\00", align 1
-@str.5 = private unnamed_addr constant [21 x i8] c"10 + 5:          %d\0A\00", align 1
-@str.6 = private unnamed_addr constant [21 x i8] c"base_atk + atk:  %d\0A\00", align 1
-@str.7 = private unnamed_addr constant [21 x i8] c"2 + 3 * 4:       %d\0A\00", align 1
-@str.8 = private unnamed_addr constant [21 x i8] c"(2 + 3) * 4:     %d\0A\00", align 1
-@str.9 = private unnamed_addr constant [10 x i8] c"add:  %f\0A\00", align 1
-@str.10 = private unnamed_addr constant [10 x i8] c"sub:  %f\0A\00", align 1
-@str.11 = private unnamed_addr constant [10 x i8] c"mul:  %f\0A\00", align 1
-@str.12 = private unnamed_addr constant [10 x i8] c"div:  %f\0A\00", align 1
-@str.13 = private unnamed_addr constant [5 x i8] c"True\00", align 1
-@str.14 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.15 = private unnamed_addr constant [10 x i8] c"lt:   %s\0A\00", align 1
+@str.3 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.4 = private unnamed_addr constant [21 x i8] c"total / count:   %d\0A\00", align 1
+@str.5 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.6 = private unnamed_addr constant [22 x i8] c"atk %% xp_cap:    %d\0A\00", align 1
+@str.7 = private unnamed_addr constant [21 x i8] c"10 + 5:          %d\0A\00", align 1
+@str.8 = private unnamed_addr constant [21 x i8] c"base_atk + atk:  %d\0A\00", align 1
+@str.9 = private unnamed_addr constant [21 x i8] c"2 + 3 * 4:       %d\0A\00", align 1
+@str.10 = private unnamed_addr constant [21 x i8] c"(2 + 3) * 4:     %d\0A\00", align 1
+@str.11 = private unnamed_addr constant [10 x i8] c"add:  %f\0A\00", align 1
+@str.12 = private unnamed_addr constant [10 x i8] c"sub:  %f\0A\00", align 1
+@str.13 = private unnamed_addr constant [10 x i8] c"mul:  %f\0A\00", align 1
+@str.14 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
+@str.15 = private unnamed_addr constant [10 x i8] c"div:  %f\0A\00", align 1
 @str.16 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @str.17 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.18 = private unnamed_addr constant [10 x i8] c"gt:   %s\0A\00", align 1
+@str.18 = private unnamed_addr constant [10 x i8] c"lt:   %s\0A\00", align 1
 @str.19 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @str.20 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.21 = private unnamed_addr constant [10 x i8] c"lte:  %s\0A\00", align 1
+@str.21 = private unnamed_addr constant [10 x i8] c"gt:   %s\0A\00", align 1
 @str.22 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @str.23 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.24 = private unnamed_addr constant [10 x i8] c"gte:  %s\0A\00", align 1
-@str.25 = private unnamed_addr constant [17 x i8] c"clamp(0.52): %f\0A\00", align 1
-@str.26 = private unnamed_addr constant [17 x i8] c"clamp(0.01): %f\0A\00", align 1
+@str.24 = private unnamed_addr constant [10 x i8] c"lte:  %s\0A\00", align 1
+@str.25 = private unnamed_addr constant [5 x i8] c"True\00", align 1
+@str.26 = private unnamed_addr constant [6 x i8] c"False\00", align 1
+@str.27 = private unnamed_addr constant [10 x i8] c"gte:  %s\0A\00", align 1
+@str.28 = private unnamed_addr constant [17 x i8] c"clamp(0.52): %f\0A\00", align 1
+@str.29 = private unnamed_addr constant [17 x i8] c"clamp(0.01): %f\0A\00", align 1
 
 define i8* @"new<i8>"(i32 %0) {
 entry:
@@ -8619,49 +8657,49 @@ entry:
   %xp_cap = alloca i32, align 4
   %format.size = alloca i32, align 4
   %format.text = alloca i8*, align 8
-  %format.size12 = alloca i32, align 4
-  %format.text17 = alloca i8*, align 8
-  %format.size25 = alloca i32, align 4
-  %format.text30 = alloca i8*, align 8
-  %format.size38 = alloca i32, align 4
-  %format.text43 = alloca i8*, align 8
-  %format.size52 = alloca i32, align 4
-  %format.text57 = alloca i8*, align 8
-  %format.size65 = alloca i32, align 4
-  %format.text70 = alloca i8*, align 8
-  %format.size80 = alloca i32, align 4
-  %format.text85 = alloca i8*, align 8
-  %format.size93 = alloca i32, align 4
-  %format.text98 = alloca i8*, align 8
-  %format.size106 = alloca i32, align 4
-  %format.text111 = alloca i8*, align 8
+  %format.size15 = alloca i32, align 4
+  %format.text20 = alloca i8*, align 8
+  %format.size28 = alloca i32, align 4
+  %format.text33 = alloca i8*, align 8
+  %format.size41 = alloca i32, align 4
+  %format.text46 = alloca i8*, align 8
+  %format.size57 = alloca i32, align 4
+  %format.text62 = alloca i8*, align 8
+  %format.size70 = alloca i32, align 4
+  %format.text75 = alloca i8*, align 8
+  %format.size85 = alloca i32, align 4
+  %format.text90 = alloca i8*, align 8
+  %format.size98 = alloca i32, align 4
+  %format.text103 = alloca i8*, align 8
+  %format.size111 = alloca i32, align 4
+  %format.text116 = alloca i8*, align 8
   %a = alloca float, align 4
   %b = alloca float, align 4
-  %format.size120 = alloca i32, align 4
-  %format.text126 = alloca i8*, align 8
-  %format.size137 = alloca i32, align 4
-  %format.text143 = alloca i8*, align 8
-  %format.size154 = alloca i32, align 4
-  %format.text160 = alloca i8*, align 8
-  %format.size171 = alloca i32, align 4
-  %format.text177 = alloca i8*, align 8
-  %format.size187 = alloca i32, align 4
+  %format.size125 = alloca i32, align 4
+  %format.text131 = alloca i8*, align 8
+  %format.size142 = alloca i32, align 4
+  %format.text148 = alloca i8*, align 8
+  %format.size159 = alloca i32, align 4
+  %format.text165 = alloca i8*, align 8
+  %format.size178 = alloca i32, align 4
+  %format.text184 = alloca i8*, align 8
+  %format.size194 = alloca i32, align 4
   %bool.text = alloca i8*, align 8
-  %format.text192 = alloca i8*, align 8
-  %format.size203 = alloca i32, align 4
-  %bool.text204 = alloca i8*, align 8
-  %format.text210 = alloca i8*, align 8
-  %format.size221 = alloca i32, align 4
-  %bool.text222 = alloca i8*, align 8
-  %format.text228 = alloca i8*, align 8
-  %format.size239 = alloca i32, align 4
-  %bool.text240 = alloca i8*, align 8
-  %format.text246 = alloca i8*, align 8
+  %format.text199 = alloca i8*, align 8
+  %format.size210 = alloca i32, align 4
+  %bool.text211 = alloca i8*, align 8
+  %format.text217 = alloca i8*, align 8
+  %format.size228 = alloca i32, align 4
+  %bool.text229 = alloca i8*, align 8
+  %format.text235 = alloca i8*, align 8
+  %format.size246 = alloca i32, align 4
+  %bool.text247 = alloca i8*, align 8
+  %format.text253 = alloca i8*, align 8
   %t = alloca float, align 4
-  %format.size255 = alloca i32, align 4
-  %format.text261 = alloca i8*, align 8
-  %format.size270 = alloca i32, align 4
-  %format.text276 = alloca i8*, align 8
+  %format.size262 = alloca i32, align 4
+  %format.text268 = alloca i8*, align 8
+  %format.size277 = alloca i32, align 4
+  %format.text283 = alloca i8*, align 8
   store i32 25, i32* %atk, align 4
   store i32 8, i32* %def, align 4
   store i32 3, i32* %kills, align 4
@@ -8674,447 +8712,483 @@ entry:
   %call.snprintf = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str, i32 0, i32 0), i32 %ADD)
   store i32 %call.snprintf, i32* %format.size, align 4
   %"$format.size" = load i32, i32* %format.size, align 4
-  %ADD4 = add i32 %"$format.size", 1
-  %AS = sext i32 %ADD4 to i64
+  %ADD7 = add i32 %"$format.size", 1
+  %AS = sext i32 %ADD7 to i64
   %call.calloc = call i8* @calloc(i64 %AS, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
   store i8* %call.calloc, i8** %format.text, align 8
   %"$format.text" = load i8*, i8** %format.text, align 8
-  %call.snprintf5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str, i32 0, i32 0), i32 %ADD)
-  %"$format.size6" = load i32, i32* %format.size, align 4
-  %ADD7 = add i32 %"$format.size6", 1
-  %"$format.text8" = load i8*, i8** %format.text, align 8
+  %call.snprintf8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text", i64 %AS, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str, i32 0, i32 0), i32 %ADD)
   %"$format.size9" = load i32, i32* %format.size, align 4
-  %0 = insertvalue %String zeroinitializer, i8* %"$format.text8", 0
-  %1 = insertvalue %String %0, i32 %"$format.size9", 1
-  %2 = insertvalue %String %1, i32 %ADD7, 2
+  %ADD10 = add i32 %"$format.size9", 1
+  %"$format.text11" = load i8*, i8** %format.text, align 8
+  %"$format.size12" = load i32, i32* %format.size, align 4
+  %0 = insertvalue %String zeroinitializer, i8* %"$format.text11", 0
+  %1 = insertvalue %String %0, i32 %"$format.size12", 1
+  %2 = insertvalue %String %1, i32 %ADD10, 2
   call void @"io::out"(%String %2)
-  %"$atk10" = load i32, i32* %atk, align 4
-  %"$def11" = load i32, i32* %def, align 4
-  %SUB = sub i32 %"$atk10", %"$def11"
-  %call.snprintf13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.1, i32 0, i32 0), i32 %SUB)
-  store i32 %call.snprintf13, i32* %format.size12, align 4
-  %"$format.size14" = load i32, i32* %format.size12, align 4
-  %ADD15 = add i32 %"$format.size14", 1
-  %AS16 = sext i32 %ADD15 to i64
-  %call.calloc18 = call i8* @calloc(i64 %AS16, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc18, i8** %format.text17, align 8
-  %"$format.text19" = load i8*, i8** %format.text17, align 8
-  %call.snprintf20 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text19", i64 %AS16, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.1, i32 0, i32 0), i32 %SUB)
-  %"$format.size21" = load i32, i32* %format.size12, align 4
-  %ADD22 = add i32 %"$format.size21", 1
-  %"$format.text23" = load i8*, i8** %format.text17, align 8
-  %"$format.size24" = load i32, i32* %format.size12, align 4
-  %3 = insertvalue %String zeroinitializer, i8* %"$format.text23", 0
-  %4 = insertvalue %String %3, i32 %"$format.size24", 1
-  %5 = insertvalue %String %4, i32 %ADD22, 2
+  %"$atk13" = load i32, i32* %atk, align 4
+  %"$def14" = load i32, i32* %def, align 4
+  %SUB = sub i32 %"$atk13", %"$def14"
+  %call.snprintf16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.1, i32 0, i32 0), i32 %SUB)
+  store i32 %call.snprintf16, i32* %format.size15, align 4
+  %"$format.size17" = load i32, i32* %format.size15, align 4
+  %ADD18 = add i32 %"$format.size17", 1
+  %AS19 = sext i32 %ADD18 to i64
+  %call.calloc21 = call i8* @calloc(i64 %AS19, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc21, i8** %format.text20, align 8
+  %"$format.text22" = load i8*, i8** %format.text20, align 8
+  %call.snprintf23 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text22", i64 %AS19, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.1, i32 0, i32 0), i32 %SUB)
+  %"$format.size24" = load i32, i32* %format.size15, align 4
+  %ADD25 = add i32 %"$format.size24", 1
+  %"$format.text26" = load i8*, i8** %format.text20, align 8
+  %"$format.size27" = load i32, i32* %format.size15, align 4
+  %3 = insertvalue %String zeroinitializer, i8* %"$format.text26", 0
+  %4 = insertvalue %String %3, i32 %"$format.size27", 1
+  %5 = insertvalue %String %4, i32 %ADD25, 2
   call void @"io::out"(%String %5)
   %"$kills" = load i32, i32* %kills, align 4
   %MUL = mul i32 %"$kills", 50
-  %call.snprintf26 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.2, i32 0, i32 0), i32 %MUL)
-  store i32 %call.snprintf26, i32* %format.size25, align 4
-  %"$format.size27" = load i32, i32* %format.size25, align 4
-  %ADD28 = add i32 %"$format.size27", 1
-  %AS29 = sext i32 %ADD28 to i64
-  %call.calloc31 = call i8* @calloc(i64 %AS29, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc31, i8** %format.text30, align 8
-  %"$format.text32" = load i8*, i8** %format.text30, align 8
-  %call.snprintf33 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text32", i64 %AS29, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.2, i32 0, i32 0), i32 %MUL)
-  %"$format.size34" = load i32, i32* %format.size25, align 4
-  %ADD35 = add i32 %"$format.size34", 1
-  %"$format.text36" = load i8*, i8** %format.text30, align 8
-  %"$format.size37" = load i32, i32* %format.size25, align 4
-  %6 = insertvalue %String zeroinitializer, i8* %"$format.text36", 0
-  %7 = insertvalue %String %6, i32 %"$format.size37", 1
-  %8 = insertvalue %String %7, i32 %ADD35, 2
+  %call.snprintf29 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.2, i32 0, i32 0), i32 %MUL)
+  store i32 %call.snprintf29, i32* %format.size28, align 4
+  %"$format.size30" = load i32, i32* %format.size28, align 4
+  %ADD31 = add i32 %"$format.size30", 1
+  %AS32 = sext i32 %ADD31 to i64
+  %call.calloc34 = call i8* @calloc(i64 %AS32, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc34, i8** %format.text33, align 8
+  %"$format.text35" = load i8*, i8** %format.text33, align 8
+  %call.snprintf36 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text35", i64 %AS32, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.2, i32 0, i32 0), i32 %MUL)
+  %"$format.size37" = load i32, i32* %format.size28, align 4
+  %ADD38 = add i32 %"$format.size37", 1
+  %"$format.text39" = load i8*, i8** %format.text33, align 8
+  %"$format.size40" = load i32, i32* %format.size28, align 4
+  %6 = insertvalue %String zeroinitializer, i8* %"$format.text39", 0
+  %7 = insertvalue %String %6, i32 %"$format.size40", 1
+  %8 = insertvalue %String %7, i32 %ADD38, 2
   call void @"io::out"(%String %8)
   %"$total" = load i32, i32* %total, align 4
   %"$count" = load i32, i32* %count, align 4
+  br label %if7
+
+if7:                                              ; preds = %entry
+  %EQ = icmp eq i32 %"$count", 0
+  br i1 %EQ, label %if7.then, label %endif
+
+if7.then:                                         ; preds = %if7
+  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.3, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif
+
+endif:                                            ; preds = %if7.then, %if7
   %DIV = sdiv i32 %"$total", %"$count"
-  %call.snprintf39 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.3, i32 0, i32 0), i32 %DIV)
-  store i32 %call.snprintf39, i32* %format.size38, align 4
-  %"$format.size40" = load i32, i32* %format.size38, align 4
-  %ADD41 = add i32 %"$format.size40", 1
-  %AS42 = sext i32 %ADD41 to i64
-  %call.calloc44 = call i8* @calloc(i64 %AS42, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc44, i8** %format.text43, align 8
-  %"$format.text45" = load i8*, i8** %format.text43, align 8
-  %call.snprintf46 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text45", i64 %AS42, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.3, i32 0, i32 0), i32 %DIV)
-  %"$format.size47" = load i32, i32* %format.size38, align 4
-  %ADD48 = add i32 %"$format.size47", 1
-  %"$format.text49" = load i8*, i8** %format.text43, align 8
-  %"$format.size50" = load i32, i32* %format.size38, align 4
-  %9 = insertvalue %String zeroinitializer, i8* %"$format.text49", 0
-  %10 = insertvalue %String %9, i32 %"$format.size50", 1
-  %11 = insertvalue %String %10, i32 %ADD48, 2
+  %call.snprintf42 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.4, i32 0, i32 0), i32 %DIV)
+  store i32 %call.snprintf42, i32* %format.size41, align 4
+  %"$format.size43" = load i32, i32* %format.size41, align 4
+  %ADD44 = add i32 %"$format.size43", 1
+  %AS45 = sext i32 %ADD44 to i64
+  %call.calloc47 = call i8* @calloc(i64 %AS45, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc47, i8** %format.text46, align 8
+  %"$format.text48" = load i8*, i8** %format.text46, align 8
+  %call.snprintf49 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text48", i64 %AS45, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.4, i32 0, i32 0), i32 %DIV)
+  %"$format.size50" = load i32, i32* %format.size41, align 4
+  %ADD51 = add i32 %"$format.size50", 1
+  %"$format.text52" = load i8*, i8** %format.text46, align 8
+  %"$format.size53" = load i32, i32* %format.size41, align 4
+  %9 = insertvalue %String zeroinitializer, i8* %"$format.text52", 0
+  %10 = insertvalue %String %9, i32 %"$format.size53", 1
+  %11 = insertvalue %String %10, i32 %ADD51, 2
   call void @"io::out"(%String %11)
-  %"$atk51" = load i32, i32* %atk, align 4
+  %"$atk54" = load i32, i32* %atk, align 4
   %"$xp_cap" = load i32, i32* %xp_cap, align 4
-  %MOD = srem i32 %"$atk51", %"$xp_cap"
-  %call.snprintf53 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.4, i32 0, i32 0), i32 %MOD)
-  store i32 %call.snprintf53, i32* %format.size52, align 4
-  %"$format.size54" = load i32, i32* %format.size52, align 4
-  %ADD55 = add i32 %"$format.size54", 1
-  %AS56 = sext i32 %ADD55 to i64
-  %call.calloc58 = call i8* @calloc(i64 %AS56, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc58, i8** %format.text57, align 8
-  %"$format.text59" = load i8*, i8** %format.text57, align 8
-  %call.snprintf60 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text59", i64 %AS56, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.4, i32 0, i32 0), i32 %MOD)
-  %"$format.size61" = load i32, i32* %format.size52, align 4
-  %ADD62 = add i32 %"$format.size61", 1
-  %"$format.text63" = load i8*, i8** %format.text57, align 8
-  %"$format.size64" = load i32, i32* %format.size52, align 4
-  %12 = insertvalue %String zeroinitializer, i8* %"$format.text63", 0
-  %13 = insertvalue %String %12, i32 %"$format.size64", 1
-  %14 = insertvalue %String %13, i32 %ADD62, 2
+  br label %if8
+
+if8:                                              ; preds = %endif
+  %EQ55 = icmp eq i32 %"$xp_cap", 0
+  br i1 %EQ55, label %if8.then, label %endif1
+
+if8.then:                                         ; preds = %if8
+  %call.dprintf56 = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.5, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif1
+
+endif1:                                           ; preds = %if8.then, %if8
+  %MOD = srem i32 %"$atk54", %"$xp_cap"
+  %call.snprintf58 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.6, i32 0, i32 0), i32 %MOD)
+  store i32 %call.snprintf58, i32* %format.size57, align 4
+  %"$format.size59" = load i32, i32* %format.size57, align 4
+  %ADD60 = add i32 %"$format.size59", 1
+  %AS61 = sext i32 %ADD60 to i64
+  %call.calloc63 = call i8* @calloc(i64 %AS61, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc63, i8** %format.text62, align 8
+  %"$format.text64" = load i8*, i8** %format.text62, align 8
+  %call.snprintf65 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text64", i64 %AS61, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.6, i32 0, i32 0), i32 %MOD)
+  %"$format.size66" = load i32, i32* %format.size57, align 4
+  %ADD67 = add i32 %"$format.size66", 1
+  %"$format.text68" = load i8*, i8** %format.text62, align 8
+  %"$format.size69" = load i32, i32* %format.size57, align 4
+  %12 = insertvalue %String zeroinitializer, i8* %"$format.text68", 0
+  %13 = insertvalue %String %12, i32 %"$format.size69", 1
+  %14 = insertvalue %String %13, i32 %ADD67, 2
   call void @"io::out"(%String %14)
-  %call.snprintf66 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.5, i32 0, i32 0), i32 15)
-  store i32 %call.snprintf66, i32* %format.size65, align 4
-  %"$format.size67" = load i32, i32* %format.size65, align 4
-  %ADD68 = add i32 %"$format.size67", 1
-  %AS69 = sext i32 %ADD68 to i64
-  %call.calloc71 = call i8* @calloc(i64 %AS69, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc71, i8** %format.text70, align 8
-  %"$format.text72" = load i8*, i8** %format.text70, align 8
-  %call.snprintf73 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text72", i64 %AS69, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.5, i32 0, i32 0), i32 15)
-  %"$format.size74" = load i32, i32* %format.size65, align 4
-  %ADD75 = add i32 %"$format.size74", 1
-  %"$format.text76" = load i8*, i8** %format.text70, align 8
-  %"$format.size77" = load i32, i32* %format.size65, align 4
-  %15 = insertvalue %String zeroinitializer, i8* %"$format.text76", 0
-  %16 = insertvalue %String %15, i32 %"$format.size77", 1
-  %17 = insertvalue %String %16, i32 %ADD75, 2
+  %call.snprintf71 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.7, i32 0, i32 0), i32 15)
+  store i32 %call.snprintf71, i32* %format.size70, align 4
+  %"$format.size72" = load i32, i32* %format.size70, align 4
+  %ADD73 = add i32 %"$format.size72", 1
+  %AS74 = sext i32 %ADD73 to i64
+  %call.calloc76 = call i8* @calloc(i64 %AS74, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc76, i8** %format.text75, align 8
+  %"$format.text77" = load i8*, i8** %format.text75, align 8
+  %call.snprintf78 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text77", i64 %AS74, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.7, i32 0, i32 0), i32 15)
+  %"$format.size79" = load i32, i32* %format.size70, align 4
+  %ADD80 = add i32 %"$format.size79", 1
+  %"$format.text81" = load i8*, i8** %format.text75, align 8
+  %"$format.size82" = load i32, i32* %format.size70, align 4
+  %15 = insertvalue %String zeroinitializer, i8* %"$format.text81", 0
+  %16 = insertvalue %String %15, i32 %"$format.size82", 1
+  %17 = insertvalue %String %16, i32 %ADD80, 2
   call void @"io::out"(%String %17)
   %call.base_atk = call i32 @base_atk()
-  %"$atk78" = load i32, i32* %atk, align 4
-  %ADD79 = add i32 %call.base_atk, %"$atk78"
-  %call.snprintf81 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.6, i32 0, i32 0), i32 %ADD79)
-  store i32 %call.snprintf81, i32* %format.size80, align 4
-  %"$format.size82" = load i32, i32* %format.size80, align 4
-  %ADD83 = add i32 %"$format.size82", 1
-  %AS84 = sext i32 %ADD83 to i64
-  %call.calloc86 = call i8* @calloc(i64 %AS84, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc86, i8** %format.text85, align 8
-  %"$format.text87" = load i8*, i8** %format.text85, align 8
-  %call.snprintf88 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text87", i64 %AS84, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.6, i32 0, i32 0), i32 %ADD79)
-  %"$format.size89" = load i32, i32* %format.size80, align 4
-  %ADD90 = add i32 %"$format.size89", 1
-  %"$format.text91" = load i8*, i8** %format.text85, align 8
-  %"$format.size92" = load i32, i32* %format.size80, align 4
-  %18 = insertvalue %String zeroinitializer, i8* %"$format.text91", 0
-  %19 = insertvalue %String %18, i32 %"$format.size92", 1
-  %20 = insertvalue %String %19, i32 %ADD90, 2
+  %"$atk83" = load i32, i32* %atk, align 4
+  %ADD84 = add i32 %call.base_atk, %"$atk83"
+  %call.snprintf86 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.8, i32 0, i32 0), i32 %ADD84)
+  store i32 %call.snprintf86, i32* %format.size85, align 4
+  %"$format.size87" = load i32, i32* %format.size85, align 4
+  %ADD88 = add i32 %"$format.size87", 1
+  %AS89 = sext i32 %ADD88 to i64
+  %call.calloc91 = call i8* @calloc(i64 %AS89, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc91, i8** %format.text90, align 8
+  %"$format.text92" = load i8*, i8** %format.text90, align 8
+  %call.snprintf93 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text92", i64 %AS89, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.8, i32 0, i32 0), i32 %ADD84)
+  %"$format.size94" = load i32, i32* %format.size85, align 4
+  %ADD95 = add i32 %"$format.size94", 1
+  %"$format.text96" = load i8*, i8** %format.text90, align 8
+  %"$format.size97" = load i32, i32* %format.size85, align 4
+  %18 = insertvalue %String zeroinitializer, i8* %"$format.text96", 0
+  %19 = insertvalue %String %18, i32 %"$format.size97", 1
+  %20 = insertvalue %String %19, i32 %ADD95, 2
   call void @"io::out"(%String %20)
-  %call.snprintf94 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.7, i32 0, i32 0), i32 14)
-  store i32 %call.snprintf94, i32* %format.size93, align 4
-  %"$format.size95" = load i32, i32* %format.size93, align 4
-  %ADD96 = add i32 %"$format.size95", 1
-  %AS97 = sext i32 %ADD96 to i64
-  %call.calloc99 = call i8* @calloc(i64 %AS97, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc99, i8** %format.text98, align 8
-  %"$format.text100" = load i8*, i8** %format.text98, align 8
-  %call.snprintf101 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text100", i64 %AS97, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.7, i32 0, i32 0), i32 14)
-  %"$format.size102" = load i32, i32* %format.size93, align 4
-  %ADD103 = add i32 %"$format.size102", 1
-  %"$format.text104" = load i8*, i8** %format.text98, align 8
-  %"$format.size105" = load i32, i32* %format.size93, align 4
-  %21 = insertvalue %String zeroinitializer, i8* %"$format.text104", 0
-  %22 = insertvalue %String %21, i32 %"$format.size105", 1
-  %23 = insertvalue %String %22, i32 %ADD103, 2
+  %call.snprintf99 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.9, i32 0, i32 0), i32 14)
+  store i32 %call.snprintf99, i32* %format.size98, align 4
+  %"$format.size100" = load i32, i32* %format.size98, align 4
+  %ADD101 = add i32 %"$format.size100", 1
+  %AS102 = sext i32 %ADD101 to i64
+  %call.calloc104 = call i8* @calloc(i64 %AS102, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc104, i8** %format.text103, align 8
+  %"$format.text105" = load i8*, i8** %format.text103, align 8
+  %call.snprintf106 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text105", i64 %AS102, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.9, i32 0, i32 0), i32 14)
+  %"$format.size107" = load i32, i32* %format.size98, align 4
+  %ADD108 = add i32 %"$format.size107", 1
+  %"$format.text109" = load i8*, i8** %format.text103, align 8
+  %"$format.size110" = load i32, i32* %format.size98, align 4
+  %21 = insertvalue %String zeroinitializer, i8* %"$format.text109", 0
+  %22 = insertvalue %String %21, i32 %"$format.size110", 1
+  %23 = insertvalue %String %22, i32 %ADD108, 2
   call void @"io::out"(%String %23)
-  %call.snprintf107 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.8, i32 0, i32 0), i32 20)
-  store i32 %call.snprintf107, i32* %format.size106, align 4
-  %"$format.size108" = load i32, i32* %format.size106, align 4
-  %ADD109 = add i32 %"$format.size108", 1
-  %AS110 = sext i32 %ADD109 to i64
-  %call.calloc112 = call i8* @calloc(i64 %AS110, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc112, i8** %format.text111, align 8
-  %"$format.text113" = load i8*, i8** %format.text111, align 8
-  %call.snprintf114 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text113", i64 %AS110, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.8, i32 0, i32 0), i32 20)
-  %"$format.size115" = load i32, i32* %format.size106, align 4
-  %ADD116 = add i32 %"$format.size115", 1
-  %"$format.text117" = load i8*, i8** %format.text111, align 8
-  %"$format.size118" = load i32, i32* %format.size106, align 4
-  %24 = insertvalue %String zeroinitializer, i8* %"$format.text117", 0
-  %25 = insertvalue %String %24, i32 %"$format.size118", 1
-  %26 = insertvalue %String %25, i32 %ADD116, 2
+  %call.snprintf112 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.10, i32 0, i32 0), i32 20)
+  store i32 %call.snprintf112, i32* %format.size111, align 4
+  %"$format.size113" = load i32, i32* %format.size111, align 4
+  %ADD114 = add i32 %"$format.size113", 1
+  %AS115 = sext i32 %ADD114 to i64
+  %call.calloc117 = call i8* @calloc(i64 %AS115, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc117, i8** %format.text116, align 8
+  %"$format.text118" = load i8*, i8** %format.text116, align 8
+  %call.snprintf119 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text118", i64 %AS115, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.10, i32 0, i32 0), i32 20)
+  %"$format.size120" = load i32, i32* %format.size111, align 4
+  %ADD121 = add i32 %"$format.size120", 1
+  %"$format.text122" = load i8*, i8** %format.text116, align 8
+  %"$format.size123" = load i32, i32* %format.size111, align 4
+  %24 = insertvalue %String zeroinitializer, i8* %"$format.text122", 0
+  %25 = insertvalue %String %24, i32 %"$format.size123", 1
+  %26 = insertvalue %String %25, i32 %ADD121, 2
   call void @"io::out"(%String %26)
   store float 1.500000e+00, float* %a, align 4
   store float 0x3FD3333340000000, float* %b, align 4
   %"$a" = load float, float* %a, align 4
   %"$b" = load float, float* %b, align 4
-  %ADD119 = fadd float %"$a", %"$b"
-  %AS121 = fpext float %ADD119 to double
-  %call.snprintf122 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.9, i32 0, i32 0), double %AS121)
-  store i32 %call.snprintf122, i32* %format.size120, align 4
-  %"$format.size123" = load i32, i32* %format.size120, align 4
-  %ADD124 = add i32 %"$format.size123", 1
-  %AS125 = sext i32 %ADD124 to i64
-  %call.calloc127 = call i8* @calloc(i64 %AS125, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc127, i8** %format.text126, align 8
-  %"$format.text128" = load i8*, i8** %format.text126, align 8
-  %call.snprintf129 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text128", i64 %AS125, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.9, i32 0, i32 0), double %AS121)
-  %"$format.size130" = load i32, i32* %format.size120, align 4
-  %ADD131 = add i32 %"$format.size130", 1
-  %"$format.text132" = load i8*, i8** %format.text126, align 8
-  %"$format.size133" = load i32, i32* %format.size120, align 4
-  %27 = insertvalue %String zeroinitializer, i8* %"$format.text132", 0
-  %28 = insertvalue %String %27, i32 %"$format.size133", 1
-  %29 = insertvalue %String %28, i32 %ADD131, 2
+  %ADD124 = fadd float %"$a", %"$b"
+  %AS126 = fpext float %ADD124 to double
+  %call.snprintf127 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.11, i32 0, i32 0), double %AS126)
+  store i32 %call.snprintf127, i32* %format.size125, align 4
+  %"$format.size128" = load i32, i32* %format.size125, align 4
+  %ADD129 = add i32 %"$format.size128", 1
+  %AS130 = sext i32 %ADD129 to i64
+  %call.calloc132 = call i8* @calloc(i64 %AS130, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc132, i8** %format.text131, align 8
+  %"$format.text133" = load i8*, i8** %format.text131, align 8
+  %call.snprintf134 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text133", i64 %AS130, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.11, i32 0, i32 0), double %AS126)
+  %"$format.size135" = load i32, i32* %format.size125, align 4
+  %ADD136 = add i32 %"$format.size135", 1
+  %"$format.text137" = load i8*, i8** %format.text131, align 8
+  %"$format.size138" = load i32, i32* %format.size125, align 4
+  %27 = insertvalue %String zeroinitializer, i8* %"$format.text137", 0
+  %28 = insertvalue %String %27, i32 %"$format.size138", 1
+  %29 = insertvalue %String %28, i32 %ADD136, 2
   call void @"io::out"(%String %29)
-  %"$a134" = load float, float* %a, align 4
-  %"$b135" = load float, float* %b, align 4
-  %SUB136 = fsub float %"$a134", %"$b135"
-  %AS138 = fpext float %SUB136 to double
-  %call.snprintf139 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.10, i32 0, i32 0), double %AS138)
-  store i32 %call.snprintf139, i32* %format.size137, align 4
-  %"$format.size140" = load i32, i32* %format.size137, align 4
-  %ADD141 = add i32 %"$format.size140", 1
-  %AS142 = sext i32 %ADD141 to i64
-  %call.calloc144 = call i8* @calloc(i64 %AS142, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc144, i8** %format.text143, align 8
-  %"$format.text145" = load i8*, i8** %format.text143, align 8
-  %call.snprintf146 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text145", i64 %AS142, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.10, i32 0, i32 0), double %AS138)
-  %"$format.size147" = load i32, i32* %format.size137, align 4
-  %ADD148 = add i32 %"$format.size147", 1
-  %"$format.text149" = load i8*, i8** %format.text143, align 8
-  %"$format.size150" = load i32, i32* %format.size137, align 4
-  %30 = insertvalue %String zeroinitializer, i8* %"$format.text149", 0
-  %31 = insertvalue %String %30, i32 %"$format.size150", 1
-  %32 = insertvalue %String %31, i32 %ADD148, 2
+  %"$a139" = load float, float* %a, align 4
+  %"$b140" = load float, float* %b, align 4
+  %SUB141 = fsub float %"$a139", %"$b140"
+  %AS143 = fpext float %SUB141 to double
+  %call.snprintf144 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.12, i32 0, i32 0), double %AS143)
+  store i32 %call.snprintf144, i32* %format.size142, align 4
+  %"$format.size145" = load i32, i32* %format.size142, align 4
+  %ADD146 = add i32 %"$format.size145", 1
+  %AS147 = sext i32 %ADD146 to i64
+  %call.calloc149 = call i8* @calloc(i64 %AS147, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc149, i8** %format.text148, align 8
+  %"$format.text150" = load i8*, i8** %format.text148, align 8
+  %call.snprintf151 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text150", i64 %AS147, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.12, i32 0, i32 0), double %AS143)
+  %"$format.size152" = load i32, i32* %format.size142, align 4
+  %ADD153 = add i32 %"$format.size152", 1
+  %"$format.text154" = load i8*, i8** %format.text148, align 8
+  %"$format.size155" = load i32, i32* %format.size142, align 4
+  %30 = insertvalue %String zeroinitializer, i8* %"$format.text154", 0
+  %31 = insertvalue %String %30, i32 %"$format.size155", 1
+  %32 = insertvalue %String %31, i32 %ADD153, 2
   call void @"io::out"(%String %32)
-  %"$a151" = load float, float* %a, align 4
-  %"$b152" = load float, float* %b, align 4
-  %MUL153 = fmul float %"$a151", %"$b152"
-  %AS155 = fpext float %MUL153 to double
-  %call.snprintf156 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.11, i32 0, i32 0), double %AS155)
-  store i32 %call.snprintf156, i32* %format.size154, align 4
-  %"$format.size157" = load i32, i32* %format.size154, align 4
-  %ADD158 = add i32 %"$format.size157", 1
-  %AS159 = sext i32 %ADD158 to i64
-  %call.calloc161 = call i8* @calloc(i64 %AS159, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc161, i8** %format.text160, align 8
-  %"$format.text162" = load i8*, i8** %format.text160, align 8
-  %call.snprintf163 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text162", i64 %AS159, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.11, i32 0, i32 0), double %AS155)
-  %"$format.size164" = load i32, i32* %format.size154, align 4
-  %ADD165 = add i32 %"$format.size164", 1
-  %"$format.text166" = load i8*, i8** %format.text160, align 8
-  %"$format.size167" = load i32, i32* %format.size154, align 4
-  %33 = insertvalue %String zeroinitializer, i8* %"$format.text166", 0
-  %34 = insertvalue %String %33, i32 %"$format.size167", 1
-  %35 = insertvalue %String %34, i32 %ADD165, 2
+  %"$a156" = load float, float* %a, align 4
+  %"$b157" = load float, float* %b, align 4
+  %MUL158 = fmul float %"$a156", %"$b157"
+  %AS160 = fpext float %MUL158 to double
+  %call.snprintf161 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.13, i32 0, i32 0), double %AS160)
+  store i32 %call.snprintf161, i32* %format.size159, align 4
+  %"$format.size162" = load i32, i32* %format.size159, align 4
+  %ADD163 = add i32 %"$format.size162", 1
+  %AS164 = sext i32 %ADD163 to i64
+  %call.calloc166 = call i8* @calloc(i64 %AS164, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc166, i8** %format.text165, align 8
+  %"$format.text167" = load i8*, i8** %format.text165, align 8
+  %call.snprintf168 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text167", i64 %AS164, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.13, i32 0, i32 0), double %AS160)
+  %"$format.size169" = load i32, i32* %format.size159, align 4
+  %ADD170 = add i32 %"$format.size169", 1
+  %"$format.text171" = load i8*, i8** %format.text165, align 8
+  %"$format.size172" = load i32, i32* %format.size159, align 4
+  %33 = insertvalue %String zeroinitializer, i8* %"$format.text171", 0
+  %34 = insertvalue %String %33, i32 %"$format.size172", 1
+  %35 = insertvalue %String %34, i32 %ADD170, 2
   call void @"io::out"(%String %35)
-  %"$a168" = load float, float* %a, align 4
-  %"$b169" = load float, float* %b, align 4
-  %DIV170 = fdiv float %"$a168", %"$b169"
-  %AS172 = fpext float %DIV170 to double
-  %call.snprintf173 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.12, i32 0, i32 0), double %AS172)
-  store i32 %call.snprintf173, i32* %format.size171, align 4
-  %"$format.size174" = load i32, i32* %format.size171, align 4
-  %ADD175 = add i32 %"$format.size174", 1
-  %AS176 = sext i32 %ADD175 to i64
-  %call.calloc178 = call i8* @calloc(i64 %AS176, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc178, i8** %format.text177, align 8
-  %"$format.text179" = load i8*, i8** %format.text177, align 8
-  %call.snprintf180 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text179", i64 %AS176, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.12, i32 0, i32 0), double %AS172)
-  %"$format.size181" = load i32, i32* %format.size171, align 4
-  %ADD182 = add i32 %"$format.size181", 1
-  %"$format.text183" = load i8*, i8** %format.text177, align 8
-  %"$format.size184" = load i32, i32* %format.size171, align 4
-  %36 = insertvalue %String zeroinitializer, i8* %"$format.text183", 0
-  %37 = insertvalue %String %36, i32 %"$format.size184", 1
-  %38 = insertvalue %String %37, i32 %ADD182, 2
-  call void @"io::out"(%String %38)
-  %"$a185" = load float, float* %a, align 4
-  %"$b186" = load float, float* %b, align 4
-  %LT = fcmp olt float %"$a185", %"$b186"
-  store i32 0, i32* %format.size187, align 4
-  store i8* null, i8** %bool.text, align 8
-  br label %if7
-
-if7:                                              ; preds = %entry
-  br i1 %LT, label %if7.then, label %else8
-
-if7.then:                                         ; preds = %if7
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.13, i32 0, i32 0), i8** %bool.text, align 8
-  br label %endif
-
-else8:                                            ; preds = %if7
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.14, i32 0, i32 0), i8** %bool.text, align 8
-  br label %endif
-
-endif:                                            ; preds = %else8, %if7.then
-  %"$bool.text" = load i8*, i8** %bool.text, align 8
-  %call.snprintf188 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.15, i32 0, i32 0), i8* %"$bool.text")
-  store i32 %call.snprintf188, i32* %format.size187, align 4
-  %"$format.size189" = load i32, i32* %format.size187, align 4
-  %ADD190 = add i32 %"$format.size189", 1
-  %AS191 = sext i32 %ADD190 to i64
-  %call.calloc193 = call i8* @calloc(i64 %AS191, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc193, i8** %format.text192, align 8
-  %"$format.text194" = load i8*, i8** %format.text192, align 8
-  %"$bool.text195" = load i8*, i8** %bool.text, align 8
-  %call.snprintf196 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text194", i64 %AS191, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.15, i32 0, i32 0), i8* %"$bool.text195")
-  %"$format.size197" = load i32, i32* %format.size187, align 4
-  %ADD198 = add i32 %"$format.size197", 1
-  %"$format.text199" = load i8*, i8** %format.text192, align 8
-  %"$format.size200" = load i32, i32* %format.size187, align 4
-  %39 = insertvalue %String zeroinitializer, i8* %"$format.text199", 0
-  %40 = insertvalue %String %39, i32 %"$format.size200", 1
-  %41 = insertvalue %String %40, i32 %ADD198, 2
-  call void @"io::out"(%String %41)
-  %"$a201" = load float, float* %a, align 4
-  %"$b202" = load float, float* %b, align 4
-  %GT = fcmp ogt float %"$a201", %"$b202"
-  store i32 0, i32* %format.size203, align 4
-  store i8* null, i8** %bool.text204, align 8
+  %"$a173" = load float, float* %a, align 4
+  %"$b174" = load float, float* %b, align 4
   br label %if9
 
-if9:                                              ; preds = %endif
-  br i1 %GT, label %if9.then, label %else10
+if9:                                              ; preds = %endif1
+  %EQ175 = fcmp oeq float %"$b174", 0.000000e+00
+  br i1 %EQ175, label %if9.then, label %endif2
 
 if9.then:                                         ; preds = %if9
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.16, i32 0, i32 0), i8** %bool.text204, align 8
-  br label %endif1
+  %call.dprintf176 = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.14, i32 0, i32 0))
+  call void @exit(i32 1)
+  br label %endif2
 
-else10:                                           ; preds = %if9
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.17, i32 0, i32 0), i8** %bool.text204, align 8
-  br label %endif1
+endif2:                                           ; preds = %if9.then, %if9
+  %DIV177 = fdiv float %"$a173", %"$b174"
+  %AS179 = fpext float %DIV177 to double
+  %call.snprintf180 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.15, i32 0, i32 0), double %AS179)
+  store i32 %call.snprintf180, i32* %format.size178, align 4
+  %"$format.size181" = load i32, i32* %format.size178, align 4
+  %ADD182 = add i32 %"$format.size181", 1
+  %AS183 = sext i32 %ADD182 to i64
+  %call.calloc185 = call i8* @calloc(i64 %AS183, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc185, i8** %format.text184, align 8
+  %"$format.text186" = load i8*, i8** %format.text184, align 8
+  %call.snprintf187 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text186", i64 %AS183, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.15, i32 0, i32 0), double %AS179)
+  %"$format.size188" = load i32, i32* %format.size178, align 4
+  %ADD189 = add i32 %"$format.size188", 1
+  %"$format.text190" = load i8*, i8** %format.text184, align 8
+  %"$format.size191" = load i32, i32* %format.size178, align 4
+  %36 = insertvalue %String zeroinitializer, i8* %"$format.text190", 0
+  %37 = insertvalue %String %36, i32 %"$format.size191", 1
+  %38 = insertvalue %String %37, i32 %ADD189, 2
+  call void @"io::out"(%String %38)
+  %"$a192" = load float, float* %a, align 4
+  %"$b193" = load float, float* %b, align 4
+  %LT = fcmp olt float %"$a192", %"$b193"
+  store i32 0, i32* %format.size194, align 4
+  store i8* null, i8** %bool.text, align 8
+  br label %if10
 
-endif1:                                           ; preds = %else10, %if9.then
-  %"$bool.text205" = load i8*, i8** %bool.text204, align 8
-  %call.snprintf206 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.18, i32 0, i32 0), i8* %"$bool.text205")
-  store i32 %call.snprintf206, i32* %format.size203, align 4
-  %"$format.size207" = load i32, i32* %format.size203, align 4
-  %ADD208 = add i32 %"$format.size207", 1
-  %AS209 = sext i32 %ADD208 to i64
-  %call.calloc211 = call i8* @calloc(i64 %AS209, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc211, i8** %format.text210, align 8
-  %"$format.text212" = load i8*, i8** %format.text210, align 8
-  %"$bool.text213" = load i8*, i8** %bool.text204, align 8
-  %call.snprintf214 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text212", i64 %AS209, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.18, i32 0, i32 0), i8* %"$bool.text213")
-  %"$format.size215" = load i32, i32* %format.size203, align 4
-  %ADD216 = add i32 %"$format.size215", 1
-  %"$format.text217" = load i8*, i8** %format.text210, align 8
-  %"$format.size218" = load i32, i32* %format.size203, align 4
-  %42 = insertvalue %String zeroinitializer, i8* %"$format.text217", 0
-  %43 = insertvalue %String %42, i32 %"$format.size218", 1
-  %44 = insertvalue %String %43, i32 %ADD216, 2
+if10:                                             ; preds = %endif2
+  br i1 %LT, label %if10.then, label %else11
+
+if10.then:                                        ; preds = %if10
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.16, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif3
+
+else11:                                           ; preds = %if10
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.17, i32 0, i32 0), i8** %bool.text, align 8
+  br label %endif3
+
+endif3:                                           ; preds = %else11, %if10.then
+  %"$bool.text" = load i8*, i8** %bool.text, align 8
+  %call.snprintf195 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.18, i32 0, i32 0), i8* %"$bool.text")
+  store i32 %call.snprintf195, i32* %format.size194, align 4
+  %"$format.size196" = load i32, i32* %format.size194, align 4
+  %ADD197 = add i32 %"$format.size196", 1
+  %AS198 = sext i32 %ADD197 to i64
+  %call.calloc200 = call i8* @calloc(i64 %AS198, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc200, i8** %format.text199, align 8
+  %"$format.text201" = load i8*, i8** %format.text199, align 8
+  %"$bool.text202" = load i8*, i8** %bool.text, align 8
+  %call.snprintf203 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text201", i64 %AS198, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.18, i32 0, i32 0), i8* %"$bool.text202")
+  %"$format.size204" = load i32, i32* %format.size194, align 4
+  %ADD205 = add i32 %"$format.size204", 1
+  %"$format.text206" = load i8*, i8** %format.text199, align 8
+  %"$format.size207" = load i32, i32* %format.size194, align 4
+  %39 = insertvalue %String zeroinitializer, i8* %"$format.text206", 0
+  %40 = insertvalue %String %39, i32 %"$format.size207", 1
+  %41 = insertvalue %String %40, i32 %ADD205, 2
+  call void @"io::out"(%String %41)
+  %"$a208" = load float, float* %a, align 4
+  %"$b209" = load float, float* %b, align 4
+  %GT = fcmp ogt float %"$a208", %"$b209"
+  store i32 0, i32* %format.size210, align 4
+  store i8* null, i8** %bool.text211, align 8
+  br label %if12
+
+if12:                                             ; preds = %endif3
+  br i1 %GT, label %if12.then, label %else13
+
+if12.then:                                        ; preds = %if12
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.19, i32 0, i32 0), i8** %bool.text211, align 8
+  br label %endif4
+
+else13:                                           ; preds = %if12
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.20, i32 0, i32 0), i8** %bool.text211, align 8
+  br label %endif4
+
+endif4:                                           ; preds = %else13, %if12.then
+  %"$bool.text212" = load i8*, i8** %bool.text211, align 8
+  %call.snprintf213 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.21, i32 0, i32 0), i8* %"$bool.text212")
+  store i32 %call.snprintf213, i32* %format.size210, align 4
+  %"$format.size214" = load i32, i32* %format.size210, align 4
+  %ADD215 = add i32 %"$format.size214", 1
+  %AS216 = sext i32 %ADD215 to i64
+  %call.calloc218 = call i8* @calloc(i64 %AS216, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc218, i8** %format.text217, align 8
+  %"$format.text219" = load i8*, i8** %format.text217, align 8
+  %"$bool.text220" = load i8*, i8** %bool.text211, align 8
+  %call.snprintf221 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text219", i64 %AS216, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.21, i32 0, i32 0), i8* %"$bool.text220")
+  %"$format.size222" = load i32, i32* %format.size210, align 4
+  %ADD223 = add i32 %"$format.size222", 1
+  %"$format.text224" = load i8*, i8** %format.text217, align 8
+  %"$format.size225" = load i32, i32* %format.size210, align 4
+  %42 = insertvalue %String zeroinitializer, i8* %"$format.text224", 0
+  %43 = insertvalue %String %42, i32 %"$format.size225", 1
+  %44 = insertvalue %String %43, i32 %ADD223, 2
   call void @"io::out"(%String %44)
-  %"$a219" = load float, float* %a, align 4
-  %"$b220" = load float, float* %b, align 4
-  %LE = fcmp ole float %"$a219", %"$b220"
-  store i32 0, i32* %format.size221, align 4
-  store i8* null, i8** %bool.text222, align 8
-  br label %if11
+  %"$a226" = load float, float* %a, align 4
+  %"$b227" = load float, float* %b, align 4
+  %LE = fcmp ole float %"$a226", %"$b227"
+  store i32 0, i32* %format.size228, align 4
+  store i8* null, i8** %bool.text229, align 8
+  br label %if14
 
-if11:                                             ; preds = %endif1
-  br i1 %LE, label %if11.then, label %else12
+if14:                                             ; preds = %endif4
+  br i1 %LE, label %if14.then, label %else15
 
-if11.then:                                        ; preds = %if11
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.19, i32 0, i32 0), i8** %bool.text222, align 8
-  br label %endif2
+if14.then:                                        ; preds = %if14
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.22, i32 0, i32 0), i8** %bool.text229, align 8
+  br label %endif5
 
-else12:                                           ; preds = %if11
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.20, i32 0, i32 0), i8** %bool.text222, align 8
-  br label %endif2
+else15:                                           ; preds = %if14
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.23, i32 0, i32 0), i8** %bool.text229, align 8
+  br label %endif5
 
-endif2:                                           ; preds = %else12, %if11.then
-  %"$bool.text223" = load i8*, i8** %bool.text222, align 8
-  %call.snprintf224 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.21, i32 0, i32 0), i8* %"$bool.text223")
-  store i32 %call.snprintf224, i32* %format.size221, align 4
-  %"$format.size225" = load i32, i32* %format.size221, align 4
-  %ADD226 = add i32 %"$format.size225", 1
-  %AS227 = sext i32 %ADD226 to i64
-  %call.calloc229 = call i8* @calloc(i64 %AS227, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc229, i8** %format.text228, align 8
-  %"$format.text230" = load i8*, i8** %format.text228, align 8
-  %"$bool.text231" = load i8*, i8** %bool.text222, align 8
-  %call.snprintf232 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text230", i64 %AS227, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.21, i32 0, i32 0), i8* %"$bool.text231")
-  %"$format.size233" = load i32, i32* %format.size221, align 4
-  %ADD234 = add i32 %"$format.size233", 1
-  %"$format.text235" = load i8*, i8** %format.text228, align 8
-  %"$format.size236" = load i32, i32* %format.size221, align 4
-  %45 = insertvalue %String zeroinitializer, i8* %"$format.text235", 0
-  %46 = insertvalue %String %45, i32 %"$format.size236", 1
-  %47 = insertvalue %String %46, i32 %ADD234, 2
+endif5:                                           ; preds = %else15, %if14.then
+  %"$bool.text230" = load i8*, i8** %bool.text229, align 8
+  %call.snprintf231 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.24, i32 0, i32 0), i8* %"$bool.text230")
+  store i32 %call.snprintf231, i32* %format.size228, align 4
+  %"$format.size232" = load i32, i32* %format.size228, align 4
+  %ADD233 = add i32 %"$format.size232", 1
+  %AS234 = sext i32 %ADD233 to i64
+  %call.calloc236 = call i8* @calloc(i64 %AS234, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc236, i8** %format.text235, align 8
+  %"$format.text237" = load i8*, i8** %format.text235, align 8
+  %"$bool.text238" = load i8*, i8** %bool.text229, align 8
+  %call.snprintf239 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text237", i64 %AS234, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.24, i32 0, i32 0), i8* %"$bool.text238")
+  %"$format.size240" = load i32, i32* %format.size228, align 4
+  %ADD241 = add i32 %"$format.size240", 1
+  %"$format.text242" = load i8*, i8** %format.text235, align 8
+  %"$format.size243" = load i32, i32* %format.size228, align 4
+  %45 = insertvalue %String zeroinitializer, i8* %"$format.text242", 0
+  %46 = insertvalue %String %45, i32 %"$format.size243", 1
+  %47 = insertvalue %String %46, i32 %ADD241, 2
   call void @"io::out"(%String %47)
-  %"$a237" = load float, float* %a, align 4
-  %"$b238" = load float, float* %b, align 4
-  %GE = fcmp oge float %"$a237", %"$b238"
-  store i32 0, i32* %format.size239, align 4
-  store i8* null, i8** %bool.text240, align 8
-  br label %if13
+  %"$a244" = load float, float* %a, align 4
+  %"$b245" = load float, float* %b, align 4
+  %GE = fcmp oge float %"$a244", %"$b245"
+  store i32 0, i32* %format.size246, align 4
+  store i8* null, i8** %bool.text247, align 8
+  br label %if16
 
-if13:                                             ; preds = %endif2
-  br i1 %GE, label %if13.then, label %else14
+if16:                                             ; preds = %endif5
+  br i1 %GE, label %if16.then, label %else17
 
-if13.then:                                        ; preds = %if13
-  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.22, i32 0, i32 0), i8** %bool.text240, align 8
-  br label %endif3
+if16.then:                                        ; preds = %if16
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.25, i32 0, i32 0), i8** %bool.text247, align 8
+  br label %endif6
 
-else14:                                           ; preds = %if13
-  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.23, i32 0, i32 0), i8** %bool.text240, align 8
-  br label %endif3
+else17:                                           ; preds = %if16
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.26, i32 0, i32 0), i8** %bool.text247, align 8
+  br label %endif6
 
-endif3:                                           ; preds = %else14, %if13.then
-  %"$bool.text241" = load i8*, i8** %bool.text240, align 8
-  %call.snprintf242 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.24, i32 0, i32 0), i8* %"$bool.text241")
-  store i32 %call.snprintf242, i32* %format.size239, align 4
-  %"$format.size243" = load i32, i32* %format.size239, align 4
-  %ADD244 = add i32 %"$format.size243", 1
-  %AS245 = sext i32 %ADD244 to i64
-  %call.calloc247 = call i8* @calloc(i64 %AS245, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc247, i8** %format.text246, align 8
-  %"$format.text248" = load i8*, i8** %format.text246, align 8
-  %"$bool.text249" = load i8*, i8** %bool.text240, align 8
-  %call.snprintf250 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text248", i64 %AS245, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.24, i32 0, i32 0), i8* %"$bool.text249")
-  %"$format.size251" = load i32, i32* %format.size239, align 4
-  %ADD252 = add i32 %"$format.size251", 1
-  %"$format.text253" = load i8*, i8** %format.text246, align 8
-  %"$format.size254" = load i32, i32* %format.size239, align 4
-  %48 = insertvalue %String zeroinitializer, i8* %"$format.text253", 0
-  %49 = insertvalue %String %48, i32 %"$format.size254", 1
-  %50 = insertvalue %String %49, i32 %ADD252, 2
+endif6:                                           ; preds = %else17, %if16.then
+  %"$bool.text248" = load i8*, i8** %bool.text247, align 8
+  %call.snprintf249 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.27, i32 0, i32 0), i8* %"$bool.text248")
+  store i32 %call.snprintf249, i32* %format.size246, align 4
+  %"$format.size250" = load i32, i32* %format.size246, align 4
+  %ADD251 = add i32 %"$format.size250", 1
+  %AS252 = sext i32 %ADD251 to i64
+  %call.calloc254 = call i8* @calloc(i64 %AS252, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc254, i8** %format.text253, align 8
+  %"$format.text255" = load i8*, i8** %format.text253, align 8
+  %"$bool.text256" = load i8*, i8** %bool.text247, align 8
+  %call.snprintf257 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text255", i64 %AS252, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.27, i32 0, i32 0), i8* %"$bool.text256")
+  %"$format.size258" = load i32, i32* %format.size246, align 4
+  %ADD259 = add i32 %"$format.size258", 1
+  %"$format.text260" = load i8*, i8** %format.text253, align 8
+  %"$format.size261" = load i32, i32* %format.size246, align 4
+  %48 = insertvalue %String zeroinitializer, i8* %"$format.text260", 0
+  %49 = insertvalue %String %48, i32 %"$format.size261", 1
+  %50 = insertvalue %String %49, i32 %ADD259, 2
   call void @"io::out"(%String %50)
   store float 0x3FE0A3D700000000, float* %t, align 4
   %"$t" = load float, float* %t, align 4
   %call.clamp = call float @clamp(float %"$t")
-  %AS256 = fpext float %call.clamp to double
-  %call.snprintf257 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.25, i32 0, i32 0), double %AS256)
-  store i32 %call.snprintf257, i32* %format.size255, align 4
-  %"$format.size258" = load i32, i32* %format.size255, align 4
-  %ADD259 = add i32 %"$format.size258", 1
-  %AS260 = sext i32 %ADD259 to i64
-  %call.calloc262 = call i8* @calloc(i64 %AS260, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc262, i8** %format.text261, align 8
-  %"$format.text263" = load i8*, i8** %format.text261, align 8
-  %call.snprintf264 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text263", i64 %AS260, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.25, i32 0, i32 0), double %AS256)
-  %"$format.size265" = load i32, i32* %format.size255, align 4
+  %AS263 = fpext float %call.clamp to double
+  %call.snprintf264 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.28, i32 0, i32 0), double %AS263)
+  store i32 %call.snprintf264, i32* %format.size262, align 4
+  %"$format.size265" = load i32, i32* %format.size262, align 4
   %ADD266 = add i32 %"$format.size265", 1
-  %"$format.text267" = load i8*, i8** %format.text261, align 8
-  %"$format.size268" = load i32, i32* %format.size255, align 4
-  %51 = insertvalue %String zeroinitializer, i8* %"$format.text267", 0
-  %52 = insertvalue %String %51, i32 %"$format.size268", 1
-  %53 = insertvalue %String %52, i32 %ADD266, 2
+  %AS267 = sext i32 %ADD266 to i64
+  %call.calloc269 = call i8* @calloc(i64 %AS267, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc269, i8** %format.text268, align 8
+  %"$format.text270" = load i8*, i8** %format.text268, align 8
+  %call.snprintf271 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text270", i64 %AS267, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.28, i32 0, i32 0), double %AS263)
+  %"$format.size272" = load i32, i32* %format.size262, align 4
+  %ADD273 = add i32 %"$format.size272", 1
+  %"$format.text274" = load i8*, i8** %format.text268, align 8
+  %"$format.size275" = load i32, i32* %format.size262, align 4
+  %51 = insertvalue %String zeroinitializer, i8* %"$format.text274", 0
+  %52 = insertvalue %String %51, i32 %"$format.size275", 1
+  %53 = insertvalue %String %52, i32 %ADD273, 2
   call void @"io::out"(%String %53)
-  %call.clamp269 = call float @clamp(float 0x3F847AE140000000)
-  %AS271 = fpext float %call.clamp269 to double
-  %call.snprintf272 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.26, i32 0, i32 0), double %AS271)
-  store i32 %call.snprintf272, i32* %format.size270, align 4
-  %"$format.size273" = load i32, i32* %format.size270, align 4
-  %ADD274 = add i32 %"$format.size273", 1
-  %AS275 = sext i32 %ADD274 to i64
-  %call.calloc277 = call i8* @calloc(i64 %AS275, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
-  store i8* %call.calloc277, i8** %format.text276, align 8
-  %"$format.text278" = load i8*, i8** %format.text276, align 8
-  %call.snprintf279 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text278", i64 %AS275, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.26, i32 0, i32 0), double %AS271)
-  %"$format.size280" = load i32, i32* %format.size270, align 4
+  %call.clamp276 = call float @clamp(float 0x3F847AE140000000)
+  %AS278 = fpext float %call.clamp276 to double
+  %call.snprintf279 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.29, i32 0, i32 0), double %AS278)
+  store i32 %call.snprintf279, i32* %format.size277, align 4
+  %"$format.size280" = load i32, i32* %format.size277, align 4
   %ADD281 = add i32 %"$format.size280", 1
-  %"$format.text282" = load i8*, i8** %format.text276, align 8
-  %"$format.size283" = load i32, i32* %format.size270, align 4
-  %54 = insertvalue %String zeroinitializer, i8* %"$format.text282", 0
-  %55 = insertvalue %String %54, i32 %"$format.size283", 1
-  %56 = insertvalue %String %55, i32 %ADD281, 2
+  %AS282 = sext i32 %ADD281 to i64
+  %call.calloc284 = call i8* @calloc(i64 %AS282, i64 sext (i32 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i32) to i64))
+  store i8* %call.calloc284, i8** %format.text283, align 8
+  %"$format.text285" = load i8*, i8** %format.text283, align 8
+  %call.snprintf286 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %"$format.text285", i64 %AS282, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.29, i32 0, i32 0), double %AS278)
+  %"$format.size287" = load i32, i32* %format.size277, align 4
+  %ADD288 = add i32 %"$format.size287", 1
+  %"$format.text289" = load i8*, i8** %format.text283, align 8
+  %"$format.size290" = load i32, i32* %format.size277, align 4
+  %54 = insertvalue %String zeroinitializer, i8* %"$format.text289", 0
+  %55 = insertvalue %String %54, i32 %"$format.size290", 1
+  %56 = insertvalue %String %55, i32 %ADD288, 2
   call void @"io::out"(%String %56)
   ret i32 0
 }
@@ -9126,6 +9200,10 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
+
+declare i32 @dprintf(i32, i8*, ...)
+
+declare void @exit(i32)
 ```
 
 ## 221 — operator: arithmetic with precedence (2*3 + 20/4 - 1)
