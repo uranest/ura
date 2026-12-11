@@ -51,7 +51,7 @@ local function written_file(path)
     return ((read_file(path) or ""):gsub("\n+$", ""))
 end
 
--- Compiles `code` as test.ura in a temporary folder with -ucg -ll, then runs
+-- Compiles `code` as test.ura in a temporary folder with -oucg -oll, then runs
 -- the program (its stdin is the "// stdin:" lines). Returns
 -- { ok, ucg, ll, stdout, stderr, status }: when the compile fails, stderr and
 -- status are the compiler's, else the program's.
@@ -65,7 +65,7 @@ local function compile_case(code)
 
     -- the compiler runs from the test's folder, so messages say "test.ura:2:11",
     -- and the program is ./test
-    local _, status = capture(cd .. quote(BIN) .. " test.ura -ucg -ll 2>stderr.txt")
+    local _, status = capture(cd .. quote(BIN) .. " test.ura -oucg -oll 2>stderr.txt")
     local result = {
         ok = status == 0,
         ucg = written_file(dir .. "/test.ucg"),
@@ -200,7 +200,7 @@ local function write_tests(md_path, sections)
 end
 
 -- each folder records its tests in three files next to them:
---   ucg.md     the -ucg output
+--   ucg.md     the -oucg output
 --   llvm.md    the LLVM IR
 --   output.md  the program's stdout, stderr and exit status (the compiler's when it fails)
 local RECORDINGS = { "ucg", "llvm", "output" }

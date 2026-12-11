@@ -471,7 +471,6 @@ struct Node {
     };
     union {
         Node *right;
-        Node *params;
         Node *attr;
         Node *value;
         Node *next;
@@ -481,6 +480,7 @@ struct Node {
     };
 
     expand(Node *, children);
+    expand(Node *, params);
 };
 
 struct GlobalUra {
@@ -502,6 +502,9 @@ struct GlobalUra {
     bool print_tree;
     bool print_insts;
     bool print_ll;
+    bool save_tree;
+    bool save_insts;
+    bool save_ll;
 
     int line_width;  // digits of a line number in the dumps, at least 3
     bool colors;     // colors only when stdout is a terminal
@@ -519,7 +522,6 @@ struct GlobalUcg {
     Ucg *uints[UCG_MAX_INT_BITS + 1];
     Ucg *floats[UCG_MAX_INT_BITS + 1];
 
-    int temps;
     expand(Ucg *, insts);
     expand(UcgError, errors);
 };
@@ -545,10 +547,12 @@ extern Type base_op[LAST + 1];
 Arena *new_arena(size_t size);
 Node *bool_type(void);
 Node *find_declare(char *name);
+Node *find_fn(char *name);
 Node *find_scope(Type type);
 Node *new_node(Token *token);
 Node *new_type(Type type, int bits, bool is_uint);
 Node *parse_branch(Node *node);
+Node *parse_call(Node *node);
 Node *parse_expr(int min_op);
 Node *parse_fn(Node *node);
 Node *parse_prime(void);
@@ -560,16 +564,20 @@ Token *peek(int pos);
 TypeRef llvm_type(Ucg *type);
 Ucg *ucg_binop(Type type, Ucg *left, Ucg *right, bool is_uint);
 Ucg *ucg_bloc(Type type, Ucg *base);
+Ucg *ucg_call(Ucg *fn);
 Ucg *ucg_cast(Ucg *value, Ucg *to, bool is_uint);
+Ucg *ucg_decl(Node *node);
 Ucg *ucg_fn(char *name, Ucg *ret);
 Ucg *ucg_int_value(Node *type, char *text);
 Ucg *ucg_load(Ucg *var);
 Ucg *ucg_new(Type type);
+Ucg *ucg_param(Ucg *fn, char *name, Ucg *type);
 Ucg *ucg_type_of(Node *type);
 Ucg *ucg_unary(Type type, Ucg *value);
 Ucg *ucg_var(char *name, Ucg *type);
 Value llvm_binop(Ucg *inst);
 Value llvm_value(Ucg *value);
+bool assert_call(Node *node);
 bool assert_name(Node *node);
 bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
@@ -625,6 +633,7 @@ void llvm_leave(Bloc to);
 void llvm_link(char *name);
 void llvm_start(void);
 void mkdir2(char *path);
+void parse_params(Node *node);
 void pir(char *text);
 void ptitle(char *title);
 void pword(char *word, int size);
@@ -633,7 +642,8 @@ void save(char *ext, char *text);
 void symlink2(char *target, char *path);
 void tokenize_range(int s, int e);
 void ucg_assign(Ucg *target, Ucg *value);
-void ucg_end(void);
+void ucg_end(Ucg *fn);
+void ucg_open(Ucg *fn);
 void ucg_report_errors(void);
 void ucg_ret(Ucg *value);
 void ura_analyze(Node *node);

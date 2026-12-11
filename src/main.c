@@ -223,7 +223,7 @@ char *ir_words[] = {
     "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
     "and", "or", "xor", "shl", "shr", "not", "neg",
     "if", "then", "elif", "else", "while", "do", "break", "continue",
-    "define", "ret", NULL,
+    "call", "define", "ret", NULL,
     // clang-format on
 };
 
@@ -632,12 +632,42 @@ Node *parse_type(void) {
     return new_node(next());
 }
 
+void parse_params(Node *node) {
+    while (peek(0)->type == ID) {
+        Token *name = next();
+        name->type = PARAM;
+        Node *param = new_node(name);
+        param->data_type = parse_type();
+        if (param->data_type == NULL)
+            ucg_error(name->s, name->e, "expected a type after '%s'", name->name);
+        append(node->params, param);
+        if (peek(0)->type != COMA)
+            break;
+        next();
+    }
+}
+
+Node *parse_call(Node *node) {
+    node->token->type = FN_CALL;
+    next();
+    while (peek(0)->type != RPARENT && peek(0)->type != LAST) {
+        append(node->children, parse_expr(0));
+        if (peek(0)->type != COMA)
+            break;
+        next();
+    }
+    expect(RPARENT, "expected ')' after the arguments", ")");
+    return node;
+}
+
 Node *parse_fn(Node *node) {
     Token *token = node->token;
     if (peek(0)->type == ID)
         token->name = next()->name;
-    if (expect(LPARENT, "expected '(' after the function name", "()"))
+    if (expect(LPARENT, "expected '(' after the function name", "()")) {
+        parse_params(node);
         expect(RPARENT, "expected ')' after the parameters", ")");
+    }
     node->ret_type = parse_type();
     expect(DOTS, "expected ':' after the function header", ":");
     while (inside(token->space))
@@ -698,6 +728,9 @@ Node *parse_prime(void) {
         return group;
     }
     case ID: {
+        bool is_call = peek(0)->type == LPARENT && peek(0)->line == token->line;
+        if (is_call)
+            return parse_call(node);
         bool cond0 = peek(0)->is_type && peek(0)->line == token->line;
         if (cond0) {
             token->type = DECLARE;
@@ -758,9 +791,27 @@ Node *find_scope(Type type) {
     return NULL;
 }
 
+Node *find_fn(char *name) {
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *child = ura.tree->children[i];
+        bool is_fn = child->token->type == FN_DEC;
+        bool cond0 = is_fn && strcmp2(child->token->name, name);
+        if (cond0)
+            return child;
+    }
+    return NULL;
+}
+
 Node *find_declare(char *name) {
     for (int i = ura.scopes_count - 1; i >= 0; i--) {
         Node *scope = ura.scopes[i];
+        if (scope->token->type == FN_DEC) {
+            for (int j = 0; j < scope->params_count; j++) {
+                Node *param = scope->params[j];
+                if (strcmp2(param->token->name, name))
+                    return param;
+            }
+        }
         for (int j = 0; j < scope->children_count; j++) {
             Node *child = scope->children[j];
             if (child->token->type == ASSIGN)
@@ -837,6 +888,8 @@ void ura_analyze(Node *node) {
         break;
     }
     case FN_DEC: {
+        for (int i = 0; i < node->params_count; i++)
+            node->params[i]->value_type = node->params[i]->data_type;
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++)
             ura_analyze(node->children[i]);
@@ -852,6 +905,23 @@ void ura_analyze(Node *node) {
             assert_type(node->left, fn->ret_type);
         }
         assert_return(node, fn);
+        break;
+    }
+    case FN_CALL: {
+        node->declared = find_fn(node->token->name);
+        bool ok = assert_call(node);
+        for (int i = 0; i < node->children_count; i++) {
+            Node *arg = node->children[i];
+            ura_analyze(arg);
+            if (!ok)
+                continue;
+            Node *type = node->declared->params[i]->data_type;
+            adapt(arg, type);
+            node->children[i] = widen(arg, type);
+            assert_type(node->children[i], type);
+        }
+        if (ok)
+            node->value_type = node->declared->ret_type;
         break;
     }
     case INT: {
@@ -963,7 +1033,34 @@ Ucg *ucg_fn(char *name, Ucg *ret) {
     Ucg *new = ucg_new(FN_DEC);
     new->name = name;
     new->fn.ret = ret;
-    ucg.temps = 0;
+    return new;
+}
+
+Ucg *ucg_param(Ucg *fn, char *name, Ucg *type) {
+    Ucg *new = ucg_new(PARAM);
+    new->name = name;
+    new->data_type = type;
+    append(fn->fn.params, new);
+    return new;
+}
+
+Ucg *ucg_decl(Node *node) {
+    Ucg *fn = ucg_fn(node->token->name, ucg_type_of(node->ret_type));
+    for (int i = 0; i < node->params_count; i++) {
+        Node *param = node->params[i];
+        Ucg *type = ucg_type_of(param->data_type);
+        param->ucg = ucg_param(fn, param->token->name, type);
+    }
+    return fn;
+}
+
+void ucg_open(Ucg *fn) {
+    append(ucg.insts, fn);
+}
+
+Ucg *ucg_call(Ucg *fn) {
+    Ucg *new = ucg_new(FN_CALL);
+    new->to_call = fn;
     append(ucg.insts, new);
     return new;
 }
@@ -988,7 +1085,6 @@ Ucg *ucg_binop(Type type, Ucg *left, Ucg *right, bool is_uint) {
     new->is_uint = is_uint;
     new->left = left;
     new->right = right;
-    new->inst_index = ucg.temps++;
     append(ucg.insts, new);
     return new;
 }
@@ -998,7 +1094,6 @@ Ucg *ucg_cast(Ucg *value, Ucg *to, bool is_uint) {
     new->left = value;
     new->to_type = to;
     new->is_uint = is_uint;
-    new->inst_index = ucg.temps++;
     append(ucg.insts, new);
     return new;
 }
@@ -1013,7 +1108,6 @@ Ucg *ucg_bloc(Type type, Ucg *base) {
 Ucg *ucg_unary(Type type, Ucg *value) {
     Ucg *new = ucg_new(type);
     new->left = value;
-    new->inst_index = ucg.temps++;
     append(ucg.insts, new);
     return new;
 }
@@ -1021,7 +1115,6 @@ Ucg *ucg_unary(Type type, Ucg *value) {
 Ucg *ucg_load(Ucg *var) {
     Ucg *new = ucg_new(DREF);
     new->to_dref = var;
-    new->inst_index = ucg.temps++;
     append(ucg.insts, new);
     return new;
 }
@@ -1032,7 +1125,17 @@ void ucg_ret(Ucg *value) {
     append(ucg.insts, new);
 }
 
-void ucg_end(void) {
+void ucg_end(Ucg *fn) {
+    Ucg *last = ucg.insts[ucg.insts_count - 1];
+    if (last->type != RETURN) {
+        Ucg *zero = NULL;
+        if (fn->fn.ret->type != VOID) {
+            zero = ucg_new(VAL_CREATE);
+            zero->value = "0";
+            zero->data_type = fn->fn.ret;
+        }
+        ucg_ret(zero);
+    }
     append(ucg.insts, ucg_new(END));
 }
 
@@ -1040,20 +1143,38 @@ void ura_codegen(Node *node) {
     // clang-format off
     switch (node->token->type) {
     case SCOPE: {
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            if (child->token->type == FN_DEC)
+                child->ucg = ucg_decl(child);
+        }
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         break;
     }
     case FN_DEC: {
-        node->ucg = ucg_fn(node->token->name, ucg_type_of(node->ret_type));
+        ucg_open(node->ucg);
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
-        ucg_end();
+        ucg_end(node->ucg);
+        break;
+    }
+    case FN_CALL: {
+        for (int i = 0; i < node->children_count; i++)
+            ura_codegen(node->children[i]);
+        Ucg *call = ucg_call(node->declared->ucg);
+        for (int i = 0; i < node->children_count; i++)
+            append(call->fn.params, node->children[i]->ucg);
+        node->ucg = call;
         break;
     }
     case RETURN: {
-        ura_codegen(node->left);
-        ucg_ret(node->left->ucg);
+        Ucg *value = NULL;
+        if (node->left) {
+            ura_codegen(node->left);
+            value = node->left->ucg;
+        }
+        ucg_ret(value);
         break;
     }
     case INT: {
@@ -1263,14 +1384,39 @@ void llvm_compile(void) {
     Builder lmb = ucg.builder;
 
     for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *fn = ucg.insts[i];
+        if (fn->type != FN_DEC)
+            continue;
+        int count = fn->fn.params_count;
+        TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
+        for (int j = 0; j < count; j++)
+            types[j] = llvm_type(fn->fn.params[j]->data_type);
+        fn->lltype = LLVMFunctionType(llvm_type(fn->fn.ret), types, count, 0);
+        fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
+    }
+
+    for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
         // clang-format off
         switch (inst->type) {
         case FN_DEC: {
-            TypeRef type = LLVMFunctionType(llvm_type(inst->fn.ret), NULL, 0, 0);
-            Value fn = LLVMAddFunction(mod, inst->name, type);
-            Bloc entry = LLVMAppendBasicBlockInContext(ctx, fn, "entry");
+            Bloc entry = LLVMAppendBasicBlockInContext(ctx, inst->elem, "entry");
             LLVMPositionBuilderAtEnd(lmb, entry);
+            for (int j = 0; j < inst->fn.params_count; j++) {
+                Ucg *param = inst->fn.params[j];
+                TypeRef type = llvm_type(param->data_type);
+                param->elem = LLVMBuildAlloca(lmb, type, param->name);
+                LLVMBuildStore(lmb, LLVMGetParam(inst->elem, j), param->elem);
+            }
+            break;
+        }
+        case FN_CALL: {
+            Ucg *fn = inst->to_call;
+            int count = inst->fn.params_count;
+            Value *args = arena_alloc(count + 1, sizeof(Value));
+            for (int j = 0; j < count; j++)
+                args[j] = llvm_value(inst->fn.params[j]);
+            inst->elem = LLVMBuildCall2(lmb, fn->lltype, fn->elem, args, count, "");
             break;
         }
         case VAR: {
@@ -1369,7 +1515,13 @@ void llvm_compile(void) {
             LLVMPositionBuilderAtEnd(lmb, end);
             break;
         }
-        case RETURN: LLVMBuildRet(lmb, llvm_value(inst->to_ret)); break;
+        case RETURN: {
+            if (inst->to_ret)
+                LLVMBuildRet(lmb, llvm_value(inst->to_ret));
+            else
+                LLVMBuildRetVoid(lmb);
+            break;
+        }
         default:     break;
         }
         // clang-format on
@@ -1485,6 +1637,21 @@ bool assert_name(Node *node) {
     return false;
 }
 
+bool assert_call(Node *node) {
+    Token *token = node->token;
+    if (node->declared == NULL) {
+        ucg_error(token->s, token->e, "undeclared function '%s'", token->name);
+        ucg_help("declare it first, like: fn %s() i32:", token->name);
+        return false;
+    }
+    int expected = node->declared->params_count;
+    if (expected == node->children_count)
+        return true;
+    char *msg = "'%s' expects %d arguments, found %d";
+    ucg_error(token->s, token->e, msg, token->name, expected, node->children_count);
+    return false;
+}
+
 void assert_return(Node *node, Node *fn) {
     Token *token = node->token;
     bool has_value = node->left != NULL;
@@ -1575,9 +1742,12 @@ int main(int ac, char **av) {
                 "\n"
                 "flags:\n"
                 "  -tokens     print the tokens\n"
-                "  -ast        write the analyzed tree to <name>.ast\n"
-                "  -ucg        write the ucg instructions to <name>.ucg\n"
-                "  -ll         write the LLVM IR to <name>.ll\n"
+                "  -ast        print the analyzed tree\n"
+                "  -ucg        print the ucg instructions\n"
+                "  -ll         print the LLVM IR\n"
+                "  -oast       write the analyzed tree to <name>.ast\n"
+                "  -oucg       write the ucg instructions to <name>.ucg\n"
+                "  -oll        write the LLVM IR to <name>.ll\n"
                 "\n"
                 "projects (ura.conf):\n"
                 "  ura init <name>         create a project\n"
@@ -1617,9 +1787,21 @@ int main(int ac, char **av) {
             ura.print_ll = true;
             continue;
         }
+        if (strcmp2(arg, "-oast")) {
+            ura.save_tree = true;
+            continue;
+        }
+        if (strcmp2(arg, "-oucg")) {
+            ura.save_insts = true;
+            continue;
+        }
+        if (strcmp2(arg, "-oll")) {
+            ura.save_ll = true;
+            continue;
+        }
         // TODO: check this one, need to take the actual file name
         ucg_fail("unknown flag %s", arg);
-        ucg_help("ura main.ura -tokens -ast -ucg -ll");
+        ucg_help("ura main.ura -tokens -ast -ucg -ll -oast -oucg -oll");
     }
     if (ura.paths_count == 0) {
         ucg_fail("expected a .ura file");
@@ -1664,6 +1846,10 @@ int main(int ac, char **av) {
     ura_analyze(ura.tree);
     ucg_report_errors();
     if (ura.print_tree) {
+        ptitle("AST");
+        print("%n\n", ura.tree);
+    }
+    if (ura.save_tree) {
         bool colors = ura.colors;
         ura.colors = false;
         save("ast", fmt("%n\n", ura.tree));
@@ -1672,15 +1858,26 @@ int main(int ac, char **av) {
 
     // CODEGEN
     ura_codegen(ura.tree);
-    if (ura.print_insts)
+    if (ura.print_insts) {
+        ptitle("UCG");
+        pir(ucg_text());
+        print("\n");
+    }
+    if (ura.save_insts)
         save("ucg", ucg_text());
 
     // LLVM
     llvm_start();
     llvm_compile();
-    if (ura.print_ll) {
+    if (ura.print_ll || ura.save_ll) {
         char *ir = LLVMPrintModuleToString(ucg.module);
-        save("ll", ir);
+        if (ura.print_ll) {
+            ptitle("LLVM");
+            pir(ir);
+            print("\n");
+        }
+        if (ura.save_ll)
+            save("ll", ir);
         LLVMDisposeMessage(ir);
     }
     llvm_link(file_stem(ura.paths[0]));
@@ -2008,6 +2205,7 @@ char *ucg_text(void) {
     size_t size = 0;
     ioFile out = open_memstream(&text, &size);
     int depth = 0;
+    int temps = 0;
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
         Type type = inst->type;
@@ -2018,7 +2216,29 @@ char *ucg_text(void) {
         fprintf(out, "%*s", depth * 4, "");
         switch (type) {
         case FN_DEC: {
-            fprintf(out, "fn %s() %s:\n", inst->name, fmt("%U", inst->fn.ret));
+            temps = 0;
+            char *params = "";
+            for (int j = 0; j < inst->fn.params_count; j++) {
+                Ucg *param = inst->fn.params[j];
+                char *sep = j ? ", " : "";
+                params = fmt("%s%s%s %U", params, sep, param->name, param->data_type);
+            }
+            char *ret = fmt("%U", inst->fn.ret);
+            fprintf(out, "fn %s(%s) %s:\n", inst->name, params, ret);
+            break;
+        }
+        case FN_CALL: {
+            char *args = "";
+            for (int j = 0; j < inst->fn.params_count; j++) {
+                char *sep = j ? ", " : "";
+                args = fmt("%s%s%U", args, sep, inst->fn.params[j]);
+            }
+            char *dest = "";
+            if (inst->to_call->fn.ret->type != VOID) {
+                inst->inst_index = temps++;
+                dest = fmt("t%lu = ", inst->inst_index);
+            }
+            fprintf(out, "%scall %s(%s)\n", dest, inst->to_call->name, args);
             break;
         }
         case VAR: {
@@ -2039,28 +2259,35 @@ char *ucg_text(void) {
             char *left = fmt("%U", inst->left);
             char *right = fmt("%U", inst->right);
             char *op = ir_ops[type];
+            inst->inst_index = temps++;
             fprintf(out, "t%lu = %s %s, %s\n", inst->inst_index, op, left, right);
             break;
         }
         case AS: {
             char *from = fmt("%U", inst->left);
             char *to = fmt("%U", inst->to_type);
+            inst->inst_index = temps++;
             fprintf(out, "t%lu = cast %s to %s\n", inst->inst_index, from, to);
             break;
         }
         case NOT: case NEG: case BNOT: {
             char *value = fmt("%U", inst->left);
             char *op = ir_ops[type];
+            inst->inst_index = temps++;
             fprintf(out, "t%lu = %s %s\n", inst->inst_index, op, value);
             break;
         }
         case DREF: {
             char *var = fmt("%U", inst->to_dref);
+            inst->inst_index = temps++;
             fprintf(out, "t%lu = load %s\n", inst->inst_index, var);
             break;
         }
         case RETURN: {
-            fprintf(out, "return %s\n", fmt("%U", inst->to_ret));
+            char *value = "";
+            if (inst->to_ret)
+                value = fmt(" %U", inst->to_ret);
+            fprintf(out, "return%s\n", value);
             break;
         }
         case IF: fputs("if:\n", out); break;
@@ -2282,11 +2509,15 @@ void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) 
 
     expand(Node *, kids);
     zero_init(kids);
+    bool is_fn = includes(token->type, FN_DEC, PROTO, NULL);
     if (node->left)
         append(kids, node->left);
+    if (is_fn) {
+        for (int i = 0; i < node->params_count; i++)
+            append(kids, node->params[i]);
+    }
     for (int i = 0; i < node->children_count; i++)
         append(kids, node->children[i]);
-    bool is_fn = includes(token->type, FN_DEC, PROTO, NULL);
     bool cond0 = node->right && !is_fn;
     if (cond0)
         append(kids, node->right);

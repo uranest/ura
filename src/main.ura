@@ -1,13 +1,9 @@
+fn add(a i32, b i32) i32:
+    return a + b
+
+fn twice(n i32) i32:
+    n += n
+    return n
+
 fn main() i32:
-    a i8 = -128
-    b i32 = ~5
-    c i32 = -b
-    d u8 = 12
-    d &= 10
-    d |= 1
-    d ^= 3
-    d <<= 2
-    d >>= 1
-    if a is -128:
-        return c + d as i32
-    return 0
+    return add(twice(2), 7)
