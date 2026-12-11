@@ -13,14 +13,6 @@
 GlobalUra ura;
 GlobalUcg ucg;
 
-/*
-+ parse args
-+ read file
-+ tokenize file
-+ build ast
-+ print ast
-*/
-
 /* ============================================================ */
 /*  COMPILER                                                  */
 /* ============================================================ */
@@ -205,8 +197,21 @@ char *escaped[256] = {
     // clang-format on
 };
 
+Type base_op[LAST + 1] = {
+    [ADD_ASSIGN] = ADD, [SUB_ASSIGN] = SUB, [MUL_ASSIGN] = MUL,
+    [DIV_ASSIGN] = DIV, [MOD_ASSIGN] = MOD,
+};
+
+char *ir_ops[LAST + 1] = {
+    [ADD] = "add", [SUB] = "sub", 
+	[MUL] = "mul", [DIV] = "div", 
+	[MOD] = "mod",
+};
+
 char *ir_words[] = {
-    "fn", "return", "end", "declare", "assign", "to", "load", "define", "ret", NULL,
+    "fn", "return", "end", "declare", "assign", "to", 
+	"load", "add", "sub", "mul", "div", "mod", 
+	"define", "ret", NULL,
 };
 
 // TOKENIZER
@@ -709,6 +714,13 @@ Node *new_type(Type type, int bits, bool is_uint) {
     return new_node(token);
 }
 
+void adapt(Node *literal, Node *type) {
+    bool is_literal = literal->token->type == INT && !literal->token->is_type;
+    bool is_int = type && type->token->type == INT;
+    if (is_literal && is_int && assert_fit(literal, type))
+        literal->value_type = type;
+}
+
 void ura_analyze(Node *node) {
     // clang-format off
     switch (node->token->type) {
@@ -725,9 +737,12 @@ void ura_analyze(Node *node) {
         break;
     }
     case RETURN: {
-        if (node->left)
+        Node *fn = find_scope(FN_DEC);
+        if (node->left) {
             ura_analyze(node->left);
-        assert_return(node, find_scope(FN_DEC));
+            adapt(node->left, fn->ret_type);
+        }
+        assert_return(node, fn);
         break;
     }
     case INT:     node->value_type = new_type(INT, 32, false); break;
@@ -738,9 +753,13 @@ void ura_analyze(Node *node) {
             node->value_type = node->declared->value_type;
         break;
     }
-    case ASSIGN: {
+    case ADD: case SUB: case MUL: case DIV: case MOD:
+    case ASSIGN: case ADD_ASSIGN: case SUB_ASSIGN:
+    case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN: {
         ura_analyze(node->left);
         ura_analyze(node->right);
+        adapt(node->right, node->left->value_type);
+        adapt(node->left, node->right->value_type);
         node->value_type = node->left->value_type;
         break;
     }
@@ -796,6 +815,15 @@ void ucg_assign(Ucg *target, Ucg *value) {
     append(ucg.insts, new);
 }
 
+Ucg *ucg_binop(Type type, Ucg *left, Ucg *right) {
+    Ucg *new = ucg_new(type);
+    new->left = left;
+    new->right = right;
+    new->inst_index = ucg.temps++;
+    append(ucg.insts, new);
+    return new;
+}
+
 Ucg *ucg_load(Ucg *var) {
     Ucg *new = ucg_new(DREF);
     new->to_dref = var;
@@ -846,6 +874,21 @@ void ura_codegen(Node *node) {
         node->ucg = ucg_load(node->declared->ucg);
         break;
     }
+    case ADD: case SUB: case MUL: case DIV: case MOD: {
+        ura_codegen(node->left);
+        ura_codegen(node->right);
+        node->ucg = ucg_binop(node->token->type, node->left->ucg, node->right->ucg);
+        break;
+    }
+    case ADD_ASSIGN: case SUB_ASSIGN:
+    case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN: {
+        Ucg *target = node->left->declared->ucg;
+        Ucg *value = ucg_load(target);
+        ura_codegen(node->right);
+        Ucg *result = ucg_binop(base_op[node->token->type], value, node->right->ucg);
+        ucg_assign(target, result);
+        break;
+    }
     case ASSIGN: {
         Node *left = node->left;
         Ucg *target = NULL;
@@ -877,6 +920,22 @@ Value llvm_value(Ucg *value) {
         return value->elem;
     TypeRef type = llvm_type(value->data_type);
     return LLVMConstInt(type, strtoull(value->value, NULL, 10), 0);
+}
+
+Value llvm_binop(Ucg *inst) {
+    Builder lmb = ucg.builder;
+    Value left = llvm_value(inst->left);
+    Value right = llvm_value(inst->right);
+    // clang-format off
+    switch (inst->type) {
+    case ADD: return LLVMBuildAdd(lmb, left, right, "");
+    case SUB: return LLVMBuildSub(lmb, left, right, "");
+    case MUL: return LLVMBuildMul(lmb, left, right, "");
+    case DIV: return LLVMBuildSDiv(lmb, left, right, "");
+    case MOD: return LLVMBuildSRem(lmb, left, right, "");
+    default:  return NULL;
+    }
+    // clang-format on
 }
 
 void llvm_start(void) {
@@ -940,6 +999,10 @@ void llvm_compile(void) {
             LLVMBuildStore(lmb, llvm_value(inst->right), llvm_value(inst->left));
             break;
         }
+        case ADD: case SUB: case MUL: case DIV: case MOD: {
+            inst->elem = llvm_binop(inst);
+            break;
+        }
         case DREF: {
             Ucg *var = inst->to_dref;
             TypeRef type = llvm_type(var->data_type);
@@ -985,6 +1048,24 @@ void assert_unexpected(Token *token) {
     int s = token->s;
     int e = token->e;
     ucg_add(file, s, e, fmt("unexpected '%.*s'", e - s, file->buff + s));
+}
+
+bool assert_fit(Node *literal, Node *type) {
+    Token *token = literal->token;
+    Token *kind = type->token;
+    if (kind->bits > 64)
+        return true;
+    int bits = kind->bits;
+    if (!kind->is_uint)
+        bits--;
+    unsigned long long max = bits == 64 ? ~0ULL : (1ULL << bits) - 1;
+    unsigned long long number = strtoull(token->num, NULL, 10);
+    if (number <= max)
+        return true;
+    long long min = kind->is_uint ? 0 : -(long long)max - 1;
+    ucg_error(token->s, token->e, "%s doesn't fit in %T", token->num, type);
+    ucg_help("%T goes from %lld to %llu", type, min, max);
+    return false;
 }
 
 bool assert_name(Node *node) {
@@ -1527,6 +1608,13 @@ char *ucg_text(void) {
             fprintf(out, "    assign %s to %s\n", value, target);
             break;
         }
+        case ADD: case SUB: case MUL: case DIV: case MOD: {
+            char *left = fmt("%U", inst->left);
+            char *right = fmt("%U", inst->right);
+            char *op = ir_ops[inst->type];
+            fprintf(out, "    t%lu = %s %s, %s\n", inst->inst_index, op, left, right);
+            break;
+        }
         case DREF: {
             char *var = fmt("%U", inst->to_dref);
             fprintf(out, "    t%lu = load %s\n", inst->inst_index, var);
@@ -1551,9 +1639,10 @@ char *ucg_text(void) {
 
 void pword(char *word, int size) {
     bool is_keyword = false;
-    for (int i = 0; ir_words[i]; i++)
-        is_keyword |=
-            (int)strlen(ir_words[i]) == size && strncmp2(word, ir_words[i], size);
+    for (int i = 0; ir_words[i] && !is_keyword; i++) {
+        bool same_size = (int)strlen(ir_words[i]) == size;
+        is_keyword = same_size && strncmp2(word, ir_words[i], size);
+    }
 
     bool is_digits = size > 1 && strspn(word + 1, "0123456789") == (size_t)size - 1;
     bool is_number = strspn(word, "0123456789") == (size_t)size;

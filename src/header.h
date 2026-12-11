@@ -532,6 +532,8 @@ extern Keyword specials[];
 extern int precedence[LAST + 1];
 extern char *escaped[256];
 extern char *ir_words[];
+extern char *ir_ops[LAST + 1];
+extern Type base_op[LAST + 1];
 
 /* ============================================================ */
 /*  PROTOTYPES                                                  */
@@ -540,6 +542,7 @@ extern char *ir_words[];
 // prototype start
 Arena *new_arena(size_t size);
 Node *find_declare(char *name);
+void adapt(Node *literal, Node *type);
 Node *find_scope(Type type);
 Node *new_node(Token *token);
 Node *new_type(Type type, int bits, bool is_uint);
@@ -554,10 +557,13 @@ TypeRef llvm_type(Ucg *type);
 Ucg *ucg_fn(char *name, Ucg *ret);
 Ucg *ucg_int_value(Node *type, char *text);
 Ucg *ucg_load(Ucg *var);
+Ucg *ucg_binop(Type type, Ucg *left, Ucg *right);
 Ucg *ucg_new(Type type);
 Ucg *ucg_type_of(Node *type);
 Ucg *ucg_var(char *name, Ucg *type);
 Value llvm_value(Ucg *value);
+Value llvm_binop(Ucg *inst);
+bool assert_fit(Node *literal, Node *type);
 bool assert_name(Node *node);
 bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
