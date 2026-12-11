@@ -14,7 +14,7 @@ GlobalUra ura;
 GlobalUcg ucg;
 
 /* ============================================================ */
-/*  COMPILER                                                  */
+/*  COMPILER                                                  	*/
 /* ============================================================ */
 
 // TABLES
@@ -199,7 +199,9 @@ char *escaped[256] = {
 
 Type base_op[LAST + 1] = {
     [ADD_ASSIGN] = ADD, [SUB_ASSIGN] = SUB, [MUL_ASSIGN] = MUL,
-    [DIV_ASSIGN] = DIV, [MOD_ASSIGN] = MOD,
+    [DIV_ASSIGN] = DIV, [MOD_ASSIGN] = MOD, [BAND_ASSIGN] = BAND,
+    [BOR_ASSIGN] = BOR, [BXOR_ASSIGN] = BXOR, [LSHIFT_ASSIGN] = LSHIFT,
+    [RSHIFT_ASSIGN] = RSHIFT,
 };
 
 char *ir_ops[LAST + 1] = {
@@ -209,6 +211,9 @@ char *ir_ops[LAST + 1] = {
     [EQ] = "eq",   [NQ] = "nq",   [GT] = "gt",   
 	[LT] = "lt",   [GE] = "ge",
     [LE] = "le",
+    [AND_LIT] = "and", [BAND] = "and", [OR_LIT] = "or", [BOR] = "or",
+    [BXOR] = "xor", [LSHIFT] = "shl", [RSHIFT] = "shr",
+    [NOT] = "not", [BNOT] = "not", [NEG] = "neg",
     // clang-format on
 };
 
@@ -216,6 +221,7 @@ char *ir_words[] = {
     // clang-format off
     "fn", "return", "end", "declare", "to", "load", "cast",
     "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
+    "and", "or", "xor", "shl", "shr", "not", "neg",
     "if", "then", "elif", "else", "while", "do", "break", "continue",
     "define", "ret", NULL,
     // clang-format on
@@ -664,6 +670,34 @@ Node *parse_prime(void) {
     case INT: case FLOAT: case BRK: case CNT: break;
     case FN_DEC:          return parse_fn(node);
     case IF: case LOOP:   return parse_branch(node);
+    case NOT: {
+        node->left = parse_expr(precedence[AND_LIT]);
+        break;
+    }
+    case BNOT: {
+        node->left = parse_expr(precedence[MUL]);
+        break;
+    }
+    case SUB: {
+        Token *number = peek(0);
+        bool cond0 = number->type == INT && !number->is_type;
+        bool cond1 = cond0 && number->line == token->line;
+        if (!cond1) {
+            token->type = NEG;
+            node->left = parse_expr(precedence[MUL]);
+            break;
+        }
+        Token *negative = arena_alloc(1, sizeof(Token));
+        negative[0] = next()[0];
+        negative->s = token->s;
+        negative->num = fmt("-%s", number->num);
+        return new_node(negative);
+    }
+    case LPARENT: {
+        Node *group = parse_expr(0);
+        expect(RPARENT, "expected ')' to close the group", ")");
+        return group;
+    }
     case ID: {
         bool cond0 = peek(0)->is_type && peek(0)->line == token->line;
         if (cond0) {
@@ -749,6 +783,10 @@ Node *new_type(Type type, int bits, bool is_uint) {
     token->is_type = true;
     token->is_uint = is_uint;
     return new_node(token);
+}
+
+Node *bool_type(void) {
+    return new_type(INT, 1, true);
 }
 
 void adapt(Node *literal, Node *type) {
@@ -842,7 +880,7 @@ void ura_analyze(Node *node) {
     case IF: case ELIF: case ELSE: case LOOP: {
         if (node->cond) {
             ura_analyze(node->cond);
-            assert_type(node->cond, new_type(INT, 1, true));
+            assert_type(node->cond, bool_type());
         }
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++)
@@ -852,18 +890,40 @@ void ura_analyze(Node *node) {
             ura_analyze(node->next);
         break;
     }
-    case ADD: case SUB: case MUL: case DIV: case MOD: {
+    case ADD: case SUB: case MUL: case DIV: case MOD:
+    case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT: {
         analyze_operands(node);
         node->value_type = node->left->value_type;
         break;
     }
     case EQ: case NQ: case GT: case LT: case GE: case LE: {
         analyze_operands(node);
-        node->value_type = new_type(INT, 1, true);
+        node->value_type = bool_type();
+        break;
+    }
+    case AND_LIT: case OR_LIT: {
+        ura_analyze(node->left);
+        ura_analyze(node->right);
+        assert_type(node->left, bool_type());
+        assert_type(node->right, bool_type());
+        node->value_type = bool_type();
+        break;
+    }
+    case NEG: case BNOT: {
+        ura_analyze(node->left);
+        node->value_type = node->left->value_type;
+        break;
+    }
+    case NOT: {
+        ura_analyze(node->left);
+        assert_type(node->left, bool_type());
+        node->value_type = bool_type();
         break;
     }
     case ASSIGN: case ADD_ASSIGN: case SUB_ASSIGN:
-    case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN: {
+    case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN:
+    case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
+    case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
         ura_analyze(node->left);
         ura_analyze(node->right);
         adapt(node->right, node->left->value_type);
@@ -951,6 +1011,14 @@ Ucg *ucg_bloc(Type type, Ucg *base) {
     return new;
 }
 
+Ucg *ucg_unary(Type type, Ucg *value) {
+    Ucg *new = ucg_new(type);
+    new->left = value;
+    new->inst_index = ucg.temps++;
+    append(ucg.insts, new);
+    return new;
+}
+
 Ucg *ucg_load(Ucg *var) {
     Ucg *new = ucg_new(DREF);
     new->to_dref = var;
@@ -1002,7 +1070,9 @@ void ura_codegen(Node *node) {
         break;
     }
     case ADD: case SUB: case MUL: case DIV: case MOD:
-    case EQ: case NQ: case GT: case LT: case GE: case LE: {
+    case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT:
+    case EQ: case NQ: case GT: case LT: case GE: case LE:
+    case AND_LIT: case OR_LIT: {
         ura_codegen(node->left);
         ura_codegen(node->right);
         Ucg *left = node->left->ucg;
@@ -1012,7 +1082,9 @@ void ura_codegen(Node *node) {
         break;
     }
     case ADD_ASSIGN: case SUB_ASSIGN:
-    case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN: {
+    case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN:
+    case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
+    case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
         Ucg *target = node->left->declared->ucg;
         Ucg *value = ucg_load(target);
         ura_codegen(node->right);
@@ -1038,6 +1110,11 @@ void ura_codegen(Node *node) {
                 ura_codegen(branch->children[i]);
         }
         ucg_bloc(ENDIF, head);
+        break;
+    }
+    case NOT: case NEG: case BNOT: {
+        ura_codegen(node->left);
+        node->ucg = ucg_unary(node->token->type, node->left->ucg);
         break;
     }
     case LOOP: {
@@ -1105,6 +1182,14 @@ Value llvm_binop(Ucg *inst) {
     case ADD: return LLVMBuildAdd(lmb, left, right, "");
     case SUB: return LLVMBuildSub(lmb, left, right, "");
     case MUL: return LLVMBuildMul(lmb, left, right, "");
+    case AND_LIT: case BAND: return LLVMBuildAnd(lmb, left, right, "");
+    case OR_LIT: case BOR: return LLVMBuildOr(lmb, left, right, "");
+    case BXOR: return LLVMBuildXor(lmb, left, right, "");
+    case LSHIFT: return LLVMBuildShl(lmb, left, right, "");
+    case RSHIFT: {
+        if (is_uint) return LLVMBuildLShr(lmb, left, right, "");
+        return LLVMBuildAShr(lmb, left, right, "");
+    }
     case DIV: {	
 		if (is_uint) return LLVMBuildUDiv(lmb, left, right, "");
 		return LLVMBuildSDiv(lmb, left, right, "");
@@ -1198,7 +1283,9 @@ void llvm_compile(void) {
             break;
         }
         case ADD: case SUB: case MUL: case DIV: case MOD:
-        case EQ: case NQ: case GT: case LT: case GE: case LE: {
+        case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT:
+        case EQ: case NQ: case GT: case LT: case GE: case LE:
+        case AND_LIT: case OR_LIT: {
             inst->elem = llvm_binop(inst);
             break;
         }
@@ -1213,6 +1300,14 @@ void llvm_compile(void) {
                 inst->elem = LLVMBuildZExt(lmb, from, to, "");
             else if (bits < inst->to_type->bits)
                 inst->elem = LLVMBuildSExt(lmb, from, to, "");
+            break;
+        }
+        case NOT: case BNOT: {
+            inst->elem = LLVMBuildNot(lmb, llvm_value(inst->left), "");
+            break;
+        }
+        case NEG: {
+            inst->elem = LLVMBuildNeg(lmb, llvm_value(inst->left), "");
             break;
         }
         case DREF: {
@@ -1325,8 +1420,14 @@ void assert_fit(Node *literal, Node *type) {
     if (!kind->is_uint)
         bits--;
     unsigned long long max = bits == 64 ? ~0ULL : (1ULL << bits) - 1;
-    unsigned long long number = strtoull(token->num, NULL, 10);
-    if (number <= max)
+    unsigned long long limit = max;
+    char *digits = token->num;
+    if (digits[0] == '-') {
+        digits++;
+        limit = kind->is_uint ? 0 : max + 1;
+    }
+    unsigned long long number = strtoull(digits, NULL, 10);
+    if (number <= limit)
         return;
     long long min = kind->is_uint ? 0 : -(long long)max - 1;
     ucg_error(token->s, token->e, "%s doesn't fit in %T", token->num, type);
@@ -1929,7 +2030,9 @@ char *ucg_text(void) {
             break;
         }
         case ADD: case SUB: case MUL: case DIV: case MOD:
-        case EQ: case NQ: case GT: case LT: case GE: case LE: {
+        case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT:
+        case EQ: case NQ: case GT: case LT: case GE: case LE:
+        case AND_LIT: case OR_LIT: {
             char *left = fmt("%U", inst->left);
             char *right = fmt("%U", inst->right);
             char *op = ir_ops[type];
@@ -1940,6 +2043,12 @@ char *ucg_text(void) {
             char *from = fmt("%U", inst->left);
             char *to = fmt("%U", inst->to_type);
             fprintf(out, "t%lu = cast %s to %s\n", inst->inst_index, from, to);
+            break;
+        }
+        case NOT: case NEG: case BNOT: {
+            char *value = fmt("%U", inst->left);
+            char *op = ir_ops[type];
+            fprintf(out, "t%lu = %s %s\n", inst->inst_index, op, value);
             break;
         }
         case DREF: {

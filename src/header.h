@@ -543,6 +543,7 @@ extern Type base_op[LAST + 1];
 
 // prototype start
 Arena *new_arena(size_t size);
+Node *bool_type(void);
 Node *find_declare(char *name);
 Node *find_scope(Type type);
 Node *new_node(Token *token);
@@ -565,6 +566,7 @@ Ucg *ucg_int_value(Node *type, char *text);
 Ucg *ucg_load(Ucg *var);
 Ucg *ucg_new(Type type);
 Ucg *ucg_type_of(Node *type);
+Ucg *ucg_unary(Type type, Ucg *value);
 Ucg *ucg_var(char *name, Ucg *type);
 Value llvm_binop(Ucg *inst);
 Value llvm_value(Ucg *value);

@@ -1,11 +1,13 @@
 fn main() i32:
-    i i32 = 0
-    sum i32 = 0
-    while i < 10:
-        i += 1
-        if i % 2 == 0:
-            continue
-        if i > 7:
-            break
-        sum += i
-    return sum
+    a i8 = -128
+    b i32 = ~5
+    c i32 = -b
+    d u8 = 12
+    d &= 10
+    d |= 1
+    d ^= 3
+    d <<= 2
+    d >>= 1
+    if a is -128:
+        return c + d as i32
+    return 0
