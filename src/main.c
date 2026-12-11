@@ -309,7 +309,7 @@ closed:
         value = value * 64 + (b[k] & 0x3F);
 
     Token *token = new_token(INT, s, e1);
-    token->num = format("%d", value);
+    token->num = fmt("%d", value);
     token->bits = 8;
     if (length > 1)
         token->bits = 21;
@@ -406,7 +406,7 @@ int tokenize_number(char *buff, int s, int e) {
         "6",
     };
     char *digits = token->num;
-    while (*digits == '0')
+    while (digits[0] == '0')
         digits++;
 
     for (int i = 0; i < 4; i++) {
@@ -542,7 +542,6 @@ void tokenize_range(int s, int e) {
 }
 
 // USE
-// tokenizes a file once. false: the file can't be opened
 bool ura_use_file(char *path) {
     ucgFile *file = open_file(path);
     if (file == NULL)
@@ -596,10 +595,11 @@ bool expect(Type type, char *msg, char *fix) {
     while (s > 0 && buff[s - 1] != '\n')
         s--;
     s += strspn(buff + s, " ");
-    int e = prev->e + strcspn(buff + prev->e, "\n");
+    int e1 = prev->e;
+    int e2 = e1 + strcspn(buff + e1, "\n");
 
     ucg_add(at->file, at->s, at->e, msg);
-    ucg_help("use %.*s%s%.*s", prev->e - s, buff + s, fix, e - prev->e, buff + prev->e);
+    ucg_help("use %.*s%s%.*s", e1 - s, buff + s, fix, e2 - e1, buff + e1);
     return false;
 }
 
@@ -610,26 +610,25 @@ Node *parse_type(void) {
 }
 
 Node *parse_fn(Node *node) {
-	Token *token = node->token;
-	if (peek(0)->type == ID)
-		token->name = next()->name;
-	if (expect(LPARENT, "expected '(' after the function name", "()"))
-		expect(RPARENT, "expected ')' after the parameters", ")");
-	node->ret_type = parse_type();
-	expect(DOTS, "expected ':' after the function header", ":");
-	while (inside(token->space))
-		append(node->children, parse_expr(0));
-	return node;
+    Token *token = node->token;
+    if (peek(0)->type == ID)
+        token->name = next()->name;
+    if (expect(LPARENT, "expected '(' after the function name", "()"))
+        expect(RPARENT, "expected ')' after the parameters", ")");
+    node->ret_type = parse_type();
+    expect(DOTS, "expected ':' after the function header", ":");
+    while (inside(token->space))
+        append(node->children, parse_expr(0));
+    return node;
 }
 
 Node *parse_prime(void) {
     Token *token = next();
     Node *node = new_node(token);
+    // clang-format off
     switch (token->type) {
-    case INT: case FLOAT:
-        break;
-    case FN_DEC:
-        return parse_fn(node);
+    case INT: case FLOAT: break;
+    case FN_DEC:          return parse_fn(node);
     case RETURN:
         if (peek(0)->line == token->line)
             node->left = parse_expr(0);
@@ -638,6 +637,7 @@ Node *parse_prime(void) {
         assert_unexpected(token);
         break;
     }
+    // clang-format on
     return node;
 }
 
@@ -691,6 +691,7 @@ Node *new_type(Type type, int bits, bool is_uint) {
 }
 
 void ura_analyze(Node *node) {
+    // clang-format off
     switch (node->token->type) {
     case SCOPE:
         for (int i = 0; i < node->children_count; i++)
@@ -707,12 +708,10 @@ void ura_analyze(Node *node) {
             ura_analyze(node->left);
         assert_return(node, find_scope(FN_DEC));
         break;
-    case INT:
-        node->value_type = new_type(INT, 32, false);
-        break;
-    default:
-        break;
+    case INT: node->value_type = new_type(INT, 32, false); break;
+    default:  break;
     }
+    // clang-format on
 }
 
 // CODEGEN
@@ -757,6 +756,7 @@ void ucg_end(void) {
 }
 
 void ura_codegen(Node *node) {
+    // clang-format off
     switch (node->token->type) {
     case SCOPE:
         for (int i = 0; i < node->children_count; i++)
@@ -778,12 +778,114 @@ void ura_codegen(Node *node) {
     default:
         break;
     }
+    // clang-format on
+}
+
+// LLVM
+TypeRef llvm_type(Ucg *type) {
+    Context ctx = ucg.ctx;
+    if (type->type == VOID)
+        return LLVMVoidTypeInContext(ctx);
+    return LLVMIntTypeInContext(ctx, type->bits);
+}
+
+Value llvm_value(Ucg *value) {
+    TypeRef type = llvm_type(value->data_type);
+    return LLVMConstInt(type, strtoull(value->value, NULL, 10), 0);
+}
+
+void llvm_start(void) {
+    LLVMInitializeNativeTarget();
+    LLVMInitializeNativeAsmPrinter();
+
+    char *triple = LLVMGetDefaultTargetTriple();
+    Target target;
+    char *error = NULL;
+    if (LLVMGetTargetFromTriple(triple, &target, &error)) {
+        ucg_fail("no LLVM target for %s: %s", triple, error);
+        LLVMDisposeMessage(triple);
+        return;
+    }
+
+    ucg.ctx = LLVMContextCreate();
+    ucg.module = LLVMModuleCreateWithNameInContext("ura", ucg.ctx);
+    ucg.builder = LLVMCreateBuilderInContext(ucg.ctx);
+    CodeGenOptLevel level = LLVMCodeGenLevelDefault;
+    RelocMode reloc = LLVMRelocPIC;
+    CodeModel model = LLVMCodeModelDefault;
+    ucg.machine = LLVMCreateTargetMachine(target, triple, "", "", level, reloc, model);
+
+    TargetData layout = LLVMCreateTargetDataLayout(ucg.machine);
+    LLVMSetTarget(ucg.module, triple);
+    LLVMSetModuleDataLayout(ucg.module, layout);
+    LLVMDisposeTargetData(layout);
+    LLVMDisposeMessage(triple);
+}
+
+void llvm_finish(void) {
+    if (ucg.ctx == NULL)
+        return;
+    LLVMDisposeBuilder(ucg.builder);
+    LLVMDisposeModule(ucg.module);
+    LLVMDisposeTargetMachine(ucg.machine);
+    LLVMContextDispose(ucg.ctx);
+}
+
+void llvm_compile(void) {
+    Module mod = ucg.module;
+    Context ctx = ucg.ctx;
+    Builder lmb = ucg.builder;
+
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        // clang-format off
+        switch (inst->type) {
+        case FN_DEC: {
+            TypeRef type = LLVMFunctionType(llvm_type(inst->fn.ret), NULL, 0, 0);
+            Value fn = LLVMAddFunction(mod, inst->name, type);
+            Bloc entry = LLVMAppendBasicBlockInContext(ctx, fn, "entry");
+            LLVMPositionBuilderAtEnd(lmb, entry);
+            break;
+        }
+        case RETURN: LLVMBuildRet(lmb, llvm_value(inst->to_ret)); break;
+        default:     break;
+        }
+        // clang-format on
+    }
+}
+
+void llvm_link(char *name) {
+    char *object = fmt("%s.o", name);
+    char *error = NULL;
+    Module mod = ucg.module;
+    TargetMachine machine = ucg.machine;
+    CodeGenFileType kind = LLVMObjectFile;
+    bool failed = LLVMTargetMachineEmitToFile(machine, mod, object, kind, &error);
+    if (failed) {
+        ucg_fail("can't write %s: %s", object, error);
+        return;
+    }
+
+    pid_t pid = fork();
+    if (pid == 0) {
+        execlp("clang", "clang", object, "-o", name, NULL);
+        _exit(127);
+    }
+    int status;
+    waitpid(pid, &status, 0);
+    remove(object);
+
+    bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    if (!ok)
+        ucg_fail("linking %s failed", name);
 }
 
 // ASSERTS
 void assert_unexpected(Token *token) {
-    char *text = token->file->buff + token->s;
-    ucg_add(token->file, token->s, token->e, format("unexpected '%.*s'", token->e - token->s, text));
+    ucgFile *file = token->file;
+    int s = token->s;
+    int e = token->e;
+    ucg_add(file, s, e, fmt("unexpected '%.*s'", e - s, file->buff + s));
 }
 
 void assert_return(Node *node, Node *fn) {
@@ -853,6 +955,8 @@ void ucg_report_errors(void) {
 // MAIN
 int main(int ac, char **av) {
     atexit(arena_free);
+    atexit(llvm_finish);
+    ura.colors = isatty(STDOUT_FILENO);
     arena_reserve(10000);
 
     // PARSE ARGS
@@ -933,15 +1037,18 @@ int main(int ac, char **av) {
     ucg_report_errors();
     ura.space = -1;
     new_token(LAST, ura.file->len, ura.file->len);
+    ura.line_width = line_width(ura.tokens[ura.tokens_count - 1]->line);
 
 #if DEBUG
+    if (ura.print_tokens)
+        ptitle("TOKENS");
     for (int i = 0; ura.print_tokens && i < ura.tokens_count; i++) {
         Token *token = ura.tokens[i];
         bool is_new_line = i == 0 || token->line != ura.tokens[i - 1]->line;
         if (is_new_line)
-            print("%8d│ ", token->line);
+            fnum(stdout, ura.line_width, token->line);
         if (!is_new_line)
-            print("        │ ");
+            fnum(stdout, ura.line_width, 0);
         print("%k\n", token);
     }
     if (ura.print_tokens)
@@ -955,13 +1062,31 @@ int main(int ac, char **av) {
     // ANALYZE
     ura_analyze(ura.tree);
     ucg_report_errors();
-    if (ura.print_tree)
+    if (ura.print_tree) {
+        ptitle("AST");
         print("%n\n", ura.tree);
+    }
 
     // CODEGEN
     ura_codegen(ura.tree);
-    if (ura.print_insts)
-        ucg_print();
+    if (ura.print_insts) {
+        ptitle("UCG");
+        pir(ucg_text());
+        print("\n");
+    }
+
+    // LLVM
+    llvm_start();
+    llvm_compile();
+    if (ura.print_ll) {
+        ptitle("LLVM");
+        char *ir = LLVMPrintModuleToString(ucg.module);
+        pir(ir);
+        print("\n");
+        LLVMDisposeMessage(ir);
+    }
+    llvm_link(file_stem(ura.paths[0]));
+    ucg_report_errors();
     return 0;
 }
 
@@ -1077,6 +1202,16 @@ bool strchr2(char *str, int to_find) {
 }
 
 // FILESYSTEM
+char *file_stem(char *path) {
+    char *slash = strrchr(path, '/');
+    if (slash != NULL)
+        path = slash + 1;
+    char *dot = strrchr(path, '.');
+    if (dot == NULL)
+        return strdup2(path);
+    return strndup2(path, dot - path);
+}
+
 char *getcwd2(void) {
     char *path = getcwd(NULL, 0);
     if (path == NULL) {
@@ -1144,8 +1279,8 @@ void symlink2(char *target, char *path) {
 }
 
 void remove2(char *path) {
-    char *command[] = { "rm", "-rf", path, NULL };
-    run_command(command, NULL);
+    char *cmd[] = { "rm", "-rf", path, NULL };
+    run_cmd(cmd, NULL);
 }
 
 char **readdir2(char *path) {
@@ -1163,7 +1298,7 @@ char **readdir2(char *path) {
     return names;
 }
 
-int run_command(char **argv, char *out_path) {
+int run_cmd(char **argv, char *out_path) {
     pid_t pid = fork();
     if (pid == 0) {
         int quiet = open("/dev/null", O_WRONLY);
@@ -1233,19 +1368,120 @@ __attribute__((sentinel)) bool includes(Type to_find, ...) {
 }
 
 // PRINTING
-void ucg_print(void) {
+int line_width(int last_line) {
+    int width = 3;
+    for (int n = last_line; n >= 1000; n /= 10)
+        width++;
+    return width;
+}
+
+void fnum(ioFile out, int width, int line) {
+    if (ura.colors)
+        fputs("\033[2m", out);
+    if (line == 0)
+        fprintf(out, "%*s │ ", width, "");
+    else
+        fprintf(out, "%0*d │ ", width, line);
+    if (ura.colors)
+        fputs(RESET, out);
+}
+
+void ptitle(char *title) {
+    char *file = file_stem(ura.paths[0]);
+    if (ura.colors)
+        print(CYAN("▌ %s") DIM("   %s.ura\n"), title, file);
+    else
+        print("▌ %s   %s.ura\n", title, file);
+    for (int i = 0; i < 60; i++)
+        print(ura.colors ? DIM("─") : "─");
+    print("\n");
+}
+
+char *ucg_text(void) {
+    char *text = NULL;
+    size_t size = 0;
+    ioFile out = open_memstream(&text, &size);
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
         if (inst->type == FN_DEC)
-            print("fn %s() %U:\n", inst->name, inst->fn.ret);
+            fprintf(out, "fn %s() %s:\n", inst->name, fmt("%U", inst->fn.ret));
         if (inst->type == RETURN)
-            print("    return %U\n", inst->to_ret);
+            fprintf(out, "    return %s\n", fmt("%U", inst->to_ret));
         if (inst->type == END)
-            print("end\n");
+            fputs("end\n", out);
     }
+    fclose(out);
+    char *copy = strdup2(text);
+    free(text);
+    return copy;
 }
 
-void format_ucg(ioFile out, Ucg *ucg) {
+void pword(char *word, int size) {
+    char *keywords[] = { "fn", "return", "end", "define", "ret", NULL };
+    bool is_keyword = false;
+    for (int i = 0; keywords[i]; i++)
+        is_keyword |=
+            (int)strlen(keywords[i]) == size && strncmp2(word, keywords[i], size);
+
+    bool is_digits = size > 1 && strspn(word + 1, "0123456789") == (size_t)size - 1;
+    bool is_number = strspn(word, "0123456789") == (size_t)size;
+    bool is_type = is_digits && strchr2("iuf", word[0]);
+    bool is_void = size == 4 && strncmp2(word, "void", 4);
+    bool is_temp = is_digits && word[0] == 't';
+
+    if (is_keyword)
+        print(MAGENTA("%.*s"), size, word);
+    else if (is_type || is_void)
+        print(GREEN("%.*s"), size, word);
+    else if (is_number || is_temp)
+        print(YELLOW("%.*s"), size, word);
+    else
+        print("%.*s", size, word);
+}
+
+int pline(char *line, int width, int number) {
+    fnum(stdout, width, number);
+
+    int size = strcspn(line, "\n");
+    if (!ura.colors)
+        fwrite(line, 1, size, stdout);
+
+    char *names = "abcdefghijklmnopqrstuvwxyz"
+                  "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                  "0123456789_.";
+    int i = 0;
+    while (ura.colors && i < size) {
+        char *at = line + i;
+        int step = 1;
+        if (at[0] == ';') {
+            step = size - i;
+            print(DIM("%.*s"), step, at);
+        } else if (at[0] == '@' || at[0] == '%') {
+            step = 1 + strspn(at + 1, names);
+            print(CYAN("%.*s"), step, at);
+        } else if (strchr2(names, at[0])) {
+            step = strspn(at, names);
+            pword(at, step);
+        } else
+            fputc(at[0], stdout);
+        i += step;
+    }
+    fputc('\n', stdout);
+    return size + (line[size] == '\n');
+}
+
+void pir(char *text) {
+    int lines = 0;
+    for (int i = 0; text[i]; i++)
+        lines += text[i] == '\n';
+    int width = line_width(lines);
+
+    int number = 1;
+    while (text[0])
+        text += pline(text, width, number++);
+}
+
+void fucg(ioFile out, Ucg *ucg) {
     if (ucg == NULL) {
         fputs("(null)", out);
         return;
@@ -1271,11 +1507,11 @@ void format_ucg(ioFile out, Ucg *ucg) {
     }
     if (ucg->type == REF) {
         fputc('&', out);
-        format_ucg(out, ucg->to_ref);
+        fucg(out, ucg->to_ref);
         return;
     }
     if (ucg->type == ARRAY) {
-        format_ucg(out, ucg->arr.elem);
+        fucg(out, ucg->arr.elem);
         fputc('[', out);
         if (ucg->arr.items_count)
             fprintf(out, "%zu", ucg->arr.items_count);
@@ -1295,7 +1531,7 @@ void format_ucg(ioFile out, Ucg *ucg) {
     }
     if (ucg->data_type->type != ARRAY) {
         fprintf(out, "%s ", ucg->value);
-        format_ucg(out, ucg->data_type);
+        fucg(out, ucg->data_type);
         return;
     }
 
@@ -1312,7 +1548,7 @@ void format_ucg(ioFile out, Ucg *ucg) {
     fputc('"', out);
 }
 
-void format_token(ioFile out, Token *token, int pad) {
+void ftoken(ioFile out, Token *token, int pad) {
     if (token == NULL) {
         fputs("(null token)", out);
         return;
@@ -1341,10 +1577,10 @@ void format_token(ioFile out, Token *token, int pad) {
         fprintf(out, " \"%s\"", token->string);
 }
 
-void format_type(ioFile out, Node *type) {
+void ftype(ioFile out, Node *type) {
     Token *token = type->token;
     if (token->type == ARRAY) {
-        format_type(out, type->data_type);
+        ftype(out, type->data_type);
         fputs("[]", out);
         return;
     }
@@ -1360,23 +1596,23 @@ void format_type(ioFile out, Node *type) {
     fprintf(out, "%c%d", kind, token->bits);
 }
 
-void format_node(ioFile out, Node *node, char *indent, char *branch, int parent_line) {
+void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) {
     Token *token = node->token;
     bool has_parent = parent_line != -1;
     bool has_line = has_parent && token->line != parent_line;
 
     if (has_line)
-        fprintf(out, "%*d│ ", 8, token->line);
+        fnum(out, ura.line_width, token->line);
     else
-        fprintf(out, "%*s│ ", 8, "");
+        fnum(out, ura.line_width, 0);
 
     fprintf(out, "%s%s", indent, branch);
 
-    format_token(out, token, 0);
+    ftoken(out, token, 0);
 
     if (node->value_type) {
         fputc(' ', out);
-        format_type(out, node->value_type);
+        ftype(out, node->value_type);
     }
     fputc('\n', out);
 
@@ -1392,19 +1628,19 @@ void format_node(ioFile out, Node *node, char *indent, char *branch, int parent_
 
     char *kids_indent = indent;
     if (strcmp2(branch, "├── "))
-        kids_indent = format("%s│   ", indent);
+        kids_indent = fmt("%s│   ", indent);
     if (strcmp2(branch, "└── "))
-        kids_indent = format("%s    ", indent);
+        kids_indent = fmt("%s    ", indent);
     for (int i = 0; i < kids_count; i++) {
         char *kid_branch = "├── ";
         if (i == kids_count - 1)
             kid_branch = "└── ";
-        format_node(out, kids[i], kids_indent, kid_branch, token->line);
+        fnode(out, kids[i], kids_indent, kid_branch, token->line);
     }
 }
 
 // printf, plus %t Type, %U Ucg, %T type Node, %k Token, %n Node tree
-char *format(char *fmt, ...) {
+char *fmt(char *pattern, ...) {
     char *text = NULL;
     size_t size = 0;
     ioFile out = open_memstream(&text, &size);
@@ -1414,14 +1650,14 @@ char *format(char *fmt, ...) {
     }
 
     va_list ap;
-    va_start(ap, fmt);
-    for (int i = 0; fmt[i]; i++) {
-        if (fmt[i] != '%') {
-            fputc(fmt[i], out);
+    va_start(ap, pattern);
+    for (int i = 0; pattern[i]; i++) {
+        if (pattern[i] != '%') {
+            fputc(pattern[i], out);
             continue;
         }
         i++;
-        if (fmt[i] == '%') {
+        if (pattern[i] == '%') {
             fputc('%', out);
             continue;
         }
@@ -1430,34 +1666,34 @@ char *format(char *fmt, ...) {
         size_t sp_size = 1;
         size_t sp_max = sizeof(spec) - 2;
 
-        while (strchr2("-+ #0", fmt[i]) && sp_size < sp_max)
-            spec[sp_size++] = fmt[i++];
+        while (strchr2("-+ #0", pattern[i]) && sp_size < sp_max)
+            spec[sp_size++] = pattern[i++];
 
-        if (fmt[i] == '*') {
+        if (pattern[i] == '*') {
             i++;
             int width = va_arg(ap, int);
             sp_size += snprintf(spec + sp_size, sp_max - sp_size, "%d", width);
         }
-        while (isdigit(fmt[i]) && sp_size < sp_max)
-            spec[sp_size++] = fmt[i++];
+        while (isdigit(pattern[i]) && sp_size < sp_max)
+            spec[sp_size++] = pattern[i++];
 
-        if (fmt[i] == '.')
-            spec[sp_size++] = fmt[i++];
-        if (fmt[i] == '*') {
+        if (pattern[i] == '.')
+            spec[sp_size++] = pattern[i++];
+        if (pattern[i] == '*') {
             i++;
             int prec = va_arg(ap, int);
             sp_size += snprintf(spec + sp_size, sp_max - sp_size, "%d", prec);
         }
-        while (isdigit(fmt[i]) && sp_size < sp_max)
-            spec[sp_size++] = fmt[i++];
+        while (isdigit(pattern[i]) && sp_size < sp_max)
+            spec[sp_size++] = pattern[i++];
 
-        while (strchr2("hlz", fmt[i]) && sp_size < sp_max)
-            spec[sp_size++] = fmt[i++];
+        while (strchr2("hlz", pattern[i]) && sp_size < sp_max)
+            spec[sp_size++] = pattern[i++];
 
-        if (fmt[i] == '\0')
+        if (pattern[i] == '\0')
             break;
 
-        char conv = fmt[i];
+        char conv = pattern[i];
         spec[sp_size++] = conv;
         spec[sp_size] = '\0';
 
@@ -1473,19 +1709,19 @@ char *format(char *fmt, ...) {
             continue;
         }
         if (conv == 'U') {
-            format_ucg(out, va_arg(ap, Ucg *));
+            fucg(out, va_arg(ap, Ucg *));
             continue;
         }
         if (conv == 'T') {
-            format_type(out, va_arg(ap, Node *));
+            ftype(out, va_arg(ap, Node *));
             continue;
         }
         if (conv == 'k') {
-            format_token(out, va_arg(ap, Token *), 9);
+            ftoken(out, va_arg(ap, Token *), 9);
             continue;
         }
         if (conv == 'n') {
-            format_node(out, va_arg(ap, Node *), "", "", -1);
+            fnode(out, va_arg(ap, Node *), "", "", -1);
             continue;
         }
         char *string = "";
@@ -1626,6 +1862,6 @@ char *to_string(Type type) {
 #undef NAME
 
     if ((unsigned)type > LAST || types[type] == NULL)
-        return format("UNKNOWN(%d)", type);
+        return fmt("UNKNOWN(%d)", type);
     return types[type];
 }

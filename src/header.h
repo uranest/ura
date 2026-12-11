@@ -101,6 +101,7 @@ typedef LLVMTargetDataRef TargetData;
 typedef LLVMTargetRef Target;
 typedef LLVMTargetMachineRef TargetMachine;
 typedef LLVMCodeGenOptLevel CodeGenOptLevel;
+typedef LLVMCodeGenFileType CodeGenFileType;
 typedef LLVMRelocMode RelocMode;
 typedef LLVMCodeModel CodeModel;
 typedef LLVMTypeKind TypeKind;
@@ -136,17 +137,17 @@ typedef LLVMOpcode OpCode;
 #    define PRINTF_ATTR(f, a)
 #endif
 
-#define print(...)       (DEBUG ? fputs(format(__VA_ARGS__), stdout) : 0)
-#define fprint(out, ...) fputs(format(__VA_ARGS__), out)
-#define eprint(...)      fputs(format(__VA_ARGS__), stderr)
-#define help(...)        fputs(format(__VA_ARGS__), stdout)
+#define print(...)       (DEBUG ? fputs(fmt(__VA_ARGS__), stdout) : 0)
+#define fprint(out, ...) fputs(fmt(__VA_ARGS__), out)
+#define eprint(...)      fputs(fmt(__VA_ARGS__), stderr)
+#define help(...)        fputs(fmt(__VA_ARGS__), stdout)
 
 // errors are collected, then ucg_report_errors prints them all
 // ucg_error: at buff[s..e] of ura.file. ucg_fail: not tied to a file
 #define ucg_add(...)          append(ucg.errors, ((UcgError){ __VA_ARGS__ }))
-#define ucg_error(_s, _e, ...) ucg_add(ura.file, _s, _e, format(__VA_ARGS__))
-#define ucg_fail(...)         ucg_add(NULL, 0, 0, format(__VA_ARGS__))
-#define ucg_help(...)         ucg.errors[ucg.errors_count - 1].help = format(__VA_ARGS__)
+#define ucg_error(_s, _e, ...) ucg_add(ura.file, _s, _e, fmt(__VA_ARGS__))
+#define ucg_fail(...)         ucg_add(NULL, 0, 0, fmt(__VA_ARGS__))
+#define ucg_help(...)         ucg.errors[ucg.errors_count - 1].help = fmt(__VA_ARGS__)
 /* ============================================================ */
 /*  FEATURE FLAGS                                               */
 /* ============================================================ */
@@ -200,19 +201,21 @@ typedef LLVMOpcode OpCode;
 
 #define RESET            "\033[0m"
 #define BOLD             "\033[1m"
-#define GREEN(fmt)       BOLD "\033[0;32m" fmt RESET
-#define RED(fmt)         BOLD "\033[0;31m" fmt RESET
-#define CYAN(fmt)        BOLD "\033[0;36m" fmt RESET
-#define DIM(fmt)         "\033[2m" fmt RESET
+#define GREEN(pattern)       BOLD "\033[0;32m" pattern RESET
+#define MAGENTA(pattern)     BOLD "\033[0;35m" pattern RESET
+#define YELLOW(pattern)      BOLD "\033[0;33m" pattern RESET
+#define RED(pattern)         BOLD "\033[0;31m" pattern RESET
+#define CYAN(pattern)        BOLD "\033[0;36m" pattern RESET
+#define DIM(pattern)         "\033[2m" pattern RESET
 
 /* ============================================================ */
 /*  PRINTING	                                                */
 /* ============================================================ */
 
-#define print(...)       (DEBUG ? fputs(format(__VA_ARGS__), stdout) : 0)
-#define fprint(out, ...) fputs(format(__VA_ARGS__), out)
-#define eprint(...)      fputs(format(__VA_ARGS__), stderr)
-#define help(...)        fputs(format(__VA_ARGS__), stdout)
+#define print(...)       (DEBUG ? fputs(fmt(__VA_ARGS__), stdout) : 0)
+#define fprint(out, ...) fputs(fmt(__VA_ARGS__), out)
+#define eprint(...)      fputs(fmt(__VA_ARGS__), stderr)
+#define help(...)        fputs(fmt(__VA_ARGS__), stdout)
 
 /* ============================================================ */
 /*  FORWARD DECLARATIONS                                        */
@@ -497,6 +500,9 @@ struct GlobalUra {
     bool print_tree;
     bool print_insts;
     bool print_ll;
+
+    int line_width;  // digits of a line number in the dumps, at least 3
+    bool colors;     // colors only when stdout is a terminal
 };
 
 struct GlobalUcg {
@@ -541,10 +547,12 @@ Node *parse_type(void);
 Token *new_token(Type type, int s, int e);
 Token *next(void);
 Token *peek(int pos);
+TypeRef llvm_type(Ucg *type);
 Ucg *ucg_fn(char *name, Ucg *ret);
 Ucg *ucg_int_value(Node *type, char *text);
 Ucg *ucg_new(Type type);
 Ucg *ucg_type_of(Node *type);
+Value llvm_value(Ucg *value);
 bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
 bool includes(Type to_find, ...);
@@ -554,7 +562,8 @@ bool strcmp2(char *left, char *right);
 bool strncmp2(char *left, char *right, size_t count);
 bool ura_use_file(char *path);
 char *dirname2(char *path);
-char *format(char *fmt, ...);
+char *file_stem(char *path);
+char *fmt(char *pattern, ...);
 char *getcwd2(void);
 char *home2(void);
 char *realpath2(char *path);
@@ -562,7 +571,7 @@ char *strdup2(char *str);
 char *strndup2(char *str, size_t count);
 char *to_string(Type type);
 char **readdir2(char *path);
-int run_command(char **argv, char *out_path);
+int run_cmd(char **argv, char *out_path);
 int tokenize_id(char *buff, int s, int e);
 int tokenize_number(char *buff, int s, int e);
 int tokenize_quoted(char *buff, int s, int e);
@@ -576,16 +585,26 @@ void assert_return(Node *node, Node *fn);
 void assert_unexpected(Token *token);
 void enter_scope(Node *node);
 void exit_scope(void);
-void format_node(ioFile out, Node *node, char *indent, char *branch, int parent_line);
-void format_token(ioFile out, Token *token, int pad);
-void format_type(ioFile out, Node *type);
-void format_ucg(ioFile out, Ucg *ucg);
+void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line);
+void ftoken(ioFile out, Token *token, int pad);
+void ftype(ioFile out, Node *type);
+void fucg(ioFile out, Ucg *ucg);
+void llvm_compile(void);
+void llvm_finish(void);
+void llvm_link(char *name);
+void llvm_start(void);
 void mkdir2(char *path);
+int line_width(int last_line);
+void fnum(ioFile out, int width, int line);
+void ptitle(char *title);
+int pline(char *line, int width, int number);
+void pir(char *text);
+void pword(char *word, int size);
 void remove2(char *path);
 void symlink2(char *target, char *path);
 void tokenize_range(int s, int e);
 void ucg_end(void);
-void ucg_print(void);
+char *ucg_text(void);
 void ucg_report_errors(void);
 void ucg_ret(Ucg *value);
 void ura_analyze(Node *node);
