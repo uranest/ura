@@ -5,7 +5,7 @@
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 10 i32
+    a = 10 i32
     t0 = load a
     return t0
 end
@@ -16,8 +16,8 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 10 i32
-    assign a, 20 i32
+    a = 10 i32
+    a = 20 i32
     t0 = load a
     return t0
 end
@@ -28,15 +28,15 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 10 i32
+    a = 10 i32
     declare b i32
     t0 = load a
     t1 = mul t0, 2 i32
-    assign b, t1
+    b = t1
     t2 = load a
     t3 = load b
     t4 = add t2, t3
-    assign a, t4
+    a = t4
     t5 = load a
     return t5
 end
@@ -47,30 +47,30 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 10 i32
+    a = 10 i32
     declare b i32
     t0 = load a
     t1 = mul t0, 2 i32
-    assign b, t1
+    b = t1
     t2 = load a
     t3 = load b
     t4 = add t2, t3
-    assign a, t4
+    a = t4
     t5 = load a
     t6 = add t5, 5 i32
-    assign a, t6
+    a = t6
     t7 = load a
     t8 = sub t7, 3 i32
-    assign a, t8
+    a = t8
     t9 = load a
     t10 = mul t9, 2 i32
-    assign a, t10
+    a = t10
     t11 = load a
     t12 = div t11, 4 i32
-    assign a, t12
+    a = t12
     t13 = load a
     t14 = mod t13, 5 i32
-    assign a, t14
+    a = t14
     t15 = load a
     t16 = load b
     t17 = add t15, t16
@@ -83,8 +83,8 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 10 i32
-    assign a, 20 i32
+    a = 10 i32
+    a = 20 i32
     return 0 i32
 end
 ```
@@ -100,7 +100,7 @@ fn main() i32:
         t0 = load b
         t1 = load c
         t2 = nq t1, 0 i8
-        t3 = or_lit t0, t2
+        t3 = or t0, t2
     then t3:
         return 1 i32
     end
@@ -114,7 +114,7 @@ end
 ```ucg
 fn main() i32:
     declare flag u1
-    assign flag, 1 u1
+    flag = 1 u1
     if:
         t0 = load flag
     then t0:
@@ -129,7 +129,7 @@ end
 ```ucg
 fn main() i32:
     declare flag u1
-    assign flag, 0 u1
+    flag = 0 u1
     if:
         t0 = load flag
     then t0:
@@ -144,37 +144,37 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     declare big u1
     t0 = load a
     t1 = gt t0, 3 i32
-    assign big, t1
+    big = t1
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     if:
         t2 = load big
     then t2:
         t3 = load n
         t4 = add t3, 1 i32
-        assign n, t4
+        n = t4
     end
     t5 = load a
     t6 = gt t5, 9 i32
-    assign big, t6
+    big = t6
     if:
         t7 = load big
     then t7:
         t8 = load n
         t9 = add t8, 10 i32
-        assign n, t9
+        n = t9
     end
-    assign big, 0 u1
+    big = 0 u1
     if:
         t10 = load big
     then t10:
         t11 = load n
         t12 = add t11, 100 i32
-        assign n, t12
+        n = t12
     end
     if:
         t13 = load big
@@ -182,7 +182,7 @@ fn main() i32:
     then t14:
         t15 = load n
         t16 = add t15, 1 i32
-        assign n, t16
+        n = t16
     end
     t17 = load n
     return t17
@@ -244,28 +244,28 @@ end
 ```ucg
 fn main() i32:
     declare a u1
-    assign a, 0 u1
+    a = 0 u1
     declare b u1
-    assign b, 1 u1
+    b = 1 u1
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     if:
         t0 = load a
         t1 = load b
-        t2 = or_lit t0, t1
+        t2 = or t0, t1
     then t2:
         t3 = load n
         t4 = add t3, 5 i32
-        assign n, t4
+        n = t4
     end
     if:
         t5 = load a
         t6 = load b
-        t7 = and_lit t5, t6
+        t7 = and t5, t6
     then t7:
         t8 = load n
         t9 = add t8, 50 i32
-        assign n, t9
+        n = t9
     end
     t10 = load n
     return t10
@@ -277,18 +277,18 @@ end
 ```ucg
 fn main() i32:
     declare i i32
-    assign i, 0 i32
+    i = 0 i32
     declare going u1
-    assign going, 1 u1
+    going = 1 u1
     while:
         t0 = load going
     do t0:
         t1 = load i
         t2 = add t1, 1 i32
-        assign i, t2
+        i = t2
         t3 = load i
         t4 = lt t3, 4 i32
-        assign going, t4
+        going = t4
     end
     t5 = load i
     return t5
@@ -331,16 +331,16 @@ end
 ```ucg
 fn main() i32:
     declare c i8
-    assign c, 120 i8
+    c = 120 i8
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     if:
         t0 = load c
         t1 = eq t0, 120 i8
     then t1:
         t2 = load n
         t3 = add t2, 1 i32
-        assign n, t3
+        n = t3
     end
     if:
         t4 = load c
@@ -348,7 +348,7 @@ fn main() i32:
     then t5:
         t6 = load n
         t7 = add t6, 1 i32
-        assign n, t7
+        n = t7
     end
     if:
         t8 = load c
@@ -356,7 +356,7 @@ fn main() i32:
     then t9:
         t10 = load n
         t11 = add t10, 10 i32
-        assign n, t11
+        n = t11
     end
     t12 = load n
     return t12
@@ -368,16 +368,16 @@ end
 ```ucg
 fn main() i32:
     declare c i8
-    assign c, 109 i8
+    c = 109 i8
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     if:
         t0 = load c
         t1 = gt t0, 97 i8
     then t1:
         t2 = load n
         t3 = add t2, 1 i32
-        assign n, t3
+        n = t3
     end
     if:
         t4 = load c
@@ -385,18 +385,18 @@ fn main() i32:
     then t5:
         t6 = load n
         t7 = add t6, 1 i32
-        assign n, t7
+        n = t7
     end
     if:
         t8 = load c
         t9 = ge t8, 109 i8
         t10 = load c
         t11 = le t10, 109 i8
-        t12 = and_lit t9, t11
+        t12 = and t9, t11
     then t12:
         t13 = load n
         t14 = add t13, 1 i32
-        assign n, t14
+        n = t14
     end
     t15 = load n
     return t15
@@ -472,33 +472,33 @@ end
 ```ucg
 fn main() i32:
     declare c i8
-    assign c, 97 i8
+    c = 97 i8
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     while:
         t0 = load c
         t1 = nq t0, 101 i8
     do t1:
         t2 = load n
         t3 = add t2, 1 i32
-        assign n, t3
+        n = t3
         if:
             t4 = load n
             t5 = eq t4, 1 i32
         then t5:
-            assign c, 98 i8
+            c = 98 i8
         elif:
             t6 = load n
             t7 = eq t6, 2 i32
         then t7:
-            assign c, 99 i8
+            c = 99 i8
         elif:
             t8 = load n
             t9 = eq t8, 3 i32
         then t9:
-            assign c, 100 i8
+            c = 100 i8
         else:
-            assign c, 101 i8
+            c = 101 i8
         end
     end
     t10 = load n
@@ -570,16 +570,16 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     if:
         t0 = load a
         t1 = eq t0, 5 i32
     then t1:
         t2 = load n
         t3 = add t2, 1 i32
-        assign n, t3
+        n = t3
     end
     if:
         t4 = load a
@@ -587,7 +587,7 @@ fn main() i32:
     then t5:
         t6 = load n
         t7 = add t6, 1 i32
-        assign n, t7
+        n = t7
     end
     if:
         t8 = load a
@@ -595,7 +595,7 @@ fn main() i32:
     then t9:
         t10 = load n
         t11 = add t10, 1 i32
-        assign n, t11
+        n = t11
     end
     if:
         t12 = load a
@@ -603,7 +603,7 @@ fn main() i32:
     then t13:
         t14 = load n
         t15 = add t14, 1 i32
-        assign n, t15
+        n = t15
     end
     if:
         t16 = load a
@@ -611,7 +611,7 @@ fn main() i32:
     then t17:
         t18 = load n
         t19 = add t18, 1 i32
-        assign n, t19
+        n = t19
     end
     if:
         t20 = load a
@@ -619,7 +619,7 @@ fn main() i32:
     then t21:
         t22 = load n
         t23 = add t22, 1 i32
-        assign n, t23
+        n = t23
     end
     if:
         t24 = load a
@@ -627,7 +627,7 @@ fn main() i32:
     then t25:
         t26 = load n
         t27 = add t26, 100 i32
-        assign n, t27
+        n = t27
     end
     t28 = load n
     return t28
@@ -639,41 +639,41 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     if:
         t0 = load a
         t1 = gt t0, 1 i32
         t2 = load a
         t3 = lt t2, 10 i32
-        t4 = and_lit t1, t3
+        t4 = and t1, t3
     then t4:
         t5 = load n
         t6 = add t5, 1 i32
-        assign n, t6
+        n = t6
     end
     if:
         t7 = load a
         t8 = lt t7, 1 i32
         t9 = load a
         t10 = eq t9, 5 i32
-        t11 = or_lit t8, t10
+        t11 = or t8, t10
     then t11:
         t12 = load n
         t13 = add t12, 10 i32
-        assign n, t13
+        n = t13
     end
     if:
         t14 = load a
         t15 = lt t14, 1 i32
         t16 = load a
         t17 = eq t16, 5 i32
-        t18 = and_lit t15, t17
+        t18 = and t15, t17
     then t18:
         t19 = load n
         t20 = add t19, 100 i32
-        assign n, t20
+        n = t20
     end
     t21 = load n
     return t21
@@ -685,16 +685,16 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     if:
         t0 = load a
         t1 = gt t0, 3 i32
     then t1:
         t2 = load n
         t3 = add t2, 1 i32
-        assign n, t3
+        n = t3
     end
     if:
         t4 = load a
@@ -702,7 +702,7 @@ fn main() i32:
     then t5:
         t6 = load n
         t7 = add t6, 10 i32
-        assign n, t7
+        n = t7
     end
     if:
         t8 = load a
@@ -710,7 +710,7 @@ fn main() i32:
     then t9:
         t10 = load n
         t11 = add t10, 2 i32
-        assign n, t11
+        n = t11
     end
     t12 = load n
     return t12
@@ -722,9 +722,9 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     declare b i32
-    assign b, 7 i32
+    b = 7 i32
     if:
         t0 = load a
         t1 = eq t0, 5 i32
@@ -746,17 +746,17 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 1 i32
+    a = 1 i32
     if:
         t0 = load a
         t1 = eq t0, 2 i32
     then t1:
-        assign a, 100 i32
+        a = 100 i32
     elif:
         t2 = load a
         t3 = eq t2, 3 i32
     then t3:
-        assign a, 200 i32
+        a = 200 i32
     end
     t4 = load a
     t5 = add t4, 8 i32
@@ -793,17 +793,17 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 1 i32
+    a = 1 i32
     if:
         t0 = load a
         t1 = eq t0, 1 i32
     then t1:
         declare b i32
-        assign b, 2 i32
+        b = 2 i32
         t2 = load a
         t3 = load b
         t4 = add t2, t3
-        assign a, t4
+        a = t4
     end
     t5 = load a
     return t5
@@ -815,7 +815,7 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 0 i32
+    a = 0 i32
     if:
         t0 = load a
         t1 = lt t0, 1 i32
@@ -831,7 +831,7 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 0 i32
+    a = 0 i32
     if:
         t0 = load a
         t1 = lt t0, 1 i32
@@ -855,16 +855,16 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     if:
         t0 = load a
         t1 = gt t0, 3 i32
     then t1:
         t2 = load n
         t3 = add t2, 1 i32
-        assign n, t3
+        n = t3
     end
     if:
         t4 = load a
@@ -872,7 +872,7 @@ fn main() i32:
     then t5:
         t6 = load n
         t7 = add t6, 10 i32
-        assign n, t7
+        n = t7
     end
     if:
         t8 = load a
@@ -880,7 +880,7 @@ fn main() i32:
     then t9:
         t10 = load n
         t11 = add t10, 1 i32
-        assign n, t11
+        n = t11
     end
     if:
         t12 = load a
@@ -888,7 +888,7 @@ fn main() i32:
     then t13:
         t14 = load n
         t15 = add t14, 10 i32
-        assign n, t15
+        n = t15
     end
     if:
         t16 = load a
@@ -896,7 +896,7 @@ fn main() i32:
     then t17:
         t18 = load n
         t19 = add t18, 1 i32
-        assign n, t19
+        n = t19
     end
     if:
         t20 = load a
@@ -904,7 +904,7 @@ fn main() i32:
     then t21:
         t22 = load n
         t23 = add t22, 10 i32
-        assign n, t23
+        n = t23
     end
     if:
         t24 = load a
@@ -912,7 +912,7 @@ fn main() i32:
     then t25:
         t26 = load n
         t27 = add t26, 1 i32
-        assign n, t27
+        n = t27
     end
     if:
         t28 = load a
@@ -920,7 +920,7 @@ fn main() i32:
     then t29:
         t30 = load n
         t31 = add t30, 10 i32
-        assign n, t31
+        n = t31
     end
     if:
         t32 = load a
@@ -928,7 +928,7 @@ fn main() i32:
     then t33:
         t34 = load n
         t35 = add t34, 1 i32
-        assign n, t35
+        n = t35
     end
     if:
         t36 = load a
@@ -936,7 +936,7 @@ fn main() i32:
     then t37:
         t38 = load n
         t39 = add t38, 10 i32
-        assign n, t39
+        n = t39
     end
     if:
         t40 = load a
@@ -944,7 +944,7 @@ fn main() i32:
     then t41:
         t42 = load n
         t43 = add t42, 1 i32
-        assign n, t43
+        n = t43
     end
     if:
         t44 = load a
@@ -952,7 +952,7 @@ fn main() i32:
     then t45:
         t46 = load n
         t47 = add t46, 10 i32
-        assign n, t47
+        n = t47
     end
     t48 = load n
     return t48
@@ -964,9 +964,9 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     declare b i32
-    assign b, 7 i32
+    b = 7 i32
     if:
         t0 = load a
         t1 = eq t0, 5 i32
@@ -988,13 +988,13 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     if:
         t0 = load a
         t1 = gt t0, 1 i32
         t2 = load a
         t3 = lt t2, 10 i32
-        t4 = and_lit t1, t3
+        t4 = and t1, t3
     then t4:
         return 1 i32
     end
@@ -1007,14 +1007,14 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 0 i32
+    a = 0 i32
     while:
         t0 = load a
         t1 = lt t0, 10 i32
     do t1:
         t2 = load a
         t3 = add t2, 1 i32
-        assign a, t3
+        a = t3
     end
     t4 = load a
     return t4
@@ -1026,7 +1026,7 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 0 i32
+    a = 0 i32
     while:
         t0 = load a
         t1 = lt t0, 10 i32
@@ -1039,7 +1039,7 @@ fn main() i32:
         end
         t4 = load a
         t5 = add t4, 1 i32
-        assign a, t5
+        a = t5
     end
     t6 = load a
     return t6
@@ -1051,16 +1051,16 @@ end
 ```ucg
 fn main() i32:
     declare i i32
-    assign i, 0 i32
+    i = 0 i32
     declare sum i32
-    assign sum, 0 i32
+    sum = 0 i32
     while:
         t0 = load i
         t1 = lt t0, 10 i32
     do t1:
         t2 = load i
         t3 = add t2, 1 i32
-        assign i, t3
+        i = t3
         if:
             t4 = load i
             t5 = mod t4, 2 i32
@@ -1068,10 +1068,10 @@ fn main() i32:
         then t6:
             continue
         end
-        t7 = load i
-        t8 = load sum
-        t9 = add t8, t7
-        assign sum, t9
+        t7 = load sum
+        t8 = load i
+        t9 = add t7, t8
+        sum = t9
     end
     t10 = load sum
     return t10
@@ -1083,29 +1083,29 @@ end
 ```ucg
 fn main() i32:
     declare i i32
-    assign i, 0 i32
+    i = 0 i32
     declare c i32
-    assign c, 0 i32
+    c = 0 i32
     while:
         t0 = load i
         t1 = lt t0, 3 i32
     do t1:
         declare j i32
-        assign j, 0 i32
+        j = 0 i32
         while:
             t2 = load j
             t3 = lt t2, 4 i32
         do t3:
             t4 = load c
             t5 = add t4, 1 i32
-            assign c, t5
+            c = t5
             t6 = load j
             t7 = add t6, 1 i32
-            assign j, t7
+            j = t7
         end
         t8 = load i
         t9 = add t8, 1 i32
-        assign i, t9
+        i = t9
     end
     t10 = load c
     return t10
@@ -1117,9 +1117,9 @@ end
 ```ucg
 fn main() i32:
     declare i i32
-    assign i, 0 i32
+    i = 0 i32
     declare c i32
-    assign c, 0 i32
+    c = 0 i32
     while:
         t0 = load i
         t1 = lt t0, 3 i32
@@ -1130,12 +1130,12 @@ fn main() i32:
         do t3:
             t4 = load c
             t5 = add t4, 1 i32
-            assign c, t5
+            c = t5
             break
         end
         t6 = load i
         t7 = add t6, 1 i32
-        assign i, t7
+        i = t7
     end
     t8 = load c
     return t8
@@ -1147,22 +1147,22 @@ end
 ```ucg
 fn main() i32:
     declare i i32
-    assign i, 0 i32
+    i = 0 i32
     declare c i32
-    assign c, 0 i32
+    c = 0 i32
     while:
         t0 = load i
         t1 = lt t0, 3 i32
     do t1:
         declare j i32
-        assign j, 0 i32
+        j = 0 i32
         while:
             t2 = load j
             t3 = lt t2, 4 i32
         do t3:
             t4 = load j
             t5 = add t4, 1 i32
-            assign j, t5
+            j = t5
             if:
                 t6 = load j
                 t7 = mod t6, 2 i32
@@ -1172,11 +1172,11 @@ fn main() i32:
             end
             t9 = load c
             t10 = add t9, 1 i32
-            assign c, t10
+            c = t10
         end
         t11 = load i
         t12 = add t11, 1 i32
-        assign i, t12
+        i = t12
     end
     t13 = load c
     return t13
@@ -1188,7 +1188,7 @@ end
 ```ucg
 fn main() i32:
     declare i i32
-    assign i, 0 i32
+    i = 0 i32
     while:
         t0 = load i
         t1 = lt t0, 100 i32
@@ -1202,7 +1202,7 @@ fn main() i32:
         end
         t5 = load i
         t6 = add t5, 1 i32
-        assign i, t6
+        i = t6
     end
     return 0 i32
 end
@@ -1213,12 +1213,12 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     while:
         t0 = load a
         t1 = lt t0, 0 i32
     do t1:
-        assign a, 100 i32
+        a = 100 i32
     end
     t2 = load a
     return t2
@@ -1261,14 +1261,14 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 0 i32
+    a = 0 i32
     while:
         t0 = load a
         t1 = lt t0, 10 i32
     do t1:
         t2 = load a
         t3 = add t2, 1 i32
-        assign a, t3
+        a = t3
     end
     t4 = load a
     return t4
@@ -1280,7 +1280,7 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 0 i32
+    a = 0 i32
     while:
         t0 = load a
         t1 = lt t0, 10 i32
@@ -1293,7 +1293,7 @@ fn main() i32:
         end
         t4 = load a
         t5 = add t4, 1 i32
-        assign a, t5
+        a = t5
     end
     t6 = load a
     return t6
@@ -1305,7 +1305,7 @@ end
 ```ucg
 fn main() i32:
     declare a i32
-    assign a, 0 i32
+    a = 0 i32
     while:
         t0 = load a
         t1 = lt t0, 10 i32
@@ -1316,12 +1316,12 @@ fn main() i32:
         then t3:
             t4 = load a
             t5 = add t4, 2 i32
-            assign a, t5
+            a = t5
             continue
         end
         t6 = load a
         t7 = add t6, 1 i32
-        assign a, t7
+        a = t7
     end
     t8 = load a
     return t8
@@ -1333,9 +1333,9 @@ end
 ```ucg
 fn main() i32:
     declare i i32
-    assign i, 0 i32
+    i = 0 i32
     declare c i32
-    assign c, 0 i32
+    c = 0 i32
     while:
         t0 = load i
         t1 = lt t0, 3 i32
@@ -1344,12 +1344,12 @@ fn main() i32:
         do 1 u1:
             t2 = load c
             t3 = add t2, 1 i32
-            assign c, t3
+            c = t3
             break
         end
         t4 = load i
         t5 = add t4, 1 i32
-        assign i, t5
+        i = t5
     end
     t6 = load c
     return t6
@@ -1361,29 +1361,29 @@ end
 ```ucg
 fn main() i32:
     declare i i32
-    assign i, 0 i32
+    i = 0 i32
     declare c i32
-    assign c, 0 i32
+    c = 0 i32
     while:
         t0 = load i
         t1 = lt t0, 3 i32
     do t1:
         declare j i32
-        assign j, 0 i32
+        j = 0 i32
         while:
             t2 = load j
             t3 = lt t2, 4 i32
         do t3:
             t4 = load c
             t5 = add t4, 1 i32
-            assign c, t5
+            c = t5
             t6 = load j
             t7 = add t6, 1 i32
-            assign j, t7
+            j = t7
         end
         t8 = load i
         t9 = add t8, 1 i32
-        assign i, t9
+        i = t9
     end
     t10 = load c
     return t10
@@ -1900,14 +1900,14 @@ end
 ```ucg
 fn main() i32:
     declare i i32
-    assign i, 1 i32
+    i = 1 i32
     while:
         t0 = load i
         t1 = lt t0, 20 i32
     do t1:
         declare j i32
         t2 = load i
-        assign j, t2
+        j = t2
         while:
             t3 = load j
             t4 = lt t3, 20 i32
@@ -1921,7 +1921,7 @@ fn main() i32:
                 t10 = load j
                 t11 = add t9, t10
                 t12 = eq t11, 13 i32
-                t13 = and_lit t8, t12
+                t13 = and t8, t12
             then t13:
                 t14 = load i
                 t15 = mul t14, 10 i32
@@ -1931,11 +1931,11 @@ fn main() i32:
             end
             t18 = load j
             t19 = add t18, 1 i32
-            assign j, t19
+            j = t19
         end
         t20 = load i
         t21 = add t20, 1 i32
-        assign i, t21
+        i = t21
     end
     return 0 i32
 end
@@ -1951,22 +1951,22 @@ fn main() i32:
     t2 = div 4 i32, 2 i32
     t3 = mod t2, 3 i32
     t4 = sub t1, t3
-    assign a, t4
+    a = t4
     declare b i32
     t5 = add 1 i32, 2 i32
     t6 = div 4 i32, 2 i32
     t7 = sub 3 i32, t6
     t8 = mul t5, t7
     t9 = mod t8, 3 i32
-    assign b, t9
+    b = t9
     declare c i32
     t10 = sub 10 i32, 3 i32
     t11 = sub t10, 2 i32
-    assign c, t11
+    c = t11
     declare d i32
     t12 = div 100 i32, 10 i32
     t13 = div t12, 5 i32
-    assign d, t13
+    d = t13
     t14 = load a
     t15 = mul t14, 40 i32
     t16 = load b
@@ -1987,19 +1987,19 @@ end
 fn main() i32:
     declare a i32
     t0 = div -7 i32, 2 i32
-    assign a, t0
+    a = t0
     declare b i32
     t1 = mod -7 i32, 3 i32
-    assign b, t1
+    b = t1
     declare c i32
     t2 = load a
     t3 = load b
     t4 = mul t2, t3
     t5 = sub 0 i32, t4
-    assign c, t5
+    c = t5
     declare d i32
-    t6 = sub 0 i32, -5 i32
-    assign d, t6
+    t6 = neg -5 i32
+    d = t6
     t7 = load a
     t8 = load b
     t9 = add t7, t8
@@ -2054,33 +2054,33 @@ end
 ```ucg
 fn main() i32:
     declare x i32
-    assign x, 1 i32
+    x = 1 i32
     declare r i32
-    assign r, 0 i32
+    r = 0 i32
     if:
         t0 = load x
         t1 = eq t0, 1 i32
     then t1:
         declare y i32
-        assign y, 10 i32
-        t2 = load y
-        t3 = load r
-        t4 = add t3, t2
-        assign r, t4
+        y = 10 i32
+        t2 = load r
+        t3 = load y
+        t4 = add t2, t3
+        r = t4
     end
     if:
         t5 = load x
         t6 = eq t5, 1 i32
     then t6:
         declare y i32
-        assign y, 20 i32
-        t7 = load y
-        t8 = load r
-        t9 = add t8, t7
-        assign r, t9
+        y = 20 i32
+        t7 = load r
+        t8 = load y
+        t9 = add t7, t8
+        r = t9
     end
     declare i i32
-    assign i, 0 i32
+    i = 0 i32
     while:
         t10 = load i
         t11 = lt t10, 2 i32
@@ -2088,14 +2088,14 @@ fn main() i32:
         declare z i32
         t12 = load i
         t13 = mul t12, 100 i32
-        assign z, t13
-        t14 = load z
-        t15 = load r
-        t16 = add t15, t14
-        assign r, t16
+        z = t13
+        t14 = load r
+        t15 = load z
+        t16 = add t14, t15
+        r = t16
         t17 = load i
         t18 = add t17, 1 i32
-        assign i, t18
+        i = t18
     end
     t19 = load r
     return t19
@@ -2193,14 +2193,14 @@ end
 ```ucg
 fn main() i32:
     declare n i32
-    assign n, 5 i32
+    n = 5 i32
     while:
         t0 = load n
         t1 = gt t0, 0 i32
     do t1:
         t2 = load n
         t3 = sub t2, 1 i32
-        assign n, t3
+        n = t3
     end
     t4 = load n
     t5 = add t4, 7 i32

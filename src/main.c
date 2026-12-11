@@ -240,7 +240,6 @@ Token *new_token(Type type, int s, int e) {
 #if DEBUG
     static int debug_index;
     new->tk_index = ++debug_index;
-    print("new token %k\n", new);
 #endif
     append(ura.file->tokens, new);
     append(ura.tokens, new);
@@ -1665,26 +1664,23 @@ int main(int ac, char **av) {
     ura_analyze(ura.tree);
     ucg_report_errors();
     if (ura.print_tree) {
-        ptitle("AST");
-        print("%n\n", ura.tree);
+        bool colors = ura.colors;
+        ura.colors = false;
+        save("ast", fmt("%n\n", ura.tree));
+        ura.colors = colors;
     }
 
     // CODEGEN
     ura_codegen(ura.tree);
-    if (ura.print_insts) {
-        ptitle("UCG");
-        pir(ucg_text());
-        print("\n");
-    }
+    if (ura.print_insts)
+        save("ucg", ucg_text());
 
     // LLVM
     llvm_start();
     llvm_compile();
     if (ura.print_ll) {
-        ptitle("LLVM");
         char *ir = LLVMPrintModuleToString(ucg.module);
-        pir(ir);
-        print("\n");
+        save("ll", ir);
         LLVMDisposeMessage(ir);
     }
     llvm_link(file_stem(ura.paths[0]));
@@ -1812,6 +1808,13 @@ char *file_stem(char *path) {
     if (dot == NULL)
         return strdup2(path);
     return strndup2(path, dot - path);
+}
+
+void save(char *ext, char *text) {
+    char *path = fmt("%s.%s", file_stem(ura.paths[0]), ext);
+    ioFile out = fopen(path, "w");
+    fputs(text, out);
+    fclose(out);
 }
 
 char *getcwd2(void) {

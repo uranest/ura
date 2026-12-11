@@ -629,6 +629,7 @@ void pir(char *text);
 void ptitle(char *title);
 void pword(char *word, int size);
 void remove2(char *path);
+void save(char *ext, char *text);
 void symlink2(char *target, char *path);
 void tokenize_range(int s, int e);
 void ucg_assign(Ucg *target, Ucg *value);
