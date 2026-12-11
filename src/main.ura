@@ -1,6 +1,10 @@
 fn main() i32:
-    a i32 = 5
-    big bool = a > 3
-    n u8 = 200
-    m u8 = n / 3
-    return m + big
+    n i32 = 15
+    r i32 = 0
+    if n < 10:
+        r = 1
+    elif n < 20:
+        r = 2
+    else:
+        r = 3
+    return r

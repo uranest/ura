@@ -218,7 +218,7 @@ char *ir_words[] = {
 	"load", "cast",
     "add", "sub", "mul", "div", "mod", "eq", 
 	"nq", "gt", "lt", "ge", "le",
-    "define", "ret", NULL,
+    "if", "then", "elif", "else", "define", "ret", NULL,
     // clang-format on
 };
 
@@ -630,6 +630,21 @@ Node *parse_fn(Node *node) {
     return node;
 }
 
+Node *parse_branch(Node *node) {
+    Token *token = node->token;
+    if (token->type != ELSE)
+        node->cond = parse_expr(0);
+    expect(DOTS, "expected ':' after the condition", ":");
+    while (inside(token->space))
+        append(node->children, parse_expr(0));
+    Type type = peek(0)->type;
+    bool is_branch = type == ELIF || type == ELSE;
+    bool is_chain = is_branch && peek(0)->space == token->space;
+    if (is_chain && token->type != ELSE)
+        node->next = parse_branch(new_node(next()));
+    return node;
+}
+
 Node *parse_prime(void) {
     Token *token = next();
     Node *node = new_node(token);
@@ -637,6 +652,7 @@ Node *parse_prime(void) {
     switch (token->type) {
     case INT: case FLOAT: break;
     case FN_DEC:          return parse_fn(node);
+    case IF:              return parse_branch(node);
     case ID: {
         if (peek(0)->is_type && peek(0)->line == token->line) {
             token->type = DECLARE;
@@ -802,6 +818,19 @@ void ura_analyze(Node *node) {
         node->value_type = node->right;
         break;
     }
+    case IF: case ELIF: case ELSE: {
+        if (node->cond) {
+            ura_analyze(node->cond);
+            assert_type(node->cond, new_type(INT, 1, true));
+        }
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        exit_scope();
+        if (node->next)
+            ura_analyze(node->next);
+        break;
+    }
     case ADD: case SUB: case MUL: case DIV: case MOD: {
         analyze_operands(node);
         node->value_type = node->left->value_type;
@@ -894,6 +923,13 @@ Ucg *ucg_cast(Ucg *value, Ucg *to, bool is_uint) {
     return new;
 }
 
+Ucg *ucg_bloc(Type type, Ucg *base) {
+    Ucg *new = ucg_new(type);
+    new->base = base ? base : new;
+    append(ucg.insts, new);
+    return new;
+}
+
 Ucg *ucg_load(Ucg *var) {
     Ucg *new = ucg_new(DREF);
     new->to_dref = var;
@@ -963,6 +999,24 @@ void ura_codegen(Node *node) {
         bool is_uint = node->left->value_type->token->is_uint;
         Ucg *result = ucg_binop(op, value, node->right->ucg, is_uint);
         ucg_assign(target, result);
+        break;
+    }
+    case IF: {
+        Ucg *head = ucg_bloc(IF, NULL);
+        for (Node *branch = node; branch; branch = branch->next) {
+            Type type = branch->token->type;
+            if (type != IF)
+                ucg_bloc(type, head);
+            if (type != ELSE) {
+                ura_codegen(branch->cond);
+                Ucg *then = ucg_bloc(THEN, head);
+                then->cond = branch->cond->ucg;
+                then->has_next = branch->next != NULL;
+            }
+            for (int i = 0; i < branch->children_count; i++)
+                ura_codegen(branch->children[i]);
+        }
+        ucg_bloc(ENDIF, head);
         break;
     }
     case AS: {
@@ -1076,6 +1130,13 @@ void llvm_finish(void) {
     LLVMContextDispose(ucg.ctx);
 }
 
+void llvm_leave(Bloc to) {
+    Builder lmb = ucg.builder;
+    Bloc at = LLVMGetInsertBlock(lmb);
+    if (LLVMGetBasicBlockTerminator(at) == NULL)
+        LLVMBuildBr(lmb, to);
+}
+
 void llvm_compile(void) {
     Module mod = ucg.module;
     Context ctx = ucg.ctx;
@@ -1122,6 +1183,35 @@ void llvm_compile(void) {
             Ucg *var = inst->to_dref;
             TypeRef type = llvm_type(var->data_type);
             inst->elem = LLVMBuildLoad2(lmb, type, var->elem, var->name);
+            break;
+        }
+        case IF: {
+            Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
+            inst->bloc = LLVMAppendBasicBlockInContext(ctx, fn, "end");
+            break;
+        }
+        case THEN: {
+            Ucg *head = inst->base;
+            Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
+            Bloc then = LLVMAppendBasicBlockInContext(ctx, fn, "then");
+            Bloc other = head->bloc;
+            if (inst->has_next)
+                other = LLVMAppendBasicBlockInContext(ctx, fn, "next");
+            LLVMBuildCondBr(lmb, llvm_value(inst->cond), then, other);
+            head->caller_bloc = other;
+            LLVMPositionBuilderAtEnd(lmb, then);
+            break;
+        }
+        case ELIF: case ELSE: {
+            llvm_leave(inst->base->bloc);
+            LLVMPositionBuilderAtEnd(lmb, inst->base->caller_bloc);
+            break;
+        }
+        case ENDIF: {
+            Bloc end = inst->base->bloc;
+            llvm_leave(end);
+            LLVMMoveBasicBlockAfter(end, LLVMGetInsertBlock(lmb));
+            LLVMPositionBuilderAtEnd(lmb, end);
             break;
         }
         case RETURN: LLVMBuildRet(lmb, llvm_value(inst->to_ret)); break;
@@ -1733,53 +1823,66 @@ char *ucg_text(void) {
     char *text = NULL;
     size_t size = 0;
     ioFile out = open_memstream(&text, &size);
+    int depth = 0;
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
-        switch (inst->type) {
+        Type type = inst->type;
+        bool cond1 = type == THEN || type == ELIF || type == ELSE;
+        bool cond2 = cond1 || type == ENDIF || type == END;
+        if (cond2)
+            depth--;
+        fprintf(out, "%*s", depth * 4, "");
+        switch (type) {
         case FN_DEC: {
             fprintf(out, "fn %s() %s:\n", inst->name, fmt("%U", inst->fn.ret));
             break;
         }
         case VAR: {
-            char *type = fmt("%U", inst->data_type);
-            fprintf(out, "    declare %s %s\n", inst->name, type);
+            char *vtype = fmt("%U", inst->data_type);
+            fprintf(out, "declare %s %s\n", inst->name, vtype);
             break;
         }
         case ASSIGN: {
             char *value = fmt("%U", inst->right);
             char *target = fmt("%U", inst->left);
-            fprintf(out, "    %s = %s\n", target, value);
+            fprintf(out, "%s = %s\n", target, value);
             break;
         }
         case ADD: case SUB: case MUL: case DIV: case MOD:
         case EQ: case NQ: case GT: case LT: case GE: case LE: {
             char *left = fmt("%U", inst->left);
             char *right = fmt("%U", inst->right);
-            char *op = ir_ops[inst->type];
-            fprintf(out, "    t%lu = %s %s, %s\n", inst->inst_index, op, left, right);
+            char *op = ir_ops[type];
+            fprintf(out, "t%lu = %s %s, %s\n", inst->inst_index, op, left, right);
             break;
         }
         case AS: {
             char *from = fmt("%U", inst->left);
             char *to = fmt("%U", inst->to_type);
-            fprintf(out, "    t%lu = cast %s to %s\n", inst->inst_index, from, to);
+            fprintf(out, "t%lu = cast %s to %s\n", inst->inst_index, from, to);
             break;
         }
         case DREF: {
             char *var = fmt("%U", inst->to_dref);
-            fprintf(out, "    t%lu = load %s\n", inst->inst_index, var);
+            fprintf(out, "t%lu = load %s\n", inst->inst_index, var);
             break;
         }
         case RETURN: {
-            fprintf(out, "    return %s\n", fmt("%U", inst->to_ret));
+            fprintf(out, "return %s\n", fmt("%U", inst->to_ret));
             break;
         }
-        case END: {
-            fputs("end\n", out);
-            break;
-        }
+        case IF: fputs("if:\n", out); break;
+        case ELIF: fputs("elif:\n", out); break;
+        case ELSE: fputs("else:\n", out); break;
+        case THEN: fprintf(out, "then %s:\n", fmt("%U", inst->cond)); break;
+        case ENDIF: fputs("end\n", out); break;
+        case END: fputs("end\n", out); break;
         default: break;
         }
+        bool cond3 = type == FN_DEC || type == IF || type == THEN;
+        bool cond4 = cond3 || type == ELIF || type == ELSE;
+        if (cond4)
+            depth++;
     }
     fclose(out);
     char *copy = strdup2(text);
@@ -1946,6 +2049,10 @@ void ftype(ioFile out, Node *type) {
         fputs(token->name, out);
         return;
     }
+    if (token->type == INT && token->bits == 1 && token->is_uint) {
+        fputs("bool", out);
+        return;
+    }
     char kind = 'i';
     if (token->is_uint)
         kind = 'u';
@@ -1997,7 +2104,6 @@ void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) 
     }
 }
 
-// printf, plus %t Type, %U Ucg, %T type Node, %k Token, %n Node tree
 char *fmt(char *pattern, ...) {
     char *text = NULL;
     size_t size = 0;

@@ -313,7 +313,7 @@ enum Type {
 
     // --- control flow ---
     BLOC,
-    IF, ELIF, ELSE, THEN,
+    IF, ELIF, ELSE, THEN, ENDIF,
     LOOP, BRK, CNT,
     MATCH, CASE, DEFAULT, CLEAN,
 
@@ -375,6 +375,7 @@ struct Ucg {
     Type type;
     int bits;
     bool is_set;
+    bool has_next;
     bool is_uint;
 
     // llvm stuff
@@ -546,6 +547,7 @@ Node *find_declare(char *name);
 Node *find_scope(Type type);
 Node *new_node(Token *token);
 Node *new_type(Type type, int bits, bool is_uint);
+Node *parse_branch(Node *node);
 Node *parse_expr(int min_op);
 Node *parse_fn(Node *node);
 Node *parse_prime(void);
@@ -556,6 +558,7 @@ Token *next(void);
 Token *peek(int pos);
 TypeRef llvm_type(Ucg *type);
 Ucg *ucg_binop(Type type, Ucg *left, Ucg *right, bool is_uint);
+Ucg *ucg_bloc(Type type, Ucg *base);
 Ucg *ucg_cast(Ucg *value, Ucg *to, bool is_uint);
 Ucg *ucg_fn(char *name, Ucg *ret);
 Ucg *ucg_int_value(Node *type, char *text);
@@ -615,6 +618,7 @@ void ftype(ioFile out, Node *type);
 void fucg(ioFile out, Ucg *ucg);
 void llvm_compile(void);
 void llvm_finish(void);
+void llvm_leave(Bloc to);
 void llvm_link(char *name);
 void llvm_start(void);
 void mkdir2(char *path);
