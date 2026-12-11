@@ -517,6 +517,7 @@ struct GlobalUcg {
     Ucg *uints[UCG_MAX_INT_BITS + 1];
     Ucg *floats[UCG_MAX_INT_BITS + 1];
 
+    int temps;
     expand(Ucg *, insts);
     expand(UcgError, errors);
 };
@@ -530,6 +531,7 @@ extern Keyword keywords[];
 extern Keyword specials[];
 extern int precedence[LAST + 1];
 extern char *escaped[256];
+extern char *ir_words[];
 
 /* ============================================================ */
 /*  PROTOTYPES                                                  */
@@ -537,6 +539,7 @@ extern char *escaped[256];
 
 // prototype start
 Arena *new_arena(size_t size);
+Node *find_declare(char *name);
 Node *find_scope(Type type);
 Node *new_node(Token *token);
 Node *new_type(Type type, int bits, bool is_uint);
@@ -550,9 +553,12 @@ Token *peek(int pos);
 TypeRef llvm_type(Ucg *type);
 Ucg *ucg_fn(char *name, Ucg *ret);
 Ucg *ucg_int_value(Node *type, char *text);
+Ucg *ucg_load(Ucg *var);
 Ucg *ucg_new(Type type);
 Ucg *ucg_type_of(Node *type);
+Ucg *ucg_var(char *name, Ucg *type);
 Value llvm_value(Ucg *value);
+bool assert_name(Node *node);
 bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
 bool includes(Type to_find, ...);
@@ -570,7 +576,10 @@ char *realpath2(char *path);
 char *strdup2(char *str);
 char *strndup2(char *str, size_t count);
 char *to_string(Type type);
+char *ucg_text(void);
 char **readdir2(char *path);
+int line_width(int last_line);
+int pline(char *line, int width, int number);
 int run_cmd(char **argv, char *out_path);
 int tokenize_id(char *buff, int s, int e);
 int tokenize_number(char *buff, int s, int e);
@@ -586,6 +595,7 @@ void assert_unexpected(Token *token);
 void enter_scope(Node *node);
 void exit_scope(void);
 void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line);
+void fnum(ioFile out, int width, int line);
 void ftoken(ioFile out, Token *token, int pad);
 void ftype(ioFile out, Node *type);
 void fucg(ioFile out, Ucg *ucg);
@@ -594,17 +604,14 @@ void llvm_finish(void);
 void llvm_link(char *name);
 void llvm_start(void);
 void mkdir2(char *path);
-int line_width(int last_line);
-void fnum(ioFile out, int width, int line);
-void ptitle(char *title);
-int pline(char *line, int width, int number);
 void pir(char *text);
+void ptitle(char *title);
 void pword(char *word, int size);
 void remove2(char *path);
 void symlink2(char *target, char *path);
 void tokenize_range(int s, int e);
+void ucg_assign(Ucg *target, Ucg *value);
 void ucg_end(void);
-char *ucg_text(void);
 void ucg_report_errors(void);
 void ucg_ret(Ucg *value);
 void ura_analyze(Node *node);

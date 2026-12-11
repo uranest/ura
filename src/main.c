@@ -30,7 +30,7 @@ Keyword keywords[] = {
     // clang-format off
     { "void",     { .type = VOID,  .is_type = true } },
 
-    // Signed integers
+    // signed ints
     { "bool",     { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
     { "i1",       { .type = INT,   .is_type = true, .bits = 1 } },
     { "char",     { .type = INT,   .is_type = true, .bits = 8 } },
@@ -41,7 +41,7 @@ Keyword keywords[] = {
     { "i128",     { .type = INT,   .is_type = true, .bits = 128 } },
     { "i256",     { .type = INT,   .is_type = true, .bits = 256 } },
 
-    // Unsigned integers
+    // unsigned ints
     { "u8",       { .type = INT,   .is_type = true, .bits = 8,   .is_uint = true } },
     { "u16",      { .type = INT,   .is_type = true, .bits = 16,  .is_uint = true } },
     { "u32",      { .type = INT,   .is_type = true, .bits = 32,  .is_uint = true } },
@@ -49,21 +49,21 @@ Keyword keywords[] = {
     { "u128",     { .type = INT,   .is_type = true, .bits = 128, .is_uint = true } },
     { "u256",     { .type = INT,   .is_type = true, .bits = 256, .is_uint = true } },
 
-	// Unicode
+    // unicode
     { "unic",     { .type = INT,   .is_type = true, .bits = 21 } },
 
-    // Floating-point
+    // floats
     { "f16",      { .type = FLOAT, .is_type = true, .bits = 16 } },
     { "f32",      { .type = FLOAT, .is_type = true, .bits = 32 } },
     { "f64",      { .type = FLOAT, .is_type = true, .bits = 64 } },
     { "f80",      { .type = FLOAT, .is_type = true, .bits = 80 } },
     { "f128",     { .type = FLOAT, .is_type = true, .bits = 128 } },
 
-    // Boolean values
-	{ "True",     { .type = INT,   .is_uint = true, .bits = 1, .num = "1" } },
+    // bool values
+    { "True",     { .type = INT,   .is_uint = true, .bits = 1, .num = "1" } },
     { "False",    { .type = INT,   .is_uint = true, .bits = 1, .num = "0" } },
 
-    // Declarations and definitions
+    // declarations
     { "struct",   { .type = STRUCT } }, { "enum",     { .type = ENUM } },
     { "fn",       { .type = FN_DEC } },
     { "proto",    { .type = PROTO } },
@@ -74,12 +74,12 @@ Keyword keywords[] = {
     { "link",     { .type = LINK } },
     { "mod",      { .type = MODULE } },
 
-    // Operators and conditions
+    // word operators
     { "and",      { .type = AND_LIT } }, { "or",       { .type = OR_LIT } },
     { "not",      { .type = NOT } },     { "is",       { .type = EQ } },
     { "as",       { .type = AS } },
 
-    // Control flow
+    // control flow
     { "if",       { .type = IF } },      { "elif",     { .type = ELIF } },
     { "else",     { .type = ELSE } },
     { "while",    { .type = LOOP } },
@@ -91,12 +91,12 @@ Keyword keywords[] = {
     { "try",      { .type = TRY } },     { "catch",    { .type = CATCH } },
     { "throw",    { .type = THROW } },
 
-    // Other keywords
+    // other keywords
     { "null",     { .type = ZERO } },
     { "from",     { .type = FROM } },
     { "self",     { .type = SELF, .name = "self" } },
 
-    // Macros
+    // macros
     { "@if",      { .type = MACRO_IF } },      { "@elif",    { .type = MACRO_ELIF } },
     { "@else",    { .type = MACRO_ELSE } },
     { "@error",   { .type = MACRO_ERROR } },
@@ -115,7 +115,7 @@ Keyword keywords[] = {
 
 Keyword specials[] = {
     // clang-format off
-    // Delimiters
+    // delimiters
     { "(",   { .type = LPARENT } },       { ")",   { .type = RPARENT } },
     { "[",   { .type = LBRACK } },        { "]",   { .type = RBRACK } },
     { "{",   { .type = LCBRACK } },       { "}",   { .type = RCBRACK } },
@@ -123,7 +123,7 @@ Keyword specials[] = {
     { "...", { .type = VARIADIC } },      { ".",   { .type = DOT } },
     { ",",   { .type = COMA } },
 
-    // Assignment
+    // assignment
     { "=",   { .type = ASSIGN } },
     { "+=",  { .type = ADD_ASSIGN } },    { "-=",  { .type = SUB_ASSIGN } },
     { "*=",  { .type = MUL_ASSIGN } },    { "/=",  { .type = DIV_ASSIGN } },
@@ -132,24 +132,24 @@ Keyword specials[] = {
     { "&=",  { .type = BAND_ASSIGN } },   { "|=",  { .type = BOR_ASSIGN } },
     { "^=",  { .type = BXOR_ASSIGN } },
 
-    // Arithmetic
+    // arithmetic
     { "+",   { .type = ADD } },           { "-",   { .type = SUB } },
     { "*",   { .type = MUL } },           { "/",   { .type = DIV } },
     { "%",   { .type = MOD } },
 
-    // Comparison
+    // comparison
     { "==",  { .type = EQ } },            { "!=",  { .type = NQ } },
     { ">=",  { .type = GE } },            { "<=",  { .type = LE } },
     { ">",   { .type = GT } },            { "<",   { .type = LT } },
 
-    // Bitwise and logical
+    // bitwise and logical
     { "&&",  { .type = AND } },           { "||",  { .type = OR } },
     { "&",   { .type = REF } },           { "|",   { .type = BOR } },
     { "^",   { .type = BXOR } },
     { "<<",  { .type = LSHIFT } },        { ">>",  { .type = RSHIFT } },
     { "!",   { .type = NOT } },           { "~",   { .type = BNOT } },
 
-    // Other
+    // other
     { "$",   { .type = FORMAT } },
 
     { NULL },
@@ -158,51 +158,55 @@ Keyword specials[] = {
 
 int precedence[LAST + 1] = {
     // clang-format off
-    // Assignment
+    // assignment
     [ASSIGN] = 1,
     [ADD_ASSIGN] = 1,  [SUB_ASSIGN] = 1,  [MUL_ASSIGN] = 1,
     [DIV_ASSIGN] = 1,   [MOD_ASSIGN] = 1,
     [BAND_ASSIGN] = 1, [BOR_ASSIGN] = 1,  [BXOR_ASSIGN] = 1,
     [LSHIFT_ASSIGN] = 1, [RSHIFT_ASSIGN] = 1,
 
-    // Logical
+    // logical
     [OR] = 11,          [AND] = 12,
     [OR_LIT] = 11,      [AND_LIT] = 12,
 
-    // Comparison
+    // comparison
     [EQ] = 21,           [NQ] = 21,
     [GT] = 22,           [LT] = 22,       [GE] = 22,       [LE] = 22,
 
-    // Bitwise
+    // bitwise
     [BOR] = 23,          [BXOR] = 24,     [BAND] = 25,
     [LSHIFT] = 28,       [RSHIFT] = 28,
 
-    // Arithmetic
+    // arithmetic
     [ADD] = 30,          [SUB] = 30,
     [MUL] = 31,          [DIV] = 31,      [MOD] = 31,
 
-    // Cast
+    // cast
     [AS] = 35,
 
-    // Access
+    // access
     [DOT] = 51,          [DOUBLE_DOTS] = 51, [LBRACK] = 51,
     // clang-format on
 };
 
 char *escaped[256] = {
     // clang-format off
-    // Escape sequences
+    // escape sequences
     ['n'] = "\n",   ['t'] = "\t",   ['r'] = "\r",   ['b'] = "\b",
     ['f'] = "\f",   ['v'] = "\v",   ['a'] = "\a",   ['?'] = "\?",
     ['0'] = "\0",   ['"'] = "\"",   ['\''] = "\'",  ['\\'] = "\\",
     ['e'] = "\033",
 
-    // Braces
+    // braces
     ['{'] = "{",    ['}'] = "}",
 
-    // Escape display strings
+    // escapes as printed
     ['\n'] = "\\n", ['\t'] = "\\t", ['\r'] = "\\r", ['\0'] = "\\0",
     // clang-format on
+};
+
+char *ir_words[] = {
+    "fn", "return", "end", "declare", "assign", "to", "load", "define", "ret", NULL,
 };
 
 // TOKENIZER
@@ -620,13 +624,22 @@ Node *parse_prime(void) {
     switch (token->type) {
     case INT: case FLOAT: break;
     case FN_DEC:          return parse_fn(node);
-    case RETURN:
+    case ID: {
+        if (peek(0)->is_type && peek(0)->line == token->line) {
+            token->type = DECLARE;
+            node->data_type = parse_type();
+        }
+        break;
+    }
+    case RETURN: {
         if (peek(0)->line == token->line)
             node->left = parse_expr(0);
         break;
-    default:
+    }
+    default: {
         assert_unexpected(token);
         break;
+    }
     }
     // clang-format on
     return node;
@@ -671,6 +684,21 @@ Node *find_scope(Type type) {
     return NULL;
 }
 
+Node *find_declare(char *name) {
+    for (int i = ura.scopes_count - 1; i >= 0; i--) {
+        Node *scope = ura.scopes[i];
+        for (int j = 0; j < scope->children_count; j++) {
+            Node *child = scope->children[j];
+            if (child->token->type == ASSIGN)
+                child = child->left;
+            bool is_same = child->token->type == DECLARE;
+            if (is_same && strcmp2(child->token->name, name))
+                return child;
+        }
+    }
+    return NULL;
+}
+
 // ANALYZE
 Node *new_type(Type type, int bits, bool is_uint) {
     Token *token = arena_alloc(1, sizeof(Token));
@@ -684,23 +712,39 @@ Node *new_type(Type type, int bits, bool is_uint) {
 void ura_analyze(Node *node) {
     // clang-format off
     switch (node->token->type) {
-    case SCOPE:
+    case SCOPE: {
         for (int i = 0; i < node->children_count; i++)
             ura_analyze(node->children[i]);
         break;
-    case FN_DEC:
+    }
+    case FN_DEC: {
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++)
             ura_analyze(node->children[i]);
         exit_scope();
         break;
-    case RETURN:
+    }
+    case RETURN: {
         if (node->left)
             ura_analyze(node->left);
         assert_return(node, find_scope(FN_DEC));
         break;
-    case INT: node->value_type = new_type(INT, 32, false); break;
-    default:  break;
+    }
+    case INT:     node->value_type = new_type(INT, 32, false); break;
+    case DECLARE: node->value_type = node->data_type; break;
+    case ID: {
+        node->declared = find_declare(node->token->name);
+        if (assert_name(node))
+            node->value_type = node->declared->value_type;
+        break;
+    }
+    case ASSIGN: {
+        ura_analyze(node->left);
+        ura_analyze(node->right);
+        node->value_type = node->left->value_type;
+        break;
+    }
+    default: break;
     }
     // clang-format on
 }
@@ -732,6 +776,30 @@ Ucg *ucg_fn(char *name, Ucg *ret) {
     Ucg *new = ucg_new(FN_DEC);
     new->name = name;
     new->fn.ret = ret;
+    ucg.temps = 0;
+    append(ucg.insts, new);
+    return new;
+}
+
+Ucg *ucg_var(char *name, Ucg *type) {
+    Ucg *new = ucg_new(VAR);
+    new->name = name;
+    new->data_type = type;
+    append(ucg.insts, new);
+    return new;
+}
+
+void ucg_assign(Ucg *target, Ucg *value) {
+    Ucg *new = ucg_new(ASSIGN);
+    new->left = target;
+    new->right = value;
+    append(ucg.insts, new);
+}
+
+Ucg *ucg_load(Ucg *var) {
+    Ucg *new = ucg_new(DREF);
+    new->to_dref = var;
+    new->inst_index = ucg.temps++;
     append(ucg.insts, new);
     return new;
 }
@@ -749,25 +817,49 @@ void ucg_end(void) {
 void ura_codegen(Node *node) {
     // clang-format off
     switch (node->token->type) {
-    case SCOPE:
+    case SCOPE: {
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         break;
-    case FN_DEC:
+    }
+    case FN_DEC: {
         node->ucg = ucg_fn(node->token->name, ucg_type_of(node->ret_type));
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         ucg_end();
         break;
-    case RETURN:
+    }
+    case RETURN: {
         ura_codegen(node->left);
         ucg_ret(node->left->ucg);
         break;
-    case INT:
+    }
+    case INT: {
         node->ucg = ucg_int_value(node->value_type, node->token->num);
         break;
-    default:
+    }
+    case DECLARE: {
+        node->ucg = ucg_var(node->token->name, ucg_type_of(node->data_type));
         break;
+    }
+    case ID: {
+        node->ucg = ucg_load(node->declared->ucg);
+        break;
+    }
+    case ASSIGN: {
+        Node *left = node->left;
+        Ucg *target = NULL;
+        if (left->token->type == ID) {
+            target = left->declared->ucg;
+        } else {
+            ura_codegen(left);
+            target = left->ucg;
+        }
+        ura_codegen(node->right);
+        ucg_assign(target, node->right->ucg);
+        break;
+    }
+    default: break;
     }
     // clang-format on
 }
@@ -781,6 +873,8 @@ TypeRef llvm_type(Ucg *type) {
 }
 
 Value llvm_value(Ucg *value) {
+    if (value->type != VAL_CREATE)
+        return value->elem;
     TypeRef type = llvm_type(value->data_type);
     return LLVMConstInt(type, strtoull(value->value, NULL, 10), 0);
 }
@@ -838,6 +932,20 @@ void llvm_compile(void) {
             LLVMPositionBuilderAtEnd(lmb, entry);
             break;
         }
+        case VAR: {
+            inst->elem = LLVMBuildAlloca(lmb, llvm_type(inst->data_type), inst->name);
+            break;
+        }
+        case ASSIGN: {
+            LLVMBuildStore(lmb, llvm_value(inst->right), llvm_value(inst->left));
+            break;
+        }
+        case DREF: {
+            Ucg *var = inst->to_dref;
+            TypeRef type = llvm_type(var->data_type);
+            inst->elem = LLVMBuildLoad2(lmb, type, var->elem, var->name);
+            break;
+        }
         case RETURN: LLVMBuildRet(lmb, llvm_value(inst->to_ret)); break;
         default:     break;
         }
@@ -877,6 +985,15 @@ void assert_unexpected(Token *token) {
     int s = token->s;
     int e = token->e;
     ucg_add(file, s, e, fmt("unexpected '%.*s'", e - s, file->buff + s));
+}
+
+bool assert_name(Node *node) {
+    Token *token = node->token;
+    if (node->declared)
+        return true;
+    ucg_error(token->s, token->e, "undeclared variable '%s'", token->name);
+    ucg_help("declare it first, like: %s i32 = 0", token->name);
+    return false;
 }
 
 void assert_return(Node *node, Node *fn) {
@@ -1394,12 +1511,37 @@ char *ucg_text(void) {
     ioFile out = open_memstream(&text, &size);
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
-        if (inst->type == FN_DEC)
+        switch (inst->type) {
+        case FN_DEC: {
             fprintf(out, "fn %s() %s:\n", inst->name, fmt("%U", inst->fn.ret));
-        if (inst->type == RETURN)
+            break;
+        }
+        case VAR: {
+            char *type = fmt("%U", inst->data_type);
+            fprintf(out, "    declare %s %s\n", inst->name, type);
+            break;
+        }
+        case ASSIGN: {
+            char *value = fmt("%U", inst->right);
+            char *target = fmt("%U", inst->left);
+            fprintf(out, "    assign %s to %s\n", value, target);
+            break;
+        }
+        case DREF: {
+            char *var = fmt("%U", inst->to_dref);
+            fprintf(out, "    t%lu = load %s\n", inst->inst_index, var);
+            break;
+        }
+        case RETURN: {
             fprintf(out, "    return %s\n", fmt("%U", inst->to_ret));
-        if (inst->type == END)
+            break;
+        }
+        case END: {
             fputs("end\n", out);
+            break;
+        }
+        default: break;
+        }
     }
     fclose(out);
     char *copy = strdup2(text);
@@ -1408,11 +1550,10 @@ char *ucg_text(void) {
 }
 
 void pword(char *word, int size) {
-    char *keywords[] = { "fn", "return", "end", "define", "ret", NULL };
     bool is_keyword = false;
-    for (int i = 0; keywords[i]; i++)
+    for (int i = 0; ir_words[i]; i++)
         is_keyword |=
-            (int)strlen(keywords[i]) == size && strncmp2(word, keywords[i], size);
+            (int)strlen(ir_words[i]) == size && strncmp2(word, ir_words[i], size);
 
     bool is_digits = size > 1 && strspn(word + 1, "0123456789") == (size_t)size - 1;
     bool is_number = strspn(word, "0123456789") == (size_t)size;
@@ -1477,64 +1618,51 @@ void fucg(ioFile out, Ucg *ucg) {
         fputs("(null)", out);
         return;
     }
-    if (ucg->type == VOID) {
-        fputs("void", out);
+    switch (ucg->type) {
+    // clang-format off
+    case VOID:   fputs("void", out); return;
+    case FLOAT:  fprintf(out, "f%d", ucg->bits); return;
+    case STRUCT: fputs(ucg->name, out); return;
+    case REF:    fputc('&', out); fucg(out, ucg->to_ref); return;
+    case INT:    fprintf(out, "%c%d", ucg->is_uint ? 'u' : 'i', ucg->bits); return;
+    // clang-format on
+    case ARRAY: {
+		
+		fucg(out, ucg->arr.elem);
+        fputc('[', out);
+        if (ucg->arr.items_count)
+		fprintf(out, "%zu", ucg->arr.items_count);
+        fputc(']', out);
         return;
-    }
-    if (ucg->type == INT) {
-        char kind = 'i';
-        if (ucg->is_uint)
-            kind = 'u';
-        fprintf(out, "%c%d", kind, ucg->bits);
-        return;
-    }
-    if (ucg->type == FLOAT) {
-        fprintf(out, "f%d", ucg->bits);
-        return;
-    }
-    if (ucg->type == STRUCT) {
+	} // clang-format off
+    case VAR: case PARAM: case FN_DEC: {
+        if (ucg->name == NULL)
+            goto temp;
         fputs(ucg->name, out);
         return;
     }
-    if (ucg->type == REF) {
-        fputc('&', out);
-        fucg(out, ucg->to_ref);
-        return;
-    }
-    if (ucg->type == ARRAY) {
-        fucg(out, ucg->arr.elem);
-        fputc('[', out);
-        if (ucg->arr.items_count)
-            fprintf(out, "%zu", ucg->arr.items_count);
-        fputc(']', out);
-        return;
-    }
-
-    bool is_variable = ucg->type == VAR || ucg->type == PARAM;
-    bool is_named = is_variable || ucg->type == FN_DEC;
-    if (is_named && ucg->name) {
-        fprintf(out, "%s", ucg->name);
-        return;
-    }
-    if (ucg->type != VAL_CREATE) {
-        fprintf(out, "t%lu", ucg->inst_index);
-        return;
-    }
-    if (ucg->data_type->type != ARRAY) {
+    case VAL_CREATE: { // clang-format on	
+		if (ucg->data_type->type == ARRAY)
+		goto string;
         fprintf(out, "%s ", ucg->value);
         fucg(out, ucg->data_type);
         return;
+	}
+    default: break;
     }
 
-    // a string: every item but the closing zero
+temp:
+    fprintf(out, "t%lu", ucg->inst_index);
+    return;
+
+string:
     fputc('"', out);
     for (int i = 0; i + 1 < ucg->arr.items_count; i++) {
         char c = atoi(ucg->arr.items[i]->value);
-        if (c == '\n') {
+        if (c == '\n')
             fputs("\\n", out);
-            continue;
-        }
-        fputc(c, out);
+        else
+            fputc(c, out);
     }
     fputc('"', out);
 }

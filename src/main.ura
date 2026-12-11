@@ -1,2 +1,4 @@
 fn main() i32:
-    return 42
+    a i32 = 10
+    a = 20
+    return a
