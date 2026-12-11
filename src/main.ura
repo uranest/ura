@@ -1,4 +1,5 @@
 fn main() i32:
     a i8 = 5
-    a += 100
-    return 0
+    b i32 = 100
+    c i32 = a + b
+    return c

@@ -209,8 +209,8 @@ char *ir_ops[LAST + 1] = {
 };
 
 char *ir_words[] = {
-    "fn", "return", "end", "declare", "assign", "to", 
-	"load", "add", "sub", "mul", "div", "mod", 
+    "fn", "return", "end", "declare", "to", 
+	"load", "cast", "add", "sub", "mul", "div", "mod", 
 	"define", "ret", NULL,
 };
 
@@ -721,6 +721,24 @@ void adapt(Node *literal, Node *type) {
         literal->value_type = type;
 }
 
+bool widens(Node *from, Node *to) {
+    bool is_int = from->token->type == INT && to->token->type == INT;
+    bool is_wider = to->token->bits > from->token->bits;
+    bool is_safe = from->token->is_uint == to->token->is_uint || from->token->is_uint;
+    return is_int && is_wider && is_safe;
+}
+
+Node *widen(Node *value, Node *type) {
+    if (value->value_type == NULL || type == NULL || !widens(value->value_type, type))
+        return value;
+    Token *token = arena_alloc(1, sizeof(Token));
+    token->type = AS;
+    Node *cast = new_node(token);
+    cast->left = value;
+    cast->value_type = type;
+    return cast;
+}
+
 void ura_analyze(Node *node) {
     // clang-format off
     switch (node->token->type) {
@@ -753,13 +771,22 @@ void ura_analyze(Node *node) {
             node->value_type = node->declared->value_type;
         break;
     }
-    case ADD: case SUB: case MUL: case DIV: case MOD:
+    case ADD: case SUB: case MUL: case DIV: case MOD: {
+        ura_analyze(node->left);
+        ura_analyze(node->right);
+        adapt(node->right, node->left->value_type);
+        adapt(node->left, node->right->value_type);
+        node->left = widen(node->left, node->right->value_type);
+        node->right = widen(node->right, node->left->value_type);
+        node->value_type = node->left->value_type;
+        break;
+    }
     case ASSIGN: case ADD_ASSIGN: case SUB_ASSIGN:
     case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN: {
         ura_analyze(node->left);
         ura_analyze(node->right);
         adapt(node->right, node->left->value_type);
-        adapt(node->left, node->right->value_type);
+        node->right = widen(node->right, node->left->value_type);
         node->value_type = node->left->value_type;
         break;
     }
@@ -819,6 +846,16 @@ Ucg *ucg_binop(Type type, Ucg *left, Ucg *right) {
     Ucg *new = ucg_new(type);
     new->left = left;
     new->right = right;
+    new->inst_index = ucg.temps++;
+    append(ucg.insts, new);
+    return new;
+}
+
+Ucg *ucg_cast(Ucg *value, Ucg *to, bool is_uint) {
+    Ucg *new = ucg_new(AS);
+    new->left = value;
+    new->to_type = to;
+    new->is_uint = is_uint;
     new->inst_index = ucg.temps++;
     append(ucg.insts, new);
     return new;
@@ -887,6 +924,13 @@ void ura_codegen(Node *node) {
         ura_codegen(node->right);
         Ucg *result = ucg_binop(base_op[node->token->type], value, node->right->ucg);
         ucg_assign(target, result);
+        break;
+    }
+    case AS: {
+        ura_codegen(node->left);
+        Ucg *to = ucg_type_of(node->value_type);
+        bool is_uint = node->left->value_type->token->is_uint;
+        node->ucg = ucg_cast(node->left->ucg, to, is_uint);
         break;
     }
     case ASSIGN: {
@@ -1001,6 +1045,15 @@ void llvm_compile(void) {
         }
         case ADD: case SUB: case MUL: case DIV: case MOD: {
             inst->elem = llvm_binop(inst);
+            break;
+        }
+        case AS: {
+            TypeRef to = llvm_type(inst->to_type);
+            Value from = llvm_value(inst->left);
+            if (inst->is_uint)
+                inst->elem = LLVMBuildZExt(lmb, from, to, "");
+            else
+                inst->elem = LLVMBuildSExt(lmb, from, to, "");
             break;
         }
         case DREF: {
@@ -1605,7 +1658,7 @@ char *ucg_text(void) {
         case ASSIGN: {
             char *value = fmt("%U", inst->right);
             char *target = fmt("%U", inst->left);
-            fprintf(out, "    assign %s to %s\n", value, target);
+            fprintf(out, "    %s = %s\n", target, value);
             break;
         }
         case ADD: case SUB: case MUL: case DIV: case MOD: {
@@ -1613,6 +1666,12 @@ char *ucg_text(void) {
             char *right = fmt("%U", inst->right);
             char *op = ir_ops[inst->type];
             fprintf(out, "    t%lu = %s %s, %s\n", inst->inst_index, op, left, right);
+            break;
+        }
+        case AS: {
+            char *from = fmt("%U", inst->left);
+            char *to = fmt("%U", inst->to_type);
+            fprintf(out, "    t%lu = cast %s to %s\n", inst->inst_index, from, to);
             break;
         }
         case DREF: {
