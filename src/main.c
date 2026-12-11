@@ -218,9 +218,6 @@ Token *new_token(Type type, int s, int e) {
 #if DEBUG
     static int debug_index;
     new->tk_index = ++debug_index;
-    // if(new->tk_index == 125) {
-    // 	raise(SIGSEGV);
-    // }
     print("new token %k\n", new);
 #endif
     append(ura.file->tokens, new);
@@ -262,12 +259,10 @@ int tokenize_quoted(char *buff, int s, int e) {
     goto done;
 
 closed:
-    // the content without the quotes, escapes decoded
     text = arena_alloc(e1 - s, sizeof(char));
     int i = s + 1;
     int e2 = e1 - 1;
     while (i < e2) {
-        // a closing quote: jump to the content of the joined string
         if (buff[i] == '"' && i + 1 < e2) {
             i = strchr(buff + i + 1, '"') - buff + 1;
             continue;
@@ -289,7 +284,6 @@ closed:
         goto done;
     }
 
-    // a character is the number of its UTF-8 code point
     unsigned char *b = (unsigned char *)text;
     int length = 1;
     int value = b[0];
@@ -315,7 +309,6 @@ closed:
         token->bits = 21;
 
 done:
-    // counted e2: a token keeps the line it starts on
     for (int k = s; k < e1; k++)
         ura.line += buff[k] == '\n';
     return e1;
@@ -389,7 +382,6 @@ int tokenize_number(char *buff, int s, int e) {
         return e1;
     }
 
-    // an integer gets the first width it fits in
     int widths[] = { 32, 64, 128, 256 };
     char *signed_limits[] = {
         "2147483648",
@@ -456,7 +448,6 @@ int tokenize_id(char *buff, int s, int e) {
     return e1;
 }
 
-// the longest symbol that matches
 int tokenize_special(char *buff, int s, int e) {
     int found = -1;
     int found_size = 0;
