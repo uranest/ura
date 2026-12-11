@@ -203,15 +203,23 @@ Type base_op[LAST + 1] = {
 };
 
 char *ir_ops[LAST + 1] = {
-    [ADD] = "add", [SUB] = "sub", 
-	[MUL] = "mul", [DIV] = "div", 
-	[MOD] = "mod",
+    // clang-format off
+    [ADD] = "add", [SUB] = "sub", [MUL] = "mul", 
+	[DIV] = "div", [MOD] = "mod",
+    [EQ] = "eq",   [NQ] = "nq",   [GT] = "gt",   
+	[LT] = "lt",   [GE] = "ge",
+    [LE] = "le",
+    // clang-format on
 };
 
 char *ir_words[] = {
+    // clang-format off
     "fn", "return", "end", "declare", "to", 
-	"load", "cast", "add", "sub", "mul", "div", "mod", 
-	"define", "ret", NULL,
+	"load", "cast",
+    "add", "sub", "mul", "div", "mod", "eq", 
+	"nq", "gt", "lt", "ge", "le",
+    "define", "ret", NULL,
+    // clang-format on
 };
 
 // TOKENIZER
@@ -717,8 +725,10 @@ Node *new_type(Type type, int bits, bool is_uint) {
 void adapt(Node *literal, Node *type) {
     bool is_literal = literal->token->type == INT && !literal->token->is_type;
     bool is_int = type && type->token->type == INT;
-    if (is_literal && is_int && assert_fit(literal, type))
+    if (is_literal && is_int) {
+        assert_fit(literal, type);
         literal->value_type = type;
+    }
 }
 
 bool widens(Node *from, Node *to) {
@@ -737,6 +747,16 @@ Node *widen(Node *value, Node *type) {
     cast->left = value;
     cast->value_type = type;
     return cast;
+}
+
+void analyze_operands(Node *node) {
+    ura_analyze(node->left);
+    ura_analyze(node->right);
+    adapt(node->right, node->left->value_type);
+    adapt(node->left, node->right->value_type);
+    node->left = widen(node->left, node->right->value_type);
+    node->right = widen(node->right, node->left->value_type);
+    assert_operation(node);
 }
 
 void ura_analyze(Node *node) {
@@ -759,11 +779,17 @@ void ura_analyze(Node *node) {
         if (node->left) {
             ura_analyze(node->left);
             adapt(node->left, fn->ret_type);
+            node->left = widen(node->left, fn->ret_type);
+            assert_type(node->left, fn->ret_type);
         }
         assert_return(node, fn);
         break;
     }
-    case INT:     node->value_type = new_type(INT, 32, false); break;
+    case INT: {
+        Token *token = node->token;
+        node->value_type = new_type(INT, token->bits, token->is_uint);
+        break;
+    }
     case DECLARE: node->value_type = node->data_type; break;
     case ID: {
         node->declared = find_declare(node->token->name);
@@ -771,14 +797,19 @@ void ura_analyze(Node *node) {
             node->value_type = node->declared->value_type;
         break;
     }
-    case ADD: case SUB: case MUL: case DIV: case MOD: {
+    case AS: {
         ura_analyze(node->left);
-        ura_analyze(node->right);
-        adapt(node->right, node->left->value_type);
-        adapt(node->left, node->right->value_type);
-        node->left = widen(node->left, node->right->value_type);
-        node->right = widen(node->right, node->left->value_type);
+        node->value_type = node->right;
+        break;
+    }
+    case ADD: case SUB: case MUL: case DIV: case MOD: {
+        analyze_operands(node);
         node->value_type = node->left->value_type;
+        break;
+    }
+    case EQ: case NQ: case GT: case LT: case GE: case LE: {
+        analyze_operands(node);
+        node->value_type = new_type(INT, 1, true);
         break;
     }
     case ASSIGN: case ADD_ASSIGN: case SUB_ASSIGN:
@@ -787,6 +818,7 @@ void ura_analyze(Node *node) {
         ura_analyze(node->right);
         adapt(node->right, node->left->value_type);
         node->right = widen(node->right, node->left->value_type);
+        assert_type(node->right, node->left->value_type);
         node->value_type = node->left->value_type;
         break;
     }
@@ -842,8 +874,9 @@ void ucg_assign(Ucg *target, Ucg *value) {
     append(ucg.insts, new);
 }
 
-Ucg *ucg_binop(Type type, Ucg *left, Ucg *right) {
+Ucg *ucg_binop(Type type, Ucg *left, Ucg *right, bool is_uint) {
     Ucg *new = ucg_new(type);
+    new->is_uint = is_uint;
     new->left = left;
     new->right = right;
     new->inst_index = ucg.temps++;
@@ -911,10 +944,14 @@ void ura_codegen(Node *node) {
         node->ucg = ucg_load(node->declared->ucg);
         break;
     }
-    case ADD: case SUB: case MUL: case DIV: case MOD: {
+    case ADD: case SUB: case MUL: case DIV: case MOD:
+    case EQ: case NQ: case GT: case LT: case GE: case LE: {
         ura_codegen(node->left);
         ura_codegen(node->right);
-        node->ucg = ucg_binop(node->token->type, node->left->ucg, node->right->ucg);
+        Ucg *left = node->left->ucg;
+        Ucg *right = node->right->ucg;
+        bool is_uint = node->left->value_type->token->is_uint;
+        node->ucg = ucg_binop(node->token->type, left, right, is_uint);
         break;
     }
     case ADD_ASSIGN: case SUB_ASSIGN:
@@ -922,7 +959,9 @@ void ura_codegen(Node *node) {
         Ucg *target = node->left->declared->ucg;
         Ucg *value = ucg_load(target);
         ura_codegen(node->right);
-        Ucg *result = ucg_binop(base_op[node->token->type], value, node->right->ucg);
+        Type op = base_op[node->token->type];
+        bool is_uint = node->left->value_type->token->is_uint;
+        Ucg *result = ucg_binop(op, value, node->right->ucg, is_uint);
         ucg_assign(target, result);
         break;
     }
@@ -970,16 +1009,34 @@ Value llvm_binop(Ucg *inst) {
     Builder lmb = ucg.builder;
     Value left = llvm_value(inst->left);
     Value right = llvm_value(inst->right);
+    bool is_uint = inst->is_uint;
     // clang-format off
     switch (inst->type) {
     case ADD: return LLVMBuildAdd(lmb, left, right, "");
     case SUB: return LLVMBuildSub(lmb, left, right, "");
     case MUL: return LLVMBuildMul(lmb, left, right, "");
-    case DIV: return LLVMBuildSDiv(lmb, left, right, "");
-    case MOD: return LLVMBuildSRem(lmb, left, right, "");
-    default:  return NULL;
+    case DIV: {	
+		if (is_uint) return LLVMBuildUDiv(lmb, left, right, "");
+		return LLVMBuildSDiv(lmb, left, right, "");
+	}
+    case MOD: {
+		if (is_uint) return LLVMBuildURem(lmb, left, right, "");
+		return LLVMBuildSRem(lmb, left, right, "");
+	}
+    default:  break;
+    }
+
+    IntPredicate how = LLVMIntEQ;
+    switch (inst->type) {
+    case NQ: how = LLVMIntNE; break;
+    case GT: how = is_uint ? LLVMIntUGT : LLVMIntSGT; break;
+    case LT: how = is_uint ? LLVMIntULT : LLVMIntSLT; break;
+    case GE: how = is_uint ? LLVMIntUGE : LLVMIntSGE; break;
+    case LE: how = is_uint ? LLVMIntULE : LLVMIntSLE; break;
+    default: break;
     }
     // clang-format on
+    return LLVMBuildICmp(lmb, how, left, right, "");
 }
 
 void llvm_start(void) {
@@ -1043,16 +1100,21 @@ void llvm_compile(void) {
             LLVMBuildStore(lmb, llvm_value(inst->right), llvm_value(inst->left));
             break;
         }
-        case ADD: case SUB: case MUL: case DIV: case MOD: {
+        case ADD: case SUB: case MUL: case DIV: case MOD:
+        case EQ: case NQ: case GT: case LT: case GE: case LE: {
             inst->elem = llvm_binop(inst);
             break;
         }
         case AS: {
             TypeRef to = llvm_type(inst->to_type);
             Value from = llvm_value(inst->left);
-            if (inst->is_uint)
+            unsigned bits = LLVMGetIntTypeWidth(LLVMTypeOf(from));
+            inst->elem = from;
+            if (bits > inst->to_type->bits)
+                inst->elem = LLVMBuildTrunc(lmb, from, to, "");
+            else if (bits < inst->to_type->bits && inst->is_uint)
                 inst->elem = LLVMBuildZExt(lmb, from, to, "");
-            else
+            else if (bits < inst->to_type->bits)
                 inst->elem = LLVMBuildSExt(lmb, from, to, "");
             break;
         }
@@ -1103,22 +1165,50 @@ void assert_unexpected(Token *token) {
     ucg_add(file, s, e, fmt("unexpected '%.*s'", e - s, file->buff + s));
 }
 
-bool assert_fit(Node *literal, Node *type) {
+void assert_fit(Node *literal, Node *type) {
     Token *token = literal->token;
     Token *kind = type->token;
     if (kind->bits > 64)
-        return true;
+        return;
     int bits = kind->bits;
     if (!kind->is_uint)
         bits--;
     unsigned long long max = bits == 64 ? ~0ULL : (1ULL << bits) - 1;
     unsigned long long number = strtoull(token->num, NULL, 10);
     if (number <= max)
-        return true;
+        return;
     long long min = kind->is_uint ? 0 : -(long long)max - 1;
     ucg_error(token->s, token->e, "%s doesn't fit in %T", token->num, type);
     ucg_help("%T goes from %lld to %llu", type, min, max);
-    return false;
+}
+
+bool same_type(Node *left, Node *right) {
+    if (left == NULL || right == NULL)
+        return true;
+    Token *first = left->token;
+    Token *second = right->token;
+    bool is_same = first->type == second->type;
+    bool is_bits = first->bits == second->bits;
+    bool is_sign = first->is_uint == second->is_uint;
+    return is_same && is_bits && is_sign;
+}
+
+void assert_type(Node *value, Node *expected) {
+    Node *found = value->value_type;
+    Token *token = value->token;
+    if (!same_type(found, expected))
+        ucg_error(token->s, token->e, "expected '%T', found '%T'", expected, found);
+}
+
+void assert_operation(Node *node) {
+    Node *ltype = node->left->value_type;
+    Node *rtype = node->right->value_type;
+    Token *token = node->token;
+    int s = token->s;
+    int e = token->e;
+    char *op = fmt("%.*s", e - s, token->file->buff + s);
+    if (!same_type(ltype, rtype))
+        ucg_error(s, e, "can't apply '%s' to '%T' and '%T'", op, ltype, rtype);
 }
 
 bool assert_name(Node *node) {
@@ -1661,7 +1751,8 @@ char *ucg_text(void) {
             fprintf(out, "    %s = %s\n", target, value);
             break;
         }
-        case ADD: case SUB: case MUL: case DIV: case MOD: {
+        case ADD: case SUB: case MUL: case DIV: case MOD:
+        case EQ: case NQ: case GT: case LT: case GE: case LE: {
             char *left = fmt("%U", inst->left);
             char *right = fmt("%U", inst->right);
             char *op = ir_ops[inst->type];

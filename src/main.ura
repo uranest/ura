@@ -1,5 +1,6 @@
 fn main() i32:
-    a i8 = 5
-    b i32 = 100
-    c i32 = a + b
-    return c
+    a i32 = 5
+    big bool = a > 3
+    n u8 = 200
+    m u8 = n / 3
+    return m + big
