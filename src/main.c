@@ -209,7 +209,7 @@ char *escaped[256] = {
 Token *new_token(Type type, int s, int e) {
     Token *new = arena_alloc(1, sizeof(Token));
     new->type = type;
-    new->filename = ura.file->path;
+    new->file = ura.file;
     new->line = ura.line;
     new->space = ura.space;
     new->s = s;
@@ -228,7 +228,7 @@ Token *new_token(Type type, int s, int e) {
     return new;
 }
 
-int lex_quoted(char *buff, int s, int e) {
+int tokenize_quoted(char *buff, int s, int e) {
     char quote = buff[s];
     int e1 = s + 1;
     char *text = NULL;
@@ -322,7 +322,7 @@ done:
 }
 
 
-int lex_number(char *buff, int s, int e) {
+int tokenize_number(char *buff, int s, int e) {
     int e1 = s;
     do {
         e1++;
@@ -426,7 +426,7 @@ int lex_number(char *buff, int s, int e) {
     return e1;
 }
 
-int lex_id(char *buff, int s, int e) {
+int tokenize_id(char *buff, int s, int e) {
     int e1 = s + 1;
     while (e1 < e) {
         bool is_part = isalnum((unsigned char)buff[e1]) || buff[e1] == '_';
@@ -447,7 +447,7 @@ int lex_id(char *buff, int s, int e) {
     if (token->type == ID)
         token->name = strndup2(buff + s, e1 - s);
 
-    token->filename = ura.file->path;
+    token->file = ura.file;
     token->line = ura.line;
     token->space = ura.space;
     token->s = s;
@@ -457,7 +457,7 @@ int lex_id(char *buff, int s, int e) {
 }
 
 // the longest symbol that matches
-int lex_special(char *buff, int s, int e) {
+int tokenize_special(char *buff, int s, int e) {
     int found = -1;
     int found_size = 0;
 
@@ -524,20 +524,20 @@ void tokenize_range(int s, int e) {
         }
 
         if (c == '"' || c == '\'') {
-            s = lex_quoted(buff, s, e);
+            s = tokenize_quoted(buff, s, e);
             continue;
         }
         if (isdigit((unsigned char)c)) {
-            s = lex_number(buff, s, e);
+            s = tokenize_number(buff, s, e);
             continue;
         }
         bool is_letter = isalpha((unsigned char)c) || c == '_';
         bool is_at = c == '@' && isalpha((unsigned char)buff[s + 1]);
         if (is_letter || is_at) {
-            s = lex_id(buff, s, e);
+            s = tokenize_id(buff, s, e);
             continue;
         }
-        s = lex_special(buff, s, e);
+        s = tokenize_special(buff, s, e);
     }
 }
 
@@ -558,6 +558,244 @@ bool ura_use_file(char *path) {
     return true;
 }
 
+// PARSER
+Node *new_node(Token *token) {
+    Node *new = arena_alloc(1, sizeof(Node));
+    new->token = token;
+    return new;
+}
+
+Token *peek(int pos) {
+    assert(ura.exe_pos + pos < ura.tokens_count);
+    return ura.tokens[ura.exe_pos + pos];
+}
+
+Token *next(void) {
+    Token *token = peek(0);
+    if (token->type != LAST)
+        ura.exe_pos++;
+    return token;
+}
+
+bool inside(int space) {
+    return peek(0)->space > space;
+}
+
+bool expect(Type type, char *msg, char *fix) {
+    if (peek(0)->type == type) {
+        next();
+        return true;
+    }
+    Token *prev = ura.tokens[ura.exe_pos - 1];
+    Token *at = prev;
+    if (peek(0)->line == prev->line)
+        at = peek(0);
+
+    char *buff = prev->file->buff;
+    int s = prev->s;
+    while (s > 0 && buff[s - 1] != '\n')
+        s--;
+    s += strspn(buff + s, " ");
+    int e = prev->e + strcspn(buff + prev->e, "\n");
+
+    ucg_add(at->file, at->s, at->e, msg);
+    ucg_help("use %.*s%s%.*s", prev->e - s, buff + s, fix, e - prev->e, buff + prev->e);
+    return false;
+}
+
+Node *parse_type(void) {
+    if (!peek(0)->is_type)
+        return NULL;
+    return new_node(next());
+}
+
+Node *parse_fn(Node *node) {
+	Token *token = node->token;
+	if (peek(0)->type == ID)
+		token->name = next()->name;
+	if (expect(LPARENT, "expected '(' after the function name", "()"))
+		expect(RPARENT, "expected ')' after the parameters", ")");
+	node->ret_type = parse_type();
+	expect(DOTS, "expected ':' after the function header", ":");
+	while (inside(token->space))
+		append(node->children, parse_expr(0));
+	return node;
+}
+
+Node *parse_prime(void) {
+    Token *token = next();
+    Node *node = new_node(token);
+    switch (token->type) {
+    case INT: case FLOAT:
+        break;
+    case FN_DEC:
+        return parse_fn(node);
+    case RETURN:
+        if (peek(0)->line == token->line)
+            node->left = parse_expr(0);
+        break;
+    default:
+        assert_unexpected(token);
+        break;
+    }
+    return node;
+}
+
+Node *parse_expr(int min_op) {
+    Node *left = parse_prime();
+    while (precedence[peek(0)->type] > min_op) {
+        Node *node = new_node(next());
+        node->left = left;
+        node->right = parse_expr(precedence[node->token->type]);
+        left = node;
+    }
+    return left;
+}
+
+void ura_parse(void) {
+    Token *root = new_token(SCOPE, 0, 0);
+    root->name = "ura-scope";
+    ura.tree = new_node(root);
+    while (peek(0)->type != LAST)
+        append(ura.tree->children, parse_expr(0));
+}
+
+void enter_scope(Node *node) {
+    append(ura.scopes, node);
+    ura.scope = node;
+}
+
+void exit_scope(void) {
+    ura.scopes_count--;
+    ura.scope = NULL;
+    if (ura.scopes_count > 0)
+        ura.scope = ura.scopes[ura.scopes_count - 1];
+}
+
+Node *find_scope(Type type) {
+    for (int i = ura.scopes_count - 1; i >= 0; i--) {
+        if (ura.scopes[i]->token->type == type)
+            return ura.scopes[i];
+    }
+    return NULL;
+}
+
+// ANALYZE
+Node *new_type(Type type, int bits, bool is_uint) {
+    Token *token = arena_alloc(1, sizeof(Token));
+    token->type = type;
+    token->bits = bits;
+    token->is_type = true;
+    token->is_uint = is_uint;
+    return new_node(token);
+}
+
+void ura_analyze(Node *node) {
+    switch (node->token->type) {
+    case SCOPE:
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        break;
+    case FN_DEC:
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        exit_scope();
+        break;
+    case RETURN:
+        if (node->left)
+            ura_analyze(node->left);
+        assert_return(node, find_scope(FN_DEC));
+        break;
+    case INT:
+        node->value_type = new_type(INT, 32, false);
+        break;
+    default:
+        break;
+    }
+}
+
+// CODEGEN
+Ucg *ucg_new(Type type) {
+    Ucg *new = arena_alloc(1, sizeof(Ucg));
+    new->type = type;
+    return new;
+}
+
+Ucg *ucg_type_of(Node *type) {
+    if (type == NULL)
+        return ucg_new(VOID);
+    Ucg *new = ucg_new(INT);
+    new->bits = type->token->bits;
+    new->is_uint = type->token->is_uint;
+    return new;
+}
+
+Ucg *ucg_int_value(Node *type, char *text) {
+    Ucg *new = ucg_new(VAL_CREATE);
+    new->value = text;
+    new->data_type = ucg_type_of(type);
+    return new;
+}
+
+Ucg *ucg_fn(char *name, Ucg *ret) {
+    Ucg *new = ucg_new(FN_DEC);
+    new->name = name;
+    new->fn.ret = ret;
+    append(ucg.insts, new);
+    return new;
+}
+
+void ucg_ret(Ucg *value) {
+    Ucg *new = ucg_new(RETURN);
+    new->to_ret = value;
+    append(ucg.insts, new);
+}
+
+void ucg_end(void) {
+    append(ucg.insts, ucg_new(END));
+}
+
+void ura_codegen(Node *node) {
+    switch (node->token->type) {
+    case SCOPE:
+        for (int i = 0; i < node->children_count; i++)
+            ura_codegen(node->children[i]);
+        break;
+    case FN_DEC:
+        node->ucg = ucg_fn(node->token->name, ucg_type_of(node->ret_type));
+        for (int i = 0; i < node->children_count; i++)
+            ura_codegen(node->children[i]);
+        ucg_end();
+        break;
+    case RETURN:
+        ura_codegen(node->left);
+        ucg_ret(node->left->ucg);
+        break;
+    case INT:
+        node->ucg = ucg_int_value(node->value_type, node->token->num);
+        break;
+    default:
+        break;
+    }
+}
+
+// ASSERTS
+void assert_unexpected(Token *token) {
+    char *text = token->file->buff + token->s;
+    ucg_add(token->file, token->s, token->e, format("unexpected '%.*s'", token->e - token->s, text));
+}
+
+void assert_return(Node *node, Node *fn) {
+    Token *token = node->token;
+    bool has_value = node->left != NULL;
+    bool has_type = fn->ret_type != NULL;
+    if (has_value && !has_type)
+        ucg_error(token->s, token->e, "this function returns nothing");
+    if (!has_value && has_type)
+        ucg_error(token->s, token->e, "expected a value after 'return'");
+}
+
 // ERRORS
 void ucg_report_errors(void) {
     if (ucg.errors_count == 0)
@@ -568,7 +806,6 @@ void ucg_report_errors(void) {
         if (error->file == NULL)
             goto show_help;
 
-        // the path, relative when the file is under the current folder
         char *path = error->file->path;
         char *cwd = getcwd2();
         size_t cwd_size = strlen(cwd);
@@ -576,8 +813,6 @@ void ucg_report_errors(void) {
         if (has_prefix && path[cwd_size] == '/')
             path += cwd_size + 1;
 
-        // the line holding the error, with carets under it
-        // s, e: the error. s1, e1: the line holding it
         char *buff = error->file->buff;
         int s = error->s;
         int e = error->e;
@@ -712,6 +947,21 @@ int main(int ac, char **av) {
     if (ura.print_tokens)
         print("\n");
 #endif
+
+    // PARSE
+    ura_parse();
+    ucg_report_errors();
+
+    // ANALYZE
+    ura_analyze(ura.tree);
+    ucg_report_errors();
+    if (ura.print_tree)
+        print("%n\n", ura.tree);
+
+    // CODEGEN
+    ura_codegen(ura.tree);
+    if (ura.print_insts)
+        ucg_print();
     return 0;
 }
 
@@ -983,6 +1233,18 @@ __attribute__((sentinel)) bool includes(Type to_find, ...) {
 }
 
 // PRINTING
+void ucg_print(void) {
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        if (inst->type == FN_DEC)
+            print("fn %s() %U:\n", inst->name, inst->fn.ret);
+        if (inst->type == RETURN)
+            print("    return %U\n", inst->to_ret);
+        if (inst->type == END)
+            print("end\n");
+    }
+}
+
 void format_ucg(ioFile out, Ucg *ucg) {
     if (ucg == NULL) {
         fputs("(null)", out);
