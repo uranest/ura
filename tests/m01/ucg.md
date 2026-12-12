@@ -198,23 +198,21 @@ fn is_even(n i32) u1:
     t2 = eq t1, 0 i32
     return t2
 end
-
 fn both(a u1, b u1) u1:
     t0 = load a
     t1 = load b
-    t2 = and_lit t0, t1
+    t2 = and t0, t1
     return t2
 end
-
 fn main() i32:
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     if:
         t0 = call is_even(4 i32)
     then t0:
         t1 = load n
         t2 = add t1, 1 i32
-        assign n, t2
+        n = t2
     end
     if:
         t3 = call is_even(2 i32)
@@ -223,7 +221,7 @@ fn main() i32:
     then t5:
         t6 = load n
         t7 = add t6, 2 i32
-        assign n, t7
+        n = t7
     end
     if:
         t8 = call is_even(2 i32)
@@ -232,7 +230,7 @@ fn main() i32:
     then t10:
         t11 = load n
         t12 = add t11, 10 i32
-        assign n, t12
+        n = t12
     end
     t13 = load n
     return t13
@@ -525,12 +523,12 @@ end
 
 ```ucg
 proto exit(code i32) void
-
 fn main() i32:
     declare c1 i8
-    assign c1, 97 i8
+    c1 = 97 i8
     declare c2 i8
-    assign c2, 98 i8
+    c2 = 98 i8
+    return 0 i32
 end
 ```
 
@@ -551,8 +549,8 @@ fn grade(n i32) i32:
     else:
         return 3 i32
     end
+    return 0 i32
 end
-
 fn main() i32:
     t0 = call grade(5 i32)
     t1 = mul t0, 100 i32
@@ -781,7 +779,6 @@ fn fact(n i32) i32:
     t6 = mul t2, t5
     return t6
 end
-
 fn main() i32:
     t0 = call fact(5 i32)
     return t0
@@ -1230,26 +1227,25 @@ end
 ```ucg
 fn sum_to(n i32) i32:
     declare total i32
-    assign total, 0 i32
+    total = 0 i32
     declare i i32
-    assign i, 1 i32
+    i = 1 i32
     while:
         t0 = load i
         t1 = load n
         t2 = le t0, t1
     do t2:
-        t3 = load i
-        t4 = load total
-        t5 = add t4, t3
-        assign total, t5
+        t3 = load total
+        t4 = load i
+        t5 = add t3, t4
+        total = t5
         t6 = load i
         t7 = add t6, 1 i32
-        assign i, t7
+        i = t7
     end
     t8 = load total
     return t8
 end
-
 fn main() i32:
     t0 = call sum_to(10 i32)
     return t0
@@ -1399,14 +1395,12 @@ fn square(x i32) i32:
     t2 = mul t0, t1
     return t2
 end
-
 fn add(a i32, b i32) i32:
     t0 = load a
     t1 = load b
     t2 = add t0, t1
     return t2
 end
-
 fn main() i32:
     t0 = call square(3 i32)
     t1 = call square(4 i32)
@@ -1422,7 +1416,6 @@ fn main() i32:
     t0 = call later(2 i32)
     return t0
 end
-
 fn later(n i32) i32:
     t0 = load n
     t1 = mul t0, 9 i32
@@ -1438,7 +1431,6 @@ fn inc(x i32) i32:
     t1 = add t0, 1 i32
     return t1
 end
-
 fn main() i32:
     t0 = call inc(0 i32)
     t1 = call inc(t0)
@@ -1453,18 +1445,17 @@ end
 fn bump(x i32) i32:
     t0 = load x
     t1 = add t0, 1 i32
-    assign x, t1
+    x = t1
     t2 = load x
     return t2
 end
-
 fn main() i32:
     declare a i32
-    assign a, 5 i32
+    a = 5 i32
     declare b i32
     t0 = load a
     t1 = call bump(t0)
-    assign b, t1
+    b = t1
     t2 = load a
     t3 = mul t2, 10 i32
     t4 = load b
@@ -1481,16 +1472,15 @@ fn twice(n i32) i32:
     t1 = mul t0, 2 i32
     return t1
 end
-
 fn main() i32:
     declare a i32
     t0 = call twice(3 i32)
-    assign a, t0
+    a = t0
     declare b i32
     t1 = load a
     t2 = call twice(t1)
     t3 = add t2, 2 i32
-    assign b, t3
+    b = t3
     t4 = load b
     return t4
 end
@@ -1502,7 +1492,6 @@ end
 fn nothing() void:
     return
 end
-
 fn main() i32:
     call nothing()
     return 4 i32
@@ -1529,7 +1518,6 @@ fn main() i32:
     t0 = call later()
     return t0
 end
-
 fn later() i32:
     return 9 i32
 end
@@ -1544,7 +1532,6 @@ fn square(x i32) i32:
     t2 = mul t0, t1
     return t2
 end
-
 fn main() i32:
     t0 = call square(3 i32)
     t1 = call square(4 i32)
@@ -1559,11 +1546,9 @@ end
 fn foo(a i32) void:
     return
 end
-
 fn foo(a u1) void:
     return
 end
-
 fn main() i32:
     call foo(1 i32)
     call foo(1 i32)
@@ -1606,7 +1591,6 @@ end
 
 ```ucg
 proto exit(code i32) void
-
 fn main() i32:
     call exit(10 i32)
     return 0 i32
@@ -1669,9 +1653,9 @@ end
 
 ```ucg
 proto exit(code i32) void
-
 fn main() i32:
     call exit(10 i32)
+    return 0 i32
 end
 ```
 
@@ -1706,7 +1690,6 @@ fn is_even(n i32) u1:
     t4 = call is_odd(t3)
     return t4
 end
-
 fn is_odd(n i32) u1:
     if:
         t0 = load n
@@ -1719,30 +1702,29 @@ fn is_odd(n i32) u1:
     t4 = call is_even(t3)
     return t4
 end
-
 fn main() i32:
     declare r i32
-    assign r, 0 i32
+    r = 0 i32
     if:
         t0 = call is_even(10 i32)
     then t0:
         t1 = load r
         t2 = add t1, 1 i32
-        assign r, t2
+        r = t2
     end
     if:
         t3 = call is_odd(7 i32)
     then t3:
         t4 = load r
         t5 = add t4, 2 i32
-        assign r, t5
+        r = t5
     end
     if:
         t6 = call is_even(3 i32)
     then t6:
         t7 = load r
         t8 = add t7, 4 i32
-        assign r, t8
+        r = t8
     end
     t9 = load r
     return t9
@@ -1794,7 +1776,7 @@ end
 ```ucg
 fn steps(n i32) i32:
     declare c i32
-    assign c, 0 i32
+    c = 0 i32
     while:
         t0 = load n
         t1 = nq t0, 1 i32
@@ -1806,21 +1788,20 @@ fn steps(n i32) i32:
         then t4:
             t5 = load n
             t6 = div t5, 2 i32
-            assign n, t6
+            n = t6
         else:
             t7 = load n
             t8 = mul t7, 3 i32
             t9 = add t8, 1 i32
-            assign n, t9
+            n = t9
         end
         t10 = load c
         t11 = add t10, 1 i32
-        assign c, t11
+        c = t11
     end
     t12 = load c
     return t12
 end
-
 fn main() i32:
     t0 = call steps(27 i32)
     return t0
@@ -1838,7 +1819,7 @@ fn is_prime(n i32) u1:
         return 0 u1
     end
     declare d i32
-    assign d, 2 i32
+    d = 2 i32
     while:
         t2 = load d
         t3 = load d
@@ -1856,23 +1837,22 @@ fn is_prime(n i32) u1:
         end
         t11 = load d
         t12 = add t11, 1 i32
-        assign d, t12
+        d = t12
     end
     return 1 u1
 end
-
 fn main() i32:
     declare count i32
-    assign count, 0 i32
+    count = 0 i32
     declare n i32
-    assign n, 0 i32
+    n = 0 i32
     while:
         t0 = load n
         t1 = lt t0, 100 i32
     do t1:
         t2 = load n
         t3 = add t2, 1 i32
-        assign n, t3
+        n = t3
         if:
             t4 = load n
             t5 = call is_prime(t4)
@@ -1882,7 +1862,7 @@ fn main() i32:
         end
         t7 = load count
         t8 = add t7, 1 i32
-        assign count, t8
+        count = t8
         if:
             t9 = load count
             t10 = eq t9, 20 i32
@@ -2042,7 +2022,6 @@ fn ack(m i32, n i32) i32:
     t15 = call ack(t10, t14)
     return t15
 end
-
 fn main() i32:
     t0 = call ack(3 i32, 3 i32)
     return t0

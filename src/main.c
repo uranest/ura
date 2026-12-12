@@ -1229,7 +1229,8 @@ void ura_codegen(Node *node) {
                 ura_codegen(branch->cond);
                 Ucg *then = ucg_bloc(THEN, head);
                 then->cond = branch->cond->ucg;
-                then->has_next = branch->next != NULL;
+                if (branch->next)
+                    then->next_type = branch->next->token->type;
             }
             for (int i = 0; i < branch->children_count; i++)
                 ura_codegen(branch->children[i]);
@@ -1477,8 +1478,10 @@ void llvm_compile(void) {
             Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
             Bloc then = LLVMAppendBasicBlockInContext(ctx, fn, "then");
             Bloc other = head->bloc;
-            if (inst->has_next)
-                other = LLVMAppendBasicBlockInContext(ctx, fn, "next");
+            if (inst->next_type == ELIF)
+                other = LLVMAppendBasicBlockInContext(ctx, fn, "elif");
+            if (inst->next_type == ELSE)
+                other = LLVMAppendBasicBlockInContext(ctx, fn, "else");
             LLVMBuildCondBr(lmb, llvm_value(inst->cond), then, other);
             head->caller_bloc = other;
             LLVMPositionBuilderAtEnd(lmb, then);

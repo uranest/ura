@@ -375,7 +375,7 @@ struct Ucg {
     Type type;
     int bits;
     bool is_set;
-    bool has_next;
+    Type next_type;
     bool is_uint;
 
     // llvm stuff

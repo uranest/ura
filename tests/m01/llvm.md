@@ -248,39 +248,39 @@ entry:
   %0 = call i1 @is_even(i32 4)
   br i1 %0, label %then, label %end
 
-end:                                              ; preds = %then, %entry
-  %1 = call i1 @is_even(i32 2)
-  %2 = call i1 @is_even(i32 6)
-  %3 = call i1 @both(i1 %1, i1 %2)
-  br i1 %3, label %then3, label %end2
-
 then:                                             ; preds = %entry
   %n1 = load i32, i32* %n, align 4
-  %4 = add i32 %n1, 1
-  store i32 %4, i32* %n, align 4
+  %1 = add i32 %n1, 1
+  store i32 %1, i32* %n, align 4
   br label %end
 
-end2:                                             ; preds = %then3, %end
-  %5 = call i1 @is_even(i32 2)
-  %6 = call i1 @is_even(i32 7)
-  %7 = call i1 @both(i1 %5, i1 %6)
-  br i1 %7, label %then6, label %end5
+end:                                              ; preds = %then, %entry
+  %2 = call i1 @is_even(i32 2)
+  %3 = call i1 @is_even(i32 6)
+  %4 = call i1 @both(i1 %2, i1 %3)
+  br i1 %4, label %then3, label %end2
 
 then3:                                            ; preds = %end
   %n4 = load i32, i32* %n, align 4
-  %8 = add i32 %n4, 2
-  store i32 %8, i32* %n, align 4
+  %5 = add i32 %n4, 2
+  store i32 %5, i32* %n, align 4
   br label %end2
 
-end5:                                             ; preds = %then6, %end2
-  %n8 = load i32, i32* %n, align 4
-  ret i32 %n8
+end2:                                             ; preds = %then3, %end
+  %6 = call i1 @is_even(i32 2)
+  %7 = call i1 @is_even(i32 7)
+  %8 = call i1 @both(i1 %6, i1 %7)
+  br i1 %8, label %then6, label %end5
 
 then6:                                            ; preds = %end2
   %n7 = load i32, i32* %n, align 4
   %9 = add i32 %n7, 10
   store i32 %9, i32* %n, align 4
   br label %end5
+
+end5:                                             ; preds = %then6, %end2
+  %n8 = load i32, i32* %n, align 4
+  ret i32 %n8
 }
 ```
 
@@ -596,40 +596,40 @@ do:                                               ; preds = %loop
   store i32 %1, i32* %n, align 4
   %n4 = load i32, i32* %n, align 4
   %2 = icmp eq i32 %n4, 1
-  br i1 %2, label %then, label %next
+  br i1 %2, label %then, label %elif
 
 then:                                             ; preds = %do
   store i8 98, i8* %c, align 1
   br label %end3
 
-next:                                             ; preds = %do
+elif:                                             ; preds = %do
   %n5 = load i32, i32* %n, align 4
   %3 = icmp eq i32 %n5, 2
-  br i1 %3, label %then6, label %next7
+  br i1 %3, label %then6, label %elif7
 
-then6:                                            ; preds = %next
+then6:                                            ; preds = %elif
   store i8 99, i8* %c, align 1
   br label %end3
 
-next7:                                            ; preds = %next
+elif7:                                            ; preds = %elif
   %n8 = load i32, i32* %n, align 4
   %4 = icmp eq i32 %n8, 3
-  br i1 %4, label %then9, label %next10
+  br i1 %4, label %then9, label %else
 
-then9:                                            ; preds = %next7
+then9:                                            ; preds = %elif7
   store i8 100, i8* %c, align 1
   br label %end3
 
-next10:                                           ; preds = %next7
+else:                                             ; preds = %elif7
   store i8 101, i8* %c, align 1
   br label %end3
 
-end3:                                             ; preds = %next10, %then9, %then6, %then
+end3:                                             ; preds = %else, %then9, %then6, %then
   br label %loop
 
 end:                                              ; preds = %loop
-  %n11 = load i32, i32* %n, align 4
-  ret i32 %n11
+  %n10 = load i32, i32* %n, align 4
+  ret i32 %n10
 }
 ```
 
@@ -677,9 +677,6 @@ entry:
   %1 = icmp slt i32 %n1, 10
   br i1 %1, label %then, label %elif
 
-end:                                              ; No predecessors!
-  ret i32 0
-
 then:                                             ; preds = %entry
   ret i32 1
 
@@ -693,6 +690,9 @@ then3:                                            ; preds = %elif
 
 else:                                             ; preds = %elif
   ret i32 3
+
+end:                                              ; No predecessors!
+  ret i32 0
 }
 
 define i32 @main() {
@@ -940,22 +940,22 @@ entry:
   store i32 1, i32* %a, align 4
   %a1 = load i32, i32* %a, align 4
   %0 = icmp eq i32 %a1, 2
-  br i1 %0, label %then, label %next
+  br i1 %0, label %then, label %elif
 
 then:                                             ; preds = %entry
   store i32 100, i32* %a, align 4
   br label %end
 
-next:                                             ; preds = %entry
+elif:                                             ; preds = %entry
   %a2 = load i32, i32* %a, align 4
   %1 = icmp eq i32 %a2, 3
   br i1 %1, label %then3, label %end
 
-then3:                                            ; preds = %next
+then3:                                            ; preds = %elif
   store i32 200, i32* %a, align 4
   br label %end
 
-end:                                              ; preds = %then3, %next, %then
+end:                                              ; preds = %then3, %elif, %then
   %a4 = load i32, i32* %a, align 4
   %2 = add i32 %a4, 8
   ret i32 %2
@@ -973,6 +973,9 @@ entry:
   %1 = icmp sle i32 %n1, 1
   br i1 %1, label %then, label %end
 
+then:                                             ; preds = %entry
+  ret i32 1
+
 end:                                              ; preds = %entry
   %n2 = load i32, i32* %n, align 4
   %n3 = load i32, i32* %n, align 4
@@ -980,9 +983,6 @@ end:                                              ; preds = %entry
   %3 = call i32 @fact(i32 %2)
   %4 = mul i32 %n2, %3
   ret i32 %4
-
-then:                                             ; preds = %entry
-  ret i32 1
 }
 
 define i32 @main() {
@@ -1046,25 +1046,25 @@ entry:
   store i32 0, i32* %a, align 4
   %a1 = load i32, i32* %a, align 4
   %0 = icmp slt i32 %a1, 1
-  br i1 %0, label %then, label %next
+  br i1 %0, label %then, label %elif
 
 then:                                             ; preds = %entry
   ret i32 1
 
-next:                                             ; preds = %entry
+elif:                                             ; preds = %entry
   %a2 = load i32, i32* %a, align 4
   %1 = icmp slt i32 %a2, 2
-  br i1 %1, label %then3, label %next4
+  br i1 %1, label %then3, label %else
 
-then3:                                            ; preds = %next
+then3:                                            ; preds = %elif
   ret i32 2
 
-next4:                                            ; preds = %next
+else:                                             ; preds = %elif
   ret i32 3
 
 end:                                              ; No predecessors!
-  %a5 = load i32, i32* %a, align 4
-  ret i32 %a5
+  %a4 = load i32, i32* %a, align 4
+  ret i32 %a4
 }
 ```
 
@@ -1582,25 +1582,25 @@ entry:
   store i32 1, i32* %i, align 4
   br label %loop
 
-end:                                              ; preds = %loop
-  %total6 = load i32, i32* %total, align 4
-  ret i32 %total6
-
-loop:                                             ; preds = %then, %entry
+loop:                                             ; preds = %do, %entry
   %i1 = load i32, i32* %i, align 4
   %n2 = load i32, i32* %n, align 4
   %1 = icmp sle i32 %i1, %n2
-  br i1 %1, label %then, label %end
+  br i1 %1, label %do, label %end
 
-then:                                             ; preds = %loop
-  %i3 = load i32, i32* %i, align 4
-  %total4 = load i32, i32* %total, align 4
-  %2 = add i32 %total4, %i3
+do:                                               ; preds = %loop
+  %total3 = load i32, i32* %total, align 4
+  %i4 = load i32, i32* %i, align 4
+  %2 = add i32 %total3, %i4
   store i32 %2, i32* %total, align 4
   %i5 = load i32, i32* %i, align 4
   %3 = add i32 %i5, 1
   store i32 %3, i32* %i, align 4
   br label %loop
+
+end:                                              ; preds = %loop
+  %total6 = load i32, i32* %total, align 4
+  ret i32 %total6
 }
 
 define i32 @main() {
@@ -2181,14 +2181,14 @@ entry:
   %1 = icmp eq i32 %n1, 0
   br i1 %1, label %then, label %end
 
+then:                                             ; preds = %entry
+  ret i1 true
+
 end:                                              ; preds = %entry
   %n2 = load i32, i32* %n, align 4
   %2 = sub i32 %n2, 1
   %3 = call i1 @is_odd(i32 %2)
   ret i1 %3
-
-then:                                             ; preds = %entry
-  ret i1 true
 }
 
 define i1 @is_odd(i32 %0) {
@@ -2199,14 +2199,14 @@ entry:
   %1 = icmp eq i32 %n1, 0
   br i1 %1, label %then, label %end
 
+then:                                             ; preds = %entry
+  ret i1 false
+
 end:                                              ; preds = %entry
   %n2 = load i32, i32* %n, align 4
   %2 = sub i32 %n2, 1
   %3 = call i1 @is_even(i32 %2)
   ret i1 %3
-
-then:                                             ; preds = %entry
-  ret i1 false
 }
 
 define i32 @main() {
@@ -2216,35 +2216,35 @@ entry:
   %0 = call i1 @is_even(i32 10)
   br i1 %0, label %then, label %end
 
-end:                                              ; preds = %then, %entry
-  %1 = call i1 @is_odd(i32 7)
-  br i1 %1, label %then3, label %end2
-
 then:                                             ; preds = %entry
   %r1 = load i32, i32* %r, align 4
-  %2 = add i32 %r1, 1
-  store i32 %2, i32* %r, align 4
+  %1 = add i32 %r1, 1
+  store i32 %1, i32* %r, align 4
   br label %end
 
-end2:                                             ; preds = %then3, %end
-  %3 = call i1 @is_even(i32 3)
-  br i1 %3, label %then6, label %end5
+end:                                              ; preds = %then, %entry
+  %2 = call i1 @is_odd(i32 7)
+  br i1 %2, label %then3, label %end2
 
 then3:                                            ; preds = %end
   %r4 = load i32, i32* %r, align 4
-  %4 = add i32 %r4, 2
-  store i32 %4, i32* %r, align 4
+  %3 = add i32 %r4, 2
+  store i32 %3, i32* %r, align 4
   br label %end2
 
-end5:                                             ; preds = %then6, %end2
-  %r8 = load i32, i32* %r, align 4
-  ret i32 %r8
+end2:                                             ; preds = %then3, %end
+  %4 = call i1 @is_even(i32 3)
+  br i1 %4, label %then6, label %end5
 
 then6:                                            ; preds = %end2
   %r7 = load i32, i32* %r, align 4
   %5 = add i32 %r7, 4
   store i32 %5, i32* %r, align 4
   br label %end5
+
+end5:                                             ; preds = %then6, %end2
+  %r8 = load i32, i32* %r, align 4
+  ret i32 %r8
 }
 ```
 
@@ -2309,39 +2309,39 @@ entry:
   store i32 0, i32* %c, align 4
   br label %loop
 
-end:                                              ; preds = %loop
-  %c8 = load i32, i32* %c, align 4
-  ret i32 %c8
-
 loop:                                             ; preds = %end2, %entry
   %n1 = load i32, i32* %n, align 4
   %1 = icmp ne i32 %n1, 1
-  br i1 %1, label %then, label %end
+  br i1 %1, label %do, label %end
 
-then:                                             ; preds = %loop
+do:                                               ; preds = %loop
   %n3 = load i32, i32* %n, align 4
   %2 = srem i32 %n3, 2
   %3 = icmp eq i32 %2, 0
-  br i1 %3, label %then4, label %else
+  br i1 %3, label %then, label %else
 
-end2:                                             ; preds = %else, %then4
-  %c7 = load i32, i32* %c, align 4
-  %4 = add i32 %c7, 1
-  store i32 %4, i32* %c, align 4
+then:                                             ; preds = %do
+  %n4 = load i32, i32* %n, align 4
+  %4 = sdiv i32 %n4, 2
+  store i32 %4, i32* %n, align 4
+  br label %end2
+
+else:                                             ; preds = %do
+  %n5 = load i32, i32* %n, align 4
+  %5 = mul i32 %n5, 3
+  %6 = add i32 %5, 1
+  store i32 %6, i32* %n, align 4
+  br label %end2
+
+end2:                                             ; preds = %else, %then
+  %c6 = load i32, i32* %c, align 4
+  %7 = add i32 %c6, 1
+  store i32 %7, i32* %c, align 4
   br label %loop
 
-then4:                                            ; preds = %then
-  %n5 = load i32, i32* %n, align 4
-  %5 = sdiv i32 %n5, 2
-  store i32 %5, i32* %n, align 4
-  br label %end2
-
-else:                                             ; preds = %then
-  %n6 = load i32, i32* %n, align 4
-  %6 = mul i32 %n6, 3
-  %7 = add i32 %6, 1
-  store i32 %7, i32* %n, align 4
-  br label %end2
+end:                                              ; preds = %loop
+  %c7 = load i32, i32* %c, align 4
+  ret i32 %c7
 }
 
 define i32 @main() {
@@ -2362,40 +2362,40 @@ entry:
   %1 = icmp slt i32 %n1, 2
   br i1 %1, label %then, label %end
 
+then:                                             ; preds = %entry
+  ret i1 false
+
 end:                                              ; preds = %entry
   %d = alloca i32, align 4
   store i32 2, i32* %d, align 4
   br label %loop
 
-then:                                             ; preds = %entry
-  ret i1 false
-
-end2:                                             ; preds = %loop
-  ret i1 true
-
-loop:                                             ; preds = %end7, %end
+loop:                                             ; preds = %end6, %end
   %d3 = load i32, i32* %d, align 4
   %d4 = load i32, i32* %d, align 4
   %2 = mul i32 %d3, %d4
   %n5 = load i32, i32* %n, align 4
   %3 = icmp sle i32 %2, %n5
-  br i1 %3, label %then6, label %end2
+  br i1 %3, label %do, label %end2
 
-then6:                                            ; preds = %loop
-  %n8 = load i32, i32* %n, align 4
-  %d9 = load i32, i32* %d, align 4
-  %4 = srem i32 %n8, %d9
+do:                                               ; preds = %loop
+  %n7 = load i32, i32* %n, align 4
+  %d8 = load i32, i32* %d, align 4
+  %4 = srem i32 %n7, %d8
   %5 = icmp eq i32 %4, 0
-  br i1 %5, label %then10, label %end7
+  br i1 %5, label %then9, label %end6
 
-end7:                                             ; preds = %then6
-  %d11 = load i32, i32* %d, align 4
-  %6 = add i32 %d11, 1
+then9:                                            ; preds = %do
+  ret i1 false
+
+end6:                                             ; preds = %do
+  %d10 = load i32, i32* %d, align 4
+  %6 = add i32 %d10, 1
   store i32 %6, i32* %d, align 4
   br label %loop
 
-then10:                                           ; preds = %then6
-  ret i1 false
+end2:                                             ; preds = %loop
+  ret i1 true
 }
 
 define i32 @main() {
@@ -2406,40 +2406,40 @@ entry:
   store i32 0, i32* %n, align 4
   br label %loop
 
-end:                                              ; preds = %then9, %loop
-  %n10 = load i32, i32* %n, align 4
-  ret i32 %n10
-
-loop:                                             ; preds = %end7, %then5, %entry
+loop:                                             ; preds = %end6, %then, %entry
   %n1 = load i32, i32* %n, align 4
   %0 = icmp slt i32 %n1, 100
-  br i1 %0, label %then, label %end
+  br i1 %0, label %do, label %end
 
-then:                                             ; preds = %loop
+do:                                               ; preds = %loop
   %n2 = load i32, i32* %n, align 4
   %1 = add i32 %n2, 1
   store i32 %1, i32* %n, align 4
   %n4 = load i32, i32* %n, align 4
   %2 = call i1 @is_prime(i32 %n4)
   %3 = icmp eq i1 %2, false
-  br i1 %3, label %then5, label %end3
+  br i1 %3, label %then, label %end3
 
-end3:                                             ; preds = %then
-  %count6 = load i32, i32* %count, align 4
-  %4 = add i32 %count6, 1
+then:                                             ; preds = %do
+  br label %loop
+
+end3:                                             ; preds = %do
+  %count5 = load i32, i32* %count, align 4
+  %4 = add i32 %count5, 1
   store i32 %4, i32* %count, align 4
-  %count8 = load i32, i32* %count, align 4
-  %5 = icmp eq i32 %count8, 20
-  br i1 %5, label %then9, label %end7
+  %count7 = load i32, i32* %count, align 4
+  %5 = icmp eq i32 %count7, 20
+  br i1 %5, label %then8, label %end6
 
-then5:                                            ; preds = %then
-  br label %loop
-
-end7:                                             ; preds = %end3
-  br label %loop
-
-then9:                                            ; preds = %end3
+then8:                                            ; preds = %end3
   br label %end
+
+end6:                                             ; preds = %end3
+  br label %loop
+
+end:                                              ; preds = %then8, %loop
+  %n9 = load i32, i32* %n, align 4
+  ret i32 %n9
 }
 ```
 
@@ -2573,30 +2573,30 @@ entry:
   %2 = icmp eq i32 %m1, 0
   br i1 %2, label %then, label %end
 
-end:                                              ; preds = %entry
-  %n4 = load i32, i32* %n, align 4
-  %3 = icmp eq i32 %n4, 0
-  br i1 %3, label %then5, label %end3
-
 then:                                             ; preds = %entry
   %n2 = load i32, i32* %n, align 4
-  %4 = add i32 %n2, 1
-  ret i32 %4
+  %3 = add i32 %n2, 1
+  ret i32 %3
 
-end3:                                             ; preds = %end
-  %m7 = load i32, i32* %m, align 4
-  %5 = sub i32 %m7, 1
-  %m8 = load i32, i32* %m, align 4
-  %n9 = load i32, i32* %n, align 4
-  %6 = sub i32 %n9, 1
-  %7 = call i32 @ack(i32 %m8, i32 %6)
-  %8 = call i32 @ack(i32 %5, i32 %7)
-  ret i32 %8
+end:                                              ; preds = %entry
+  %n4 = load i32, i32* %n, align 4
+  %4 = icmp eq i32 %n4, 0
+  br i1 %4, label %then5, label %end3
 
 then5:                                            ; preds = %end
   %m6 = load i32, i32* %m, align 4
-  %9 = sub i32 %m6, 1
-  %10 = call i32 @ack(i32 %9, i32 1)
+  %5 = sub i32 %m6, 1
+  %6 = call i32 @ack(i32 %5, i32 1)
+  ret i32 %6
+
+end3:                                             ; preds = %end
+  %m7 = load i32, i32* %m, align 4
+  %7 = sub i32 %m7, 1
+  %m8 = load i32, i32* %m, align 4
+  %n9 = load i32, i32* %n, align 4
+  %8 = sub i32 %n9, 1
+  %9 = call i32 @ack(i32 %m8, i32 %8)
+  %10 = call i32 @ack(i32 %7, i32 %9)
   ret i32 %10
 }
 
