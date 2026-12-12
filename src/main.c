@@ -198,9 +198,9 @@ char *escaped[256] = {
 };
 
 Type base_op[LAST + 1] = {
-    [ADD_ASSIGN] = ADD, [SUB_ASSIGN] = SUB, [MUL_ASSIGN] = MUL,
-    [DIV_ASSIGN] = DIV, [MOD_ASSIGN] = MOD, [BAND_ASSIGN] = BAND,
-    [BOR_ASSIGN] = BOR, [BXOR_ASSIGN] = BXOR, [LSHIFT_ASSIGN] = LSHIFT,
+    [ADD_ASSIGN] = ADD,       [SUB_ASSIGN] = SUB,   [MUL_ASSIGN] = MUL,
+    [DIV_ASSIGN] = DIV,       [MOD_ASSIGN] = MOD,   [BAND_ASSIGN] = BAND,
+    [BOR_ASSIGN] = BOR,       [BXOR_ASSIGN] = BXOR, [LSHIFT_ASSIGN] = LSHIFT,
     [RSHIFT_ASSIGN] = RSHIFT,
 };
 
@@ -223,7 +223,7 @@ char *ir_words[] = {
     "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
     "and", "or", "xor", "shl", "shr", "not", "neg",
     "if", "then", "elif", "else", "while", "do", "break", "continue",
-    "call", "define", "ret", NULL,
+    "call", "proto", "define", "ret", NULL,
     // clang-format on
 };
 
@@ -669,6 +669,8 @@ Node *parse_fn(Node *node) {
         expect(RPARENT, "expected ')' after the parameters", ")");
     }
     node->ret_type = parse_type();
+    if (token->type == PROTO)
+        return node;
     expect(DOTS, "expected ':' after the function header", ":");
     while (inside(token->space))
         append(node->children, parse_expr(0));
@@ -697,7 +699,7 @@ Node *parse_prime(void) {
     // clang-format off
     switch (token->type) {
     case INT: case FLOAT: case BRK: case CNT: break;
-    case FN_DEC:          return parse_fn(node);
+    case FN_DEC: case PROTO: return parse_fn(node);
     case IF: case LOOP:   return parse_branch(node);
     case NOT: {
         node->left = parse_expr(precedence[AND_LIT]);
@@ -794,7 +796,7 @@ Node *find_scope(Type type) {
 Node *find_fn(char *name) {
     for (int i = 0; i < ura.tree->children_count; i++) {
         Node *child = ura.tree->children[i];
-        bool is_fn = child->token->type == FN_DEC;
+        bool is_fn = includes(child->token->type, FN_DEC, PROTO, NULL);
         bool cond0 = is_fn && strcmp2(child->token->name, name);
         if (cond0)
             return child;
@@ -887,7 +889,7 @@ void ura_analyze(Node *node) {
             ura_analyze(node->children[i]);
         break;
     }
-    case FN_DEC: {
+    case FN_DEC: case PROTO: {
         for (int i = 0; i < node->params_count; i++)
             node->params[i]->value_type = node->params[i]->data_type;
         enter_scope(node);
@@ -1051,6 +1053,7 @@ Ucg *ucg_decl(Node *node) {
         Ucg *type = ucg_type_of(param->data_type);
         param->ucg = ucg_param(fn, param->token->name, type);
     }
+    fn->type = node->token->type;
     return fn;
 }
 
@@ -1145,13 +1148,15 @@ void ura_codegen(Node *node) {
     case SCOPE: {
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
-            if (child->token->type == FN_DEC)
+            bool is_fn = includes(child->token->type, FN_DEC, PROTO, NULL);
+            if (is_fn)
                 child->ucg = ucg_decl(child);
         }
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         break;
     }
+    case PROTO: ucg_open(node->ucg); break;
     case FN_DEC: {
         ucg_open(node->ucg);
         for (int i = 0; i < node->children_count; i++)
@@ -1385,7 +1390,8 @@ void llvm_compile(void) {
 
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *fn = ucg.insts[i];
-        if (fn->type != FN_DEC)
+        bool cond0 = fn->type == FN_DEC || fn->type == PROTO;
+        if (!cond0)
             continue;
         int count = fn->fn.params_count;
         TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
@@ -2214,8 +2220,9 @@ char *ucg_text(void) {
         if (cond1)
             depth--;
         fprintf(out, "%*s", depth * 4, "");
+        // clang-format off
         switch (type) {
-        case FN_DEC: {
+        case FN_DEC: case PROTO: {
             temps = 0;
             char *params = "";
             for (int j = 0; j < inst->fn.params_count; j++) {
@@ -2224,7 +2231,13 @@ char *ucg_text(void) {
                 params = fmt("%s%s%s %U", params, sep, param->name, param->data_type);
             }
             char *ret = fmt("%U", inst->fn.ret);
-            fprintf(out, "fn %s(%s) %s:\n", inst->name, params, ret);
+            char *kind = "fn";
+            char *tail = ":";
+            if (type == PROTO) {
+                kind = "proto";
+                tail = "";
+            }
+            fprintf(out, "%s %s(%s) %s%s\n", kind, inst->name, params, ret, tail);
             break;
         }
         case FN_CALL: {
@@ -2252,10 +2265,9 @@ char *ucg_text(void) {
             fprintf(out, "%s = %s\n", target, value);
             break;
         }
-        case ADD: case SUB: case MUL: case DIV: case MOD:
-        case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT:
-        case EQ: case NQ: case GT: case LT: case GE: case LE:
-        case AND_LIT: case OR_LIT: {
+        case ADD: case SUB: case MUL: case DIV: case MOD: case BAND: case BOR:
+        case BXOR: case LSHIFT: case RSHIFT: case EQ: case NQ: case GT: case LT:
+        case GE: case LE: case AND_LIT: case OR_LIT: {
             char *left = fmt("%U", inst->left);
             char *right = fmt("%U", inst->right);
             char *op = ir_ops[type];
@@ -2290,19 +2302,20 @@ char *ucg_text(void) {
             fprintf(out, "return%s\n", value);
             break;
         }
-        case IF: fputs("if:\n", out); break;
-        case ELIF: fputs("elif:\n", out); break;
-        case ELSE: fputs("else:\n", out); break;
-        case THEN: fprintf(out, "then %s:\n", fmt("%U", inst->cond)); break;
-        case ENDIF: fputs("end\n", out); break;
-        case LOOP: fputs("while:\n", out); break;
-        case DO: fprintf(out, "do %s:\n", fmt("%U", inst->cond)); break;
+        case IF:      fputs("if:\n", out); break;
+        case ELIF:    fputs("elif:\n", out); break;
+        case ELSE:    fputs("else:\n", out); break;
+        case THEN:    fprintf(out, "then %s:\n", fmt("%U", inst->cond)); break;
+        case ENDIF:   fputs("end\n", out); break;
+        case LOOP:    fputs("while:\n", out); break;
+        case DO:      fprintf(out, "do %s:\n", fmt("%U", inst->cond)); break;
         case ENDLOOP: fputs("end\n", out); break;
-        case BRK: fputs("break\n", out); break;
-        case CNT: fputs("continue\n", out); break;
-        case END: fputs("end\n", out); break;
+        case BRK:     fputs("break\n", out); break;
+        case CNT:     fputs("continue\n", out); break;
+        case END:     fputs("end\n", out); break;
         default: break;
         }
+        // clang-format on
         bool cond2 = type == FN_DEC || type == IF || type == LOOP;
         bool cond3 = cond2 || cond0;
         if (cond3)
@@ -2385,7 +2398,7 @@ void fucg(ioFile out, Ucg *ucg) {
         return;
     }
     switch (ucg->type) {
-    // clang-format off
+        // clang-format off
     case VOID:   fputs("void", out); return;
     case FLOAT:  fprintf(out, "f%d", ucg->bits); return;
     case STRUCT: fputs(ucg->name, out); return;
@@ -2393,14 +2406,13 @@ void fucg(ioFile out, Ucg *ucg) {
     case INT:    fprintf(out, "%c%d", ucg->is_uint ? 'u' : 'i', ucg->bits); return;
     // clang-format on
     case ARRAY: {
-		
-		fucg(out, ucg->arr.elem);
+        fucg(out, ucg->arr.elem);
         fputc('[', out);
         if (ucg->arr.items_count)
-		fprintf(out, "%zu", ucg->arr.items_count);
+            fprintf(out, "%zu", ucg->arr.items_count);
         fputc(']', out);
         return;
-	} // clang-format off
+    } // clang-format off
     case VAR: case PARAM: case FN_DEC: {
         if (ucg->name == NULL)
             goto temp;
