@@ -200,3 +200,103 @@ fn main() i32:
 end
 ```
 
+## 001 — macro: @if/@elif/@else selects the matching platform branch
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    t0 = array "unix\n"
+    t1 = call printf(t0)
+    return 0 i32
+end
+```
+
+## 002 — macro: or joins two platform checks
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    t0 = array "posix\n"
+    t1 = call printf(t0)
+    return 0 i32
+end
+```
+
+## 003 — macro: a non-matching branch is dropped before parsing
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    t0 = array "kept\n"
+    t1 = call printf(t0)
+    return 0 i32
+end
+```
+
+## 004 — macro: a platform-gated top-level declaration
+
+```ucg
+global n i32
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    n = 7 i32
+    t0 = array "%d\n"
+    t1 = load n
+    t2 = call printf(t0, t1)
+    return 0 i32
+end
+```
+
+## 005 — macro: @if selects a return inside a function
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn tag() i32:
+    return 1 i32
+end
+fn main() i32:
+    t0 = array "%d\n"
+    t1 = call tag()
+    t2 = call printf(t0, t1)
+    return 0 i32
+end
+```
+
+## 006 — macro: @if inside a struct picks an attribute
+
+```ucg
+struct Box(w i32)
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare b Box
+    t0 = attr b, 0 i32
+    t0 = 4 i32
+    t1 = array "%d\n"
+    t2 = attr b, 0 i32
+    t3 = load t2
+    t4 = call printf(t1, t3)
+    return 0 i32
+end
+```
+
+## 030 — macro: has() is false for a library that is not there
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    t0 = array "no nothing\n"
+    t1 = call printf(t0)
+    return 0 i32
+end
+```
+
+## 031 — macro: @error stops the build with a message
+
+```ucg
+```
+
+## 032 — macro: @if on something it can't check
+
+```ucg
+```
+

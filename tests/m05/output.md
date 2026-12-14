@@ -205,3 +205,114 @@ show 13
 0
 ```
 
+## 001 — macro: @if/@elif/@else selects the matching platform branch
+
+```stdout
+unix
+```
+```stderr
+```
+```status
+0
+```
+
+## 002 — macro: or joins two platform checks
+
+```stdout
+posix
+```
+```stderr
+```
+```status
+0
+```
+
+## 003 — macro: a non-matching branch is dropped before parsing
+
+```stdout
+kept
+```
+```stderr
+```
+```status
+0
+```
+
+## 004 — macro: a platform-gated top-level declaration
+
+```stdout
+7
+```
+```stderr
+```
+```status
+0
+```
+
+## 005 — macro: @if selects a return inside a function
+
+```stdout
+1
+```
+```stderr
+```
+```status
+0
+```
+
+## 006 — macro: @if inside a struct picks an attribute
+
+```stdout
+4
+```
+```stderr
+```
+```status
+0
+```
+
+## 030 — macro: has() is false for a library that is not there
+
+```stdout
+no nothing
+```
+```stderr
+```
+```status
+0
+```
+
+## 031 — macro: @error stops the build with a message
+
+```stdout
+```
+```stderr
+error: nothing_like_this is not installed
+at test.ura:3:5
+  |
+3 |     @error "nothing_like_this is not installed" "linux: sudo apt install libnothing-dev"
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: linux: sudo apt install libnothing-dev
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 032 — macro: @if on something it can't check
+
+```stdout
+```
+```stderr
+error: @if checks os, arch and has("lib")
+at test.ura:2:13
+  |
+2 | @if version == 2:
+  |             ^^
+help: use @if os == "linux" and has("SDL2"):
+aborting due to 1 error
+```
+```status
+1
+```
+

@@ -3,11 +3,7 @@
 ## index
 
 - 001 — builtin: default argument promotion in a user variadic call
-- 002 — directive: @if/@elif/@else selects the matching platform branch
-- 003 — directive: @if unix matches on macOS and linux
-- 004 — directive: a non-matching branch is dropped before parsing
 - 005 — directive: a platform-gated top-level proto
-- 006 — directive: @if selects a value inside a function
 - 014 — function: nested non-capturing helper function
 - 016 — function: proto then definition, and definition then proto
 - 018 — function: conflict between two of your own protos
@@ -24,9 +20,7 @@
 - 036 — libft: isdigit
 - 041 — link: an SDL2 window drawn from ura
 - 042 — link: a library that is not installed
-- 043 — macros: @if / @elif / @else on os and installed()
-- 044 — macros: @error stops the build with a message and a help
-- 045 — macros: @if on something it can't check
+- 043 — macros: @if / @elif / @else on os and has()
 
 ---
 
@@ -63,56 +57,6 @@ fn main() i32:
 
 ---
 
-## 002 — directive: @if/@elif/@else selects the matching platform branch
-
-```ura
-// stdout: unix
-// expect: 0
-use "@/core"
-fn main() i32:
-    @if os == "macos":
-        io::out("unix\n")
-    @elif os == "linux":
-        io::out("unix\n")
-    @else:
-        io::out("other\n")
-    return 0
-```
-
----
-
-## 003 — directive: @if unix matches on macOS and linux
-
-```ura
-// stdout: posix
-// expect: 0
-use "@/core"
-fn main() i32:
-    @if os == "macos" or os == "linux":
-        io::out("posix\n")
-    @else:
-        io::out("windows\n")
-    return 0
-```
-
----
-
-## 004 — directive: a non-matching branch is dropped before parsing
-
-```ura
-// stdout: kept
-// expect: 0
-use "@/core"
-fn main() i32:
-    @if os == "plan9":
-        undefined_that_would_error()
-    @else:
-        io::out("kept\n")
-    return 0
-```
-
----
-
 ## 005 — directive: a platform-gated top-level proto
 
 ```ura
@@ -126,27 +70,6 @@ use "@/core"
 
 fn main() i32:
     io::out($"{getpid() > 0}\n")
-    return 0
-```
-
----
-
-## 006 — directive: @if selects a value inside a function
-
-```ura
-// stdout: 1
-// expect: 0
-use "@/core"
-fn tag() i32:
-    @if os == "macos":
-        return 1
-    @elif os == "linux":
-        return 1
-    @else:
-        return 0
-
-fn main() i32:
-    io::out($"{tag()}\n")
     return 0
 ```
 
@@ -809,7 +732,7 @@ fn main() i32:
 
 ---
 
-## 043 — macros: @if / @elif / @else on os and installed()
+## 043 — macros: @if / @elif / @else on os and has()
 
 ```ura
 use "@/core"
@@ -821,7 +744,7 @@ use "@/core"
     @error "unsupported platform"
 
 fn main() i32:
-    @if installed("SDL2") and not installed("raylib"):
+    @if has("SDL2") and not has("raylib"):
         io::out($"{name} sdl only\n")
     @else:
         io::out("other\n")
@@ -829,27 +752,3 @@ fn main() i32:
 ```
 
 ---
-
-## 044 — macros: @error stops the build with a message and a help
-
-```ura
-use "@/core"
-@if not installed("nothing_like_this"):
-    @error "nothing_like_this is not installed" "linux: sudo apt install libnothing-dev"
-
-fn main() i32:
-    return 0
-```
-
----
-
-## 045 — macros: @if on something it can't check
-
-```ura
-use "@/core"
-@if version == 2:
-    x i32 = 1
-
-fn main() i32:
-    return 0
-```

@@ -415,3 +415,215 @@ entry:
 }
 ```
 
+## 001 — macro: @if/@elif/@else selects the matching platform branch
+
+```llvm
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  %0 = alloca [6 x i8], align 1
+  %1 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 0
+  store i8 117, i8* %1, align 1
+  %2 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 1
+  store i8 110, i8* %2, align 1
+  %3 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 2
+  store i8 105, i8* %3, align 1
+  %4 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 3
+  store i8 120, i8* %4, align 1
+  %5 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 4
+  store i8 10, i8* %5, align 1
+  %6 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 5
+  store i8 0, i8* %6, align 1
+  %7 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 0
+  %8 = call i32 (i8*, ...) @printf(i8* %7)
+  ret i32 0
+}
+```
+
+## 002 — macro: or joins two platform checks
+
+```llvm
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  %0 = alloca [7 x i8], align 1
+  %1 = getelementptr inbounds [7 x i8], [7 x i8]* %0, i32 0, i32 0
+  store i8 112, i8* %1, align 1
+  %2 = getelementptr inbounds [7 x i8], [7 x i8]* %0, i32 0, i32 1
+  store i8 111, i8* %2, align 1
+  %3 = getelementptr inbounds [7 x i8], [7 x i8]* %0, i32 0, i32 2
+  store i8 115, i8* %3, align 1
+  %4 = getelementptr inbounds [7 x i8], [7 x i8]* %0, i32 0, i32 3
+  store i8 105, i8* %4, align 1
+  %5 = getelementptr inbounds [7 x i8], [7 x i8]* %0, i32 0, i32 4
+  store i8 120, i8* %5, align 1
+  %6 = getelementptr inbounds [7 x i8], [7 x i8]* %0, i32 0, i32 5
+  store i8 10, i8* %6, align 1
+  %7 = getelementptr inbounds [7 x i8], [7 x i8]* %0, i32 0, i32 6
+  store i8 0, i8* %7, align 1
+  %8 = getelementptr inbounds [7 x i8], [7 x i8]* %0, i32 0, i32 0
+  %9 = call i32 (i8*, ...) @printf(i8* %8)
+  ret i32 0
+}
+```
+
+## 003 — macro: a non-matching branch is dropped before parsing
+
+```llvm
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  %0 = alloca [6 x i8], align 1
+  %1 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 0
+  store i8 107, i8* %1, align 1
+  %2 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 1
+  store i8 101, i8* %2, align 1
+  %3 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 2
+  store i8 112, i8* %3, align 1
+  %4 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 3
+  store i8 116, i8* %4, align 1
+  %5 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 4
+  store i8 10, i8* %5, align 1
+  %6 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 5
+  store i8 0, i8* %6, align 1
+  %7 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 0
+  %8 = call i32 (i8*, ...) @printf(i8* %7)
+  ret i32 0
+}
+```
+
+## 004 — macro: a platform-gated top-level declaration
+
+```llvm
+@n = global i32 0
+
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  store i32 7, i32* @n, align 4
+  %0 = alloca [4 x i8], align 1
+  %1 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 0
+  store i8 37, i8* %1, align 1
+  %2 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 1
+  store i8 100, i8* %2, align 1
+  %3 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 2
+  store i8 10, i8* %3, align 1
+  %4 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 3
+  store i8 0, i8* %4, align 1
+  %5 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 0
+  %n = load i32, i32* @n, align 4
+  %6 = call i32 (i8*, ...) @printf(i8* %5, i32 %n)
+  ret i32 0
+}
+```
+
+## 005 — macro: @if selects a return inside a function
+
+```llvm
+declare i32 @printf(i8*, ...)
+
+define i32 @tag() {
+entry:
+  ret i32 1
+}
+
+define i32 @main() {
+entry:
+  %0 = alloca [4 x i8], align 1
+  %1 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 0
+  store i8 37, i8* %1, align 1
+  %2 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 1
+  store i8 100, i8* %2, align 1
+  %3 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 2
+  store i8 10, i8* %3, align 1
+  %4 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 3
+  store i8 0, i8* %4, align 1
+  %5 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 0
+  %6 = call i32 @tag()
+  %7 = call i32 (i8*, ...) @printf(i8* %5, i32 %6)
+  ret i32 0
+}
+```
+
+## 006 — macro: @if inside a struct picks an attribute
+
+```llvm
+%Box = type { i32 }
+
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  %b = alloca %Box, align 8
+  store %Box zeroinitializer, %Box* %b, align 4
+  %attr = getelementptr inbounds %Box, %Box* %b, i32 0, i32 0
+  store i32 4, i32* %attr, align 4
+  %0 = alloca [4 x i8], align 1
+  %1 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 0
+  store i8 37, i8* %1, align 1
+  %2 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 1
+  store i8 100, i8* %2, align 1
+  %3 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 2
+  store i8 10, i8* %3, align 1
+  %4 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 3
+  store i8 0, i8* %4, align 1
+  %5 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 0
+  %attr1 = getelementptr inbounds %Box, %Box* %b, i32 0, i32 0
+  %attr2 = load i32, i32* %attr1, align 4
+  %6 = call i32 (i8*, ...) @printf(i8* %5, i32 %attr2)
+  ret i32 0
+}
+```
+
+## 030 — macro: has() is false for a library that is not there
+
+```llvm
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  %0 = alloca [12 x i8], align 1
+  %1 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 0
+  store i8 110, i8* %1, align 1
+  %2 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 1
+  store i8 111, i8* %2, align 1
+  %3 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 2
+  store i8 32, i8* %3, align 1
+  %4 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 3
+  store i8 110, i8* %4, align 1
+  %5 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 4
+  store i8 111, i8* %5, align 1
+  %6 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 5
+  store i8 116, i8* %6, align 1
+  %7 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 6
+  store i8 104, i8* %7, align 1
+  %8 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 7
+  store i8 105, i8* %8, align 1
+  %9 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 8
+  store i8 110, i8* %9, align 1
+  %10 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 9
+  store i8 103, i8* %10, align 1
+  %11 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 10
+  store i8 10, i8* %11, align 1
+  %12 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 11
+  store i8 0, i8* %12, align 1
+  %13 = getelementptr inbounds [12 x i8], [12 x i8]* %0, i32 0, i32 0
+  %14 = call i32 (i8*, ...) @printf(i8* %13)
+  ret i32 0
+}
+```
+
+## 031 — macro: @error stops the build with a message
+
+```llvm
+```
+
+## 032 — macro: @if on something it can't check
+
+```llvm
+```
+

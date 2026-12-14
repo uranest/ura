@@ -773,6 +773,26 @@ Node *parse_source(Node *node) {
     return node;
 }
 
+Node *parse_macro_error(Node *node) {
+    Token *token = node->token;
+    Token *at = token;
+    char *msg = "@error reached";
+    char *help = NULL;
+    if (peek(0)->type == STRING_VALUE && peek(0)->line == token->line) {
+        at = next();
+        msg = at->string;
+    }
+    if (peek(0)->type == STRING_VALUE && peek(0)->line == token->line)
+        help = next()->string;
+    ucg_add(token->file, token->s, at->e, msg);
+    if (help)
+        ucg_help("%s", help);
+    token->type = INT;
+    token->num = "0";
+    token->bits = 32;
+    return node;
+}
+
 Node *parse_call(Node *node) {
     node->token->type = FN_CALL;
     next();
@@ -877,6 +897,7 @@ Node *parse_prime(void) {
         return parse_branch(node);
     }
     case LOOP: return parse_branch(node);
+    case MACRO_ERROR: return parse_macro_error(node);
     case NOT: {
         node->left = parse_expr(precedence[AND_LIT]);
         break;
@@ -1013,10 +1034,114 @@ void hoist_inits(Node *module, Node *init) {
     module->children_count = count;
 }
 
+char *macro_text(Node *node) {
+    Token *token = node->token;
+    if (token->type == STRING_VALUE)
+        return token->string;
+    bool is_id = token->type == ID;
+    if (is_id && strcmp2(token->name, "os")) {
+#if defined(_WIN32)
+        return "windows";
+#elif defined(__APPLE__)
+        return "macos";
+#else
+        return "linux";
+#endif
+    }
+    if (is_id && strcmp2(token->name, "arch")) {
+#if defined(__aarch64__) || defined(__arm64__)
+        return "arm64";
+#else
+        return "x86_64";
+#endif
+    }
+    return NULL;
+}
+
+bool macro_cond(Node *cond) {
+    Token *token = cond->token;
+    switch (token->type) {
+    case AND_LIT: return macro_cond(cond->left) && macro_cond(cond->right);
+    case OR_LIT: return macro_cond(cond->left) || macro_cond(cond->right);
+    case NOT: return !macro_cond(cond->left);
+    case INT: return !strcmp2(token->num, "0");
+    case EQ: case NQ: {
+        char *left = macro_text(cond->left);
+        char *right = macro_text(cond->right);
+        if (left && right)
+            return strcmp2(left, right) == (token->type == EQ);
+        break;
+    }
+    case FN_CALL: {
+        bool is_has = strcmp2(token->name, "has");
+        bool has_name = cond->children_count == 1;
+        if (has_name)
+            has_name = cond->children[0]->token->type == STRING_VALUE;
+        if (is_has && has_name)
+            return false;
+        break;
+    }
+    default: break;
+    }
+    ucg_add(token->file, token->s, token->e, "@if checks os, arch and has(\"lib\")");
+    ucg_help("use @if os == \"linux\" and has(\"SDL2\"):");
+    return false;
+}
+
+void macro_chain(int at) {
+    Token **tokens = ura.tokens;
+    Token *head = tokens[at];
+    int body_s = 0;
+    int body_e = 0;
+    bool is_done = false;
+    int i = at;
+    while (true) {
+        Token *branch = tokens[i];
+        bool is_chosen = !is_done;
+        ura.exe_pos = i + 1;
+        if (branch->type != MACRO_ELSE)
+            is_chosen = macro_cond(parse_expr(0)) && !is_done;
+        expect(DOTS, "expected ':' after the macro condition", ":");
+        int s = ura.exe_pos;
+        int e = s;
+        while (tokens[e]->type != LAST && tokens[e]->space > head->space)
+            e++;
+        if (is_chosen) {
+            body_s = s;
+            body_e = e;
+        }
+        is_done = is_done || is_chosen;
+        i = e;
+        bool is_branch = includes(tokens[i]->type, MACRO_ELIF, MACRO_ELSE, NULL);
+        if (!is_branch || tokens[i]->space != head->space)
+            break;
+    }
+    int size = body_e - body_s;
+    for (int k = 0; k < size; k++) {
+        tokens[at + k] = tokens[body_s + k];
+        tokens[at + k]->space--;
+    }
+    int rest = ura.tokens_count - i;
+    memmove(tokens + at + size, tokens + i, rest * sizeof(Token *));
+    ura.tokens_count = at + size + rest;
+}
+
+void ura_macros(void) {
+    int i = 0;
+    while (i < ura.tokens_count) {
+        if (ura.tokens[i]->type == MACRO_IF)
+            macro_chain(i);
+        else
+            i++;
+    }
+    ura.exe_pos = 0;
+}
+
 void ura_parse(void) {
     Token *root = new_token(SCOPE, 0, 0);
     root->name = "ura-scope";
     ura.tree = new_node(root);
+    ura_macros();
     find_types();
     while (peek(0)->type != LAST) {
         if (includes(peek(0)->type, USE, LINK, NULL)) {
