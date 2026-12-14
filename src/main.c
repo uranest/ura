@@ -1780,35 +1780,19 @@ int main(int ac, char **av) {
         bool cond0 = is_help || is_version;
         if (cond0)
             exit(0);
-        if (strcmp2(arg, "-tokens")) {
-            ura.print_tokens = true;
-            continue;
-        }
-        if (strcmp2(arg, "-ast")) {
-            ura.print_tree = true;
-            continue;
-        }
-        if (strcmp2(arg, "-ucg")) {
-            ura.print_insts = true;
-            continue;
-        }
-        if (strcmp2(arg, "-ll")) {
-            ura.print_ll = true;
-            continue;
-        }
-        if (strcmp2(arg, "-oast")) {
-            ura.save_tree = true;
-            continue;
-        }
-        if (strcmp2(arg, "-oucg")) {
-            ura.save_insts = true;
-            continue;
-        }
-        if (strcmp2(arg, "-oll")) {
-            ura.save_ll = true;
-            continue;
-        }
-        // TODO: check this one, need to take the actual file name
+#define check_arg(str, value) \
+    if (strcmp2(arg, str)) {  \
+        value = true;         \
+        continue;             \
+    }
+        check_arg("-tokens", ura.print_tokens);
+        check_arg("-ast", ura.print_tree);
+        check_arg("-ucg", ura.print_insts);
+        check_arg("-ll", ura.print_ll);
+        check_arg("-oast", ura.save_tree);
+        check_arg("-oucg", ura.save_insts);
+        check_arg("-oll", ura.save_ll);
+
         ucg_fail("unknown flag %s", arg);
         ucg_help("ura main.ura -tokens -ast -ucg -ll -oast -oucg -oll");
     }
