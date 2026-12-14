@@ -143,8 +143,6 @@ typedef LLVMOpcode OpCode;
 #define eprint(...)      fputs(fmt(__VA_ARGS__), stderr)
 #define help(...)        fputs(fmt(__VA_ARGS__), stdout)
 
-// errors are collected, then ucg_report_errors prints them all
-// ucg_error: at buff[s..e] of ura.file. ucg_fail: not tied to a file
 #define ucg_add(...)          append(ucg.errors, ((UcgError){ __VA_ARGS__ }))
 #define ucg_error(_s, _e, ...) ucg_add(ura.file, _s, _e, fmt(__VA_ARGS__))
 #define ucg_token(t, ...)    ucg_add(t->file, t->s, t->e, fmt(__VA_ARGS__))
@@ -365,6 +363,7 @@ struct Token {
     bool is_value;
     bool is_rebind;
     bool is_method;
+    bool is_pub;
     Type op;
 
     Ucg *ucg;
@@ -585,6 +584,7 @@ Ucg *ucg_bloc(Type type, Ucg *base);
 Ucg *ucg_decl(Node *node);
 Ucg *ucg_dest(Node *left);
 Ucg *ucg_fn(char *name, Ucg *ret);
+Ucg *ucg_hold(Node *value);
 Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right);
 Ucg *ucg_new(Type type);
 Ucg *ucg_param(Ucg *fn, char *name, Ucg *type);
@@ -598,6 +598,8 @@ bool assert_access(Node *node);
 bool assert_address(Node *node);
 bool assert_attr(Node *node, Node *attr);
 bool assert_call(Node *node, Node *scope);
+bool assert_error(Token *token, char *msg, char *fix);
+bool assert_error_at(ucgFile *file, int s, int e, char *msg, char *fix);
 bool assert_found(Token *token, void *found, char *kind, char *fix);
 bool assert_loop(Node *node, Node *in);
 bool assert_match(Node *node);
@@ -606,6 +608,7 @@ bool assert_operator(Node *node, Node *fn);
 bool assert_receiver(Node *node);
 bool assert_struct(Node *node);
 bool assert_targs(Node *template, Node *args);
+bool assert_true(bool ok, Token *token, char *msg, char *fix);
 bool assert_value_if(Node *node);
 bool can_widen(Node *from, Node *to);
 bool ends_with(char *str, char *suffix);
@@ -660,6 +663,7 @@ void assert_enum(Node *node);
 void assert_fit(Node *literal, Node *type);
 void assert_jump(Node *node);
 void assert_operation(Node *node);
+void assert_pub(Node *node);
 void assert_return(Node *node, Node *fn);
 void assert_type(Node *value, Node *expected);
 void assert_unexpected(Token *token);
@@ -701,6 +705,7 @@ void ucg_add_drop(Ucg *var, Node *type);
 void ucg_body(Node *node, int start);
 void ucg_drop(Ucg *target, Node *type);
 void ucg_drop_from(int first);
+void ucg_drop_module(Node *module);
 void ucg_drop_until(Node *until, Ucg *moved);
 void ucg_end(Ucg *fn);
 void ucg_module(Node *node, char *prefix);

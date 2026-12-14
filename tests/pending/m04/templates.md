@@ -3,7 +3,6 @@
 ## index
 
 - 008 — template: sizeof of the type parameter
-- 014 — template: declared inside a function
 - 015 — templates: used outside the scope it is declared in
 - 016 — template: several functions in one template, each instance renames all of them; memory_alloc, memory_copy, memory_free
 - 017 — template: an array type as the type argument, sizeof(T) with T = char[]
@@ -15,7 +14,7 @@
 ```ura
 use "@/core"
 template<T>:
-    proto malloc(size i32) T[]
+    proto malloc(size u64) T[]
 
     struct Vec:
         arr T[]
@@ -27,21 +26,6 @@ fn main() i32:
     x.init()
     x.arr[3] = 7
     return x.arr[3]
-```
-
----
-
-## 014 — template: declared inside a function
-
-```ura
-use "@/core"
-fn main() i32:
-    template<T>:
-        struct Box:
-            value T
-    b Box<i32>
-    b.value = 4
-    return b.value
 ```
 
 ---

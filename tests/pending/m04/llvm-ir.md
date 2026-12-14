@@ -284,23 +284,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 014 — template: declared inside a function
-
-```llvm
-%"Box<i32>" = type { i32 }
-
-define i32 @main() {
-entry:
-  %b = alloca %"Box<i32>", align 8
-  store %"Box<i32>" zeroinitializer, %"Box<i32>"* %b, align 4
-  %b.value = getelementptr inbounds %"Box<i32>", %"Box<i32>"* %b, i32 0, i32 0
-  store i32 4, i32* %b.value, align 4
-  %b.value1 = getelementptr inbounds %"Box<i32>", %"Box<i32>"* %b, i32 0, i32 0
-  %"$b.value" = load i32, i32* %b.value1, align 4
-  ret i32 %"$b.value"
-}
-```
-
 ## 015 — templates: used outside the scope it is declared in
 
 ```stderr

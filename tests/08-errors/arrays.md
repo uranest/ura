@@ -1,0 +1,40 @@
+# 08-errors
+
+## index
+
+- 001 — lexer: an index with nothing in it
+- 002 — struct: destructor must return void
+
+---
+
+## 001 — lexer: an index with nothing in it
+
+```ura
+// error: Unexpected token
+
+fn main() i32:
+    arr i32[] = new<i32>(3)
+    x i32 = arr[]
+    return 0
+```
+
+---
+
+## 002 — struct: destructor must return void
+
+```ura
+// error: Destructor 'drop' returns void; drop the return type
+
+struct Box:
+    value i32
+
+
+operator drop(value &Box) i32:
+    return 0
+
+fn main() i32:
+    b Box
+    b.value = 1
+    return 0
+```
+

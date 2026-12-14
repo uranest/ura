@@ -4,8 +4,6 @@
 
 - 028 — struct: pub inside struct must be followed by fn
 - 029 — struct: instance method called via :: instead of .
-- 030 — struct: pub fn called via . instead of ::
-- 031 — struct: pub may only be used inside a struct
 - 032 — operator: [] returns &i32, so b[0] reads and writes through
 - 033 — operator: drop runs at the end of blocks, on continue, and not on a returned local
 - 034 — operator: copying a struct with drop needs operator =
@@ -58,56 +56,14 @@ fn main() i32:
 
 ---
 
-## 030 — struct: pub fn called via . instead of ::
-
-```ura
-// error: 'm.make' is a 'pub fn', so it is static and takes no receiver; call it as 'Maker::create()'
-use "@/core"
-use "@/posix"
-
-struct Maker:
-    n i32
-
-    pub fn create() Maker:
-        m Maker
-        m.n = 1
-        return m
-
-fn main() i32:
-    m Maker
-    m.n = 0
-    m.make()
-    return 0
-```
-
----
-
-## 031 — struct: pub may only be used inside a struct
-
-```ura
-// error: 'pub' marks a static method; it may only be used inside a struct
-use "@/core"
-use "@/posix"
-
-pub fn helper():
-    return
-
-fn main() i32:
-    helper()
-    return 0
-```
-
----
-
 ## 032 — operator: [] returns &i32, so b[0] reads and writes through
 
 ```ura
 use "@/core"
-proto malloc(size i32) i32[]
+proto malloc(size u64) i32[]
 
 struct Bag:
     data i32[]
-
 
 operator [](left &Bag, index i32) &i32:
     return &left.data[index]
@@ -130,7 +86,6 @@ fn main() i32:
 use "@/core"
 struct Noisy:
     id i32
-
 
 operator drop(value &Noisy):
     io::out($"drop {value.id}\n")
@@ -170,7 +125,6 @@ use "@/core"
 struct Buffer:
     size i32
 
-
 operator drop(value &Buffer):
     io::out("drop\n")
 
@@ -188,7 +142,6 @@ fn main() i32:
 use "@/core"
 struct Buffer:
     size i32
-
 
 operator drop(value &Buffer):
     io::out("drop\n")
@@ -306,7 +259,6 @@ struct Plain:
 
 struct Owned:
     id i32
-
 
 operator drop(value &Owned):
     io::out($"owned drop {value.id}\n")

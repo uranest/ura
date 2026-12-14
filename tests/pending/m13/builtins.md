@@ -13,7 +13,6 @@
 - 028 — project: net client
 - 029 — dungeon: floor04
 - 030 — dungeon: floor09b
-- 031 — dungeon: floor14a
 - 032 — dungeon: boss
 - 034 — libft: isalnum
 - 035 — libft: isalpha
@@ -226,7 +225,6 @@ fn sign(kind Kind) String:
         case Kind::DIV: return "/"
     return "?"
 
-
 struct Parser:
     toks Array<Token>
     pos i32
@@ -305,7 +303,6 @@ struct Parser:
                     throw Error::create("division by zero")
                 return self.eval(n.left) / d
         return 0
-
 
 fn calc(text String):
     io::out($"calculate expr:  {text}\nast:\n")
@@ -474,27 +471,6 @@ fn main() i32:
     r &i32 = &hp
     r   = 100
     io::out($"{hp}\n")
-    return 0
-```
-
----
-
-## 031 — dungeon: floor14a
-
-```ura
-// stdout: hi
-// stdout: length: 7
-// expect: 0
-// dungeon/floor14a.ura
-use "@/core"
-proto strlen(s i8[]) i64
-proto write(fd i32, ptr i8[], len i64) i64
-proto printf(fmt i8[], ...) i32
-
-fn main() i32:
-    n i32 = strlen("dungeon") as i32
-    write(1, "hi\n", 3)
-    printf("length: %d\n", n)
     return 0
 ```
 

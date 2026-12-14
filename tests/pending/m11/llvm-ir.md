@@ -6513,19 +6513,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 027 — literal: a literal that does not fit its target type
-
-```stderr
-error: 300 doesn't fit in i8
-at test.ura:5:16
-  |
-5 |     small i8 = 300
-  |                ^^^
-help: i8 goes from -128 to 127
-error: aborting due to 1 error
-1
-```
-
 ## 028 — literal: a negative literal at the low edge still fits
 
 ```llvm

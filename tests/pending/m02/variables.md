@@ -4,7 +4,6 @@
 
 - 128 — array: Array<T>: append, insert, pop, pop(index), first/last, resize, reverse
 - 129 — use: a package that doesn't exist
-- 130 — use: an error after a use points at the user's file and line
 - 131 — operator: bitwise & | ^ << >> on scalars, compound forms, & stays a ref before a type, >> closes nested templates
 - 132 — array: any integer type is an index, an unsigned one is zero-extended
 - 134 — as: a struct can't be cast, operator = converts it
@@ -52,20 +51,6 @@ use "@/core"
 use "@/nothing"
 
 fn main() i32:
-    return 0
-```
-
----
-
-## 130 — use: an error after a use points at the user's file and line
-
-```ura
-use "@/core"
-use "@/posix/string"
-
-fn main() i32:
-    a Array<i32>
-    a.append("text")
     return 0
 ```
 

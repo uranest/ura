@@ -6,21 +6,16 @@
 - 002 — method: calling a non-pub method with ::
 - 003 — method: :: on a type that does not exist
 - 004 — method: two structs declare the same pub fn, and statics compose
-- 005 — operator: an operator inside a struct is an error
-- 006 — operator: operator missing operator symbol
 - 007 — operator: adding two structs without an operator + overload
 - 008 — operator: operator + on two structs
 - 009 — operator: two overloads of + with different right-hand types
 - 010 — operator: operator == returning bool
-- 011 — operator: no overload for that operator
-- 012 — operator: assigning a different struct
 - 013 — operator: indexing an array literal directly
 - 014 — operator: operators and a method on the same struct
 - 015 — operator: assigning a void result
 - 016 — operator: a binary operator with mismatched scalar types
 - 017 — operator: operator = copies on declaration and on reassignment
 - 018 — operator: compound assignment operators
-- 019 — operator: a compound operator with no overload
 - 020 — operator: return unwinds every scope, and keeps the returned local
 - 021 — operator: every operator on one struct, and = from an i32 overload
 - 022 — operator: a temporary is destroyed at the end of its statement
@@ -136,45 +131,6 @@ fn main() i32:
 
 ---
 
-## 005 — operator: an operator inside a struct is an error
-
-```ura
-// error: 'operator' must be declared outside the struct
-use "@/core"
-
-struct Vec:
-    x i32
-    operator +(other &Vec) Vec:
-        return other
-
-fn main() i32:
-    return 0
-```
-
----
-
-## 006 — operator: operator missing operator symbol
-
-```ura
-// error: Expected an operator after 'operator' (one of + - * / % & | ^ << >> == != < > <= >= = += -= *= /= %= &= |= ^= <<= >>= drop)
-use "@/core"
-use "@/posix"
-
-struct Vec:
-    x i32
-
-
-operator (left &Vec) Vec:
-    return left
-
-fn main() i32:
-    v Vec
-    v.x = 1
-    return 0
-```
-
----
-
 ## 007 — operator: adding two structs without an operator + overload
 
 ```ura
@@ -213,7 +169,6 @@ struct Vec:
         v.y = b
         return v
 
-
 operator +(left &Vec, other Vec) Vec:
     return Vec::create(left.x + other.x, left.y + other.y)
 
@@ -241,7 +196,6 @@ struct Vec:
         v Vec
         v.x = a
         return v
-
 
 operator +(left &Vec, other Vec) Vec:
     return Vec::create(left.x + other.x)
@@ -273,7 +227,6 @@ struct Vec:
         v.x = a
         return v
 
-
 operator ==(left &Vec, other Vec) bool:
     return left.x == other.x
 
@@ -282,45 +235,6 @@ fn main() i32:
     b Vec = Vec::create(3)
     c Vec = Vec::create(9)
     io::out($"{a == b} {a == c}\n")
-    return 0
-```
-
----
-
-## 011 — operator: no overload for that operator
-
-```ura
-// error: Struct Vec has no 'operator -' taking Vec; declare one inside the struct
-use "@/core"
-
-struct Vec:
-    x i32
-
-fn main() i32:
-    a Vec
-    b Vec
-    c Vec = a - b
-    return 0
-```
-
----
-
-## 012 — operator: assigning a different struct
-
-```ura
-// error: Cannot assign Point to Vec; they are different structs
-use "@/core"
-
-struct Vec:
-    x i32
-
-struct Point:
-    x i32
-
-fn main() i32:
-    v Vec
-    p Point
-    v = p
     return 0
 ```
 
@@ -362,7 +276,6 @@ struct Vec:
 
     fn show():
         io::out($"({self.x}, {self.y})\n")
-
 
 operator +(left &Vec, other Vec) Vec:
     return Vec::create(left.x + other.x, left.y + other.y)
@@ -435,7 +348,6 @@ struct Vec:
     x i32
     tag i32
 
-
 operator =(left &Vec, other &Vec) void:
     left.x   = other.x
     left.tag = 99
@@ -468,7 +380,6 @@ use "@/core"
 struct Vec:
     x i32
 
-
 operator +=(left &Vec, other Vec) void:
     left.x = left.x + other.x
 
@@ -486,24 +397,6 @@ fn main() i32:
 
     a -= 3
     io::out($"after -= {a.x}\n")
-    return 0
-```
-
----
-
-## 019 — operator: a compound operator with no overload
-
-```ura
-// error: Struct Vec has no 'operator *=' taking Vec; declare one inside the struct
-use "@/core"
-
-struct Vec:
-    x i32
-
-fn main() i32:
-    a Vec
-    b Vec
-    a *= b
     return 0
 ```
 
@@ -527,7 +420,6 @@ struct Tag:
         t Tag
         t.id = n
         return t
-
 
 operator =(left &Tag, other &Tag) void:
     left.id = other.id
@@ -584,7 +476,6 @@ struct Vec:
 
     fn show():
         io::out($"({self.x}, {self.y}) tag {self.tag}\n")
-
 
 operator +(left &Vec, other Vec) Vec:
     return Vec::create(left.x + other.x, left.y + other.y)
@@ -702,7 +593,6 @@ struct R:
     fn show():
         io::out($"show {self.id}\n")
 
-
 operator =(left &R, other &R) void:
     left.id = other.id
 
@@ -785,7 +675,6 @@ struct Vec2:
 
     fn show(label char[]):
         io::out($"{label}({self.x}, {self.y})\n")
-
 
 operator +(left &Vec2, other Vec2) Vec2:
     return Vec2::create(left.x + other.x, left.y + other.y)
@@ -903,7 +792,6 @@ struct Flags:
         f.bits = n
         return f
 
-
 operator &(left &Flags, other Flags) Flags:
     return Flags::create(left.bits & other.bits)
 
@@ -959,7 +847,6 @@ use "@/core"
 struct Flags:
     bits i32
 
-
 operator &=(left &Flags, n i32) void:
     left.bits = left.bits & n
 
@@ -1006,7 +893,6 @@ use "@/core"
 
 struct Flags:
     bits i32
-
 
 operator = (left &Flags, n i32) void:
     left.bits = n

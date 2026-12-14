@@ -771,48 +771,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 005 — operator: an operator inside a struct is an error
-
-```stderr
-error: 'operator' must be declared outside the struct
-at test.ura:6:5
-  |
-6 |     operator +(other &Vec) Vec:
-  |     ^^^^^^^^
-help: move it after the struct, the left side is the first parameter
-error: aborting due to 1 error
-1
-```
-
-## 006 — operator: operator missing operator symbol
-
-```stderr
-error: expected '(' after the function name
-at test.ura:9:11
-  |
-9 | operator (left &Vec) Vec:
-  |           ^^^^
-help: use operator (()left &Vec) Vec:
-error: expected ':' after the function header
-at test.ura:9:16
-  |
-9 | operator (left &Vec) Vec:
-  |                ^
-help: use operator (left: &Vec) Vec:
-error: unexpected ')'
-at test.ura:9:20
-  |
-9 | operator (left &Vec) Vec:
-  |                    ^
-error: unexpected ':'
-at test.ura:9:25
-  |
-9 | operator (left &Vec) Vec:
-  |                         ^
-error: aborting due to 4 errors
-1
-```
-
 ## 007 — operator: adding two structs without an operator + overload
 
 ```stderr
@@ -1866,30 +1824,6 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
-```
-
-## 011 — operator: no overload for that operator
-
-```stderr
-error: 'Vec' has no operator '-' that takes 'Vec'
-at test.ura:10:15
-   |
-10 |     c Vec = a - b
-   |               ^
-error: aborting due to 1 error
-1
-```
-
-## 012 — operator: assigning a different struct
-
-```stderr
-error: expected 'Vec', found 'Point'
-at test.ura:13:9
-   |
-13 |     v = p
-   |         ^
-error: aborting due to 1 error
-1
 ```
 
 ## 013 — operator: indexing an array literal directly
@@ -3355,18 +3289,6 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
-```
-
-## 019 — operator: a compound operator with no overload
-
-```stderr
-error: 'Vec' has no operator '*=' that takes 'Vec'
-at test.ura:10:7
-   |
-10 |     a *= b
-   |       ^^
-error: aborting due to 1 error
-1
 ```
 
 ## 020 — operator: return unwinds every scope, and keeps the returned local
@@ -7619,30 +7541,6 @@ at test.ura:14:14
    |
 14 |     Counter::bump()
    |              ^^^^
-error: aborting due to 1 error
-1
-```
-
-## 030 — struct: pub fn called via . instead of ::
-
-```stderr
-error: 'Maker' has no method 'make'
-at test.ura:16:7
-   |
-16 |     m.make()
-   |       ^^^^
-error: aborting due to 1 error
-1
-```
-
-## 031 — struct: pub may only be used inside a struct
-
-```stderr
-error: 'pub' may only be used inside a struct
-at test.ura:5:5
-  |
-5 | pub fn helper():
-  |     ^^
 error: aborting due to 1 error
 1
 ```

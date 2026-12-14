@@ -3124,45 +3124,6 @@ endloop3:                                         ; preds = %if4.then, %while0
 }
 ```
 
-## 081 — tokenizer error: unknown character
-
-```stderr
-error: unknown character '`'
-at test.ura:5:15
-  |
-5 |     x i32 = 5 ` 3
-  |               ^
-help: remove it
-error: aborting due to 1 error
-1
-```
-
-## 082 — tokenizer error: unclosed string
-
-```stderr
-error: unclosed string
-at test.ura:5:14
-  |
-5 |     s i8[] = "abc
-  |              ^^^^
-help: use s i8[] = "abc"
-error: aborting due to 1 error
-1
-```
-
-## 083 — tokenizer error: unclosed character
-
-```stderr
-error: unclosed character
-at test.ura:5:14
-  |
-5 |     c char = 'a
-  |              ^^
-help: use c char = 'a'
-error: aborting due to 1 error
-1
-```
-
 ## 084 — tokenizer error: character with two letters
 
 ```stderr
@@ -3176,126 +3137,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 085 — tokenizer error: unknown escape
-
-```stderr
-error: unknown escape '\q'
-at test.ura:5:16
-  |
-5 |     s i8[] = "a\qb"
-  |                ^^
-help: the escapes are \n \t \r \0 \\ \" \'
-error: aborting due to 1 error
-1
-```
-
-## 086 — tokenizer error: unclosed comment
-
-```stderr
-error: unclosed comment
-at test.ura:5:5
-  |
-5 |     /* this never ends
-  |     ^^
-help: add */ to close it
-error: aborting due to 1 error
-1
-```
-
-## 087 — tokenizer error: number too big for i32
-
-```stderr
-error: 99999999999 doesn't fit in i32
-at test.ura:5:13
-  |
-5 |     x i32 = 99999999999
-  |             ^^^^^^^^^^^
-help: i32 goes from -2147483648 to 2147483647
-error: aborting due to 1 error
-1
-```
-
-## 088 — tokenizer: indentation that is not a multiple of 4 works
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  store i32 7, i32* %a, align 4
-  br label %if0
-
-if0:                                              ; preds = %entry
-  %"$a" = load i32, i32* %a, align 4
-  %EQ = icmp eq i32 %"$a", 7
-  br i1 %EQ, label %if0.then, label %endif
-
-if0.then:                                         ; preds = %if0
-  %"$a1" = load i32, i32* %a, align 4
-  ret i32 %"$a1"
-
-endif:                                            ; preds = %if0
-  ret i32 0
-}
-```
-
-## 089 — tokenizer error: two errors in one file: both are shown
-
-```stderr
-error: unknown character '`'
-at test.ura:5:15
-  |
-5 |     x i32 = 5 ` 3
-  |               ^
-help: remove it
-error: unknown character '@'
-at test.ura:6:15
-  |
-6 |     y i32 = 2 @ 1
-  |               ^
-help: remove it
-error: aborting due to 2 errors
-1
-```
-
-## 090 — parser error: missing : after a function header
-
-```stderr
-error: expected ':' after the function header
-at test.ura:4:11
-  |
-4 | fn main() i32
-  |           ^^^
-help: use fn main() i32:
-error: aborting due to 1 error
-1
-```
-
-## 091 — parser error: missing ( after a function name
-
-```stderr
-error: expected '(' after the function name
-at test.ura:4:9
-  |
-4 | fn main i32:
-  |         ^^^
-help: use fn main() i32:
-error: aborting due to 1 error
-1
-```
-
-## 092 — parser error: missing ) after the parameters
-
-```stderr
-error: expected ')' after the parameters
-at test.ura:4:21
-  |
-4 | fn add(a i32, b i32 i32:
-  |                     ^^^
-help: use fn add(a i32, b i32) i32:
-error: aborting due to 1 error
-1
-```
-
 ## 093 — parser error: a function with no name
 
 ```stderr
@@ -3305,84 +3146,6 @@ at test.ura:4:4
 4 | fn () i32:
   |    ^
 help: use fn name() i32:
-error: aborting due to 1 error
-1
-```
-
-## 094 — parser error: a parameter with no type
-
-```stderr
-error: parameter 'a' has no type
-at test.ura:4:10
-  |
-4 | fn twice(a) i32:
-  |          ^
-help: like: a i32
-error: aborting due to 1 error
-1
-```
-
-## 095 — parser error: missing : after an if condition
-
-```stderr
-error: expected ':' after the if condition
-at test.ura:6:12
-  |
-6 |     if x > 1
-  |            ^
-help: use if x > 1:
-error: aborting due to 1 error
-1
-```
-
-## 096 — parser error: missing : after a while condition
-
-```stderr
-error: expected ':' after the while condition
-at test.ura:6:15
-  |
-6 |     while i < 3
-  |               ^
-help: use while i < 3:
-error: aborting due to 1 error
-1
-```
-
-## 097 — parser error: else with a condition
-
-```stderr
-error: else has no condition
-at test.ura:8:5
-  |
-8 |     else x > 1:
-  |     ^^^^
-help: use elif x > 1:
-error: aborting due to 1 error
-1
-```
-
-## 098 — parser error: elif without an if
-
-```stderr
-error: elif without an if before it
-at test.ura:6:5
-  |
-6 |     elif x == 1:
-  |     ^^^^
-help: use if x == 1:
-error: aborting due to 1 error
-1
-```
-
-## 099 — parser error: unclosed (
-
-```stderr
-error: expected ')' to close this '('
-at test.ura:5:18
-  |
-5 |     x i32 = (1 + 2
-  |                  ^
-help: use x i32 = (1 + 2)
 error: aborting due to 1 error
 1
 ```
@@ -3407,45 +3170,6 @@ at test.ura:4:15
   |
 4 |     x i32 = 1 +
   |               ^
-error: aborting due to 1 error
-1
-```
-
-## 102 — parser error: unclosed ( in a call
-
-```stderr
-error: expected ')' to close the call to 'add'
-at test.ura:8:19
-  |
-8 |     return add(1, 2
-  |                   ^
-help: use return add(1, 2)
-error: aborting due to 1 error
-1
-```
-
-## 103 — name error: undeclared variable
-
-```stderr
-error: undeclared variable 'y'
-at test.ura:6:12
-  |
-6 |     return y
-  |            ^
-help: did you mean 'x'?
-error: aborting due to 1 error
-1
-```
-
-## 104 — name error: a typo in a variable name
-
-```stderr
-error: undeclared variable 'cuont'
-at test.ura:6:12
-  |
-6 |     return cuont
-  |            ^^^^^
-help: did you mean 'count'?
 error: aborting due to 1 error
 1
 ```
@@ -3488,45 +3212,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 108 — name error: undeclared function
-
-```stderr
-error: no function named 'foo'
-at test.ura:4:12
-  |
-4 |     return foo()
-  |            ^^^
-error: aborting due to 1 error
-1
-```
-
-## 109 — name error: a typo in a function name
-
-```stderr
-error: no function named 'ad'
-at test.ura:8:12
-  |
-8 |     return ad(1, 2)
-  |            ^^
-help: did you mean 'add'?
-error: aborting due to 1 error
-1
-```
-
-## 110 — name error: wrong number of arguments
-
-```stderr
-error: 'add' takes 2 arguments, not 1
-at test.ura:8:12
-  |
-8 |     return add(1)
-  |            ^^^
-help: fn add(a i32, b i32) i32
-declared at test.ura:3
-error: aborting due to 1 error
-1
-```
-
 ## 111 — name error: a function declared twice
 
 ```stderr
@@ -3537,92 +3222,6 @@ at test.ura:6:4
   |    ^
 error: aborting due to 1 error
 1
-```
-
-## 112 — name error: break outside a loop
-
-```stderr
-error: break outside a loop or match
-at test.ura:5:5
-  |
-5 |     break
-  |     ^^^^^
-help: break only works inside a while or a match
-error: aborting due to 1 error
-1
-```
-
-## 113 — name error: continue outside a loop
-
-```stderr
-error: continue outside a loop
-at test.ura:6:9
-  |
-6 |         continue
-  |         ^^^^^^^^
-help: continue only works inside a while
-error: aborting due to 1 error
-1
-```
-
-## 114 — name error: calling a variable
-
-```stderr
-error: 'x' is a variable, not a function
-at test.ura:5:12
-  |
-5 |     return x()
-  |            ^
-error: aborting due to 1 error
-1
-```
-
-## 115 — tokenizer: unexpected character
-
-```stderr
-error: unknown character '`'
-at test.ura:3:15
-  |
-3 |     x i32 = 5 `
-  |               ^
-help: remove it
-error: aborting due to 1 error
-1
-```
-
-## 116 — tokenizer: unterminated character
-
-```stderr
-error: unclosed character
-at test.ura:3:12
-  |
-3 |     c i8 = 'a
-  |            ^^
-help: use c i8 = 'a'
-error: aborting due to 1 error
-1
-```
-
-## 117 — tokenizer: empty character
-
-```llvm
-define i32 @main() {
-entry:
-  %c = alloca i8, align 1
-  store i8 0, i8* %c, align 1
-  br label %if0
-
-if0:                                              ; preds = %entry
-  %"$c" = load i8, i8* %c, align 1
-  %EQ = icmp eq i8 %"$c", 0
-  br i1 %EQ, label %if0.then, label %endif
-
-if0.then:                                         ; preds = %if0
-  ret i32 0
-
-endif:                                            ; preds = %if0
-  ret i32 1
-}
 ```
 
 ## 118 — tokenizer: character with two letters
@@ -3638,19 +3237,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 119 — tokenizer: integer too big for i32
-
-```stderr
-error: 99999999999 doesn't fit in i32
-at test.ura:3:13
-  |
-3 |     x i32 = 99999999999
-  |             ^^^^^^^^^^^
-help: i32 goes from -2147483648 to 2147483647
-error: aborting due to 1 error
-1
-```
-
 ## 120 — functions: missing name
 
 ```stderr
@@ -3660,44 +3246,6 @@ at test.ura:2:4
 2 | fn () i32:
   |    ^
 help: use fn name() i32:
-error: aborting due to 1 error
-1
-```
-
-## 121 — functions: unclosed parameters
-
-```stderr
-error: expected ')' after the parameters
-at test.ura:2:13
-  |
-2 | fn add(a i32:
-  |             ^
-help: use fn add(a i32):
-error: aborting due to 1 error
-1
-```
-
-## 122 — functions: parameter without a type
-
-```stderr
-error: parameter 'a' has no type
-at test.ura:2:6
-  |
-2 | fn f(a) i32:
-  |      ^
-help: like: a i32
-error: aborting due to 1 error
-1
-```
-
-## 123 — functions: missing comma between parameters
-
-```stderr
-error: expected ',' between parameters
-at test.ura:2:12
-  |
-2 | fn f(a i32 b i32) i32:
-  |            ^
 error: aborting due to 1 error
 1
 ```
@@ -3787,18 +3335,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 131 — structs: dot on a non-struct
-
-```stderr
-error: 'a' is 'i32', not a struct
-at test.ura:4:12
-  |
-4 |     return a.b
-  |            ^
-error: aborting due to 1 error
-1
-```
-
 ## 132 — variables: unknown type
 
 ```stderr
@@ -3837,32 +3373,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 135 — variables: used outside its block
-
-```stderr
-error: undeclared variable 'x'
-at test.ura:5:12
-  |
-5 |     return x
-  |            ^
-help: declare it first, like: x i32 = 0
-error: aborting due to 1 error
-1
-```
-
-## 136 — variables: assigned without a declaration
-
-```stderr
-error: undeclared variable 'x'
-at test.ura:3:5
-  |
-3 |     x = 5
-  |     ^
-help: declare it first, like: x i32 = 0
-error: aborting due to 1 error
-1
-```
-
 ## 137 — expressions: missing operand
 
 ```stderr
@@ -3871,31 +3381,6 @@ at test.ura:3:15
   |
 3 |     a i32 = 1 +
   |               ^
-error: aborting due to 1 error
-1
-```
-
-## 138 — expressions: unclosed parenthesis
-
-```stderr
-error: expected ')' to close this '('
-at test.ura:3:18
-  |
-3 |     a i32 = (1 + 2
-  |                  ^
-help: use a i32 = (1 + 2)
-error: aborting due to 1 error
-1
-```
-
-## 139 — expressions: unexpected parenthesis
-
-```stderr
-error: unexpected ')'
-at test.ura:3:18
-  |
-3 |     a i32 = 1 + 2)
-  |                  ^
 error: aborting due to 1 error
 1
 ```
@@ -3936,100 +3421,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 143 — expressions: add a number and a string
-
-```stderr
-error: can't apply '+' to 'i32' and 'String'
-at test.ura:3:14
-  |
-3 |     return 1 + "a"
-  |              ^
-error: expected 'i32', found 'String'
-at test.ura:3:16
-  |
-3 |     return 1 + "a"
-  |                ^^^
-error: aborting due to 2 errors
-1
-```
-
-## 144 — expressions: and on numbers
-
-```stderr
-error: expected 'bool', found 'i32'
-at test.ura:3:8
-  |
-3 |     if 1 and 2:
-  |        ^
-error: aborting due to 1 error
-1
-```
-
-## 145 — calls: unknown function
-
-```stderr
-error: no function named 'zz'
-at test.ura:3:12
-  |
-3 |     return zz()
-  |            ^^
-error: aborting due to 1 error
-1
-```
-
-## 146 — calls: too many arguments
-
-```stderr
-error: 'f' takes 1 argument, not 2
-at test.ura:6:12
-  |
-6 |     return f(1, 2)
-  |            ^
-help: fn f(a i32) i32
-declared at test.ura:1
-error: aborting due to 1 error
-1
-```
-
-## 147 — calls: wrong argument type
-
-```stderr
-error: expected 'i32', found 'String'
-at test.ura:6:14
-  |
-6 |     return f("a")
-  |              ^^^
-help: fn f(a i32) i32
-declared at test.ura:1
-error: aborting due to 1 error
-1
-```
-
-## 148 — calls: missing comma between arguments
-
-```stderr
-error: expected ',' between arguments
-at test.ura:6:16
-  |
-6 |     return f(1 2)
-  |                ^
-error: aborting due to 1 error
-1
-```
-
-## 149 — calls: unclosed call
-
-```stderr
-error: expected ')' to close the call to 'f'
-at test.ura:6:18
-  |
-6 |     x i32 = f(1, 2
-  |                  ^
-help: use x i32 = f(1, 2)
-error: aborting due to 1 error
-1
-```
-
 ## 150 — calls: trailing comma
 
 ```stderr
@@ -4042,18 +3433,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 151 — calls: call a variable
-
-```stderr
-error: 'a' is a variable, not a function
-at test.ura:4:12
-  |
-4 |     return a()
-  |            ^
-error: aborting due to 1 error
-1
-```
-
 ## 152 — calls: use a void result
 
 ```stderr
@@ -4062,18 +3441,6 @@ at test.ura:6:13
   |
 6 |     x i32 = v()
   |             ^
-error: aborting due to 1 error
-1
-```
-
-## 153 — types: string into i8
-
-```stderr
-error: expected 'i8', found 'String'
-at test.ura:3:12
-  |
-3 |     x i8 = "a"
-  |            ^^^
 error: aborting due to 1 error
 1
 ```
@@ -4102,170 +3469,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 156 — types: number too big for i8
-
-```stderr
-error: 300 doesn't fit in i8
-at test.ura:3:12
-  |
-3 |     x i8 = 300
-  |            ^^^
-help: i8 goes from -128 to 127
-error: aborting due to 1 error
-1
-```
-
-## 157 — types: wrong return type
-
-```stderr
-error: expected 'i32', found 'String'
-at test.ura:3:12
-  |
-3 |     return "a"
-  |            ^^^
-error: aborting due to 1 error
-1
-```
-
-## 158 — types: value returned from a void fn
-
-```stderr
-error: expected 'void', found 'i32'
-at test.ura:3:12
-  |
-3 |     return 1
-  |            ^
-error: aborting due to 1 error
-1
-```
-
-## 159 — types: bare return in a fn with a type
-
-```stderr
-error: 'f' must return a value of type 'i32'
-at test.ura:3:5
-  |
-3 |     return
-  |     ^^^^^^
-error: aborting due to 1 error
-1
-```
-
-## 160 — types: number as an if condition
-
-```stderr
-error: expected 'bool', found 'i32'
-at test.ura:3:8
-  |
-3 |     if 5:
-  |        ^
-error: aborting due to 1 error
-1
-```
-
-## 161 — types: number as a while condition
-
-```stderr
-error: expected 'bool', found 'i32'
-at test.ura:4:11
-  |
-4 |     while a:
-  |           ^
-help: write 'a != 0'
-error: aborting due to 1 error
-1
-```
-
-## 162 — control flow: continue outside a loop
-
-```stderr
-error: continue outside a loop
-at test.ura:3:5
-  |
-3 |     continue
-  |     ^^^^^^^^
-help: continue only works inside a while
-error: aborting due to 1 error
-1
-```
-
-## 163 — control flow: elif without if
-
-```stderr
-error: elif without an if before it
-at test.ura:3:5
-  |
-3 |     elif True:
-  |     ^^^^
-help: use if True:
-error: aborting due to 1 error
-1
-```
-
-## 164 — control flow: else without if
-
-```stderr
-error: else without an if before it
-at test.ura:3:5
-  |
-3 |     else:
-  |     ^^^^
-error: aborting due to 1 error
-1
-```
-
-## 165 — control flow: missing colon after if
-
-```stderr
-error: expected ':' after the if condition
-at test.ura:4:12
-  |
-4 |     if a > 1
-  |            ^
-help: use if a > 1:
-error: aborting due to 1 error
-1
-```
-
-## 166 — control flow: missing colon after elif
-
-```stderr
-error: expected ':' after the elif condition
-at test.ura:6:14
-  |
-6 |     elif a > 0
-  |              ^
-help: use elif a > 0:
-error: aborting due to 1 error
-1
-```
-
-## 167 — control flow: missing colon after else
-
-```stderr
-error: expected ':' after else
-at test.ura:6:5
-  |
-6 |     else
-  |     ^^^^
-help: use else:
-error: aborting due to 1 error
-1
-```
-
-## 168 — control flow: missing colon after while
-
-```stderr
-error: expected ':' after the while condition
-at test.ura:4:15
-  |
-4 |     while a > 0
-  |               ^
-help: use while a > 0:
-error: aborting due to 1 error
-1
-```
-
 ## 169 — control flow: if without a condition
 
 ```stderr
@@ -4276,100 +3479,6 @@ at test.ura:3:5
   |     ^^
 error: aborting due to 1 error
 1
-```
-
-## 170 — control flow: else with a condition
-
-```stderr
-error: else has no condition
-at test.ura:6:5
-  |
-6 |     else a > 0:
-  |     ^^^^
-help: use elif a > 0:
-error: aborting due to 1 error
-1
-```
-
-## 171 — recovery: three analysis errors
-
-```stderr
-error: undeclared variable 'zz'
-at test.ura:3:13
-  |
-3 |     a i32 = zz
-  |             ^^
-help: did you mean 'a'?
-error: undeclared variable 'u'
-at test.ura:4:13
-  |
-4 |     b i32 = u.x
-  |             ^
-help: did you mean 'a'?
-error: no function named 'yy'
-at test.ura:5:12
-  |
-5 |     return yy()
-  |            ^^
-error: aborting due to 3 errors
-1
-```
-
-## 172 — recovery: two syntax errors in two functions
-
-```stderr
-error: expected ':' after the function header
-at test.ura:2:8
-  |
-2 | fn f() i32
-  |        ^^^
-help: use fn f() i32:
-error: expected ')' to close this '('
-at test.ura:6:13
-  |
-6 |     return (2
-  |             ^
-help: use return (2)
-error: aborting due to 2 errors
-1
-```
-
-## 173 — diagnostics: error past line 9
-
-```stderr
-error: undeclared variable 'zz'
-at test.ura:12:12
-   |
-12 |     return zz
-   |            ^^
-help: did you mean 'a'?
-error: aborting due to 1 error
-1
-```
-
-## 174 — function: bare return in a void function
-
-```llvm
-define void @foo(i32 %0) {
-entry:
-  %a = alloca i32, align 4
-  store i32 %0, i32* %a, align 4
-  ret void
-}
-
-define void @foo.1(i1 %0) {
-entry:
-  %a = alloca i1, align 1
-  store i1 %0, i1* %a, align 1
-  ret void
-}
-
-define i32 @main() {
-entry:
-  call void @foo(i32 1)
-  call void @foo.1(i1 true)
-  ret i32 7
-}
 ```
 
 ## 175 — type: compound assignment/unary operator
@@ -4394,88 +3503,6 @@ entry:
   %"$a4" = load i32, i32* %a, align 4
   %MOD = srem i32 %"$a4", 3
   store i32 %MOD, i32* %a, align 4
-  ret i32 0
-}
-```
-
-## 176 — type: boolean type
-
-```llvm
-define i32 @main() {
-entry:
-  %flag = alloca i1, align 1
-  store i1 true, i1* %flag, align 1
-  br label %if0
-
-if0:                                              ; preds = %entry
-  %"$flag" = load i1, i1* %flag, align 1
-  br i1 %"$flag", label %if0.then, label %endif
-
-if0.then:                                         ; preds = %if0
-  ret i32 1
-
-endif:                                            ; preds = %if0
-  ret i32 0
-}
-```
-
-## 177 — builtin: puts: simple messages, char comparison on hero grade
-
-```llvm
-@str = private unnamed_addr constant [28 x i8] c"S-rank hero \E2\80\94 unstoppable\00", align 1
-@str.1 = private unnamed_addr constant [14 x i8] c"keep training\00", align 1
-
-declare i32 @puts(i8*)
-
-define i1 @is_s_rank(i8 %0) {
-entry:
-  %grade = alloca i8, align 1
-  store i8 %0, i8* %grade, align 1
-  %"$grade" = load i8, i8* %grade, align 1
-  %EQ = icmp eq i8 %"$grade", 83
-  ret i1 %EQ
-}
-
-define i32 @main() {
-entry:
-  %grade = alloca i8, align 1
-  store i8 83, i8* %grade, align 1
-  br label %if0
-
-if0:                                              ; preds = %entry
-  %"$grade" = load i8, i8* %grade, align 1
-  %call.is_s_rank = call i1 @is_s_rank(i8 %"$grade")
-  br i1 %call.is_s_rank, label %if0.then, label %else1
-
-if0.then:                                         ; preds = %if0
-  %call.puts = call i32 @puts(i8* getelementptr inbounds ([28 x i8], [28 x i8]* @str, i32 0, i32 0))
-  br label %endif
-
-else1:                                            ; preds = %if0
-  %call.puts1 = call i32 @puts(i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.1, i32 0, i32 0))
-  br label %endif
-
-endif:                                            ; preds = %else1, %if0.then
-  ret i32 0
-}
-```
-
-## 178 — builtin: proto printf: hello world with a format string
-
-```llvm
-@str = private unnamed_addr constant [13 x i8] c"hello %s %d\0A\00", align 1
-
-declare i32 @printf(i8*, ...)
-
-define i32 @main() {
-entry:
-  %s = alloca i8*, align 8
-  %arr = alloca [4 x i8], align 1
-  store [4 x i8] c"ura\00", [4 x i8]* %arr, align 1
-  %0 = getelementptr inbounds [4 x i8], [4 x i8]* %arr, i32 0, i32 0
-  store i8* %0, i8** %s, align 8
-  %"$s" = load i8*, i8** %s, align 8
-  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str, i32 0, i32 0), i8* %"$s", i32 42)
   ret i32 0
 }
 ```
@@ -6464,102 +5491,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 186 — function: return an integer literal
-
-```llvm
-define i32 @main() {
-entry:
-  ret i32 42
-}
-```
-
-## 187 — function: declare a variable and return it
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  store i32 7, i32* %a, align 4
-  %"$a" = load i32, i32* %a, align 4
-  ret i32 %"$a"
-}
-```
-
-## 188 — function: function parameters and a direct call
-
-```llvm
-define i32 @add(i32 %0, i32 %1) {
-entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  store i32 %0, i32* %a, align 4
-  store i32 %1, i32* %b, align 4
-  %"$a" = load i32, i32* %a, align 4
-  %"$b" = load i32, i32* %b, align 4
-  %ADD = add i32 %"$a", %"$b"
-  ret i32 %ADD
-}
-
-define i32 @main() {
-entry:
-  %call.add = call i32 @add(i32 40, i32 2)
-  ret i32 %call.add
-}
-```
-
-## 189 — function: forward reference: call a function declared later
-
-```llvm
-define i32 @main() {
-entry:
-  %call.dbl = call i32 @dbl(i32 21)
-  ret i32 %call.dbl
-}
-
-define i32 @dbl(i32 %0) {
-entry:
-  %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
-  %"$n" = load i32, i32* %n, align 4
-  %"$n1" = load i32, i32* %n, align 4
-  %ADD = add i32 %"$n", %"$n1"
-  ret i32 %ADD
-}
-```
-
-## 190 — function: a call used as an argument to another call
-
-```llvm
-define i32 @square(i32 %0) {
-entry:
-  %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
-  %"$n" = load i32, i32* %n, align 4
-  %"$n1" = load i32, i32* %n, align 4
-  %MUL = mul i32 %"$n", %"$n1"
-  ret i32 %MUL
-}
-
-define i32 @add(i32 %0, i32 %1) {
-entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  store i32 %0, i32* %a, align 4
-  store i32 %1, i32* %b, align 4
-  %"$a" = load i32, i32* %a, align 4
-  %"$b" = load i32, i32* %b, align 4
-  %ADD = add i32 %"$a", %"$b"
-  ret i32 %ADD
-}
-
-define i32 @main() {
-entry:
-  %call.square = call i32 @square(i32 5)
-  %call.add = call i32 @add(i32 %call.square, i32 3)
-  ret i32 %call.add
-}
-```
-
 ## 191 — function: value parameters: take_damage
 
 ```llvm
@@ -6857,31 +5788,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 192 — function: a by-value parameter does not change the caller
-
-```llvm
-define i32 @inc(i32 %0) {
-entry:
-  %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
-  %"$n" = load i32, i32* %n, align 4
-  %ADD = add i32 %"$n", 1
-  store i32 %ADD, i32* %n, align 4
-  %"$n1" = load i32, i32* %n, align 4
-  ret i32 %"$n1"
-}
-
-define i32 @main() {
-entry:
-  %n = alloca i32, align 4
-  store i32 5, i32* %n, align 4
-  %"$n" = load i32, i32* %n, align 4
-  %call.inc = call i32 @inc(i32 %"$n")
-  %"$n1" = load i32, i32* %n, align 4
-  ret i32 %"$n1"
-}
-```
-
 ## 193 — function: redeclaring a function
 
 ```stderr
@@ -6890,18 +5796,6 @@ at test.ura:7:4
   |
 7 | fn dup() i32:
   |    ^^^
-error: aborting due to 1 error
-1
-```
-
-## 194 — function: calling a function that does not exist
-
-```stderr
-error: no function named 'bar'
-at test.ura:5:12
-  |
-5 |     return bar(3)
-  |            ^^^
 error: aborting due to 1 error
 1
 ```
@@ -6942,20 +5836,6 @@ at test.ura:4:15
   |
 4 | fn add(a i32, a i32) i32:
   |               ^
-error: aborting due to 1 error
-1
-```
-
-## 198 — function: a variadic call missing its required arguments
-
-```stderr
-error: 'printf' takes at least 1 argument, not 0
-at test.ura:7:5
-  |
-7 |     printf()
-  |     ^^^^^^
-help: proto printf(fmt i8[], ...) i32
-declared at test.ura:3
 error: aborting due to 1 error
 1
 ```
@@ -7251,32 +6131,6 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 ```
 
-## 200 — lexer: unterminated string literal
-
-```stderr
-error: unclosed string
-at test.ura:5:12
-  |
-5 |     output("hello)
-  |            ^^^^^^^
-help: use output("hello)"
-error: aborting due to 1 error
-1
-```
-
-## 201 — lexer: unterminated character literal
-
-```stderr
-error: unclosed character
-at test.ura:5:14
-  |
-5 |     c char = 'a
-  |              ^^
-help: use c char = 'a'
-error: aborting due to 1 error
-1
-```
-
 ## 202 — lexer: unterminated block comment
 
 ```stderr
@@ -7290,19 +6144,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 203 — lexer: an unexpected character
-
-```stderr
-error: unknown character '#'
-at test.ura:5:15
-  |
-5 |     a i32 = 5 # 1
-  |               ^
-help: remove it
-error: aborting due to 1 error
-1
-```
-
 ## 204 — lexer: an unknown escape sequence
 
 ```stderr
@@ -7312,31 +6153,6 @@ at test.ura:5:15
 5 |     c char = '\q'
   |               ^^
 help: the escapes are \n \t \r \0 \\ \" \'
-error: aborting due to 1 error
-1
-```
-
-## 205 — lexer: as with no type after it
-
-```stderr
-error: expected a type after 'as'
-at test.ura:5:15
-  |
-5 |     a i32 = 5 as
-  |               ^^
-error: aborting due to 1 error
-1
-```
-
-## 206 — lexer: a call with no closing parenthesis
-
-```stderr
-error: expected ')' to close the call to 'add'
-at test.ura:8:20
-  |
-8 |     x i32 = add(1, 2
-  |                    ^
-help: use x i32 = add(1, 2)
 error: aborting due to 1 error
 1
 ```
@@ -7686,18 +6502,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 214 — lexer: an unexpected token in an expression
-
-```stderr
-error: unexpected '*'
-at test.ura:5:13
-  |
-5 |     x i32 = *
-  |             ^
-error: aborting due to 1 error
-1
-```
-
 ## 215 — lexer: member access with no member name after .
 
 ```stderr
@@ -7708,28 +6512,6 @@ at test.ura:11:6
    |      ^
 error: aborting due to 1 error
 1
-```
-
-## 216 — literal: bool literals: declare, zero-init, bool function, reassign
-
-```llvm
-define i1 @flag() {
-entry:
-  ret i1 true
-}
-
-define i32 @main() {
-entry:
-  %b = alloca i1, align 1
-  %c = alloca i1, align 1
-  %d = alloca i1, align 1
-  %call.flag = call i1 @flag()
-  store i1 %call.flag, i1* %b, align 1
-  store i1 false, i1* %c, align 1
-  store i1 false, i1* %d, align 1
-  store i1 true, i1* %c, align 1
-  ret i32 9
-}
 ```
 
 ## 217 — literal: char literals: declare, print, escapes, in a function
@@ -9206,40 +7988,6 @@ declare i32 @dprintf(i32, i8*, ...)
 declare void @exit(i32)
 ```
 
-## 221 — operator: arithmetic with precedence (2*3 + 20/4 - 1)
-
-```llvm
-define i32 @main() {
-entry:
-  ret i32 10
-}
-```
-
-## 222 — operator: reassign an existing variable (2*10 + 3)
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  store i32 2, i32* %a, align 4
-  %"$a" = load i32, i32* %a, align 4
-  %MUL = mul i32 %"$a", 10
-  %ADD = add i32 %MUL, 3
-  store i32 %ADD, i32* %a, align 4
-  %"$a1" = load i32, i32* %a, align 4
-  ret i32 %"$a1"
-}
-```
-
-## 223 — operator: modulo
-
-```llvm
-define i32 @main() {
-entry:
-  ret i32 2
-}
-```
-
 ## 224 — operator: all comparison ops on hero/enemy stats
 
 ```llvm
@@ -9807,57 +8555,6 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
-```
-
-## 225 — operator: comparisons produce bools (with precedence)
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  %t = alloca i1, align 1
-  %u = alloca i1, align 1
-  %v = alloca i1, align 1
-  %w = alloca i1, align 1
-  %x = alloca i1, align 1
-  %y = alloca i1, align 1
-  %z = alloca i1, align 1
-  %m = alloca i1, align 1
-  store i32 5, i32* %a, align 4
-  store i32 9, i32* %b, align 4
-  %"$a" = load i32, i32* %a, align 4
-  %"$b" = load i32, i32* %b, align 4
-  %LT = icmp slt i32 %"$a", %"$b"
-  store i1 %LT, i1* %t, align 1
-  %"$a1" = load i32, i32* %a, align 4
-  %EQ = icmp eq i32 %"$a1", 5
-  store i1 %EQ, i1* %u, align 1
-  %"$b2" = load i32, i32* %b, align 4
-  %"$a3" = load i32, i32* %a, align 4
-  %NQ = icmp ne i32 %"$b2", %"$a3"
-  store i1 %NQ, i1* %v, align 1
-  %"$b4" = load i32, i32* %b, align 4
-  %GE = icmp sge i32 %"$b4", 9
-  store i1 %GE, i1* %w, align 1
-  %"$a5" = load i32, i32* %a, align 4
-  %LE = icmp sle i32 %"$a5", 4
-  store i1 %LE, i1* %x, align 1
-  %"$a6" = load i32, i32* %a, align 4
-  %"$b7" = load i32, i32* %b, align 4
-  %GT = icmp sgt i32 %"$a6", %"$b7"
-  store i1 %GT, i1* %y, align 1
-  %"$a8" = load i32, i32* %a, align 4
-  %EQ9 = icmp eq i32 %"$a8", 5
-  store i1 %EQ9, i1* %z, align 1
-  %"$a10" = load i32, i32* %a, align 4
-  %ADD = add i32 %"$a10", 1
-  %"$b11" = load i32, i32* %b, align 4
-  %MUL = mul i32 %"$b11", 2
-  %LT12 = icmp slt i32 %ADD, %MUL
-  store i1 %LT12, i1* %m, align 1
-  ret i32 3
-}
 ```
 
 ## 226 — operator: compound assignment += -= *= /= %=
@@ -12895,111 +11592,6 @@ error: aborting due to 2 errors
 1
 ```
 
-## 242 — proto: a string passed to a fn with an i8[] param
-
-```llvm
-@str = private unnamed_addr constant [7 x i8] c"hi %s\0A\00", align 1
-@str.1 = private unnamed_addr constant [4 x i8] c"ura\00", align 1
-
-declare i32 @printf(i8*, ...)
-
-define void @greet(i8* %0) {
-entry:
-  %name = alloca i8*, align 8
-  store i8* %0, i8** %name, align 8
-  %"$name" = load i8*, i8** %name, align 8
-  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str, i32 0, i32 0), i8* %"$name")
-  ret void
-}
-
-define i32 @main() {
-entry:
-  call void @greet(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.1, i32 0, i32 0))
-  ret i32 0
-}
-```
-
-## 243 — variables: unary minus on a variable and a parameter
-
-```llvm
-define i32 @neg(i32 %0) {
-entry:
-  %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
-  %"$n" = load i32, i32* %n, align 4
-  %NEG = sub i32 0, %"$n"
-  ret i32 %NEG
-}
-
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  store i32 5, i32* %a, align 4
-  %"$a" = load i32, i32* %a, align 4
-  %NEG = sub i32 0, %"$a"
-  store i32 %NEG, i32* %b, align 4
-  %"$b" = load i32, i32* %b, align 4
-  %call.neg = call i32 @neg(i32 %"$b")
-  %ADD = add i32 %call.neg, 7
-  ret i32 %ADD
-}
-```
-
-## 244 — global scope: a top-level statement runs before main
-
-```llvm
-@count = global i32 0
-
-define i32 @main() {
-entry:
-  store i32 10, i32* @count, align 4
-  %"$count" = load i32, i32* @count, align 4
-  %ADD = add i32 %"$count", 5
-  store i32 %ADD, i32* @count, align 4
-  %"$count1" = load i32, i32* @count, align 4
-  ret i32 %"$count1"
-}
-```
-
-## 245 — function: early bare return in a void function
-
-```llvm
-@total = global i32 0
-
-define void @add_small(i32 %0) {
-entry:
-  %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
-  br label %if0
-
-if0:                                              ; preds = %entry
-  %"$n" = load i32, i32* %n, align 4
-  %GT = icmp sgt i32 %"$n", 2
-  br i1 %GT, label %if0.then, label %endif
-
-if0.then:                                         ; preds = %if0
-  ret void
-
-endif:                                            ; preds = %if0
-  %"$n1" = load i32, i32* %n, align 4
-  %"$total" = load i32, i32* @total, align 4
-  %ADD = add i32 %"$total", %"$n1"
-  store i32 %ADD, i32* @total, align 4
-  ret void
-}
-
-define i32 @main() {
-entry:
-  store i32 0, i32* @total, align 4
-  call void @add_small(i32 1)
-  call void @add_small(i32 5)
-  call void @add_small(i32 2)
-  %"$total" = load i32, i32* @total, align 4
-  ret i32 %"$total"
-}
-```
-
 ## 246 — bool: i1 and bool are the same type
 
 ```llvm
@@ -13021,107 +11613,6 @@ if0.then:                                         ; preds = %if0
 
 endif:                                            ; preds = %if0
   ret i32 0
-}
-```
-
-## 247 — tokenizer: a block comment over two lines, /*/ does not close it
-
-```llvm
-define i32 @main() {
-entry:
-  ret i32 5
-}
-```
-
-## 248 — calls: arguments over several lines
-
-```llvm
-define i32 @add(i32 %0, i32 %1, i32 %2) {
-entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  %c = alloca i32, align 4
-  store i32 %0, i32* %a, align 4
-  store i32 %1, i32* %b, align 4
-  store i32 %2, i32* %c, align 4
-  %"$a" = load i32, i32* %a, align 4
-  %"$b" = load i32, i32* %b, align 4
-  %ADD = add i32 %"$a", %"$b"
-  %"$c" = load i32, i32* %c, align 4
-  %ADD1 = add i32 %ADD, %"$c"
-  ret i32 %ADD1
-}
-
-define i32 @main() {
-entry:
-  %call.add = call i32 @add(i32 1, i32 2, i32 3)
-  ret i32 %call.add
-}
-```
-
-## 249 — variables: a number literal takes the type of its i8 target
-
-```llvm
-define i32 @main() {
-entry:
-  %c = alloca i8, align 1
-  store i8 5, i8* %c, align 1
-  br label %if0
-
-if0:                                              ; preds = %entry
-  %"$c" = load i8, i8* %c, align 1
-  %EQ = icmp eq i8 %"$c", 5
-  br i1 %EQ, label %if0.then, label %endif
-
-if0.then:                                         ; preds = %if0
-  ret i32 1
-
-endif:                                            ; preds = %if0
-  ret i32 0
-}
-```
-
-## 250 — variables: a variable first set inside an if still starts at zero
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  %c = alloca i32, align 4
-  store i32 10, i32* %a, align 4
-  store i32 0, i32* %b, align 4
-  store i32 0, i32* %c, align 4
-  br label %if0
-
-if0:                                              ; preds = %entry
-  %"$a" = load i32, i32* %a, align 4
-  %GT = icmp sgt i32 %"$a", 50
-  br i1 %GT, label %if0.then, label %endif
-
-if0.then:                                         ; preds = %if0
-  store i32 7, i32* %c, align 4
-  br label %endif
-
-endif:                                            ; preds = %if0.then, %if0
-  br label %if1
-
-if1:                                              ; preds = %endif
-  %"$a2" = load i32, i32* %a, align 4
-  %GT3 = icmp sgt i32 %"$a2", 5
-  br i1 %GT3, label %if1.then, label %endif1
-
-if1.then:                                         ; preds = %if1
-  store i32 3, i32* %b, align 4
-  br label %endif1
-
-endif1:                                           ; preds = %if1.then, %if1
-  %"$a4" = load i32, i32* %a, align 4
-  %"$b" = load i32, i32* %b, align 4
-  %ADD = add i32 %"$a4", %"$b"
-  %"$c" = load i32, i32* %c, align 4
-  %ADD5 = add i32 %ADD, %"$c"
-  ret i32 %ADD5
 }
 ```
 
@@ -13481,19 +11972,6 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
-```
-
-## 253 — unsigned: a number that doesn't fit in u8
-
-```stderr
-error: 256 doesn't fit in u8
-at test.ura:3:12
-  |
-3 |     x u8 = 256
-  |            ^^^
-help: u8 goes from 0 to 255
-error: aborting due to 1 error
-1
 ```
 
 ## 254 — variables: the type written before the name
@@ -13857,23 +12335,6 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
-```
-
-## 256 — bool: not on an i32
-
-```stderr
-error: expected 'bool', found 'i32'
-at test.ura:4:16
-  |
-4 |     return not x
-  |                ^
-error: expected 'i32', found 'bool'
-at test.ura:4:12
-  |
-4 |     return not x
-  |            ^^^
-error: aborting due to 2 errors
-1
 ```
 
 ## 257 — float: 2.5f is an f32

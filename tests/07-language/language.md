@@ -1,0 +1,1921 @@
+# 07-language
+
+## index
+
+- 001 — enum: auto values start at 0 and count up
+- 002 — enum: variants on one line, comma-separated
+- 003 — enum: an explicit value resets the running counter
+- 004 — enum: an enum-typed variable compared to a variant
+- 005 — enum: an enum used as a struct field type
+- 006 — enum: a variant used before the enum is declared
+- 007 — enum: an enum must declare at least one variant
+- 008 — enum: a variant name cannot be declared twice
+- 009 — enum: an explicit variant value must be an integer
+- 010 — enum: an unknown variant
+- 011 — enum: a variant of another enum is a different type
+- 012 — enum: a variant is not an i32 without a cast
+- 013 — match: over an enum inside a function
+- 014 — match: a single-value case matches
+- 015 — match: a case with several values
+- 016 — match: default runs when nothing matches
+- 017 — match: break leaves the match early
+- 018 — match: break exits the match, not the enclosing loop
+- 019 — match: continue applies to the loop, skipping the rest of the iteration
+- 020 — match: a case needs at least one value
+- 021 — match: case value type must match the subject
+- 022 — match: a case with no enclosing match
+- 023 — match: a default with no enclosing match
+- 024 — match: default must be the last branch
+- 025 — match: the subject must be an integer or an enum
+- 026 — match: the subject is evaluated once
+- 027 — operator: + on two structs through &T params
+- 028 — operator: a chain of + uses the result as a temporary
+- 029 — operator: == and != return bool
+- 030 — operator: += changes the left struct
+- 031 — operator: the right operand may be another type
+- 032 — operator: overloads are picked by the right operand type
+- 033 — operator: < and >= on structs
+- 034 — operator: used on ref parameters
+- 035 — operator: a struct without the operator is an error
+- 036 — operator: the right operand type must match
+- 037 — operator: an operator inside a struct is an error
+- 038 — operator: missing the operator symbol
+- 039 — operator: += needs its own operator
+- 040 — for: over a struct that has operator in
+- 041 — for: over the result of a call
+- 042 — for: break and continue
+- 043 — for: nested loops
+- 044 — for: the loop variable takes the type of the operator's x
+- 045 — for: a non-iterable value is an error
+- 046 — for: a name is needed after for
+- 047 — for: in is needed after the name
+- 048 — for: a struct without operator in is an error
+- 049 — for: operator in needs i and x as refs
+- 050 — operator: an undeclared right operand reports one error
+- 051 — drop: locals are dropped at the end of the block, in reverse
+- 052 — drop: return unwinds every scope and keeps the returned local
+- 053 — drop: continue and break drop the loop body locals
+- 054 — drop: a call result that is not stored is dropped at once
+- 055 — drop: temporaries of operators die at the end of the statement
+- 056 — drop: attributes are dropped after the struct, in reverse
+- 057 — drop: a struct without operator drop calls nothing
+- 058 — drop: locals of a match branch
+- 059 — drop: locals of a for body, and the iterated temporary after the loop
+- 060 — drop: operator drop takes one &Struct
+- 061 — copy: operator = builds a declared struct from another
+- 062 — copy: operator = is used on reassignment
+- 063 — copy: operator = from another type, on declaration and assignment
+- 064 — copy: a call result is moved, not copied
+- 065 — copy: a by-value argument is copied and dropped by the callee
+- 066 — copy: a struct with drop and no operator = can't be copied
+- 067 — copy: a struct with drop and no operator = can't be passed by value
+- 068 — copy: returning an attribute copies it
+- 069 — copy: a plain struct is copied bit by bit
+- 070 — static: a pub fn has no self, is called with ::, and statics compose
+- 071 — static: calling a non-pub method with ::
+- 072 — static: :: on a name that does not exist
+- 073 — static: :: on a struct needs a call
+- 074 — static: pub inside a struct must be followed by fn
+- 075 — static: an instance method called with :: instead of .
+- 076 — static: a pub fn called with . instead of ::
+- 077 — static: pub may only be used inside a struct
+- 078 — drop: globals and mod globals are dropped when main ends
+- 079 — drop: globals are dropped on an early return from main
+- 080 — drop: globals are dropped when main falls off its end
+
+---
+
+## 001 — enum: auto values start at 0 and count up
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum Color:
+    RED,
+    GREEN,
+    BLUE,
+
+fn main() i32:
+    printf("%d %d %d\n", Color::RED, Color::GREEN, Color::BLUE)
+    return 0
+```
+
+---
+
+## 002 — enum: variants on one line, comma-separated
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum Color: RED, GREEN, BLUE
+
+fn main() i32:
+    printf("%d%d%d\n", Color::RED, Color::GREEN, Color::BLUE)
+    return 0
+```
+
+---
+
+## 003 — enum: an explicit value resets the running counter
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum Dir:
+    NORTH = 1,
+    EAST,
+    SOUTH,
+    WEST,
+
+fn main() i32:
+    printf("%d%d%d%d\n", Dir::NORTH, Dir::EAST, Dir::SOUTH, Dir::WEST)
+    return 0
+```
+
+---
+
+## 004 — enum: an enum-typed variable compared to a variant
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum Color: RED, GREEN, BLUE
+
+fn main() i32:
+    c Color = Color::GREEN
+    if c == Color::GREEN:
+        printf("green\n")
+    else:
+        printf("other\n")
+    return 0
+```
+
+---
+
+## 005 — enum: an enum used as a struct field type
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum Kind: WARRIOR, MAGE, ROGUE
+
+struct Hero:
+    kind Kind
+    hp i32
+
+fn main() i32:
+    h Hero
+    h.kind = Kind::MAGE
+    h.hp = 30
+    printf("%d %d\n", h.kind, h.hp)
+    return 0
+```
+
+---
+
+## 006 — enum: a variant used before the enum is declared
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn first() Color:
+    return Color::RED
+
+enum Color: RED, GREEN, BLUE
+
+fn main() i32:
+    printf("%d\n", first())
+    return 0
+```
+
+---
+
+## 007 — enum: an enum must declare at least one variant
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum Nothing:
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 008 — enum: a variant name cannot be declared twice
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum C:
+    RED, GREEN, RED
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 009 — enum: an explicit variant value must be an integer
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum C:
+    A = hello
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 010 — enum: an unknown variant
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum C: A, B
+
+fn main() i32:
+    c C = C::Z
+    return 0
+```
+
+---
+
+## 011 — enum: a variant of another enum is a different type
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum C: A, B
+enum D: X, Y
+
+fn main() i32:
+    d D = C::A
+    return 0
+```
+
+---
+
+## 012 — enum: a variant is not an i32 without a cast
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum C: A, B
+
+fn main() i32:
+    n i32 = C::B
+    return 0
+```
+
+---
+
+## 013 — match: over an enum inside a function
+
+```ura
+proto printf(fmt i8[], ...) i32
+enum Signal: LOW, HIGH, FLOAT
+
+fn describe(s Signal) i32:
+    match s:
+        case Signal::LOW:
+            return 0
+        case Signal::HIGH:
+            return 1
+        default:
+            return -1
+    return -2
+
+fn main() i32:
+    printf("%d %d\n", describe(Signal::HIGH), describe(Signal::FLOAT))
+    return 0
+```
+
+---
+
+## 014 — match: a single-value case matches
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    a i32 = 1
+    match a:
+        case 1:
+            printf("one\n")
+        default:
+            printf("other\n")
+    return 0
+```
+
+---
+
+## 015 — match: a case with several values
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    a i32 = 3
+    match a:
+        case 1, 2, 3:
+            printf("small\n")
+        default:
+            printf("big\n")
+    return 0
+```
+
+---
+
+## 016 — match: default runs when nothing matches
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    a i32 = 99
+    match a:
+        case 1:
+            printf("one\n")
+        default:
+            printf("fallback\n")
+    return 0
+```
+
+---
+
+## 017 — match: break leaves the match early
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    a i32 = 1
+    match a:
+        case 1:
+            printf("before\n")
+            break
+            printf("after\n")
+    return 0
+```
+
+---
+
+## 018 — match: break exits the match, not the enclosing loop
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    i i32 = 0
+    while i < 3:
+        i = i + 1
+        match i:
+            case 2:
+                break
+        printf("%d\n", i)
+    return 0
+```
+
+---
+
+## 019 — match: continue applies to the loop, skipping the rest of the iteration
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    i i32 = 0
+    while i < 3:
+        i = i + 1
+        match i:
+            case 2:
+                continue
+        printf("%d\n", i)
+    return 0
+```
+
+---
+
+## 020 — match: a case needs at least one value
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    a i32 = 1
+    match a:
+        case:
+            printf("x\n")
+    return 0
+```
+
+---
+
+## 021 — match: case value type must match the subject
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    a i32 = 1
+    match a:
+        case "x":
+            printf("x\n")
+    return 0
+```
+
+---
+
+## 022 — match: a case with no enclosing match
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    case 1:
+        printf("x\n")
+    return 0
+```
+
+---
+
+## 023 — match: a default with no enclosing match
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    default:
+        printf("x\n")
+    return 0
+```
+
+---
+
+## 024 — match: default must be the last branch
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    a i32 = 1
+    match a:
+        default:
+            printf("d\n")
+        case 1:
+            printf("x\n")
+    return 0
+```
+
+---
+
+## 025 — match: the subject must be an integer or an enum
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+fn main() i32:
+    a f64 = 1.5
+    match a:
+        case 1:
+            printf("x\n")
+    return 0
+```
+
+---
+
+## 026 — match: the subject is evaluated once
+
+```ura
+proto printf(fmt i8[], ...) i32
+fn next() i32:
+    printf("next\n")
+    return 2
+
+fn main() i32:
+    match next():
+        case 1:
+            printf("one\n")
+        case 2:
+            printf("two\n")
+        default:
+            printf("other\n")
+    return 0
+```
+
+---
+
+## 027 — operator: + on two structs through &T params
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator + (left &Vec, right &Vec) Vec:
+    r Vec
+    r.x = left.x + right.x
+    r.y = left.y + right.y
+    return r
+
+fn main() i32:
+    a Vec
+    a.x = 1
+    a.y = 2
+    b Vec
+    b.x = 10
+    b.y = 20
+    c Vec = a + b
+    printf("%d %d\n", c.x, c.y)
+    return 0
+```
+
+---
+
+## 028 — operator: a chain of + uses the result as a temporary
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator + (left &Vec, right &Vec) Vec:
+    r Vec
+    r.x = left.x + right.x
+    r.y = left.y + right.y
+    return r
+
+fn main() i32:
+    a Vec
+    a.x = 1
+    a.y = 2
+    b Vec
+    b.x = 10
+    b.y = 20
+    c Vec = a + b + a + b
+    printf("%d %d\n", c.x, c.y)
+    return 0
+```
+
+---
+
+## 029 — operator: == and != return bool
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator == (left &Vec, right &Vec) bool:
+    return left.x == right.x and left.y == right.y
+
+operator != (left &Vec, right &Vec) bool:
+    return left.x != right.x or left.y != right.y
+
+fn main() i32:
+    a Vec
+    b Vec
+    a.x = 1
+    b.x = 1
+    if a == b:
+        printf("equal\n")
+    b.y = 5
+    if a != b:
+        printf("different\n")
+    return 0
+```
+
+---
+
+## 030 — operator: += changes the left struct
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator += (left &Vec, right &Vec):
+    left.x = left.x + right.x
+    left.y = left.y + right.y
+
+fn main() i32:
+    a Vec
+    a.x = 1
+    a.y = 2
+    b Vec
+    b.x = 10
+    b.y = 20
+    a += b
+    a += b
+    printf("%d %d\n", a.x, a.y)
+    return 0
+```
+
+---
+
+## 031 — operator: the right operand may be another type
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator * (left &Vec, n i32) Vec:
+    r Vec
+    r.x = left.x * n
+    r.y = left.y * n
+    return r
+
+fn main() i32:
+    a Vec
+    a.x = 3
+    a.y = 4
+    c Vec = a * 5
+    printf("%d %d\n", c.x, c.y)
+    return 0
+```
+
+---
+
+## 032 — operator: overloads are picked by the right operand type
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator + (left &Vec, right &Vec) Vec:
+    r Vec
+    r.x = left.x + right.x
+    r.y = left.y + right.y
+    return r
+
+operator + (left &Vec, n i32) Vec:
+    r Vec
+    r.x = left.x + n
+    r.y = left.y + n
+    return r
+
+fn main() i32:
+    a Vec
+    a.x = 1
+    a.y = 2
+    b Vec
+    b.x = 10
+    b.y = 20
+    c Vec = a + b
+    d Vec = a + 100
+    printf("%d %d | %d %d\n", c.x, c.y, d.x, d.y)
+    return 0
+```
+
+---
+
+## 033 — operator: < and >= on structs
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator < (left &Vec, right &Vec) bool:
+    return left.x < right.x
+
+operator >= (left &Vec, right &Vec) bool:
+    return left.x >= right.x
+
+fn main() i32:
+    a Vec
+    b Vec
+    a.x = 1
+    b.x = 2
+    if a < b:
+        printf("less\n")
+    if a >= b:
+        printf("not reached\n")
+    return 0
+```
+
+---
+
+## 034 — operator: used on ref parameters
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator + (left &Vec, right &Vec) Vec:
+    r Vec
+    r.x = left.x + right.x
+    r.y = left.y + right.y
+    return r
+
+fn sum(a &Vec, b &Vec) i32:
+    c Vec = a + b
+    return c.x + c.y
+
+fn main() i32:
+    a Vec
+    a.x = 1
+    a.y = 2
+    b Vec
+    b.x = 10
+    b.y = 20
+    printf("%d\n", sum(&a, &b))
+    return 0
+```
+
+---
+
+## 035 — operator: a struct without the operator is an error
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+fn main() i32:
+    a Vec
+    b Vec
+    c Vec = a + b
+    return 0
+```
+
+---
+
+## 036 — operator: the right operand type must match
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator + (left &Vec, right &Vec) Vec:
+    r Vec
+    r.x = left.x + right.x
+    r.y = left.y + right.y
+    return r
+
+fn main() i32:
+    a Vec
+    c Vec = a + 1
+    return 0
+```
+
+---
+
+## 037 — operator: an operator inside a struct is an error
+
+```ura
+struct Vec:
+    x i32
+    operator + (left &Vec, right &Vec) Vec:
+        return left
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 038 — operator: missing the operator symbol
+
+```ura
+struct Vec:
+    x i32
+
+operator (left &Vec) Vec:
+    return left
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 039 — operator: += needs its own operator
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator == (left &Vec, right &Vec) bool:
+    return left.x == right.x
+
+fn main() i32:
+    a Vec
+    b Vec
+    a += b
+    return 0
+```
+
+---
+
+## 040 — for: over a struct that has operator in
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x &i32) bool:
+    if value.start + i >= value.end:
+        return False
+    x = value.start + i
+    i = i + 1
+    return True
+
+fn main() i32:
+    r Range = create(0, 5)
+    for a in r:
+        printf("%d ", a)
+    printf("\n")
+    return 0
+```
+
+---
+
+## 041 — for: over the result of a call
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x &i32) bool:
+    if value.start + i >= value.end:
+        return False
+    x = value.start + i
+    i = i + 1
+    return True
+
+fn main() i32:
+    for a in create(3, 6):
+        printf("%d ", a)
+    printf("\n")
+    return 0
+```
+
+---
+
+## 042 — for: break and continue
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x &i32) bool:
+    if value.start + i >= value.end:
+        return False
+    x = value.start + i
+    i = i + 1
+    return True
+
+fn main() i32:
+    for a in create(0, 10):
+        if a == 2:
+            continue
+        if a == 5:
+            break
+        printf("%d ", a)
+    printf("\n")
+    return 0
+```
+
+---
+
+## 043 — for: nested loops
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x &i32) bool:
+    if value.start + i >= value.end:
+        return False
+    x = value.start + i
+    i = i + 1
+    return True
+
+fn main() i32:
+    for i in create(0, 2):
+        for j in create(0, 3):
+            printf("%d%d ", i, j)
+    printf("\n")
+    return 0
+```
+
+---
+
+## 044 — for: the loop variable takes the type of the operator's x
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x &i64) bool:
+    if value.start + i >= value.end:
+        return False
+    x = value.start + i
+    i = i + 1
+    return True
+
+fn main() i32:
+    big i64 = 0
+    for a in create(0, 4):
+        big = big + a * 1000000000
+    printf("%ld\n", big)
+    return 0
+```
+
+---
+
+## 045 — for: a non-iterable value is an error
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x &i32) bool:
+    if value.start + i >= value.end:
+        return False
+    x = value.start + i
+    i = i + 1
+    return True
+
+fn main() i32:
+    n i32 = 5
+    for a in n:
+        printf("%d ", a)
+    return 0
+```
+
+---
+
+## 046 — for: a name is needed after for
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x &i32) bool:
+    if value.start + i >= value.end:
+        return False
+    x = value.start + i
+    i = i + 1
+    return True
+
+fn main() i32:
+    for in create(0, 3):
+        printf("x")
+    return 0
+```
+
+---
+
+## 047 — for: in is needed after the name
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x &i32) bool:
+    if value.start + i >= value.end:
+        return False
+    x = value.start + i
+    i = i + 1
+    return True
+
+fn main() i32:
+    for a create(0, 3):
+        printf("x")
+    return 0
+```
+
+---
+
+## 048 — for: a struct without operator in is an error
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+fn main() i32:
+    r Range = create(0, 3)
+    for a in r:
+        printf("x")
+    return 0
+```
+
+---
+
+## 049 — for: operator in needs i and x as refs
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x i32) bool:
+    return False
+
+fn main() i32:
+    r Range = create(0, 3)
+    for a in r:
+        printf("x")
+    return 0
+```
+
+---
+
+## 050 — operator: an undeclared right operand reports one error
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator + (left &Range, right &Range) Range:
+    return left
+
+fn main() i32:
+    r Range = create(0, 3)
+    c Range = r + zz
+    return 0
+```
+
+---
+
+## 051 — drop: locals are dropped at the end of the block, in reverse
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+    fn show():
+        printf("show %d\n", self.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+fn main() i32:
+    a Tag = create(1)
+    b Tag = create(2)
+    printf("body\n")
+    return 0
+```
+
+---
+
+## 052 — drop: return unwinds every scope and keeps the returned local
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+    fn show():
+        printf("show %d\n", self.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+fn early() i32:
+    a Tag = create(1)
+    if 1 < 2:
+        b Tag = create(10)
+        return 7
+    return 0
+
+fn giveback() Tag:
+    t Tag = create(99)
+    return t
+
+fn main() i32:
+    r i32 = early()
+    printf("early %d\n", r)
+    g Tag = giveback()
+    printf("g %d\n", g.id)
+    return 0
+```
+
+---
+
+## 053 — drop: continue and break drop the loop body locals
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+    fn show():
+        printf("show %d\n", self.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+fn main() i32:
+    i i32 = 0
+    while i < 3:
+        h Tag = create(20 + i)
+        i = i + 1
+        if i == 2:
+            continue
+        if i == 3:
+            break
+        printf("loop %d\n", i)
+    printf("end\n")
+    return 0
+```
+
+---
+
+## 054 — drop: a call result that is not stored is dropped at once
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+    fn show():
+        printf("show %d\n", self.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+fn main() i32:
+    create(5)
+    printf("after\n")
+    return 0
+```
+
+---
+
+## 055 — drop: temporaries of operators die at the end of the statement
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+    fn show():
+        printf("show %d\n", self.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+operator + (left &Tag, right &Tag) Tag:
+    return create(left.id + right.id)
+
+fn main() i32:
+    a Tag = create(1)
+    b Tag = create(2)
+    (a + b).show()
+    printf("--\n")
+    (a + b + a).show()
+    printf("end\n")
+    return 0
+```
+
+---
+
+## 056 — drop: attributes are dropped after the struct, in reverse
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator drop (value &Tag):
+    printf("drop tag %d\n", value.id)
+
+struct Pair:
+    first Tag
+    second Tag
+    n i32
+
+operator drop (value &Pair):
+    printf("drop pair %d\n", value.n)
+
+fn main() i32:
+    p Pair
+    p.first.id = 1
+    p.second.id = 2
+    p.n = 7
+    return 0
+```
+
+---
+
+## 057 — drop: a struct without operator drop calls nothing
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Plain:
+    x i32
+
+fn main() i32:
+    p Plain
+    p.x = 3
+    printf("%d\n", p.x)
+    return 0
+```
+
+---
+
+## 058 — drop: locals of a match branch
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+    fn show():
+        printf("show %d\n", self.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+fn main() i32:
+    n i32 = 2
+    match n:
+        case 2:
+            a Tag = create(2)
+            printf("case\n")
+        default:
+            b Tag = create(3)
+    printf("end\n")
+    return 0
+```
+
+---
+
+## 059 — drop: locals of a for body, and the iterated temporary after the loop
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+    fn show():
+        printf("show %d\n", self.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+operator in (value &Tag, i &i32, x &i32) bool:
+    if i >= value.id:
+        return False
+    x = i
+    i = i + 1
+    return True
+
+fn main() i32:
+    for n in create(4):
+        t Tag = create(n + 100)
+        if n == 2:
+            break
+    printf("end\n")
+    return 0
+```
+
+---
+
+## 060 — drop: operator drop takes one &Struct
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator drop (value &Tag, other &Tag):
+    printf("x\n")
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 061 — copy: operator = builds a declared struct from another
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    tag i32
+
+operator = (left &Vec, right &Vec):
+    left.x = right.x
+    left.tag = 99
+
+fn main() i32:
+    a Vec
+    a.x = 5
+    b Vec = a
+    printf("decl %d %d\n", b.x, b.tag)
+    return 0
+```
+
+---
+
+## 062 — copy: operator = is used on reassignment
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    tag i32
+
+operator = (left &Vec, right &Vec):
+    left.x = right.x
+    left.tag = 99
+
+fn main() i32:
+    a Vec
+    a.x = 5
+    c Vec
+    c = a
+    printf("assign %d %d\n", c.x, c.tag)
+    return 0
+```
+
+---
+
+## 063 — copy: operator = from another type, on declaration and assignment
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+    y i32
+
+operator = (left &Vec, n i32):
+    left.x = n
+    left.y = n * 2
+
+fn main() i32:
+    v Vec = 4
+    printf("%d %d\n", v.x, v.y)
+    v = 7
+    printf("%d %d\n", v.x, v.y)
+    return 0
+```
+
+---
+
+## 064 — copy: a call result is moved, not copied
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator = (left &Tag, right &Tag):
+    left.id = right.id + 1000
+    printf("copy %d\n", right.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+fn main() i32:
+    b Tag = create(1)
+    printf("b %d\n", b.id)
+    return 0
+```
+
+---
+
+## 065 — copy: a by-value argument is copied and dropped by the callee
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator = (left &Tag, right &Tag):
+    left.id = right.id + 1000
+    printf("copy %d\n", right.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+fn take(t Tag) i32:
+    printf("take %d\n", t.id)
+    return t.id
+
+fn main() i32:
+    a Tag = create(1)
+    n i32 = take(a)
+    printf("after %d\n", n)
+    m i32 = take(create(2))
+    printf("end %d\n", m)
+    return 0
+```
+
+---
+
+## 066 — copy: a struct with drop and no operator = can't be copied
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Buffer:
+    size i32
+
+operator drop (value &Buffer):
+    printf("drop\n")
+
+fn main() i32:
+    a Buffer
+    b Buffer = a
+    return 0
+```
+
+---
+
+## 067 — copy: a struct with drop and no operator = can't be passed by value
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Buffer:
+    size i32
+
+operator drop (value &Buffer):
+    printf("drop\n")
+
+fn take(b Buffer) i32:
+    return b.size
+
+fn main() i32:
+    a Buffer
+    return take(a)
+```
+
+---
+
+## 068 — copy: returning an attribute copies it
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator = (left &Tag, right &Tag):
+    left.id = right.id + 1000
+    printf("copy %d\n", right.id)
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn create(n i32) Tag:
+    t Tag
+    t.id = n
+    return t
+
+struct Holder:
+    inner Tag
+
+fn inner(h &Holder) Tag:
+    return h.inner
+
+fn main() i32:
+    h Holder
+    h.inner.id = 5
+    t Tag = inner(&h)
+    printf("got %d\n", t.id)
+    return 0
+```
+
+---
+
+## 069 — copy: a plain struct is copied bit by bit
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Vec:
+    x i32
+
+fn main() i32:
+    a Vec
+    a.x = 3
+    b Vec = a
+    b.x = 4
+    printf("%d %d\n", a.x, b.x)
+    return 0
+```
+
+---
+
+## 070 — static: a pub fn has no self, is called with ::, and statics compose
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Room:
+    floor i32
+
+    pub fn create(f i32) Room:
+        r Room
+        r.floor = f
+        return r
+
+    pub fn zero() Room:
+        return Room::create(0)
+
+    pub fn level(f i32) i32:
+        return f * 10
+
+    fn depth() i32:
+        return self.floor
+
+struct Tower:
+    height i32
+
+    pub fn create(h i32) Tower:
+        t Tower
+        t.height = h
+        return t
+
+fn main() i32:
+    a Room = Room::create(3)
+    b Tower = Tower::create(9)
+    printf("room %d tower %d\n", a.floor, b.height)
+    printf("zero %d\n", Room::zero().floor)
+    printf("level %d\n", Room::level(4))
+    printf("method %d\n", Room::create(5).depth())
+    n i32 = Room::create(2).depth() + Tower::create(1).height
+    printf("mixed %d\n", n)
+    return 0
+```
+
+---
+
+## 071 — static: calling a non-pub method with ::
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Room:
+    floor i32
+
+    fn depth() i32:
+        return self.floor
+
+fn main() i32:
+    printf("%d\n", Room::depth())
+    return 0
+```
+
+---
+
+## 072 — static: :: on a name that does not exist
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+fn main() i32:
+    printf("%d\n", Nope::create())
+    return 0
+```
+
+---
+
+## 073 — static: :: on a struct needs a call
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Room:
+    floor i32
+
+fn main() i32:
+    printf("%d\n", Room::floor)
+    return 0
+```
+
+---
+
+## 074 — static: pub inside a struct must be followed by fn
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Counter:
+    n i32
+
+    pub n i32
+
+fn main() i32:
+    printf("hi\n")
+    return 0
+```
+
+---
+
+## 075 — static: an instance method called with :: instead of .
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Counter:
+    n i32
+
+    fn bump():
+        self.n += 1
+
+fn main() i32:
+    c Counter
+    c.n = 0
+    Counter::bump()
+    return 0
+```
+
+---
+
+## 076 — static: a pub fn called with . instead of ::
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Maker:
+    n i32
+
+    pub fn create() Maker:
+        m Maker
+        m.n = 1
+        return m
+
+fn main() i32:
+    m Maker
+    m.n = 0
+    m.create()
+    return 0
+```
+
+---
+
+## 077 — static: pub may only be used inside a struct
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+pub fn helper():
+    return
+
+fn main() i32:
+    helper()
+    return 0
+```
+
+---
+
+## 078 — drop: globals and mod globals are dropped when main ends
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+mod app:
+    t Tag
+
+a Tag
+b Tag
+
+fn make(id i32) Tag:
+    t Tag
+    t.id = id
+    return t
+
+fn main() i32:
+    a.id = 1
+    b.id = 2
+    app::t.id = 3
+    local Tag = make(9)
+    printf("run\n")
+    return 0
+```
+
+---
+
+## 079 — drop: globals are dropped on an early return from main
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+mod app:
+    t Tag
+
+g Tag
+
+fn stop(n i32):
+    local Tag
+    local.id = n
+    printf("stop %d\n", n)
+
+fn main() i32:
+    g.id = 1
+    app::t.id = 2
+    stop(7)
+    if g.id == 1:
+        printf("early\n")
+        return 1
+    return 0
+```
+
+---
+
+## 080 — drop: globals are dropped when main falls off its end
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+g Tag
+
+fn main() i32:
+    g.id = 5
+    printf("end\n")
+```
+

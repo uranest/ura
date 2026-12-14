@@ -199,15 +199,16 @@ local function write_tests(md_path, sections)
     write_file(md_path, table.concat(out, "\n") .. "\n")
 end
 
--- each folder records its tests in three files next to them:
---   ucg.md     the -oucg output
---   llvm.md    the LLVM IR
---   output.md  the program's stdout, stderr and exit status (the compiler's when it fails)
+-- each test file records its tests in three files next to it (variables.md):
+--   variables.ucg.md   the -oucg output
+--   variables.llvm.md  the LLVM IR
+--   variables.out.md   the program's stdout, stderr and exit status (the compiler's when it fails)
 local RECORDINGS = { "ucg", "llvm", "output" }
-local NOT_RECORDINGS = "! -name llvm-ir.md ! -name ucg.md ! -name llvm.md ! -name output.md"
+local SUFFIX = { ucg = "ucg", llvm = "llvm", output = "out" }
+local NOT_RECORDINGS = "! -name llvm-ir.md ! -name '*.ucg.md' ! -name '*.llvm.md' ! -name '*.out.md'"
 
 local function recordings_path(md_path, name)
-    return md_path:match("^(.*)/[^/]*$") .. "/" .. name .. ".md"
+    return md_path:gsub("%.md$", "") .. "." .. SUFFIX[name] .. ".md"
 end
 
 local function fenced(kind, text)
@@ -249,9 +250,9 @@ local function set_recording(all, section, result)
 end
 
 local function save_recordings(md_path, all)
-    local folder = md_path:match("^(.*)/[^/]*$"):match("[^/]+$")
+    local file = md_path:match("([^/]+)%.md$")
     for _, name in ipairs(RECORDINGS) do
-        local out = { "# " .. folder .. " " .. name, "" }
+        local out = { "# " .. file .. " " .. SUFFIX[name], "" }
         for _, recording in ipairs(all[name]) do
             append(out, recording.lines)
             out[#out + 1] = ""
@@ -270,8 +271,8 @@ end
 
 -- The test files <target> names, and <number> padded to 3 digits:
 --   (nothing)  every .md under tests/, except tests/pending/
---   m01        every .md in tests/m01/
---   m01 42     only the file of tests/m01/ that holds entry 042
+--   01-basics  every .md in tests/01-basics/
+--   01-basics 42  only the file of tests/01-basics/ that holds entry 042
 local function select_tests(target, number)
     if number then
         number = string.format("%03d", tonumber(number) or die("not a number: " .. number))
@@ -299,7 +300,7 @@ local function select_tests(target, number)
     end
 
     if #files == 0 then die("no tests named '" .. (target or "") .. "' in tests/") end
-    if number and #files ~= 1 then die("a test number needs one folder, like: m01 " .. tonumber(number)) end
+    if number and #files ~= 1 then die("a test number needs one folder, like: 01-basics " .. tonumber(number)) end
     return files, number
 end
 
@@ -459,7 +460,7 @@ local function copy(args)
     local code = read_file(ura_file) or die("copy: no such file: " .. ura_file)
     -- level becomes a path below tests/: folders are fine, leaving tests/ isn't
     if starts_with(level, "/") or starts_with(level, ".") or level:find("/%.") then
-        die("copy: give a path inside tests/, like m01")
+        die("copy: give a path inside tests/, like 01-basics")
     end
 
     require_compiler()

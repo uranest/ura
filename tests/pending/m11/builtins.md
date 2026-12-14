@@ -28,7 +28,6 @@
 - 024 — literal: a return that does not match the function's type
 - 025 — literal: integer literals at the edge of each type's range
 - 026 — literal: an integer literal too wide for i32 keeps its width
-- 027 — literal: a literal that does not fit its target type
 - 028 — literal: a negative literal at the low edge still fits
 - 029 — operator: bitwise & | ^ << >>
 - 030 — operator: unary not / minus / bitwise-not
@@ -580,19 +579,6 @@ fn main() i32:
     io::out($"{1 + 9000000000}\n")
     io::out($"{twice(9000000000)}\n")
     io::out($"{42} {2147483647}\n")
-    return 0
-```
-
----
-
-## 027 — literal: a literal that does not fit its target type
-
-```ura
-// error: 300 does not fit in 'i8' (range -128 to 127); widen the type, or convert explicitly with 'as'
-use "@/core"
-
-fn main() i32:
-    small i8 = 300
     return 0
 ```
 

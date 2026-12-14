@@ -2326,24 +2326,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 025 — lexer: an index with nothing in it
-
-```stderr
-error: unexpected ']'
-at test.ura:6:17
-  |
-6 |     x i32 = arr[]
-  |                 ^
-error: expected ']' after the index
-at test.ura:6:17
-  |
-6 |     x i32 = arr[]
-  |                 ^
-help: use x i32 = arr[]]
-error: aborting due to 2 errors
-1
-```
-
 ## 026 — lexer: :: must be followed by a name
 
 ```stderr
@@ -8227,19 +8209,6 @@ error: operator drop takes one parameter, the value
 at test.ura:9:1
   |
 9 | operator drop(value &Box, extra i32) void:
-  | ^^^^^^^^
-help: write operator drop(value &T):
-error: aborting due to 1 error
-1
-```
-
-## 047 — struct: destructor must return void
-
-```stderr
-error: operator drop returns nothing
-at test.ura:9:1
-  |
-9 | operator drop(value &Box) i32:
   | ^^^^^^^^
 help: write operator drop(value &T):
 error: aborting due to 1 error

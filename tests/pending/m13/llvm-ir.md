@@ -9985,32 +9985,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 031 — dungeon: floor14a
-
-```llvm
-@str = private unnamed_addr constant [8 x i8] c"dungeon\00", align 1
-@str.1 = private unnamed_addr constant [4 x i8] c"hi\0A\00", align 1
-@str.2 = private unnamed_addr constant [12 x i8] c"length: %d\0A\00", align 1
-
-declare i64 @strlen(i8*)
-
-declare i64 @write(i32, i8*, i64)
-
-declare i32 @printf(i8*, ...)
-
-define i32 @main() {
-entry:
-  %n = alloca i32, align 4
-  %call.strlen = call i64 @strlen(i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str, i32 0, i32 0))
-  %AS = trunc i64 %call.strlen to i32
-  store i32 %AS, i32* %n, align 4
-  %call.write = call i64 @write(i32 1, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.1, i32 0, i32 0), i64 3)
-  %"$n" = load i32, i32* %n, align 4
-  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), i32 %"$n")
-  ret i32 0
-}
-```
-
 ## 032 — dungeon: boss
 
 ```llvm

@@ -2397,19 +2397,6 @@ entry:
 }
 ```
 
-## 045 — parser error: unclosed [ in an array literal
-
-```stderr
-error: expected ']' to close the array
-at test.ura:5:19
-  |
-5 |     a i32[] = [1, 2
-  |                   ^
-help: use a i32[] = [1, 2]
-error: aborting due to 1 error
-1
-```
-
 ## 046 — refs: ref to a ref
 
 ```stderr
@@ -2447,30 +2434,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 049 — refs: address of a literal
-
-```stderr
-error: '&' expects a variable or a struct attribute
-at test.ura:3:15
-  |
-3 |     p &i32 = &5
-  |               ^
-error: aborting due to 1 error
-1
-```
-
-## 050 — refs: address of an expression
-
-```stderr
-error: '&' expects a variable or a struct attribute
-at test.ura:4:18
-  |
-4 |     p &i32 = &(a + 1)
-  |                  ^
-error: aborting due to 1 error
-1
-```
-
 ## 051 — refs: address of a call
 
 ```stderr
@@ -2491,18 +2454,6 @@ at test.ura:4:14
   |
 4 |     p &i32 = &&a
   |              ^^
-error: aborting due to 1 error
-1
-```
-
-## 053 — refs: ref to a different type
-
-```stderr
-error: expected '&i32', found '&i8'
-at test.ura:4:14
-  |
-4 |     p &i32 = &c
-  |              ^
 error: aborting due to 1 error
 1
 ```
@@ -2568,93 +2519,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 059 — calls: missing & on a ref argument
-
-```stderr
-error: expected '&i32', found 'i32'
-at test.ura:7:7
-  |
-7 |     f(a)
-  |       ^
-help: pass its address: '&a'
-error: aborting due to 1 error
-1
-```
-
-## 060 — arrays: unclosed type
-
-```stderr
-error: expected ']' after '['
-at test.ura:3:10
-  |
-3 |     x i32[
-  |          ^
-help: use x i32[]
-error: aborting due to 1 error
-1
-```
-
-## 062 — arrays: index a non-array
-
-```stderr
-error: 'a' is 'i32', not an array
-at test.ura:4:12
-  |
-4 |     return a[0]
-  |            ^
-error: aborting due to 1 error
-1
-```
-
-## 063 — arrays: index with a string
-
-```stderr
-error: expected an integer index, found 'String'
-at test.ura:4:14
-  |
-4 |     return x["a"]
-  |              ^^^
-error: aborting due to 1 error
-1
-```
-
-## 064 — arrays: mixed element types
-
-```stderr
-error: expected 'i32', found 'String'
-at test.ura:3:19
-  |
-3 |     x i32[] = [1, "a"]
-  |                   ^^^
-error: aborting due to 1 error
-1
-```
-
-## 065 — arrays: array into a scalar
-
-```stderr
-error: expected 'i32', found an array literal
-at test.ura:3:13
-  |
-3 |     a i32 = [1, 2]
-  |             ^
-error: aborting due to 1 error
-1
-```
-
-## 066 — arrays: unclosed literal
-
-```stderr
-error: expected ']' to close the array
-at test.ura:3:19
-  |
-3 |     x i32[] = [1, 2
-  |                   ^
-help: use x i32[] = [1, 2]
-error: aborting due to 1 error
-1
-```
-
 ## 067 — arrays: missing comma between elements
 
 ```stderr
@@ -2665,307 +2529,6 @@ at test.ura:3:18
   |                  ^
 error: aborting due to 1 error
 1
-```
-
-## 068 — array: string as i8[] is writable
-
-```llvm
-define i32 @main() {
-entry:
-  %s = alloca i8*, align 8
-  %arr = alloca [4 x i8], align 1
-  %c = alloca i8, align 1
-  store [4 x i8] c"abc\00", [4 x i8]* %arr, align 1
-  %0 = getelementptr inbounds [4 x i8], [4 x i8]* %arr, i32 0, i32 0
-  store i8* %0, i8** %s, align 8
-  %"$s" = load i8*, i8** %s, align 8
-  %"s[]" = getelementptr inbounds i8, i8* %"$s", i32 0
-  store i8 120, i8* %"s[]", align 1
-  %"$s1" = load i8*, i8** %s, align 8
-  %"s[]2" = getelementptr inbounds i8, i8* %"$s1", i32 1
-  %"$s[]" = load i8, i8* %"s[]2", align 1
-  store i8 %"$s[]", i8* %c, align 1
-  br label %if0
-
-if0:                                              ; preds = %entry
-  %"$c" = load i8, i8* %c, align 1
-  %EQ = icmp eq i8 %"$c", 98
-  br i1 %EQ, label %if0.then, label %endif
-
-if0.then:                                         ; preds = %if0
-  ret i32 1
-
-endif:                                            ; preds = %if0
-  ret i32 0
-}
-```
-
-## 069 — array: array passed to a function
-
-```llvm
-define i32 @sum(i32* %0) {
-entry:
-  %a = alloca i32*, align 8
-  %total = alloca i32, align 4
-  %i = alloca i32, align 4
-  store i32* %0, i32** %a, align 8
-  store i32 0, i32* %total, align 4
-  store i32 0, i32* %i, align 4
-  br label %while0
-
-while0:                                           ; preds = %while0.then, %entry
-  %"$i" = load i32, i32* %i, align 4
-  %LT = icmp slt i32 %"$i", 3
-  br i1 %LT, label %while0.then, label %endloop
-
-while0.then:                                      ; preds = %while0
-  %"$a" = load i32*, i32** %a, align 8
-  %"$i1" = load i32, i32* %i, align 4
-  %"a[]" = getelementptr inbounds i32, i32* %"$a", i32 %"$i1"
-  %"$a[]" = load i32, i32* %"a[]", align 4
-  %"$total" = load i32, i32* %total, align 4
-  %ADD = add i32 %"$total", %"$a[]"
-  store i32 %ADD, i32* %total, align 4
-  %"$i2" = load i32, i32* %i, align 4
-  %ADD3 = add i32 %"$i2", 1
-  store i32 %ADD3, i32* %i, align 4
-  br label %while0
-
-endloop:                                          ; preds = %while0
-  %"$total4" = load i32, i32* %total, align 4
-  ret i32 %"$total4"
-}
-
-define i32 @main() {
-entry:
-  %values = alloca i32*, align 8
-  %arr = alloca [3 x i32], align 4
-  store [3 x i32] [i32 1, i32 2, i32 3], [3 x i32]* %arr, align 4
-  %0 = getelementptr inbounds [3 x i32], [3 x i32]* %arr, i32 0, i32 0
-  store i32* %0, i32** %values, align 8
-  %"$values" = load i32*, i32** %values, align 8
-  %call.sum = call i32 @sum(i32* %"$values")
-  ret i32 %call.sum
-}
-```
-
-## 070 — ref: write through a ref
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %p = alloca i32*, align 8
-  store i32 10, i32* %a, align 4
-  store i32* %a, i32** %p, align 8
-  %"*p" = load i32*, i32** %p, align 8
-  store i32 12, i32* %"*p", align 4
-  %"$a" = load i32, i32* %a, align 4
-  ret i32 %"$a"
-}
-```
-
-## 071 — ref: ref as parameter
-
-```llvm
-define void @foo(i32* %0) {
-entry:
-  %a = alloca i32*, align 8
-  store i32* %0, i32** %a, align 8
-  %"*a" = load i32*, i32** %a, align 8
-  store i32 2, i32* %"*a", align 4
-  ret void
-}
-
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  store i32 10, i32* %a, align 4
-  call void @foo(i32* %a)
-  %"$a" = load i32, i32* %a, align 4
-  ret i32 %"$a"
-}
-```
-
-## 072 — ref: read through a ref
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %p = alloca i32*, align 8
-  %b = alloca i32, align 4
-  store i32 10, i32* %a, align 4
-  store i32* %a, i32** %p, align 8
-  %"*p" = load i32*, i32** %p, align 8
-  %"$*p" = load i32, i32* %"*p", align 4
-  store i32 %"$*p", i32* %b, align 4
-  %"$b" = load i32, i32* %b, align 4
-  ret i32 %"$b"
-}
-```
-
-## 073 — ref: math through a ref
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %p = alloca i32*, align 8
-  store i32 10, i32* %a, align 4
-  store i32* %a, i32** %p, align 8
-  %"*p" = load i32*, i32** %p, align 8
-  %"*p1" = load i32*, i32** %p, align 8
-  %"$*p" = load i32, i32* %"*p1", align 4
-  %ADD = add i32 %"$*p", 5
-  store i32 %ADD, i32* %"*p", align 4
-  %"$a" = load i32, i32* %a, align 4
-  ret i32 %"$a"
-}
-```
-
-## 074 — ref: copy the pointed value between refs
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  %p1 = alloca i32*, align 8
-  %p2 = alloca i32*, align 8
-  store i32 1, i32* %a, align 4
-  store i32 2, i32* %b, align 4
-  store i32* %a, i32** %p1, align 8
-  store i32* %b, i32** %p2, align 8
-  %"*p1" = load i32*, i32** %p1, align 8
-  %"*p2" = load i32*, i32** %p2, align 8
-  %"$*p2" = load i32, i32* %"*p2", align 4
-  store i32 %"$*p2", i32* %"*p1", align 4
-  %"$a" = load i32, i32* %a, align 4
-  ret i32 %"$a"
-}
-```
-
-## 075 — ref: rebind a ref
-
-```llvm
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  %p1 = alloca i32*, align 8
-  %p2 = alloca i32*, align 8
-  store i32 1, i32* %a, align 4
-  store i32 2, i32* %b, align 4
-  store i32* %a, i32** %p1, align 8
-  store i32* %b, i32** %p2, align 8
-  %"*p2" = load i32*, i32** %p2, align 8
-  store i32* %"*p2", i32** %p1, align 8
-  %"*p1" = load i32*, i32** %p1, align 8
-  store i32 9, i32* %"*p1", align 4
-  %"$b" = load i32, i32* %b, align 4
-  ret i32 %"$b"
-}
-```
-
-## 076 — function: fn returns ref
-
-```llvm
-define i32* @same(i32* %0) {
-entry:
-  %p = alloca i32*, align 8
-  store i32* %0, i32** %p, align 8
-  %"*p" = load i32*, i32** %p, align 8
-  ret i32* %"*p"
-}
-
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %q = alloca i32*, align 8
-  %ref = alloca i32*, align 8
-  store i32 6, i32* %a, align 4
-  %call.same = call i32* @same(i32* %a)
-  store i32* %call.same, i32** %ref, align 8
-  %"*ref" = load i32*, i32** %ref, align 8
-  store i32* %"*ref", i32** %q, align 8
-  %"*q" = load i32*, i32** %q, align 8
-  %"$*q" = load i32, i32* %"*q", align 4
-  ret i32 %"$*q"
-}
-```
-
-## 077 — function: swap
-
-```llvm
-define void @swap(i32* %0, i32* %1) {
-entry:
-  %x = alloca i32*, align 8
-  %y = alloca i32*, align 8
-  %t = alloca i32, align 4
-  store i32* %0, i32** %x, align 8
-  store i32* %1, i32** %y, align 8
-  %"*x" = load i32*, i32** %x, align 8
-  %"$*x" = load i32, i32* %"*x", align 4
-  store i32 %"$*x", i32* %t, align 4
-  %"*x1" = load i32*, i32** %x, align 8
-  %"*y" = load i32*, i32** %y, align 8
-  %"$*y" = load i32, i32* %"*y", align 4
-  store i32 %"$*y", i32* %"*x1", align 4
-  %"*y2" = load i32*, i32** %y, align 8
-  %"$t" = load i32, i32* %t, align 4
-  store i32 %"$t", i32* %"*y2", align 4
-  ret void
-}
-
-define i32 @main() {
-entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  store i32 1, i32* %a, align 4
-  store i32 2, i32* %b, align 4
-  call void @swap(i32* %a, i32* %b)
-  %"$a" = load i32, i32* %a, align 4
-  %MUL = mul i32 %"$a", 10
-  %"$b" = load i32, i32* %b, align 4
-  %ADD = add i32 %MUL, %"$b"
-  ret i32 %ADD
-}
-```
-
-## 078 — function: overloaded function
-
-```llvm
-@str = private unnamed_addr constant [8 x i8] c"int %d\0A\00", align 1
-@str.2 = private unnamed_addr constant [8 x i8] c"str %s\0A\00", align 1
-@str.3 = private unnamed_addr constant [3 x i8] c"hi\00", align 1
-
-declare void @printf(i8*, ...)
-
-define void @show(i32 %0) {
-entry:
-  %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
-  %"$n" = load i32, i32* %n, align 4
-  call void (i8*, ...) @printf(i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str, i32 0, i32 0), i32 %"$n")
-  ret void
-}
-
-define void @show.1(i8* %0) {
-entry:
-  %s = alloca i8*, align 8
-  store i8* %0, i8** %s, align 8
-  %"$s" = load i8*, i8** %s, align 8
-  call void (i8*, ...) @printf(i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.2, i32 0, i32 0), i8* %"$s")
-  ret void
-}
-
-define i32 @main() {
-entry:
-  call void @show(i32 42)
-  call void @show.1(i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.3, i32 0, i32 0))
-  ret i32 0
-}
 ```
 
 ## 079 — program: null compared to null
@@ -3983,18 +3546,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 088 — array: array literal with mixed element types
-
-```stderr
-error: expected 'i32', found 'bool'
-at test.ura:4:19
-  |
-4 |     a i32[] = [1, True, 3]
-  |                   ^^^^
-error: aborting due to 1 error
-1
-```
-
 ## 089 — array: array size is not an integer
 
 ```stderr
@@ -4003,19 +3554,6 @@ at test.ura:4:19
   |
 4 |     a i32[] = i32[1.5]
   |                   ^^^
-error: aborting due to 1 error
-1
-```
-
-## 090 — array: missing closing bracket on index
-
-```stderr
-error: expected ']' after the index
-at test.ura:5:15
-  |
-5 |     output(a[0)
-  |               ^
-help: use output(a[0])
 error: aborting due to 1 error
 1
 ```
@@ -5549,59 +5087,6 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
-```
-
-## 098 — function: ref parameter mutates the caller (counter)
-
-```llvm
-define i32 @tick(i32* %0) {
-entry:
-  %n = alloca i32*, align 8
-  store i32* %0, i32** %n, align 8
-  %"*n" = load i32*, i32** %n, align 8
-  %"*n1" = load i32*, i32** %n, align 8
-  %"$*n" = load i32, i32* %"*n1", align 4
-  %ADD = add i32 %"$*n", 1
-  store i32 %ADD, i32* %"*n", align 4
-  %"*n2" = load i32*, i32** %n, align 8
-  %"$*n3" = load i32, i32* %"*n2", align 4
-  ret i32 %"$*n3"
-}
-
-define i32 @main() {
-entry:
-  %n = alloca i32, align 4
-  store i32 0, i32* %n, align 4
-  %call.tick = call i32 @tick(i32* %n)
-  %call.tick1 = call i32 @tick(i32* %n)
-  %"$n" = load i32, i32* %n, align 4
-  ret i32 %"$n"
-}
-```
-
-## 099 — function: a void function with a ref parameter
-
-```llvm
-define void @bump(i32* %0) {
-entry:
-  %n = alloca i32*, align 8
-  store i32* %0, i32** %n, align 8
-  %"*n" = load i32*, i32** %n, align 8
-  %"*n1" = load i32*, i32** %n, align 8
-  %"$*n" = load i32, i32* %"*n1", align 4
-  %ADD = add i32 %"$*n", 1
-  store i32 %ADD, i32* %"*n", align 4
-  ret void
-}
-
-define i32 @main() {
-entry:
-  %n = alloca i32, align 4
-  store i32 5, i32* %n, align 4
-  call void @bump(i32* %n)
-  %"$n" = load i32, i32* %n, align 4
-  ret i32 %"$n"
-}
 ```
 
 ## 100 — ref: basic ref: bind to hp, ref write through
@@ -9897,71 +9382,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 112 — ref: binding a reference to the wrong type
-
-```stderr
-error: expected '&i8[]', found '&i32'
-at test.ura:6:17
-  |
-6 |     y &char[] = &x
-  |                 ^
-error: aborting due to 1 error
-1
-```
-
-## 113 — ref: a ref parameter given a value
-
-```stderr
-error: expected '&i32', found 'i32'
-at test.ura:9:17
-  |
-9 |     return tick(5)
-  |                 ^
-help: fn tick(n &i32) i32
-declared at test.ura:3
-error: aborting due to 1 error
-1
-```
-
-## 114 — ref: taking a reference to a literal
-
-```stderr
-error: '&' expects a variable or a struct attribute
-at test.ura:5:15
-  |
-5 |     r &i32 = &5
-  |               ^
-error: aborting due to 1 error
-1
-```
-
-## 115 — ref: a by-value parameter given a reference
-
-```stderr
-error: expected 'i32', found '&i32'
-at test.ura:9:18
-  |
-9 |     return twice(&x)
-  |                  ^
-help: fn twice(n i32) i32
-declared at test.ura:3
-error: aborting due to 1 error
-1
-```
-
-## 116 — ref: a reference to a name that does not exist
-
-```stderr
-error: undeclared variable 'ghost'
-at test.ura:5:15
-  |
-5 |     r &i32 = &ghost
-  |               ^^^^^
-help: declare it first, like: ghost i32 = 0
-error: aborting due to 1 error
-1
-```
-
 ## 117 — ref: a nested function may not capture an enclosing local
 
 ```stderr
@@ -13350,19 +12770,6 @@ at test.ura:2:5
   |
 2 | use "@/nothing"
   |     ^^^^^^^^^^^
-help: add a dependency that has it: ura deps add <name>
-error: aborting due to 1 error
-1
-```
-
-## 130 — use: an error after a use points at the user's file and line
-
-```stderr
-error: package '@/posix/string' not found
-at test.ura:2:5
-  |
-2 | use "@/posix/string"
-  |     ^^^^^^^^^^^^^^^^
 help: add a dependency that has it: ura deps add <name>
 error: aborting due to 1 error
 1

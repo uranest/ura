@@ -3,11 +3,7 @@
 ## index
 
 - 220 — operator: all arithmetic ops in dungeon combat context
-- 221 — operator: arithmetic with precedence (2*3 + 20/4 - 1)
-- 222 — operator: reassign an existing variable (2*10 + 3)
-- 223 — operator: modulo
 - 224 — operator: all comparison ops on hero/enemy stats
-- 225 — operator: comparisons produce bools (with precedence)
 - 226 — operator: compound assignment += -= *= /= %=
 - 227 — operator: logical ops: &&, ||, !, and, or, not
 - 228 — operator: and / or with comparisons and precedence
@@ -24,21 +20,11 @@
 - 239 — variable: redeclaring a global
 - 240 — variable: a bool takes only True or False
 - 241 — variable: assigning a string or a struct to an integer
-- 242 — proto: a string passed to a fn with an i8[] param
-- 243 — variables: unary minus on a variable and a parameter
-- 244 — global scope: a top-level statement runs before main
-- 245 — function: early bare return in a void function
 - 246 — bool: i1 and bool are the same type
-- 247 — tokenizer: a block comment over two lines, /*/ does not close it
-- 248 — calls: arguments over several lines
-- 249 — variables: a number literal takes the type of its i8 target
-- 250 — variables: a variable first set inside an if still starts at zero
 - 251 — variables: a variable with the name of a parameter
 - 252 — unsigned: u8 wraps, u32 divides and compares unsigned, u64, casts
-- 253 — unsigned: a number that doesn't fit in u8
 - 254 — variables: the type written before the name
 - 255 — bool: not, with and / or and in if / elif
-- 256 — bool: not on an i32
 - 257 — float: 2.5f is an f32
 - 258 — float: a negative f64 literal into an f32
 
@@ -124,44 +110,6 @@ fn main() i32:
 
 ---
 
-## 221 — operator: arithmetic with precedence (2*3 + 20/4 - 1)
-
-```ura
-// expect: 10
-use "@/core"
-
-fn main() i32:
-    return 2 * 3 + 20 / 4 - 1
-```
-
----
-
-## 222 — operator: reassign an existing variable (2*10 + 3)
-
-```ura
-// expect: 23
-use "@/core"
-
-fn main() i32:
-    a i32 = 2
-    a = a * 10 + 3
-    return a
-```
-
----
-
-## 223 — operator: modulo
-
-```ura
-// expect: 2
-use "@/core"
-
-fn main() i32:
-    return 17 % 5
-```
-
----
-
 ## 224 — operator: all comparison ops on hero/enemy stats
 
 ```ura
@@ -201,28 +149,6 @@ fn main() i32:
     if hero_hp == 100 and orc_hp < hero_hp:
         io::out("hero is at full health and winning\n")
     return 0
-```
-
----
-
-## 225 — operator: comparisons produce bools (with precedence)
-
-```ura
-// expect: 3
-use "@/core"
-
-fn main() i32:
-    a i32 = 5
-    b i32 = 9
-    t bool = a < b
-    u bool = a == 5
-    v bool = b != a
-    w bool = b >= 9
-    x bool = a <= 4
-    y bool = a > b
-    z bool = a is 5
-    m bool = a + 1 < b * 2
-    return 3
 ```
 
 ---
@@ -582,75 +508,6 @@ fn main() i32:
 
 ---
 
-## 242 — proto: a string passed to a fn with an i8[] param
-
-```ura
-// stdout: hi ura
-// expect: 0
-use "@/core"
-proto printf(fmt i8[], ...) i32
-
-fn greet(name i8[]):
-    printf("hi %s\n", name)
-
-fn main() i32:
-    greet("ura")
-    return 0
-```
-
----
-
-## 243 — variables: unary minus on a variable and a parameter
-
-```ura
-// expect: 12   (neg(-5) + 7)
-use "@/core"
-fn neg(n i32) i32:
-    return -n
-
-fn main() i32:
-    a i32 = 5
-    b i32 = -a
-    return neg(b) + -(-7)
-```
-
----
-
-## 244 — global scope: a top-level statement runs before main
-
-```ura
-// expect: 15
-use "@/core"
-count i32 = 10
-count += 5
-
-fn main() i32:
-    return count
-```
-
----
-
-## 245 — function: early bare return in a void function
-
-```ura
-// expect: 3
-use "@/core"
-total i32 = 0
-
-fn add_small(n i32):
-    if n > 2:
-        return
-    total += n
-
-fn main() i32:
-    add_small(1)
-    add_small(5)
-    add_small(2)
-    return total
-```
-
----
-
 ## 246 — bool: i1 and bool are the same type
 
 ```ura
@@ -662,68 +519,6 @@ fn main() i32:
     if b:
         return 2
     return 0
-```
-
----
-
-## 247 — tokenizer: a block comment over two lines, /*/ does not close it
-
-```ura
-// expect: 5
-use "@/core"
-/*/ this comment opens with slash star slash
-   and goes on until here */
-fn main() i32:
-    return 5
-```
-
----
-
-## 248 — calls: arguments over several lines
-
-```ura
-// expect: 6
-use "@/core"
-fn add(a i32, b i32, c i32) i32:
-    return a + b + c
-
-fn main() i32:
-    return add(
-        1,
-        2,
-    3)
-```
-
----
-
-## 249 — variables: a number literal takes the type of its i8 target
-
-```ura
-// expect: 1
-use "@/core"
-fn main() i32:
-    c i8 = 5
-    if c == 5:
-        return 1
-    return 0
-```
-
----
-
-## 250 — variables: a variable first set inside an if still starts at zero
-
-```ura
-// expect: 13
-use "@/core"
-fn main() i32:
-    a i32 = 10
-    b i32
-    c i32
-    if a > 50:
-        c = 7
-    if a > 5:
-        b = 3
-    return a + b + c
 ```
 
 ---
@@ -759,17 +554,6 @@ fn main() i32:
 
 ---
 
-## 253 — unsigned: a number that doesn't fit in u8
-
-```ura
-use "@/core"
-fn main() i32:
-    x u8 = 256
-    return 0
-```
-
----
-
 ## 254 — variables: the type written before the name
 
 ```ura
@@ -799,17 +583,6 @@ fn main() i32:
     elif not (x > 10) and big:
         io::out($"yes {not big}\n")
     return 0
-```
-
----
-
-## 256 — bool: not on an i32
-
-```ura
-use "@/core"
-fn main() i32:
-    x i32 = 5
-    return not x
 ```
 
 ---

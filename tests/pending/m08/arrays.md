@@ -9,7 +9,6 @@
 - 017 — heap: new<T>(1) gives one zeroed struct, a ref points at it
 - 021 — heap: operator drop frees the nodes a tree owns
 - 022 — heap: a function fills a heap struct and returns a ref to it
-- 025 — lexer: an index with nothing in it
 - 026 — lexer: :: must be followed by a name
 - 027 — operator: operator drop declares a destructor named Vec.drop
 - 029 — operator: calling .drop() yourself is rejected
@@ -29,7 +28,6 @@
 - 043 — struct: a heap array of structs: new<Room>(N), then free
 - 045 — struct: an unknown type as a parameter, a return type, or an array element
 - 046 — struct: destructor must take no parameters
-- 047 — struct: destructor must return void
 - 049 — variable: a global struct is initialised and dropped like a local
 - 050 — variable: a global is dropped on an early return too
 
@@ -156,7 +154,6 @@ struct Tree:
         t.nodes = new<Node>(3)
         return t
 
-
 operator drop(value &Tree):
     free<Node>(value.nodes)
     io::out("freed\n")
@@ -198,20 +195,6 @@ fn main() i32:
 
 ---
 
-## 025 — lexer: an index with nothing in it
-
-```ura
-// error: Unexpected token
-use "@/core"
-
-fn main() i32:
-    arr i32[] = new<i32>(3)
-    x i32 = arr[]
-    return 0
-```
-
----
-
 ## 026 — lexer: :: must be followed by a name
 
 ```ura
@@ -237,7 +220,6 @@ use "@/core"
 struct Vec:
     x i32
 
-
 operator drop(value &Vec):
     io::out($"dropping {value.x}\n")
 
@@ -258,7 +240,6 @@ use "@/core"
 
 struct Vec:
     x i32
-
 
 operator drop(value &Vec):
     io::out("dropping\n")
@@ -281,7 +262,6 @@ use "@/core"
 
 struct Vec:
     x i32
-
 
 operator =(left &Vec, other &Vec) void:
     left.x = other.x
@@ -317,7 +297,6 @@ struct Tag:
         t Tag
         t.id = n
         return t
-
 
 operator =(left &Tag, other &Tag) void:
     left.id = other.id
@@ -369,7 +348,6 @@ struct Tag:
         t.id = n
         return t
 
-
 operator =(left &Tag, other &Tag) void:
     left.id = other.id
 
@@ -413,7 +391,6 @@ struct Res:
         r Res
         r.id = n
         return r
-
 
 operator =(left &Res, other &Res) void:
     left.id = other.id
@@ -466,7 +443,6 @@ struct Buffer:
         b Buffer
         b.value = new<char>(64)
         return b
-
 
 operator drop(value &Buffer):
     free<char>(value.value)
@@ -540,7 +516,6 @@ struct String2:
         cstd::strcat(self.value, str)
         self.count += len
 
-
 operator drop(value &String2):
     free<char>(value.value)
 
@@ -601,7 +576,6 @@ struct Hero:
 
     fn announce():
         io::out($"{self.title} {self.name} enters!\n")
-
 
 operator = (left &Hero, other &Hero) void:
     free<char>(left.name)
@@ -831,31 +805,8 @@ use "@/posix"
 struct Box:
     value i32
 
-
 operator drop(value &Box, extra i32) void:
     return
-
-fn main() i32:
-    b Box
-    b.value = 1
-    return 0
-```
-
----
-
-## 047 — struct: destructor must return void
-
-```ura
-// error: Destructor 'drop' returns void; drop the return type
-use "@/core"
-use "@/posix"
-
-struct Box:
-    value i32
-
-
-operator drop(value &Box) i32:
-    return 0
 
 fn main() i32:
     b Box
@@ -884,7 +835,6 @@ struct Counter:
 
     fn bump():
         self.hits += 1
-
 
 operator =(left &Counter, other &Counter) void:
     left.hits = other.hits
@@ -924,7 +874,6 @@ struct Res:
         r Res
         r.id = n
         return r
-
 
 operator =(left &Res, other &Res) void:
     left.id = other.id
