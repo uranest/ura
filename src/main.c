@@ -204,12 +204,10 @@ Type base_op[LAST + 1] = {
     [RSHIFT_ASSIGN] = RSHIFT,
 };
 
-char *ir_ops[LAST + 1] = {
+char *ucg_ops[LAST + 1] = {
     // clang-format off
-    [ADD] = "add", [SUB] = "sub", [MUL] = "mul", 
-	[DIV] = "div", [MOD] = "mod",
-    [EQ] = "eq",   [NQ] = "nq",   [GT] = "gt",   
-	[LT] = "lt",   [GE] = "ge",
+    [ADD] = "add", [SUB] = "sub", [MUL] = "mul", [DIV] = "div", [MOD] = "mod",
+    [EQ] = "eq",   [NQ] = "nq",   [GT] = "gt",   [LT] = "lt",   [GE] = "ge",
     [LE] = "le",
     [AND_LIT] = "and", [BAND] = "and", [OR_LIT] = "or", [BOR] = "or",
     [BXOR] = "xor", [LSHIFT] = "shl", [RSHIFT] = "shr",
@@ -217,13 +215,13 @@ char *ir_ops[LAST + 1] = {
     // clang-format on
 };
 
-char *ir_words[] = {
+char *code_words[] = {
     // clang-format off
     "fn", "return", "end", "declare", "to", "load", "cast",
     "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
     "and", "or", "xor", "shl", "shr", "not", "neg",
     "if", "then", "elif", "else", "while", "break", "continue",
-    "call", "proto", "define", "ret", "array", "access", NULL,
+    "call", "proto", "define", "ret", "array", "access", "ref", NULL,
     // clang-format on
 };
 
@@ -627,6 +625,13 @@ bool expect(Type type, char *msg, char *fix) {
 }
 
 Node *parse_type(void) {
+    bool is_ref = peek(0)->type == REF && peek(1)->is_type;
+    if (is_ref) {
+        Node *ref = new_type(REF, 0, false);
+        ref->token->s = next()->s;
+        ref->data_type = parse_type();
+        return ref;
+    }
     if (!peek(0)->is_type)
         return NULL;
     Node *type = new_node(next());
@@ -737,6 +742,11 @@ Node *parse_prime(void) {
         node->left = parse_expr(precedence[MUL]);
         break;
     }
+    case REF: {
+        token->type = ADDR;
+        node->left = parse_expr(precedence[MUL]);
+        break;
+    }
     case SUB: {
         Token *number = peek(0);
         bool cond0 = number->type == INT && !number->is_type;
@@ -772,7 +782,8 @@ Node *parse_prime(void) {
         bool is_call = peek(0)->type == LPARENT && peek(0)->line == token->line;
         if (is_call)
             return parse_call(node);
-        bool cond0 = peek(0)->is_type && peek(0)->line == token->line;
+        bool is_ref = peek(0)->type == REF && peek(1)->is_type;
+        bool cond0 = (peek(0)->is_type || is_ref) && peek(0)->line == token->line;
         if (cond0) {
             token->type = DECLARE;
             node->data_type = parse_type();
@@ -1013,8 +1024,21 @@ void ura_analyze(Node *node) {
     case DECLARE: node->value_type = node->data_type; break;
     case ID: {
         node->declared = find_declare(node->token->name);
-        if (assert_name(node))
-            node->value_type = node->declared->value_type;
+        if (!assert_name(node))
+            break;
+        Node *type = node->declared->value_type;
+        if (type->token->type == REF)
+            type = type->data_type;
+        node->value_type = type;
+        break;
+    }
+    case ADDR: {
+        ura_analyze(node->left);
+        if (!assert_address(node))
+            break;
+        Node *ref = new_type(REF, 0, false);
+        ref->data_type = node->left->value_type;
+        node->value_type = ref;
         break;
     }
     case AS: {
@@ -1078,9 +1102,18 @@ void ura_analyze(Node *node) {
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
         ura_analyze(node->left);
         ura_analyze(node->right);
-        adapt(node->right, node->left->value_type);
-        node->right = widen(node->right, node->left->value_type);
-        assert_type(node->right, node->left->value_type);
+        Node *want = node->left->value_type;
+        bool is_id = node->left->token->type == ID && node->left->declared;
+        bool cond1 = is_id && node->token->type == ASSIGN && node->right->value_type;
+        bool cond2 = cond1 && node->right->value_type->token->type == REF;
+        bool cond3 = cond2 && node->left->declared->value_type->token->type == REF;
+        if (cond3) {
+            node->token->is_rebind = true;
+            want = node->left->declared->value_type;
+        }
+        adapt(node->right, want);
+        node->right = widen(node->right, want);
+        assert_type(node->right, want);
         node->value_type = node->left->value_type;
         break;
     }
@@ -1103,6 +1136,11 @@ Ucg *ucg_type_of(Node *type) {
         Ucg *array = ucg_new(ARRAY);
         array->item_type = ucg_type_of(type->data_type);
         return array;
+    }
+    if (type->token->type == REF) {
+        Ucg *ref = ucg_new(REF);
+        ref->to_ref = ucg_type_of(type->data_type);
+        return ref;
     }
     Ucg *new = ucg_new(INT);
     new->bits = type->token->bits;
@@ -1173,6 +1211,8 @@ Ucg *ucg_access(Ucg *array, Ucg *index) {
 
 Ucg *ucg_dest(Node *left) {
     Type type = left->token->type;
+    if (type == ID && is_ref_var(left))
+        return ucg_load(left->declared->token->ucg);
     if (type == ID)
         return left->declared->token->ucg;
     if (type != ACCESS) {
@@ -1231,8 +1271,20 @@ Ucg *ucg_unary(Type type, Ucg *value) {
     return new;
 }
 
+bool is_ref_var(Node *id) {
+    return id->declared->value_type->token->type == REF;
+}
+
+Ucg *ucg_addr(Ucg *dest) {
+    Ucg *new = ucg_new(ADDR);
+    new->left = dest;
+    append(ucg.insts, new);
+    return new;
+}
+
 Ucg *ucg_load(Ucg *var) {
     Ucg *new = ucg_new(DREF);
+    new->name = var->name;
     new->to_dref = var;
     append(ucg.insts, new);
     return new;
@@ -1330,7 +1382,14 @@ void ura_codegen(Node *node) {
         break;
     }
     case ID: {
-        node->token->ucg = ucg_load(node->declared->token->ucg);
+        Ucg *value = ucg_load(node->declared->token->ucg);
+        if (is_ref_var(node))
+            value = ucg_load(value);
+        node->token->ucg = value;
+        break;
+    }
+    case ADDR: {
+        node->token->ucg = ucg_addr(ucg_dest(node->left));
         break;
     }
     case ADD: case SUB: case MUL: case DIV: case MOD:
@@ -1413,7 +1472,11 @@ void ura_codegen(Node *node) {
         break;
     }
     case ASSIGN: {
-        Ucg *dest = ucg_dest(node->left);
+        Ucg *dest = NULL;
+        if (node->token->is_rebind)
+            dest = node->left->declared->token->ucg;
+        if (!node->token->is_rebind)
+            dest = ucg_dest(node->left);
         ura_codegen(node->right);
         ucg_assign(dest, node->right->token->ucg);
         break;
@@ -1430,6 +1493,8 @@ TypeRef llvm_type(Ucg *type) {
         return LLVMVoidTypeInContext(ctx);
     if (type->type == ARRAY)
         return LLVMPointerType(llvm_type(type->item_type), 0);
+    if (type->type == REF)
+        return LLVMPointerType(llvm_type(type->to_ref), 0);
     return LLVMIntTypeInContext(ctx, type->bits);
 }
 
@@ -1568,6 +1633,7 @@ void llvm_compile(void) {
             inst->elem = LLVMBuildCall2(lmb, fn->lltype, fn->elem, args, count, "");
             break;
         }
+        case ADDR: inst->elem = llvm_value(inst->left); break;
         case ACCESS: {
             Value base = llvm_value(inst->left);
             Value at = llvm_value(inst->right);
@@ -1761,7 +1827,8 @@ bool same_type(Node *left, Node *right) {
     Token *first = left->token;
     Token *second = right->token;
     bool is_array = first->type == ARRAY && second->type == ARRAY;
-    if (is_array)
+    bool is_ref = first->type == REF && second->type == REF;
+    if (is_array || is_ref)
         return same_type(left->data_type, right->data_type);
     bool is_same = first->type == second->type;
     bool is_bits = first->bits == second->bits;
@@ -1850,6 +1917,18 @@ bool assert_access(Node *node) {
         return false;
     }
     return true;
+}
+
+bool assert_address(Node *node) {
+    Token *token = node->token;
+    Type type = node->left->token->type;
+    if (node->left->value_type == NULL)
+        return false;
+    if (type == ID || type == ACCESS)
+        return true;
+    ucg_error(token->s, token->e, "can't take the address of this");
+    ucg_help("use a variable or an array item, like: &a or &a[0]");
+    return false;
 }
 
 bool assert_value_if(Node *node) {
@@ -2002,11 +2081,11 @@ int main(int ac, char **av) {
         continue;             \
     }
         check_arg("-tokens", ura.print_tokens);
-        check_arg("-ast", ura.print_tree);
-        check_arg("-ucg", ura.print_insts);
+        check_arg("-ast", ura.print_ast);
+        check_arg("-ucg", ura.print_ucg);
         check_arg("-ll", ura.print_ll);
-        check_arg("-oast", ura.save_tree);
-        check_arg("-oucg", ura.save_insts);
+        check_arg("-oast", ura.save_ast);
+        check_arg("-oucg", ura.save_ucg);
         check_arg("-oll", ura.save_ll);
 
         ucg_fail("unknown flag %s", arg);
@@ -2054,11 +2133,11 @@ int main(int ac, char **av) {
     // ANALYZE
     ura_analyze(ura.tree);
     ucg_report_errors();
-    if (ura.print_tree) {
+    if (ura.print_ast) {
         ptitle("AST");
         print("%n\n", ura.tree);
     }
-    if (ura.save_tree) {
+    if (ura.save_ast) {
         bool colors = ura.colors;
         ura.colors = false;
         save("ast", fmt("%n\n", ura.tree));
@@ -2067,12 +2146,12 @@ int main(int ac, char **av) {
 
     // CODEGEN
     ura_codegen(ura.tree);
-    if (ura.print_insts) {
+    if (ura.print_ucg) {
         ptitle("UCG");
-        pir(ucg_text());
+        pcode(ucg_text());
         print("\n");
     }
-    if (ura.save_insts)
+    if (ura.save_ucg)
         save("ucg", ucg_text());
 
     // LLVM
@@ -2082,7 +2161,7 @@ int main(int ac, char **av) {
         char *ir = LLVMPrintModuleToString(ucg.module);
         if (ura.print_ll) {
             ptitle("LLVM");
-            pir(ir);
+            pcode(ir);
             print("\n");
         }
         if (ura.save_ll)
@@ -2461,6 +2540,12 @@ char *ucg_text(void) {
             fprintf(out, "%scall %s(%s)\n", dest, inst->to_call->name, args);
             break;
         }
+        case ADDR: {
+            char *dest = fmt("%U", inst->left);
+            inst->inst_index = temps++;
+            fprintf(out, "t%lu = ref %s\n", inst->inst_index, dest);
+            break;
+        }
         case ACCESS: {
             char *array = fmt("%U", inst->left);
             char *index = fmt("%U", inst->right);
@@ -2499,7 +2584,7 @@ char *ucg_text(void) {
         case GE: case LE: case AND_LIT: case OR_LIT: {
             char *left = fmt("%U", inst->left);
             char *right = fmt("%U", inst->right);
-            char *op = ir_ops[type];
+            char *op = ucg_ops[type];
             inst->inst_index = temps++;
             fprintf(out, "t%lu = %s %s, %s\n", inst->inst_index, op, left, right);
             break;
@@ -2513,7 +2598,7 @@ char *ucg_text(void) {
         }
         case NOT: case NEG: case BNOT: {
             char *value = fmt("%U", inst->left);
-            char *op = ir_ops[type];
+            char *op = ucg_ops[type];
             inst->inst_index = temps++;
             fprintf(out, "t%lu = %s %s\n", inst->inst_index, op, value);
             break;
@@ -2557,9 +2642,9 @@ char *ucg_text(void) {
 
 void pword(char *word, int size) {
     bool is_keyword = false;
-    for (int i = 0; ir_words[i] && !is_keyword; i++) {
-        bool same_size = (int)strlen(ir_words[i]) == size;
-        is_keyword = same_size && strncmp2(word, ir_words[i], size);
+    for (int i = 0; code_words[i] && !is_keyword; i++) {
+        bool same_size = (int)strlen(code_words[i]) == size;
+        is_keyword = same_size && strncmp2(word, code_words[i], size);
     }
 
     bool is_digits = size > 1 && strspn(word + 1, "0123456789") == (size_t)size - 1;
@@ -2609,7 +2694,7 @@ int pline(char *line, int width, int number) {
     return size + (line[size] == '\n');
 }
 
-void pir(char *text) {
+void pcode(char *text) {
     int lines = 0;
     for (int i = 0; text[i]; i++)
         lines += text[i] == '\n';
@@ -2702,6 +2787,11 @@ void ftoken(ioFile out, Token *token, int pad) {
 
 void ftype(ioFile out, Node *type) {
     Token *token = type->token;
+    if (token->type == REF) {
+        fputc('&', out);
+        ftype(out, type->data_type);
+        return;
+    }
     if (token->type == ARRAY) {
         ftype(out, type->data_type);
         fputs("[]", out);
@@ -2913,7 +3003,7 @@ char *to_string(Type type) {
         NAME(TYPES),
 
         NAME(ANY),           NAME(VOID),          NAME(FN_TYPE),       NAME(INT),
-        NAME(FLOAT),         NAME(STRING_VALUE),  NAME(REF),
+        NAME(FLOAT),         NAME(STRING_VALUE),  NAME(REF),  NAME(ADDR),
         NAME(POINT_TO),      NAME(ZERO),
 
         NAME(STRUCT),        NAME(STRUCT_CALL),   NAME(STRUCT_VALUE),

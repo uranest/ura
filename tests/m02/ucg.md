@@ -1222,3 +1222,334 @@ fn main() i32:
 end
 ```
 
+## 016 — ref: write through a ref
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare a i32
+    a = 10 i32
+    declare p &i32
+    t0 = ref a
+    p = t0
+    t1 = load p
+    t1 = 12 i32
+    t2 = array "a = %d\n"
+    t3 = load a
+    t4 = call printf(t2, t3)
+    t5 = load a
+    return t5
+end
+```
+
+## 017 — ref: read through a ref, then write
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare a i32
+    a = 10 i32
+    declare p &i32
+    t0 = ref a
+    p = t0
+    t1 = array "p = %d, "
+    t2 = load p
+    t3 = load t2
+    t4 = call printf(t1, t3)
+    t5 = load p
+    t6 = load p
+    t7 = load t6
+    t8 = add t7, 5 i32
+    t5 = t8
+    t9 = array "a = %d\n"
+    t10 = load a
+    t11 = call printf(t9, t10)
+    t12 = load a
+    return t12
+end
+```
+
+## 018 — ref: compound assignment through a ref
+
+```ucg
+fn main() i32:
+    declare a i32
+    a = 10 i32
+    declare p &i32
+    t0 = ref a
+    p = t0
+    t1 = load p
+    t2 = load t1
+    t3 = add t2, 2 i32
+    t1 = t3
+    t4 = load p
+    t5 = load t4
+    t6 = mul t5, 2 i32
+    t4 = t6
+    t7 = load a
+    return t7
+end
+```
+
+## 019 — ref: swap with ref parameters
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn swap(x &i32, y &i32) void:
+    declare t i32
+    t0 = load x
+    t1 = load t0
+    t = t1
+    t2 = load x
+    t3 = load y
+    t4 = load t3
+    t2 = t4
+    t5 = load y
+    t6 = load t
+    t5 = t6
+    return
+end
+fn main() i32:
+    declare a i32
+    a = 1 i32
+    declare b i32
+    b = 2 i32
+    t0 = ref a
+    t1 = ref b
+    call swap(t0, t1)
+    t2 = array "a = %d, b = %d\n"
+    t3 = load a
+    t4 = load b
+    t5 = call printf(t2, t3, t4)
+    t6 = load a
+    t7 = mul t6, 10 i32
+    t8 = load b
+    t9 = add t7, t8
+    return t9
+end
+```
+
+## 020 — ref: a ref parameter changes the caller
+
+```ucg
+fn inc(c &i32) void:
+    t0 = load c
+    t1 = load t0
+    t2 = add t1, 1 i32
+    t0 = t2
+    return
+end
+fn main() i32:
+    declare n i32
+    n = 0 i32
+    t0 = ref n
+    call inc(t0)
+    t1 = ref n
+    call inc(t1)
+    t2 = ref n
+    call inc(t2)
+    t3 = load n
+    return t3
+end
+```
+
+## 021 — ref: p1 = p2 copies the value
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare a i32
+    a = 1 i32
+    declare b i32
+    b = 2 i32
+    declare p1 &i32
+    t0 = ref a
+    p1 = t0
+    declare p2 &i32
+    t1 = ref b
+    p2 = t1
+    t2 = load p1
+    t3 = load p2
+    t4 = load t3
+    t2 = t4
+    t5 = array "a = %d, b = %d\n"
+    t6 = load a
+    t7 = load b
+    t8 = call printf(t5, t6, t7)
+    t9 = load a
+    return t9
+end
+```
+
+## 022 — ref: p1 = &p2 rebinds
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare a i32
+    a = 1 i32
+    declare b i32
+    b = 2 i32
+    declare p1 &i32
+    t0 = ref a
+    p1 = t0
+    declare p2 &i32
+    t1 = ref b
+    p2 = t1
+    t2 = load p2
+    t3 = ref t2
+    p1 = t3
+    t4 = load p1
+    t4 = 9 i32
+    t5 = array "a = %d, b = %d\n"
+    t6 = load a
+    t7 = load b
+    t8 = call printf(t5, t6, t7)
+    t9 = load b
+    return t9
+end
+```
+
+## 023 — ref: pass a ref parameter on to another function
+
+```ucg
+fn add_one(p &i32) void:
+    t0 = load p
+    t1 = load t0
+    t2 = add t1, 1 i32
+    t0 = t2
+    return
+end
+fn add_two(p &i32) void:
+    t0 = load p
+    t1 = ref t0
+    call add_one(t1)
+    t2 = load p
+    t3 = ref t2
+    call add_one(t3)
+    return
+end
+fn main() i32:
+    declare a i32
+    a = 0 i32
+    t0 = ref a
+    call add_two(t0)
+    t1 = load a
+    return t1
+end
+```
+
+## 024 — ref: a ref to a bool
+
+```ucg
+fn main() i32:
+    declare b u1
+    b = 0 u1
+    declare p &u1
+    t0 = ref b
+    p = t0
+    t1 = load p
+    t1 = 1 u1
+    if:
+        t2 = load b
+    then t2:
+        return 1 i32
+    end
+    return 0 i32
+end
+```
+
+## 025 — ref: a ref in a loop
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare total i32
+    total = 0 i32
+    declare p &i32
+    t0 = ref total
+    p = t0
+    declare i i32
+    i = 1 i32
+    while:
+        t1 = load i
+        t2 = le t1, 5 i32
+    then t2:
+        t3 = array "%d "
+        t4 = load i
+        t5 = call printf(t3, t4)
+        t6 = load p
+        t7 = load t6
+        t8 = load i
+        t9 = add t7, t8
+        t6 = t9
+        t10 = load i
+        t11 = add t10, 1 i32
+        i = t11
+    end
+    t12 = array "\n"
+    t13 = call printf(t12)
+    t14 = load total
+    return t14
+end
+```
+
+## 026 — ref: take the address of a variable
+
+```ucg
+fn main() i32:
+    declare a i32
+    a = 10 i32
+    declare p &i32
+    t0 = ref a
+    p = t0
+    return 0 i32
+end
+```
+
+## 035 — crazy: a ref to an array element
+
+```ucg
+fn inc(p &i32) void:
+    t0 = load p
+    t1 = load t0
+    t2 = add t1, 1 i32
+    t0 = t2
+    return
+end
+fn main() i32:
+    declare a i32[]
+    t0 = array [10 i32, 20 i32, 30 i32]
+    a = t0
+    t1 = load a
+    t2 = access t1, 1 i32
+    t3 = ref t2
+    call inc(t3)
+    t4 = load a
+    t5 = access t4, 1 i32
+    t6 = ref t5
+    call inc(t6)
+    declare p &i32
+    t7 = load a
+    t8 = access t7, 2 i32
+    t9 = ref t8
+    p = t9
+    t10 = load p
+    t11 = load t10
+    t12 = mul t11, 2 i32
+    t10 = t12
+    t13 = load a
+    t14 = access t13, 0 i32
+    t15 = load t14
+    t16 = load a
+    t17 = access t16, 1 i32
+    t18 = load t17
+    t19 = add t15, t18
+    t20 = load a
+    t21 = access t20, 2 i32
+    t22 = load t21
+    t23 = add t19, t22
+    return t23
+end
+```
+

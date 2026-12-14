@@ -16,6 +16,17 @@
 - 012 — proto: a string in a variable
 - 014 — proto: proto variadic function
 - 015 — proto: chars type
+- 016 — ref: write through a ref
+- 017 — ref: read through a ref, then write
+- 018 — ref: compound assignment through a ref
+- 019 — ref: swap with ref parameters
+- 020 — ref: a ref parameter changes the caller
+- 021 — ref: p1 = p2 copies the value
+- 022 — ref: p1 = &p2 rebinds
+- 023 — ref: pass a ref parameter on to another function
+- 024 — ref: a ref to a bool
+- 025 — ref: a ref in a loop
+- 026 — ref: take the address of a variable
 - 027 — crazy: fibonacci with a memo array
 - 028 — crazy: upper-case a string in place
 - 029 — crazy: not and ! on bools, in a loop
@@ -23,6 +34,7 @@
 - 031 — crazy: caesar cipher: char arithmetic with as
 - 032 — crazy: print the alphabet with a char counter
 - 034 — crazy: transpose a 3x3 matrix stored flat
+- 035 — crazy: a ref to an array element
 - 036 — crazy: an array literal made of calls
 - 037 — crazy: elif chain on one line each, with not / and / or
 - 038 — crazy: reverse a string, palindromes, a while on one line
@@ -233,6 +245,197 @@ fn main() i32:
 
 ---
 
+## 016 — ref: write through a ref
+
+```ura
+// stdout: a = 12
+// expect: 12
+proto printf(fmt i8[], ...) i32
+
+fn main() i32:
+    a i32 = 10
+    p &i32 = &a
+    p = 12
+    printf("a = %d\n", a)
+    return a
+```
+
+---
+
+## 017 — ref: read through a ref, then write
+
+```ura
+// stdout: p = 10, a = 15
+// expect: 15
+proto printf(fmt i8[], ...) i32
+
+fn main() i32:
+    a i32 = 10
+    p &i32 = &a
+    printf("p = %d, ", p)
+    p = p + 5
+    printf("a = %d\n", a)
+    return a
+```
+
+---
+
+## 018 — ref: compound assignment through a ref
+
+```ura
+// expect: 24
+fn main() i32:
+    a i32 = 10
+    p &i32 = &a
+    p += 2
+    p *= 2
+    return a
+```
+
+---
+
+## 019 — ref: swap with ref parameters
+
+```ura
+// stdout: a = 2, b = 1
+// expect: 21
+proto printf(fmt i8[], ...) i32
+
+fn swap(x &i32, y &i32):
+    t i32 = x
+    x = y
+    y = t
+
+fn main() i32:
+    a i32 = 1
+    b i32 = 2
+    swap(&a, &b)
+    printf("a = %d, b = %d\n", a, b)
+    return a * 10 + b
+```
+
+---
+
+## 020 — ref: a ref parameter changes the caller
+
+```ura
+// expect: 3
+fn inc(c &i32):
+    c += 1
+
+fn main() i32:
+    n i32 = 0
+    inc(&n)
+    inc(&n)
+    inc(&n)
+    return n
+```
+
+---
+
+## 021 — ref: p1 = p2 copies the value
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+fn main() i32:
+    a i32 = 1
+    b i32 = 2
+    p1 &i32 = &a
+    p2 &i32 = &b
+    p1 = p2
+    printf("a = %d, b = %d\n", a, b)
+    return a
+```
+
+---
+
+## 022 — ref: p1 = &p2 rebinds
+
+```ura
+// stdout: a = 1, b = 9
+// expect: 9
+proto printf(fmt i8[], ...) i32
+
+fn main() i32:
+    a i32 = 1
+    b i32 = 2
+    p1 &i32 = &a
+    p2 &i32 = &b
+    p1 = &p2
+    p1 = 9
+    printf("a = %d, b = %d\n", a, b)
+    return b
+```
+
+---
+
+## 023 — ref: pass a ref parameter on to another function
+
+```ura
+// expect: 2
+fn add_one(p &i32):
+    p += 1
+
+fn add_two(p &i32):
+    add_one(&p)
+    add_one(&p)
+
+fn main() i32:
+    a i32 = 0
+    add_two(&a)
+    return a
+```
+
+---
+
+## 024 — ref: a ref to a bool
+
+```ura
+// expect: 1
+fn main() i32:
+    b bool = False
+    p &bool = &b
+    p = True
+    if b:
+        return 1
+    return 0
+```
+
+---
+
+## 025 — ref: a ref in a loop
+
+```ura
+// stdout: 1 2 3 4 5
+// expect: 15
+proto printf(fmt i8[], ...) i32
+
+fn main() i32:
+    total i32 = 0
+    p &i32 = &total
+    i i32 = 1
+    while i <= 5:
+        printf("%d ", i)
+        p += i
+        i += 1
+    printf("\n")
+    return total
+```
+
+---
+
+## 026 — ref: take the address of a variable
+
+```ura
+fn main() i32:
+    a i32 = 10
+    p &i32 = &a
+    return 0
+```
+
+---
+
 ## 027 — crazy: fibonacci with a memo array
 
 ```ura
@@ -386,6 +589,24 @@ fn main() i32:
         trace += t[i * 3 + i]
         i += 1
     return trace * 10 + t[1]
+```
+
+---
+
+## 035 — crazy: a ref to an array element
+
+```ura
+// expect: 92   (10 + 22 + 60)
+fn inc(p &i32):
+    p += 1
+
+fn main() i32:
+    a i32[] = [10, 20, 30]
+    inc(&a[1])
+    inc(&a[1])
+    p &i32 = &a[2]
+    p *= 2
+    return a[0] + a[1] + a[2]
 ```
 
 ---

@@ -263,7 +263,7 @@ enum Type {
     ANY, VOID, FN_TYPE,
     INT, FLOAT,
     STRING_VALUE,
-    REF, POINT_TO, ZERO,
+    REF, ADDR, POINT_TO, ZERO,
 
     // --- structs and enums ---
     STRUCT, STRUCT_CALL, STRUCT_VALUE, DOT, ATTR, ENUM, OWN,
@@ -352,6 +352,7 @@ struct Token {
     bool is_uint;
     bool is_varg;
     bool is_value;
+    bool is_rebind;
 
     Ucg *ucg;
 
@@ -501,11 +502,11 @@ struct GlobalUra {
 
     expand(char *, paths);
     bool print_tokens;
-    bool print_tree;
-    bool print_insts;
+    bool print_ast;
+    bool print_ucg;
     bool print_ll;
-    bool save_tree;
-    bool save_insts;
+    bool save_ast;
+    bool save_ucg;
     bool save_ll;
 
     int line_width;  // digits of a line number in the dumps, at least 3
@@ -527,19 +528,6 @@ struct GlobalUcg {
     expand(Ucg *, insts);
     expand(UcgError, errors);
 };
-
-/* ============================================================ */
-/*  GLOBALS	                                                    */
-/* ============================================================ */
-extern GlobalUra ura;
-extern GlobalUcg ucg;
-extern Keyword keywords[];
-extern Keyword specials[];
-extern int precedence[LAST + 1];
-extern char *escaped[256];
-extern char *ir_words[];
-extern char *ir_ops[LAST + 1];
-extern Type base_op[LAST + 1];
 
 /* ============================================================ */
 /*  PROTOTYPES                                                  */
@@ -566,6 +554,7 @@ Token *next(void);
 Token *peek(int pos);
 TypeRef llvm_type(Ucg *type);
 Ucg *ucg_access(Ucg *array, Ucg *index);
+Ucg *ucg_addr(Ucg *dest);
 Ucg *ucg_array(Ucg *item_type);
 Ucg *ucg_binop(Type type, Ucg *left, Ucg *right, bool is_uint);
 Ucg *ucg_bloc(Type type, Ucg *base);
@@ -584,6 +573,7 @@ Ucg *ucg_var(char *name, Ucg *type);
 Value llvm_binop(Ucg *inst);
 Value llvm_value(Ucg *value);
 bool assert_access(Node *node);
+bool assert_address(Node *node);
 bool assert_call(Node *node);
 bool assert_name(Node *node);
 bool assert_value_if(Node *node);
@@ -591,6 +581,7 @@ bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
 bool includes(Type to_find, ...);
 bool inside(int space);
+bool is_ref_var(Node *id);
 bool same_type(Node *left, Node *right);
 bool strchr2(char *str, int to_find);
 bool strcmp2(char *left, char *right);
@@ -644,7 +635,7 @@ void llvm_start(void);
 void mkdir2(char *path);
 void parse_body(Node *node);
 void parse_params(Node *node);
-void pir(char *text);
+void pcode(char *text);
 void ptitle(char *title);
 void pword(char *word, int size);
 void remove2(char *path);

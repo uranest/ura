@@ -279,3 +279,129 @@ gnal aru
 57
 ```
 
+## 016 — ref: write through a ref
+
+```stdout
+a = 12
+```
+```stderr
+```
+```status
+12
+```
+
+## 017 — ref: read through a ref, then write
+
+```stdout
+p = 10, a = 15
+```
+```stderr
+```
+```status
+15
+```
+
+## 018 — ref: compound assignment through a ref
+
+```stdout
+```
+```stderr
+```
+```status
+24
+```
+
+## 019 — ref: swap with ref parameters
+
+```stdout
+a = 2, b = 1
+```
+```stderr
+```
+```status
+21
+```
+
+## 020 — ref: a ref parameter changes the caller
+
+```stdout
+```
+```stderr
+```
+```status
+3
+```
+
+## 021 — ref: p1 = p2 copies the value
+
+```stdout
+a = 2, b = 2
+```
+```stderr
+```
+```status
+2
+```
+
+## 022 — ref: p1 = &p2 rebinds
+
+```stdout
+a = 1, b = 9
+```
+```stderr
+```
+```status
+9
+```
+
+## 023 — ref: pass a ref parameter on to another function
+
+```stdout
+```
+```stderr
+```
+```status
+2
+```
+
+## 024 — ref: a ref to a bool
+
+```stdout
+```
+```stderr
+```
+```status
+1
+```
+
+## 025 — ref: a ref in a loop
+
+```stdout
+1 2 3 4 5 
+```
+```stderr
+```
+```status
+15
+```
+
+## 026 — ref: take the address of a variable
+
+```stdout
+```
+```stderr
+```
+```status
+0
+```
+
+## 035 — crazy: a ref to an array element
+
+```stdout
+```
+```stderr
+```
+```status
+92
+```
+
