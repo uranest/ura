@@ -1489,9 +1489,9 @@ fn create(n i32) Tag:
 end
 fn main() i32:
     t0 = call create(5 i32)
-    declare result Tag
-    result = t0
-    t1 = ref result
+    declare create.value Tag
+    create.value = t0
+    t1 = ref create.value
     call operator.drop(t1)
     t2 = array "after\n"
     t3 = call printf(t2)
@@ -1791,5 +1791,354 @@ end
 ## 060 — drop: operator drop takes one &Struct
 
 ```ucg
+```
+
+## 061 — copy: operator = builds a declared struct from another
+
+```ucg
+struct Vec(x i32, tag i32)
+proto printf(fmt i8[], ...) i32
+fn operator=(left &Vec, right &Vec) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t1 = t4
+    t5 = load left
+    t6 = attr t5, 1 i32
+    t6 = 99 i32
+    return
+end
+fn main() i32:
+    declare a Vec
+    t0 = attr a, 0 i32
+    t0 = 5 i32
+    declare b Vec
+    t1 = ref a
+    declare copy Vec
+    t2 = ref copy
+    call operator=(t2, t1)
+    t3 = load copy
+    b = t3
+    t4 = array "decl %d %d\n"
+    t5 = attr b, 0 i32
+    t6 = load t5
+    t7 = attr b, 1 i32
+    t8 = load t7
+    t9 = call printf(t4, t6, t8)
+    return 0 i32
+end
+```
+
+## 062 — copy: operator = is used on reassignment
+
+```ucg
+struct Vec(x i32, tag i32)
+proto printf(fmt i8[], ...) i32
+fn operator=(left &Vec, right &Vec) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t1 = t4
+    t5 = load left
+    t6 = attr t5, 1 i32
+    t6 = 99 i32
+    return
+end
+fn main() i32:
+    declare a Vec
+    t0 = attr a, 0 i32
+    t0 = 5 i32
+    declare c Vec
+    t1 = ref a
+    declare copy Vec
+    t2 = ref copy
+    call operator=(t2, t1)
+    t3 = load copy
+    c = t3
+    t4 = array "assign %d %d\n"
+    t5 = attr c, 0 i32
+    t6 = load t5
+    t7 = attr c, 1 i32
+    t8 = load t7
+    t9 = call printf(t4, t6, t8)
+    return 0 i32
+end
+```
+
+## 063 — copy: operator = from another type, on declaration and assignment
+
+```ucg
+struct Vec(x i32, y i32)
+proto printf(fmt i8[], ...) i32
+fn operator=(left &Vec, n i32) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load n
+    t1 = t2
+    t3 = load left
+    t4 = attr t3, 1 i32
+    t5 = load n
+    t6 = mul t5, 2 i32
+    t4 = t6
+    return
+end
+fn main() i32:
+    declare v Vec
+    declare copy Vec
+    t0 = ref copy
+    call operator=(t0, 4 i32)
+    t1 = load copy
+    v = t1
+    t2 = array "%d %d\n"
+    t3 = attr v, 0 i32
+    t4 = load t3
+    t5 = attr v, 1 i32
+    t6 = load t5
+    t7 = call printf(t2, t4, t6)
+    declare copy Vec
+    t8 = ref copy
+    call operator=(t8, 7 i32)
+    t9 = load copy
+    v = t9
+    t10 = array "%d %d\n"
+    t11 = attr v, 0 i32
+    t12 = load t11
+    t13 = attr v, 1 i32
+    t14 = load t13
+    t15 = call printf(t10, t12, t14)
+    return 0 i32
+end
+```
+
+## 064 — copy: a call result is moved, not copied
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn operator=(left &Tag, right &Tag) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = add t4, 1000 i32
+    t1 = t5
+    t6 = array "copy %d\n"
+    t7 = load right
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = call printf(t6, t9)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn main() i32:
+    declare b Tag
+    t0 = call create(1 i32)
+    b = t0
+    t1 = array "b %d\n"
+    t2 = attr b, 0 i32
+    t3 = load t2
+    t4 = call printf(t1, t3)
+    t5 = ref b
+    call operator.drop(t5)
+    return 0 i32
+end
+```
+
+## 065 — copy: a by-value argument is copied and dropped by the callee
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn operator=(left &Tag, right &Tag) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = add t4, 1000 i32
+    t1 = t5
+    t6 = array "copy %d\n"
+    t7 = load right
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = call printf(t6, t9)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn take(t Tag) i32:
+    t0 = array "take %d\n"
+    t1 = attr t, 0 i32
+    t2 = load t1
+    t3 = call printf(t0, t2)
+    t4 = attr t, 0 i32
+    t5 = load t4
+    t6 = ref t
+    call operator.drop(t6)
+    return t5
+end
+fn main() i32:
+    declare a Tag
+    t0 = call create(1 i32)
+    a = t0
+    declare n i32
+    t1 = ref a
+    declare copy Tag
+    t2 = ref copy
+    call operator=(t2, t1)
+    t3 = load copy
+    t4 = call take(t3)
+    n = t4
+    t5 = array "after %d\n"
+    t6 = load n
+    t7 = call printf(t5, t6)
+    declare m i32
+    t8 = call create(2 i32)
+    t9 = call take(t8)
+    m = t9
+    t10 = array "end %d\n"
+    t11 = load m
+    t12 = call printf(t10, t11)
+    t13 = ref a
+    call operator.drop(t13)
+    return 0 i32
+end
+```
+
+## 066 — copy: a struct with drop and no operator = can't be copied
+
+```ucg
+```
+
+## 067 — copy: a struct with drop and no operator = can't be passed by value
+
+```ucg
+```
+
+## 068 — copy: returning an attribute copies it
+
+```ucg
+struct Tag(id i32)
+struct Holder(inner Tag)
+proto printf(fmt i8[], ...) i32
+fn operator=(left &Tag, right &Tag) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = add t4, 1000 i32
+    t1 = t5
+    t6 = array "copy %d\n"
+    t7 = load right
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = call printf(t6, t9)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn inner(h &Holder) Tag:
+    t0 = load h
+    t1 = attr t0, 0 i32
+    t2 = ref t1
+    declare copy Tag
+    t3 = ref copy
+    call operator=(t3, t2)
+    t4 = load copy
+    return t4
+end
+fn main() i32:
+    declare h Holder
+    t0 = attr h, 0 i32
+    t1 = attr t0, 0 i32
+    t1 = 5 i32
+    declare t Tag
+    t2 = ref h
+    t3 = call inner(t2)
+    t = t3
+    t4 = array "got %d\n"
+    t5 = attr t, 0 i32
+    t6 = load t5
+    t7 = call printf(t4, t6)
+    t8 = ref t
+    call operator.drop(t8)
+    t9 = attr h, 0 i32
+    t10 = ref t9
+    call operator.drop(t10)
+    return 0 i32
+end
+```
+
+## 069 — copy: a plain struct is copied bit by bit
+
+```ucg
+struct Vec(x i32)
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare a Vec
+    t0 = attr a, 0 i32
+    t0 = 3 i32
+    declare b Vec
+    t1 = load a
+    b = t1
+    t2 = attr b, 0 i32
+    t2 = 4 i32
+    t3 = array "%d %d\n"
+    t4 = attr a, 0 i32
+    t5 = load t4
+    t6 = attr b, 0 i32
+    t7 = load t6
+    t8 = call printf(t3, t5, t7)
+    return 0 i32
+end
 ```
 

@@ -831,3 +831,126 @@ aborting due to 1 error
 1
 ```
 
+## 061 — copy: operator = builds a declared struct from another
+
+```stdout
+decl 5 99
+```
+```stderr
+```
+```status
+0
+```
+
+## 062 — copy: operator = is used on reassignment
+
+```stdout
+assign 5 99
+```
+```stderr
+```
+```status
+0
+```
+
+## 063 — copy: operator = from another type, on declaration and assignment
+
+```stdout
+4 8
+7 14
+```
+```stderr
+```
+```status
+0
+```
+
+## 064 — copy: a call result is moved, not copied
+
+```stdout
+b 1
+drop 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 065 — copy: a by-value argument is copied and dropped by the callee
+
+```stdout
+copy 1
+take 1001
+drop 1001
+after 1001
+take 2
+drop 2
+end 2
+drop 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 066 — copy: a struct with drop and no operator = can't be copied
+
+```stdout
+```
+```stderr
+error: 'Buffer' can't be copied: it needs a drop and has no operator =
+at test.ura:11:16
+   |
+11 |     b Buffer = a
+   |                ^
+help: define operator = (left &Buffer, right &Buffer), or take it as &Buffer
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 067 — copy: a struct with drop and no operator = can't be passed by value
+
+```stdout
+```
+```stderr
+error: 'Buffer' can't be copied: it needs a drop and has no operator =
+at test.ura:14:17
+   |
+14 |     return take(a)
+   |                 ^
+help: define operator = (left &Buffer, right &Buffer), or take it as &Buffer
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 068 — copy: returning an attribute copies it
+
+```stdout
+copy 5
+got 1005
+drop 1005
+drop 5
+```
+```stderr
+```
+```status
+0
+```
+
+## 069 — copy: a plain struct is copied bit by bit
+
+```stdout
+3 4
+```
+```stderr
+```
+```status
+0
+```
+

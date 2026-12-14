@@ -845,6 +845,7 @@ Node *parse_operator(Node *node) {
     bool is_logic = includes(type, AND_LIT, OR_LIT, NULL);
     bool is_word = includes(type, IN, DROP, NULL);
     bool is_op = (is_binary && !is_logic) || base_op[type] || is_word;
+	is_op = is_op || type == ASSIGN;
     if (!is_op) {
         ucg_token(token, "expected an operator after 'operator'");
         ucg_help("write one, like: operator + (left &Vec, right &Vec) Vec:");
@@ -1121,12 +1122,12 @@ Node *parse_expr(int min_op) {
     return left;
 }
 
-void hoist_inits(Node *module, Node *init) {
+void move_inits(Node *module, Node *init) {
     int count = 0;
     for (int i = 0; i < module->children_count; i++) {
         Node *child = module->children[i];
         if (child->token->type == MODULE)
-            hoist_inits(child, init);
+            move_inits(child, init);
         if (child->token->type == ASSIGN) {
             append(init->children, child);
             child = child->left;
@@ -1450,7 +1451,7 @@ void ura_parse(void) {
         else
             append(init->children, child);
         if (type == MODULE)
-            hoist_inits(child, init);
+            move_inits(child, init);
         bool cond0 = !is_def && decl->token->type == DECLARE;
         if (cond0)
             ura.tree->children[count++] = decl;
@@ -1667,12 +1668,12 @@ Node *find_module(Node *path) {
     return module;
 }
 
-void resolve_type(Node *type) {
+void analyze_type(Node *type) {
     if (type == NULL)
         return;
     Token *token = type->token;
     if (includes(token->type, ARRAY, REF, NULL))
-        resolve_type(type->data_type);
+        analyze_type(type->data_type);
     if (token->type != STRUCT)
         return;
     type->declared = find_named(STRUCT, token->name);
@@ -1697,13 +1698,13 @@ void resolve_type(Node *type) {
     assert_found(token, type->declared, "unknown type", fix);
 }
 
-void resolve_fn(Node *fn) {
+void analyze_fn(Node *fn) {
     for (int i = 0; i < fn->params_count; i++)
-        resolve_type(fn->params[i]->data_type);
-    resolve_type(fn->ret_type);
+        analyze_type(fn->params[i]->data_type);
+    analyze_type(fn->ret_type);
 }
 
-void resolve_scope(Node *node) {
+void analyze_scope(Node *node) {
     int count = 0;
     enter_scope(node);
     for (int i = 0; i < node->children_count; i++) {
@@ -1715,8 +1716,8 @@ void resolve_scope(Node *node) {
             ura_analyze(child);
             break;
         }
-        case STRUCT: case MODULE: resolve_scope(child); break;
-        case FN_DEC: resolve_fn(child); break;
+        case STRUCT: case MODULE: analyze_scope(child); break;
+        case FN_DEC: analyze_fn(child); break;
         default: break;
         }
         // clang-format on
@@ -1724,12 +1725,12 @@ void resolve_scope(Node *node) {
     exit_scope();
 }
 
-void adapt(Node *literal, Node *type) {
+void fit_literal(Node *literal, Node *type) {
     bool is_array = literal->token->type == ARRAY_VALUE;
     bool cond1 = is_array && type && type->token->type == ARRAY;
     if (cond1) {
         for (int i = 0; i < literal->children_count; i++)
-            adapt(literal->children[i], type->data_type);
+            fit_literal(literal->children[i], type->data_type);
         literal->value_type = type;
         return;
     }
@@ -1770,24 +1771,55 @@ bool analyze_operands(Node *node) {
         analyze_operator(node);
         return false;
     }
-    adapt(node->right, node->left->value_type);
-    adapt(node->left, node->right->value_type);
+    fit_literal(node->right, node->left->value_type);
+    fit_literal(node->left, node->right->value_type);
     node->left = widen(node->left, node->right->value_type);
     node->right = widen(node->right, node->left->value_type);
     assert_operation(node);
     return true;
 }
 
-void adapt_args(Node *node) {
+void fix_args(Node *node) {
     for (int i = 0; i < node->children_count; i++) {
         Node *arg = node->children[i];
         if (i >= node->declared->params_count)
             continue;
         Node *type = node->declared->params[i]->data_type;
-        adapt(arg, type);
+        arg = copy_value(arg, type, false);
+        fit_literal(arg, type);
         node->children[i] = widen(arg, type);
         assert_type(node->children[i], type);
     }
+}
+
+Node *copy_value(Node *value, Node *type, bool is_return) {
+    Node *from = value->value_type;
+    bool is_struct = type && from && type->token->type == STRUCT;
+    if (!is_struct)
+        return value;
+    bool is_same = same_type(type, from);
+    bool is_local = value->token->type == ID && !is_ref_var(value);
+    bool is_variable = includes(value->token->type, ID, DOT, ACCESS, NULL);
+    bool is_move = is_same && (!is_variable || (is_return && is_local));
+    if (is_move)
+        return value;
+    Node *dest = new_node(copy_token(value->token, ID));
+    dest->value_type = type;
+    Node *args[] = { dest, value };
+    Node *fn = find_operator(ASSIGN, args, 2);
+    if (fn == NULL) {
+        if (is_same && needs_drop(type))
+            assert_copy(value, type);
+        return value;
+    }
+    Node *other = value;
+    if (fn->params[1]->data_type->token->type == REF)
+        other = new_addr(value);
+    Node *copy = new_node(copy_token(value->token, COPY));
+    copy->declared = fn;
+    copy->value_type = type;
+    append(copy->children, other);
+    return copy;
 }
 
 Node *new_addr(Node *arg) {
@@ -1818,7 +1850,7 @@ void analyze_operator(Node *node) {
             arg = new_addr(arg);
         append(node->children, arg);
     }
-    adapt_args(node);
+    fix_args(node);
     node->value_type = fn->ret_type;
 }
 
@@ -1840,7 +1872,7 @@ void analyze_call(Node *node, Node *scope) {
         node->declared = find_overload(owner, name, args, node->children_count);
     bool ok = owner && assert_call(node, scope);
     if (ok)
-        adapt_args(node);
+        fix_args(node);
     if (ok)
         node->value_type = node->declared->ret_type;
 }
@@ -1854,9 +1886,9 @@ void ura_analyze(Node *node) {
             if (child->token->type == DECLARE)
                 ura_analyze(child);
             if (includes(child->token->type, STRUCT, MODULE, NULL))
-                resolve_scope(child);
+                analyze_scope(child);
             if (includes(child->token->type, FN_DEC, PROTO, NULL))
-                resolve_fn(child);
+                analyze_fn(child);
         }
         for (int i = 0; i < node->children_count; i++)
             ura_analyze(node->children[i]);
@@ -1864,7 +1896,7 @@ void ura_analyze(Node *node) {
     }
     case ENUM: assert_enum(node); break;
     case STRUCT: case MODULE: {
-        resolve_scope(node);
+        analyze_scope(node);
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
@@ -1889,7 +1921,8 @@ void ura_analyze(Node *node) {
         Node *fn = find_scope(FN_DEC);
         if (node->left) {
             ura_analyze(node->left);
-            adapt(node->left, fn->ret_type);
+            node->left = copy_value(node->left, fn->ret_type, true);
+            fit_literal(node->left, fn->ret_type);
             node->left = widen(node->left, fn->ret_type);
             assert_type(node->left, fn->ret_type);
         }
@@ -1897,7 +1930,7 @@ void ura_analyze(Node *node) {
         break;
     }
     case DECLARE: {
-        resolve_type(node->data_type);
+        analyze_type(node->data_type);
         node->value_type = node->data_type;
         break;
     }
@@ -2059,7 +2092,7 @@ void ura_analyze(Node *node) {
             ura_analyze(node->left);
             node->right = node->left->value_type;
         }
-        resolve_type(node->right);
+        analyze_type(node->right);
         if (node->token->type == TYPEOF) {
             node->token->type = STRING_VALUE;
             node->token->string = fmt("%T", node->right);
@@ -2081,6 +2114,8 @@ void ura_analyze(Node *node) {
             analyze_operator(node);
             break;
         }
+        if (node->token->type == ASSIGN)
+            node->right = copy_value(node->right, want, false);
         bool is_id = node->left->token->type == ID && node->left->declared;
         bool cond1 = is_id && node->token->type == ASSIGN && node->right->value_type;
         bool cond2 = cond1 && node->right->value_type->token->type == REF;
@@ -2089,7 +2124,7 @@ void ura_analyze(Node *node) {
             node->token->is_rebind = true;
             want = node->left->declared->value_type;
         }
-        adapt(node->right, want);
+        fit_literal(node->right, want);
         node->right = widen(node->right, want);
         assert_type(node->right, want);
         node->value_type = node->left->value_type;
@@ -2141,7 +2176,7 @@ void ura_analyze(Node *node) {
                 ura_analyze(value);
                 if (!ok)
                     continue;
-                adapt(value, subject);
+                fit_literal(value, subject);
                 branch->params[j] = value = widen(value, subject);
                 assert_type(value, subject);
             }
@@ -2393,19 +2428,26 @@ void ucg_drop(Ucg *target, Node *type) {
     }
 }
 
-void ucg_drop_temps(int mark) {
-    for (int i = ucg.temps_count - 1; i >= mark; i--)
-        ucg_drop(ucg.temps[i], ucg.temp_types[i]);
-    ucg.temps_count = mark;
-    ucg.temp_types_count = mark;
+void ucg_add_drop(Ucg *var, Node *type) {
+    Node *item = new_node(copy_token(NULL, VAR));
+    item->token->ucg = var;
+    item->data_type = type;
+    append(ucg.drops, item);
+}
+
+void ucg_drop_from(int first) {
+    for (int i = ucg.drops_count - 1; i >= first; i--)
+        ucg_drop(ucg.drops[i]->token->ucg, ucg.drops[i]->data_type);
+    ucg.drops_count = first;
 }
 
 void ucg_drop_until(Node *until, Ucg *moved) {
     for (int i = ura.scopes_count - 1; i >= 0; i--) {
         Node *scope = ura.scopes[i];
         for (int j = scope->drops_count - 1; j >= 0; j--) {
-            if (scope->drops[j] != moved)
-                ucg_drop(scope->drops[j], scope->drop_types[j]);
+            Node *item = scope->drops[j];
+            if (item->token->ucg != moved)
+                ucg_drop(item->token->ucg, item->data_type);
         }
         if (scope == until)
             break;
@@ -2414,29 +2456,33 @@ void ucg_drop_until(Node *until, Ucg *moved) {
 
 void ucg_body(Node *node, int start) {
     node->drops_count = 0;
-    node->drop_types_count = 0;
     enter_scope(node);
+    for (int i = 0; node->token->type == FN_DEC && i < node->params_count; i++) {
+        Node *param = node->params[i];
+        if (!needs_drop(param->data_type))
+            continue;
+        append(node->drops, param);
+    }
     bool is_done = false;
     for (int i = start; i < node->children_count && !is_done; i++) {
         Node *child = node->children[i];
-        int mark = ucg.temps_count;
+        int before = ucg.drops_count;
         ura_codegen(child);
         Node *decl = child;
         if (child->token->type == ASSIGN)
             decl = child->left;
         if (decl->token->type == DECLARE && needs_drop(decl->data_type)) {
-            append(node->drops, decl->token->ucg);
-            append(node->drop_types, decl->data_type);
+            append(node->drops, decl);
         }
         Node *result = child->value_type;
         bool is_call = child->token->type == FN_CALL && result && needs_drop(result);
         if (is_call) {
-            Ucg *temp = ucg_inst(VAR, "result", ucg_type_of(result), NULL);
-            ucg_inst(ASSIGN, NULL, temp, child->token->ucg);
-            append(ucg.temps, temp);
-            append(ucg.temp_types, result);
+            char *name = fmt("%s.value", child->token->name);
+            Ucg *held = ucg_inst(VAR, name, ucg_type_of(result), NULL);
+            ucg_inst(ASSIGN, NULL, held, child->token->ucg);
+            ucg_add_drop(held, result);
         }
-        ucg_drop_temps(mark);
+        ucg_drop_from(before);
         is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
     }
     if (!is_done)
@@ -2534,7 +2580,7 @@ void ura_codegen(Node *node) {
         Ucg *moved = NULL;
         if (node->left && node->left->token->type == ID)
             moved = node->left->declared->token->ucg;
-        ucg_drop_temps(0);
+        ucg_drop_from(0);
         ucg_drop_until(NULL, moved);
         ucg_inst(RETURN, NULL, value, NULL);
         break;
@@ -2570,10 +2616,8 @@ void ura_codegen(Node *node) {
                 name = fmt("%s.value", left->token->name);
             dest = ucg_inst(VAR, name, ucg_type_of(left->value_type), NULL);
             ucg_inst(ASSIGN, NULL, dest, left->token->ucg);
-            if (needs_drop(left->value_type)) {
-                append(ucg.temps, dest);
-                append(ucg.temp_types, left->value_type);
-            }
+            if (needs_drop(left->value_type))
+                ucg_add_drop(dest, left->value_type);
         }
         node->token->ucg = ucg_inst(ADDR, NULL, dest, NULL);
         break;
@@ -2729,6 +2773,16 @@ void ura_codegen(Node *node) {
         then->cond = node->cond->token->ucg;
         ucg_body(node, 0);
         ucg_bloc(ENDLOOP, head);
+        break;
+    }
+    case COPY: {
+        ura_codegen(node->children[0]);
+        Ucg *copied = ucg_inst(VAR, "copy", ucg_type_of(node->value_type), NULL);
+        Ucg *self = ucg_inst(ADDR, NULL, copied, NULL);
+        Ucg *call = ucg_inst(FN_CALL, NULL, node->declared->token->ucg, NULL);
+        append(call->args, self);
+        append(call->args, node->children[0]->token->ucg);
+        node->token->ucg = ucg_inst(DREF, NULL, copied, NULL);
         break;
     }
     case FOR: {
@@ -3168,6 +3222,14 @@ void assert_operation(Node *node) {
     char *op = fmt("%.*s", e - s, token->file->buff + s);
     if (!same_type(ltype, rtype))
         ucg_error(s, e, "can't apply '%s' to '%T' and '%T'", op, ltype, rtype);
+}
+
+void assert_copy(Node *value, Node *type) {
+    Token *token = value->token;
+    char *msg = "'%T' can't be copied: it needs a drop and has no operator =";
+    ucg_error(token->s, token->e, msg, type);
+    char *fix = "define operator = (left &%T, right &%T), or take it as &%T";
+    ucg_help(fix, type, type, type);
 }
 
 void assert_drop(Node *node) {

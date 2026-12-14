@@ -497,8 +497,7 @@ struct Node {
 
     expand(Node *, children);
     expand(Node *, params);
-    expand(Ucg *, drops);
-    expand(Node *, drop_types);
+    expand(Node *, drops);
 };
 
 struct GlobalUra {
@@ -538,8 +537,7 @@ struct GlobalUcg {
 
     expand(Ucg *, insts);
     expand(Node *, pending);
-    expand(Ucg *, temps);
-    expand(Node *, temp_types);
+    expand(Node *, drops);
     int fn_depth;
     expand(UcgError, errors);
 };
@@ -551,6 +549,7 @@ struct GlobalUcg {
 // prototype start
 Node *bool_type(void);
 Node *branch_value(Node *branch);
+Node *copy_value(Node *value, Node *type, bool is_return);
 Node *find_child(Node *scope, Type type, char *name);
 Node *find_declare(char *name);
 Node *find_drop(Node *type);
@@ -648,12 +647,14 @@ int tokenize_special(char *buff, int s, int e);
 size_t arena_size();
 ucgFile *open_file(char *path);
 void *arena_alloc(size_t asked_count, size_t asked_size);
-void adapt(Node *literal, Node *type);
-void adapt_args(Node *node);
 void analyze_call(Node *node, Node *scope);
+void analyze_fn(Node *fn);
 void analyze_operator(Node *node);
+void analyze_scope(Node *node);
+void analyze_type(Node *type);
 void arena_free();
 void arena_reserve(size_t size);
+void assert_copy(Node *value, Node *type);
 void assert_drop(Node *node);
 void assert_enum(Node *node);
 void assert_fit(Node *literal, Node *type);
@@ -667,19 +668,21 @@ void exit_scope(void);
 void find_instances(void);
 void find_tokens(Type type, void (* parse)(int));
 void find_types(void);
+void fit_literal(Node *literal, Node *type);
+void fix_args(Node *node);
 void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line);
 void fnum(ioFile out, int width, int line);
 void fstring(ioFile out, char *text);
 void ftoken(ioFile out, Token *token, int pad);
 void ftype(ioFile out, Node *type);
 void fucg(ioFile out, Ucg *ucg);
-void hoist_inits(Node *module, Node *init);
 void llvm_compile(void);
 void llvm_finish(void);
 void llvm_leave(Bloc to);
 void llvm_link(char *name);
 void llvm_start(void);
 void mkdir2(char *path);
+void move_inits(Node *module, Node *init);
 void new_arena(size_t size);
 void new_instance(Node *template, Node *args, char *suffix);
 void parse_instance(int at);
@@ -691,15 +694,13 @@ void ptitle(char *title);
 void pword(char *word, int size);
 void remove2(char *path);
 void replace_tokens(int at, int end, Token **items, int count);
-void resolve_fn(Node *fn);
-void resolve_scope(Node *node);
-void resolve_type(Node *type);
 void save(char *ext, char *text);
 void symlink2(char *src, char *dest);
 void tokenize_range(int s, int e);
+void ucg_add_drop(Ucg *var, Node *type);
 void ucg_body(Node *node, int start);
 void ucg_drop(Ucg *target, Node *type);
-void ucg_drop_temps(int mark);
+void ucg_drop_from(int first);
 void ucg_drop_until(Node *until, Ucg *moved);
 void ucg_end(Ucg *fn);
 void ucg_module(Node *node, char *prefix);
