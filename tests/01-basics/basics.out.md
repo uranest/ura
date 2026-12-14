@@ -2411,3 +2411,20 @@ aborting due to 1 error
 1
 ```
 
+## 184 — functions: return at top level
+
+```stdout
+```
+```stderr
+error: 'return' outside of a function
+at test.ura:1:1
+  |
+1 | return 1
+  | ^^^^^^
+help: top-level code returns only in a file without main
+aborting due to 1 error
+```
+```status
+1
+```
+

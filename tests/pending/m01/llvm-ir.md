@@ -3322,19 +3322,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 130 — functions: return at top level
-
-```stderr
-error: 'return' outside of a function
-at test.ura:2:1
-  |
-2 | return 1
-  | ^^^^^^
-help: top-level code returns only in a file without main
-error: aborting due to 1 error
-1
-```
-
 ## 132 — variables: unknown type
 
 ```stderr

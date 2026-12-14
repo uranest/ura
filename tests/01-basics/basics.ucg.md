@@ -3117,3 +3117,8 @@ end
 ```ucg
 ```
 
+## 184 — functions: return at top level
+
+```ucg
+```
+

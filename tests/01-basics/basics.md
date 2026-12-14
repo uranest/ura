@@ -184,6 +184,7 @@
 - 181 — lexer: an unexpected token in an expression
 - 182 — literal: bool literals: declare, zero-init, bool function, reassign
 - 183 — float: a compound bitwise operator is rejected
+- 184 — functions: return at top level
 
 ---
 
@@ -2764,6 +2765,17 @@ fn main() i32:
 fn main() i32:
     a f64 = 1.5
     a &= 2.0
+    return 0
+```
+
+---
+
+## 184 — functions: return at top level
+
+```ura
+return 1
+
+fn main() i32:
     return 0
 ```
 

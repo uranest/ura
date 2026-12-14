@@ -29,7 +29,7 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 3. `assert_true` is never called.
 4. Names against the rules: `is_mark` (tokenize_number), `temps` / `is_temp` / `temp:`
    (ucg printer). Some functions were added without asking for names.
-5. No error for: `return` at top level, `&f()`, a `link` library that is not installed,
+5. No error for: `&f()`, a `link` library that is not installed,
    a template used outside its scope, `operator =` taking its right side by value.
 6. No runtime check for divide by zero or stack overflow.
 7. Reassigning a struct that needs a drop does not drop the old value.
@@ -41,4 +41,4 @@ Fix 1 to 5 one small step at a time (ask before commit).
 Then: M10 try/catch/throw with the memory redesign, M11 builtins and function values,
 M12 CLI and optimize, M12b VS Code extension, M13 dependencies, M14 remove `old.c`.
 
-396 tests are still in `tests/pending`; most need the core library.
+395 tests are still in `tests/pending`; most need the core library.

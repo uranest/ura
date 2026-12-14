@@ -1449,16 +1449,28 @@ void ura_parse(void) {
     find_tokens(TEMPLATE, parse_template);
     find_instances();
     find_types();
+    Token *top_return = NULL;
     while (peek(0)->type != LAST) {
         if (peek(0)->type == LINK) {
             next();
             next();
             continue;
         }
-        append(ura.tree->children, parse_expr(0));
+        int first = ura.exe_pos;
+        Node *child = parse_expr(0);
+        append(ura.tree->children, child);
+        Type type = child->token->type;
+        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, ENUM, MODULE, NULL);
+        for (int i = first; !is_def && i < ura.exe_pos; i++) {
+            if (ura.tokens[i]->type == RETURN)
+                top_return = ura.tokens[i];
+        }
     }
 
     Node *entry = find_child(ura.tree, FN_DEC, "main");
+    bool ok = entry == NULL || top_return == NULL || ucg.errors_count;
+    char *fix = "top-level code returns only in a file without main";
+    assert_true(ok, top_return, "'return' outside of a function", fix);
     Token *main_token = copy_token(NULL, FN_DEC);
     main_token->name = "main";
     main_token->file = ura.file;

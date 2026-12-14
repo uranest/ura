@@ -4285,3 +4285,8 @@ entry:
 ```llvm
 ```
 
+## 184 — functions: return at top level
+
+```llvm
+```
+

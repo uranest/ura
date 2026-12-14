@@ -18,7 +18,6 @@
 - 127 — functions: parameter declared twice
 - 128 — functions: defined twice
 - 129 — functions: overloaded on return type only
-- 130 — functions: return at top level
 - 132 — variables: unknown type
 - 133 — variables: declared twice
 - 134 — variables: used before its declaration
@@ -267,18 +266,6 @@ fn f() i32:
 
 fn f() i8:
     return 'a'
-
-fn main() i32:
-    return 0
-```
-
----
-
-## 130 — functions: return at top level
-
-```ura
-use "@/core"
-return 1
 
 fn main() i32:
     return 0
