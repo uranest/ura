@@ -2391,3 +2391,158 @@ fn main() i32:
 end
 ```
 
+## 081 — string: a String on malloc, copied, passed by ref and returned
+
+```ucg
+struct String(data i8[], size u64)
+proto printf(fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = attr t0, 1 i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t1 = t3
+    t4 = load left
+    t5 = attr t4, 0 i32
+    t6 = load left
+    t7 = attr t6, 1 i32
+    t8 = load t7
+    t9 = add t8, 1 u64
+    t10 = call malloc(t9)
+    t5 = t10
+    t11 = load left
+    t12 = attr t11, 0 i32
+    t13 = load t12
+    t14 = load right
+    t15 = load left
+    t16 = attr t15, 1 i32
+    t17 = load t16
+    t18 = add t17, 1 u64
+    t19 = call memcpy(t13, t14, t18)
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = load right
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    declare copy String
+    t4 = ref copy
+    call operator=(t4, t3)
+    t5 = load copy
+    t6 = ref t0
+    call operator.drop(t6)
+    t0 = t5
+    return
+end
+fn operator.drop(value &String) void:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    call free(t2)
+    return
+end
+fn greet(name &String) String:
+    declare hello String
+    t0 = array "hello"
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    hello = t2
+    t3 = array "%s %s\n"
+    t4 = attr hello, 0 i32
+    t5 = load t4
+    t6 = load name
+    t7 = attr t6, 0 i32
+    t8 = load t7
+    t9 = call printf(t3, t5, t8)
+    t10 = load hello
+    return t10
+end
+fn main() i32:
+    declare name String
+    t0 = array "ura"
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    name = t2
+    declare copy String
+    t3 = ref name
+    declare copy String
+    t4 = ref copy
+    call operator=(t4, t3)
+    t5 = load copy
+    copy = t5
+    t6 = attr copy, 0 i32
+    t7 = load t6
+    t8 = access t7, 0 i32
+    t8 = 85 i8
+    t9 = array "%s %s %d\n"
+    t10 = attr name, 0 i32
+    t11 = load t10
+    t12 = attr copy, 0 i32
+    t13 = load t12
+    t14 = attr copy, 1 i32
+    t15 = load t14
+    t16 = call printf(t9, t11, t13, t15)
+    declare back String
+    t17 = ref name
+    t18 = call greet(t17)
+    back = t18
+    t19 = array "%s\n"
+    t20 = attr back, 0 i32
+    t21 = load t20
+    t22 = call printf(t19, t21)
+    t23 = ref back
+    call operator.drop(t23)
+    t24 = ref copy
+    call operator.drop(t24)
+    t25 = ref name
+    call operator.drop(t25)
+    return 0 i32
+end
+```
+
+## 082 — drop: the old value is dropped when a variable is reassigned
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn make(id i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load id
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn main() i32:
+    declare tag Tag
+    t0 = call make(1 i32)
+    tag = t0
+    t1 = call make(2 i32)
+    t2 = ref tag
+    call operator.drop(t2)
+    tag = t1
+    t3 = array "end\n"
+    t4 = call printf(t3)
+    t5 = ref tag
+    call operator.drop(t5)
+    return 0 i32
+end
+```
+

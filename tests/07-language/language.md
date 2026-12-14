@@ -82,6 +82,8 @@
 - 078 — drop: globals and mod globals are dropped when main ends
 - 079 — drop: globals are dropped on an early return from main
 - 080 — drop: globals are dropped when main falls off its end
+- 081 — string: a String on malloc, copied, passed by ref and returned
+- 082 — drop: the old value is dropped when a variable is reassigned
 
 ---
 
@@ -1917,5 +1919,82 @@ g Tag
 fn main() i32:
     g.id = 5
     printf("end\n")
+```
+
+---
+
+## 081 — string: a String on malloc, copied, passed by ref and returned
+
+```ura
+// stdout: ura Ura 3
+// stdout: hello ura
+// stdout: hello
+// expect: 0
+proto printf(fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto free(ptr i8[])
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+
+struct String:
+    data i8[]
+    size u64
+
+// text to String
+operator = (left &String, right i8[]):
+    left.size = strlen(right)
+    left.data = malloc(left.size + 1)
+    memcpy(left.data, right, left.size + 1)
+
+// copy of a String
+operator = (left &String, right &String):
+    left = right.data
+
+operator drop (value &String):
+    free(value.data)
+
+fn greet(name &String) String:
+    hello String = "hello"
+    printf("%s %s\n", hello.data, name.data)
+    return hello
+
+fn main() i32:
+    name String = "ura"
+    copy String = name
+    copy.data[0] = 'U'
+    printf("%s %s %d\n", name.data, copy.data, copy.size)
+
+    back String = greet(&name)
+    printf("%s\n", back.data)
+    return 0
+```
+
+---
+
+## 082 — drop: the old value is dropped when a variable is reassigned
+
+```ura
+// stdout: drop 1
+// stdout: end
+// stdout: drop 2
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn make(id i32) Tag:
+    t Tag
+    t.id = id
+    return t
+
+fn main() i32:
+    tag Tag = make(1)
+    tag = make(2)
+    printf("end\n")
+    return 0
 ```
 

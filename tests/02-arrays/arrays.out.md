@@ -889,3 +889,16 @@ aborting due to 1 error
 1
 ```
 
+## 077 — array: an empty literal is no array, safe to compare and free
+
+```stdout
+empty
+set
+empty
+```
+```stderr
+```
+```status
+0
+```
+

@@ -3394,3 +3394,92 @@ entry:
 ```llvm
 ```
 
+## 077 — array: an empty literal is no array, safe to compare and free
+
+```llvm
+%Box = type { i8* }
+
+declare i32 @printf(i8*, ...)
+
+declare void @free(i8*)
+
+define void @show(%Box* %0) {
+entry:
+  %box = alloca %Box*, align 8
+  store %Box* %0, %Box** %box, align 8
+  %box1 = load %Box*, %Box** %box, align 8
+  %attr = getelementptr inbounds %Box, %Box* %box1, i32 0, i32 0
+  %attr2 = load i8*, i8** %attr, align 8
+  %1 = icmp ne i8* %attr2, null
+  br i1 %1, label %then, label %else
+
+then:                                             ; preds = %entry
+  %2 = alloca [5 x i8], align 1
+  %3 = getelementptr inbounds [5 x i8], [5 x i8]* %2, i32 0, i32 0
+  store i8 115, i8* %3, align 1
+  %4 = getelementptr inbounds [5 x i8], [5 x i8]* %2, i32 0, i32 1
+  store i8 101, i8* %4, align 1
+  %5 = getelementptr inbounds [5 x i8], [5 x i8]* %2, i32 0, i32 2
+  store i8 116, i8* %5, align 1
+  %6 = getelementptr inbounds [5 x i8], [5 x i8]* %2, i32 0, i32 3
+  store i8 10, i8* %6, align 1
+  %7 = getelementptr inbounds [5 x i8], [5 x i8]* %2, i32 0, i32 4
+  store i8 0, i8* %7, align 1
+  %8 = getelementptr inbounds [5 x i8], [5 x i8]* %2, i32 0, i32 0
+  %9 = call i32 (i8*, ...) @printf(i8* %8)
+  br label %end
+
+else:                                             ; preds = %entry
+  %10 = alloca [7 x i8], align 1
+  %11 = getelementptr inbounds [7 x i8], [7 x i8]* %10, i32 0, i32 0
+  store i8 101, i8* %11, align 1
+  %12 = getelementptr inbounds [7 x i8], [7 x i8]* %10, i32 0, i32 1
+  store i8 109, i8* %12, align 1
+  %13 = getelementptr inbounds [7 x i8], [7 x i8]* %10, i32 0, i32 2
+  store i8 112, i8* %13, align 1
+  %14 = getelementptr inbounds [7 x i8], [7 x i8]* %10, i32 0, i32 3
+  store i8 116, i8* %14, align 1
+  %15 = getelementptr inbounds [7 x i8], [7 x i8]* %10, i32 0, i32 4
+  store i8 121, i8* %15, align 1
+  %16 = getelementptr inbounds [7 x i8], [7 x i8]* %10, i32 0, i32 5
+  store i8 10, i8* %16, align 1
+  %17 = getelementptr inbounds [7 x i8], [7 x i8]* %10, i32 0, i32 6
+  store i8 0, i8* %17, align 1
+  %18 = getelementptr inbounds [7 x i8], [7 x i8]* %10, i32 0, i32 0
+  %19 = call i32 (i8*, ...) @printf(i8* %18)
+  br label %end
+
+end:                                              ; preds = %else, %then
+  ret void
+}
+
+define i32 @main() {
+entry:
+  %box = alloca %Box, align 8
+  store %Box zeroinitializer, %Box* %box, align 8
+  call void @show(%Box* %box)
+  %attr = getelementptr inbounds %Box, %Box* %box, i32 0, i32 0
+  %0 = alloca [5 x i8], align 1
+  %1 = getelementptr inbounds [5 x i8], [5 x i8]* %0, i32 0, i32 0
+  store i8 116, i8* %1, align 1
+  %2 = getelementptr inbounds [5 x i8], [5 x i8]* %0, i32 0, i32 1
+  store i8 101, i8* %2, align 1
+  %3 = getelementptr inbounds [5 x i8], [5 x i8]* %0, i32 0, i32 2
+  store i8 120, i8* %3, align 1
+  %4 = getelementptr inbounds [5 x i8], [5 x i8]* %0, i32 0, i32 3
+  store i8 116, i8* %4, align 1
+  %5 = getelementptr inbounds [5 x i8], [5 x i8]* %0, i32 0, i32 4
+  store i8 0, i8* %5, align 1
+  %6 = getelementptr inbounds [5 x i8], [5 x i8]* %0, i32 0, i32 0
+  store i8* %6, i8** %attr, align 8
+  call void @show(%Box* %box)
+  %attr1 = getelementptr inbounds %Box, %Box* %box, i32 0, i32 0
+  store i8* null, i8** %attr1, align 8
+  call void @show(%Box* %box)
+  %attr2 = getelementptr inbounds %Box, %Box* %box, i32 0, i32 0
+  %attr3 = load i8*, i8** %attr2, align 8
+  call void @free(i8* %attr3)
+  ret i32 0
+}
+```
+

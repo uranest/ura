@@ -76,6 +76,7 @@
 - 074 — ref: a reference to a name that does not exist
 - 075 — use: an error after a use points at the user's file and line
 - 076 — refs: address of a call
+- 077 — array: an empty literal is no array, safe to compare and free
 
 ---
 
@@ -1288,6 +1289,38 @@ fn f() i32:
 
 fn main() i32:
     p &i32 = &f()
+    return 0
+```
+
+---
+
+## 077 — array: an empty literal is no array, safe to compare and free
+
+```ura
+// stdout: empty
+// stdout: set
+// stdout: empty
+// expect: 0
+proto printf(fmt i8[], ...) i32
+proto free(ptr i8[])
+
+struct Box:
+    data i8[]
+
+fn show(box &Box):
+    if box.data != []:
+        printf("set\n")
+    else:
+        printf("empty\n")
+
+fn main() i32:
+    box Box
+    show(&box)
+    box.data = "text"
+    show(&box)
+    box.data = []
+    show(&box)
+    free(box.data)
     return 0
 ```
 

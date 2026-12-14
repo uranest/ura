@@ -2810,6 +2810,9 @@ void ura_codegen(Node *node) {
         if (node->left->token->type == DECLARE)
             dest->is_set = true;
         ura_codegen(node->right);
+        bool is_first = node->left->token->type == DECLARE || node->token->is_rebind;
+        if (!is_first && needs_drop(node->left->value_type))
+            ucg_drop(dest, node->left->value_type);
         ucg_inst(ASSIGN, NULL, dest, node->right->token->ucg);
         break;
     }
@@ -3197,6 +3200,11 @@ void llvm_compile(void) {
         case ADDR: inst->elem = llvm_value(inst->left); break;
         case ARRAY_VALUE: {
             TypeRef item = llvm_type(inst->item_type);
+            // [] is no array: a null pointer, safe to compare and to free
+            if (inst->items_count == 0) {
+                inst->elem = LLVMConstNull(LLVMPointerType(item, 0));
+                break;
+            }
             TypeRef type = LLVMArrayType(item, inst->items_count);
             Value slot = LLVMBuildAlloca(lmb, type, "");
             TypeRef int32 = LLVMInt32TypeInContext(ctx);

@@ -1130,3 +1130,29 @@ drop 5
 0
 ```
 
+## 081 — string: a String on malloc, copied, passed by ref and returned
+
+```stdout
+ura Ura 3
+hello ura
+hello
+```
+```stderr
+```
+```status
+0
+```
+
+## 082 — drop: the old value is dropped when a variable is reassigned
+
+```stdout
+drop 1
+end
+drop 2
+```
+```stderr
+```
+```status
+0
+```
+

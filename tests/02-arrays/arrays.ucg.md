@@ -2096,3 +2096,46 @@ end
 ```ucg
 ```
 
+## 077 — array: an empty literal is no array, safe to compare and free
+
+```ucg
+struct Box(data i8[])
+proto printf(fmt i8[], ...) i32
+proto free(ptr i8[]) void
+fn show(box &Box) void:
+    if:
+        t0 = load box
+        t1 = attr t0, 0 i32
+        t2 = load t1
+        t3 = array []
+        t4 = nq t2, t3
+    then t4:
+        t5 = array "set\n"
+        t6 = call printf(t5)
+    else:
+        t7 = array "empty\n"
+        t8 = call printf(t7)
+    end
+    return
+end
+fn main() i32:
+    declare box Box
+    t0 = ref box
+    call show(t0)
+    t1 = attr box, 0 i32
+    t2 = array "text"
+    t1 = t2
+    t3 = ref box
+    call show(t3)
+    t4 = attr box, 0 i32
+    t5 = array []
+    t4 = t5
+    t6 = ref box
+    call show(t6)
+    t7 = attr box, 0 i32
+    t8 = load t7
+    call free(t8)
+    return 0 i32
+end
+```
+

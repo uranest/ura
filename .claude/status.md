@@ -29,12 +29,16 @@ Deep error checks are for later (features come first).
 1. No error for: a template used outside its scope, `operator =` taking its right side by
    value.
 2. No runtime check for divide by zero or stack overflow.
-3. Reassigning a struct that needs a drop does not drop the old value.
+3. Storing into an item of `malloc`ed memory drops whatever bytes are there. It matters for
+   a future `Array<String>`.
 
 ## Next
 
 Features first. `$"..."` format strings and `io` block most pending tests; the core
 library symlinks in `ura-libs/` point to `~/.ura/deps`, which does not exist here.
+
+Later: `String` inherits from the `Array<i8>` template (`struct String from Array<i8>`).
+This needs `from` in the compiler and `Array<T>` first.
 
 Then: M10 try/catch/throw with the memory redesign, M11 builtins and function values,
 M12 CLI and optimize, M12b VS Code extension, M13 dependencies, M14 remove `old.c`.
