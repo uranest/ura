@@ -24,6 +24,9 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - A struct with no `operator $` prints its attributes; a `&` attribute prints as `&T`.
 - String literals are program data (writable, shared between runs of the same line).
 - `operator []` returns `&T`, so `b[i]` reads and writes.
+- Templates can hold operators that name `Array<T>`; `as` takes any type, arrays too.
+- `drop(x)` drops one value and clears it. A `for` variable is dropped.
+- `src/utils.ura` has `Array<T>`: `push`, `[]`, `for x in`, drops its items.
 - `[]` is no array; reassigning drops the old value; `a & b` is bit and.
 - LLVM features report: `LLVM_RAPPORT.md`.
 - Compiler crashes from the pending tests are fixed.
@@ -51,7 +54,7 @@ Features first. Most pending tests use `use "@/core"`; the core library symlinks
 `ura-libs/` point to `~/.ura/deps`, which does not exist here.
 
 Later: `String` inherits from the `Array<char>` template (`struct String from Array<char>`).
-`Array<T>` in `src/utils.ura` comes next, then `from` in the compiler.
+Next is `from` in the compiler.
 
 Then: M10 try/catch/throw with the memory redesign, M11 builtins and function values,
 M12 CLI and optimize, M12b VS Code extension, M13 dependencies, M14 remove `old.c`.

@@ -91,6 +91,9 @@
 - 087 — operator []: returns an address, so an item is read and written through it
 - 088 — operator []: a struct without it can't be indexed
 - 089 — operator []: it must return an address
+- 090 — template: operators on Array<T> inside the template, and a cast between arrays
+- 091 — drop(x): drops one value now and clears it, does nothing for plain types
+- 092 — drop(x): needs a variable, an attribute or an item
 
 ---
 
@@ -2264,6 +2267,106 @@ operator [] (list &Bag, index i32) i32:
 fn main() i32:
     bag Bag
     printf("%d\n", bag[0])
+    return 0
+```
+
+---
+
+## 090 — template: operators on Array<T> inside the template, and a cast between arrays
+
+```ura
+// stdout: 100 1 2 3 4 5 6 7 8 9 
+// stdout: size 10, room 12
+// expect: 0
+proto printf(fmt i8[], ...) i32
+proto calloc(count u64, size u64) i8[]
+proto free(ptr i8[])
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+
+template<T>:
+    struct Array:
+        data T[]
+        size i32
+        room i32
+
+        fn push(value T):
+            if self.size == self.room:
+                self.grow()
+            self.data[self.size] = value
+            self.size += 1
+
+        fn grow():
+            self.room = self.room * 2 + 4
+            grown T[] = calloc(self.room as u64, sizeof(T)) as T[]
+            used u64 = self.size as u64 * sizeof(T)
+            if used > 0:
+                memcpy(grown as i8[], self.data as i8[], used)
+            free(self.data as i8[])
+            self.data = grown
+
+    operator [] (list &Array<T>, index i32) &T:
+        return &list.data[index]
+
+    operator in (list &Array<T>, i &i32, item &T) bool:
+        if i >= list.size:
+            return False
+        item = list.data[i]
+        i = i + 1
+        return True
+
+    operator drop (list &Array<T>):
+        free(list.data as i8[])
+
+fn main() i32:
+    list Array<i32>
+    i i32 = 0
+    while i < 10:
+        list.push(i)
+        i += 1
+
+    list[0] += 100
+    for x in list:
+        printf($"{x} ")
+    printf($"\nsize {list.size}, room {list.room}\n")
+    return 0
+```
+
+---
+
+## 091 — drop(x): drops one value now and clears it, does nothing for plain types
+
+```ura
+// stdout: drop 1
+// stdout: dropped
+// stdout: drop 0
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator drop (value &Tag):
+    printf("drop %d\n", value.id)
+
+fn main() i32:
+    tag Tag
+    tag.id = 1
+    drop(tag)
+    printf("dropped\n")
+
+    number i32 = 5
+    drop(number)
+    return 0
+```
+
+---
+
+## 092 — drop(x): needs a variable, an attribute or an item
+
+```ura
+// error: drop takes a variable, an attribute or an item
+fn main() i32:
+    drop(1)
     return 0
 ```
 

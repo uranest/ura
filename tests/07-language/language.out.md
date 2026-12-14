@@ -1261,3 +1261,45 @@ aborting due to 1 error
 1
 ```
 
+## 090 — template: operators on Array<T> inside the template, and a cast between arrays
+
+```stdout
+100 1 2 3 4 5 6 7 8 9 
+size 10, room 12
+```
+```stderr
+```
+```status
+0
+```
+
+## 091 — drop(x): drops one value now and clears it, does nothing for plain types
+
+```stdout
+drop 1
+dropped
+drop 0
+```
+```stderr
+```
+```status
+0
+```
+
+## 092 — drop(x): needs a variable, an attribute or an item
+
+```stdout
+```
+```stderr
+error: drop takes a variable, an attribute or an item
+at test.ura:3:5
+  |
+3 |     drop(1)
+  |     ^^^^
+help: write it like: drop(list.data[i])
+aborting due to 1 error
+```
+```status
+1
+```
+

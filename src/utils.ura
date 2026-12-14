@@ -105,3 +105,41 @@ operator $ (value &i256) String:
         rest >>= 32
         i += 1
     return pieces(words, value < 0)
+
+template<T>:
+    struct Array:
+        data T[]
+        size i32
+        room i32
+
+        fn push(value T):
+            if self.size == self.room:
+                self.grow()
+            self.data[self.size] = value
+            self.size += 1
+
+        fn grow():
+            self.room = self.room * 2 + 4
+            grown T[] = calloc(self.room as u64, sizeof(T)) as T[]
+            used u64 = self.size as u64 * sizeof(T)
+            if used > 0:
+                memcpy(grown as i8[], self.data as i8[], used)
+            free(self.data as i8[])
+            self.data = grown
+
+    operator [] (list &Array<T>, index i32) &T:
+        return &list.data[index]
+
+    operator in (list &Array<T>, i &i32, item &T) bool:
+        if i >= list.size:
+            return False
+        item = list.data[i]
+        i = i + 1
+        return True
+
+    operator drop (list &Array<T>):
+        i i32 = 0
+        while i < list.size:
+            drop(list.data[i])
+            i += 1
+        free(list.data as i8[])

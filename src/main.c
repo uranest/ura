@@ -1144,6 +1144,16 @@ Node *parse_prime(void) {
             return node;
         }
         bool is_call = peek(0)->type == LPARENT && peek(0)->line == token->line;
+        Type before = NONE;
+        if (ura.exe_pos > 1)
+            before = ura.tokens[ura.exe_pos - 2]->type;
+        bool is_member = includes(before, DOT, DOUBLE_DOTS, NULL);
+        bool is_drop = is_call && !is_member && strcmp2(token->name, "drop");
+        if (is_drop) {
+            parse_call(node);
+            node->token->type = DROP;
+            return node;
+        }
         if (is_call)
             return parse_call(node);
         bool is_ref = peek(0)->type == REF && peek(1)->is_type;
@@ -1184,6 +1194,10 @@ Node *parse_expr(int min_op) {
             node->token->type = ACCESS;
             node->right = parse_expr(0);
             expect(RBRACK, "expected ']' after the index", "]");
+        } else if (node->token->type == CAST) {
+            node->right = parse_type();
+            if (node->right == NULL)
+                assert_error(node->token, "expected a type after 'as'", "x as i32");
         } else {
             node->right = parse_expr(precedence[node->token->type]);
         }
@@ -1412,7 +1426,10 @@ void new_instance(Node *template, Node *args, char *suffix) {
             continue;
         Token *copy = copy_token(src, src->type);
         copy->space = src->space - space;
-        if (src->type == ID && find_template(src->name) == template)
+        bool is_bare = i + 1 == template->children_count;
+        is_bare = is_bare || template->children[i + 1]->token->type != LT;
+        bool cond0 = src->type == ID && is_bare;
+        if (cond0 && find_template(src->name) == template)
             copy->name = fmt("%s%s", src->name, suffix);
         append(items, copy);
     }
@@ -2400,8 +2417,18 @@ void ura_analyze(Node *node) {
         break;
     }
     case FORMAT: analyze_format(node); break;
+    case DROP: {
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        bool ok = node->children_count == 1;
+        ok = ok && includes(node->children[0]->token->type, ID, DOT, ACCESS, NULL);
+        char *msg = "drop takes a variable, an attribute or an item";
+        assert_true(ok, node->token, msg, "write it like: drop(list.data[i])");
+        break;
+    }
     case CAST: {
         ura_analyze(node->left);
+        analyze_type(node->right);
         node->value_type = node->right;
         break;
     }
@@ -2839,6 +2866,8 @@ void ucg_body(Node *node, int start) {
         Node *decl = child;
         if (child->token->type == ASSIGN)
             decl = child->left;
+        if (child->token->type == FOR)
+            decl = child->children[0];
         if (decl->token->type == DECLARE && needs_drop(decl->data_type)) {
             append(node->drops, decl);
         }
@@ -3100,6 +3129,15 @@ void ura_codegen(Node *node) {
             node->token->ucg = ucg_inst(DREF, NULL, result, NULL);
         break;
     }
+    case DROP: {
+        Node *value = node->children[0];
+        if (!needs_drop(value->value_type))
+            break;
+        Ucg *dest = ucg_dest(value);
+        ucg_drop(dest, value->value_type);
+        ucg_inst(ASSIGN, NULL, dest, ucg_value(value->value_type, "0"));
+        break;
+    }
     case MATCH: {
         ura_codegen(node->left);
         Ucg *subject = node->left->token->ucg;
@@ -3217,6 +3255,8 @@ Value llvm_value(Ucg *value) {
     if (value->type != VAL_CREATE)
         return value->elem;
     TypeRef type = llvm_type(value->data_type);
+    if (value->data_type->type != INT && value->data_type->type != FLOAT)
+        return LLVMConstNull(type);
     if (value->data_type->type == FLOAT)
         return LLVMConstReal(type, strtod(value->value, NULL));
     return LLVMConstIntOfString(type, value->value, 10);
@@ -3281,6 +3321,10 @@ void llvm_cast(Ucg *inst) {
     Value value = llvm_value(inst->left);
     Ucg *to = inst->to_type;
     TypeRef type = llvm_type(to);
+    if (LLVMGetTypeKind(LLVMTypeOf(value)) == LLVMPointerTypeKind) {
+        inst->elem = LLVMBuildBitCast(lmb, value, type, "");
+        return;
+    }
     bool from_float = llvm_is_float(value);
     bool to_float = to->type == FLOAT;
     int bits = 0;

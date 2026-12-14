@@ -2986,3 +2986,222 @@ end
 ```ucg
 ```
 
+## 090 — template: operators on Array<T> inside the template, and a cast between arrays
+
+```ucg
+struct Array<i32>(data i32[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto calloc(count u64, size u64) i8[]
+proto free(ptr i8[]) void
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn main() i32:
+    declare list Array<i32>
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = lt t0, 10 i32
+    then t1:
+        t2 = ref list
+        t3 = load i
+        call Array<i32>.push(t2, t3)
+        t4 = load i
+        t5 = add t4, 1 i32
+        i = t5
+    end
+    t6 = ref list
+    t7 = call operator[](t6, 0 i32)
+    t8 = load t7
+    t9 = add t8, 100 i32
+    t7 = t9
+    t10 = ref list
+    declare x.index i32
+    x.index = 0 i32
+    declare x i32
+    while:
+        t11 = ref x.index
+        t12 = ref x
+        t13 = call operator.in(t10, t11, t12)
+    then t13:
+        t14 = array ""
+        t15 = load x
+        t16 = array " "
+        t17 = format "%s%d%s", t14, t15, t16
+        t18 = call printf(t17)
+        free t17
+    end
+    t19 = array "\nsize "
+    t20 = attr list, 1 i32
+    t21 = load t20
+    t22 = array ", room "
+    t23 = attr list, 2 i32
+    t24 = load t23
+    t25 = array "\n"
+    t26 = format "%s%d%s%d%s", t19, t21, t22, t24, t25
+    t27 = call printf(t26)
+    free t26
+    t28 = ref list
+    call operator.drop(t28)
+    return 0 i32
+end
+fn Array<i32>.push(self &Array<i32>, value i32) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        t7 = load self
+        t8 = ref t7
+        call Array<i32>.grow(t8)
+    end
+    t9 = load self
+    t10 = attr t9, 0 i32
+    t11 = load t10
+    t12 = load self
+    t13 = attr t12, 1 i32
+    t14 = load t13
+    t15 = access t11, t14
+    t16 = load value
+    t15 = t16
+    t17 = load self
+    t18 = attr t17, 1 i32
+    t19 = load t18
+    t20 = add t19, 1 i32
+    t18 = t20
+    return
+end
+fn Array<i32>.grow(self &Array<i32>) void:
+    t0 = load self
+    t1 = attr t0, 2 i32
+    t2 = load self
+    t3 = attr t2, 2 i32
+    t4 = load t3
+    t5 = mul t4, 2 i32
+    t6 = add t5, 4 i32
+    t1 = t6
+    declare grown i32[]
+    t7 = load self
+    t8 = attr t7, 2 i32
+    t9 = load t8
+    t10 = cast t9 to u64
+    t11 = sizeof i32
+    t12 = call calloc(t10, t11)
+    t13 = cast t12 to i32[]
+    grown = t13
+    declare used u64
+    t14 = load self
+    t15 = attr t14, 1 i32
+    t16 = load t15
+    t17 = cast t16 to u64
+    t18 = sizeof i32
+    t19 = mul t17, t18
+    used = t19
+    if:
+        t20 = load used
+        t21 = gt t20, 0 u64
+    then t21:
+        t22 = load grown
+        t23 = cast t22 to i8[]
+        t24 = load self
+        t25 = attr t24, 0 i32
+        t26 = load t25
+        t27 = cast t26 to i8[]
+        t28 = load used
+        t29 = call memcpy(t23, t27, t28)
+    end
+    t30 = load self
+    t31 = attr t30, 0 i32
+    t32 = load t31
+    t33 = cast t32 to i8[]
+    call free(t33)
+    t34 = load self
+    t35 = attr t34, 0 i32
+    t36 = load grown
+    t35 = t36
+    return
+end
+fn operator[](list &Array<i32>, index i32) &i32:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<i32>, i &i32, item &i32) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.drop(list &Array<i32>) void:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    call free(t3)
+    return
+end
+```
+
+## 091 — drop(x): drops one value now and clears it, does nothing for plain types
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn main() i32:
+    declare tag Tag
+    t0 = attr tag, 0 i32
+    t0 = 1 i32
+    t1 = ref tag
+    call operator.drop(t1)
+    tag = 0 Tag
+    t2 = array "dropped\n"
+    t3 = call printf(t2)
+    declare number i32
+    number = 5 i32
+    t4 = ref tag
+    call operator.drop(t4)
+    return 0 i32
+end
+```
+
+## 092 — drop(x): needs a variable, an attribute or an item
+
+```ucg
+```
+

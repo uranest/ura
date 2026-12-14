@@ -2340,11 +2340,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: expected 'i32', found 'i0'
+error: expected a type after 'as'
 at test.ura:4:15
   |
 4 |     a i32 = 5 as
   |               ^^
+help: x as i32
 aborting due to 1 error
 ```
 ```status
