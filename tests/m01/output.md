@@ -866,8 +866,8 @@ at test.ura:4:13
   |
 4 |     x i32 = if a == 1: 1
   |             ^^
-help: if a: 1 else: 2
-error: aborting due to 1 error
+help: add an else branch, like: if a: 1 else: 2
+aborting due to 1 error
 ```
 ```status
 1

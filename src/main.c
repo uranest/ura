@@ -222,7 +222,7 @@ char *ir_words[] = {
     "fn", "return", "end", "declare", "to", "load", "cast",
     "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
     "and", "or", "xor", "shl", "shr", "not", "neg",
-    "if", "then", "elif", "else", "while", "do", "break", "continue",
+    "if", "then", "elif", "else", "while", "break", "continue",
     "call", "proto", "define", "ret", NULL,
     // clang-format on
 };
@@ -629,7 +629,15 @@ bool expect(Type type, char *msg, char *fix) {
 Node *parse_type(void) {
     if (!peek(0)->is_type)
         return NULL;
-    return new_node(next());
+    Node *type = new_node(next());
+    while (peek(0)->type == LBRACK && peek(1)->type == RBRACK) {
+        Node *array = new_type(ARRAY, 0, false);
+        array->token->s = next()->s;
+        array->token->e = next()->e;
+        array->data_type = type;
+        type = array;
+    }
+    return type;
 }
 
 void parse_params(Node *node) {
@@ -644,6 +652,10 @@ void parse_params(Node *node) {
         if (peek(0)->type != COMA)
             break;
         next();
+    }
+    if (peek(0)->type == VARIADIC) {
+        next();
+        node->token->is_varg = true;
     }
 }
 
@@ -677,17 +689,28 @@ Node *parse_fn(Node *node) {
     return node;
 }
 
+void parse_body(Node *node) {
+    Token *dots = ura.tokens[ura.exe_pos - 1];
+    while (peek(0)->line == dots->line && !includes(peek(0)->type, ELIF, ELSE, NULL))
+        append(node->children, parse_expr(0));
+    if (node->children_count)
+        return;
+    while (inside(node->token->space))
+        append(node->children, parse_expr(0));
+}
+
 Node *parse_branch(Node *node) {
     Token *token = node->token;
     if (token->type != ELSE)
         node->cond = parse_expr(0);
     expect(DOTS, "expected ':' after the condition", ":");
-    while (inside(token->space))
-        append(node->children, parse_expr(0));
+    parse_body(node);
     Type type = peek(0)->type;
     bool cond0 = type == ELIF || type == ELSE;
     bool cond1 = token->type == IF || token->type == ELIF;
-    bool cond2 = cond0 && cond1 && peek(0)->space == token->space;
+    bool same_space = peek(0)->space == token->space;
+    bool same_line = peek(0)->line == token->line;
+    bool cond2 = cond0 && cond1 && (same_space || same_line);
     if (cond2)
         node->next = parse_branch(new_node(next()));
     return node;
@@ -698,9 +721,14 @@ Node *parse_prime(void) {
     Node *node = new_node(token);
     // clang-format off
     switch (token->type) {
-    case INT: case FLOAT: case BRK: case CNT: break;
+    case INT: case FLOAT: case STRING_VALUE: case BRK: case CNT: break;
     case FN_DEC: case PROTO: return parse_fn(node);
-    case IF: case LOOP:   return parse_branch(node);
+    case IF: {
+        Token *prev = ura.tokens[ura.exe_pos - 2];
+        node->token->is_value = prev->line == token->line && prev->type != DOTS;
+        return parse_branch(node);
+    }
+    case LOOP: return parse_branch(node);
     case NOT: {
         node->left = parse_expr(precedence[AND_LIT]);
         break;
@@ -915,7 +943,8 @@ void ura_analyze(Node *node) {
         for (int i = 0; i < node->children_count; i++) {
             Node *arg = node->children[i];
             ura_analyze(arg);
-            if (!ok)
+            bool is_extra = ok && i >= node->declared->params_count;
+            if (!ok || is_extra)
                 continue;
             Node *type = node->declared->params[i]->data_type;
             adapt(arg, type);
@@ -929,6 +958,12 @@ void ura_analyze(Node *node) {
     case INT: {
         Token *token = node->token;
         node->value_type = new_type(INT, token->bits, token->is_uint);
+        break;
+    }
+    case STRING_VALUE: {
+        Node *array = new_type(ARRAY, 0, false);
+        array->data_type = new_type(INT, 8, false);
+        node->value_type = array;
         break;
     }
     case DECLARE: node->value_type = node->data_type; break;
@@ -959,6 +994,8 @@ void ura_analyze(Node *node) {
         exit_scope();
         if (node->next)
             ura_analyze(node->next);
+        if (node->token->is_value && assert_value_if(node))
+            node->value_type = branch_value(node)->value_type;
         break;
     }
     case ADD: case SUB: case MUL: case DIV: case MOD:
@@ -1018,13 +1055,18 @@ Ucg *ucg_new(Type type) {
 Ucg *ucg_type_of(Node *type) {
     if (type == NULL)
         return ucg_new(VOID);
+    if (type->token->type == ARRAY) {
+        Ucg *array = ucg_new(ARRAY);
+        array->item_type = ucg_type_of(type->data_type);
+        return array;
+    }
     Ucg *new = ucg_new(INT);
     new->bits = type->token->bits;
     new->is_uint = type->token->is_uint;
     return new;
 }
 
-Ucg *ucg_int_value(Node *type, char *text) {
+Ucg *ucg_value(Node *type, char *text) {
     Ucg *new = ucg_new(VAL_CREATE);
     new->value = text;
     new->data_type = ucg_type_of(type);
@@ -1051,9 +1093,10 @@ Ucg *ucg_decl(Node *node) {
     for (int i = 0; i < node->params_count; i++) {
         Node *param = node->params[i];
         Ucg *type = ucg_type_of(param->data_type);
-        param->ucg = ucg_param(fn, param->token->name, type);
+        param->token->ucg = ucg_param(fn, param->token->name, type);
     }
     fn->type = node->token->type;
+    fn->is_varg = node->token->is_varg;
     return fn;
 }
 
@@ -1150,48 +1193,52 @@ void ura_codegen(Node *node) {
             Node *child = node->children[i];
             bool is_fn = includes(child->token->type, FN_DEC, PROTO, NULL);
             if (is_fn)
-                child->ucg = ucg_decl(child);
+                child->token->ucg = ucg_decl(child);
         }
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         break;
     }
-    case PROTO: ucg_open(node->ucg); break;
+    case PROTO: ucg_open(node->token->ucg); break;
     case FN_DEC: {
-        ucg_open(node->ucg);
+        ucg_open(node->token->ucg);
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
-        ucg_end(node->ucg);
+        ucg_end(node->token->ucg);
         break;
     }
     case FN_CALL: {
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
-        Ucg *call = ucg_call(node->declared->ucg);
+        Ucg *call = ucg_call(node->declared->token->ucg);
         for (int i = 0; i < node->children_count; i++)
-            append(call->args, node->children[i]->ucg);
-        node->ucg = call;
+            append(call->args, node->children[i]->token->ucg);
+        node->token->ucg = call;
         break;
     }
     case RETURN: {
         Ucg *value = NULL;
         if (node->left) {
             ura_codegen(node->left);
-            value = node->left->ucg;
+            value = node->left->token->ucg;
         }
         ucg_ret(value);
         break;
     }
     case INT: {
-        node->ucg = ucg_int_value(node->value_type, node->token->num);
+        node->token->ucg = ucg_value(node->value_type, node->token->num);
+        break;
+    }
+    case STRING_VALUE: {
+        node->token->ucg = ucg_value(node->value_type, node->token->string);
         break;
     }
     case DECLARE: {
-        node->ucg = ucg_var(node->token->name, ucg_type_of(node->data_type));
+        node->token->ucg = ucg_var(node->token->name, ucg_type_of(node->data_type));
         break;
     }
     case ID: {
-        node->ucg = ucg_load(node->declared->ucg);
+        node->token->ucg = ucg_load(node->declared->token->ucg);
         break;
     }
     case ADD: case SUB: case MUL: case DIV: case MOD:
@@ -1200,26 +1247,31 @@ void ura_codegen(Node *node) {
     case AND_LIT: case OR_LIT: {
         ura_codegen(node->left);
         ura_codegen(node->right);
-        Ucg *left = node->left->ucg;
-        Ucg *right = node->right->ucg;
+        Ucg *left = node->left->token->ucg;
+        Ucg *right = node->right->token->ucg;
         bool is_uint = node->left->value_type->token->is_uint;
-        node->ucg = ucg_binop(node->token->type, left, right, is_uint);
+        node->token->ucg = ucg_binop(node->token->type, left, right, is_uint);
         break;
     }
     case ADD_ASSIGN: case SUB_ASSIGN:
     case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN:
     case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
-        Ucg *target = node->left->declared->ucg;
+        Ucg *target = node->left->declared->token->ucg;
         Ucg *value = ucg_load(target);
         ura_codegen(node->right);
         Type op = base_op[node->token->type];
         bool is_uint = node->left->value_type->token->is_uint;
-        Ucg *result = ucg_binop(op, value, node->right->ucg, is_uint);
+        Ucg *result = ucg_binop(op, value, node->right->token->ucg, is_uint);
         ucg_assign(target, result);
         break;
     }
     case IF: {
+        Ucg *result = NULL;
+        if (node->token->is_value) {
+            char *name = fmt("if.%zu", ucg.insts_count);
+            result = ucg_var(name, ucg_type_of(node->value_type));
+        }
         Ucg *head = ucg_bloc(IF, NULL);
         Ucg *then = NULL;
         for (Node *branch = node; branch; branch = branch->next) {
@@ -1229,52 +1281,56 @@ void ura_codegen(Node *node) {
             if (type != ELSE) {
                 ura_codegen(branch->cond);
                 then = ucg_bloc(THEN, head);
-                then->cond = branch->cond->ucg;
+                then->cond = branch->cond->token->ucg;
             }
             for (int i = 0; i < branch->children_count; i++)
                 ura_codegen(branch->children[i]);
+            if (result)
+                ucg_assign(result, branch_value(branch)->token->ucg);
         }
         ucg_bloc(ENDIF, head);
+        if (result)
+            node->token->ucg = ucg_load(result);
         break;
     }
     case NOT: case NEG: case BNOT: {
         ura_codegen(node->left);
-        node->ucg = ucg_unary(node->token->type, node->left->ucg);
+        node->token->ucg = ucg_unary(node->token->type, node->left->token->ucg);
         break;
     }
     case LOOP: {
         Ucg *head = ucg_bloc(LOOP, NULL);
-        node->ucg = head;
+        node->token->ucg = head;
         ura_codegen(node->cond);
-        Ucg *run = ucg_bloc(DO, head);
-        run->cond = node->cond->ucg;
+        Ucg *then = ucg_bloc(THEN, head);
+        then->cond = node->cond->token->ucg;
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         ucg_bloc(ENDLOOP, head);
         break;
     }
     case BRK: case CNT: {
-        ucg_bloc(node->token->type, node->declared->ucg);
+        ucg_bloc(node->token->type, node->declared->token->ucg);
         break;
     }
     case AS: {
         ura_codegen(node->left);
         Ucg *to = ucg_type_of(node->value_type);
         bool is_uint = node->left->value_type->token->is_uint;
-        node->ucg = ucg_cast(node->left->ucg, to, is_uint);
+        node->token->ucg = ucg_cast(node->left->token->ucg, to, is_uint);
         break;
     }
     case ASSIGN: {
         Node *left = node->left;
         Ucg *target = NULL;
         if (left->token->type == ID) {
-            target = left->declared->ucg;
+            target = left->declared->token->ucg;
         } else {
             ura_codegen(left);
-            target = left->ucg;
+            target = left->token->ucg;
         }
         ura_codegen(node->right);
-        ucg_assign(target, node->right->ucg);
+        ucg_assign(target, node->right->token->ucg);
         break;
     }
     default: break;
@@ -1287,12 +1343,16 @@ TypeRef llvm_type(Ucg *type) {
     Context ctx = ucg.ctx;
     if (type->type == VOID)
         return LLVMVoidTypeInContext(ctx);
+    if (type->type == ARRAY)
+        return LLVMPointerType(llvm_type(type->item_type), 0);
     return LLVMIntTypeInContext(ctx, type->bits);
 }
 
 Value llvm_value(Ucg *value) {
     if (value->type != VAL_CREATE)
         return value->elem;
+    if (value->data_type->type == ARRAY)
+        return LLVMBuildGlobalStringPtr(ucg.builder, value->value, "");
     TypeRef type = llvm_type(value->data_type);
     return LLVMConstInt(type, strtoull(value->value, NULL, 10), 0);
 }
@@ -1397,7 +1457,7 @@ void llvm_compile(void) {
         TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
         for (int j = 0; j < count; j++)
             types[j] = llvm_type(fn->params[j]->data_type);
-        fn->lltype = LLVMFunctionType(llvm_type(fn->ret), types, count, 0);
+        fn->lltype = LLVMFunctionType(llvm_type(fn->ret), types, count, fn->is_varg);
         fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
     }
 
@@ -1498,13 +1558,6 @@ void llvm_compile(void) {
             LLVMPositionBuilderAtEnd(lmb, loop);
             break;
         }
-        case DO: {
-            Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
-            Bloc body = LLVMAppendBasicBlockInContext(ctx, fn, "do");
-            LLVMBuildCondBr(lmb, llvm_value(inst->cond), body, inst->base->bloc);
-            LLVMPositionBuilderAtEnd(lmb, body);
-            break;
-        }
         case ENDLOOP: {
             Ucg *head = inst->base;
             llvm_leave(head->caller_bloc);
@@ -1602,6 +1655,9 @@ bool same_type(Node *left, Node *right) {
         return true;
     Token *first = left->token;
     Token *second = right->token;
+    bool is_array = first->type == ARRAY && second->type == ARRAY;
+    if (is_array)
+        return same_type(left->data_type, right->data_type);
     bool is_same = first->type == second->type;
     bool is_bits = first->bits == second->bits;
     bool is_sign = first->is_uint == second->is_uint;
@@ -1656,11 +1712,47 @@ bool assert_call(Node *node) {
         return false;
     }
     int expected = node->declared->params_count;
-    if (expected == node->children_count)
+    bool is_varg = node->declared->token->is_varg;
+    bool cond0 = is_varg && node->children_count >= expected;
+    bool cond1 = cond0 || expected == node->children_count;
+    if (cond1)
         return true;
     char *msg = "'%s' expects %d arguments, found %d";
+    if (is_varg)
+        msg = "'%s' expects at least %d arguments, found %d";
     ucg_error(token->s, token->e, msg, token->name, expected, node->children_count);
     return false;
+}
+
+Node *branch_value(Node *branch) {
+    if (branch->children_count == 0)
+        return NULL;
+    return branch->children[branch->children_count - 1];
+}
+
+bool assert_value_if(Node *node) {
+    Token *token = node->token;
+    Node *last = node;
+    while (last->next)
+        last = last->next;
+    if (last->token->type != ELSE) {
+        ucg_error(token->s, token->e, "an if used as a value needs an else");
+        ucg_help("add an else branch, like: if a: 1 else: 2");
+        return false;
+    }
+    bool ok = true;
+    for (Node *branch = node; branch; branch = branch->next) {
+        Node *value = branch_value(branch);
+        if (value == NULL) {
+            Token *at = branch->token;
+            ucg_error(at->s, at->e, "this branch gives no value");
+            ok = false;
+            continue;
+        }
+        if (ok && branch != node)
+            assert_type(value, branch_value(node)->value_type);
+    }
+    return ok;
 }
 
 void assert_return(Node *node, Node *fn) {
@@ -2204,7 +2296,7 @@ char *ucg_text(void) {
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
         Type type = inst->type;
-        bool cond0 = type == THEN || type == DO || type == ELIF || type == ELSE;
+        bool cond0 = type == THEN || type == ELIF || type == ELSE;
         bool cond1 = cond0 || type == ENDIF || type == ENDLOOP || type == END;
         if (cond1)
             depth--;
@@ -2218,6 +2310,10 @@ char *ucg_text(void) {
                 Ucg *param = inst->params[j];
                 char *sep = j ? ", " : "";
                 params = fmt("%s%s%s %U", params, sep, param->name, param->data_type);
+            }
+            if (inst->is_varg) {
+                char *sep = inst->params_count ? ", " : "";
+                params = fmt("%s%s...", params, sep);
             }
             char *ret = fmt("%U", inst->ret);
             char *kind = "fn";
@@ -2297,7 +2393,6 @@ char *ucg_text(void) {
         case THEN:    fprintf(out, "then %s:\n", fmt("%U", inst->cond)); break;
         case ENDIF:   fputs("end\n", out); break;
         case LOOP:    fputs("while:\n", out); break;
-        case DO:      fprintf(out, "do %s:\n", fmt("%U", inst->cond)); break;
         case ENDLOOP: fputs("end\n", out); break;
         case BRK:     fputs("break\n", out); break;
         case CNT:     fputs("continue\n", out); break;
@@ -2386,8 +2481,7 @@ void fucg(ioFile out, Ucg *ucg) {
         fputs("(null)", out);
         return;
     }
-    switch (ucg->type) {
-        // clang-format off
+    switch (ucg->type) { // clang-format off
     case VOID:   fputs("void", out); return;
     case FLOAT:  fprintf(out, "f%d", ucg->bits); return;
     case STRUCT: fputs(ucg->name, out); return;
@@ -2402,19 +2496,14 @@ void fucg(ioFile out, Ucg *ucg) {
         fputc(']', out);
         return;
     } // clang-format off
-    case VAR: case PARAM: case FN_DEC: {
-        if (ucg->name == NULL)
-            goto temp;
-        fputs(ucg->name, out);
-        return;
-    }
-    case VAL_CREATE: { // clang-format on	
-		if (ucg->data_type->type == ARRAY)
-		goto string;
+    case VAR: case PARAM: case FN_DEC: fputs(ucg->name, out); return;
+    case VAL_CREATE: { // clang-format on
+        if (ucg->data_type->type == ARRAY)
+            goto string;
         fprintf(out, "%s ", ucg->value);
         fucg(out, ucg->data_type);
         return;
-	}
+    }
     default: break;
     }
 
@@ -2424,10 +2513,14 @@ temp:
 
 string:
     fputc('"', out);
-    for (int i = 0; i + 1 < ucg->items_count; i++) {
-        char c = atoi(ucg->items[i]->value);
+    for (int i = 0; ucg->value[i]; i++) {
+        char c = ucg->value[i];
         if (c == '\n')
             fputs("\\n", out);
+        else if (c == '\t')
+            fputs("\\t", out);
+        else if (c == '"' || c == '\\')
+            fprintf(out, "\\%c", c);
         else
             fputc(c, out);
     }
@@ -2574,7 +2667,7 @@ char *fmt(char *pattern, ...) {
             spec[sp_size++] = pattern[i++];
 
         if (pattern[i] == '.')
-            spec[sp_size++] = pattern[i++];
+		spec[sp_size++] = pattern[i++];
         if (pattern[i] == '*') {
             i++;
             int prec = va_arg(ap, int);
@@ -2586,30 +2679,29 @@ char *fmt(char *pattern, ...) {
         while (strchr2("hlz", pattern[i]) && sp_size < sp_max)
             spec[sp_size++] = pattern[i++];
 
-        if (pattern[i] == '\0')
+			if (pattern[i] == '\0')
             break;
-
-        char conv = pattern[i];
-        spec[sp_size++] = conv;
-        spec[sp_size] = '\0';
-
-        bool is_ll = strstr(spec, "ll") != NULL;
-        bool is_l = !is_ll && strchr(spec, 'l') != NULL;
-        bool is_z = strchr(spec, 'z') != NULL;
-        bool is_signed = conv == 'd' || conv == 'i';
-        bool is_unsigned = strchr2("uxXo", conv);
-        bool is_double = strchr2("fFeEgGaA", conv);
-
-        if (conv == 't') {
-            fputs(to_string(va_arg(ap, Type)), out);
-            continue;
-        }
-        if (conv == 'U') {
-            fucg(out, va_arg(ap, Ucg *));
-            continue;
-        }
-        if (conv == 'T') {
-            ftype(out, va_arg(ap, Node *));
+			
+			char conv = pattern[i];
+			spec[sp_size++] = conv;
+			spec[sp_size] = '\0';
+			
+			bool is_ll = strstr(spec, "ll") != NULL;
+			bool is_l = !is_ll && strchr(spec, 'l') != NULL;
+			bool is_z = strchr(spec, 'z') != NULL;
+			bool is_signed = conv == 'd' || conv == 'i';
+			bool is_unsigned = strchr2("uxXo", conv);
+			bool is_double = strchr2("fFeEgGaA", conv);
+			if (conv == 't') {
+				fputs(to_string(va_arg(ap, Type)), out);
+				continue;
+			}
+			if (conv == 'U') {
+				fucg(out, va_arg(ap, Ucg *));
+				continue;
+			}
+			if (conv == 'T') {
+				ftype(out, va_arg(ap, Node *));
             continue;
         }
         if (conv == 'k') {
@@ -2626,60 +2718,35 @@ char *fmt(char *pattern, ...) {
         if (string == NULL)
             string = "(null)";
         if (conv == 's') {
-            fprintf(out, spec, string);
+			fprintf(out, spec, string);
             continue;
         }
-        if (conv == 'c') {
-            fprintf(out, spec, va_arg(ap, int));
-            continue;
-        }
-        if (conv == 'p') {
-            fprintf(out, spec, va_arg(ap, void *));
-            continue;
-        }
+		#define arg_as(T)                      \
+		{                                      \
+			fprintf(out, spec, va_arg(ap, T)); \
+			continue;                          \
+		}
+        // clang-format off
+        if (conv == 'c') arg_as(int)
+        if (conv == 'p') arg_as(void *)
         bool cond0 = is_signed && is_ll;
-        if (cond0) {
-            fprintf(out, spec, va_arg(ap, long long));
-            continue;
-        }
+        if (cond0) arg_as(long long)
         bool cond1 = is_signed && is_l;
-        if (cond1) {
-            fprintf(out, spec, va_arg(ap, long));
-            continue;
-        }
+        if (cond1) arg_as(long)
         bool cond2 = is_signed && is_z;
-        if (cond2) {
-            fprintf(out, spec, va_arg(ap, ssize_t));
-            continue;
-        }
-        if (is_signed) {
-            fprintf(out, spec, va_arg(ap, int));
-            continue;
-        }
+        if (cond2) arg_as(ssize_t)
+        if (is_signed) arg_as(int)
         bool cond3 = is_unsigned && is_ll;
-        if (cond3) {
-            fprintf(out, spec, va_arg(ap, unsigned long long));
-            continue;
-        }
+        if (cond3) arg_as(unsigned long long)
         bool cond4 = is_unsigned && is_l;
-        if (cond4) {
-            fprintf(out, spec, va_arg(ap, unsigned long));
-            continue;
-        }
+        if (cond4) arg_as(unsigned long)
         bool cond5 = is_unsigned && is_z;
-        if (cond5) {
-            fprintf(out, spec, va_arg(ap, size_t));
-            continue;
-        }
-        if (is_unsigned) {
-            fprintf(out, spec, va_arg(ap, unsigned));
-            continue;
-        }
-        if (is_double) {
-            fprintf(out, spec, va_arg(ap, double));
-            continue;
-        }
+        if (cond5) arg_as(size_t)
+        if (is_unsigned) arg_as(unsigned)
+        if (is_double) arg_as(double)
+        // clang-format on
         fputs(spec, out);
+		#undef arg_as
     }
     va_end(ap);
 

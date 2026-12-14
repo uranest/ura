@@ -1,4 +1,4 @@
-proto exit(code i32)
+proto puts(s i8[]) i32
 
 fn main() i32:
-    exit(10)
+    return 0

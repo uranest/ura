@@ -314,7 +314,7 @@ enum Type {
     // --- control flow ---
     BLOC,
     IF, ELIF, ELSE, THEN, ENDIF,
-    LOOP, DO, ENDLOOP, BRK, CNT,
+    LOOP, ENDLOOP, BRK, CNT,
     MATCH, CASE, DEFAULT, CLEAN,
 
     // --- error handling ---
@@ -350,15 +350,19 @@ struct Token {
 
     bool is_type;
     bool is_uint;
+    bool is_varg;
+    bool is_value;
+
+    Ucg *ucg;
 
 #if DEBUG
     int tk_index;
 #endif
 
     union { // clang-format off
-        struct { int bits; char *num; }; // INT, FLOAT
-        int index; // attribute index
-        char *string; // string litteral
+        struct { int bits; char *num; }; 
+        int index; 
+        char *string; 
     }; // clang-format on
 };
 
@@ -391,15 +395,14 @@ struct Ucg {
         + i32, i64, i128...
     */
     char *value;
-    Ucg *value_type;
 
     union {
-        struct { // IF, THEN, ELIF, ELSE, ENDIF, LOOP, DO, ENDLOOP, BRK, CNT
+        struct { 
             Ucg *cond;
             Ucg *base;
-            Ucg *next; // THEN: the ELIF or ELSE marker after it
+            Ucg *next; 
         };
-        struct { // values and operations
+        struct {
             union {
                 Ucg *left;
                 Ucg *data_type;
@@ -454,13 +457,12 @@ struct UcgError {
 
 struct Node {
     Token *token;
-    Ucg *ucg;
     Node *value_type;
-    Node *declared;
     // expand(Node *, locals);
 
     union {
         Node *left;
+        Node *declared;
         Node *var;
         Node *base;
         Node *data_type;
@@ -546,6 +548,7 @@ extern Type base_op[LAST + 1];
 // prototype start
 Arena *new_arena(size_t size);
 Node *bool_type(void);
+Node *branch_value(Node *branch);
 Node *find_declare(char *name);
 Node *find_fn(char *name);
 Node *find_scope(Type type);
@@ -568,17 +571,18 @@ Ucg *ucg_call(Ucg *fn);
 Ucg *ucg_cast(Ucg *value, Ucg *to, bool is_uint);
 Ucg *ucg_decl(Node *node);
 Ucg *ucg_fn(char *name, Ucg *ret);
-Ucg *ucg_int_value(Node *type, char *text);
 Ucg *ucg_load(Ucg *var);
 Ucg *ucg_new(Type type);
 Ucg *ucg_param(Ucg *fn, char *name, Ucg *type);
 Ucg *ucg_type_of(Node *type);
 Ucg *ucg_unary(Type type, Ucg *value);
+Ucg *ucg_value(Node *type, char *text);
 Ucg *ucg_var(char *name, Ucg *type);
 Value llvm_binop(Ucg *inst);
 Value llvm_value(Ucg *value);
 bool assert_call(Node *node);
 bool assert_name(Node *node);
+bool assert_value_if(Node *node);
 bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
 bool includes(Type to_find, ...);
@@ -633,6 +637,7 @@ void llvm_leave(Bloc to);
 void llvm_link(char *name);
 void llvm_start(void);
 void mkdir2(char *path);
+void parse_body(Node *node);
 void parse_params(Node *node);
 void pir(char *text);
 void ptitle(char *title);
