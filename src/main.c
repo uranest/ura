@@ -70,6 +70,8 @@ Keyword keywords[] = {
     { "and",      { .type = AND_LIT } }, { "or",       { .type = OR_LIT } },
     { "not",      { .type = NOT } },     { "is",       { .type = EQ } },
     { "as",       { .type = AS } },
+    { "sizeof",   { .type = SIZEOF } },
+    { "typeof",   { .type = TYPEOF } },
 
     // control flow
     { "if",       { .type = IF } },      { "elif",     { .type = ELIF } },
@@ -475,9 +477,16 @@ int tokenize_path(char *buff, Token *keyword, int e) {
         return close;
     }
     char *text = fmt("%.*s", close - s - 1, buff + s + 1);
-    new_token(STRING_VALUE, s, close + 1)->string = text;
-    if (keyword->type == USE && !ura_use_path(text))
+    if (keyword->type == LINK) {
+        new_token(STRING_VALUE, s, close + 1)->string = text;
+        return close + 1;
+    }
+    ura.tokens_count--;
+    if (!ura_use_path(text)) {
         ucg_error(s, close + 1, "can't find '%s'", text);
+        if (strncmp2(text, "@/", 2))
+            ucg_help("install it first, like: ura install %s", text + 2);
+    }
     return close + 1;
 }
 
@@ -619,12 +628,16 @@ bool ura_use_file(char *path) {
 }
 
 bool ura_use_path(char *name) {
-    if (strncmp2(name, "@/", 2))
-        return false;
     ucgFile *prev = ura.file;
     int line = ura.line;
     int space = ura.space;
-    bool ok = ura_use_file(fmt("%s/%s.ura", dirname2(prev->path), name));
+    int first = ura.tokens_count;
+    char *path = fmt("%s/%s.ura", dirname2(prev->path), name);
+    if (strncmp2(name, "@/", 2))
+        path = fmt("%s/.ura/deps/%s/%s.ura", home2(), name + 2, name + 2);
+    bool ok = ura_use_file(path);
+    for (int i = first; i < ura.tokens_count; i++)
+        ura.tokens[i]->space += space;
     ura.file = prev;
     ura.line = line;
     ura.space = space;
@@ -874,6 +887,17 @@ Node *parse_prime(void) {
     }
     case LOOP: return parse_branch(node);
     case MACRO_ERROR: return parse_macro_error(node);
+    case SIZEOF: case TYPEOF: {
+        char *word = "sizeof";
+        if (token->type == TYPEOF)
+            word = "typeof";
+        expect(LPARENT, fmt("expected '(' after '%s'", word), "(");
+        node->right = parse_type();
+        if (node->right == NULL)
+            node->left = parse_expr(0);
+        expect(RPARENT, "expected ')' after the type or value", ")");
+        break;
+    }
     case NOT: {
         node->left = parse_expr(precedence[AND_LIT]);
         break;
@@ -1306,7 +1330,7 @@ void ura_parse(void) {
     find_instances();
     find_types();
     while (peek(0)->type != LAST) {
-        if (includes(peek(0)->type, USE, LINK, NULL)) {
+        if (peek(0)->type == LINK) {
             next();
             next();
             continue;
@@ -1827,6 +1851,21 @@ void ura_analyze(Node *node) {
         node->value_type = node->right;
         break;
     }
+    case SIZEOF: case TYPEOF: {
+        if (node->left) {
+            ura_analyze(node->left);
+            node->right = node->left->value_type;
+        }
+        resolve_type(node->right);
+        if (node->token->type == TYPEOF) {
+            node->token->type = STRING_VALUE;
+            node->token->string = fmt("%T", node->right);
+            ura_analyze(node);
+            break;
+        }
+        node->value_type = new_type(INT, 64, true);
+        break;
+    }
     case ASSIGN: case ADD_ASSIGN: case SUB_ASSIGN:
     case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN:
     case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
@@ -2184,6 +2223,11 @@ void ura_codegen(Node *node) {
         node->token->ucg = ucg_inst(node->token->type, NULL, value, NULL);
         break;
     }
+    case SIZEOF: {
+        Ucg *type = ucg_type_of(node->right);
+        node->token->ucg = ucg_inst(SIZEOF, NULL, type, NULL);
+        break;
+    }
     case AS: {
         ura_codegen(node->left);
         Ucg *to = ucg_type_of(node->value_type);
@@ -2494,6 +2538,10 @@ void llvm_compile(void) {
         }
         case NOT: case BNOT: {
             inst->elem = LLVMBuildNot(lmb, llvm_value(inst->left), "");
+            break;
+        }
+        case SIZEOF: {
+            inst->elem = LLVMSizeOf(llvm_type(inst->left));
             break;
         }
         case AS: {
@@ -3482,6 +3530,12 @@ char *ucg_text(void) {
             char *op = ucg_ops[type];
             inst->inst_index = temps++;
             fprintf(out, "t%lu = %s %s\n", inst->inst_index, op, value);
+            break;
+        }
+        case SIZEOF: {
+            char *type_text = fmt("%U", inst->left);
+            inst->inst_index = temps++;
+            fprintf(out, "t%lu = sizeof %s\n", inst->inst_index, type_text);
             break;
         }
         case AS: {
