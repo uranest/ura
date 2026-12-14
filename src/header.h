@@ -375,7 +375,6 @@ struct Ucg {
     Type type;
     int bits;
     bool is_set;
-    Type next_type;
     bool is_uint;
 
     // llvm stuff
@@ -394,45 +393,46 @@ struct Ucg {
     char *value;
     Ucg *value_type;
 
-    struct {
-        bool is_varg;
-        Ucg *ret;
-        expand(Ucg *, params);
-    } fn;
-
-    struct {
-        Ucg *elem;
-        expand(Ucg *, items);
-    } arr;
-
-    struct {
-        expand(Ucg *, attrs);
-        int index;
-    } obj;
-
     union {
-        Ucg *left;
-
-        Ucg *data_type;
-
-        Ucg *to_enter; // entry
-        Ucg *to_ret;
-        Ucg *to_dref;
-        Ucg *to_ref;
-        Ucg *to_end; // used in ENDIF
-        Ucg *to_call;
-        Ucg *stmt;
-    };
-    struct {
-        Ucg *cond;
-        Ucg *next;
-        Ucg *end;
-        Ucg *base;
-    };
-    union {
-        Ucg *right;
-        Ucg *to_type;
-        Ucg *index;
+        struct { // IF, THEN, ELIF, ELSE, ENDIF, LOOP, DO, ENDLOOP, BRK, CNT
+            Ucg *cond;
+            Ucg *base;
+            Type next_type; // THEN: the type of the branch after it
+        };
+        struct { // values and operations
+            union {
+                Ucg *left;
+                Ucg *data_type;
+                Ucg *to_enter; // entry
+                Ucg *to_ret;
+                Ucg *to_dref;
+                Ucg *to_ref;
+                Ucg *to_end; // used in ENDIF
+                Ucg *stmt;
+            };
+            union {
+                Ucg *right;
+                Ucg *to_type;
+                Ucg *index;
+            };
+        };
+        struct { // FN_CALL
+            Ucg *to_call;
+            expand(Ucg *, args);
+        };
+        struct { // FN_DEC, PROTO
+            bool is_varg;
+            Ucg *ret;
+            expand(Ucg *, params);
+        };
+        struct { // ARRAY
+            Ucg *item_type;
+            expand(Ucg *, items);
+        };
+        struct { // STRUCT
+            expand(Ucg *, attrs);
+            int attr_index;
+        };
     };
 };
 

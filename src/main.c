@@ -1034,7 +1034,7 @@ Ucg *ucg_int_value(Node *type, char *text) {
 Ucg *ucg_fn(char *name, Ucg *ret) {
     Ucg *new = ucg_new(FN_DEC);
     new->name = name;
-    new->fn.ret = ret;
+    new->ret = ret;
     return new;
 }
 
@@ -1042,7 +1042,7 @@ Ucg *ucg_param(Ucg *fn, char *name, Ucg *type) {
     Ucg *new = ucg_new(PARAM);
     new->name = name;
     new->data_type = type;
-    append(fn->fn.params, new);
+    append(fn->params, new);
     return new;
 }
 
@@ -1132,10 +1132,10 @@ void ucg_end(Ucg *fn) {
     Ucg *last = ucg.insts[ucg.insts_count - 1];
     if (last->type != RETURN) {
         Ucg *zero = NULL;
-        if (fn->fn.ret->type != VOID) {
+        if (fn->ret->type != VOID) {
             zero = ucg_new(VAL_CREATE);
             zero->value = "0";
-            zero->data_type = fn->fn.ret;
+            zero->data_type = fn->ret;
         }
         ucg_ret(zero);
     }
@@ -1169,7 +1169,7 @@ void ura_codegen(Node *node) {
             ura_codegen(node->children[i]);
         Ucg *call = ucg_call(node->declared->ucg);
         for (int i = 0; i < node->children_count; i++)
-            append(call->fn.params, node->children[i]->ucg);
+            append(call->args, node->children[i]->ucg);
         node->ucg = call;
         break;
     }
@@ -1394,11 +1394,11 @@ void llvm_compile(void) {
         bool cond0 = fn->type == FN_DEC || fn->type == PROTO;
         if (!cond0)
             continue;
-        int count = fn->fn.params_count;
+        int count = fn->params_count;
         TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
         for (int j = 0; j < count; j++)
-            types[j] = llvm_type(fn->fn.params[j]->data_type);
-        fn->lltype = LLVMFunctionType(llvm_type(fn->fn.ret), types, count, 0);
+            types[j] = llvm_type(fn->params[j]->data_type);
+        fn->lltype = LLVMFunctionType(llvm_type(fn->ret), types, count, 0);
         fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
     }
 
@@ -1409,8 +1409,8 @@ void llvm_compile(void) {
         case FN_DEC: {
             Bloc entry = LLVMAppendBasicBlockInContext(ctx, inst->elem, "entry");
             LLVMPositionBuilderAtEnd(lmb, entry);
-            for (int j = 0; j < inst->fn.params_count; j++) {
-                Ucg *param = inst->fn.params[j];
+            for (int j = 0; j < inst->params_count; j++) {
+                Ucg *param = inst->params[j];
                 TypeRef type = llvm_type(param->data_type);
                 param->elem = LLVMBuildAlloca(lmb, type, param->name);
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, j), param->elem);
@@ -1419,10 +1419,10 @@ void llvm_compile(void) {
         }
         case FN_CALL: {
             Ucg *fn = inst->to_call;
-            int count = inst->fn.params_count;
+            int count = inst->args_count;
             Value *args = arena_alloc(count + 1, sizeof(Value));
             for (int j = 0; j < count; j++)
-                args[j] = llvm_value(inst->fn.params[j]);
+                args[j] = llvm_value(inst->args[j]);
             inst->elem = LLVMBuildCall2(lmb, fn->lltype, fn->elem, args, count, "");
             break;
         }
@@ -2212,12 +2212,12 @@ char *ucg_text(void) {
         case FN_DEC: case PROTO: {
             temps = 0;
             char *params = "";
-            for (int j = 0; j < inst->fn.params_count; j++) {
-                Ucg *param = inst->fn.params[j];
+            for (int j = 0; j < inst->params_count; j++) {
+                Ucg *param = inst->params[j];
                 char *sep = j ? ", " : "";
                 params = fmt("%s%s%s %U", params, sep, param->name, param->data_type);
             }
-            char *ret = fmt("%U", inst->fn.ret);
+            char *ret = fmt("%U", inst->ret);
             char *kind = "fn";
             char *tail = ":";
             if (type == PROTO) {
@@ -2229,12 +2229,12 @@ char *ucg_text(void) {
         }
         case FN_CALL: {
             char *args = "";
-            for (int j = 0; j < inst->fn.params_count; j++) {
+            for (int j = 0; j < inst->args_count; j++) {
                 char *sep = j ? ", " : "";
-                args = fmt("%s%s%U", args, sep, inst->fn.params[j]);
+                args = fmt("%s%s%U", args, sep, inst->args[j]);
             }
             char *dest = "";
-            if (inst->to_call->fn.ret->type != VOID) {
+            if (inst->to_call->ret->type != VOID) {
                 inst->inst_index = temps++;
                 dest = fmt("t%lu = ", inst->inst_index);
             }
@@ -2393,10 +2393,10 @@ void fucg(ioFile out, Ucg *ucg) {
     case INT:    fprintf(out, "%c%d", ucg->is_uint ? 'u' : 'i', ucg->bits); return;
     // clang-format on
     case ARRAY: {
-        fucg(out, ucg->arr.elem);
+        fucg(out, ucg->item_type);
         fputc('[', out);
-        if (ucg->arr.items_count)
-            fprintf(out, "%zu", ucg->arr.items_count);
+        if (ucg->items_count)
+            fprintf(out, "%zu", ucg->items_count);
         fputc(']', out);
         return;
     } // clang-format off
@@ -2422,8 +2422,8 @@ temp:
 
 string:
     fputc('"', out);
-    for (int i = 0; i + 1 < ucg->arr.items_count; i++) {
-        char c = atoi(ucg->arr.items[i]->value);
+    for (int i = 0; i + 1 < ucg->items_count; i++) {
+        char c = atoi(ucg->items[i]->value);
         if (c == '\n')
             fputs("\\n", out);
         else
