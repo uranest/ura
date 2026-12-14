@@ -406,7 +406,7 @@ int tokenize_number(char *buff, int s, int e) {
     token->is_uint = is_uint;
 
     if (is_float) {
-        // a bare `f` is f32, no suffix at all is f64
+        // a bare 'f' is f32, no suffix at all is f64
         // clang-format off
         if (bits == 0) bits = 32;
         if (!has_width) bits = 64;
@@ -694,8 +694,9 @@ bool expect(Type type, char *msg, char *fix) {
 void find_types(void) {
     Token **tokens = ura.tokens;
     for (int i = 0; i + 1 < ura.tokens_count; i++) {
-        bool is_struct = tokens[i]->type == STRUCT && tokens[i + 1]->type == ID;
-        if (!is_struct)
+        bool is_decl = includes(tokens[i]->type, STRUCT, ENUM, NULL);
+        bool cond0 = is_decl && tokens[i + 1]->type == ID;
+        if (!cond0)
             continue;
         char *name = tokens[i + 1]->name;
         for (int j = 0; j < ura.tokens_count; j++) {
@@ -823,6 +824,32 @@ Node *parse_scope(Node *node, char *kind) {
     return node;
 }
 
+Node *parse_enum(Node *node) {
+    Token *token = node->token;
+    if (peek(0)->type == ID)
+        token->name = next()->name;
+    expect(DOTS, "expected ':' after the enum name", ":");
+    int value = 0;
+    while (true) {
+        Token *name = peek(0);
+        bool is_near = name->line == token->line || inside(token->space);
+        if (name->type != ID || !is_near)
+            break;
+        Node *variant = new_node(next());
+        if (peek(0)->type == ASSIGN) {
+            next();
+            variant->left = parse_prime();
+            if (variant->left->token->type == INT)
+                value = atoi(variant->left->token->num);
+        }
+        name->index = value++;
+        append(node->children, variant);
+        if (peek(0)->type == COMA)
+            next();
+    }
+    return node;
+}
+
 Node *parse_struct(Node *node) {
     Token *token = node->token;
     parse_scope(node, "struct");
@@ -878,6 +905,7 @@ Node *parse_prime(void) {
     case INT: case FLOAT: case STRING_VALUE: case BRK: case CNT: break;
     case FN_DEC: case PROTO: return parse_fn(node);
     case STRUCT: return parse_struct(node);
+    case ENUM: return parse_enum(node);
     case MODULE: return parse_scope(node, "mod");
     case IF: {
         Token *prev = ura.tokens[ura.exe_pos - 2];
@@ -1342,7 +1370,7 @@ void ura_parse(void) {
         if (child->token->type == ASSIGN)
             decl = child->left;
         Type type = child->token->type;
-        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, MODULE, NULL);
+        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, ENUM, MODULE, NULL);
         if (is_def)
             ura.tree->children[count++] = child;
         else
@@ -1388,10 +1416,11 @@ bool same_type(Node *left, Node *right) {
     Token *second = right->token;
     bool is_array = first->type == ARRAY && second->type == ARRAY;
     bool is_ref = first->type == REF && second->type == REF;
-    bool is_struct = first->type == STRUCT && second->type == STRUCT;
+    bool is_decl = includes(first->type, STRUCT, ENUM, NULL);
+    bool is_named = is_decl && first->type == second->type;
     if (is_array || is_ref)
         return same_type(left->data_type, right->data_type);
-    if (is_struct)
+    if (is_named)
         return left->declared == right->declared;
     bool is_same = first->type == second->type;
     bool is_bits = first->bits == second->bits;
@@ -1472,8 +1501,9 @@ Node *find_overload(Node *scope, char *name, Node **args, int count) {
             Node *found = args[j]->value_type;
             Node *type = fn->params[j]->data_type;
             bool is_literal = args[j]->token->type == INT && !args[j]->token->is_type;
+            bool is_plain = is_literal && found && found->token->type == INT;
             bool is_int = type && type->token->type == INT;
-            bool cond2 = is_literal && is_int;
+            bool cond2 = is_plain && is_int;
             bool cond3 = cond2 || same_type(found, type);
             ok = cond3 || can_widen(found, type);
         }
@@ -1533,6 +1563,15 @@ void resolve_type(Node *type) {
     if (token->type != STRUCT)
         return;
     type->declared = find_named(STRUCT, token->name);
+    Node *en = NULL;
+    if (type->declared == NULL && type->children_count == 0)
+        en = find_named(ENUM, token->name);
+    if (en) {
+        token->type = ENUM;
+        token->bits = 32;
+        type->declared = en;
+        return;
+    }
     if (type->children_count) {
         Node *module = find_named(MODULE, type->children[0]->token->name);
         for (int i = 1; module && i < type->children_count; i++)
@@ -1583,7 +1622,8 @@ void adapt(Node *literal, Node *type) {
     }
     bool is_literal = literal->token->type == INT && !literal->token->is_type;
     bool is_int = type && type->token->type == INT;
-    bool cond0 = is_literal && is_int;
+    bool is_plain = is_literal && literal->value_type->token->type == INT;
+    bool cond0 = is_plain && is_int;
     if (cond0) {
         assert_fit(literal, type);
         literal->value_type = type;
@@ -1667,6 +1707,7 @@ void ura_analyze(Node *node) {
             ura_analyze(node->children[i]);
         break;
     }
+    case ENUM: assert_enum(node); break;
     case STRUCT: case MODULE: {
         resolve_scope(node);
         enter_scope(node);
@@ -1727,6 +1768,30 @@ void ura_analyze(Node *node) {
         break;
     }
     case DOUBLE_DOTS: {
+        Token *left = node->left->token;
+        Node *en = NULL;
+        if (left->type == ID)
+            en = find_named(ENUM, left->name);
+        if (en) {
+            Token *name = node->right->token;
+            Node *variant = find_child(en, ID, name->name);
+            char *kind = fmt("enum '%s' has no variant", left->name);
+            char *fix = fmt("enum %s: %s", left->name, name->name);
+            if (assert_found(name, variant, kind, fix)) {
+                Token *value = copy_token(name, INT);
+                value->name = NULL;
+                value->is_type = false;
+                value->bits = 32;
+                value->num = fmt("%d", variant->token->index);
+                Node *type = new_type(ENUM, 32, false);
+                type->token->name = left->name;
+                type->declared = en;
+                Node *literal = new_node(value);
+                literal->value_type = type;
+                node[0] = literal[0];
+            }
+            break;
+        }
         Node *scope = find_module(node->left);
         Node *member = node->right;
         if (scope && member->token->type == FN_CALL)
@@ -2733,6 +2798,27 @@ bool assert_name(Node *node) {
     }
     char *fix = fmt("%s i32 = 0", token->name);
     return assert_found(token, NULL, "undeclared variable", fix);
+}
+
+void assert_enum(Node *node) {
+    Token *token = node->token;
+    if (node->children_count == 0) {
+        ucg_token(token, "enum '%s' has no variants", token->name);
+        ucg_help("add some: enum %s: A, B", token->name);
+    }
+    for (int i = 0; i < node->children_count; i++) {
+        Token *name = node->children[i]->token;
+        Node *value = node->children[i]->left;
+        bool cond0 = value && value->token->type == INT && !value->token->is_type;
+        char *msg = "the value of '%s' must be an integer";
+        if (value && !cond0)
+            ucg_token(value->token, msg, name->name);
+        for (int j = 0; j < i; j++) {
+            bool is_same = strcmp2(node->children[j]->token->name, name->name);
+            if (is_same)
+                ucg_token(name, "'%s' is already declared", name->name);
+        }
+    }
 }
 
 bool assert_struct(Node *node) {
