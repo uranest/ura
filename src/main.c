@@ -652,6 +652,15 @@ void find_types(void) {
     }
 }
 
+int find_type_at(void) {
+    int at = 0;
+    while (peek(at)->type == ID && peek(at + 1)->type == DOUBLE_DOTS)
+        at += 2;
+    if (peek(at)->is_type)
+        return at;
+    return -1;
+}
+
 Node *parse_type(void) {
     bool is_ref = peek(0)->type == REF && peek(1)->is_type;
     if (is_ref) {
@@ -660,9 +669,15 @@ Node *parse_type(void) {
         ref->data_type = parse_type();
         return ref;
     }
-    if (!peek(0)->is_type)
+    int at = find_type_at();
+    if (at < 0)
         return NULL;
-    Node *type = new_node(next());
+    Node *type = new_node(peek(at));
+    for (int i = 0; i < at; i += 2) {
+        append(type->children, new_node(next()));
+        next();
+    }
+    next();
     if (type->token->type == ID)
         type->token->type = STRUCT;
     while (peek(0)->type == LBRACK && peek(1)->type == RBRACK) {
@@ -734,13 +749,19 @@ void parse_body(Node *node) {
         append(node->children, parse_expr(0));
 }
 
-Node *parse_struct(Node *node) {
+Node *parse_scope(Node *node, char *kind) {
     Token *token = node->token;
     if (peek(0)->type == ID)
         token->name = next()->name;
-    expect(DOTS, "expected ':' after the struct name", ":");
+    expect(DOTS, fmt("expected ':' after the %s name", kind), ":");
     while (inside(token->space))
         append(node->children, parse_expr(0));
+    return node;
+}
+
+Node *parse_struct(Node *node) {
+    Token *token = node->token;
+    parse_scope(node, "struct");
     for (int i = 0; i < node->children_count; i++) {
         Node *method = node->children[i];
         if (method->token->type != FN_DEC)
@@ -785,6 +806,7 @@ Node *parse_prime(void) {
     case INT: case FLOAT: case STRING_VALUE: case BRK: case CNT: break;
     case FN_DEC: case PROTO: return parse_fn(node);
     case STRUCT: return parse_struct(node);
+    case MODULE: return parse_scope(node, "mod");
     case IF: {
         Token *prev = ura.tokens[ura.exe_pos - 2];
         node->token->is_value = prev->line == token->line && prev->type != DOTS;
@@ -842,7 +864,8 @@ Node *parse_prime(void) {
         if (is_call)
             return parse_call(node);
         bool is_ref = peek(0)->type == REF && peek(1)->is_type;
-        bool cond0 = (peek(0)->is_type || is_ref) && peek(0)->line == token->line;
+        bool is_type = find_type_at() >= 0;
+        bool cond0 = (is_type || is_ref) && peek(0)->line == token->line;
         if (cond0) {
             token->type = DECLARE;
             node->data_type = parse_type();
@@ -924,7 +947,8 @@ void ura_parse(void) {
         Node *decl = child;
         if (child->token->type == ASSIGN)
             decl = child->left;
-        bool is_def = includes(child->token->type, FN_DEC, PROTO, STRUCT, NULL);
+        Type type = child->token->type;
+        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, MODULE, NULL);
         if (is_def)
             ura.tree->children[count++] = child;
         if (!is_def)
@@ -1088,20 +1112,52 @@ Node *find_overload(Node *scope, char *name, Node **args, int count) {
 }
 
 Node *find_owner(Node *call) {
-    if (!call->token->is_method)
+    Token *token = call->token;
+    for (int i = ura.scopes_count - 1; i >= 0 && !token->is_method; i--) {
+        Node *scope = ura.scopes[i];
+        bool is_module = scope->token->type == MODULE;
+        Node **args = call->children;
+        if (is_module && find_overload(scope, token->name, args, call->children_count))
+            return scope;
+    }
+    if (!token->is_method)
         return ura.tree;
     if (!assert_receiver(call))
         return NULL;
     return call->children[0]->value_type->data_type->declared;
 }
 
-Node *find_struct(char *name) {
+Node *find_named(Type type, char *name) {
     for (int i = ura.scopes_count - 1; i >= 0; i--) {
-        Node *found = find_child(ura.scopes[i], STRUCT, name);
+        Node *found = find_child(ura.scopes[i], type, name);
         if (found)
             return found;
     }
-    return find_child(ura.tree, STRUCT, name);
+    return find_child(ura.tree, type, name);
+}
+
+Node *find_qualified(Node *type) {
+    Node *module = find_named(MODULE, type->children[0]->token->name);
+    for (int i = 1; module && i < type->children_count; i++)
+        module = find_child(module, MODULE, type->children[i]->token->name);
+    if (module == NULL)
+        return NULL;
+    return find_child(module, STRUCT, type->token->name);
+}
+
+Node *find_module(Node *path) {
+    Token *token = path->token;
+    Node *module = NULL;
+    if (token->type == ID)
+        module = find_named(MODULE, token->name);
+    if (token->type == DOUBLE_DOTS) {
+        Node *outer = find_module(path->left);
+        if (outer == NULL)
+            return NULL;
+        module = find_child(outer, MODULE, path->right->token->name);
+    }
+    assert_module(path, module);
+    return module;
 }
 
 void resolve_type(Node *type) {
@@ -1112,7 +1168,9 @@ void resolve_type(Node *type) {
         resolve_type(type->data_type);
     if (token->type != STRUCT)
         return;
-    type->declared = find_struct(token->name);
+    type->declared = find_named(STRUCT, token->name);
+    if (type->children_count)
+        type->declared = find_qualified(type);
     assert_known(type);
 }
 
@@ -1122,7 +1180,7 @@ void resolve_fn(Node *fn) {
     resolve_type(fn->ret_type);
 }
 
-void resolve_struct(Node *node) {
+void resolve_scope(Node *node) {
     int count = 0;
     enter_scope(node);
     for (int i = 0; i < node->children_count; i++) {
@@ -1131,8 +1189,8 @@ void resolve_struct(Node *node) {
             child->token->index = count++;
             ura_analyze(child);
         }
-        if (child->token->type == STRUCT)
-            resolve_struct(child);
+        if (includes(child->token->type, STRUCT, MODULE, NULL))
+            resolve_scope(child);
         if (child->token->type == FN_DEC)
             resolve_fn(child);
     }
@@ -1192,6 +1250,31 @@ Node *branch_value(Node *branch) {
     return branch->children[branch->children_count - 1];
 }
 
+void analyze_call(Node *node, Node *scope) {
+    for (int i = 0; i < node->children_count; i++)
+        ura_analyze(node->children[i]);
+    Node *owner = scope;
+    if (owner == NULL)
+        owner = find_owner(node);
+    char *name = node->token->name;
+    Node **args = node->children;
+    if (owner)
+        node->declared = find_overload(owner, name, args, node->children_count);
+    bool ok = owner && assert_call(node);
+    for (int i = 0; i < node->children_count; i++) {
+        Node *arg = node->children[i];
+        bool is_extra = ok && i >= node->declared->params_count;
+        if (!ok || is_extra)
+            continue;
+        Node *type = node->declared->params[i]->data_type;
+        adapt(arg, type);
+        node->children[i] = widen(arg, type);
+        assert_type(node->children[i], type);
+    }
+    if (ok)
+        node->value_type = node->declared->ret_type;
+}
+
 void ura_analyze(Node *node) {
     // clang-format off
     switch (node->token->type) {
@@ -1200,8 +1283,8 @@ void ura_analyze(Node *node) {
             Node *child = node->children[i];
             if (child->token->type == DECLARE)
                 ura_analyze(child);
-            if (child->token->type == STRUCT)
-                resolve_struct(child);
+            if (includes(child->token->type, STRUCT, MODULE, NULL))
+                resolve_scope(child);
             if (includes(child->token->type, FN_DEC, PROTO, NULL))
                 resolve_fn(child);
         }
@@ -1209,12 +1292,12 @@ void ura_analyze(Node *node) {
             ura_analyze(node->children[i]);
         break;
     }
-    case STRUCT: {
-        resolve_struct(node);
+    case STRUCT: case MODULE: {
+        resolve_scope(node);
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
-            if (includes(child->token->type, FN_DEC, STRUCT, NULL))
+            if (includes(child->token->type, FN_DEC, STRUCT, MODULE, NULL))
                 ura_analyze(child);
         }
         exit_scope();
@@ -1229,29 +1312,7 @@ void ura_analyze(Node *node) {
         exit_scope();
         break;
     }
-    case FN_CALL: {
-        for (int i = 0; i < node->children_count; i++)
-            ura_analyze(node->children[i]);
-        Node *owner = find_owner(node);
-        char *name = node->token->name;
-        Node **args = node->children;
-        if (owner)
-            node->declared = find_overload(owner, name, args, node->children_count);
-        bool ok = owner && assert_call(node);
-        for (int i = 0; i < node->children_count; i++) {
-            Node *arg = node->children[i];
-            bool is_extra = ok && i >= node->declared->params_count;
-            if (!ok || is_extra)
-                continue;
-            Node *type = node->declared->params[i]->data_type;
-            adapt(arg, type);
-            node->children[i] = widen(arg, type);
-            assert_type(node->children[i], type);
-        }
-        if (ok)
-            node->value_type = node->declared->ret_type;
-        break;
-    }
+    case FN_CALL: analyze_call(node, NULL); break;
     case RETURN: {
         Node *fn = find_scope(FN_DEC);
         if (node->left) {
@@ -1288,6 +1349,14 @@ void ura_analyze(Node *node) {
             break;
         node->token->index = attr->token->index;
         node->value_type = attr->data_type;
+        break;
+    }
+    case DOUBLE_DOTS: {
+        Node *scope = find_module(node->left);
+        if (scope && node->right->token->type == FN_CALL) {
+            analyze_call(node->right, scope);
+            node[0] = node->right[0];
+        }
         break;
     }
     case ACCESS: {
@@ -1512,6 +1581,21 @@ Ucg *ucg_decl(Node *node) {
     return fn;
 }
 
+void ucg_module(Node *node, char *prefix) {
+    char *path = fmt("%s%s.", prefix, node->token->name);
+    for (int i = 0; i < node->children_count; i++) {
+        Node *child = node->children[i];
+        if (child->token->type == FN_DEC) {
+            child->token->ucg = ucg_decl(child);
+            child->token->ucg->name = fmt("%s%s", path, child->token->name);
+        }
+        if (child->token->type == MODULE)
+            ucg_module(child, path);
+        if (child->token->type == STRUCT && child->token->ucg == NULL)
+            ucg_struct(child);
+    }
+}
+
 void ucg_open(Ucg *fn) {
     append(ucg.insts, fn);
 }
@@ -1659,6 +1743,8 @@ void ura_codegen(Node *node) {
             Node *child = node->children[i];
             if (child->token->type == STRUCT && child->token->ucg == NULL)
                 ucg_struct(child);
+            if (child->token->type == MODULE)
+                ucg_module(child, "");
         }
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
@@ -1670,6 +1756,11 @@ void ura_codegen(Node *node) {
                 child->token->ucg = ucg_global(child->token->name, type);
             }
         }
+        for (int i = 0; i < node->children_count; i++)
+            ura_codegen(node->children[i]);
+        break;
+    }
+    case MODULE: {
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         break;
@@ -2290,6 +2381,17 @@ bool assert_receiver(Node *node) {
     if (is_struct)
         return type->data_type->declared != NULL;
     ucg_error(token->s, token->e, "'%T' has no methods", type->data_type);
+    return false;
+}
+
+bool assert_module(Node *path, Node *module) {
+    Token *token = path->token;
+    if (module)
+        return true;
+    if (token->type == DOUBLE_DOTS)
+        token = path->right->token;
+    ucg_error(token->s, token->e, "unknown module '%s'", token->name);
+    ucg_help("declare it first, like: mod %s:", token->name);
     return false;
 }
 
