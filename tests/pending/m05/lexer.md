@@ -5,7 +5,6 @@
 - 013 — mod: an enum inside a module, read as mod::Enum::VARIANT
 - 017 — mod: a pub static method on a struct inside a module
 - 022 — os: argc and argv from mod os
-- 024 — ura::line, ura::filename, ura::function
 - 025 — unic: utf-8 char literals, printed as utf-8
 - 026 — multi-line string: a newline and the spaces after it become one space
 - 027 — multi-line string: as a call argument, blank lines dropped
@@ -64,33 +63,6 @@ use "@/core"
 fn main() i32:
     io::out($"argc: {os::argc}\n")
     io::out($"argv: {os::argv.len()}\n")
-    return 0
-```
-
----
-
-## 024 — ura::line, ura::filename, ura::function
-
-```ura
-// stdout: test.ura:7 in where
-// stdout: show 12
-// stdout: 19
-// expect: 0
-use "@/core"
-fn where():
-    io::out($"{ura::filename}:{ura::line} in {ura::function}\n")
-
-struct Point:
-    x i32
-    fn show():
-        io::out($"{ura::function} {ura::line}\n")
-
-fn main() i32:
-    where()
-    p Point
-    p.show()
-    n i32 = ura::line + 1
-    io::out($"{n}\n")
     return 0
 ```
 

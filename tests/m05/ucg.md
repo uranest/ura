@@ -167,3 +167,36 @@ end
 ```ucg
 ```
 
+## 024 — ura::line, ura::filename, ura::function
+
+```ucg
+struct Point(x i32)
+proto printf(fmt i8[], ...) i32
+fn where() void:
+    t0 = array "%s:%d in %s\n"
+    t1 = array "test.ura"
+    t2 = array "where"
+    t3 = call printf(t0, t1, 8 i32, t2)
+    return
+end
+fn Point.show(self &Point) void:
+    t0 = array "%s %d\n"
+    t1 = array "show"
+    t2 = call printf(t0, t1, 13 i32)
+    return
+end
+fn main() i32:
+    call where()
+    declare p Point
+    t0 = ref p
+    call Point.show(t0)
+    declare n i32
+    t1 = add 19 i32, 1 i32
+    n = t1
+    t2 = array "%d\n"
+    t3 = load n
+    t4 = call printf(t2, t3)
+    return 0 i32
+end
+```
+

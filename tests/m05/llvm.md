@@ -280,3 +280,138 @@ entry:
 ```llvm
 ```
 
+## 024 — ura::line, ura::filename, ura::function
+
+```llvm
+%Point = type { i32 }
+
+declare i32 @printf(i8*, ...)
+
+define void @where() {
+entry:
+  %0 = alloca [13 x i8], align 1
+  %1 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 0
+  store i8 37, i8* %1, align 1
+  %2 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 1
+  store i8 115, i8* %2, align 1
+  %3 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 2
+  store i8 58, i8* %3, align 1
+  %4 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 3
+  store i8 37, i8* %4, align 1
+  %5 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 4
+  store i8 100, i8* %5, align 1
+  %6 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 5
+  store i8 32, i8* %6, align 1
+  %7 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 6
+  store i8 105, i8* %7, align 1
+  %8 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 7
+  store i8 110, i8* %8, align 1
+  %9 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 8
+  store i8 32, i8* %9, align 1
+  %10 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 9
+  store i8 37, i8* %10, align 1
+  %11 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 10
+  store i8 115, i8* %11, align 1
+  %12 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 11
+  store i8 10, i8* %12, align 1
+  %13 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 12
+  store i8 0, i8* %13, align 1
+  %14 = getelementptr inbounds [13 x i8], [13 x i8]* %0, i32 0, i32 0
+  %15 = alloca [9 x i8], align 1
+  %16 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 0
+  store i8 116, i8* %16, align 1
+  %17 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 1
+  store i8 101, i8* %17, align 1
+  %18 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 2
+  store i8 115, i8* %18, align 1
+  %19 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 3
+  store i8 116, i8* %19, align 1
+  %20 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 4
+  store i8 46, i8* %20, align 1
+  %21 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 5
+  store i8 117, i8* %21, align 1
+  %22 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 6
+  store i8 114, i8* %22, align 1
+  %23 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 7
+  store i8 97, i8* %23, align 1
+  %24 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 8
+  store i8 0, i8* %24, align 1
+  %25 = getelementptr inbounds [9 x i8], [9 x i8]* %15, i32 0, i32 0
+  %26 = alloca [6 x i8], align 1
+  %27 = getelementptr inbounds [6 x i8], [6 x i8]* %26, i32 0, i32 0
+  store i8 119, i8* %27, align 1
+  %28 = getelementptr inbounds [6 x i8], [6 x i8]* %26, i32 0, i32 1
+  store i8 104, i8* %28, align 1
+  %29 = getelementptr inbounds [6 x i8], [6 x i8]* %26, i32 0, i32 2
+  store i8 101, i8* %29, align 1
+  %30 = getelementptr inbounds [6 x i8], [6 x i8]* %26, i32 0, i32 3
+  store i8 114, i8* %30, align 1
+  %31 = getelementptr inbounds [6 x i8], [6 x i8]* %26, i32 0, i32 4
+  store i8 101, i8* %31, align 1
+  %32 = getelementptr inbounds [6 x i8], [6 x i8]* %26, i32 0, i32 5
+  store i8 0, i8* %32, align 1
+  %33 = getelementptr inbounds [6 x i8], [6 x i8]* %26, i32 0, i32 0
+  %34 = call i32 (i8*, ...) @printf(i8* %14, i8* %25, i32 8, i8* %33)
+  ret void
+}
+
+define void @Point.show(%Point* %0) {
+entry:
+  %self = alloca %Point*, align 8
+  store %Point* %0, %Point** %self, align 8
+  %1 = alloca [7 x i8], align 1
+  %2 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 0
+  store i8 37, i8* %2, align 1
+  %3 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 1
+  store i8 115, i8* %3, align 1
+  %4 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 2
+  store i8 32, i8* %4, align 1
+  %5 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 3
+  store i8 37, i8* %5, align 1
+  %6 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 4
+  store i8 100, i8* %6, align 1
+  %7 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 5
+  store i8 10, i8* %7, align 1
+  %8 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 6
+  store i8 0, i8* %8, align 1
+  %9 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 0
+  %10 = alloca [5 x i8], align 1
+  %11 = getelementptr inbounds [5 x i8], [5 x i8]* %10, i32 0, i32 0
+  store i8 115, i8* %11, align 1
+  %12 = getelementptr inbounds [5 x i8], [5 x i8]* %10, i32 0, i32 1
+  store i8 104, i8* %12, align 1
+  %13 = getelementptr inbounds [5 x i8], [5 x i8]* %10, i32 0, i32 2
+  store i8 111, i8* %13, align 1
+  %14 = getelementptr inbounds [5 x i8], [5 x i8]* %10, i32 0, i32 3
+  store i8 119, i8* %14, align 1
+  %15 = getelementptr inbounds [5 x i8], [5 x i8]* %10, i32 0, i32 4
+  store i8 0, i8* %15, align 1
+  %16 = getelementptr inbounds [5 x i8], [5 x i8]* %10, i32 0, i32 0
+  %17 = call i32 (i8*, ...) @printf(i8* %9, i8* %16, i32 13)
+  ret void
+}
+
+define i32 @main() {
+entry:
+  call void @where()
+  %p = alloca %Point, align 8
+  store %Point zeroinitializer, %Point* %p, align 4
+  call void @Point.show(%Point* %p)
+  %n = alloca i32, align 4
+  store i32 20, i32* %n, align 4
+  %0 = alloca [4 x i8], align 1
+  %1 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 0
+  store i8 37, i8* %1, align 1
+  %2 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 1
+  store i8 100, i8* %2, align 1
+  %3 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 2
+  store i8 10, i8* %3, align 1
+  %4 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 3
+  store i8 0, i8* %4, align 1
+  %5 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 0
+  %n1 = load i32, i32* %n, align 4
+  %6 = call i32 (i8*, ...) @printf(i8* %5, i32 %n1)
+  ret i32 0
+}
+```
+

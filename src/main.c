@@ -147,6 +147,13 @@ Keyword specials[] = {
     // clang-format on
 };
 
+Keyword sources[] = {
+    { "line",     { .type = LINE_NUMBER } },
+    { "filename", { .type = FILE_NAME } },
+    { "function", { .type = FN_NAME } },
+    { NULL },
+};
+
 int precedence[LAST + 1] = {
     // clang-format off
     // assignment
@@ -748,6 +755,24 @@ void parse_params(Node *node) {
     }
 }
 
+Node *parse_source(Node *node) {
+    next();
+    Token *member = next();
+    for (int i = 0; sources[i].value; i++) {
+        if (strcmp2(sources[i].value, member->name)) {
+            node->token->type = sources[i].token.type;
+            return node;
+        }
+    }
+    char *msg = fmt("unknown 'ura::%s'", member->name);
+    ucg_add(member->file, member->s, member->e, msg);
+    ucg_help("use ura::line, ura::filename or ura::function");
+    node->token->type = INT;
+    node->token->num = "0";
+    node->token->bits = 32;
+    return node;
+}
+
 Node *parse_call(Node *node) {
     node->token->type = FN_CALL;
     next();
@@ -899,6 +924,9 @@ Node *parse_prime(void) {
         return group;
     }
     case ID: {
+        bool is_source = peek(0)->type == DOUBLE_DOTS && peek(1)->type == ID;
+        if (is_source && strcmp2(token->name, "ura"))
+            return parse_source(node);
         bool is_call = peek(0)->type == LPARENT && peek(0)->line == token->line;
         if (is_call)
             return parse_call(node);
@@ -1337,6 +1365,23 @@ void analyze_call(Node *node, Node *scope) {
         node->value_type = node->declared->ret_type;
 }
 
+void analyze_source(Node *node) {
+    Token *token = node->token;
+    Node *fn = find_scope(FN_DEC);
+    if (token->type == LINE_NUMBER) {
+        token->num = fmt("%d", token->line);
+        token->bits = 32;
+        token->type = INT;
+        return;
+    }
+    token->string = relative_path(token->file);
+    if (token->type == FN_NAME) {
+        token->string = ""; // clang-format off
+        if (fn) token->string = fn->token->name;
+    } // clang-format off
+    token->type = STRING_VALUE;
+}
+
 void ura_analyze(Node *node) {
     // clang-format off
     switch (node->token->type) {
@@ -1441,6 +1486,11 @@ void ura_analyze(Node *node) {
         Node *ref = new_type(REF, 0, false);
         ref->data_type = node->left->value_type;
         node->value_type = ref;
+        break;
+    }
+    case LINE_NUMBER: case FILE_NAME: case FN_NAME: {
+        analyze_source(node);
+        ura_analyze(node);
         break;
     }
     case INT: {
@@ -2597,13 +2647,7 @@ void ucg_report_errors(void) {
         if (error->file == NULL)
             goto show_help;
 
-        char *path = error->file->path;
-        char *cwd = getcwd2();
-        size_t cwd_size = strlen(cwd);
-        bool has_prefix = strncmp2(path, cwd, cwd_size);
-        bool cond0 = has_prefix && path[cwd_size] == '/';
-        if (cond0)
-            path += cwd_size + 1;
+        char *path = relative_path(error->file);
 
         char *buff = error->file->buff;
         int s = error->s;
@@ -2939,6 +2983,17 @@ char *home2(void) {
     if (home == NULL)
         home = ".";
     return home;
+}
+
+char *relative_path(ucgFile *file) {
+    char *path = file->path;
+    char *cwd = getcwd2();
+    size_t cwd_size = strlen(cwd);
+    bool has_prefix = strncmp2(path, cwd, cwd_size);
+    bool cond0 = has_prefix && path[cwd_size] == '/';
+    if (cond0)
+        path += cwd_size + 1;
+    return path;
 }
 
 char *dirname2(char *path) {

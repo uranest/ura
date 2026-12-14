@@ -16,6 +16,7 @@
 - 020 — mod: a global inside a module, read and written with ::
 - 021 — mod: a module call is arity-checked
 - 023 — mod: a struct attribute with the name of a module global
+- 024 — ura::line, ura::filename, ura::function
 
 ---
 
@@ -248,6 +249,34 @@ fn main() i32:
     p geo::Point
     p.x = 2
     p.show()
+    return 0
+```
+
+---
+
+## 024 — ura::line, ura::filename, ura::function
+
+```ura
+// stdout: test.ura:8 in where
+// stdout: show 13
+// stdout: 20
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+fn where():
+    printf("%s:%d in %s\n", ura::filename, ura::line, ura::function)
+
+struct Point:
+    x i32
+    fn show():
+        printf("%s %d\n", ura::function, ura::line)
+
+fn main() i32:
+    where()
+    p Point
+    p.show()
+    n i32 = ura::line + 1
+    printf("%d\n", n)
     return 0
 ```
 

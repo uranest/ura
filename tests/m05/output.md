@@ -192,3 +192,16 @@ aborting due to 1 error
 1
 ```
 
+## 024 — ura::line, ura::filename, ura::function
+
+```stdout
+test.ura:8 in where
+show 13
+20
+```
+```stderr
+```
+```status
+0
+```
+
