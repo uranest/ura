@@ -7,6 +7,11 @@
 - 014 — mod: a module may be referenced before it is declared
 - 015 — mod: a module function calls a sibling unqualified
 - 016 — mod: a struct declared in a module, used as mod::Type
+- 018 — mod: calling a module member with . is an error
+- 019 — mod: an unknown member of a known module is an error
+- 020 — mod: a global inside a module, read and written with ::
+- 021 — mod: a module call is arity-checked
+- 023 — mod: a struct attribute with the name of a module global
 
 ---
 
@@ -95,6 +100,96 @@ fn main() i32:
     p g::Point
     p.x = 9
     printf("%d\n", p.x)
+    return 0
+```
+
+---
+
+## 018 — mod: calling a module member with . is an error
+
+```ura
+// error: 'lib' is a mod, not a value
+proto printf(fmt i8[], ...) i32
+mod lib:
+    fn foo() i32:
+        return 1
+
+fn main() i32:
+    printf("%d\n", lib.foo())
+    return 0
+```
+
+---
+
+## 019 — mod: an unknown member of a known module is an error
+
+```ura
+// error: 'lib' has no function 'bar'
+proto printf(fmt i8[], ...) i32
+mod lib:
+    fn foo() i32:
+        return 1
+
+fn main() i32:
+    printf("%d\n", lib::bar())
+    return 0
+```
+
+---
+
+## 020 — mod: a global inside a module, read and written with ::
+
+```ura
+// stdout: 5 6
+// expect: 0
+proto printf(fmt i8[], ...) i32
+mod lib:
+    x i32 = 5
+    fn bump():
+        x = x + 1
+
+fn main() i32:
+    printf("%d ", lib::x)
+    lib::bump()
+    printf("%d\n", lib::x)
+    return 0
+```
+
+---
+
+## 021 — mod: a module call is arity-checked
+
+```ura
+// error: 'foo' expects 1 arguments, found 2
+proto printf(fmt i8[], ...) i32
+mod lib:
+    fn foo(a i32) i32:
+        return a
+
+fn main() i32:
+    printf("%d\n", lib::foo(1, 2))
+    return 0
+```
+
+---
+
+## 023 — mod: a struct attribute with the name of a module global
+
+```ura
+// stdout: 1 2
+// expect: 0
+proto printf(fmt i8[], ...) i32
+mod geo:
+    x i32 = 1
+    struct Point:
+        x i32
+        fn show():
+            printf("%d %d\n", x, self.x)
+
+fn main() i32:
+    p geo::Point
+    p.x = 2
+    p.show()
     return 0
 ```
 

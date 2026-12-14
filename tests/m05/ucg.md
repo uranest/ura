@@ -82,3 +82,68 @@ fn main() i32:
 end
 ```
 
+## 018 — mod: calling a module member with . is an error
+
+```ucg
+```
+
+## 019 — mod: an unknown member of a known module is an error
+
+```ucg
+```
+
+## 020 — mod: a global inside a module, read and written with ::
+
+```ucg
+global lib.x i32
+proto printf(fmt i8[], ...) i32
+fn lib.bump() void:
+    t0 = load lib.x
+    t1 = add t0, 1 i32
+    lib.x = t1
+    return
+end
+fn main() i32:
+    lib.x = 5 i32
+    t0 = array "%d "
+    t1 = load lib.x
+    t2 = call printf(t0, t1)
+    call lib.bump()
+    t3 = array "%d\n"
+    t4 = load lib.x
+    t5 = call printf(t3, t4)
+    return 0 i32
+end
+```
+
+## 021 — mod: a module call is arity-checked
+
+```ucg
+```
+
+## 023 — mod: a struct attribute with the name of a module global
+
+```ucg
+global geo.x i32
+struct Point(x i32)
+proto printf(fmt i8[], ...) i32
+fn Point.show(self &Point) void:
+    t0 = array "%d %d\n"
+    t1 = load geo.x
+    t2 = load self
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = call printf(t0, t1, t4)
+    return
+end
+fn main() i32:
+    geo.x = 1 i32
+    declare p Point
+    t0 = attr p, 0 i32
+    t0 = 2 i32
+    t1 = ref p
+    call Point.show(t1)
+    return 0 i32
+end
+```
+

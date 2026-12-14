@@ -931,6 +931,21 @@ Node *new_main(void) {
     return entry;
 }
 
+void hoist_inits(Node *module, Node *init) {
+    int count = 0;
+    for (int i = 0; i < module->children_count; i++) {
+        Node *child = module->children[i];
+        if (child->token->type == MODULE)
+            hoist_inits(child, init);
+        if (child->token->type == ASSIGN) {
+            append(init->children, child);
+            child = child->left;
+        }
+        module->children[count++] = child;
+    }
+    module->children_count = count;
+}
+
 void ura_parse(void) {
     Token *root = new_token(SCOPE, 0, 0);
     root->name = "ura-scope";
@@ -953,6 +968,8 @@ void ura_parse(void) {
             ura.tree->children[count++] = child;
         if (!is_def)
             append(init->children, child);
+        if (type == MODULE)
+            hoist_inits(child, init);
         if (!is_def && decl->token->type == DECLARE)
             ura.tree->children[count++] = decl;
     }
@@ -1260,7 +1277,7 @@ void analyze_call(Node *node, Node *scope) {
     Node **args = node->children;
     if (owner)
         node->declared = find_overload(owner, name, args, node->children_count);
-    bool ok = owner && assert_call(node);
+    bool ok = owner && assert_call(node, scope);
     for (int i = 0; i < node->children_count; i++) {
         Node *arg = node->children[i];
         bool is_extra = ok && i >= node->declared->params_count;
@@ -1353,10 +1370,16 @@ void ura_analyze(Node *node) {
     }
     case DOUBLE_DOTS: {
         Node *scope = find_module(node->left);
-        if (scope && node->right->token->type == FN_CALL) {
-            analyze_call(node->right, scope);
-            node[0] = node->right[0];
+        Node *member = node->right;
+        if (scope && member->token->type == FN_CALL)
+            analyze_call(member, scope);
+        if (scope && member->token->type == ID) {
+            member->declared = find_child(scope, DECLARE, member->token->name);
+            if (assert_name(member))
+                member->value_type = member->declared->value_type;
         }
+        if (scope)
+            node[0] = member[0];
         break;
     }
     case ACCESS: {
@@ -1588,6 +1611,11 @@ void ucg_module(Node *node, char *prefix) {
         if (child->token->type == FN_DEC) {
             child->token->ucg = ucg_decl(child);
             child->token->ucg->name = fmt("%s%s", path, child->token->name);
+        }
+        if (child->token->type == DECLARE) {
+            Ucg *type = ucg_type_of(child->data_type);
+            char *name = fmt("%s%s", path, child->token->name);
+            child->token->ucg = ucg_global(name, type);
         }
         if (child->token->type == MODULE)
             ucg_module(child, path);
@@ -2336,6 +2364,11 @@ bool assert_name(Node *node) {
     Token *token = node->token;
     if (node->declared)
         return true;
+    if (find_named(MODULE, token->name)) {
+        ucg_error(token->s, token->e, "'%s' is a mod, not a value", token->name);
+        ucg_help("reach its members with ::, like: %s::name", token->name);
+        return false;
+    }
     ucg_error(token->s, token->e, "undeclared variable '%s'", token->name);
     ucg_help("declare it first, like: %s i32 = 0", token->name);
     return false;
@@ -2395,7 +2428,7 @@ bool assert_module(Node *path, Node *module) {
     return false;
 }
 
-bool assert_call(Node *node) {
+bool assert_call(Node *node, Node *scope) {
     Token *token = node->token;
     int self = 0;
     if (token->is_method)
@@ -2404,6 +2437,11 @@ bool assert_call(Node *node) {
         Node *type = node->children[0]->value_type->data_type;
         char *owner = type->declared->token->name;
         ucg_error(token->s, token->e, "'%s' has no method '%s'", owner, token->name);
+        return false;
+    }
+    if (node->declared == NULL && scope) {
+        char *owner = scope->token->name;
+        ucg_error(token->s, token->e, "'%s' has no function '%s'", owner, token->name);
         return false;
     }
     if (node->declared == NULL) {

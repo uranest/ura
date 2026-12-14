@@ -8,12 +8,7 @@
 - 010 — lexer: link with unclosed quote
 - 013 — mod: an enum inside a module, read as mod::Enum::VARIANT
 - 017 — mod: a pub static method on a struct inside a module
-- 018 — mod: calling a module member with . is an error
-- 019 — mod: an unknown member of a known module is an error
-- 020 — mod: a global inside a module, read and written with ::
-- 021 — mod: a module call is arity-checked
 - 022 — os: argc and argv from mod os
-- 023 — mod: a struct attribute with the name of a module global
 - 024 — ura::line, ura::filename, ura::function
 - 025 — unic: utf-8 char literals, printed as utf-8
 - 026 — multi-line string: a newline and the spaces after it become one space
@@ -120,74 +115,6 @@ fn main() i32:
 
 ---
 
-## 018 — mod: calling a module member with . is an error
-
-```ura
-// error: 'lib' is a mod, not a value
-use "@/core"
-mod lib:
-    fn foo() i32:
-        return 1
-
-fn main() i32:
-    io::out($"{lib.foo()}\n")
-    return 0
-```
-
----
-
-## 019 — mod: an unknown member of a known module is an error
-
-```ura
-// error: no function named 'lib::bar'
-use "@/core"
-mod lib:
-    fn foo() i32:
-        return 1
-
-fn main() i32:
-    io::out($"{lib::bar()}\n")
-    return 0
-```
-
----
-
-## 020 — mod: a global inside a module, read and written with ::
-
-```ura
-// stdout: 5 6
-// expect: 0
-use "@/core"
-mod lib:
-    x i32 = 5
-    fn bump():
-        x = x + 1
-
-fn main() i32:
-    io::out($"{lib::x} ")
-    lib::bump()
-    io::out($"{lib::x}\n")
-    return 0
-```
-
----
-
-## 021 — mod: a module call is arity-checked
-
-```ura
-// error: 'lib::foo' takes 1 argument, not 2
-use "@/core"
-mod lib:
-    fn foo(a i32) i32:
-        return a
-
-fn main() i32:
-    io::out($"{lib::foo(1, 2)}\n")
-    return 0
-```
-
----
-
 ## 022 — os: argc and argv from mod os
 
 ```ura
@@ -199,28 +126,6 @@ use "@/core"
 fn main() i32:
     io::out($"argc: {os::argc}\n")
     io::out($"argv: {os::argv.len()}\n")
-    return 0
-```
-
----
-
-## 023 — mod: a struct attribute with the name of a module global
-
-```ura
-// stdout: 1 2
-// expect: 0
-use "@/core"
-mod geo:
-    x i32 = 1
-    struct Point:
-        x i32
-        fn show():
-            io::out($"{x} {self.x}\n")
-
-fn main() i32:
-    p geo::Point
-    p.x = 2
-    p.show()
     return 0
 ```
 

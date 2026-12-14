@@ -55,3 +55,74 @@
 0
 ```
 
+## 018 — mod: calling a module member with . is an error
+
+```stdout
+```
+```stderr
+error: 'lib' is a mod, not a value
+at test.ura:8:20
+  |
+8 |     printf("%d\n", lib.foo())
+  |                    ^^^
+help: reach its members with ::, like: lib::name
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 019 — mod: an unknown member of a known module is an error
+
+```stdout
+```
+```stderr
+error: 'lib' has no function 'bar'
+at test.ura:8:25
+  |
+8 |     printf("%d\n", lib::bar())
+  |                         ^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 020 — mod: a global inside a module, read and written with ::
+
+```stdout
+5 6
+```
+```stderr
+```
+```status
+0
+```
+
+## 021 — mod: a module call is arity-checked
+
+```stdout
+```
+```stderr
+error: 'foo' expects 1 arguments, found 2
+at test.ura:8:25
+  |
+8 |     printf("%d\n", lib::foo(1, 2))
+  |                         ^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 023 — mod: a struct attribute with the name of a module global
+
+```stdout
+1 2
+```
+```stderr
+```
+```status
+0
+```
+
