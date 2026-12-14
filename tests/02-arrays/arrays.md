@@ -75,6 +75,7 @@
 - 073 — ref: a by-value parameter given a reference
 - 074 — ref: a reference to a name that does not exist
 - 075 — use: an error after a use points at the user's file and line
+- 076 — refs: address of a call
 
 ---
 
@@ -1274,6 +1275,19 @@ use "@/posix/string"
 fn main() i32:
     a Array<i32>
     a.append("text")
+    return 0
+```
+
+---
+
+## 076 — refs: address of a call
+
+```ura
+fn f() i32:
+    return 1
+
+fn main() i32:
+    p &i32 = &f()
     return 0
 ```
 

@@ -24,21 +24,23 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 
 ## Open problems
 
-1. `ucg_drop_until` looks up `main` and modules inside codegen.
-2. "already declared" is two long functions and lost the `old.c` help line.
-3. `assert_true` is never called.
-4. Names against the rules: `is_mark` (tokenize_number), `temps` / `is_temp` / `temp:`
-   (ucg printer). Some functions were added without asking for names.
-5. No error for: `&f()`, a `link` library that is not installed,
-   a template used outside its scope, `operator =` taking its right side by value.
-6. No runtime check for divide by zero or stack overflow.
-7. Reassigning a struct that needs a drop does not drop the old value.
+Deep error checks are for later (features come first).
+
+1. No error for: a template used outside its scope, `operator =` taking its right side by
+   value.
+2. No runtime check for divide by zero or stack overflow.
+3. Reassigning a struct that needs a drop does not drop the old value.
 
 ## Next
 
-Fix 1 to 5 one small step at a time (ask before commit).
+Features first. `$"..."` format strings and `io` block most pending tests; the core
+library symlinks in `ura-libs/` point to `~/.ura/deps`, which does not exist here.
 
 Then: M10 try/catch/throw with the memory redesign, M11 builtins and function values,
 M12 CLI and optimize, M12b VS Code extension, M13 dependencies, M14 remove `old.c`.
+
+Wait for M13 (`ura.lock`):
+- the `-help` text still describes `ura.conf` and `ura deps`;
+- the check for a `link` library that is not installed, which likely goes through `ura.lock`.
 
 395 tests are still in `tests/pending`; most need the core library.

@@ -2434,18 +2434,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 051 — refs: address of a call
-
-```stderr
-error: '&' expects a variable or a struct attribute
-at test.ura:6:15
-  |
-6 |     p &i32 = &f()
-  |               ^
-error: aborting due to 1 error
-1
-```
-
 ## 052 — refs: address of an address
 
 ```stderr

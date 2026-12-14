@@ -3389,3 +3389,8 @@ entry:
 ```llvm
 ```
 
+## 076 — refs: address of a call
+
+```llvm
+```
+

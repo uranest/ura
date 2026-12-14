@@ -872,3 +872,20 @@ aborting due to 1 error
 1
 ```
 
+## 076 — refs: address of a call
+
+```stdout
+```
+```stderr
+error: can't take the address of this
+at test.ura:5:14
+  |
+5 |     p &i32 = &f()
+  |              ^
+help: use a variable, an item or an attribute, like: &a or &a[0]
+aborting due to 1 error
+```
+```status
+1
+```
+

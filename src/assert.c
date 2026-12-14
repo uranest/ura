@@ -251,65 +251,53 @@ void assert_unique(Node *node) {
     Node *scope = ura.tree;
     if (ura.scopes_count)
         scope = ura.scopes[ura.scopes_count - 1];
-    Node *same = NULL;
-    bool is_fn = includes(scope->token->type, FN_DEC, PROTO, NULL);
-    for (int i = 0; is_fn && i < scope->params_count; i++) {
-        if (strcmp2(scope->params[i]->token->name, token->name))
-            same = scope->params[i];
-    }
-    for (int i = 0; i < scope->children_count; i++) {
-        Node *child = scope->children[i];
-        if (child->token->type == ASSIGN)
-            child = child->left;
-        bool is_same = child->token->type == token->type && child->token->name;
-        if (child == node)
-            break;
-        if (is_same && strcmp2(child->token->name, token->name))
-            same = child;
-    }
-    if (same == NULL)
-        return;
-    char *kind = "";
-    if (token->type == STRUCT)
-        kind = "struct ";
-    char *msg = "%s'%s' is already declared, on line %d";
-    assert_error(token, fmt(msg, kind, token->name, same->token->line), NULL);
-}
+    int params = 0;
+    if (includes(scope->token->type, FN_DEC, PROTO, NULL))
+        params = scope->params_count;
+    bool is_var = includes(token->type, DECLARE, PARAM, NULL);
+    bool is_fn = includes(token->type, FN_DEC, PROTO, NULL);
 
-void assert_fn_unique(Node *fn) {
-    Token *token = fn->token;
-    Node *scope = ura.tree;
-    if (ura.scopes_count)
-        scope = ura.scopes[ura.scopes_count - 1];
-    for (int i = 0; i < fn->params_count; i++) {
-        Token *param = fn->params[i]->token;
-        for (int j = 0; j < i; j++) {
-            if (!strcmp2(fn->params[j]->token->name, param->name))
-                continue;
-            assert_error(param, fmt("'%s' is already declared", param->name), NULL);
+    for (int i = 0; i < params + scope->children_count; i++) {
+        Node *other = NULL;
+        if (i < params)
+            other = scope->params[i];
+        else
+            other = scope->children[i - params];
+        if (other->token->type == ASSIGN)
+            other = other->left;
+        if (other == node)
+            return;
+
+        Type type = other->token->type;
+        bool is_kind = type == token->type;
+        is_kind = is_kind || (is_var && includes(type, DECLARE, PARAM, NULL));
+        bool is_clash = is_kind && strcmp2(other->token->name, token->name);
+        if (is_clash && is_fn)
+            is_clash = other->params_count == node->params_count;
+        for (int j = 0; is_fn && is_clash && j < node->params_count; j++) {
+            Node *want = node->params[j]->data_type;
+            is_clash = same_type(other->params[j]->data_type, want);
         }
-    }
-    for (int i = 0; i < scope->children_count; i++) {
-        Node *other = scope->children[i];
-        bool is_fn = includes(other->token->type, FN_DEC, PROTO, NULL);
-        if (other == fn)
-            break;
-        bool is_same = is_fn && strcmp2(other->token->name, token->name);
-        bool is_proto = other->token->type != token->type;
-        bool is_arity = is_same && other->params_count == fn->params_count;
-        bool is_equal = is_arity && !is_proto;
-        for (int j = 0; is_equal && j < fn->params_count; j++) {
-            Node *type = fn->params[j]->data_type;
-            is_equal = same_type(other->params[j]->data_type, type);
-        }
-        if (!is_equal)
+        if (!is_clash)
             continue;
-        bool is_ret = (other->ret_type == NULL) == (fn->ret_type == NULL);
-        is_ret = is_ret && same_type(other->ret_type, fn->ret_type);
-        char *msg = "'%s' is already defined with these parameters";
-        if (!is_ret)
+
+        char *msg = "'%s' is already declared, on line %d";
+        if (token->type == STRUCT)
+            msg = "struct '%s' is already declared, on line %d";
+        if (is_fn)
+            msg = "'%s' is already defined with these parameters";
+        bool cond0 = is_fn && (other->ret_type == NULL) != (node->ret_type == NULL);
+        bool cond1 = is_fn && !same_type(other->ret_type, node->ret_type);
+        if (cond0 || cond1)
             msg = "'%s' can't be overloaded on its return type";
-        assert_error(token, fmt(msg, token->name), NULL);
+        char *rest = token->file->buff + token->e;
+        rest = fmt("%.*s", (int)strcspn(rest, "\n"), rest);
+        char *value = strchr(rest, '=');
+        char *fix = NULL;
+        if (is_var && value)
+            fix = fmt("use %s %s", token->name, value);
+        assert_error(token, fmt(msg, token->name, other->token->line), fix);
+        return;
     }
 }
 
@@ -462,7 +450,8 @@ bool assert_address(Node *node) {
     Type type = node->left->token->type;
     if (node->left->value_type == NULL)
         return false;
-    if (includes(type, ID, ACCESS, DOT, FN_CALL, NULL))
+    bool is_written = type == FN_CALL && !token->is_method;
+    if (!is_written && includes(type, ID, ACCESS, DOT, FN_CALL, NULL))
         return true;
     char *fix = "use a variable, an item or an attribute, like: &a or &a[0]";
     return assert_error(token, "can't take the address of this", fix);

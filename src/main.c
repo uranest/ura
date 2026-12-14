@@ -377,9 +377,9 @@ int tokenize_number(char *buff, int s, int e) {
     int digit_at = e1 + 1;
     if (has_sign)
         digit_at = e1 + 2;
-    bool is_mark = e1 < e && strchr2("eE", buff[e1]);
+    bool is_exponent = e1 < e && strchr2("eE", buff[e1]);
     bool has_digit = digit_at < e && isdigit((unsigned char)buff[digit_at]);
-    bool cond0 = is_mark && has_digit;
+    bool cond0 = is_exponent && has_digit;
     if (cond0) {
         is_float = true;
         e1 = digit_at;
@@ -1142,6 +1142,7 @@ Node *parse_expr(int min_op) {
             left->token->is_method = true;
             Node *receiver = new_node(copy_token(node->token, ADDR));
             receiver->left = node->left;
+            receiver->token->is_method = true;
             append(left->children, receiver);
             for (int i = left->children_count - 1; i > 0; i--)
                 left->children[i] = left->children[i - 1];
@@ -1161,6 +1162,8 @@ void move_inits(Node *module, Node *init) {
             append(init->children, child);
             child = child->left;
         }
+        if (child->token->type == DECLARE)
+            append(init->drops, child);
         module->children[count++] = child;
     }
     module->children_count = count;
@@ -1504,6 +1507,8 @@ void ura_parse(void) {
         return;
     for (int i = 0; i < entry->children_count; i++)
         append(init->children, entry->children[i]);
+    for (int i = 0; i < init->drops_count; i++)
+        append(entry->drops, init->drops[i]);
     entry->children = init->children;
     entry->children_count = init->children_count;
     entry->children_size = init->children_size;
@@ -1976,12 +1981,14 @@ void ura_analyze(Node *node) {
         break;
     }
     case FN_DEC: case PROTO: {
-        assert_fn_unique(node);
+        assert_unique(node);
         assert_pub(node);
         assert_drop(node);
-        for (int i = 0; i < node->params_count; i++)
-            node->params[i]->value_type = node->params[i]->data_type;
         enter_scope(node);
+        for (int i = 0; i < node->params_count; i++) {
+            node->params[i]->value_type = node->params[i]->data_type;
+            assert_unique(node->params[i]);
+        }
         for (int i = 0; i < node->children_count; i++)
             ura_analyze(node->children[i]);
         exit_scope();
@@ -2564,29 +2571,15 @@ void ucg_drop_from(int first) {
     ucg.drops_count = first;
 }
 
-void ucg_drop_module(Node *module) {
-    for (int i = module->children_count - 1; i >= 0; i--) {
-        Node *child = module->children[i];
-        bool is_global = child->token->type == DECLARE && needs_drop(child->data_type);
-        if (child->token->type == MODULE)
-            ucg_drop_module(child);
-        if (is_global)
-            ucg_drop(child->token->ucg, child->data_type);
-    }
-}
-
 void ucg_drop_until(Node *until, Ucg *moved) {
     for (int i = ura.scopes_count - 1; i >= 0; i--) {
         Node *scope = ura.scopes[i];
         for (int j = scope->drops_count - 1; j >= 0; j--) {
             Node *item = scope->drops[j];
-            if (item->token->ucg != moved)
+            bool cond0 = item->token->ucg != moved;
+			bool cond1 = needs_drop(item->data_type);
+            if (cond0 && cond1)
                 ucg_drop(item->token->ucg, item->data_type);
-        }
-        bool is_main = scope == find_child(ura.tree, FN_DEC, "main");
-        for (int j = ura.tree->children_count - 1; is_main && j >= 0; j--) {
-            if (ura.tree->children[j]->token->type == MODULE)
-                ucg_drop_module(ura.tree->children[j]);
         }
         if (scope == until)
             break;
@@ -2594,7 +2587,6 @@ void ucg_drop_until(Node *until, Ucg *moved) {
 }
 
 void ucg_body(Node *node, int start) {
-    node->drops_count = 0;
     enter_scope(node);
     for (int i = 0; node->token->type == FN_DEC && i < node->params_count; i++) {
         Node *param = node->params[i];
@@ -3840,7 +3832,7 @@ char *ucg_text(void) {
     size_t size = 0;
     ioFile out = open_memstream(&text, &size);
     int depth = 0;
-    int temps = 0;
+    int numbers = 0;
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
         Type type = inst->type;
@@ -3861,7 +3853,7 @@ char *ucg_text(void) {
             break;
         }
         case FN_DEC: case PROTO: {
-            temps = 0;
+            numbers = 0;
             char *params = "";
             for (int j = 0; j < inst->params_count; j++) {
                 Ucg *param = inst->params[j];
@@ -3890,7 +3882,7 @@ char *ucg_text(void) {
             }
             char *dest = "";
             if (inst->to_call->ret->type != VOID) {
-                inst->inst_index = temps++;
+                inst->inst_index = numbers++;
                 dest = fmt("t%lu = ", inst->inst_index);
             }
             fprintf(out, "%scall %s(%s)\n", dest, inst->to_call->name, args);
@@ -3915,27 +3907,27 @@ char *ucg_text(void) {
         }
         case DREF: {
             char *var = fmt("%U", inst->to_dref);
-            inst->inst_index = temps++;
+            inst->inst_index = numbers++;
             fprintf(out, "t%lu = load %s\n", inst->inst_index, var);
             break;
         }
         case DOT: {
             char *base = fmt("%U", inst->left);
             char *index = fmt("%U", inst->right);
-            inst->inst_index = temps++;
+            inst->inst_index = numbers++;
             fprintf(out, "t%lu = attr %s, %s\n", inst->inst_index, base, index);
             break;
         }
         case ACCESS: {
             char *array = fmt("%U", inst->left);
             char *index = fmt("%U", inst->right);
-            inst->inst_index = temps++;
+            inst->inst_index = numbers++;
             fprintf(out, "t%lu = access %s, %s\n", inst->inst_index, array, index);
             break;
         }
         case ADDR: {
             char *dest = fmt("%U", inst->left);
-            inst->inst_index = temps++;
+            inst->inst_index = numbers++;
             fprintf(out, "t%lu = ref %s\n", inst->inst_index, dest);
             break;
         }
@@ -3945,7 +3937,7 @@ char *ucg_text(void) {
                 char *sep = j ? ", " : "";
                 items = fmt("%s%s%U", items, sep, inst->items[j]);
             }
-            inst->inst_index = temps++;
+            inst->inst_index = numbers++;
             fprintf(out, "t%lu = array ", inst->inst_index);
             if (inst->value)
                 fstring(out, inst->value);
@@ -3960,27 +3952,27 @@ char *ucg_text(void) {
             char *left = fmt("%U", inst->left);
             char *right = fmt("%U", inst->right);
             char *op = ucg_ops[type];
-            inst->inst_index = temps++;
+            inst->inst_index = numbers++;
             fprintf(out, "t%lu = %s %s, %s\n", inst->inst_index, op, left, right);
             break;
         }
         case NOT: case NEG: case BNOT: {
             char *value = fmt("%U", inst->left);
             char *op = ucg_ops[type];
-            inst->inst_index = temps++;
+            inst->inst_index = numbers++;
             fprintf(out, "t%lu = %s %s\n", inst->inst_index, op, value);
             break;
         }
         case SIZEOF: {
             char *type_text = fmt("%U", inst->left);
-            inst->inst_index = temps++;
+            inst->inst_index = numbers++;
             fprintf(out, "t%lu = sizeof %s\n", inst->inst_index, type_text);
             break;
         }
         case CAST: {
             char *from = fmt("%U", inst->left);
             char *to = fmt("%U", inst->to_type);
-            inst->inst_index = temps++;
+            inst->inst_index = numbers++;
             fprintf(out, "t%lu = cast %s to %s\n", inst->inst_index, from, to);
             break;
         }
@@ -4024,13 +4016,13 @@ void pword(char *word, int size) {
     bool is_number = strspn(word, "0123456789") == (size_t)size;
     bool is_type = is_digits && strchr2("iuf", word[0]);
     bool is_void = size == 4 && strncmp2(word, "void", 4);
-    bool is_temp = is_digits && word[0] == 't';
+    bool is_register = is_digits && word[0] == 't';
 
     if (is_keyword)
         print(MAGENTA("%.*s"), size, word);
     else if (is_type || is_void)
         print(GREEN("%.*s"), size, word);
-    else if (is_number || is_temp)
+    else if (is_number || is_register)
         print(YELLOW("%.*s"), size, word);
     else
         print("%.*s", size, word);
@@ -4108,7 +4100,7 @@ void fucg(ioFile out, Ucg *ucg) {
         break;
     }
 
-temp:
+number:
     fprintf(out, "t%lu", ucg->inst_index);
     return;
 }

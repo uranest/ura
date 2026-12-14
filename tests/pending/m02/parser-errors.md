@@ -5,7 +5,6 @@
 - 046 — refs: ref to a ref
 - 047 — refs: missing type after &
 - 048 — refs: initialized with a value
-- 051 — refs: address of a call
 - 052 — refs: address of an address
 - 054 — null: assigned to a value
 - 055 — null: compared with a value
@@ -82,20 +81,6 @@ use "@/core"
 fn main() i32:
     a i32 = 1
     p &i32 = a
-    return 0
-```
-
----
-
-## 051 — refs: address of a call
-
-```ura
-use "@/core"
-fn f() i32:
-    return 1
-
-fn main() i32:
-    p &i32 = &f()
     return 0
 ```
 
