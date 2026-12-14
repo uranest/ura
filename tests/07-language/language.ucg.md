@@ -2687,9 +2687,156 @@ fn main() i32:
 end
 ```
 
-## 084 — operator $: a struct without it can't be turned into text
+## 084 — operator $: a struct without it prints its attributes, a returned literal stays alive
 
 ```ucg
+struct Point(x i32, y i32)
+struct Line(start Point, end_at Point)
+struct User(name i8[], grade i8, active u1, scores i32[], home &Point)
+struct Node(value i32, next &Node)
+struct Tag(id i32)
+struct Box(tag Tag, id i32)
+proto printf(fmt i8[], ...) i32
+fn text(line i8[]) void:
+    t0 = array "%s"
+    t1 = load line
+    t2 = call printf(t0, t1)
+    return
+end
+fn operator$(value &Tag) i8[]:
+    t0 = array "my tag"
+    return t0
+end
+fn make() Line:
+    t0 = array "make runs once\n"
+    call text(t0)
+    declare line Line
+    t1 = attr line, 1 i32
+    t2 = attr t1, 0 i32
+    t2 = 3 i32
+    t3 = attr line, 1 i32
+    t4 = attr t3, 1 i32
+    t4 = 4 i32
+    t5 = load line
+    return t5
+end
+fn main() i32:
+    declare point Point
+    t0 = attr point, 0 i32
+    t0 = 1 i32
+    t1 = attr point, 1 i32
+    t1 = 2 i32
+    t2 = array ""
+    t3 = array "Point{"
+    t4 = array "x: "
+    t5 = attr point, 0 i32
+    t6 = load t5
+    t7 = array ", y: "
+    t8 = attr point, 1 i32
+    t9 = load t8
+    t10 = array "}"
+    t11 = array "\n"
+    t12 = format "%s%s%s%d%s%d%s%s", t2, t3, t4, t6, t7, t9, t10, t11
+    call text(t12)
+    free t12
+    declare user User
+    t13 = attr user, 0 i32
+    t14 = array "abc"
+    t13 = t14
+    t15 = attr user, 1 i32
+    t15 = 65 i8
+    t16 = attr user, 2 i32
+    t16 = 1 u1
+    t17 = attr user, 4 i32
+    t18 = ref point
+    t17 = t18
+    t19 = array ""
+    t20 = array "User{"
+    t21 = array "name: "
+    t22 = attr user, 0 i32
+    t23 = load t22
+    t24 = array ", grade: "
+    t25 = attr user, 1 i32
+    t26 = load t25
+    t27 = cast t26 to i32
+    t28 = array ", active: "
+    t29 = attr user, 2 i32
+    t30 = load t29
+    t31 = array ", scores: "
+    t32 = array "[..]"
+    t33 = array ", home: "
+    t34 = array "&Point"
+    t35 = array "}"
+    t36 = array "\n"
+    t37 = format "%s%s%s%s%s%c%s%s%s%s%s%s%s%s", t19, t20, t21, t23, t24, t27, t28, t30, t31, t32, t33, t34, t35, t36
+    call text(t37)
+    free t37
+    declare node Node
+    t38 = attr node, 0 i32
+    t38 = 5 i32
+    t39 = array ""
+    t40 = array "Node{"
+    t41 = array "value: "
+    t42 = attr node, 0 i32
+    t43 = load t42
+    t44 = array ", next: "
+    t45 = array "&Node"
+    t46 = array "}"
+    t47 = array "\n"
+    t48 = format "%s%s%s%d%s%s%s%s", t39, t40, t41, t43, t44, t45, t46, t47
+    call text(t48)
+    free t48
+    declare box Box
+    t49 = attr box, 1 i32
+    t49 = 7 i32
+    t50 = array ""
+    t51 = array "Box{"
+    t52 = array "tag: "
+    t53 = attr box, 0 i32
+    t54 = ref t53
+    t55 = call operator$(t54)
+    t56 = array ", id: "
+    t57 = attr box, 1 i32
+    t58 = load t57
+    t59 = array "}"
+    t60 = array "\n"
+    t61 = format "%s%s%s%s%s%d%s%s", t50, t51, t52, t55, t56, t58, t59, t60
+    call text(t61)
+    free t61
+    t62 = array ""
+    t63 = array "Line{"
+    t64 = array "start: "
+    t65 = array "Point{"
+    t66 = array "x: "
+    t67 = call make()
+    declare make.value Line
+    make.value = t67
+    t68 = attr make.value, 0 i32
+    t69 = attr t68, 0 i32
+    t70 = load t69
+    t71 = array ", y: "
+    t72 = attr make.value, 0 i32
+    t73 = attr t72, 1 i32
+    t74 = load t73
+    t75 = array "}"
+    t76 = array ", end_at: "
+    t77 = array "Point{"
+    t78 = array "x: "
+    t79 = attr make.value, 1 i32
+    t80 = attr t79, 0 i32
+    t81 = load t80
+    t82 = array ", y: "
+    t83 = attr make.value, 1 i32
+    t84 = attr t83, 1 i32
+    t85 = load t84
+    t86 = array "}"
+    t87 = array "}"
+    t88 = array "\n"
+    t89 = format "%s%s%s%s%s%d%s%d%s%s%s%s%d%s%d%s%s%s", t62, t63, t64, t65, t66, t70, t71, t74, t75, t76, t77, t78, t81, t82, t85, t86, t87, t88
+    call text(t89)
+    free t89
+    return 0 i32
+end
 ```
 
 ## 085 — operator $: two that call each other never end

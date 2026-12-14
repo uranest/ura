@@ -2036,12 +2036,72 @@ Node *analyze_operator_text(Token *token, Node *first) {
     return value;
 }
 
+Node *new_text(Token *token, char *text) {
+    Node *node = new_node(copy_token(token, STRING_VALUE));
+    node->token->string = text;
+    ura_analyze(node);
+    return node;
+}
+
+void analyze_format_value(Node *node, Node *value) {
+    Node *type = value->value_type;
+    bool is_struct = type && type->token->type == STRUCT;
+    bool is_plain = is_struct && find_operator(FORMAT, &value, 1) == NULL;
+    if (!is_plain) {
+        append(node->children, analyze_operator_text(node->token, value));
+        return;
+    }
+    Node *decl = type->declared;
+    bool is_again = false;
+    for (Node *at = value; at->token->type == DOT; at = at->left)
+        is_again = is_again || at->left->value_type->declared == decl;
+    if (is_again) {
+        append(node->children, new_text(node->token, "{..}"));
+        return;
+    }
+
+    append(node->children, new_text(node->token, fmt("%s{", decl->token->name)));
+    char *comma = "";
+    for (int i = 0; i < decl->children_count; i++) {
+        Node *attr = decl->children[i];
+        if (attr->token->type != DECLARE)
+            continue;
+        char *label = fmt("%s%s: ", comma, attr->token->name);
+        append(node->children, new_text(node->token, label));
+        comma = ", ";
+
+        Node *dot = new_node(copy_token(node->token, DOT));
+        dot->token->index = attr->token->index;
+        dot->left = value;
+        dot->right = new_node(attr->token);
+        dot->value_type = attr->data_type;
+        Type kind = attr->data_type->token->type;
+        bool is_list = kind == ARRAY && format_of(attr->data_type) == NULL;
+        bool is_hidden = is_list && find_operator(FORMAT, &dot, 1) == NULL;
+        if (kind == REF) {
+            char *name = fmt("%T", attr->data_type);
+            append(node->children, new_text(node->token, name));
+        } else if (is_hidden) {
+            append(node->children, new_text(node->token, "[..]"));
+        } else {
+            analyze_format_value(node, dot);
+        }
+    }
+    append(node->children, new_text(node->token, "}"));
+}
+
 void analyze_format(Node *node) {
+    Node **values = node->children;
+    int count = node->children_count;
+    zero_init(node->children);
+    for (int i = 0; i < count; i++) {
+        ura_analyze(values[i]);
+        analyze_format_value(node, values[i]);
+    }
+
     char *format = "";
     for (int i = 0; i < node->children_count; i++) {
-        ura_analyze(node->children[i]);
-        Node *value = analyze_operator_text(node->token, node->children[i]);
-        node->children[i] = value;
+        Node *value = node->children[i];
         char *conv = NULL;
         if (value->value_type)
             conv = format_of(value->value_type);
@@ -2610,6 +2670,12 @@ Ucg *ucg_hold(Node *value) {
     ucg_inst(ASSIGN, NULL, held, value->token->ucg);
     if (needs_drop(value->value_type))
         ucg_add_drop(held, value->value_type);
+    // a value used again reads the held variable, so a call runs only once
+    Node *decl = new_node(copy_token(value->token, DECLARE));
+    decl->token->ucg = held;
+    decl->value_type = value->value_type;
+    value->token->type = ID;
+    value->declared = decl;
     return held;
 }
 
@@ -3398,6 +3464,15 @@ void llvm_compile(void) {
             // [] is no array: a null pointer, safe to compare and to free
             if (inst->items_count == 0) {
                 inst->elem = LLVMConstNull(LLVMPointerType(item, 0));
+                break;
+            }
+            if (inst->value) {
+                int size = (int)strlen(inst->value);
+                Value bytes = LLVMConstStringInContext(ctx, inst->value, size, 0);
+                Value global = LLVMAddGlobal(mod, LLVMTypeOf(bytes), "str");
+                LLVMSetInitializer(global, bytes);
+                LLVMSetLinkage(global, LLVMPrivateLinkage);
+                inst->elem = LLVMConstBitCast(global, LLVMPointerType(item, 0));
                 break;
             }
             TypeRef type = LLVMArrayType(item, inst->items_count);

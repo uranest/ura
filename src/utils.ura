@@ -1,6 +1,7 @@
 proto printf(fmt i8[], ...) i32
 proto dprintf(fd i32, fmt i8[], ...) i32
 proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
 proto free(ptr i8[])
 proto strlen(s i8[]) u64
 proto memcpy(dest i8[], source i8[], size u64) i8[]
@@ -12,7 +13,7 @@ struct String:
 // text to String
 operator = (left &String, right i8[]):
     left.size = strlen(right)
-    left.data = malloc(left.size + 1)
+    left.data = calloc(left.size + 1, 1)
     memcpy(left.data, right, left.size + 1)
 
 // copy of a String

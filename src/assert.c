@@ -301,15 +301,24 @@ void assert_unique(Node *node) {
     }
 }
 
-bool holds_struct(Node *outer, Node *inner, int depth) {
-    for (int i = 0; depth < 16 && i < outer->children_count; i++) {
-        Node *type = outer->children[i]->data_type;
-        bool is_attr = outer->children[i]->token->type == DECLARE;
+bool holds_struct(Node *seen, Node *outer, Node *inner) {
+    for (int i = 0; i < outer->children_count; i++) {
+        Node *attr = outer->children[i];
+        Node *type = attr->data_type;
+        bool is_attr = attr->token->type == DECLARE;
         bool is_struct = is_attr && type && type->token->type == STRUCT;
-        Node *held = NULL;
-        if (is_struct)
-            held = type->declared;
-        if (held == inner || (held && holds_struct(held, inner, depth + 1)))
+        if (!is_struct || type->declared == NULL)
+            continue;
+        Node *held = type->declared;
+        if (held == inner)
+            return true;
+        bool is_seen = false;
+        for (int j = 0; j < seen->children_count; j++)
+            is_seen = is_seen || seen->children[j] == held;
+        if (is_seen)
+            continue;
+        append(seen->children, held);
+        if (holds_struct(seen, held, inner))
             return true;
     }
     return false;
@@ -317,7 +326,7 @@ bool holds_struct(Node *outer, Node *inner, int depth) {
 
 void assert_size(Node *node) {
     Token *token = node->token;
-    if (!holds_struct(node, node, 0))
+    if (!holds_struct(new_node(node->token), node, node))
         return;
     char *fix = "hold an array or a ref instead, so the size stays finite";
     assert_error(token, fmt("struct '%s' can't contain itself", token->name), fix);

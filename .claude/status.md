@@ -21,6 +21,8 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - `$"..."` format strings: built-in types by the compiler, others through `operator $`.
   `char` prints as a letter. `String`, `io::out` / `io::err` and wide integers are in
   `src/utils.ura`.
+- A struct with no `operator $` prints its attributes; a `&` attribute prints as `&T`.
+- String literals are program data (writable, shared between runs of the same line).
 - `[]` is no array; reassigning drops the old value; `a & b` is bit and.
 - LLVM features report: `LLVM_RAPPORT.md`.
 - Compiler crashes from the pending tests are fixed.
@@ -37,7 +39,8 @@ Deep error checks are for later (features come first).
 3. Storing into an item of `malloc`ed memory drops whatever bytes are there. It matters for
    a future `Array<String>`.
 4. `/` and `%` on `i256` crash LLVM 12.
-5. A function returning `"text"` or `$"..."` as `i8[]` returns freed or dead memory.
+5. A function returning `$"..."` as `i8[]` returns freed memory. Return a `String`.
+8. A `&` attribute can't be read through (`box.at.x`).
 6. `unic` prints as a number. Sized arrays `i8[40]` are not ported.
 7. The LLVM verifier is never called.
 

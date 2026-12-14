@@ -85,7 +85,7 @@
 - 081 — string: a String on malloc, copied, passed by ref and returned
 - 082 — drop: the old value is dropped when a variable is reassigned
 - 083 — operator $: a struct turns into text, through another struct too
-- 084 — operator $: a struct without it can't be turned into text
+- 084 — operator $: a struct without it prints its attributes, a returned literal stays alive
 - 085 — operator $: two that call each other never end
 - 086 — format string: built-in types, char as a letter, structs through operator $
 
@@ -2062,18 +2062,79 @@ fn main() i32:
 
 ---
 
-## 084 — operator $: a struct without it can't be turned into text
+## 084 — operator $: a struct without it prints its attributes, a returned literal stays alive
 
 ```ura
-// error: 'Point' has no operator '$'
+// stdout: Point{x: 1, y: 2}
+// stdout: User{name: abc, grade: A, active: True, scores: [..], home: &Point}
+// stdout: Node{value: 5, next: &Node}
+// stdout: Box{tag: my tag, id: 7}
+// stdout: make runs once
+// stdout: Line{start: Point{x: 0, y: 0}, end_at: Point{x: 3, y: 4}}
+// expect: 0
 proto printf(fmt i8[], ...) i32
+
+fn text(line i8[]):
+    printf("%s", line)
 
 struct Point:
     x i32
+    y i32
+
+struct Line:
+    start Point
+    end_at Point
+
+struct User:
+    name i8[]
+    grade char
+    active bool
+    scores i32[]
+    home &Point
+
+struct Node:
+    value i32
+    next &Node
+
+struct Tag:
+    id i32
+
+operator $ (value &Tag) i8[]:
+    return "my tag"
+
+struct Box:
+    tag Tag
+    id i32
+
+fn make() Line:
+    text("make runs once\n")
+    line Line
+    line.end_at.x = 3
+    line.end_at.y = 4
+    return line
 
 fn main() i32:
-    p Point
-    printf("%s\n", $p)
+    point Point
+    point.x = 1
+    point.y = 2
+    text($"{point}\n")
+
+    user User
+    user.name = "abc"
+    user.grade = 'A'
+    user.active = True
+    user.home = &point
+    text($"{user}\n")
+
+    node Node
+    node.value = 5
+    text($"{node}\n")
+
+    box Box
+    box.id = 7
+    text($"{box}\n")
+
+    text($"{make()}\n")
     return 0
 ```
 

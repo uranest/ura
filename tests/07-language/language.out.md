@@ -1170,21 +1170,20 @@ again and a point
 0
 ```
 
-## 084 — operator $: a struct without it can't be turned into text
+## 084 — operator $: a struct without it prints its attributes, a returned literal stays alive
 
 ```stdout
+Point{x: 1, y: 2}
+User{name: abc, grade: A, active: True, scores: [..], home: &Point}
+Node{value: 5, next: &Node}
+Box{tag: my tag, id: 7}
+make runs once
+Line{start: Point{x: 0, y: 0}, end_at: Point{x: 3, y: 4}}
 ```
 ```stderr
-error: 'Point' has no operator '$'
-at test.ura:9:20
-  |
-9 |     printf("%s\n", $p)
-  |                    ^
-help: add it, like: operator $ (value &Point) i8[]:
-aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 085 — operator $: two that call each other never end
