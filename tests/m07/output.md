@@ -358,3 +358,177 @@ two
 0
 ```
 
+## 027 — operator: + on two structs through &T params
+
+```stdout
+11 22
+```
+```stderr
+```
+```status
+0
+```
+
+## 028 — operator: a chain of + uses the result as a temporary
+
+```stdout
+22 44
+```
+```stderr
+```
+```status
+0
+```
+
+## 029 — operator: == and != return bool
+
+```stdout
+equal
+different
+```
+```stderr
+```
+```status
+0
+```
+
+## 030 — operator: += changes the left struct
+
+```stdout
+21 42
+```
+```stderr
+```
+```status
+0
+```
+
+## 031 — operator: the right operand may be another type
+
+```stdout
+15 20
+```
+```stderr
+```
+```status
+0
+```
+
+## 032 — operator: overloads are picked by the right operand type
+
+```stdout
+11 22 | 101 102
+```
+```stderr
+```
+```status
+0
+```
+
+## 033 — operator: < and >= on structs
+
+```stdout
+less
+```
+```stderr
+```
+```status
+0
+```
+
+## 034 — operator: used on ref parameters
+
+```stdout
+33
+```
+```stderr
+```
+```status
+0
+```
+
+## 035 — operator: a struct without the operator is an error
+
+```stdout
+```
+```stderr
+error: 'Vec' has no operator '+' that takes 'Vec'
+at test.ura:10:15
+   |
+10 |     c Vec = a + b
+   |               ^
+help: add it, like: operator + (left &Vec, right &Vec) Vec:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 036 — operator: the right operand type must match
+
+```stdout
+```
+```stderr
+error: 'Vec' has no operator '+' that takes 'i32'
+at test.ura:15:15
+   |
+15 |     c Vec = a + 1
+   |               ^
+help: add it, like: operator + (left &Vec, right &i32) Vec:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 037 — operator: an operator inside a struct is an error
+
+```stdout
+```
+```stderr
+error: 'operator' must be declared outside the struct
+at test.ura:3:5
+  |
+3 |     operator + (left &Vec, right &Vec) Vec:
+  |     ^^^^^^^^
+help: move it out, like: operator + (left &Vec, right &Vec) Vec:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 038 — operator: missing the operator symbol
+
+```stdout
+```
+```stderr
+error: expected an operator after 'operator'
+at test.ura:4:1
+  |
+4 | operator (left &Vec) Vec:
+  | ^^^^^^^^
+help: write one, like: operator + (left &Vec, right &Vec) Vec:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 039 — operator: += needs its own operator
+
+```stdout
+```
+```stderr
+error: 'Vec' has no operator '+=' that takes 'Vec'
+at test.ura:13:7
+   |
+13 |     a += b
+   |       ^^
+help: add it, like: operator += (left &Vec, right &Vec):
+aborting due to 1 error
+```
+```status
+1
+```
+

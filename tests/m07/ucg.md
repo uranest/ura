@@ -351,3 +351,511 @@ fn main() i32:
 end
 ```
 
+## 027 — operator: + on two structs through &T params
+
+```ucg
+struct Vec(x i32, y i32)
+proto printf(fmt i8[], ...) i32
+fn operator+(left &Vec, right &Vec) Vec:
+    declare r Vec
+    t0 = attr r, 0 i32
+    t1 = load left
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = load right
+    t5 = attr t4, 0 i32
+    t6 = load t5
+    t7 = add t3, t6
+    t0 = t7
+    t8 = attr r, 1 i32
+    t9 = load left
+    t10 = attr t9, 1 i32
+    t11 = load t10
+    t12 = load right
+    t13 = attr t12, 1 i32
+    t14 = load t13
+    t15 = add t11, t14
+    t8 = t15
+    t16 = load r
+    return t16
+end
+fn main() i32:
+    declare a Vec
+    t0 = attr a, 0 i32
+    t0 = 1 i32
+    t1 = attr a, 1 i32
+    t1 = 2 i32
+    declare b Vec
+    t2 = attr b, 0 i32
+    t2 = 10 i32
+    t3 = attr b, 1 i32
+    t3 = 20 i32
+    declare c Vec
+    t4 = ref a
+    t5 = ref b
+    t6 = call operator+(t4, t5)
+    c = t6
+    t7 = array "%d %d\n"
+    t8 = attr c, 0 i32
+    t9 = load t8
+    t10 = attr c, 1 i32
+    t11 = load t10
+    t12 = call printf(t7, t9, t11)
+    return 0 i32
+end
+```
+
+## 028 — operator: a chain of + uses the result as a temporary
+
+```ucg
+struct Vec(x i32, y i32)
+proto printf(fmt i8[], ...) i32
+fn operator+(left &Vec, right &Vec) Vec:
+    declare r Vec
+    t0 = attr r, 0 i32
+    t1 = load left
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = load right
+    t5 = attr t4, 0 i32
+    t6 = load t5
+    t7 = add t3, t6
+    t0 = t7
+    t8 = attr r, 1 i32
+    t9 = load left
+    t10 = attr t9, 1 i32
+    t11 = load t10
+    t12 = load right
+    t13 = attr t12, 1 i32
+    t14 = load t13
+    t15 = add t11, t14
+    t8 = t15
+    t16 = load r
+    return t16
+end
+fn main() i32:
+    declare a Vec
+    t0 = attr a, 0 i32
+    t0 = 1 i32
+    t1 = attr a, 1 i32
+    t1 = 2 i32
+    declare b Vec
+    t2 = attr b, 0 i32
+    t2 = 10 i32
+    t3 = attr b, 1 i32
+    t3 = 20 i32
+    declare c Vec
+    t4 = ref a
+    t5 = ref b
+    t6 = call operator+(t4, t5)
+    declare operator+.value Vec
+    operator+.value = t6
+    t7 = ref operator+.value
+    t8 = ref a
+    t9 = call operator+(t7, t8)
+    declare operator+.value Vec
+    operator+.value = t9
+    t10 = ref operator+.value
+    t11 = ref b
+    t12 = call operator+(t10, t11)
+    c = t12
+    t13 = array "%d %d\n"
+    t14 = attr c, 0 i32
+    t15 = load t14
+    t16 = attr c, 1 i32
+    t17 = load t16
+    t18 = call printf(t13, t15, t17)
+    return 0 i32
+end
+```
+
+## 029 — operator: == and != return bool
+
+```ucg
+struct Vec(x i32, y i32)
+proto printf(fmt i8[], ...) i32
+fn operator==(left &Vec, right &Vec) u1:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load right
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    t6 = eq t2, t5
+    t7 = load left
+    t8 = attr t7, 1 i32
+    t9 = load t8
+    t10 = load right
+    t11 = attr t10, 1 i32
+    t12 = load t11
+    t13 = eq t9, t12
+    t14 = and t6, t13
+    return t14
+end
+fn operator!=(left &Vec, right &Vec) u1:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load right
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    t6 = nq t2, t5
+    t7 = load left
+    t8 = attr t7, 1 i32
+    t9 = load t8
+    t10 = load right
+    t11 = attr t10, 1 i32
+    t12 = load t11
+    t13 = nq t9, t12
+    t14 = or t6, t13
+    return t14
+end
+fn main() i32:
+    declare a Vec
+    declare b Vec
+    t0 = attr a, 0 i32
+    t0 = 1 i32
+    t1 = attr b, 0 i32
+    t1 = 1 i32
+    if:
+        t2 = ref a
+        t3 = ref b
+        t4 = call operator==(t2, t3)
+    then t4:
+        t5 = array "equal\n"
+        t6 = call printf(t5)
+    end
+    t7 = attr b, 1 i32
+    t7 = 5 i32
+    if:
+        t8 = ref a
+        t9 = ref b
+        t10 = call operator!=(t8, t9)
+    then t10:
+        t11 = array "different\n"
+        t12 = call printf(t11)
+    end
+    return 0 i32
+end
+```
+
+## 030 — operator: += changes the left struct
+
+```ucg
+struct Vec(x i32, y i32)
+proto printf(fmt i8[], ...) i32
+fn operator+=(left &Vec, right &Vec) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load left
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = load right
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = add t4, t7
+    t1 = t8
+    t9 = load left
+    t10 = attr t9, 1 i32
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = load right
+    t15 = attr t14, 1 i32
+    t16 = load t15
+    t17 = add t13, t16
+    t10 = t17
+    return
+end
+fn main() i32:
+    declare a Vec
+    t0 = attr a, 0 i32
+    t0 = 1 i32
+    t1 = attr a, 1 i32
+    t1 = 2 i32
+    declare b Vec
+    t2 = attr b, 0 i32
+    t2 = 10 i32
+    t3 = attr b, 1 i32
+    t3 = 20 i32
+    t4 = ref a
+    t5 = ref b
+    call operator+=(t4, t5)
+    t6 = ref a
+    t7 = ref b
+    call operator+=(t6, t7)
+    t8 = array "%d %d\n"
+    t9 = attr a, 0 i32
+    t10 = load t9
+    t11 = attr a, 1 i32
+    t12 = load t11
+    t13 = call printf(t8, t10, t12)
+    return 0 i32
+end
+```
+
+## 031 — operator: the right operand may be another type
+
+```ucg
+struct Vec(x i32, y i32)
+proto printf(fmt i8[], ...) i32
+fn operator*(left &Vec, n i32) Vec:
+    declare r Vec
+    t0 = attr r, 0 i32
+    t1 = load left
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = load n
+    t5 = mul t3, t4
+    t0 = t5
+    t6 = attr r, 1 i32
+    t7 = load left
+    t8 = attr t7, 1 i32
+    t9 = load t8
+    t10 = load n
+    t11 = mul t9, t10
+    t6 = t11
+    t12 = load r
+    return t12
+end
+fn main() i32:
+    declare a Vec
+    t0 = attr a, 0 i32
+    t0 = 3 i32
+    t1 = attr a, 1 i32
+    t1 = 4 i32
+    declare c Vec
+    t2 = ref a
+    t3 = call operator*(t2, 5 i32)
+    c = t3
+    t4 = array "%d %d\n"
+    t5 = attr c, 0 i32
+    t6 = load t5
+    t7 = attr c, 1 i32
+    t8 = load t7
+    t9 = call printf(t4, t6, t8)
+    return 0 i32
+end
+```
+
+## 032 — operator: overloads are picked by the right operand type
+
+```ucg
+struct Vec(x i32, y i32)
+proto printf(fmt i8[], ...) i32
+fn operator+(left &Vec, right &Vec) Vec:
+    declare r Vec
+    t0 = attr r, 0 i32
+    t1 = load left
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = load right
+    t5 = attr t4, 0 i32
+    t6 = load t5
+    t7 = add t3, t6
+    t0 = t7
+    t8 = attr r, 1 i32
+    t9 = load left
+    t10 = attr t9, 1 i32
+    t11 = load t10
+    t12 = load right
+    t13 = attr t12, 1 i32
+    t14 = load t13
+    t15 = add t11, t14
+    t8 = t15
+    t16 = load r
+    return t16
+end
+fn operator+(left &Vec, n i32) Vec:
+    declare r Vec
+    t0 = attr r, 0 i32
+    t1 = load left
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = load n
+    t5 = add t3, t4
+    t0 = t5
+    t6 = attr r, 1 i32
+    t7 = load left
+    t8 = attr t7, 1 i32
+    t9 = load t8
+    t10 = load n
+    t11 = add t9, t10
+    t6 = t11
+    t12 = load r
+    return t12
+end
+fn main() i32:
+    declare a Vec
+    t0 = attr a, 0 i32
+    t0 = 1 i32
+    t1 = attr a, 1 i32
+    t1 = 2 i32
+    declare b Vec
+    t2 = attr b, 0 i32
+    t2 = 10 i32
+    t3 = attr b, 1 i32
+    t3 = 20 i32
+    declare c Vec
+    t4 = ref a
+    t5 = ref b
+    t6 = call operator+(t4, t5)
+    c = t6
+    declare d Vec
+    t7 = ref a
+    t8 = call operator+(t7, 100 i32)
+    d = t8
+    t9 = array "%d %d | %d %d\n"
+    t10 = attr c, 0 i32
+    t11 = load t10
+    t12 = attr c, 1 i32
+    t13 = load t12
+    t14 = attr d, 0 i32
+    t15 = load t14
+    t16 = attr d, 1 i32
+    t17 = load t16
+    t18 = call printf(t9, t11, t13, t15, t17)
+    return 0 i32
+end
+```
+
+## 033 — operator: < and >= on structs
+
+```ucg
+struct Vec(x i32, y i32)
+proto printf(fmt i8[], ...) i32
+fn operator<(left &Vec, right &Vec) u1:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load right
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    t6 = lt t2, t5
+    return t6
+end
+fn operator>=(left &Vec, right &Vec) u1:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load right
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    t6 = ge t2, t5
+    return t6
+end
+fn main() i32:
+    declare a Vec
+    declare b Vec
+    t0 = attr a, 0 i32
+    t0 = 1 i32
+    t1 = attr b, 0 i32
+    t1 = 2 i32
+    if:
+        t2 = ref a
+        t3 = ref b
+        t4 = call operator<(t2, t3)
+    then t4:
+        t5 = array "less\n"
+        t6 = call printf(t5)
+    end
+    if:
+        t7 = ref a
+        t8 = ref b
+        t9 = call operator>=(t7, t8)
+    then t9:
+        t10 = array "not reached\n"
+        t11 = call printf(t10)
+    end
+    return 0 i32
+end
+```
+
+## 034 — operator: used on ref parameters
+
+```ucg
+struct Vec(x i32, y i32)
+proto printf(fmt i8[], ...) i32
+fn operator+(left &Vec, right &Vec) Vec:
+    declare r Vec
+    t0 = attr r, 0 i32
+    t1 = load left
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = load right
+    t5 = attr t4, 0 i32
+    t6 = load t5
+    t7 = add t3, t6
+    t0 = t7
+    t8 = attr r, 1 i32
+    t9 = load left
+    t10 = attr t9, 1 i32
+    t11 = load t10
+    t12 = load right
+    t13 = attr t12, 1 i32
+    t14 = load t13
+    t15 = add t11, t14
+    t8 = t15
+    t16 = load r
+    return t16
+end
+fn sum(a &Vec, b &Vec) i32:
+    declare c Vec
+    t0 = load a
+    t1 = ref t0
+    t2 = load b
+    t3 = ref t2
+    t4 = call operator+(t1, t3)
+    c = t4
+    t5 = attr c, 0 i32
+    t6 = load t5
+    t7 = attr c, 1 i32
+    t8 = load t7
+    t9 = add t6, t8
+    return t9
+end
+fn main() i32:
+    declare a Vec
+    t0 = attr a, 0 i32
+    t0 = 1 i32
+    t1 = attr a, 1 i32
+    t1 = 2 i32
+    declare b Vec
+    t2 = attr b, 0 i32
+    t2 = 10 i32
+    t3 = attr b, 1 i32
+    t3 = 20 i32
+    t4 = array "%d\n"
+    t5 = ref a
+    t6 = ref b
+    t7 = call sum(t5, t6)
+    t8 = call printf(t4, t7)
+    return 0 i32
+end
+```
+
+## 035 — operator: a struct without the operator is an error
+
+```ucg
+```
+
+## 036 — operator: the right operand type must match
+
+```ucg
+```
+
+## 037 — operator: an operator inside a struct is an error
+
+```ucg
+```
+
+## 038 — operator: missing the operator symbol
+
+```ucg
+```
+
+## 039 — operator: += needs its own operator
+
+```ucg
+```
+

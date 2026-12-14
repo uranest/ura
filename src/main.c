@@ -814,6 +814,27 @@ Node *parse_fn(Node *node) {
     return node;
 }
 
+Node *parse_operator(Node *node) {
+    Token *token = node->token;
+    token->type = FN_DEC;
+    token->name = "operator";
+    Token *symbol = peek(0);
+    Type type = symbol->type;
+    bool is_binary = precedence[type] > 1 && precedence[type] < precedence[AS];
+    bool is_logic = includes(type, AND_LIT, OR_LIT, NULL);
+    bool is_op = (is_binary && !is_logic) || base_op[type];
+    if (!is_op) {
+        ucg_token(token, "expected an operator after 'operator'");
+        ucg_help("write one, like: operator + (left &Vec, right &Vec) Vec:");
+        return parse_fn(node);
+    }
+    next();
+    token->index = type;
+    char *text = symbol->file->buff + symbol->s;
+    token->name = fmt("operator%.*s", symbol->e - symbol->s, text);
+    return parse_fn(node);
+}
+
 Node *parse_scope(Node *node, char *kind) {
     Token *token = node->token;
     if (peek(0)->type == ID)
@@ -857,6 +878,13 @@ Node *parse_struct(Node *node) {
         Node *method = node->children[i];
         if (method->token->type != FN_DEC)
             continue;
+        if (method->token->index) {
+            char *self = token->name;
+            ucg_token(method->token, "'operator' must be declared outside the struct");
+            char *fix = "move it out, like: operator + (left &%s, right &%s) %s:";
+            ucg_help(fix, self, self, self);
+            continue;
+        }
         Token *name = copy_token(method->token, PARAM);
         name->name = "self";
         Node *type = new_type(STRUCT, 0, false);
@@ -901,8 +929,8 @@ Node *parse_branch(Node *node) {
     while (!is_inline && inside(token->space))
         append(node->children, parse_expr(0));
     Token *head = peek(0);
-    bool same_place = head->space == token->space || head->line == token->line;
-    bool cond0 = includes(head->type, ELIF, ELSE, NULL) && same_place;
+    bool is_aligned = head->space == token->space || head->line == token->line;
+    bool cond0 = includes(head->type, ELIF, ELSE, NULL) && is_aligned;
     bool cond1 = cond0 && includes(token->type, IF, ELIF, NULL);
     if (cond1)
         node->next = parse_branch(new_node(next()));
@@ -916,6 +944,7 @@ Node *parse_prime(void) {
     switch (token->type) {
     case INT: case FLOAT: case STRING_VALUE: case BRK: case CNT: break;
     case FN_DEC: case PROTO: return parse_fn(node);
+    case OPERATOR: return parse_operator(node);
     case STRUCT: return parse_struct(node);
     case ENUM: return parse_enum(node);
     case MODULE: return parse_scope(node, "mod");
@@ -1503,6 +1532,27 @@ Node *find_child(Node *scope, Type type, char *name) {
     return NULL;
 }
 
+bool fits_args(Node *fn, Node **args, int count, bool is_op) {
+    int expected = fn->params_count;
+    bool cond0 = fn->token->is_varg && count >= expected;
+    bool ok = cond0 || expected == count;
+    for (int j = 0; ok && j < expected && j < count; j++) {
+        Node *found = args[j]->value_type;
+        Node *type = fn->params[j]->data_type;
+        bool is_ref = type && type->token->type == REF;
+        bool takes_ref = is_op && is_ref && found && found->token->type != REF;
+        if (takes_ref)
+            type = type->data_type;
+        bool is_literal = args[j]->token->type == INT && !args[j]->token->is_type;
+        bool is_plain = is_literal && found && found->token->type == INT;
+        bool is_int = type && type->token->type == INT;
+        bool cond1 = is_plain && is_int;
+        bool cond2 = cond1 || same_type(found, type);
+        ok = cond2 || can_widen(found, type);
+    }
+    return ok;
+}
+
 Node *find_overload(Node *scope, char *name, Node **args, int count) {
     Node *named = NULL;
     for (int i = 0; i < scope->children_count; i++) {
@@ -1513,23 +1563,25 @@ Node *find_overload(Node *scope, char *name, Node **args, int count) {
             continue;
         if (named == NULL)
             named = fn;
-        int expected = fn->params_count;
-        bool cond1 = fn->token->is_varg && count >= expected;
-        bool ok = cond1 || expected == count;
-        for (int j = 0; ok && j < expected && j < count; j++) {
-            Node *found = args[j]->value_type;
-            Node *type = fn->params[j]->data_type;
-            bool is_literal = args[j]->token->type == INT && !args[j]->token->is_type;
-            bool is_plain = is_literal && found && found->token->type == INT;
-            bool is_int = type && type->token->type == INT;
-            bool cond2 = is_plain && is_int;
-            bool cond3 = cond2 || same_type(found, type);
-            ok = cond3 || can_widen(found, type);
-        }
-        if (ok)
+        if (fits_args(fn, args, count, false))
             return fn;
     }
     return named;
+}
+
+Node *find_operator(Type symbol, Node **args) {
+    for (int i = ura.scopes_count - 1; i >= -1; i--) {
+        Node *scope = ura.tree;
+        if (i >= 0)
+            scope = ura.scopes[i];
+        for (int j = 0; j < scope->children_count; j++) {
+            Node *fn = scope->children[j];
+            bool is_op = fn->token->type == FN_DEC && fn->token->index == symbol;
+            if (is_op && fits_args(fn, args, 2, true))
+                return fn;
+        }
+    }
+    return NULL;
 }
 
 Node *find_owner(Node *call) {
@@ -1668,14 +1720,59 @@ Node *widen(Node *value, Node *type) {
     return cast;
 }
 
-void analyze_operands(Node *node) {
+bool analyze_operands(Node *node) {
     ura_analyze(node->left);
     ura_analyze(node->right);
+    Node *type = node->left->value_type;
+    if (type && type->token->type == STRUCT) {
+        analyze_operator(node);
+        return false;
+    }
     adapt(node->right, node->left->value_type);
     adapt(node->left, node->right->value_type);
     node->left = widen(node->left, node->right->value_type);
     node->right = widen(node->right, node->left->value_type);
     assert_operation(node);
+    return true;
+}
+
+void adapt_args(Node *node) {
+    for (int i = 0; i < node->children_count; i++) {
+        Node *arg = node->children[i];
+        if (i >= node->declared->params_count)
+            continue;
+        Node *type = node->declared->params[i]->data_type;
+        adapt(arg, type);
+        node->children[i] = widen(arg, type);
+        assert_type(node->children[i], type);
+    }
+}
+
+void analyze_operator(Node *node) {
+    Node *args[] = { node->left, node->right };
+    Node *fn = find_operator(node->token->type, args);
+    if (!assert_operator(node, fn))
+        return;
+    node->token->type = FN_CALL;
+    node->token->name = fn->token->name;
+    node->declared = fn;
+    node->right = NULL;
+    for (int i = 0; i < 2; i++) {
+        Node *arg = args[i];
+        Node *type = fn->params[i]->data_type;
+        bool is_ref = type->token->type == REF;
+        bool takes_ref = is_ref && arg->value_type->token->type != REF;
+        if (takes_ref) {
+            Node *addr = new_node(copy_token(arg->token, ADDR));
+            addr->left = arg;
+            addr->value_type = new_type(REF, 0, false);
+            addr->value_type->data_type = arg->value_type;
+            arg = addr;
+        }
+        append(node->children, arg);
+    }
+    adapt_args(node);
+    node->value_type = fn->ret_type;
 }
 
 Node *branch_value(Node *branch) {
@@ -1695,16 +1792,8 @@ void analyze_call(Node *node, Node *scope) {
     if (owner)
         node->declared = find_overload(owner, name, args, node->children_count);
     bool ok = owner && assert_call(node, scope);
-    for (int i = 0; i < node->children_count; i++) {
-        Node *arg = node->children[i];
-        bool is_extra = ok && i >= node->declared->params_count;
-        if (!ok || is_extra)
-            continue;
-        Node *type = node->declared->params[i]->data_type;
-        adapt(arg, type);
-        node->children[i] = widen(arg, type);
-        assert_type(node->children[i], type);
-    }
+    if (ok)
+        adapt_args(node);
     if (ok)
         node->value_type = node->declared->ret_type;
 }
@@ -1884,13 +1973,13 @@ void ura_analyze(Node *node) {
     }
     case ADD: case SUB: case MUL: case DIV: case MOD:
     case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT: {
-        analyze_operands(node);
-        node->value_type = node->left->value_type;
+        if (analyze_operands(node))
+            node->value_type = node->left->value_type;
         break;
     }
     case EQ: case NQ: case GT: case LT: case GE: case LE: {
-        analyze_operands(node);
-        node->value_type = bool_type();
+        if (analyze_operands(node))
+            node->value_type = bool_type();
         break;
     }
     case AND_LIT: case OR_LIT: {
@@ -1939,6 +2028,11 @@ void ura_analyze(Node *node) {
         ura_analyze(node->left);
         ura_analyze(node->right);
         Node *want = node->left->value_type;
+        bool is_struct = want && want->token->type == STRUCT;
+        if (is_struct && base_op[node->token->type]) {
+            analyze_operator(node);
+            break;
+        }
         bool is_id = node->left->token->type == ID && node->left->declared;
         bool cond1 = is_id && node->token->type == ASSIGN && node->right->value_type;
         bool cond2 = cond1 && node->right->value_type->token->type == REF;
@@ -2298,7 +2392,20 @@ void ura_codegen(Node *node) {
         break;
     }
     case ADDR: {
-        node->token->ucg = ucg_inst(ADDR, NULL, ucg_dest(node->left), NULL);
+        Node *left = node->left;
+        bool is_addr = includes(left->token->type, ID, DOT, ACCESS, NULL);
+        Ucg *dest = NULL;
+        if (is_addr)
+            dest = ucg_dest(left);
+        if (!is_addr) {
+            ura_codegen(left);
+            char *name = "value";
+            if (left->token->name)
+                name = fmt("%s.value", left->token->name);
+            dest = ucg_inst(VAR, name, ucg_type_of(left->value_type), NULL);
+            ucg_inst(ASSIGN, NULL, dest, left->token->ucg);
+        }
+        node->token->ucg = ucg_inst(ADDR, NULL, dest, NULL);
         break;
     }
     case INT: {
@@ -2869,6 +2976,25 @@ void assert_operation(Node *node) {
     char *op = fmt("%.*s", e - s, token->file->buff + s);
     if (!same_type(ltype, rtype))
         ucg_error(s, e, "can't apply '%s' to '%T' and '%T'", op, ltype, rtype);
+}
+
+bool assert_operator(Node *node, Node *fn) {
+    Node *right = node->right->value_type;
+    if (fn || right == NULL)
+        return fn != NULL;
+    Token *token = node->token;
+    Node *left = node->left->value_type;
+    char *op = fmt("%.*s", token->e - token->s, token->file->buff + token->s);
+    char *msg = "'%T' has no operator '%s' that takes '%T'";
+    ucg_error(token->s, token->e, msg, left, op, right);
+    char *ret = fmt(" %T", left);
+    if (includes(token->type, EQ, NQ, GT, LT, GE, LE, NULL))
+        ret = " bool";
+    if (base_op[token->type])
+        ret = "";
+    char *fix = "add it, like: operator %s (left &%T, right &%T)%s:";
+    ucg_help(fix, op, left, right, ret);
+    return false;
 }
 
 bool assert_found(Token *token, void *found, char *kind, char *fix) {
