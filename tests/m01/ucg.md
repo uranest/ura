@@ -310,13 +310,12 @@ end
 ## 015 — char: print chars
 
 ```ucg
-proto printf(fmt i8[]) i32
-
+proto printf(fmt i8[], ...) i32
 fn main() i32:
     declare c1 i8
-    assign c1, 97 i8
+    c1 = 97 i8
     declare c2 i8
-    assign c2, 98 i8
+    c2 = 98 i8
     t0 = load c1
     t1 = load c2
     t2 = call printf("%c %c\n", t0, t1)
@@ -404,13 +403,12 @@ end
 ## 018 — char: escaped chars
 
 ```ucg
-proto printf(fmt i8[]) i32
-
+proto printf(fmt i8[], ...) i32
 fn main() i32:
     declare nl i8
-    assign nl, 10 i8
+    nl = 10 i8
     declare tab i8
-    assign tab, 9 i8
+    tab = 9 i8
     t0 = load nl
     t1 = call printf("[%c]\n", t0)
     t2 = load tab
@@ -423,12 +421,11 @@ end
 ## 019 — char: reassign a char
 
 ```ucg
-proto printf(fmt i8[]) i32
-
+proto printf(fmt i8[], ...) i32
 fn main() i32:
     declare c i8
-    assign c, 112 i8
-    assign c, 113 i8
+    c = 112 i8
+    c = 113 i8
     t0 = load c
     t1 = call printf("%c\n", t0)
     return 0 i32
@@ -438,8 +435,7 @@ end
 ## 020 — char: char parameter and return value
 
 ```ucg
-proto printf(fmt i8[]) i32
-
+proto printf(fmt i8[], ...) i32
 fn answer(yes u1) i8:
     if:
         t0 = load yes
@@ -448,19 +444,18 @@ fn answer(yes u1) i8:
     end
     return 78 i8
 end
-
 fn show(c i8) void:
     t0 = load c
     t1 = call printf("%c", t0)
+    return
 end
-
 fn main() i32:
     t0 = call answer(1 u1)
     call show(t0)
-    t2 = call printf(" ")
-    t3 = call answer(0 u1)
-    call show(t3)
-    t5 = call printf("\n")
+    t1 = call printf(" ")
+    t2 = call answer(0 u1)
+    call show(t2)
+    t3 = call printf("\n")
     return 0 i32
 end
 ```

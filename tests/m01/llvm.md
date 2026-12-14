@@ -374,7 +374,7 @@ end:                                              ; preds = %entry
 ## 015 — char: print chars
 
 ```llvm
-@0 = private constant [7 x i8] c"%c %c\0A\00"
+@0 = private unnamed_addr constant [7 x i8] c"%c %c\0A\00", align 1
 
 declare i32 @printf(i8*, ...)
 
@@ -491,9 +491,9 @@ end7:                                             ; preds = %then10, %end3
 ## 018 — char: escaped chars
 
 ```llvm
-@0 = private constant [6 x i8] c"[%c]\0A\00"
-@1 = private constant [6 x i8] c"[%c]\0A\00"
-@2 = private constant [11 x i8] c"[%c] [%c]\0A\00"
+@0 = private unnamed_addr constant [6 x i8] c"[%c]\0A\00", align 1
+@1 = private unnamed_addr constant [6 x i8] c"[%c]\0A\00", align 1
+@2 = private unnamed_addr constant [11 x i8] c"[%c] [%c]\0A\00", align 1
 
 declare i32 @printf(i8*, ...)
 
@@ -515,7 +515,7 @@ entry:
 ## 019 — char: reassign a char
 
 ```llvm
-@0 = private constant [4 x i8] c"%c\0A\00"
+@0 = private unnamed_addr constant [4 x i8] c"%c\0A\00", align 1
 
 declare i32 @printf(i8*, ...)
 
@@ -533,9 +533,9 @@ entry:
 ## 020 — char: char parameter and return value
 
 ```llvm
-@0 = private constant [3 x i8] c"%c\00"
-@1 = private constant [2 x i8] c" \00"
-@2 = private constant [2 x i8] c"\0A\00"
+@0 = private unnamed_addr constant [3 x i8] c"%c\00", align 1
+@1 = private unnamed_addr constant [2 x i8] c" \00", align 1
+@2 = private unnamed_addr constant [2 x i8] c"\0A\00", align 1
 
 declare i32 @printf(i8*, ...)
 
@@ -546,11 +546,11 @@ entry:
   %yes1 = load i1, i1* %yes, align 1
   br i1 %yes1, label %then, label %end
 
-end:                                              ; preds = %entry
-  ret i8 78
-
 then:                                             ; preds = %entry
   ret i8 89
+
+end:                                              ; preds = %entry
+  ret i8 78
 }
 
 define void @show(i8 %0) {
