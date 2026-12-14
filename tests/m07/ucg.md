@@ -1256,3 +1256,13 @@ end
 ```ucg
 ```
 
+## 049 — for: operator in needs i and x as refs
+
+```ucg
+```
+
+## 050 — operator: an undeclared right operand reports one error
+
+```ucg
+```
+

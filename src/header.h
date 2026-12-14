@@ -365,6 +365,7 @@ struct Token {
     bool is_value;
     bool is_rebind;
     bool is_method;
+    Type op;
 
     Ucg *ucg;
 
@@ -605,7 +606,7 @@ bool assert_value_if(Node *node);
 bool can_widen(Node *from, Node *to);
 bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
-bool fits_args(Node *fn, Node **args, int count, bool is_op);
+bool fits_args(Node *fn, Node **args, int count);
 bool fits_types(Node *fn, Node **args, int count, bool is_op);
 bool includes(Type to_find, ...);
 bool inside(int space);

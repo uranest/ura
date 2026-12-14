@@ -848,7 +848,7 @@ Node *parse_operator(Node *node) {
         return parse_fn(node);
     }
     next();
-    token->index = type;
+    token->op = type;
     char *text = symbol->file->buff + symbol->s;
     token->name = fmt("operator%.*s", symbol->e - symbol->s, text);
     if (type == IN)
@@ -899,7 +899,7 @@ Node *parse_struct(Node *node) {
         Node *method = node->children[i];
         if (method->token->type != FN_DEC)
             continue;
-        if (method->token->index) {
+        if (method->token->op) {
             char *self = token->name;
             ucg_token(method->token, "'operator' must be declared outside the struct");
             char *fix = "move it out, like: operator + (left &%s, right &%s) %s:";
@@ -1567,18 +1567,18 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op) {
         bool is_literal = args[j]->token->type == INT && !args[j]->token->is_type;
         bool is_plain = is_literal && found && found->token->type == INT;
         bool is_int = type && type->token->type == INT;
-        bool cond1 = is_plain && is_int;
-        bool cond2 = cond1 || same_type(found, type);
-        ok = cond2 || can_widen(found, type);
+        bool cond0 = is_plain && is_int;
+        bool cond1 = cond0 || same_type(found, type);
+        ok = cond1 || can_widen(found, type);
     }
     return ok;
 }
 
-bool fits_args(Node *fn, Node **args, int count, bool is_op) {
+bool fits_args(Node *fn, Node **args, int count) {
     int expected = fn->params_count;
     bool cond0 = fn->token->is_varg && count >= expected;
     bool is_arity = cond0 || expected == count;
-    return is_arity && fits_types(fn, args, count, is_op);
+    return is_arity && fits_types(fn, args, count, false);
 }
 
 Node *find_overload(Node *scope, char *name, Node **args, int count) {
@@ -1591,7 +1591,7 @@ Node *find_overload(Node *scope, char *name, Node **args, int count) {
             continue;
         if (named == NULL)
             named = fn;
-        if (fits_args(fn, args, count, false))
+        if (fits_args(fn, args, count))
             return fn;
     }
     return named;
@@ -1607,9 +1607,15 @@ Node *find_operator(Type symbol, Node **args, int count) {
             scope = ura.scopes[i];
         for (int j = 0; j < scope->children_count; j++) {
             Node *fn = scope->children[j];
-            bool is_op = fn->token->type == FN_DEC && fn->token->index == symbol;
+            bool is_op = fn->token->type == FN_DEC && fn->token->op == symbol;
             bool is_arity = fn->params_count == size;
-            if (is_op && is_arity && fits_types(fn, args, count, true))
+            if (!is_op || !is_arity)
+                continue;
+            bool is_in = symbol == IN;
+            bool is_ref1 = is_in && fn->params[1]->data_type->token->type == REF;
+            bool is_ref2 = is_in && fn->params[2]->data_type->token->type == REF;
+            bool has_refs = !is_in || (is_ref1 && is_ref2);
+            if (has_refs && fits_types(fn, args, count, true))
                 return fn;
         }
     }
@@ -1790,6 +1796,8 @@ Node *new_addr(Node *arg) {
 
 void analyze_operator(Node *node) {
     Node *args[] = { node->left, node->right };
+    if (node->right->value_type == NULL)
+        return;
     Node *fn = find_operator(node->token->type, args, 2);
     if (!assert_operator(node, fn))
         return;
@@ -2449,9 +2457,9 @@ void ura_codegen(Node *node) {
         Node *left = node->left;
         bool is_addr = includes(left->token->type, ID, DOT, ACCESS, NULL);
         Ucg *dest = NULL;
-        if (is_addr)
+        if (is_addr) {
             dest = ucg_dest(left);
-        if (!is_addr) {
+        } else {
             ura_codegen(left);
             char *name = "value";
             if (left->token->name)

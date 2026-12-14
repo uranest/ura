@@ -11,6 +11,7 @@
 - 046 — for: a name is needed after for
 - 047 — for: in is needed after the name
 - 048 — for: a struct without operator in is an error
+- 049 — for: operator in needs i and x as refs
 
 ---
 
@@ -281,6 +282,33 @@ fn create(start i32, end i32) Range:
     r.start = start
     r.end = end
     return r
+
+fn main() i32:
+    r Range = create(0, 3)
+    for a in r:
+        printf("x")
+    return 0
+```
+
+---
+
+## 049 — for: operator in needs i and x as refs
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator in (value &Range, i &i32, x i32) bool:
+    return False
 
 fn main() i32:
     r Range = create(0, 3)

@@ -655,3 +655,37 @@ aborting due to 1 error
 1
 ```
 
+## 049 — for: operator in needs i and x as refs
+
+```stdout
+```
+```stderr
+error: can't loop over 'Range'
+at test.ura:18:14
+   |
+18 |     for a in r:
+   |              ^
+help: add it, like: operator in (value &Range, i &i32, x &i32) bool:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 050 — operator: an undeclared right operand reports one error
+
+```stdout
+```
+```stderr
+error: undeclared variable 'zz'
+at test.ura:18:19
+   |
+18 |     c Range = r + zz
+   |                   ^^
+help: declare it first, like: zz i32 = 0
+aborting due to 1 error
+```
+```status
+1
+```
+

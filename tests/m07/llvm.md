@@ -2151,3 +2151,13 @@ end:                                              ; preds = %loop
 ```llvm
 ```
 
+## 049 — for: operator in needs i and x as refs
+
+```llvm
+```
+
+## 050 — operator: an undeclared right operand reports one error
+
+```llvm
+```
+

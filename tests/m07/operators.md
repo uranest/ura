@@ -15,6 +15,7 @@
 - 037 — operator: an operator inside a struct is an error
 - 038 — operator: missing the operator symbol
 - 039 — operator: += needs its own operator
+- 050 — operator: an undeclared right operand reports one error
 
 ---
 
@@ -343,6 +344,32 @@ fn main() i32:
     a Vec
     b Vec
     a += b
+    return 0
+```
+
+---
+
+## 050 — operator: an undeclared right operand reports one error
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Range:
+    start i32
+    end i32
+
+fn create(start i32, end i32) Range:
+    r Range
+    r.start = start
+    r.end = end
+    return r
+
+operator + (left &Range, right &Range) Range:
+    return left
+
+fn main() i32:
+    r Range = create(0, 3)
+    c Range = r + zz
     return 0
 ```
 
