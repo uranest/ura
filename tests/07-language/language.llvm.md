@@ -3717,3 +3717,89 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 ```
 
+## 087 — operator []: returns an address, so an item is read and written through it
+
+```llvm
+%Bag = type { i32* }
+
+@str = private global [1 x i8] zeroinitializer
+@str.1 = private global [2 x i8] c" \00"
+@str.2 = private global [2 x i8] c" \00"
+@str.3 = private global [2 x i8] c"\0A\00"
+@0 = private unnamed_addr constant [15 x i8] c"%s%d%s%d%s%d%s\00", align 1
+
+declare i32 @printf(i8*, ...)
+
+declare i32* @calloc(i64, i64)
+
+declare void @free(i32*)
+
+define i32* @"operator[]"(%Bag* %0, i32 %1) {
+entry:
+  %list = alloca %Bag*, align 8
+  store %Bag* %0, %Bag** %list, align 8
+  %index = alloca i32, align 4
+  store i32 %1, i32* %index, align 4
+  %list1 = load %Bag*, %Bag** %list, align 8
+  %attr = getelementptr inbounds %Bag, %Bag* %list1, i32 0, i32 0
+  %attr2 = load i32*, i32** %attr, align 8
+  %index3 = load i32, i32* %index, align 4
+  %access = getelementptr inbounds i32, i32* %attr2, i32 %index3
+  ret i32* %access
+}
+
+define i32 @main() {
+entry:
+  %bag = alloca %Bag, align 8
+  store %Bag zeroinitializer, %Bag* %bag, align 8
+  %attr = getelementptr inbounds %Bag, %Bag* %bag, i32 0, i32 0
+  %0 = call i32* @calloc(i64 10, i64 4)
+  store i32* %0, i32** %attr, align 8
+  %1 = call i32* @"operator[]"(%Bag* %bag, i32 0)
+  store i32 5, i32* %1, align 4
+  %2 = call i32* @"operator[]"(%Bag* %bag, i32 1)
+  %3 = call i32* @"operator[]"(%Bag* %bag, i32 0)
+  %4 = load i32, i32* %3, align 4
+  %5 = add i32 %4, 2
+  store i32 %5, i32* %2, align 4
+  %6 = call i32* @"operator[]"(%Bag* %bag, i32 1)
+  %7 = load i32, i32* %6, align 4
+  %8 = add i32 %7, 1
+  store i32 %8, i32* %6, align 4
+  %first = alloca i32*, align 8
+  %9 = call i32* @"operator[]"(%Bag* %bag, i32 0)
+  store i32* %9, i32** %first, align 8
+  %10 = call i32* @"operator[]"(%Bag* %bag, i32 0)
+  %11 = load i32, i32* %10, align 4
+  %12 = call i32* @"operator[]"(%Bag* %bag, i32 1)
+  %13 = load i32, i32* %12, align 4
+  %first1 = load i32*, i32** %first, align 8
+  %first2 = load i32, i32* %first1, align 4
+  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str, i32 0, i32 0), i32 %11, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.1, i32 0, i32 0), i32 %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.2, i32 0, i32 0), i32 %first2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0))
+  %15 = add i32 %14, 1
+  %16 = sext i32 %15 to i64
+  %17 = call i8* @malloc(i64 %16)
+  %18 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %17, i64 %16, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str, i32 0, i32 0), i32 %11, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.1, i32 0, i32 0), i32 %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.2, i32 0, i32 0), i32 %first2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0))
+  %19 = call i32 (i8*, ...) @printf(i8* %17)
+  call void bitcast (void (i32*)* @free to void (i8*)*)(i8* %17)
+  %attr3 = getelementptr inbounds %Bag, %Bag* %bag, i32 0, i32 0
+  %attr4 = load i32*, i32** %attr3, align 8
+  call void @free(i32* %attr4)
+  ret i32 0
+}
+
+declare i32 @snprintf(i8*, i64, i8*, ...)
+
+declare i8* @malloc(i64)
+```
+
+## 088 — operator []: a struct without it can't be indexed
+
+```llvm
+```
+
+## 089 — operator []: it must return an address
+
+```llvm
+```
+

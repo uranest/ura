@@ -88,6 +88,9 @@
 - 084 — operator $: a struct without it prints its attributes, a returned literal stays alive
 - 085 — operator $: two that call each other never end
 - 086 — format string: built-in types, char as a letter, structs through operator $
+- 087 — operator []: returns an address, so an item is read and written through it
+- 088 — operator []: a struct without it can't be indexed
+- 089 — operator []: it must return an address
 
 ---
 
@@ -2196,6 +2199,71 @@ fn main() i32:
     printf($"char {letter}, i8 {number}, bool {ok} {not ok}\n")
     printf($"float {ratio}, u64 {large}, \{brace\}\n")
     printf($"point {point}, math {1 + 2 * 3}, text {name}\n")
+    return 0
+```
+
+---
+
+## 087 — operator []: returns an address, so an item is read and written through it
+
+```ura
+// stdout: 5 8 5
+// expect: 0
+proto printf(fmt i8[], ...) i32
+proto calloc(count u64, size u64) i32[]
+proto free(ptr i32[])
+
+struct Bag:
+    data i32[]
+
+operator [] (list &Bag, index i32) &i32:
+    return &list.data[index]
+
+fn main() i32:
+    bag Bag
+    bag.data = calloc(10, 4)
+
+    bag[0] = 5
+    bag[1] = bag[0] + 2
+    bag[1] += 1
+    first &i32 = &bag[0]
+    printf($"{bag[0]} {bag[1]} {first}\n")
+    free(bag.data)
+    return 0
+```
+
+---
+
+## 088 — operator []: a struct without it can't be indexed
+
+```ura
+// error: 'Bag' has no operator '[]' that takes 'i32'
+struct Bag:
+    n i32
+
+fn main() i32:
+    bag Bag
+    bag[0] = 1
+    return 0
+```
+
+---
+
+## 089 — operator []: it must return an address
+
+```ura
+// error: operator [] of 'Bag' must take &Bag and return '&'
+proto printf(fmt i8[], ...) i32
+
+struct Bag:
+    n i32
+
+operator [] (list &Bag, index i32) i32:
+    return list.n
+
+fn main() i32:
+    bag Bag
+    printf("%d\n", bag[0])
     return 0
 ```
 

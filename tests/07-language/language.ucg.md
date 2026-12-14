@@ -2913,3 +2913,76 @@ fn main() i32:
 end
 ```
 
+## 087 — operator []: returns an address, so an item is read and written through it
+
+```ucg
+struct Bag(data i32[])
+proto printf(fmt i8[], ...) i32
+proto calloc(count u64, size u64) i32[]
+proto free(ptr i32[]) void
+fn operator[](list &Bag, index i32) &i32:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn main() i32:
+    declare bag Bag
+    t0 = attr bag, 0 i32
+    t1 = call calloc(10 u64, 4 u64)
+    t0 = t1
+    t2 = ref bag
+    t3 = call operator[](t2, 0 i32)
+    t3 = 5 i32
+    t4 = ref bag
+    t5 = call operator[](t4, 1 i32)
+    t6 = ref bag
+    t7 = call operator[](t6, 0 i32)
+    t8 = load t7
+    t9 = add t8, 2 i32
+    t5 = t9
+    t10 = ref bag
+    t11 = call operator[](t10, 1 i32)
+    t12 = load t11
+    t13 = add t12, 1 i32
+    t11 = t13
+    declare first &i32
+    t14 = ref bag
+    t15 = call operator[](t14, 0 i32)
+    t16 = ref t15
+    first = t16
+    t17 = array ""
+    t18 = ref bag
+    t19 = call operator[](t18, 0 i32)
+    t20 = load t19
+    t21 = array " "
+    t22 = ref bag
+    t23 = call operator[](t22, 1 i32)
+    t24 = load t23
+    t25 = array " "
+    t26 = load first
+    t27 = load t26
+    t28 = array "\n"
+    t29 = format "%s%d%s%d%s%d%s", t17, t20, t21, t24, t25, t27, t28
+    t30 = call printf(t29)
+    free t29
+    t31 = attr bag, 0 i32
+    t32 = load t31
+    call free(t32)
+    return 0 i32
+end
+```
+
+## 088 — operator []: a struct without it can't be indexed
+
+```ucg
+```
+
+## 089 — operator []: it must return an address
+
+```ucg
+```
+

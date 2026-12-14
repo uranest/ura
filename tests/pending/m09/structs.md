@@ -4,7 +4,6 @@
 
 - 028 — struct: pub inside struct must be followed by fn
 - 029 — struct: instance method called via :: instead of .
-- 032 — operator: [] returns &i32, so b[0] reads and writes through
 - 033 — operator: drop runs at the end of blocks, on continue, and not on a returned local
 - 034 — operator: copying a struct with drop needs operator =
 - 035 — operator: passing a struct with drop by value
@@ -52,30 +51,6 @@ fn main() i32:
     c.n = 0
     Counter::bump()
     return 0
-```
-
----
-
-## 032 — operator: [] returns &i32, so b[0] reads and writes through
-
-```ura
-use "@/core"
-proto malloc(size u64) i32[]
-
-struct Bag:
-    data i32[]
-
-operator [](left &Bag, index i32) &i32:
-    return &left.data[index]
-
-fn main() i32:
-    b Bag
-    b.data = malloc(40)
-    b[0] = 5
-    b[1] = b[0] + 2
-    b[1] += 1
-    io::out($"{b[0]} {b[1]}\n")
-    return b[1]
 ```
 
 ---

@@ -892,18 +892,22 @@ Node *parse_operator(Node *node) {
     bool is_op = (is_binary && !is_logic) || base_op[type] || is_word;
     is_op = is_op || type == ASSIGN;
     is_op = is_op || type == FORMAT;
+    bool is_index = type == LBRACK && peek(1)->type == RBRACK;
+    is_op = is_op || is_index;
     if (!is_op) {
         char *fix = "write one, like: operator + (left &Vec, right &Vec) Vec:";
         assert_error(token, "expected an operator after 'operator'", fix);
         return parse_fn(node);
     }
-    next();
+    Token *last = next();
+    if (is_index)
+        last = next();
     token->op = type;
     char *buff = symbol->file->buff;
     char *dot = "";
     if (is_word)
         dot = ".";
-    token->name = fmt("operator%s%.*s", dot, symbol->e - symbol->s, buff + symbol->s);
+    token->name = fmt("operator%s%.*s", dot, last->e - symbol->s, buff + symbol->s);
     return parse_fn(node);
 }
 
@@ -2008,6 +2012,14 @@ char *format_of(Node *type) {
     return token->is_uint ? "%u" : "%d";
 }
 
+Node *new_call(Token *token, Node *fn) {
+    Node *call = new_node(copy_token(token, FN_CALL));
+    call->token->name = fn->token->name;
+    call->declared = fn;
+    call->value_type = fn->ret_type;
+    return call;
+}
+
 Node *analyze_operator_text(Token *token, Node *first) {
     Node *value = first;
     while (value->value_type && format_of(value->value_type) == NULL) {
@@ -2026,10 +2038,7 @@ Node *analyze_operator_text(Token *token, Node *first) {
         bool ok = is_ref && fn->ret_type && !is_again;
         if (!assert_true(ok, token, msg, fix))
             break;
-        Node *call = new_node(copy_token(token, FN_CALL));
-        call->token->name = fn->token->name;
-        call->declared = fn;
-        call->value_type = fn->ret_type;
+        Node *call = new_call(token, fn);
         append(call->children, new_addr(value));
         value = call;
     }
@@ -2278,8 +2287,31 @@ void ura_analyze(Node *node) {
     case ACCESS: {
         ura_analyze(node->left);
         ura_analyze(node->right);
-        if (assert_access(node))
-            node->value_type = node->left->value_type->data_type;
+        Node *type = node->left->value_type;
+        Node *index = node->right->value_type;
+        bool is_struct = type && type->token->type == STRUCT;
+        if (!is_struct || index == NULL) {
+            if (assert_access(node))
+                node->value_type = node->left->value_type->data_type;
+            break;
+        }
+        Node *args[] = { node->left, node->right };
+        Node *fn = find_operator(LBRACK, args, 2);
+        bool ok = fn && fn->ret_type && fn->ret_type->token->type == REF;
+        ok = ok && fn->params[0]->data_type->token->type == REF;
+        char *msg = fmt("'%T' has no operator '[]' that takes '%T'", type, index);
+        if (fn)
+            msg = fmt("operator [] of '%T' must take &%T and return '&'", type, type);
+        char *fix = fmt("write it like: operator [] (list &%T, i i32) &i32:", type);
+        if (!assert_true(ok, node->token, msg, fix))
+            break;
+        Node *call = new_call(node->token, fn);
+        append(call->children, new_addr(node->left));
+        append(call->children, node->right);
+        fix_args(call);
+        node->left = call;
+        node->right = NULL;
+        node->value_type = fn->ret_type->data_type;
         break;
     }
     case ADDR: {
@@ -2701,6 +2733,8 @@ Ucg *ucg_dest(Node *left) {
     }
     case ACCESS: {
         ura_codegen(left->left);
+        if (left->right == NULL)
+            return left->left->token->ucg;
         ura_codegen(left->right);
         Ucg *array = left->left->token->ucg;
         return ucg_inst(ACCESS, "access", array, left->right->token->ucg);
@@ -3439,7 +3473,9 @@ void llvm_compile(void) {
         case DREF: {
             Ucg *var = inst->to_dref;
             TypeRef type = LLVMGetElementType(LLVMTypeOf(var->elem));
-            inst->name = var->name;
+            inst->name = "";
+            if (var->name)
+                inst->name = var->name;
             inst->elem = LLVMBuildLoad2(lmb, type, var->elem, inst->name);
             break;
         }

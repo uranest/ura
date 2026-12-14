@@ -569,6 +569,7 @@ Node *find_owner(Node *call);
 Node *find_scope(Type type);
 Node *find_template(char *name);
 Node *new_addr(Node *arg);
+Node *new_call(Token *token, Node *fn);
 Node *new_cast(Node *value, Node *type);
 Node *new_node(Token *token);
 Node *new_text(Token *token, char *text);

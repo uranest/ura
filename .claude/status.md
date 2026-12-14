@@ -23,6 +23,7 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
   `src/utils.ura`.
 - A struct with no `operator $` prints its attributes; a `&` attribute prints as `&T`.
 - String literals are program data (writable, shared between runs of the same line).
+- `operator []` returns `&T`, so `b[i]` reads and writes.
 - `[]` is no array; reassigning drops the old value; `a & b` is bit and.
 - LLVM features report: `LLVM_RAPPORT.md`.
 - Compiler crashes from the pending tests are fixed.
@@ -36,13 +37,13 @@ Deep error checks are for later (features come first).
 1. No error for: a template used outside its scope, `operator =` taking its right side by
    value.
 2. No runtime check for divide by zero or stack overflow.
-3. Storing into an item of `malloc`ed memory drops whatever bytes are there. It matters for
-   a future `Array<String>`.
+3. Storing into an item of `malloc`ed memory drops garbage. Use `calloc` for droppable
+   items, and clear grown memory.
 4. `/` and `%` on `i256` crash LLVM 12.
 5. A function returning `$"..."` as `i8[]` returns freed memory. Return a `String`.
-8. A `&` attribute can't be read through (`box.at.x`).
 6. `unic` prints as a number. Sized arrays `i8[40]` are not ported.
 7. The LLVM verifier is never called.
+8. A `&` attribute can't be read through (`box.at.x`).
 
 ## Next
 
@@ -50,7 +51,7 @@ Features first. Most pending tests use `use "@/core"`; the core library symlinks
 `ura-libs/` point to `~/.ura/deps`, which does not exist here.
 
 Later: `String` inherits from the `Array<char>` template (`struct String from Array<char>`).
-This needs `from` in the compiler and `Array<T>` first.
+`Array<T>` in `src/utils.ura` comes next, then `from` in the compiler.
 
 Then: M10 try/catch/throw with the memory redesign, M11 builtins and function values,
 M12 CLI and optimize, M12b VS Code extension, M13 dependencies, M14 remove `old.c`.

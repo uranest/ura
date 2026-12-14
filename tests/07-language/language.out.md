@@ -1216,3 +1216,48 @@ point (3, 4), math 7, text ura
 0
 ```
 
+## 087 — operator []: returns an address, so an item is read and written through it
+
+```stdout
+5 8 5
+```
+```stderr
+```
+```status
+0
+```
+
+## 088 — operator []: a struct without it can't be indexed
+
+```stdout
+```
+```stderr
+error: 'Bag' has no operator '[]' that takes 'i32'
+at test.ura:7:8
+  |
+7 |     bag[0] = 1
+  |        ^
+help: write it like: operator [] (list &Bag, i i32) &i32:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 089 — operator []: it must return an address
+
+```stdout
+```
+```stderr
+error: operator [] of 'Bag' must take &Bag and return '&'
+at test.ura:12:23
+   |
+12 |     printf("%d\n", bag[0])
+   |                       ^
+help: write it like: operator [] (list &Bag, i i32) &i32:
+aborting due to 1 error
+```
+```status
+1
+```
+
