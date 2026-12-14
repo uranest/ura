@@ -535,7 +535,7 @@ struct GlobalUcg {
 
     expand(Ucg *, insts);
     expand(Node *, pending);
-    int depth;
+    int fn_depth;
     expand(UcgError, errors);
 };
 
@@ -544,7 +544,6 @@ struct GlobalUcg {
 /* ============================================================ */
 
 // prototype start
-Arena *new_arena(size_t size);
 Node *bool_type(void);
 Node *branch_value(Node *branch);
 Node *find_child(Node *scope, Type type, char *name);
@@ -618,6 +617,7 @@ char *relative_path(ucgFile *file);
 char *to_string(Type type);
 char *ucg_text(void);
 char **readdir2(char *path);
+char type_char(Token *token);
 int find_type_at(void);
 int line_width(int last_line);
 int pline(char *line, int width, int number);
@@ -659,6 +659,7 @@ void llvm_leave(Bloc to);
 void llvm_link(char *name);
 void llvm_start(void);
 void mkdir2(char *path);
+void new_arena(size_t size);
 void new_instance(Node *template, Node *args, char *suffix);
 void parse_instance(int at);
 void parse_macro(int at);

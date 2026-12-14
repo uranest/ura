@@ -311,10 +311,11 @@ closed:
             continue;
         }
         char *escape = escaped[(unsigned char)buff[i + 1]];
-        if (escape == NULL)
+        if (escape == NULL) {
             ucg_error(i, i + 2, "unknown escape '\\%c'", buff[i + 1]);
-        if (escape != NULL)
+        } else {
             text[count++] = escape[0];
+        }
         i += 2;
     }
 
@@ -406,10 +407,10 @@ int tokenize_number(char *buff, int s, int e) {
 
     if (is_float) {
         // a bare `f` is f32, no suffix at all is f64
-        if (bits == 0)
-            bits = 32;
-        if (!has_width)
-            bits = 64;
+        // clang-format off
+        if (bits == 0) bits = 32;
+        if (!has_width) bits = 64;
+        // clang-format on
         token->bits = bits;
 
         bool is_common = bits == 16 || bits == 32 || bits == 64;
@@ -1344,11 +1345,12 @@ void ura_parse(void) {
         bool is_def = includes(type, FN_DEC, PROTO, STRUCT, MODULE, NULL);
         if (is_def)
             ura.tree->children[count++] = child;
-        if (!is_def)
+        else
             append(init->children, child);
         if (type == MODULE)
             hoist_inits(child, init);
-        if (!is_def && decl->token->type == DECLARE)
+        bool cond0 = !is_def && decl->token->type == DECLARE;
+        if (cond0)
             ura.tree->children[count++] = decl;
     }
     ura.tree->children_count = count;
@@ -1554,14 +1556,18 @@ void resolve_scope(Node *node) {
     enter_scope(node);
     for (int i = 0; i < node->children_count; i++) {
         Node *child = node->children[i];
-        if (child->token->type == DECLARE) {
+        // clang-format off
+        switch (child->token->type) {
+        case DECLARE: {
             child->token->index = count++;
             ura_analyze(child);
+            break;
         }
-        if (includes(child->token->type, STRUCT, MODULE, NULL))
-            resolve_scope(child);
-        if (child->token->type == FN_DEC)
-            resolve_fn(child);
+        case STRUCT: case MODULE: resolve_scope(child); break;
+        case FN_DEC: resolve_fn(child); break;
+        default: break;
+        }
+        // clang-format on
     }
     exit_scope();
 }
@@ -1988,19 +1994,28 @@ void ucg_module(Node *node, char *prefix) {
     char *path = fmt("%s%s.", prefix, node->token->name);
     for (int i = 0; i < node->children_count; i++) {
         Node *child = node->children[i];
-        if (child->token->type == FN_DEC) {
+        // clang-format off
+        switch (child->token->type) {
+        case FN_DEC: {
             child->token->ucg = ucg_decl(child);
             child->token->ucg->name = fmt("%s%s", path, child->token->name);
+            break;
         }
-        if (child->token->type == DECLARE) {
+        case DECLARE: {
             Ucg *type = ucg_type_of(child->data_type);
             char *name = fmt("%s%s", path, child->token->name);
             child->token->ucg = ucg_inst(GLOBAL, name, type, NULL);
+            break;
         }
-        if (child->token->type == MODULE)
-            ucg_module(child, path);
-        if (child->token->type == STRUCT && child->token->ucg == NULL)
-            ucg_struct(child);
+        case MODULE: ucg_module(child, path); break;
+        case STRUCT: {
+            if (child->token->ucg == NULL)
+                ucg_struct(child);
+            break;
+        }
+        default: break;
+        }
+        // clang-format on
     }
 }
 
@@ -2023,24 +2038,32 @@ bool is_ref_var(Node *id) {
 }
 
 Ucg *ucg_dest(Node *left) {
-    Type type = left->token->type;
-    if (type == ID && is_ref_var(left))
-        return ucg_inst(DREF, NULL, left->declared->token->ucg, NULL);
-    if (type == ID)
-        return left->declared->token->ucg;
-    if (type == DOT) {
+    // clang-format off
+    switch (left->token->type) {
+    case ID: {
+        Ucg *declared = left->declared->token->ucg;
+        if (is_ref_var(left))
+            return ucg_inst(DREF, NULL, declared, NULL);
+        return declared;
+    }
+    case DOT: {
         Ucg *base = ucg_dest(left->left);
         Node *i32 = new_type(INT, 32, false);
         Ucg *index = ucg_value(i32, fmt("%d", left->token->index));
         return ucg_inst(DOT, "attr", base, index);
     }
-    if (type != ACCESS) {
+    case ACCESS: {
+        ura_codegen(left->left);
+        ura_codegen(left->right);
+        Ucg *array = left->left->token->ucg;
+        return ucg_inst(ACCESS, "access", array, left->right->token->ucg);
+    }
+    default: {
         ura_codegen(left);
         return left->token->ucg;
     }
-    ura_codegen(left->left);
-    ura_codegen(left->right);
-    return ucg_inst(ACCESS, "access", left->left->token->ucg, left->right->token->ucg);
+    }
+    // clang-format on
 }
 
 Ucg *ucg_bloc(Type type, Ucg *base) {
@@ -2089,22 +2112,25 @@ void ura_codegen(Node *node) {
         }
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
-            if (child->token->type == FN_DEC && ucg.depth)
+            if (child->token->type != FN_DEC)
+                continue;
+            if (ucg.fn_depth) {
                 append(ucg.pending, child);
-            if (child->token->type == FN_DEC && !ucg.depth)
+            } else {
                 ura_codegen(child);
+            }
         }
         break;
     }
     case PROTO: append(ucg.insts, node->token->ucg); break;
     case FN_DEC: {
         append(ucg.insts, node->token->ucg);
-        ucg.depth++;
+        ucg.fn_depth++;
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
-        ucg.depth--;
+        ucg.fn_depth--;
         ucg_end(node->token->ucg);
-        if (ucg.depth == 0) {
+        if (ucg.fn_depth == 0) {
             Node **todo = ucg.pending;
             long count = ucg.pending_count;
             zero_init(ucg.pending);
@@ -2213,7 +2239,7 @@ void ura_codegen(Node *node) {
         Ucg *dest = NULL;
         if (node->token->is_rebind)
             dest = node->left->declared->token->ucg;
-        if (!node->token->is_rebind)
+        else
             dest = ucg_dest(node->left);
         if (node->left->token->type == DECLARE)
             dest->is_set = true;
@@ -2284,17 +2310,19 @@ void ura_codegen(Node *node) {
 // LLVM
 TypeRef llvm_type(Ucg *type) {
     Context ctx = ucg.ctx;
-    if (type->type == VOID)
-        return LLVMVoidTypeInContext(ctx);
-    if (type->type == ARRAY)
-        return LLVMPointerType(llvm_type(type->item_type), 0);
-    if (type->type == REF)
-        return LLVMPointerType(llvm_type(type->to_ref), 0);
-    if (type->type == STRUCT && type->lltype == NULL)
-        type->lltype = LLVMStructCreateNamed(ctx, type->name);
-    if (type->type == STRUCT)
+    // clang-format off
+    switch (type->type) {
+    case VOID:  return LLVMVoidTypeInContext(ctx);
+    case ARRAY: return LLVMPointerType(llvm_type(type->item_type), 0);
+    case REF:   return LLVMPointerType(llvm_type(type->to_ref), 0);
+    case STRUCT: {
+        if (type->lltype == NULL)
+            type->lltype = LLVMStructCreateNamed(ctx, type->name);
         return type->lltype;
-    return LLVMIntTypeInContext(ctx, type->bits);
+    }
+    default: return LLVMIntTypeInContext(ctx, type->bits);
+    }
+    // clang-format on
 }
 
 Value llvm_value(Ucg *value) {
@@ -3000,10 +3028,10 @@ int main(int ac, char **av) {
         for (int i = 0; i < ura.tokens_count; i++) {
             Token *token = ura.tokens[i];
             bool is_new_line = i == 0 || token->line != ura.tokens[i - 1]->line;
+            int shown = 0;
             if (is_new_line)
-                fnum(stdout, ura.line_width, token->line);
-            if (!is_new_line)
-                fnum(stdout, ura.line_width, 0);
+                shown = token->line;
+            fnum(stdout, ura.line_width, shown);
             print("%k\n", token);
         }
         print("\n");
@@ -3070,7 +3098,7 @@ Arena *arena_head;
 Arena *arena_curr;
 size_t heap_size;
 
-Arena *new_arena(size_t size) {
+void new_arena(size_t size) {
     Arena *new = calloc(1, sizeof(Arena));
     if (new == NULL) {
         eprint("%s:%d calloc failed\n", FILE, LINE);
@@ -3083,7 +3111,11 @@ Arena *new_arena(size_t size) {
     }
     new->size = size;
     heap_size += (sizeof(Arena) + size);
-    return new;
+    if (arena_head == NULL)
+        arena_head = new;
+    if (arena_curr != NULL)
+        arena_curr->next = new;
+    arena_curr = new;
 }
 
 void arena_reserve(size_t size) {
@@ -3092,12 +3124,7 @@ void arena_reserve(size_t size) {
     if (has_room)
         return;
 
-    Arena *new = new_arena((size + 16 - 1) / 16 * 16);
-    if (arena_head == NULL)
-        arena_head = new;
-    if (arena_curr != NULL)
-        arena_curr->next = new;
-    arena_curr = new;
+    new_arena((size + 16 - 1) / 16 * 16);
 }
 
 void *arena_alloc(size_t asked_count, size_t asked_size) {
@@ -3112,12 +3139,7 @@ void *arena_alloc(size_t asked_count, size_t asked_size) {
             size = arena_curr->size << 1;
         while (size < asked)
             size <<= 1;
-        Arena *new = new_arena(size);
-        if (arena_head == NULL)
-            arena_head = new;
-        if (arena_curr != NULL)
-            arena_curr->next = new;
-        arena_curr = new;
+        new_arena(size);
     }
     void *memory = arena_curr->buff + arena_curr->used;
     arena_curr->used += asked;
@@ -3191,10 +3213,10 @@ char *getcwd2(void) {
 
 char *home2(void) {
     char *home = getenv("HOME");
-    if (home == NULL)
-        home = getenv("USERPROFILE");
-    if (home == NULL)
-        home = ".";
+    // clang-format off
+    if (home == NULL) home = getenv("USERPROFILE");
+    if (home == NULL) home = ".";
+    // clang-format on
     return home;
 }
 
@@ -3669,6 +3691,15 @@ void fstring(ioFile out, char *text) {
     fputc('"', out);
 }
 
+char type_char(Token *token) {
+    char kind = 'i';
+    // clang-format off
+    if (token->is_uint) kind = 'u';
+    if (token->type == FLOAT) kind = 'f';
+    // clang-format on
+    return kind;
+}
+
 void ftoken(ioFile out, Token *token, int pad) {
     if (token == NULL) {
         fputs("(null token)", out);
@@ -3683,12 +3714,7 @@ void ftoken(ioFile out, Token *token, int pad) {
     bool is_number = includes(type, INT, FLOAT, NULL);
     bool cond0 = is_number && token->is_type;
     if (cond0) {
-        char kind = 'i';
-        if (token->is_uint)
-            kind = 'u';
-        if (type == FLOAT)
-            kind = 'f';
-        fprintf(out, " %c%d", kind, token->bits);
+        fprintf(out, " %c%d", type_char(token), token->bits);
         return;
     }
     if (is_number) {
@@ -3722,12 +3748,7 @@ void ftype(ioFile out, Node *type) {
         fputs("bool", out);
         return;
     }
-    char kind = 'i';
-    if (token->is_uint)
-        kind = 'u';
-    if (token->type == FLOAT)
-        kind = 'f';
-    fprintf(out, "%c%d", kind, token->bits);
+    fprintf(out, "%c%d", type_char(token), token->bits);
 }
 
 void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) {
@@ -3767,10 +3788,10 @@ void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) 
         append(kids, node->right);
 
     char *kids_indent = indent;
-    if (strcmp2(branch, "├── "))
-        kids_indent = fmt("%s│   ", indent);
-    if (strcmp2(branch, "└── "))
-        kids_indent = fmt("%s    ", indent);
+    // clang-format off
+    if (strcmp2(branch, "├── ")) kids_indent = fmt("%s│   ", indent);
+    if (strcmp2(branch, "└── ")) kids_indent = fmt("%s    ", indent);
+    // clang-format on
     for (int i = 0; i < kids_count; i++) {
         char *kid_branch = "├── ";
         if (i == kids_count - 1)
