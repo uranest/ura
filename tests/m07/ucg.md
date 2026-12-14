@@ -859,3 +859,400 @@ end
 ```ucg
 ```
 
+## 040 — for: over a struct that has operator in
+
+```ucg
+struct Range(start i32, end i32)
+proto printf(fmt i8[], ...) i32
+fn create(start i32, end i32) Range:
+    declare r Range
+    t0 = attr r, 0 i32
+    t1 = load start
+    t0 = t1
+    t2 = attr r, 1 i32
+    t3 = load end
+    t2 = t3
+    t4 = load r
+    return t4
+end
+fn operator.in(value &Range, i &i32, x &i32) u1:
+    if:
+        t0 = load value
+        t1 = attr t0, 0 i32
+        t2 = load t1
+        t3 = load i
+        t4 = load t3
+        t5 = add t2, t4
+        t6 = load value
+        t7 = attr t6, 1 i32
+        t8 = load t7
+        t9 = ge t5, t8
+    then t9:
+        return 0 u1
+    end
+    t10 = load x
+    t11 = load value
+    t12 = attr t11, 0 i32
+    t13 = load t12
+    t14 = load i
+    t15 = load t14
+    t16 = add t13, t15
+    t10 = t16
+    t17 = load i
+    t18 = load i
+    t19 = load t18
+    t20 = add t19, 1 i32
+    t17 = t20
+    return 1 u1
+end
+fn main() i32:
+    declare r Range
+    t0 = call create(0 i32, 5 i32)
+    r = t0
+    t1 = ref r
+    declare a.index i32
+    a.index = 0 i32
+    declare a i32
+    while:
+        t2 = ref a.index
+        t3 = ref a
+        t4 = call operator.in(t1, t2, t3)
+    then t4:
+        t5 = array "%d "
+        t6 = load a
+        t7 = call printf(t5, t6)
+    end
+    t8 = array "\n"
+    t9 = call printf(t8)
+    return 0 i32
+end
+```
+
+## 041 — for: over the result of a call
+
+```ucg
+struct Range(start i32, end i32)
+proto printf(fmt i8[], ...) i32
+fn create(start i32, end i32) Range:
+    declare r Range
+    t0 = attr r, 0 i32
+    t1 = load start
+    t0 = t1
+    t2 = attr r, 1 i32
+    t3 = load end
+    t2 = t3
+    t4 = load r
+    return t4
+end
+fn operator.in(value &Range, i &i32, x &i32) u1:
+    if:
+        t0 = load value
+        t1 = attr t0, 0 i32
+        t2 = load t1
+        t3 = load i
+        t4 = load t3
+        t5 = add t2, t4
+        t6 = load value
+        t7 = attr t6, 1 i32
+        t8 = load t7
+        t9 = ge t5, t8
+    then t9:
+        return 0 u1
+    end
+    t10 = load x
+    t11 = load value
+    t12 = attr t11, 0 i32
+    t13 = load t12
+    t14 = load i
+    t15 = load t14
+    t16 = add t13, t15
+    t10 = t16
+    t17 = load i
+    t18 = load i
+    t19 = load t18
+    t20 = add t19, 1 i32
+    t17 = t20
+    return 1 u1
+end
+fn main() i32:
+    t0 = call create(3 i32, 6 i32)
+    declare create.value Range
+    create.value = t0
+    t1 = ref create.value
+    declare a.index i32
+    a.index = 0 i32
+    declare a i32
+    while:
+        t2 = ref a.index
+        t3 = ref a
+        t4 = call operator.in(t1, t2, t3)
+    then t4:
+        t5 = array "%d "
+        t6 = load a
+        t7 = call printf(t5, t6)
+    end
+    t8 = array "\n"
+    t9 = call printf(t8)
+    return 0 i32
+end
+```
+
+## 042 — for: break and continue
+
+```ucg
+struct Range(start i32, end i32)
+proto printf(fmt i8[], ...) i32
+fn create(start i32, end i32) Range:
+    declare r Range
+    t0 = attr r, 0 i32
+    t1 = load start
+    t0 = t1
+    t2 = attr r, 1 i32
+    t3 = load end
+    t2 = t3
+    t4 = load r
+    return t4
+end
+fn operator.in(value &Range, i &i32, x &i32) u1:
+    if:
+        t0 = load value
+        t1 = attr t0, 0 i32
+        t2 = load t1
+        t3 = load i
+        t4 = load t3
+        t5 = add t2, t4
+        t6 = load value
+        t7 = attr t6, 1 i32
+        t8 = load t7
+        t9 = ge t5, t8
+    then t9:
+        return 0 u1
+    end
+    t10 = load x
+    t11 = load value
+    t12 = attr t11, 0 i32
+    t13 = load t12
+    t14 = load i
+    t15 = load t14
+    t16 = add t13, t15
+    t10 = t16
+    t17 = load i
+    t18 = load i
+    t19 = load t18
+    t20 = add t19, 1 i32
+    t17 = t20
+    return 1 u1
+end
+fn main() i32:
+    t0 = call create(0 i32, 10 i32)
+    declare create.value Range
+    create.value = t0
+    t1 = ref create.value
+    declare a.index i32
+    a.index = 0 i32
+    declare a i32
+    while:
+        t2 = ref a.index
+        t3 = ref a
+        t4 = call operator.in(t1, t2, t3)
+    then t4:
+        if:
+            t5 = load a
+            t6 = eq t5, 2 i32
+        then t6:
+            continue
+        end
+        if:
+            t7 = load a
+            t8 = eq t7, 5 i32
+        then t8:
+            break
+        end
+        t9 = array "%d "
+        t10 = load a
+        t11 = call printf(t9, t10)
+    end
+    t12 = array "\n"
+    t13 = call printf(t12)
+    return 0 i32
+end
+```
+
+## 043 — for: nested loops
+
+```ucg
+struct Range(start i32, end i32)
+proto printf(fmt i8[], ...) i32
+fn create(start i32, end i32) Range:
+    declare r Range
+    t0 = attr r, 0 i32
+    t1 = load start
+    t0 = t1
+    t2 = attr r, 1 i32
+    t3 = load end
+    t2 = t3
+    t4 = load r
+    return t4
+end
+fn operator.in(value &Range, i &i32, x &i32) u1:
+    if:
+        t0 = load value
+        t1 = attr t0, 0 i32
+        t2 = load t1
+        t3 = load i
+        t4 = load t3
+        t5 = add t2, t4
+        t6 = load value
+        t7 = attr t6, 1 i32
+        t8 = load t7
+        t9 = ge t5, t8
+    then t9:
+        return 0 u1
+    end
+    t10 = load x
+    t11 = load value
+    t12 = attr t11, 0 i32
+    t13 = load t12
+    t14 = load i
+    t15 = load t14
+    t16 = add t13, t15
+    t10 = t16
+    t17 = load i
+    t18 = load i
+    t19 = load t18
+    t20 = add t19, 1 i32
+    t17 = t20
+    return 1 u1
+end
+fn main() i32:
+    t0 = call create(0 i32, 2 i32)
+    declare create.value Range
+    create.value = t0
+    t1 = ref create.value
+    declare i.index i32
+    i.index = 0 i32
+    declare i i32
+    while:
+        t2 = ref i.index
+        t3 = ref i
+        t4 = call operator.in(t1, t2, t3)
+    then t4:
+        t5 = call create(0 i32, 3 i32)
+        declare create.value Range
+        create.value = t5
+        t6 = ref create.value
+        declare j.index i32
+        j.index = 0 i32
+        declare j i32
+        while:
+            t7 = ref j.index
+            t8 = ref j
+            t9 = call operator.in(t6, t7, t8)
+        then t9:
+            t10 = array "%d%d "
+            t11 = load i
+            t12 = load j
+            t13 = call printf(t10, t11, t12)
+        end
+    end
+    t14 = array "\n"
+    t15 = call printf(t14)
+    return 0 i32
+end
+```
+
+## 044 — for: the loop variable takes the type of the operator's x
+
+```ucg
+struct Range(start i32, end i32)
+proto printf(fmt i8[], ...) i32
+fn create(start i32, end i32) Range:
+    declare r Range
+    t0 = attr r, 0 i32
+    t1 = load start
+    t0 = t1
+    t2 = attr r, 1 i32
+    t3 = load end
+    t2 = t3
+    t4 = load r
+    return t4
+end
+fn operator.in(value &Range, i &i32, x &i64) u1:
+    if:
+        t0 = load value
+        t1 = attr t0, 0 i32
+        t2 = load t1
+        t3 = load i
+        t4 = load t3
+        t5 = add t2, t4
+        t6 = load value
+        t7 = attr t6, 1 i32
+        t8 = load t7
+        t9 = ge t5, t8
+    then t9:
+        return 0 u1
+    end
+    t10 = load x
+    t11 = load value
+    t12 = attr t11, 0 i32
+    t13 = load t12
+    t14 = load i
+    t15 = load t14
+    t16 = add t13, t15
+    t17 = cast t16 to i64
+    t10 = t17
+    t18 = load i
+    t19 = load i
+    t20 = load t19
+    t21 = add t20, 1 i32
+    t18 = t21
+    return 1 u1
+end
+fn main() i32:
+    declare big i64
+    big = 0 i64
+    t0 = call create(0 i32, 4 i32)
+    declare create.value Range
+    create.value = t0
+    t1 = ref create.value
+    declare a.index i32
+    a.index = 0 i32
+    declare a i64
+    while:
+        t2 = ref a.index
+        t3 = ref a
+        t4 = call operator.in(t1, t2, t3)
+    then t4:
+        t5 = load big
+        t6 = load a
+        t7 = mul t6, 1000000000 i64
+        t8 = add t5, t7
+        big = t8
+    end
+    t9 = array "%ld\n"
+    t10 = load big
+    t11 = call printf(t9, t10)
+    return 0 i32
+end
+```
+
+## 045 — for: a non-iterable value is an error
+
+```ucg
+```
+
+## 046 — for: a name is needed after for
+
+```ucg
+```
+
+## 047 — for: in is needed after the name
+
+```ucg
+```
+
+## 048 — for: a struct without operator in is an error
+
+```ucg
+```
+

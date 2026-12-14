@@ -532,3 +532,126 @@ aborting due to 1 error
 1
 ```
 
+## 040 — for: over a struct that has operator in
+
+```stdout
+0 1 2 3 4 
+```
+```stderr
+```
+```status
+0
+```
+
+## 041 — for: over the result of a call
+
+```stdout
+3 4 5 
+```
+```stderr
+```
+```status
+0
+```
+
+## 042 — for: break and continue
+
+```stdout
+0 1 3 4 
+```
+```stderr
+```
+```status
+0
+```
+
+## 043 — for: nested loops
+
+```stdout
+00 01 02 10 11 12 
+```
+```stderr
+```
+```status
+0
+```
+
+## 044 — for: the loop variable takes the type of the operator's x
+
+```stdout
+6000000000
+```
+```stderr
+```
+```status
+0
+```
+
+## 045 — for: a non-iterable value is an error
+
+```stdout
+```
+```stderr
+error: can't loop over 'i32'
+at test.ura:22:14
+   |
+22 |     for a in n:
+   |              ^
+help: add it, like: operator in (value &i32, i &i32, x &i32) bool:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 046 — for: a name is needed after for
+
+```stdout
+```
+```stderr
+error: expected a name after 'for'
+at test.ura:21:9
+   |
+21 |     for in create(0, 3):
+   |         ^^
+help: use for x in create(0, 3):
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 047 — for: in is needed after the name
+
+```stdout
+```
+```stderr
+error: expected 'in' after the loop name
+at test.ura:21:11
+   |
+21 |     for a create(0, 3):
+   |           ^^^^^^
+help: use for a in create(0, 3):
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 048 — for: a struct without operator in is an error
+
+```stdout
+```
+```stderr
+error: can't loop over 'Range'
+at test.ura:15:14
+   |
+15 |     for a in r:
+   |              ^
+help: add it, like: operator in (value &Range, i &i32, x &i32) bool:
+aborting due to 1 error
+```
+```status
+1
+```
+

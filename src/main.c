@@ -814,6 +814,25 @@ Node *parse_fn(Node *node) {
     return node;
 }
 
+Node *parse_for(Node *node) {
+    Token *token = node->token;
+    Token *name = copy_token(token, DECLARE);
+    name->name = "x";
+    if (peek(0)->type == ID) {
+        name = next();
+        name->type = DECLARE;
+    } else {
+        expect(ID, "expected a name after 'for'", " x");
+    }
+    append(node->children, new_node(name));
+    expect(IN, "expected 'in' after the loop name", " in");
+    node->right = parse_expr(0);
+    expect(DOTS, "expected ':' after the for line", ":");
+    while (inside(token->space))
+        append(node->children, parse_expr(0));
+    return node;
+}
+
 Node *parse_operator(Node *node) {
     Token *token = node->token;
     token->type = FN_DEC;
@@ -822,7 +841,7 @@ Node *parse_operator(Node *node) {
     Type type = symbol->type;
     bool is_binary = precedence[type] > 1 && precedence[type] < precedence[AS];
     bool is_logic = includes(type, AND_LIT, OR_LIT, NULL);
-    bool is_op = (is_binary && !is_logic) || base_op[type];
+    bool is_op = (is_binary && !is_logic) || base_op[type] || type == IN;
     if (!is_op) {
         ucg_token(token, "expected an operator after 'operator'");
         ucg_help("write one, like: operator + (left &Vec, right &Vec) Vec:");
@@ -832,6 +851,8 @@ Node *parse_operator(Node *node) {
     token->index = type;
     char *text = symbol->file->buff + symbol->s;
     token->name = fmt("operator%.*s", symbol->e - symbol->s, text);
+    if (type == IN)
+        token->name = "operator.in";
     return parse_fn(node);
 }
 
@@ -954,6 +975,7 @@ Node *parse_prime(void) {
         return parse_branch(node);
     }
     case LOOP: case CASE: case DEFAULT: return parse_branch(node);
+    case FOR: return parse_for(node);
     case MATCH: {
         node->left = parse_expr(0);
         expect(DOTS, "expected ':' after the value to match", ":");
@@ -1532,10 +1554,9 @@ Node *find_child(Node *scope, Type type, char *name) {
     return NULL;
 }
 
-bool fits_args(Node *fn, Node **args, int count, bool is_op) {
+bool fits_types(Node *fn, Node **args, int count, bool is_op) {
     int expected = fn->params_count;
-    bool cond0 = fn->token->is_varg && count >= expected;
-    bool ok = cond0 || expected == count;
+    bool ok = true;
     for (int j = 0; ok && j < expected && j < count; j++) {
         Node *found = args[j]->value_type;
         Node *type = fn->params[j]->data_type;
@@ -1551,6 +1572,13 @@ bool fits_args(Node *fn, Node **args, int count, bool is_op) {
         ok = cond2 || can_widen(found, type);
     }
     return ok;
+}
+
+bool fits_args(Node *fn, Node **args, int count, bool is_op) {
+    int expected = fn->params_count;
+    bool cond0 = fn->token->is_varg && count >= expected;
+    bool is_arity = cond0 || expected == count;
+    return is_arity && fits_types(fn, args, count, is_op);
 }
 
 Node *find_overload(Node *scope, char *name, Node **args, int count) {
@@ -1569,7 +1597,10 @@ Node *find_overload(Node *scope, char *name, Node **args, int count) {
     return named;
 }
 
-Node *find_operator(Type symbol, Node **args) {
+Node *find_operator(Type symbol, Node **args, int count) {
+    int size = count;
+    if (symbol == IN)
+        size = 3;
     for (int i = ura.scopes_count - 1; i >= -1; i--) {
         Node *scope = ura.tree;
         if (i >= 0)
@@ -1577,7 +1608,8 @@ Node *find_operator(Type symbol, Node **args) {
         for (int j = 0; j < scope->children_count; j++) {
             Node *fn = scope->children[j];
             bool is_op = fn->token->type == FN_DEC && fn->token->index == symbol;
-            if (is_op && fits_args(fn, args, 2, true))
+            bool is_arity = fn->params_count == size;
+            if (is_op && is_arity && fits_types(fn, args, count, true))
                 return fn;
         }
     }
@@ -1748,9 +1780,17 @@ void adapt_args(Node *node) {
     }
 }
 
+Node *new_addr(Node *arg) {
+    Node *addr = new_node(copy_token(arg->token, ADDR));
+    addr->left = arg;
+    addr->value_type = new_type(REF, 0, false);
+    addr->value_type->data_type = arg->value_type;
+    return addr;
+}
+
 void analyze_operator(Node *node) {
     Node *args[] = { node->left, node->right };
-    Node *fn = find_operator(node->token->type, args);
+    Node *fn = find_operator(node->token->type, args, 2);
     if (!assert_operator(node, fn))
         return;
     node->token->type = FN_CALL;
@@ -1762,13 +1802,8 @@ void analyze_operator(Node *node) {
         Node *type = fn->params[i]->data_type;
         bool is_ref = type->token->type == REF;
         bool takes_ref = is_ref && arg->value_type->token->type != REF;
-        if (takes_ref) {
-            Node *addr = new_node(copy_token(arg->token, ADDR));
-            addr->left = arg;
-            addr->value_type = new_type(REF, 0, false);
-            addr->value_type->data_type = arg->value_type;
-            arg = addr;
-        }
+        if (takes_ref)
+            arg = new_addr(arg);
         append(node->children, arg);
     }
     adapt_args(node);
@@ -2062,6 +2097,25 @@ void ura_analyze(Node *node) {
             node->value_type = branch_value(node)->value_type;
         break;
     }
+    case FOR: {
+        ura_analyze(node->right);
+        Node *iter = node->right;
+        Node *item = node->children[0];
+        Node *in = NULL;
+        if (iter->value_type)
+            in = find_operator(IN, &iter, 1);
+        item->data_type = new_type(INT, 32, false);
+        if (assert_loop(node, in)) {
+            node->left = in;
+            node->right = new_addr(iter);
+            item->data_type = in->params[2]->data_type->data_type;
+        }
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        exit_scope();
+        break;
+    }
     case MATCH: {
         ura_analyze(node->left);
         Node *subject = node->left->value_type;
@@ -2099,7 +2153,7 @@ void ura_analyze(Node *node) {
         for (int i = ura.scopes_count - 1; i >= 0 && !node->declared; i--) {
             Type type = ura.scopes[i]->token->type;
             bool is_match = type == MATCH && node->token->type == BRK;
-            if (type == LOOP || is_match)
+            if (includes(type, LOOP, FOR, NULL) || is_match)
                 node->declared = ura.scopes[i];
         }
         assert_jump(node);
@@ -2562,6 +2616,29 @@ void ura_codegen(Node *node) {
         ucg_bloc(ENDLOOP, head);
         break;
     }
+    case FOR: {
+        ura_codegen(node->right);
+        Node *i32 = new_type(INT, 32, false);
+        Node *item = node->children[0];
+        char *name = fmt("%s.index", item->token->name);
+        Ucg *counter = ucg_inst(VAR, name, ucg_type_of(i32), NULL);
+        ucg_inst(ASSIGN, NULL, counter, ucg_value(i32, "0"));
+        ura_codegen(item);
+        Ucg *head = ucg_bloc(LOOP, NULL);
+        node->token->ucg = head;
+        Ucg *index = ucg_inst(ADDR, NULL, counter, NULL);
+        Ucg *value = ucg_inst(ADDR, NULL, item->token->ucg, NULL);
+        Ucg *call = ucg_inst(FN_CALL, NULL, node->declared->token->ucg, NULL);
+        append(call->args, node->right->token->ucg);
+        append(call->args, index);
+        append(call->args, value);
+        Ucg *then = ucg_bloc(THEN, head);
+        then->cond = call;
+        for (int i = 1; i < node->children_count; i++)
+            ura_codegen(node->children[i]);
+        ucg_bloc(ENDLOOP, head);
+        break;
+    }
     case BRK: case CNT: {
         ucg_bloc(node->token->type, node->declared->token->ucg);
         break;
@@ -2976,6 +3053,17 @@ void assert_operation(Node *node) {
     char *op = fmt("%.*s", e - s, token->file->buff + s);
     if (!same_type(ltype, rtype))
         ucg_error(s, e, "can't apply '%s' to '%T' and '%T'", op, ltype, rtype);
+}
+
+bool assert_loop(Node *node, Node *in) {
+    Node *type = node->right->value_type;
+    if (in || type == NULL)
+        return in != NULL;
+    Token *token = node->right->token;
+    ucg_error(token->s, token->e, "can't loop over '%T'", type);
+    char *fix = "add it, like: operator in (value &%T, i &i32, x &i32) bool:";
+    ucg_help(fix, type);
+    return false;
 }
 
 bool assert_operator(Node *node, Node *fn) {
