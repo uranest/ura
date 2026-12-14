@@ -2428,3 +2428,16 @@ aborting due to 1 error
 1
 ```
 
+## 185 — operator: & between two values is bit and, alone it is an address
+
+```stdout
+and 1, or 21, xor 20
+addr 1
+nested 1
+```
+```stderr
+```
+```status
+1
+```
+

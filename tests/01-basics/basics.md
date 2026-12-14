@@ -185,6 +185,7 @@
 - 182 — literal: bool literals: declare, zero-init, bool function, reassign
 - 183 — float: a compound bitwise operator is rejected
 - 184 — functions: return at top level
+- 185 — operator: & between two values is bit and, alone it is an address
 
 ---
 
@@ -2777,5 +2778,30 @@ return 1
 
 fn main() i32:
     return 0
+```
+
+---
+
+## 185 — operator: & between two values is bit and, alone it is an address
+
+```ura
+// stdout: and 1, or 21, xor 20
+// stdout: addr 1
+// stdout: nested 1
+// expect: 1
+proto printf(fmt i8[], ...) i32
+
+fn read(n &i32) i32:
+    return n
+
+fn main() i32:
+    a i32 = 17
+    b i32 = 5
+    c i32 = a & b
+    printf($"and {c}, or {a | b}, xor {a ^ b}\n")
+    &a
+    printf($"addr {read(&b) & 3}\n")
+    printf($"nested {a & b & 3}\n")
+    return a & b
 ```
 

@@ -18,6 +18,11 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - Floats work: literals, math, compare, negate, casts, `...` argument promotion.
 - The backend follows `old.c`: `llvm_op` with four tables, `ucg_op` as the builder.
 - All `assert_*` functions are in `src/assert.c`.
+- `$"..."` format strings: built-in types by the compiler, others through `operator $`.
+  `char` prints as a letter. `String`, `io::out` / `io::err` and wide integers are in
+  `src/utils.ura`.
+- `[]` is no array; reassigning drops the old value; `a & b` is bit and.
+- LLVM features report: `LLVM_RAPPORT.md`.
 - Compiler crashes from the pending tests are fixed.
 - All suites pass except one nested-function test in `01-basics` (expected until M11).
 - M7 (core lib: Array, String, io, memory) is parked.
@@ -31,13 +36,17 @@ Deep error checks are for later (features come first).
 2. No runtime check for divide by zero or stack overflow.
 3. Storing into an item of `malloc`ed memory drops whatever bytes are there. It matters for
    a future `Array<String>`.
+4. `/` and `%` on `i256` crash LLVM 12.
+5. A function returning `"text"` or `$"..."` as `i8[]` returns freed or dead memory.
+6. `unic` prints as a number. Sized arrays `i8[40]` are not ported.
+7. The LLVM verifier is never called.
 
 ## Next
 
-Features first. `$"..."` format strings and `io` block most pending tests; the core
-library symlinks in `ura-libs/` point to `~/.ura/deps`, which does not exist here.
+Features first. Most pending tests use `use "@/core"`; the core library symlinks in
+`ura-libs/` point to `~/.ura/deps`, which does not exist here.
 
-Later: `String` inherits from the `Array<i8>` template (`struct String from Array<i8>`).
+Later: `String` inherits from the `Array<char>` template (`struct String from Array<char>`).
 This needs `from` in the compiler and `Array<T>` first.
 
 Then: M10 try/catch/throw with the memory redesign, M11 builtins and function values,

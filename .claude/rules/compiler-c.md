@@ -43,7 +43,9 @@
 
 - Less code is better. Refactoring is welcome when the result is smaller, cleaner and
   readable. Quantity is not quality.
-- Nothing hardcoded. Build reusable parts that do several jobs (tables, one builder).
+- Nothing hardcoded: no magic limits, numbers or names. Derive them from the data. If you
+  cannot, warn me before you write it.
+- Build reusable parts that do several jobs (tables, one builder).
 - Add a helper only when a block of more than 2 lines is repeated.
 - Prefer fewer complete functions over many tiny ones.
 - Write only what the current step runs. No code for later.

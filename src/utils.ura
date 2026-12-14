@@ -1,0 +1,106 @@
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto free(ptr i8[])
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+
+struct String:
+    data i8[]
+    size u64
+
+// text to String
+operator = (left &String, right i8[]):
+    left.size = strlen(right)
+    left.data = malloc(left.size + 1)
+    memcpy(left.data, right, left.size + 1)
+
+// copy of a String
+operator = (left &String, right &String):
+    left = right.data
+
+operator drop (value &String):
+    free(value.data)
+
+// String to text
+operator $ (value &String) i8[]:
+    return value.data
+
+mod io:
+    fn out(text i8[]):
+        dprintf(1, "%s", text)
+
+    fn err(text i8[]):
+        dprintf(2, "%s", text)
+
+// digits are collected right to left
+fn reversed(digits i8[], count i32, negative bool) String:
+    data i8[] = malloc(90)
+    size i32 = 0
+    if negative:
+        data[size] = '-'
+        size += 1
+
+    while count > 0:
+        count -= 1
+        data[size] = digits[count]
+        size += 1
+    data[size] = 0 as i8
+
+    text String = data
+    free(data)
+    free(digits)
+    return text
+
+operator $ (value &i128) String:
+    rest i128 = value
+    digits i8[] = malloc(80)
+    count i32 = 0
+    while True:
+        digit i32 = (rest % 10) as i32
+        if digit < 0: digit = -digit
+        digits[count] = ('0' as i32 + digit) as i8
+        count += 1
+        rest /= 10
+        if rest == 0: break
+    return reversed(digits, count, value < 0)
+
+// LLVM 12 can't divide 256 bits, so the number is cut into 8 pieces of 32 bits
+fn pieces(words u32[], negative bool) String:
+    digits i8[] = malloc(80)
+    count i32 = 0
+    more bool = True
+    while more:
+        left u64 = 0
+        more = False
+        at i32 = 7
+        while at >= 0:
+            current u64 = (left << 32) | (words[at] as u64)
+            words[at] = (current / 10) as u32
+            left = current % 10
+            if words[at] != 0: more = True
+            at -= 1
+        digits[count] = ('0' as i32 + left as i32) as i8
+        count += 1
+    return reversed(digits, count, negative)
+
+operator $ (value &u256) String:
+    rest u256 = value
+    words u32[] = [0, 0, 0, 0, 0, 0, 0, 0]
+    i i32 = 0
+    while i < 8:
+        words[i] = rest as u32
+        rest >>= 32
+        i += 1
+    return pieces(words, False)
+
+operator $ (value &i256) String:
+    rest i256 = value
+    if rest < 0: rest = -rest
+    words u32[] = [0, 0, 0, 0, 0, 0, 0, 0]
+    i i32 = 0
+    while i < 8:
+        words[i] = rest as u32
+        rest >>= 32
+        i += 1
+    return pieces(words, value < 0)

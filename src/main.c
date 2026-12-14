@@ -25,7 +25,7 @@ Keyword keywords[] = {
     // signed ints
     { "bool",     { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
     { "i1",       { .type = INT,   .is_type = true, .bits = 1 } },
-    { "char",     { .type = INT,   .is_type = true, .bits = 8 } },
+    { "char",     { .type = INT,   .is_type = true, .bits = 8, .is_char = true } },
     { "i8",       { .type = INT,   .is_type = true, .bits = 8 } },
     { "i16",      { .type = INT,   .is_type = true, .bits = 16 } },
     { "i32",      { .type = INT,   .is_type = true, .bits = 32 } },
@@ -263,6 +263,9 @@ Token *copy_token(Token *from, Type type) {
 
 int tokenize_quoted(char *buff, int s, int e) {
     char quote = buff[s];
+    bool is_format = quote == '}' || (s > 0 && buff[s - 1] == '$');
+    if (is_format)
+        quote = '"';
     int e1 = s + 1;
     char *text = NULL;
     int count = 0;
@@ -273,6 +276,11 @@ int tokenize_quoted(char *buff, int s, int e) {
         if (cond0) {
             e1 += 2;
             continue;
+        }
+        bool is_brace = is_format && buff[e1] == '{';
+        if (is_brace) {
+            e1++;
+            goto closed;
         }
         if (buff[e1] != quote) {
             e1++;
@@ -352,10 +360,32 @@ closed:
     token->bits = 8;
     if (length > 1)
         token->bits = 21;
+    token->is_char = length == 1;
 
 done:
     for (int k = s; k < e1; k++)
         ura.line += buff[k] == '\n';
+    return e1;
+}
+
+int tokenize_format(char *buff, int s, int e) {
+    new_token(FORMAT, s, s + 1);
+    new_token(LPARENT, s, s + 1);
+    int e1 = tokenize_quoted(buff, s + 1, e);
+    while (buff[e1 - 1] == '{') {
+        int close = e1 + strcspn(buff + e1, "}\n");
+        if (buff[close] != '}') {
+            char *fix = "close it on the same line, or write \\{ for a brace";
+            assert_error_at(ura.file, e1 - 1, e1, "expected '}'", fix);
+            e1 = close;
+            break;
+        }
+        new_token(COMA, e1 - 1, e1);
+        tokenize_range(e1, close);
+        new_token(COMA, close, close + 1);
+        e1 = tokenize_quoted(buff, close, e);
+    }
+    new_token(RPARENT, e1 - 1, e1);
     return e1;
 }
 
@@ -502,8 +532,8 @@ int tokenize_path(char *buff, Token *keyword, int e) {
 int tokenize_id(char *buff, int s, int e) {
     int e1 = s + 1;
     while (e1 < e) {
-        bool is_part = isalnum((unsigned char)buff[e1]) || buff[e1] == '_';
-        if (!is_part)
+        bool is_name = isalnum((unsigned char)buff[e1]) || buff[e1] == '_';
+        if (!is_name)
             break;
         e1++;
     }
@@ -600,6 +630,10 @@ void tokenize_range(int s, int e) {
             continue;
         }
 
+        if (strncmp2(buff + s, "$\"", 2)) {
+            s = tokenize_format(buff, s, e);
+            continue;
+        }
         bool cond1 = c == '"' || c == '\'';
         if (cond1) {
             s = tokenize_quoted(buff, s, e);
@@ -857,6 +891,7 @@ Node *parse_operator(Node *node) {
     bool is_word = includes(type, IN, DROP, NULL);
     bool is_op = (is_binary && !is_logic) || base_op[type] || is_word;
     is_op = is_op || type == ASSIGN;
+    is_op = is_op || type == FORMAT;
     if (!is_op) {
         char *fix = "write one, like: operator + (left &Vec, right &Vec) Vec:";
         assert_error(token, "expected an operator after 'operator'", fix);
@@ -1037,6 +1072,15 @@ Node *parse_prime(void) {
         node->left = parse_expr(precedence[MUL]);
         break;
     }
+    case FORMAT: {
+        if (peek(0)->type != LPARENT) {
+            append(node->children, parse_expr(precedence[MUL]));
+            break;
+        }
+        parse_call(node);
+        node->token->type = FORMAT;
+        break;
+    }
     case REF: {
         token->type = ADDR;
         node->left = parse_expr(precedence[MUL]);
@@ -1123,7 +1167,12 @@ Node *parse_prime(void) {
 
 Node *parse_expr(int min_op) {
     Node *left = parse_prime();
-    while (precedence[peek(0)->type] > min_op) {
+    while (true) {
+        Token *prev = ura.tokens[ura.exe_pos - 1];
+        if (peek(0)->type == REF && peek(0)->line == prev->line)
+            peek(0)->type = BAND;
+        if (precedence[peek(0)->type] <= min_op)
+            break;
         Node *node = new_node(next());
         node->left = left;
         bool is_index = node->token->type == LBRACK;
@@ -1930,6 +1979,88 @@ Node *branch_value(Node *branch) {
     return branch->children[branch->children_count - 1];
 }
 
+char *format_of(Node *type) {
+    Token *token = type->token;
+    if (token->type == ENUM)
+        return "%d";
+    if (token->type == ARRAY) {
+        Token *item = type->data_type->token;
+        bool is_text = item->type == INT && item->bits == 8;
+        if (is_text)
+            return "%s";
+        return NULL;
+    }
+    if (token->type == FLOAT) {
+        if (token->bits <= 64)
+            return "%f";
+        if (token->bits == 80)
+            return "%Lf";
+        return NULL;
+    }
+    if (token->type != INT || token->bits > 64)
+        return NULL;
+    if (token->bits == 1)
+        return "%s";
+    if (token->is_char)
+        return "%c";
+    if (token->bits > 32)
+        return token->is_uint ? "%llu" : "%lld";
+    return token->is_uint ? "%u" : "%d";
+}
+
+Node *analyze_operator_text(Token *token, Node *first) {
+    Node *value = first;
+    while (value->value_type && format_of(value->value_type) == NULL) {
+        Node *type = value->value_type;
+        Node *fn = find_operator(FORMAT, &value, 1);
+        bool is_again = false;
+        for (Node *at = value; at != first; at = at->children[0]->left)
+            is_again = is_again || at->declared == fn;
+        bool is_ref = fn && fn->params[0]->data_type->token->type == REF;
+        char *msg = fmt("'%T' has no operator '$'", type);
+        char *fix = fmt("add it, like: operator $ (value &%T) i8[]:", type);
+        if (is_again) {
+            msg = fmt("operator $ of '%T' comes back to itself", type);
+            fix = "make one of them return something else";
+        }
+        bool ok = is_ref && fn->ret_type && !is_again;
+        if (!assert_true(ok, token, msg, fix))
+            break;
+        Node *call = new_node(copy_token(token, FN_CALL));
+        call->token->name = fn->token->name;
+        call->declared = fn;
+        call->value_type = fn->ret_type;
+        append(call->children, new_addr(value));
+        value = call;
+    }
+    return value;
+}
+
+void analyze_format(Node *node) {
+    char *format = "";
+    for (int i = 0; i < node->children_count; i++) {
+        ura_analyze(node->children[i]);
+        Node *value = analyze_operator_text(node->token, node->children[i]);
+        node->children[i] = value;
+        char *conv = NULL;
+        if (value->value_type)
+            conv = format_of(value->value_type);
+        if (conv == NULL)
+            return;
+        format = fmt("%s%s", format, conv);
+        if (value->value_type->token->bits != 1)
+            node->children[i] = cast_vararg(value);
+    }
+    Node *only = node->children_count == 1 ? node->children[0] : NULL;
+    if (only && only->value_type->token->type == ARRAY) {
+        node[0] = only[0];
+        return;
+    }
+    node->token->string = format;
+    node->value_type = new_type(ARRAY, 0, false);
+    node->value_type->data_type = new_type(INT, 8, false);
+}
+
 void analyze_call(Node *node, Node *scope) {
     for (int i = 0; i < node->children_count; i++)
         ura_analyze(node->children[i]);
@@ -2123,6 +2254,7 @@ void ura_analyze(Node *node) {
     case INT: {
         Token *token = node->token;
         node->value_type = new_type(INT, token->bits, token->is_uint);
+        node->value_type->token->is_char = token->is_char;
         break;
     }
     case FLOAT: node->value_type = new_type(FLOAT, node->token->bits, false); break;
@@ -2175,6 +2307,7 @@ void ura_analyze(Node *node) {
             node->value_type = bool_type();
         break;
     }
+    case FORMAT: analyze_format(node); break;
     case CAST: {
         ura_analyze(node->left);
         node->value_type = node->right;
@@ -2541,6 +2674,10 @@ bool needs_drop(Node *type) {
 }
 
 void ucg_drop(Ucg *target, Node *type) {
+    if (type->token->type == ARRAY) {
+        ucg_inst(FREE, NULL, target, NULL);
+        return;
+    }
     Node *drop = find_drop(type);
     if (drop) {
         Ucg *self = ucg_inst(ADDR, NULL, target, NULL);
@@ -2793,6 +2930,17 @@ void ura_codegen(Node *node) {
         node->token->ucg = ucg_inst(SIZEOF, NULL, type, NULL);
         break;
     }
+    case FORMAT: {
+        for (int i = 0; i < node->children_count; i++)
+            ura_codegen(node->children[i]);
+        Ucg *text = ucg_inst(FORMAT, NULL, NULL, NULL);
+        text->value = node->token->string;
+        for (int i = 0; i < node->children_count; i++)
+            append(text->args, node->children[i]->token->ucg);
+        node->token->ucg = text;
+        ucg_add_drop(text, node->value_type);
+        break;
+    }
     case CAST: {
         ura_codegen(node->left);
         Ucg *to = ucg_type_of(node->value_type);
@@ -2971,7 +3119,7 @@ Value llvm_value(Ucg *value) {
     TypeRef type = llvm_type(value->data_type);
     if (value->data_type->type == FLOAT)
         return LLVMConstReal(type, strtod(value->value, NULL));
-    return LLVMConstInt(type, strtoull(value->value, NULL, 10), 0);
+    return LLVMConstIntOfString(type, value->value, 10);
 }
 
 bool llvm_is_float(Value value) {
@@ -3103,6 +3251,53 @@ void llvm_leave(Bloc to) {
     Bloc at = LLVMGetInsertBlock(lmb);
     if (LLVMGetBasicBlockTerminator(at) == NULL)
         LLVMBuildBr(lmb, to);
+}
+
+Value llvm_extern(char *name, TypeRef type) {
+    Value fn = LLVMGetNamedFunction(ucg.module, name);
+    if (fn == NULL)
+        fn = LLVMAddFunction(ucg.module, name, type);
+    return LLVMConstBitCast(fn, LLVMPointerType(type, 0));
+}
+
+void llvm_format(Ucg *inst) {
+    Builder lmb = ucg.builder;
+    TypeRef i32 = LLVMInt32TypeInContext(ucg.ctx);
+    TypeRef i64 = LLVMInt64TypeInContext(ucg.ctx);
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
+    TypeRef params[] = { text, i64, text };
+    TypeRef print_type = LLVMFunctionType(i32, params, 3, true);
+    TypeRef alloc_type = LLVMFunctionType(text, &i64, 1, false);
+    Value print_fn = llvm_extern("snprintf", print_type);
+    Value alloc_fn = llvm_extern("malloc", alloc_type);
+
+    int count = inst->args_count + 3;
+    Value *args = arena_alloc(count, sizeof(Value));
+    args[0] = LLVMConstNull(text);
+    args[1] = LLVMConstInt(i64, 0, 0);
+    args[2] = LLVMBuildGlobalStringPtr(lmb, inst->value, "");
+    for (int i = 0; i < inst->args_count; i++) {
+        Value value = llvm_value(inst->args[i]);
+        if (LLVMTypeOf(value) == LLVMInt1TypeInContext(ucg.ctx)) {
+            Value yes = LLVMBuildGlobalStringPtr(lmb, "True", "");
+            Value no = LLVMBuildGlobalStringPtr(lmb, "False", "");
+            value = LLVMBuildSelect(lmb, value, yes, no, "");
+        }
+        args[i + 3] = value;
+    }
+    Value size = LLVMBuildCall2(lmb, print_type, print_fn, args, count, "");
+    size = LLVMBuildAdd(lmb, size, LLVMConstInt(i32, 1, 0), "");
+    args[1] = LLVMBuildSExt(lmb, size, i64, "");
+    args[0] = LLVMBuildCall2(lmb, alloc_type, alloc_fn, &args[1], 1, "");
+    LLVMBuildCall2(lmb, print_type, print_fn, args, count, "");
+    inst->elem = args[0];
+}
+
+void llvm_free(Ucg *inst) {
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
+    TypeRef type = LLVMFunctionType(LLVMVoidTypeInContext(ucg.ctx), &text, 1, false);
+    Value value = llvm_value(inst->left);
+    LLVMBuildCall2(ucg.builder, type, llvm_extern("free", type), &value, 1, "");
 }
 
 void llvm_compile(void) {
@@ -3239,6 +3434,8 @@ void llvm_compile(void) {
             break;
         }
         case CAST: llvm_cast(inst); break;
+        case FORMAT: llvm_format(inst); break;
+        case FREE: llvm_free(inst); break;
         case IF: {
             Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
             inst->bloc = LLVMAppendBasicBlockInContext(ctx, fn, "end");
@@ -3952,6 +4149,21 @@ char *ucg_text(void) {
             else
                 fprintf(out, "[%s]", items);
             fputc('\n', out);
+            break;
+        }
+        case FORMAT: {
+            char *args = "";
+            for (int j = 0; j < inst->args_count; j++)
+                args = fmt("%s, %U", args, inst->args[j]);
+            inst->inst_index = numbers++;
+            fprintf(out, "t%lu = format ", inst->inst_index);
+            fstring(out, inst->value);
+            fprintf(out, "%s\n", args);
+            break;
+        }
+        case FREE: {
+            char *value = fmt("%U", inst->left);
+            fprintf(out, "free %s\n", value);
             break;
         }
         case ADD: case SUB: case MUL: case DIV: case MOD: case BAND: case BOR:

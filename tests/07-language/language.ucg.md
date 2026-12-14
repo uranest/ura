@@ -2546,3 +2546,223 @@ fn main() i32:
 end
 ```
 
+## 083 — operator $: a struct turns into text, through another struct too
+
+```ucg
+struct String(data i8[], size u64)
+struct Point(x i32)
+proto printf(fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn operator=(left &String, right i8[]) void:
+    if:
+        t0 = load left
+        t1 = attr t0, 0 i32
+        t2 = load t1
+        t3 = array []
+        t4 = nq t2, t3
+    then t4:
+        t5 = load left
+        t6 = attr t5, 0 i32
+        t7 = load t6
+        call free(t7)
+        t8 = load left
+        t9 = attr t8, 1 i32
+        t9 = 0 u64
+    end
+    t10 = load left
+    t11 = attr t10, 1 i32
+    t12 = load right
+    t13 = call strlen(t12)
+    t11 = t13
+    t14 = load left
+    t15 = attr t14, 0 i32
+    t16 = load left
+    t17 = attr t16, 1 i32
+    t18 = load t17
+    t19 = add t18, 1 u64
+    t20 = call malloc(t19)
+    t15 = t20
+    t21 = load left
+    t22 = attr t21, 0 i32
+    t23 = load t22
+    t24 = load right
+    t25 = load left
+    t26 = attr t25, 1 i32
+    t27 = load t26
+    t28 = add t27, 1 u64
+    t29 = call memcpy(t23, t24, t28)
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = load right
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    declare copy String
+    t4 = ref copy
+    call operator=(t4, t3)
+    t5 = load copy
+    t6 = ref t0
+    call operator.drop(t6)
+    t0 = t5
+    return
+end
+fn operator.drop(value &String) void:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    call free(t2)
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    return t2
+end
+fn operator$(value &Point) String:
+    declare text String
+    t0 = array "a point"
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    text = t2
+    t3 = load text
+    return t3
+end
+fn main() i32:
+    declare name String
+    t0 = array "ura"
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    name = t2
+    t3 = array "again"
+    declare copy String
+    t4 = ref copy
+    call operator=(t4, t3)
+    t5 = load copy
+    t6 = ref name
+    call operator.drop(t6)
+    name = t5
+    declare p Point
+    t7 = array "%s\n"
+    t8 = ref name
+    t9 = call operator$(t8)
+    t10 = call printf(t7, t9)
+    t11 = array "%s\n"
+    t12 = ref p
+    t13 = call operator$(t12)
+    declare operator$.value String
+    operator$.value = t13
+    t14 = ref operator$.value
+    t15 = call operator$(t14)
+    t16 = call printf(t11, t15)
+    t17 = ref operator$.value
+    call operator.drop(t17)
+    t18 = array "%s and %s\n"
+    t19 = ref name
+    t20 = call operator$(t19)
+    t21 = ref p
+    t22 = call operator$(t21)
+    declare operator$.value String
+    operator$.value = t22
+    t23 = ref operator$.value
+    t24 = call operator$(t23)
+    t25 = call printf(t18, t20, t24)
+    t26 = ref operator$.value
+    call operator.drop(t26)
+    t27 = array "%s\n"
+    t28 = format "%d", 5 i32
+    t29 = call printf(t27, t28)
+    free t28
+    t30 = ref name
+    call operator.drop(t30)
+    return 0 i32
+end
+```
+
+## 084 — operator $: a struct without it can't be turned into text
+
+```ucg
+```
+
+## 085 — operator $: two that call each other never end
+
+```ucg
+```
+
+## 086 — format string: built-in types, char as a letter, structs through operator $
+
+```ucg
+struct Point(name i8[])
+proto printf(fmt i8[], ...) i32
+fn operator$(value &Point) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    return t2
+end
+fn main() i32:
+    declare letter i8
+    letter = 65 i8
+    declare number i8
+    number = 65 i8
+    declare ok u1
+    ok = 1 u1
+    declare ratio f32
+    ratio = 1.5 f32
+    declare large u64
+    large = 18000000000000000000 u64
+    declare name i8[]
+    t0 = array "ura"
+    name = t0
+    declare point Point
+    t1 = attr point, 0 i32
+    t2 = array "(3, 4)"
+    t1 = t2
+    t3 = array "char "
+    t4 = load letter
+    t5 = cast t4 to i32
+    t6 = array ", i8 "
+    t7 = load number
+    t8 = cast t7 to i32
+    t9 = array ", bool "
+    t10 = load ok
+    t11 = array " "
+    t12 = load ok
+    t13 = not t12
+    t14 = array "\n"
+    t15 = format "%s%c%s%d%s%s%s%s%s", t3, t5, t6, t8, t9, t10, t11, t13, t14
+    t16 = call printf(t15)
+    free t15
+    t17 = array "float "
+    t18 = load ratio
+    t19 = cast t18 to f64
+    t20 = array ", u64 "
+    t21 = load large
+    t22 = array ", {brace}\n"
+    t23 = format "%s%f%s%llu%s", t17, t19, t20, t21, t22
+    t24 = call printf(t23)
+    free t23
+    t25 = array "point "
+    t26 = ref point
+    t27 = call operator$(t26)
+    t28 = array ", math "
+    t29 = mul 2 i32, 3 i32
+    t30 = add 1 i32, t29
+    t31 = array ", text "
+    t32 = load name
+    t33 = array "\n"
+    t34 = format "%s%s%s%d%s%s%s", t25, t27, t28, t30, t31, t32, t33
+    t35 = call printf(t34)
+    free t34
+    return 0 i32
+end
+```
+

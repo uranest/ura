@@ -84,6 +84,10 @@
 - 080 — drop: globals are dropped when main falls off its end
 - 081 — string: a String on malloc, copied, passed by ref and returned
 - 082 — drop: the old value is dropped when a variable is reassigned
+- 083 — operator $: a struct turns into text, through another struct too
+- 084 — operator $: a struct without it can't be turned into text
+- 085 — operator $: two that call each other never end
+- 086 — format string: built-in types, char as a letter, structs through operator $
 
 ---
 
@@ -1995,6 +1999,142 @@ fn main() i32:
     tag Tag = make(1)
     tag = make(2)
     printf("end\n")
+    return 0
+```
+
+---
+
+## 083 — operator $: a struct turns into text, through another struct too
+
+```ura
+// stdout: again
+// stdout: a point
+// stdout: again and a point
+// stdout: 5
+// expect: 0
+proto printf(fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto free(ptr i8[])
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+
+struct String:
+    data i8[]
+    size u64
+
+// text to String
+operator = (left &String, right i8[]):
+	if left.data != []:
+		free(left.data)
+		left.size = 0
+    left.size = strlen(right)
+    left.data = malloc(left.size + 1)
+    memcpy(left.data, right, left.size + 1)
+
+// copy of a String
+operator = (left &String, right &String):
+    left = right.data
+
+operator drop (value &String):
+    free(value.data)
+
+operator $ (value &String) i8[]:
+    return value.data
+
+struct Point:
+    x i32
+
+// Point to String, then String to i8[]
+operator $ (value &Point) String:
+    text String = "a point"
+    return text
+
+fn main() i32:
+    name String = "ura"
+    name = "again"
+    p Point
+    printf("%s\n", $(name))
+    printf("%s\n", $(p))
+    printf("%s and %s\n", $name, $p)
+    printf("%s\n", $(5))
+    return 0
+```
+
+---
+
+## 084 — operator $: a struct without it can't be turned into text
+
+```ura
+// error: 'Point' has no operator '$'
+proto printf(fmt i8[], ...) i32
+
+struct Point:
+    x i32
+
+fn main() i32:
+    p Point
+    printf("%s\n", $p)
+    return 0
+```
+
+---
+
+## 085 — operator $: two that call each other never end
+
+```ura
+// error: operator $ of 'Point' comes back to itself
+proto printf(fmt i8[], ...) i32
+
+struct Point:
+    x i32
+
+struct Line:
+    x i32
+
+operator $ (value &Point) Line:
+    line Line
+    return line
+
+operator $ (value &Line) Point:
+    point Point
+    return point
+
+fn main() i32:
+    p Point
+    printf("%s\n", $p)
+    return 0
+```
+
+---
+
+## 086 — format string: built-in types, char as a letter, structs through operator $
+
+```ura
+// stdout: char A, i8 65, bool True False
+// stdout: float 1.500000, u64 18000000000000000000, {brace}
+// stdout: point (3, 4), math 7, text ura
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+struct Point:
+    name i8[]
+
+operator $ (value &Point) i8[]:
+    return value.name
+
+fn main() i32:
+    letter char = 'A'
+    number i8 = 65
+    ok bool = True
+    ratio f32 = 1.5
+    large u64 = 18000000000000000000
+    name i8[] = "ura"
+    point Point
+    point.name = "(3, 4)"
+
+    printf($"char {letter}, i8 {number}, bool {ok} {not ok}\n")
+    printf($"float {ratio}, u64 {large}, \{brace\}\n")
+    printf($"point {point}, math {1 + 2 * 3}, text {name}\n")
     return 0
 ```
 

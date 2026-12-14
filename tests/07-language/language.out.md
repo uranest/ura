@@ -1156,3 +1156,64 @@ drop 2
 0
 ```
 
+## 083 — operator $: a struct turns into text, through another struct too
+
+```stdout
+again
+a point
+again and a point
+5
+```
+```stderr
+```
+```status
+0
+```
+
+## 084 — operator $: a struct without it can't be turned into text
+
+```stdout
+```
+```stderr
+error: 'Point' has no operator '$'
+at test.ura:9:20
+  |
+9 |     printf("%s\n", $p)
+  |                    ^
+help: add it, like: operator $ (value &Point) i8[]:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 085 — operator $: two that call each other never end
+
+```stdout
+```
+```stderr
+error: operator $ of 'Point' comes back to itself
+at test.ura:20:20
+   |
+20 |     printf("%s\n", $p)
+   |                    ^
+help: make one of them return something else
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 086 — format string: built-in types, char as a letter, structs through operator $
+
+```stdout
+char A, i8 65, bool True False
+float 1.500000, u64 18000000000000000000, {brace}
+point (3, 4), math 7, text ura
+```
+```stderr
+```
+```status
+0
+```
+

@@ -3122,3 +3122,61 @@ end
 ```ucg
 ```
 
+## 185 — operator: & between two values is bit and, alone it is an address
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn read(n &i32) i32:
+    t0 = load n
+    t1 = load t0
+    return t1
+end
+fn main() i32:
+    declare a i32
+    a = 17 i32
+    declare b i32
+    b = 5 i32
+    declare c i32
+    t0 = load a
+    t1 = load b
+    t2 = and t0, t1
+    c = t2
+    t3 = array "and "
+    t4 = load c
+    t5 = array ", or "
+    t6 = load a
+    t7 = load b
+    t8 = or t6, t7
+    t9 = array ", xor "
+    t10 = load a
+    t11 = load b
+    t12 = xor t10, t11
+    t13 = array "\n"
+    t14 = format "%s%d%s%d%s%d%s", t3, t4, t5, t8, t9, t12, t13
+    t15 = call printf(t14)
+    free t14
+    t16 = ref a
+    t17 = array "addr "
+    t18 = ref b
+    t19 = call read(t18)
+    t20 = and t19, 3 i32
+    t21 = array "\n"
+    t22 = format "%s%d%s", t17, t20, t21
+    t23 = call printf(t22)
+    free t22
+    t24 = array "nested "
+    t25 = load a
+    t26 = load b
+    t27 = and t25, t26
+    t28 = and t27, 3 i32
+    t29 = array "\n"
+    t30 = format "%s%d%s", t24, t28, t29
+    t31 = call printf(t30)
+    free t30
+    t32 = load a
+    t33 = load b
+    t34 = and t32, t33
+    return t34
+end
+```
+
