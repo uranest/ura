@@ -221,7 +221,7 @@ char *code_words[] = {
     "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
     "and", "or", "xor", "shl", "shr", "not", "neg",
     "if", "then", "elif", "else", "while", "break", "continue",
-    "call", "proto", "define", "ret", "array", "access", "ref", NULL,
+    "call", "proto", "define", "ret", "array", "access", "ref", "global", NULL,
     // clang-format on
 };
 
@@ -822,12 +822,52 @@ Node *parse_expr(int min_op) {
     return left;
 }
 
+Node *new_main(void) {
+    Token *token = arena_alloc(1, sizeof(Token));
+    token->type = FN_DEC;
+    token->name = "main";
+    token->file = ura.file;
+    token->line = 1;
+    Node *entry = new_node(token);
+    entry->ret_type = new_type(INT, 32, false);
+    return entry;
+}
+
 void ura_parse(void) {
     Token *root = new_token(SCOPE, 0, 0);
     root->name = "ura-scope";
     ura.tree = new_node(root);
     while (peek(0)->type != LAST)
         append(ura.tree->children, parse_expr(0));
+
+    Node *entry = find_fn("main");
+    Node *init = new_main();
+    int count = 0;
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *child = ura.tree->children[i];
+        Node *decl = child;
+        if (child->token->type == ASSIGN)
+            decl = child->left;
+        bool is_fn = includes(child->token->type, FN_DEC, PROTO, NULL);
+        if (is_fn)
+            ura.tree->children[count++] = child;
+        if (!is_fn)
+            append(init->children, child);
+        if (!is_fn && decl->token->type == DECLARE)
+            ura.tree->children[count++] = decl;
+    }
+    ura.tree->children_count = count;
+    if (entry == NULL && init->children_count) {
+        append(ura.tree->children, init);
+        return;
+    }
+    if (entry == NULL)
+        return;
+    for (int i = 0; i < entry->children_count; i++)
+        append(init->children, entry->children[i]);
+    entry->children = init->children;
+    entry->children_count = init->children_count;
+    entry->children_size = init->children_size;
 }
 
 void enter_scope(Node *node) {
@@ -880,6 +920,13 @@ Node *find_declare(char *name) {
             if (cond0)
                 return child;
         }
+    }
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *child = ura.tree->children[i];
+        bool is_same = child->token->type == DECLARE;
+        bool cond1 = is_same && strcmp2(child->token->name, name);
+        if (cond1)
+            return child;
     }
     return NULL;
 }
@@ -950,6 +997,10 @@ void ura_analyze(Node *node) {
     // clang-format off
     switch (node->token->type) {
     case SCOPE: {
+        for (int i = 0; i < node->children_count; i++) {
+            if (node->children[i]->token->type == DECLARE)
+                ura_analyze(node->children[i]);
+        }
         for (int i = 0; i < node->children_count; i++)
             ura_analyze(node->children[i]);
         break;
@@ -1224,6 +1275,14 @@ Ucg *ucg_dest(Node *left) {
     return ucg_access(left->left->token->ucg, left->right->token->ucg);
 }
 
+Ucg *ucg_global(char *name, Ucg *type) {
+    Ucg *new = ucg_new(GLOBAL);
+    new->name = name;
+    new->data_type = type;
+    append(ucg.insts, new);
+    return new;
+}
+
 Ucg *ucg_var(char *name, Ucg *type) {
     Ucg *new = ucg_new(VAR);
     new->name = name;
@@ -1319,6 +1378,10 @@ void ura_codegen(Node *node) {
             bool is_fn = includes(child->token->type, FN_DEC, PROTO, NULL);
             if (is_fn)
                 child->token->ucg = ucg_decl(child);
+            if (child->token->type == DECLARE) {
+                Ucg *type = ucg_type_of(child->data_type);
+                child->token->ucg = ucg_global(child->token->name, type);
+            }
         }
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
@@ -1378,6 +1441,8 @@ void ura_codegen(Node *node) {
         break;
     }
     case DECLARE: {
+        if (node->token->ucg)
+            break;
         node->token->ucg = ucg_var(node->token->name, ucg_type_of(node->data_type));
         break;
     }
@@ -1477,6 +1542,8 @@ void ura_codegen(Node *node) {
             dest = node->left->declared->token->ucg;
         if (!node->token->is_rebind)
             dest = ucg_dest(node->left);
+        if (node->left->token->type == DECLARE)
+            dest->is_set = true;
         ura_codegen(node->right);
         ucg_assign(dest, node->right->token->ucg);
         break;
@@ -1656,8 +1723,17 @@ void llvm_compile(void) {
             inst->elem = LLVMBuildInBoundsGEP2(lmb, type, slot, path, 2, "");
             break;
         }
+        case GLOBAL: {
+            TypeRef type = llvm_type(inst->data_type);
+            inst->elem = LLVMAddGlobal(mod, type, inst->name);
+            LLVMSetInitializer(inst->elem, LLVMConstNull(type));
+            break;
+        }
         case VAR: {
-            inst->elem = LLVMBuildAlloca(lmb, llvm_type(inst->data_type), inst->name);
+            TypeRef type = llvm_type(inst->data_type);
+            inst->elem = LLVMBuildAlloca(lmb, type, inst->name);
+            if (!inst->is_set)
+                LLVMBuildStore(lmb, LLVMConstNull(type), inst->elem);
             break;
         }
         case ASSIGN: {
@@ -2568,6 +2644,11 @@ char *ucg_text(void) {
             fputc('\n', out);
             break;
         }
+        case GLOBAL: {
+            char *vtype = fmt("%U", inst->data_type);
+            fprintf(out, "global %s %s\n", inst->name, vtype);
+            break;
+        }
         case VAR: {
             char *vtype = fmt("%U", inst->data_type);
             fprintf(out, "declare %s %s\n", inst->name, vtype);
@@ -2725,7 +2806,7 @@ void fucg(ioFile out, Ucg *ucg) {
         fputc(']', out);
         return;
     } // clang-format off
-    case VAR: case PARAM: case FN_DEC: fputs(ucg->name, out); return;
+    case VAR: case GLOBAL: case PARAM: case FN_DEC: fputs(ucg->name, out); return;
     case VAL_CREATE: { // clang-format on
         fprintf(out, "%s ", ucg->value);
         fucg(out, ucg->data_type);

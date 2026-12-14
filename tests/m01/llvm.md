@@ -100,8 +100,11 @@ entry:
 define i32 @main() {
 entry:
   %x = alloca i32, align 4
+  store i32 0, i32* %x, align 4
   %b = alloca i1, align 1
+  store i1 false, i1* %b, align 1
   %c = alloca i8, align 1
+  store i8 0, i8* %c, align 1
   %b1 = load i1, i1* %b, align 1
   %c2 = load i8, i8* %c, align 1
   %0 = icmp ne i8 %c2, 0
@@ -360,6 +363,7 @@ end:                                              ; preds = %loop
 define i32 @main() {
 entry:
   %flag = alloca i1, align 1
+  store i1 false, i1* %flag, align 1
   %flag1 = load i1, i1* %flag, align 1
   br i1 %flag1, label %then, label %end
 
@@ -725,6 +729,7 @@ end:                                              ; preds = %loop
 define i32 @main() {
 entry:
   %c = alloca i8, align 1
+  store i8 0, i8* %c, align 1
   %c1 = load i8, i8* %c, align 1
   %0 = icmp eq i8 %c1, 0
   br i1 %0, label %then, label %end
@@ -2391,6 +2396,39 @@ entry:
 ## 069 — global scope: a global variable changed by a function
 
 ```llvm
+@count = global i32 0
+
+define void @tick() {
+entry:
+  %count = load i32, i32* @count, align 4
+  %0 = add i32 %count, 1
+  store i32 %0, i32* @count, align 4
+  ret void
+}
+
+define i32 @main() {
+entry:
+  store i32 0, i32* @count, align 4
+  %i = alloca i32, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %then, %entry
+  %i1 = load i32, i32* %i, align 4
+  %0 = icmp slt i32 %i1, 4
+  br i1 %0, label %then, label %end
+
+then:                                             ; preds = %loop
+  call void @tick()
+  %i2 = load i32, i32* %i, align 4
+  %1 = add i32 %i2, 1
+  store i32 %1, i32* %i, align 4
+  br label %loop
+
+end:                                              ; preds = %loop
+  %count = load i32, i32* @count, align 4
+  ret i32 %count
+}
 ```
 
 ## 070 — crazy: mutual recursion, used before it's declared
@@ -2919,11 +2957,141 @@ end10:                                            ; preds = %loop
 ## 079 — crazy: script: a global counts recursive calls
 
 ```llvm
+@calls = global i32 0
+@r = global i32 0
+
+declare i32 @printf(i8*, ...)
+
+define i32 @fib(i32 %0) {
+entry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %calls = load i32, i32* @calls, align 4
+  %1 = add i32 %calls, 1
+  store i32 %1, i32* @calls, align 4
+  %n1 = load i32, i32* %n, align 4
+  %2 = icmp slt i32 %n1, 2
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %entry
+  %n2 = load i32, i32* %n, align 4
+  ret i32 %n2
+
+end:                                              ; preds = %entry
+  %n3 = load i32, i32* %n, align 4
+  %3 = sub i32 %n3, 1
+  %4 = call i32 @fib(i32 %3)
+  %n4 = load i32, i32* %n, align 4
+  %5 = sub i32 %n4, 2
+  %6 = call i32 @fib(i32 %5)
+  %7 = add i32 %4, %6
+  ret i32 %7
+}
+
+define i32 @main() {
+entry:
+  store i32 0, i32* @calls, align 4
+  %0 = call i32 @fib(i32 10)
+  store i32 %0, i32* @r, align 4
+  %1 = alloca [7 x i8], align 1
+  %2 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 0
+  store i8 37, i8* %2, align 1
+  %3 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 1
+  store i8 100, i8* %3, align 1
+  %4 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 2
+  store i8 32, i8* %4, align 1
+  %5 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 3
+  store i8 37, i8* %5, align 1
+  %6 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 4
+  store i8 100, i8* %6, align 1
+  %7 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 5
+  store i8 10, i8* %7, align 1
+  %8 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 6
+  store i8 0, i8* %8, align 1
+  %9 = getelementptr inbounds [7 x i8], [7 x i8]* %1, i32 0, i32 0
+  %r = load i32, i32* @r, align 4
+  %calls = load i32, i32* @calls, align 4
+  %10 = call i32 (i8*, ...) @printf(i8* %9, i32 %r, i32 %calls)
+  %calls1 = load i32, i32* @calls, align 4
+  ret i32 %calls1
+}
 ```
 
 ## 080 — crazy: script: nested loops with continue and break at file level
 
 ```llvm
+@found = global i32 0
+@i = global i32 0
+
+define i32 @main() {
+entry:
+  store i32 -1, i32* @found, align 4
+  store i32 0, i32* @i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end16, %then4, %entry
+  %i = load i32, i32* @i, align 4
+  %0 = icmp slt i32 %i, 10
+  br i1 %0, label %then, label %end
+
+then:                                             ; preds = %loop
+  %i1 = load i32, i32* @i, align 4
+  %1 = add i32 %i1, 1
+  store i32 %1, i32* @i, align 4
+  %i3 = load i32, i32* @i, align 4
+  %2 = srem i32 %i3, 2
+  %3 = icmp eq i32 %2, 0
+  br i1 %3, label %then4, label %end2
+
+then4:                                            ; preds = %then
+  br label %loop
+
+end2:                                             ; preds = %then
+  %j = alloca i32, align 4
+  store i32 0, i32* %j, align 4
+  br label %loop5
+
+loop5:                                            ; preds = %end9, %end2
+  %j7 = load i32, i32* %j, align 4
+  %4 = icmp slt i32 %j7, 10
+  br i1 %4, label %then8, label %end6
+
+then8:                                            ; preds = %loop5
+  %i10 = load i32, i32* @i, align 4
+  %j11 = load i32, i32* %j, align 4
+  %5 = mul i32 %i10, %j11
+  %6 = icmp eq i32 %5, 21
+  br i1 %6, label %then12, label %end9
+
+then12:                                           ; preds = %then8
+  %i13 = load i32, i32* @i, align 4
+  %7 = mul i32 %i13, 10
+  %j14 = load i32, i32* %j, align 4
+  %8 = add i32 %7, %j14
+  store i32 %8, i32* @found, align 4
+  br label %end6
+
+end9:                                             ; preds = %then8
+  %j15 = load i32, i32* %j, align 4
+  %9 = add i32 %j15, 1
+  store i32 %9, i32* %j, align 4
+  br label %loop5
+
+end6:                                             ; preds = %then12, %loop5
+  %found = load i32, i32* @found, align 4
+  %10 = icmp ne i32 %found, -1
+  br i1 %10, label %then17, label %end16
+
+then17:                                           ; preds = %end6
+  br label %end
+
+end16:                                            ; preds = %end6
+  br label %loop
+
+end:                                              ; preds = %then17, %loop
+  %found18 = load i32, i32* @found, align 4
+  ret i32 %found18
+}
 ```
 
 ## 081 — if: inline statement, else on the same line
@@ -2961,6 +3129,7 @@ entry:
   %b = alloca i32, align 4
   store i32 10, i32* %b, align 4
   %if.3 = alloca i32, align 4
+  store i32 0, i32* %if.3, align 4
   %b1 = load i32, i32* %b, align 4
   %0 = icmp eq i32 %b1, 10
   br i1 %0, label %then, label %else
@@ -2990,6 +3159,7 @@ entry:
   store i32 1, i32* %b, align 4
   %x = alloca i32, align 4
   %if.6 = alloca i32, align 4
+  store i32 0, i32* %if.6, align 4
   %a1 = load i32, i32* %a, align 4
   %0 = icmp eq i32 %a1, 1
   br i1 %0, label %then, label %elif

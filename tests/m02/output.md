@@ -405,3 +405,25 @@ a = 1, b = 9
 92
 ```
 
+## 042 — crazy: print a number in hex with as
+
+```stdout
+0000beef
+```
+```stderr
+```
+```status
+98
+```
+
+## 043 — crazy: a string builder on a global buffer
+
+```stdout
+x=1234, y=7
+```
+```stderr
+```
+```status
+12
+```
+

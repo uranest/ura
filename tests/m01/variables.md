@@ -69,6 +69,7 @@
 - 066 — proto: printf in a loop
 - 067 — proto: proto function
 - 068 — proto: escaped characters
+- 069 — global scope: a global variable changed by a function
 - 070 — crazy: mutual recursion, used before it's declared
 - 071 — crazy: gcd, printf with many arguments
 - 072 — crazy: collatz: a parameter changed in a loop
@@ -78,6 +79,8 @@
 - 076 — crazy: negative numbers: signed / and %
 - 077 — crazy: ackermann: deep recursion, a call as an argument
 - 078 — crazy: one name declared in sibling blocks
+- 079 — crazy: script: a global counts recursive calls
+- 080 — crazy: script: nested loops with continue and break at file level
 - 081 — if: inline statement, else on the same line
 - 082 — if: an if as the returned value
 - 083 — if: an if value with elif
@@ -1132,6 +1135,25 @@ fn main() i32:
 
 ---
 
+## 069 — global scope: a global variable changed by a function
+
+```ura
+// expect: 4
+count i32 = 0
+
+fn tick():
+    count += 1
+
+fn main() i32:
+    i i32 = 0
+    while i < 4:
+        tick()
+        i += 1
+    return count
+```
+
+---
+
 ## 070 — crazy: mutual recursion, used before it's declared
 
 ```ura
@@ -1299,6 +1321,48 @@ fn main() i32:
         r += z
         i += 1
     return r
+```
+
+---
+
+## 079 — crazy: script: a global counts recursive calls
+
+```ura
+// stdout: 55 177
+// expect: 177
+proto printf(fmt i8[], ...) i32
+
+calls i32 = 0
+
+fn fib(n i32) i32:
+    calls += 1
+    if n < 2: return n
+    return fib(n - 1) + fib(n - 2)
+
+r i32 = fib(10)
+printf("%d %d\n", r, calls)
+return calls
+```
+
+---
+
+## 080 — crazy: script: nested loops with continue and break at file level
+
+```ura
+// expect: 37
+found i32 = -1
+i i32 = 0
+while i < 10:
+    i += 1
+    if i % 2 == 0: continue
+    j i32 = 0
+    while j < 10:
+        if i * j == 21:
+            found = i * 10 + j
+            break
+        j += 1
+    if found != -1: break
+return found
 ```
 
 ---

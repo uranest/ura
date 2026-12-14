@@ -1553,3 +1553,142 @@ fn main() i32:
 end
 ```
 
+## 042 — crazy: print a number in hex with as
+
+```ucg
+global buf i8[]
+proto printf(fmt i8[], ...) i32
+fn hex_digit(n i32) i8:
+    if:
+        t0 = load n
+        t1 = lt t0, 10 i32
+    then t1:
+        t2 = cast 48 i8 to i32
+        t3 = load n
+        t4 = add t2, t3
+        t5 = cast t4 to i8
+        return t5
+    end
+    t6 = cast 97 i8 to i32
+    t7 = load n
+    t8 = add t6, t7
+    t9 = sub t8, 10 i32
+    t10 = cast t9 to i8
+    return t10
+end
+fn to_hex(n i32, out i8[]) void:
+    declare i i32
+    i = 7 i32
+    while:
+        t0 = load i
+        t1 = ge t0, 0 i32
+    then t1:
+        t2 = load out
+        t3 = load i
+        t4 = access t2, t3
+        t5 = load n
+        t6 = mod t5, 16 i32
+        t7 = call hex_digit(t6)
+        t4 = t7
+        t8 = load n
+        t9 = div t8, 16 i32
+        n = t9
+        t10 = load i
+        t11 = sub t10, 1 i32
+        i = t11
+    end
+    t12 = load out
+    t13 = access t12, 8 i32
+    t13 = 0 i8
+    return
+end
+fn main() i32:
+    t0 = array "........."
+    buf = t0
+    t1 = load buf
+    call to_hex(48879 i32, t1)
+    t2 = array "%s\n"
+    t3 = load buf
+    t4 = call printf(t2, t3)
+    t5 = load buf
+    t6 = access t5, 4 i32
+    t7 = load t6
+    t8 = cast t7 to i32
+    return t8
+end
+```
+
+## 043 — crazy: a string builder on a global buffer
+
+```ucg
+global out i8[]
+global len i32
+proto printf(fmt i8[], ...) i32
+fn put(c i8) void:
+    t0 = load out
+    t1 = load len
+    t2 = access t0, t1
+    t3 = load c
+    t2 = t3
+    t4 = load len
+    t5 = add t4, 1 i32
+    len = t5
+    return
+end
+fn put_num(n i32) void:
+    if:
+        t0 = load n
+        t1 = ge t0, 10 i32
+    then t1:
+        t2 = load n
+        t3 = div t2, 10 i32
+        call put_num(t3)
+    end
+    t4 = cast 48 i8 to i32
+    t5 = load n
+    t6 = mod t5, 10 i32
+    t7 = add t4, t6
+    t8 = cast t7 to i8
+    call put(t8)
+    return
+end
+fn put_str(s i8[]) void:
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load s
+        t1 = load i
+        t2 = access t0, t1
+        t3 = load t2
+        t4 = nq t3, 0 i8
+    then t4:
+        t5 = load s
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load t7
+        call put(t8)
+        t9 = load i
+        t10 = add t9, 1 i32
+        i = t10
+    end
+    return
+end
+fn main() i32:
+    t0 = array "                                "
+    out = t0
+    len = 0 i32
+    t1 = array "x="
+    call put_str(t1)
+    call put_num(1234 i32)
+    t2 = array ", y="
+    call put_str(t2)
+    call put_num(7 i32)
+    call put(0 i8)
+    t3 = array "%s\n"
+    t4 = load out
+    t5 = call printf(t3, t4)
+    t6 = load len
+    return t6
+end
+```
+

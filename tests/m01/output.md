@@ -689,16 +689,9 @@ tab	here
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+4
 ```
 
 ## 070 — crazy: mutual recursion, used before it's declared
@@ -795,18 +788,12 @@ error: aborting due to 1 error
 ## 079 — crazy: script: a global counts recursive calls
 
 ```stdout
+55 177
 ```
 ```stderr
-error: can't find @/core
-at test.ura:3:5
-  |
-3 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+177
 ```
 
 ## 080 — crazy: script: nested loops with continue and break at file level
@@ -814,16 +801,9 @@ error: aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find @/core
-at test.ura:2:5
-  |
-2 | use "@/core"
-  |     ^^^^^^^^
-help: check the path
-error: aborting due to 1 error
 ```
 ```status
-1
+37
 ```
 
 ## 081 — if: inline statement, else on the same line

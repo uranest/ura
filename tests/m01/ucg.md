@@ -1679,6 +1679,29 @@ end
 ## 069 — global scope: a global variable changed by a function
 
 ```ucg
+global count i32
+fn tick() void:
+    t0 = load count
+    t1 = add t0, 1 i32
+    count = t1
+    return
+end
+fn main() i32:
+    count = 0 i32
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = lt t0, 4 i32
+    then t1:
+        call tick()
+        t2 = load i
+        t3 = add t2, 1 i32
+        i = t3
+    end
+    t4 = load count
+    return t4
+end
 ```
 
 ## 070 — crazy: mutual recursion, used before it's declared
@@ -2089,11 +2112,97 @@ end
 ## 079 — crazy: script: a global counts recursive calls
 
 ```ucg
+global calls i32
+global r i32
+proto printf(fmt i8[], ...) i32
+fn fib(n i32) i32:
+    t0 = load calls
+    t1 = add t0, 1 i32
+    calls = t1
+    if:
+        t2 = load n
+        t3 = lt t2, 2 i32
+    then t3:
+        t4 = load n
+        return t4
+    end
+    t5 = load n
+    t6 = sub t5, 1 i32
+    t7 = call fib(t6)
+    t8 = load n
+    t9 = sub t8, 2 i32
+    t10 = call fib(t9)
+    t11 = add t7, t10
+    return t11
+end
+fn main() i32:
+    calls = 0 i32
+    t0 = call fib(10 i32)
+    r = t0
+    t1 = array "%d %d\n"
+    t2 = load r
+    t3 = load calls
+    t4 = call printf(t1, t2, t3)
+    t5 = load calls
+    return t5
+end
 ```
 
 ## 080 — crazy: script: nested loops with continue and break at file level
 
 ```ucg
+global found i32
+global i i32
+fn main() i32:
+    found = -1 i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = lt t0, 10 i32
+    then t1:
+        t2 = load i
+        t3 = add t2, 1 i32
+        i = t3
+        if:
+            t4 = load i
+            t5 = mod t4, 2 i32
+            t6 = eq t5, 0 i32
+        then t6:
+            continue
+        end
+        declare j i32
+        j = 0 i32
+        while:
+            t7 = load j
+            t8 = lt t7, 10 i32
+        then t8:
+            if:
+                t9 = load i
+                t10 = load j
+                t11 = mul t9, t10
+                t12 = eq t11, 21 i32
+            then t12:
+                t13 = load i
+                t14 = mul t13, 10 i32
+                t15 = load j
+                t16 = add t14, t15
+                found = t16
+                break
+            end
+            t17 = load j
+            t18 = add t17, 1 i32
+            j = t18
+        end
+        if:
+            t19 = load found
+            t20 = nq t19, -1 i32
+        then t20:
+            break
+        end
+    end
+    t21 = load found
+    return t21
+end
 ```
 
 ## 081 — if: inline statement, else on the same line
