@@ -785,7 +785,7 @@ Node *parse_macro_error(Node *node) {
 Node *parse_call(Node *node) {
     node->token->type = FN_CALL;
     next();
-    while (peek(0)->type != RPARENT && peek(0)->type != LAST) {
+    while (!includes(peek(0)->type, RPARENT, LAST, NULL)) {
         append(node->children, parse_expr(0));
         if (peek(0)->type != COMA)
             break;
@@ -810,16 +810,6 @@ Node *parse_fn(Node *node) {
     while (inside(token->space))
         append(node->children, parse_expr(0));
     return node;
-}
-
-void parse_body(Node *node) {
-    Token *dots = ura.tokens[ura.exe_pos - 1];
-    while (peek(0)->line == dots->line && !includes(peek(0)->type, ELIF, ELSE, NULL))
-        append(node->children, parse_expr(0));
-    if (node->children_count)
-        return;
-    while (inside(node->token->space))
-        append(node->children, parse_expr(0));
 }
 
 Node *parse_scope(Node *node, char *kind) {
@@ -859,14 +849,22 @@ Node *parse_branch(Node *node) {
     if (token->type != ELSE)
         node->cond = parse_expr(0);
     expect(DOTS, "expected ':' after the condition", ":");
-    parse_body(node);
-    Type type = peek(0)->type;
-    bool cond0 = type == ELIF || type == ELSE;
-    bool cond1 = token->type == IF || token->type == ELIF;
-    bool same_space = peek(0)->space == token->space;
-    bool same_line = peek(0)->line == token->line;
-    bool cond2 = cond0 && cond1 && (same_space || same_line);
-    if (cond2)
+    Token *dots = ura.tokens[ura.exe_pos - 1];
+    while (true) {
+        bool cond0 = peek(0)->line == dots->line;
+        bool cond1 = !includes(peek(0)->type, ELIF, ELSE, NULL);
+        if (!cond0 || !cond1)
+            break;
+        append(node->children, parse_expr(0));
+    }
+    bool is_inline = node->children_count > 0;
+    while (!is_inline && inside(token->space))
+        append(node->children, parse_expr(0));
+    Token *head = peek(0);
+    bool same_place = head->space == token->space || head->line == token->line;
+    bool cond0 = includes(head->type, ELIF, ELSE, NULL) && same_place;
+    bool cond1 = cond0 && includes(token->type, IF, ELIF, NULL);
+    if (cond1)
         node->next = parse_branch(new_node(next()));
     return node;
 }
@@ -930,7 +928,7 @@ Node *parse_prime(void) {
     }
     case LBRACK: {
         token->type = ARRAY_VALUE;
-        while (peek(0)->type != RBRACK && peek(0)->type != LAST) {
+        while (!includes(peek(0)->type, RBRACK, LAST, NULL)) {
             append(node->children, parse_expr(0));
             if (peek(0)->type != COMA)
                 break;
@@ -990,19 +988,6 @@ Node *parse_prime(void) {
     return node;
 }
 
-Node *parse_method(Node *dot) {
-    Node *call = dot->right;
-    call->token->is_method = true;
-    Token *token = copy_token(dot->token, ADDR);
-    Node *receiver = new_node(token);
-    receiver->left = dot->left;
-    append(call->children, receiver);
-    for (int i = call->children_count - 1; i > 0; i--)
-        call->children[i] = call->children[i - 1];
-    call->children[0] = receiver;
-    return call;
-}
-
 Node *parse_expr(int min_op) {
     Node *left = parse_prime();
     while (precedence[peek(0)->type] > min_op) {
@@ -1019,20 +1004,18 @@ Node *parse_expr(int min_op) {
         bool is_dot = node->token->type == DOT;
         bool is_method = is_dot && node->right->token->type == FN_CALL;
         left = node;
-        if (is_method)
-            left = parse_method(node);
+        if (is_method) {
+            left = node->right;
+            left->token->is_method = true;
+            Node *receiver = new_node(copy_token(node->token, ADDR));
+            receiver->left = node->left;
+            append(left->children, receiver);
+            for (int i = left->children_count - 1; i > 0; i--)
+                left->children[i] = left->children[i - 1];
+            left->children[0] = receiver;
+        }
     }
     return left;
-}
-
-Node *new_main(void) {
-    Token *token = copy_token(NULL, FN_DEC);
-    token->name = "main";
-    token->file = ura.file;
-    token->line = 1;
-    Node *entry = new_node(token);
-    entry->ret_type = new_type(INT, 32, false);
-    return entry;
 }
 
 void hoist_inits(Node *module, Node *init) {
@@ -1205,7 +1188,7 @@ Node *find_template(char *name) {
         for (int j = 0; j + 1 < template->children_count; j++) {
             Token *head = template->children[j]->token;
             Token *declared = template->children[j + 1]->token;
-            bool is_decl = head->type == STRUCT || head->type == FN_DEC;
+            bool is_decl = includes(head->type, STRUCT, FN_DEC, NULL);
             bool cond0 = is_decl && head->space == space && declared->type == ID;
             if (cond0 && strcmp2(declared->name, name))
                 return template;
@@ -1338,8 +1321,13 @@ void ura_parse(void) {
         append(ura.tree->children, parse_expr(0));
     }
 
-    Node *entry = find_fn("main");
-    Node *init = new_main();
+    Node *entry = find_child(ura.tree, FN_DEC, "main");
+    Token *main_token = copy_token(NULL, FN_DEC);
+    main_token->name = "main";
+    main_token->file = ura.file;
+    main_token->line = 1;
+    Node *init = new_node(main_token);
+    init->ret_type = new_type(INT, 32, false);
     int count = 0;
     for (int i = 0; i < ura.tree->children_count; i++) {
         Node *child = ura.tree->children[i];
@@ -1423,17 +1411,6 @@ Node *find_scope(Type type) {
     return NULL;
 }
 
-Node *find_fn(char *name) {
-    for (int i = 0; i < ura.tree->children_count; i++) {
-        Node *child = ura.tree->children[i];
-        bool is_fn = includes(child->token->type, FN_DEC, PROTO, NULL);
-        bool cond0 = is_fn && strcmp2(child->token->name, name);
-        if (cond0)
-            return child;
-    }
-    return NULL;
-}
-
 Node *find_declare(char *name) {
     for (int i = ura.scopes_count - 1; i >= 0; i--) {
         Node *scope = ura.scopes[i];
@@ -1456,14 +1433,7 @@ Node *find_declare(char *name) {
                 return child;
         }
     }
-    for (int i = 0; i < ura.tree->children_count; i++) {
-        Node *child = ura.tree->children[i];
-        bool is_same = child->token->type == DECLARE;
-        bool cond1 = is_same && strcmp2(child->token->name, name);
-        if (cond1)
-            return child;
-    }
-    return NULL;
+    return find_child(ura.tree, DECLARE, name);
 }
 
 Node *find_child(Node *scope, Type type, char *name) {
@@ -2028,14 +1998,6 @@ void ucg_module(Node *node, char *prefix) {
     }
 }
 
-void ucg_flush(void) {
-    Node **todo = ucg.pending;
-    long count = ucg.pending_count;
-    zero_init(ucg.pending);
-    for (long i = 0; i < count; i++)
-        ura_codegen(todo[i]);
-}
-
 void ucg_end(Ucg *fn) {
     Ucg *last = ucg.insts[ucg.insts_count - 1];
     if (last->type != RETURN) {
@@ -2136,8 +2098,13 @@ void ura_codegen(Node *node) {
             ura_codegen(node->children[i]);
         ucg.depth--;
         ucg_end(node->token->ucg);
-        if (ucg.depth == 0)
-            ucg_flush();
+        if (ucg.depth == 0) {
+            Node **todo = ucg.pending;
+            long count = ucg.pending_count;
+            zero_init(ucg.pending);
+            for (long i = 0; i < count; i++)
+                ura_codegen(todo[i]);
+        }
         break;
     }
     case FN_CALL: {
@@ -2424,7 +2391,7 @@ void llvm_compile(void) {
 
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *fn = ucg.insts[i];
-        bool cond0 = fn->type == FN_DEC || fn->type == PROTO;
+        bool cond0 = includes(fn->type, FN_DEC, PROTO, NULL);
         if (!cond0)
             continue;
         int count = fn->params_count;
@@ -3404,9 +3371,8 @@ char *ucg_text(void) {
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
         Type type = inst->type;
-        bool cond0 = type == THEN || type == ELIF || type == ELSE;
-        bool cond1 = cond0 || type == ENDIF || type == ENDLOOP || type == END;
-        if (cond1)
+        bool cond0 = includes(type, THEN, ELIF, ELSE, ENDIF, ENDLOOP, END, NULL);
+        if (cond0)
             depth--;
         fprintf(out, "%*s", depth * 4, "");
         // clang-format off
@@ -3564,9 +3530,8 @@ char *ucg_text(void) {
         default: break;
         }
         // clang-format on
-        bool cond2 = type == FN_DEC || type == IF || type == LOOP;
-        bool cond3 = cond2 || cond0;
-        if (cond3)
+        bool cond1 = includes(type, FN_DEC, IF, LOOP, THEN, ELIF, ELSE, NULL);
+        if (cond1)
             depth++;
     }
     fclose(out);
