@@ -1,4 +1,13 @@
-proto puts(s i8[]) i32
+proto printf(fmt i8[], ...) i32
 
 fn main() i32:
-    return 0
+    a i32[] = [1, 2, 3]
+    a[1] = 9
+    a[0] += 4
+    a[2] *= 3
+    i i32 = 2
+    a[i - 1] -= 1
+    s i8[] = "abc"
+    s[0] = 'X'
+    printf("%d %d %d %s\n", a[0], a[1], a[2], s)
+    return a[0] + a[1] + a[2]

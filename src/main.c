@@ -223,7 +223,7 @@ char *ir_words[] = {
     "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
     "and", "or", "xor", "shl", "shr", "not", "neg",
     "if", "then", "elif", "else", "while", "break", "continue",
-    "call", "proto", "define", "ret", "array", NULL,
+    "call", "proto", "define", "ret", "array", "access", NULL,
     // clang-format on
 };
 
@@ -798,7 +798,14 @@ Node *parse_expr(int min_op) {
     while (precedence[peek(0)->type] > min_op) {
         Node *node = new_node(next());
         node->left = left;
-        node->right = parse_expr(precedence[node->token->type]);
+        bool is_index = node->token->type == LBRACK;
+        if (is_index) {
+            node->token->type = ACCESS;
+            node->right = parse_expr(0);
+            expect(RBRACK, "expected ']' after the index", "]");
+        } else {
+            node->right = parse_expr(precedence[node->token->type]);
+        }
         left = node;
     }
     return left;
@@ -996,6 +1003,13 @@ void ura_analyze(Node *node) {
         node->value_type = array;
         break;
     }
+    case ACCESS: {
+        ura_analyze(node->left);
+        ura_analyze(node->right);
+        if (assert_access(node))
+            node->value_type = node->left->value_type->data_type;
+        break;
+    }
     case DECLARE: node->value_type = node->data_type; break;
     case ID: {
         node->declared = find_declare(node->token->name);
@@ -1148,6 +1162,28 @@ Ucg *ucg_array(Ucg *item_type) {
     return new;
 }
 
+Ucg *ucg_access(Ucg *array, Ucg *index) {
+    Ucg *new = ucg_new(ACCESS);
+    new->name = "access";
+    new->left = array;
+    new->right = index;
+    append(ucg.insts, new);
+    return new;
+}
+
+Ucg *ucg_dest(Node *left) {
+    Type type = left->token->type;
+    if (type == ID)
+        return left->declared->token->ucg;
+    if (type != ACCESS) {
+        ura_codegen(left);
+        return left->token->ucg;
+    }
+    ura_codegen(left->left);
+    ura_codegen(left->right);
+    return ucg_access(left->left->token->ucg, left->right->token->ucg);
+}
+
 Ucg *ucg_var(char *name, Ucg *type) {
     Ucg *new = ucg_new(VAR);
     new->name = name;
@@ -1156,10 +1192,10 @@ Ucg *ucg_var(char *name, Ucg *type) {
     return new;
 }
 
-void ucg_assign(Ucg *target, Ucg *value) {
+void ucg_assign(Ucg *dest, Ucg *src) {
     Ucg *new = ucg_new(ASSIGN);
-    new->left = target;
-    new->right = value;
+    new->left = dest;
+    new->right = src;
     append(ucg.insts, new);
 }
 
@@ -1285,6 +1321,10 @@ void ura_codegen(Node *node) {
         node->token->ucg = array;
         break;
     }
+    case ACCESS: {
+        node->token->ucg = ucg_load(ucg_dest(node));
+        break;
+    }
     case DECLARE: {
         node->token->ucg = ucg_var(node->token->name, ucg_type_of(node->data_type));
         break;
@@ -1309,13 +1349,13 @@ void ura_codegen(Node *node) {
     case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN:
     case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
-        Ucg *target = node->left->declared->token->ucg;
-        Ucg *value = ucg_load(target);
+        Ucg *dest = ucg_dest(node->left);
+        Ucg *value = ucg_load(dest);
         ura_codegen(node->right);
         Type op = base_op[node->token->type];
         bool is_uint = node->left->value_type->token->is_uint;
         Ucg *result = ucg_binop(op, value, node->right->token->ucg, is_uint);
-        ucg_assign(target, result);
+        ucg_assign(dest, result);
         break;
     }
     case IF: {
@@ -1373,16 +1413,9 @@ void ura_codegen(Node *node) {
         break;
     }
     case ASSIGN: {
-        Node *left = node->left;
-        Ucg *target = NULL;
-        if (left->token->type == ID) {
-            target = left->declared->token->ucg;
-        } else {
-            ura_codegen(left);
-            target = left->token->ucg;
-        }
+        Ucg *dest = ucg_dest(node->left);
         ura_codegen(node->right);
-        ucg_assign(target, node->right->token->ucg);
+        ucg_assign(dest, node->right->token->ucg);
         break;
     }
     default: break;
@@ -1535,6 +1568,13 @@ void llvm_compile(void) {
             inst->elem = LLVMBuildCall2(lmb, fn->lltype, fn->elem, args, count, "");
             break;
         }
+        case ACCESS: {
+            Value base = llvm_value(inst->left);
+            Value at = llvm_value(inst->right);
+            TypeRef item = LLVMGetElementType(LLVMTypeOf(base));
+            inst->elem = LLVMBuildInBoundsGEP2(lmb, item, base, &at, 1, inst->name);
+            break;
+        }
         case ARRAY_VALUE: {
             TypeRef item = llvm_type(inst->item_type);
             TypeRef type = LLVMArrayType(item, inst->items_count);
@@ -1588,7 +1628,7 @@ void llvm_compile(void) {
         }
         case DREF: {
             Ucg *var = inst->to_dref;
-            TypeRef type = llvm_type(var->data_type);
+            TypeRef type = LLVMGetElementType(LLVMTypeOf(var->elem));
             inst->elem = LLVMBuildLoad2(lmb, type, var->elem, var->name);
             break;
         }
@@ -1793,6 +1833,23 @@ Node *branch_value(Node *branch) {
     if (branch->children_count == 0)
         return NULL;
     return branch->children[branch->children_count - 1];
+}
+
+bool assert_access(Node *node) {
+    Token *token = node->token;
+    Node *array = node->left->value_type;
+    Node *index = node->right->value_type;
+    if (array == NULL || index == NULL)
+        return false;
+    if (array->token->type != ARRAY) {
+        ucg_error(token->s, token->e, "can't index '%T'", array);
+        return false;
+    }
+    if (index->token->type != INT) {
+        ucg_error(token->s, token->e, "the index must be an integer, not '%T'", index);
+        return false;
+    }
+    return true;
 }
 
 bool assert_value_if(Node *node) {
@@ -2217,18 +2274,18 @@ void mkdir2(char *path) {
     }
 }
 
-void symlink2(char *target, char *path) {
+void symlink2(char *src, char *dest) {
 #if WINDOWS_MACHINE
     DWORD flags =
         SYMBOLIC_LINK_FLAG_DIRECTORY | SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE;
-    RemoveDirectoryA(path);
-    bool is_linked = CreateSymbolicLinkA(path, target, flags) != 0;
+    RemoveDirectoryA(dest);
+    bool is_linked = CreateSymbolicLinkA(dest, src, flags) != 0;
 #else
-    unlink(path);
-    bool is_linked = symlink(target, path) == 0;
+    unlink(dest);
+    bool is_linked = symlink(src, dest) == 0;
 #endif
     if (!is_linked) {
-        eprint("%s:%d can't link %s to %s\n", FILE, LINE, path, target);
+        eprint("%s:%d can't link %s to %s\n", FILE, LINE, dest, src);
         exit(1);
     }
 }
@@ -2404,6 +2461,13 @@ char *ucg_text(void) {
             fprintf(out, "%scall %s(%s)\n", dest, inst->to_call->name, args);
             break;
         }
+        case ACCESS: {
+            char *array = fmt("%U", inst->left);
+            char *index = fmt("%U", inst->right);
+            inst->inst_index = temps++;
+            fprintf(out, "t%lu = access %s, %s\n", inst->inst_index, array, index);
+            break;
+        }
         case ARRAY_VALUE: {
             char *items = "";
             for (int j = 0; j < inst->items_count; j++) {
@@ -2425,9 +2489,9 @@ char *ucg_text(void) {
             break;
         }
         case ASSIGN: {
-            char *value = fmt("%U", inst->right);
-            char *target = fmt("%U", inst->left);
-            fprintf(out, "%s = %s\n", target, value);
+            char *src = fmt("%U", inst->right);
+            char *dest = fmt("%U", inst->left);
+            fprintf(out, "%s = %s\n", dest, src);
             break;
         }
         case ADD: case SUB: case MUL: case DIV: case MOD: case BAND: case BOR:
