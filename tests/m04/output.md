@@ -1,0 +1,156 @@
+# m04 output
+
+## 001 — template: struct with a type parameter
+
+```stdout
+```
+```stderr
+```
+```status
+7
+```
+
+## 002 — template: method that takes the type parameter
+
+```stdout
+```
+```stderr
+```
+```status
+20
+```
+
+## 003 — template: two type parameters
+
+```stdout
+```
+```stderr
+```
+```status
+5
+```
+
+## 004 — template: two instances of the same template
+
+```stdout
+```
+```stderr
+```
+```status
+3
+```
+
+## 005 — template: a template inside itself
+
+```stdout
+```
+```stderr
+```
+```status
+9
+```
+
+## 006 — template: proto inside a template keeps its symbol
+
+```stdout
+```
+```stderr
+```
+```status
+0
+```
+
+## 007 — template: function called with type arguments
+
+```stdout
+```
+```stderr
+```
+```status
+11
+```
+
+## 009 — templates: too many type arguments
+
+```stdout
+```
+```stderr
+error: 'Box' takes 1 type argument, got 2
+at test.ura:6:6
+  |
+6 |    b Box<i32, i8>
+  |      ^^^
+help: it is declared 'template<T>'
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 010 — templates: used without type arguments
+
+```stdout
+```
+```stderr
+error: expected '<' after 'Box'
+at test.ura:6:6
+  |
+6 |    b Box
+  |      ^^^
+help: use Box<T>, with the types it needs
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 011 — templates: parameter is not a name
+
+```stdout
+```
+```stderr
+error: expected names after template
+at test.ura:1:10
+  |
+1 | template<3>:
+  |          ^
+help: use template<T, V>
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 012 — templates: body holds something else
+
+```stdout
+```
+```stderr
+error: expected struct or fn after template
+at test.ura:2:4
+  |
+2 |    value T
+  |    ^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 013 — templates: missing colon
+
+```stdout
+```
+```stderr
+error: expected ':' after 'template'
+at test.ura:1:11
+  |
+1 | template<T>
+  |           ^
+help: use template<T>:
+aborting due to 1 error
+```
+```status
+1
+```
+
