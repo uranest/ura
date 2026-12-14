@@ -150,7 +150,7 @@ Keyword specials[] = {
 };
 
 Keyword sources[] = {
-    { "line",     { .type = LINE_NUMBER } },
+    { "line", { .type = LINE_NUMBER } },
     { "filename", { .type = FILE_NAME } },
     { "function", { .type = FN_NAME } },
     { NULL },
@@ -1060,11 +1060,16 @@ char *macro_text(Node *node) {
 bool macro_cond(Node *cond) {
     Token *token = cond->token;
     switch (token->type) {
-    case AND_LIT: return macro_cond(cond->left) && macro_cond(cond->right);
-    case OR_LIT: return macro_cond(cond->left) || macro_cond(cond->right);
-    case NOT: return !macro_cond(cond->left);
-    case INT: return !strcmp2(token->num, "0");
-    case EQ: case NQ: {
+    case AND_LIT:
+        return macro_cond(cond->left) && macro_cond(cond->right);
+    case OR_LIT:
+        return macro_cond(cond->left) || macro_cond(cond->right);
+    case NOT:
+        return !macro_cond(cond->left);
+    case INT:
+        return !strcmp2(token->num, "0");
+    case EQ:
+    case NQ: {
         char *left = macro_text(cond->left);
         char *right = macro_text(cond->right);
         if (left && right)
@@ -1080,7 +1085,8 @@ bool macro_cond(Node *cond) {
             return false;
         break;
     }
-    default: break;
+    default:
+        break;
     }
     ucg_token(token, "@if checks os, arch and has(\"lib\")");
     ucg_help("use @if os == \"linux\" and has(\"SDL2\"):");
@@ -2950,18 +2956,18 @@ int main(int ac, char **av) {
         bool cond0 = is_help || is_version;
         if (cond0)
             exit(0);
-#define check_arg(str, value) \
-    if (strcmp2(arg, str)) {  \
-        value = true;         \
-        continue;             \
+#define check_arg(str, flag) \
+    if (strcmp2(arg, str)) { \
+        ura.flags |= flag;   \
+        continue;            \
     }
-        check_arg("-tokens", ura.print_tokens);
-        check_arg("-ast", ura.print_ast);
-        check_arg("-ucg", ura.print_ucg);
-        check_arg("-ll", ura.print_ll);
-        check_arg("-oast", ura.save_ast);
-        check_arg("-oucg", ura.save_ucg);
-        check_arg("-oll", ura.save_ll);
+        check_arg("-tokens", PRINT_TOKENS);
+        check_arg("-ast", PRINT_AST);
+        check_arg("-ucg", PRINT_UCG);
+        check_arg("-ll", PRINT_LL);
+        check_arg("-oast", SAVE_AST);
+        check_arg("-oucg", SAVE_UCG);
+        check_arg("-oll", SAVE_LL);
 
         ucg_fail("unknown flag %s", arg);
         ucg_help("ura main.ura -tokens -ast -ucg -ll -oast -oucg -oll");
@@ -2986,19 +2992,22 @@ int main(int ac, char **av) {
     ura.line_width = line_width(ura.tokens[ura.tokens_count - 1]->line);
 
 #if DEBUG
-    if (ura.print_tokens)
+    bool is_tokens = ura.flags & PRINT_TOKENS;
+    do {
+        if (!is_tokens)
+            break;
         ptitle("TOKENS");
-    for (int i = 0; ura.print_tokens && i < ura.tokens_count; i++) {
-        Token *token = ura.tokens[i];
-        bool is_new_line = i == 0 || token->line != ura.tokens[i - 1]->line;
-        if (is_new_line)
-            fnum(stdout, ura.line_width, token->line);
-        if (!is_new_line)
-            fnum(stdout, ura.line_width, 0);
-        print("%k\n", token);
-    }
-    if (ura.print_tokens)
+        for (int i = 0; i < ura.tokens_count; i++) {
+            Token *token = ura.tokens[i];
+            bool is_new_line = i == 0 || token->line != ura.tokens[i - 1]->line;
+            if (is_new_line)
+                fnum(stdout, ura.line_width, token->line);
+            if (!is_new_line)
+                fnum(stdout, ura.line_width, 0);
+            print("%k\n", token);
+        }
         print("\n");
+    } while (0);
 #endif
 
     // PARSE
@@ -3008,11 +3017,11 @@ int main(int ac, char **av) {
     // ANALYZE
     ura_analyze(ura.tree);
     ucg_report_errors();
-    if (ura.print_ast) {
+    if (ura.flags & PRINT_AST) {
         ptitle("AST");
         print("%n\n", ura.tree);
     }
-    if (ura.save_ast) {
+    if (ura.flags & SAVE_AST) {
         bool colors = ura.colors;
         ura.colors = false;
         save("ast", fmt("%n\n", ura.tree));
@@ -3021,28 +3030,32 @@ int main(int ac, char **av) {
 
     // CODEGEN
     ura_codegen(ura.tree);
-    if (ura.print_ucg) {
+    if (ura.flags & PRINT_UCG) {
         ptitle("UCG");
         pcode(ucg_text());
         print("\n");
     }
-    if (ura.save_ucg)
+    if (ura.flags & SAVE_UCG)
         save("ucg", ucg_text());
 
     // LLVM
     llvm_start();
     llvm_compile();
-    if (ura.print_ll || ura.save_ll) {
+    bool is_print = ura.flags & PRINT_LL;
+    bool is_save = ura.flags & SAVE_LL;
+    do {
+        if (!is_print && !is_save)
+            break;
         char *ir = LLVMPrintModuleToString(ucg.module);
-        if (ura.print_ll) {
+        if (is_print) {
             ptitle("LLVM");
             pcode(ir);
             print("\n");
         }
-        if (ura.save_ll)
+        if (is_save)
             save("ll", ir);
         LLVMDisposeMessage(ir);
-    }
+    } while (0);
     llvm_link(file_stem(ura.paths[0]));
     ucg_report_errors();
     return 0;
@@ -3631,7 +3644,8 @@ void fucg(ioFile out, Ucg *ucg) {
         fucg(out, ucg->data_type);
         return;
     }
-    default: break;
+    default:
+        break;
     }
 
 temp:
@@ -3803,7 +3817,7 @@ char *fmt(char *pattern, ...) {
             spec[sp_size++] = pattern[i++];
 
         if (pattern[i] == '.')
-		spec[sp_size++] = pattern[i++];
+            spec[sp_size++] = pattern[i++];
         if (pattern[i] == '*') {
             i++;
             int prec = va_arg(ap, int);
@@ -3815,29 +3829,29 @@ char *fmt(char *pattern, ...) {
         while (strchr2("hlz", pattern[i]) && sp_size < sp_max)
             spec[sp_size++] = pattern[i++];
 
-			if (pattern[i] == '\0')
+        if (pattern[i] == '\0')
             break;
-			
-			char conv = pattern[i];
-			spec[sp_size++] = conv;
-			spec[sp_size] = '\0';
-			
-			bool is_ll = strstr(spec, "ll") != NULL;
-			bool is_l = !is_ll && strchr(spec, 'l') != NULL;
-			bool is_z = strchr(spec, 'z') != NULL;
-			bool is_signed = conv == 'd' || conv == 'i';
-			bool is_unsigned = strchr2("uxXo", conv);
-			bool is_double = strchr2("fFeEgGaA", conv);
-			if (conv == 't') {
-				fputs(to_string(va_arg(ap, Type)), out);
-				continue;
-			}
-			if (conv == 'U') {
-				fucg(out, va_arg(ap, Ucg *));
-				continue;
-			}
-			if (conv == 'T') {
-				ftype(out, va_arg(ap, Node *));
+
+        char conv = pattern[i];
+        spec[sp_size++] = conv;
+        spec[sp_size] = '\0';
+
+        bool is_ll = strstr(spec, "ll") != NULL;
+        bool is_l = !is_ll && strchr(spec, 'l') != NULL;
+        bool is_z = strchr(spec, 'z') != NULL;
+        bool is_signed = conv == 'd' || conv == 'i';
+        bool is_unsigned = strchr2("uxXo", conv);
+        bool is_double = strchr2("fFeEgGaA", conv);
+        if (conv == 't') {
+            fputs(to_string(va_arg(ap, Type)), out);
+            continue;
+        }
+        if (conv == 'U') {
+            fucg(out, va_arg(ap, Ucg *));
+            continue;
+        }
+        if (conv == 'T') {
+            ftype(out, va_arg(ap, Node *));
             continue;
         }
         if (conv == 'k') {
@@ -3854,14 +3868,14 @@ char *fmt(char *pattern, ...) {
         if (string == NULL)
             string = "(null)";
         if (conv == 's') {
-			fprintf(out, spec, string);
+            fprintf(out, spec, string);
             continue;
         }
-		#define arg_as(T)                      \
-		{                                      \
-			fprintf(out, spec, va_arg(ap, T)); \
-			continue;                          \
-		}
+#define arg_as(T)                          \
+    {                                      \
+        fprintf(out, spec, va_arg(ap, T)); \
+        continue;                          \
+    }
         // clang-format off
         if (conv == 'c') arg_as(int)
         if (conv == 'p') arg_as(void *)
@@ -3880,9 +3894,9 @@ char *fmt(char *pattern, ...) {
         if (cond5) arg_as(size_t)
         if (is_unsigned) arg_as(unsigned)
         if (is_double) arg_as(double)
-        // clang-format on
-        fputs(spec, out);
-		#undef arg_as
+                // clang-format on
+                fputs(spec, out);
+#undef arg_as
     }
     va_end(ap);
 

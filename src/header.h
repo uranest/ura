@@ -243,9 +243,19 @@ typedef struct GlobalUcg GlobalUcg;
 /* ============================================================ */
 
 enum UcgOutputMode {
-    OUTPUT_EXE,
+    OUTPUT_EXE = 1,
     OUTPUT_SHARED,
     OUTPUT_STATIC
+};
+
+enum Flag {
+    PRINT_TOKENS = 1 << 0,
+    PRINT_AST = 1 << 1,
+    PRINT_UCG = 1 << 2,
+    PRINT_LL = 1 << 3,
+    SAVE_AST = 1 << 4,
+    SAVE_UCG = 1 << 5,
+    SAVE_LL = 1 << 6
 };
 
 enum Type {
@@ -505,16 +515,10 @@ struct GlobalUra {
     int exe_pos;
 
     expand(char *, paths);
-    bool print_tokens;
-    bool print_ast;
-    bool print_ucg;
-    bool print_ll;
-    bool save_ast;
-    bool save_ucg;
-    bool save_ll;
+    int flags;  
 
-    int line_width;  // digits of a line number in the dumps, at least 3
-    bool colors;     // colors only when stdout is a terminal
+    int line_width; 
+    bool colors;    
 };
 
 struct GlobalUcg {
