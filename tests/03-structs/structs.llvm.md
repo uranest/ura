@@ -284,10 +284,10 @@ then:                                             ; preds = %loop
   %1 = add i32 %attr3, 1
   store i32 %1, i32* %attr2, align 4
   %attr4 = getelementptr inbounds %Counter, %Counter* %c, i32 0, i32 1
-  %attr5 = load i32, i32* %attr4, align 4
-  %attr6 = getelementptr inbounds %Counter, %Counter* %c, i32 0, i32 0
-  %attr7 = load i32, i32* %attr6, align 4
-  %2 = add i32 %attr5, %attr7
+  %attr5 = getelementptr inbounds %Counter, %Counter* %c, i32 0, i32 0
+  %attr6 = load i32, i32* %attr5, align 4
+  %attr7 = load i32, i32* %attr4, align 4
+  %2 = add i32 %attr7, %attr6
   store i32 %2, i32* %attr4, align 4
   br label %loop
 
@@ -1005,15 +1005,15 @@ entry:
   store i32 %2, i32* %dy, align 4
   %self1 = load %Point*, %Point** %self, align 8
   %attr = getelementptr inbounds %Point, %Point* %self1, i32 0, i32 0
-  %attr2 = load i32, i32* %attr, align 4
-  %dx3 = load i32, i32* %dx, align 4
-  %3 = add i32 %attr2, %dx3
+  %dx2 = load i32, i32* %dx, align 4
+  %attr3 = load i32, i32* %attr, align 4
+  %3 = add i32 %attr3, %dx2
   store i32 %3, i32* %attr, align 4
   %self4 = load %Point*, %Point** %self, align 8
   %attr5 = getelementptr inbounds %Point, %Point* %self4, i32 0, i32 1
-  %attr6 = load i32, i32* %attr5, align 4
-  %dy7 = load i32, i32* %dy, align 4
-  %4 = add i32 %attr6, %dy7
+  %dy6 = load i32, i32* %dy, align 4
+  %attr7 = load i32, i32* %attr5, align 4
+  %4 = add i32 %attr7, %dy6
   store i32 %4, i32* %attr5, align 4
   ret void
 }
@@ -1311,9 +1311,9 @@ entry:
   store i32 %1, i32* %n, align 4
   %self1 = load %Account*, %Account** %self, align 8
   %attr = getelementptr inbounds %Account, %Account* %self1, i32 0, i32 0
-  %attr2 = load i32, i32* %attr, align 4
-  %n3 = load i32, i32* %n, align 4
-  %2 = add i32 %attr2, %n3
+  %n2 = load i32, i32* %n, align 4
+  %attr3 = load i32, i32* %attr, align 4
+  %2 = add i32 %attr3, %n2
   store i32 %2, i32* %attr, align 4
   %self4 = load %Account*, %Account** %self, align 8
   %attr5 = getelementptr inbounds %Account, %Account* %self4, i32 0, i32 1
@@ -1342,9 +1342,9 @@ then:                                             ; preds = %entry
 end:                                              ; preds = %entry
   %self4 = load %Account*, %Account** %self, align 8
   %attr5 = getelementptr inbounds %Account, %Account* %self4, i32 0, i32 0
-  %attr6 = load i32, i32* %attr5, align 4
-  %n7 = load i32, i32* %n, align 4
-  %3 = sub i32 %attr6, %n7
+  %n6 = load i32, i32* %n, align 4
+  %attr7 = load i32, i32* %attr5, align 4
+  %3 = sub i32 %attr7, %n6
   store i32 %3, i32* %attr5, align 4
   %self8 = load %Account*, %Account** %self, align 8
   %attr9 = getelementptr inbounds %Account, %Account* %self8, i32 0, i32 1
@@ -1700,11 +1700,11 @@ entry:
   store %Counter* %1, %Counter** %other, align 8
   %self1 = load %Counter*, %Counter** %self, align 8
   %attr = getelementptr inbounds %Counter, %Counter* %self1, i32 0, i32 0
-  %attr2 = load i32, i32* %attr, align 4
-  %other3 = load %Counter*, %Counter** %other, align 8
-  %attr4 = getelementptr inbounds %Counter, %Counter* %other3, i32 0, i32 0
-  %attr5 = load i32, i32* %attr4, align 4
-  %2 = add i32 %attr2, %attr5
+  %other2 = load %Counter*, %Counter** %other, align 8
+  %attr3 = getelementptr inbounds %Counter, %Counter* %other2, i32 0, i32 0
+  %attr4 = load i32, i32* %attr3, align 4
+  %attr5 = load i32, i32* %attr, align 4
+  %2 = add i32 %attr5, %attr4
   store i32 %2, i32* %attr, align 4
   %other6 = load %Counter*, %Counter** %other, align 8
   %attr7 = getelementptr inbounds %Counter, %Counter* %other6, i32 0, i32 0
@@ -2008,8 +2008,8 @@ loop8:                                            ; preds = %then12, %end
   br i1 %12, label %then12, label %end9
 
 then12:                                           ; preds = %loop8
-  %sum13 = load i32, i32* %sum, align 4
   %13 = call i32 @Queue.take(%Queue* %q)
+  %sum13 = load i32, i32* %sum, align 4
   %14 = add i32 %sum13, %13
   store i32 %14, i32* %sum, align 4
   br label %loop8
@@ -2122,9 +2122,9 @@ entry:
   store i32 %1, i32* %k, align 4
   %self1 = load %Counter*, %Counter** %self, align 8
   %attr = getelementptr inbounds %Counter, %Counter* %self1, i32 0, i32 0
-  %attr2 = load i32, i32* %attr, align 4
-  %k3 = load i32, i32* %k, align 4
-  %2 = add i32 %attr2, %k3
+  %k2 = load i32, i32* %k, align 4
+  %attr3 = load i32, i32* %attr, align 4
+  %2 = add i32 %attr3, %k2
   store i32 %2, i32* %attr, align 4
   ret void
 }
@@ -2428,9 +2428,9 @@ entry:
   store i32 %1, i32* %k, align 4
   %self1 = load %Acc*, %Acc** %self, align 8
   %attr = getelementptr inbounds %Acc, %Acc* %self1, i32 0, i32 0
-  %attr2 = load i32, i32* %attr, align 4
-  %k3 = load i32, i32* %k, align 4
-  %2 = add i32 %attr2, %k3
+  %k2 = load i32, i32* %k, align 4
+  %attr3 = load i32, i32* %attr, align 4
+  %2 = add i32 %attr3, %k2
   store i32 %2, i32* %attr, align 4
   %self4 = load %Acc*, %Acc** %self, align 8
   %attr5 = getelementptr inbounds %Acc, %Acc* %self4, i32 0, i32 0
@@ -2592,32 +2592,35 @@ end:                                              ; preds = %loop
   %access44 = getelementptr inbounds %Item, %Item* %items43, i32 0
   %attr45 = getelementptr inbounds %Item, %Item* %access44, i32 0, i32 1
   %attr46 = load i8, i8* %attr45, align 1
+  %21 = sext i8 %attr46 to i32
   %items47 = load %Item*, %Item** %items, align 8
   %access48 = getelementptr inbounds %Item, %Item* %items47, i32 1
   %attr49 = getelementptr inbounds %Item, %Item* %access48, i32 0, i32 1
   %attr50 = load i8, i8* %attr49, align 1
+  %22 = sext i8 %attr50 to i32
   %items51 = load %Item*, %Item** %items, align 8
   %access52 = getelementptr inbounds %Item, %Item* %items51, i32 2
   %attr53 = getelementptr inbounds %Item, %Item* %access52, i32 0, i32 1
   %attr54 = load i8, i8* %attr53, align 1
-  %21 = call i32 (i8*, ...) @printf(i8* %20, i8 %attr46, i8 %attr50, i8 %attr54)
+  %23 = sext i8 %attr54 to i32
+  %24 = call i32 (i8*, ...) @printf(i8* %20, i32 %21, i32 %22, i32 %23)
   %items55 = load %Item*, %Item** %items, align 8
   %access56 = getelementptr inbounds %Item, %Item* %items55, i32 0
   %attr57 = getelementptr inbounds %Item, %Item* %access56, i32 0, i32 0
   %attr58 = load i32, i32* %attr57, align 4
-  %22 = mul i32 %attr58, 100
+  %25 = mul i32 %attr58, 100
   %items59 = load %Item*, %Item** %items, align 8
   %access60 = getelementptr inbounds %Item, %Item* %items59, i32 1
   %attr61 = getelementptr inbounds %Item, %Item* %access60, i32 0, i32 0
   %attr62 = load i32, i32* %attr61, align 4
-  %23 = mul i32 %attr62, 10
-  %24 = add i32 %22, %23
+  %26 = mul i32 %attr62, 10
+  %27 = add i32 %25, %26
   %items63 = load %Item*, %Item** %items, align 8
   %access64 = getelementptr inbounds %Item, %Item* %items63, i32 2
   %attr65 = getelementptr inbounds %Item, %Item* %access64, i32 0, i32 0
   %attr66 = load i32, i32* %attr65, align 4
-  %25 = add i32 %24, %attr66
-  ret i32 %25
+  %28 = add i32 %27, %attr66
+  ret i32 %28
 }
 ```
 
@@ -2992,17 +2995,17 @@ loop6:                                            ; preds = %then9, %then5
   br i1 %5, label %then9, label %end7
 
 then9:                                            ; preds = %loop6
-  %s10 = load i32, i32* %s, align 4
-  %self11 = load %Mat*, %Mat** %self, align 8
-  %r12 = load i32, i32* %r, align 4
-  %k13 = load i32, i32* %k, align 4
-  %6 = call i32 @Mat.at(%Mat* %self11, i32 %r12, i32 %k13)
-  %o14 = load %Mat*, %Mat** %o, align 8
-  %k15 = load i32, i32* %k, align 4
-  %c16 = load i32, i32* %c, align 4
-  %7 = call i32 @Mat.at(%Mat* %o14, i32 %k15, i32 %c16)
+  %self10 = load %Mat*, %Mat** %self, align 8
+  %r11 = load i32, i32* %r, align 4
+  %k12 = load i32, i32* %k, align 4
+  %6 = call i32 @Mat.at(%Mat* %self10, i32 %r11, i32 %k12)
+  %o13 = load %Mat*, %Mat** %o, align 8
+  %k14 = load i32, i32* %k, align 4
+  %c15 = load i32, i32* %c, align 4
+  %7 = call i32 @Mat.at(%Mat* %o13, i32 %k14, i32 %c15)
   %8 = mul i32 %6, %7
-  %9 = add i32 %s10, %8
+  %s16 = load i32, i32* %s, align 4
+  %9 = add i32 %s16, %8
   store i32 %9, i32* %s, align 4
   %k17 = load i32, i32* %k, align 4
   %10 = add i32 %k17, 1
@@ -3294,14 +3297,14 @@ entry:
   %k = alloca i32, align 4
   store i32 %1, i32* %k, align 4
   %attr = getelementptr inbounds %Point, %Point* %p, i32 0, i32 0
-  %attr1 = load i32, i32* %attr, align 4
-  %k2 = load i32, i32* %k, align 4
-  %2 = mul i32 %attr1, %k2
+  %k1 = load i32, i32* %k, align 4
+  %attr2 = load i32, i32* %attr, align 4
+  %2 = mul i32 %attr2, %k1
   store i32 %2, i32* %attr, align 4
   %attr3 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 1
-  %attr4 = load i32, i32* %attr3, align 4
-  %k5 = load i32, i32* %k, align 4
-  %3 = mul i32 %attr4, %k5
+  %k4 = load i32, i32* %k, align 4
+  %attr5 = load i32, i32* %attr3, align 4
+  %3 = mul i32 %attr5, %k4
   store i32 %3, i32* %attr3, align 4
   %p6 = load %Point, %Point* %p, align 4
   ret %Point %p6

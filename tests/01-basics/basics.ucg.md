@@ -318,8 +318,10 @@ fn main() i32:
     c2 = 98 i8
     t0 = array "%c %c\n"
     t1 = load c1
-    t2 = load c2
-    t3 = call printf(t0, t1, t2)
+    t2 = cast t1 to i32
+    t3 = load c2
+    t4 = cast t3 to i32
+    t5 = call printf(t0, t2, t4)
     return 0 i32
 end
 ```
@@ -412,12 +414,16 @@ fn main() i32:
     tab = 9 i8
     t0 = array "[%c]\n"
     t1 = load nl
-    t2 = call printf(t0, t1)
-    t3 = array "[%c]\n"
-    t4 = load tab
-    t5 = call printf(t3, t4)
-    t6 = array "[%c] [%c]\n"
-    t7 = call printf(t6, 39 i8, 92 i8)
+    t2 = cast t1 to i32
+    t3 = call printf(t0, t2)
+    t4 = array "[%c]\n"
+    t5 = load tab
+    t6 = cast t5 to i32
+    t7 = call printf(t4, t6)
+    t8 = array "[%c] [%c]\n"
+    t9 = cast 39 i8 to i32
+    t10 = cast 92 i8 to i32
+    t11 = call printf(t8, t9, t10)
     return 0 i32
 end
 ```
@@ -432,7 +438,8 @@ fn main() i32:
     c = 113 i8
     t0 = array "%c\n"
     t1 = load c
-    t2 = call printf(t0, t1)
+    t2 = cast t1 to i32
+    t3 = call printf(t0, t2)
     return 0 i32
 end
 ```
@@ -452,7 +459,8 @@ end
 fn show(c i8) void:
     t0 = array "%c"
     t1 = load c
-    t2 = call printf(t0, t1)
+    t2 = cast t1 to i32
+    t3 = call printf(t0, t2)
     return
 end
 fn main() i32:
@@ -1068,9 +1076,9 @@ fn main() i32:
         then t6:
             continue
         end
-        t7 = load sum
-        t8 = load i
-        t9 = add t7, t8
+        t7 = load i
+        t8 = load sum
+        t9 = add t8, t7
         sum = t9
     end
     t10 = load sum
@@ -1238,9 +1246,9 @@ fn sum_to(n i32) i32:
         t1 = load n
         t2 = le t0, t1
     then t2:
-        t3 = load total
-        t4 = load i
-        t5 = add t3, t4
+        t3 = load i
+        t4 = load total
+        t5 = add t4, t3
         total = t5
         t6 = load i
         t7 = add t6, 1 i32
@@ -1546,7 +1554,7 @@ fn foo(a u1) void:
 end
 fn main() i32:
     call foo(1 i32)
-    call foo(1 i32)
+    call foo(1 u1)
     return 7 i32
 end
 ```
@@ -2062,9 +2070,9 @@ fn main() i32:
     then t1:
         declare y i32
         y = 10 i32
-        t2 = load r
-        t3 = load y
-        t4 = add t2, t3
+        t2 = load y
+        t3 = load r
+        t4 = add t3, t2
         r = t4
     end
     if:
@@ -2073,9 +2081,9 @@ fn main() i32:
     then t6:
         declare y i32
         y = 20 i32
-        t7 = load r
-        t8 = load y
-        t9 = add t7, t8
+        t7 = load y
+        t8 = load r
+        t9 = add t8, t7
         r = t9
     end
     declare i i32
@@ -2088,9 +2096,9 @@ fn main() i32:
         t12 = load i
         t13 = mul t12, 100 i32
         z = t13
-        t14 = load r
-        t15 = load z
-        t16 = add t14, t15
+        t14 = load z
+        t15 = load r
+        t16 = add t15, t14
         r = t16
         t17 = load i
         t18 = add t17, 1 i32
@@ -2444,9 +2452,9 @@ fn add_small(n i32) void:
     then t1:
         return
     end
-    t2 = load total
-    t3 = load n
-    t4 = add t2, t3
+    t2 = load n
+    t3 = load total
+    t4 = add t3, t2
     total = t4
     return
 end
@@ -2894,7 +2902,7 @@ fn foo(a u1) void:
 end
 fn main() i32:
     call foo(1 i32)
-    call foo(1 i32)
+    call foo(1 u1)
     return 7 i32
 end
 ```
@@ -3102,5 +3110,10 @@ fn main() i32:
     c = 1 u1
     return 9 i32
 end
+```
+
+## 183 — float: a compound bitwise operator is rejected
+
+```ucg
 ```
 

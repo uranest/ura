@@ -69,7 +69,7 @@ Keyword keywords[] = {
     // word operators
     { "and",      { .type = AND_LIT } }, { "or",       { .type = OR_LIT } },
     { "not",      { .type = NOT } },     { "is",       { .type = EQ } },
-    { "as",       { .type = AS } },
+    { "as",       { .type = CAST } },
     { "sizeof",   { .type = SIZEOF } },
     { "typeof",   { .type = TYPEOF } },
 
@@ -182,7 +182,7 @@ int precedence[LAST + 1] = {
     [MUL] = 31,          [DIV] = 31,      [MOD] = 31,
 
     // cast
-    [AS] = 35,
+    [CAST] = 35,
 
     // access
     [DOT] = 51,          [DOUBLE_DOTS] = 51, [LBRACK] = 51,
@@ -342,6 +342,10 @@ closed:
     }
     for (int k = 1; k < length && b[k]; k++)
         value = value * 64 + (b[k] & 0x3F);
+    if (strlen(text) > (size_t)length) {
+        char *msg = fmt("a character holds one letter, found '%s'", text);
+        assert_error_at(ura.file, s, e1, msg, fmt("use \"%s\" for a string", text));
+    }
 
     Token *token = new_token(INT, s, e1);
     token->num = fmt("%d", value);
@@ -792,7 +796,9 @@ Node *parse_call(Node *node) {
         append(node->children, parse_expr(0));
         if (peek(0)->type != COMA)
             break;
-        next();
+        Token *comma = next();
+        if (peek(0)->type == RPARENT)
+            assert_error(comma, "expected an argument after ','", "remove the ','");
     }
     expect(RPARENT, "expected ')' after the arguments", ")");
     return node;
@@ -802,6 +808,10 @@ Node *parse_fn(Node *node) {
     Token *token = node->token;
     if (peek(0)->type == ID)
         token->name = next()->name;
+    if (token->name == NULL) {
+        assert_error(token, "expected a name after 'fn'", "use fn name() i32:");
+        token->name = "?";
+    }
     if (expect(LPARENT, "expected '(' after the function name", "()")) {
         parse_params(node);
         expect(RPARENT, "expected ')' after the parameters", ")");
@@ -842,7 +852,7 @@ Node *parse_operator(Node *node) {
     Type type = symbol->type;
     if (type == ID && strcmp2(symbol->name, "drop"))
         type = DROP;
-    bool is_binary = precedence[type] > 1 && precedence[type] < precedence[AS];
+    bool is_binary = precedence[type] > 1 && precedence[type] < precedence[CAST];
     bool is_logic = includes(type, AND_LIT, OR_LIT, NULL);
     bool is_word = includes(type, IN, DROP, NULL);
     bool is_op = (is_binary && !is_logic) || base_op[type] || is_word;
@@ -866,6 +876,11 @@ Node *parse_scope(Node *node, char *kind) {
     Token *token = node->token;
     if (peek(0)->type == ID)
         token->name = next()->name;
+    if (token->name == NULL) {
+        char *msg = fmt("expected a %s name after '%s'", kind, kind);
+        assert_error(token, msg, fmt("use %s Name:", kind));
+        token->name = "?";
+    }
     expect(DOTS, fmt("expected ':' after the %s name", kind), ":");
     while (inside(token->space))
         append(node->children, parse_expr(0));
@@ -901,6 +916,7 @@ Node *parse_enum(Node *node) {
 Node *parse_struct(Node *node) {
     Token *token = node->token;
     parse_scope(node, "struct");
+    assert_attrs(node);
     for (int i = 0; i < node->children_count; i++) {
         Node *method = node->children[i];
         if (method->token->type != FN_DEC)
@@ -1580,11 +1596,7 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op) {
         bool takes_ref = is_op && is_ref && found && found->token->type != REF;
         if (takes_ref)
             type = type->data_type;
-        bool is_literal = args[j]->token->type == INT && !args[j]->token->is_type;
-        bool is_plain = is_literal && found && found->token->type == INT;
-        bool is_int = type && type->token->type == INT;
-        bool cond0 = is_plain && is_int;
-        bool cond1 = cond0 || same_type(found, type);
+        bool cond1 = fits_literal(args[j], type) || same_type(found, type);
         ok = cond1 || can_widen(found, type);
     }
     return ok;
@@ -1736,6 +1748,18 @@ void analyze_scope(Node *node) {
     exit_scope();
 }
 
+bool fits_literal(Node *value, Node *type) {
+    Node *found = value->value_type;
+    Type kind = value->token->type;
+    bool is_number = includes(kind, INT, FLOAT, NULL);
+    bool is_literal = is_number && !value->token->is_type;
+    if (!is_literal || !found || !type)
+        return false;
+    if (found->token->type != kind || type->token->type != kind)
+        return false;
+    return kind == FLOAT || (value->token->bits == 1) == (type->token->bits == 1);
+}
+
 void fit_literal(Node *literal, Node *type) {
     bool is_array = literal->token->type == ARRAY_VALUE;
     bool cond1 = is_array && type && type->token->type == ARRAY;
@@ -1745,21 +1769,39 @@ void fit_literal(Node *literal, Node *type) {
         literal->value_type = type;
         return;
     }
-    bool is_literal = literal->token->type == INT && !literal->token->is_type;
-    bool is_int = type && type->token->type == INT;
-    bool is_plain = is_literal && literal->value_type->token->type == INT;
-    bool cond0 = is_plain && is_int;
-    if (cond0) {
-        assert_fit(literal, type);
+    if (fits_literal(literal, type)) {
+        if (type->token->type == INT)
+            assert_fit(literal, type);
         literal->value_type = type;
     }
 }
 
 bool can_widen(Node *from, Node *to) {
     bool is_int = from->token->type == INT && to->token->type == INT;
-    bool is_wider = to->token->bits > from->token->bits;
+    bool is_bool = from->token->bits == 1;
+    bool is_wider = !is_bool && to->token->bits > from->token->bits;
     bool is_safe = from->token->is_uint == to->token->is_uint || from->token->is_uint;
     return is_int && is_wider && is_safe;
+}
+
+Node *new_cast(Node *value, Node *type) {
+    Node *cast = new_node(copy_token(value->token, CAST));
+    cast->left = value;
+    cast->value_type = type;
+    return cast;
+}
+
+Node *cast_vararg(Node *value) {
+    Node *type = value->value_type;
+    if (type == NULL)
+        return value;
+    bool is_small_int = type->token->type == INT && type->token->bits < 32;
+    bool is_small_float = type->token->type == FLOAT && type->token->bits < 64;
+    if (is_small_int)
+        return new_cast(value, new_type(INT, 32, false));
+    if (is_small_float)
+        return new_cast(value, new_type(FLOAT, 64, false));
+    return value;
 }
 
 Node *widen(Node *value, Node *type) {
@@ -1767,16 +1809,14 @@ Node *widen(Node *value, Node *type) {
     bool cond1 = cond0 || !can_widen(value->value_type, type);
     if (cond1)
         return value;
-    Token *token = copy_token(value->token, AS);
-    Node *cast = new_node(token);
-    cast->left = value;
-    cast->value_type = type;
-    return cast;
+    return new_cast(value, type);
 }
 
 bool analyze_operands(Node *node) {
     ura_analyze(node->left);
     ura_analyze(node->right);
+    if (!assert_value(node->right, node->token))
+        return false;
     Node *type = node->left->value_type;
     if (type && type->token->type == STRUCT) {
         analyze_operator(node);
@@ -1793,8 +1833,10 @@ bool analyze_operands(Node *node) {
 void fix_args(Node *node) {
     for (int i = 0; i < node->children_count; i++) {
         Node *arg = node->children[i];
-        if (i >= node->declared->params_count)
+        if (i >= node->declared->params_count) {
+            node->children[i] = cast_vararg(arg);
             continue;
+        }
         Node *type = node->declared->params[i]->data_type;
         arg = copy_value(arg, type, false);
         fit_literal(arg, type);
@@ -1907,7 +1949,11 @@ void ura_analyze(Node *node) {
     }
     case ENUM: assert_enum(node); break;
     case STRUCT: case MODULE: {
+        if (node->token->type == STRUCT)
+            assert_unique(node);
         analyze_scope(node);
+        if (node->token->type == STRUCT)
+            assert_size(node);
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
@@ -1918,6 +1964,7 @@ void ura_analyze(Node *node) {
         break;
     }
     case FN_DEC: case PROTO: {
+        assert_fn_unique(node);
         assert_pub(node);
         assert_drop(node);
         for (int i = 0; i < node->params_count; i++)
@@ -1942,6 +1989,7 @@ void ura_analyze(Node *node) {
         break;
     }
     case DECLARE: {
+        assert_unique(node);
         analyze_type(node->data_type);
         node->value_type = node->data_type;
         break;
@@ -1958,7 +2006,7 @@ void ura_analyze(Node *node) {
     }
     case DOT: {
         ura_analyze(node->left);
-        if (!assert_struct(node))
+        if (!assert_struct(node) || !assert_member(node))
             break;
         Node *decl = node->left->value_type->declared;
         Node *attr = find_child(decl, DECLARE, node->right->token->name);
@@ -2058,6 +2106,7 @@ void ura_analyze(Node *node) {
         node->value_type = new_type(INT, token->bits, token->is_uint);
         break;
     }
+    case FLOAT: node->value_type = new_type(FLOAT, node->token->bits, false); break;
     case STRING_VALUE: {
         Node *array = new_type(ARRAY, 0, false);
         array->data_type = new_type(INT, 8, false);
@@ -2096,16 +2145,18 @@ void ura_analyze(Node *node) {
     }
     case NEG: case BNOT: {
         ura_analyze(node->left);
-        node->value_type = node->left->value_type;
+        if (assert_unary(node))
+            node->value_type = node->left->value_type;
         break;
     }
     case NOT: {
         ura_analyze(node->left);
         assert_type(node->left, bool_type());
-        node->value_type = bool_type();
+        if (same_type(node->left->value_type, bool_type()))
+            node->value_type = bool_type();
         break;
     }
-    case AS: {
+    case CAST: {
         ura_analyze(node->left);
         node->value_type = node->right;
         break;
@@ -2131,6 +2182,8 @@ void ura_analyze(Node *node) {
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
         ura_analyze(node->left);
         ura_analyze(node->right);
+        if (!assert_target(node) || !assert_value(node->right, node->token))
+            break;
         Node *want = node->left->value_type;
         bool is_struct = want && want->token->type == STRUCT;
         if (is_struct && base_op[node->token->type]) {
@@ -2149,7 +2202,10 @@ void ura_analyze(Node *node) {
         }
         fit_literal(node->right, want);
         node->right = widen(node->right, want);
-        assert_type(node->right, want);
+        if (base_op[node->token->type])
+            assert_operation(node);
+        else
+            assert_type(node->right, want);
         node->value_type = node->left->value_type;
         break;
     }
@@ -2251,6 +2307,18 @@ Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right) {
     return new;
 }
 
+// one builder for a op b and a op= b
+Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint) {
+    if (base_op[type]) {
+        Ucg *value = ucg_inst(DREF, NULL, left, NULL);
+        right = ucg_op(base_op[type], value, right, is_uint);
+        type = ASSIGN;
+    }
+    Ucg *new = ucg_inst(type, NULL, left, right);
+    new->is_uint = is_uint;
+    return new;
+}
+
 Ucg *ucg_type_of(Node *type) {
     if (type == NULL)
         return ucg_new(VOID);
@@ -2270,7 +2338,10 @@ Ucg *ucg_type_of(Node *type) {
         ref->to_ref = ucg_type_of(type->data_type);
         return ref;
     }
-    Ucg *new = ucg_new(INT);
+    Type kind = INT;
+    if (type->token->type == FLOAT)
+        kind = FLOAT;
+    Ucg *new = ucg_new(kind);
     new->bits = type->token->bits;
     new->is_uint = type->token->is_uint;
     return new;
@@ -2671,7 +2742,7 @@ void ura_codegen(Node *node) {
         node->token->ucg = ucg_inst(ADDR, NULL, dest, NULL);
         break;
     }
-    case INT: {
+    case INT: case FLOAT: {
         node->token->ucg = ucg_value(node->value_type, node->token->num);
         break;
     }
@@ -2703,9 +2774,8 @@ void ura_codegen(Node *node) {
         ura_codegen(node->right);
         Ucg *left = node->left->token->ucg;
         Ucg *right = node->right->token->ucg;
-        Ucg *binop = ucg_inst(node->token->type, NULL, left, right);
-        binop->is_uint = node->left->value_type->token->is_uint;
-        node->token->ucg = binop;
+        bool is_uint = node->left->value_type->token->is_uint;
+        node->token->ucg = ucg_op(node->token->type, left, right, is_uint);
         break;
     }
     case NOT: case NEG: case BNOT: {
@@ -2719,10 +2789,10 @@ void ura_codegen(Node *node) {
         node->token->ucg = ucg_inst(SIZEOF, NULL, type, NULL);
         break;
     }
-    case AS: {
+    case CAST: {
         ura_codegen(node->left);
         Ucg *to = ucg_type_of(node->value_type);
-        Ucg *cast = ucg_inst(AS, NULL, node->left->token->ucg, to);
+        Ucg *cast = ucg_inst(CAST, NULL, node->left->token->ucg, to);
         cast->is_uint = node->left->value_type->token->is_uint;
         node->token->ucg = cast;
         break;
@@ -2744,12 +2814,9 @@ void ura_codegen(Node *node) {
     case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
         Ucg *dest = ucg_dest(node->left);
-        Ucg *value = ucg_inst(DREF, NULL, dest, NULL);
         ura_codegen(node->right);
-        Type op = base_op[node->token->type];
-        Ucg *result = ucg_inst(op, NULL, value, node->right->token->ucg);
-        result->is_uint = node->left->value_type->token->is_uint;
-        ucg_inst(ASSIGN, NULL, dest, result);
+        bool is_uint = node->left->value_type->token->is_uint;
+        ucg_op(node->token->type, dest, node->right->token->ucg, is_uint);
         break;
     }
     case IF: {
@@ -2879,6 +2946,13 @@ TypeRef llvm_type(Ucg *type) {
             type->lltype = LLVMStructCreateNamed(ctx, type->name);
         return type->lltype;
     }
+    case FLOAT: {
+        if (type->bits == 16) return LLVMHalfTypeInContext(ctx);
+        if (type->bits == 32) return LLVMFloatTypeInContext(ctx);
+        if (type->bits == 64) return LLVMDoubleTypeInContext(ctx);
+        if (type->bits == 80) return LLVMX86FP80TypeInContext(ctx);
+        return LLVMFP128TypeInContext(ctx);
+    }
     default: return LLVMIntTypeInContext(ctx, type->bits);
     }
     // clang-format on
@@ -2888,49 +2962,95 @@ Value llvm_value(Ucg *value) {
     if (value->type != VAL_CREATE)
         return value->elem;
     TypeRef type = llvm_type(value->data_type);
+    if (value->data_type->type == FLOAT)
+        return LLVMConstReal(type, strtod(value->value, NULL));
     return LLVMConstInt(type, strtoull(value->value, NULL, 10), 0);
 }
 
-Value llvm_binop(Ucg *inst) {
+bool llvm_is_float(Value value) {
+    TypeKind kind = LLVMGetTypeKind(LLVMTypeOf(value));
+    return kind >= LLVMHalfTypeKind && kind <= LLVMFP128TypeKind;
+}
+
+void llvm_op(Ucg *inst) {
+    // clang-format off
+    OpCode opcodes[LAST + 1] = {
+        [ADD] = LLVMAdd,     [SUB] = LLVMSub,    [MUL] = LLVMMul,
+        [DIV] = LLVMSDiv,    [MOD] = LLVMSRem,
+        [AND_LIT] = LLVMAnd, [OR_LIT] = LLVMOr,
+        [BAND] = LLVMAnd,    [BOR] = LLVMOr,     [BXOR] = LLVMXor,
+        [LSHIFT] = LLVMShl,  [RSHIFT] = LLVMAShr,
+    };
+    IntPredicate predicates[LAST + 1] = {
+        [GT] = LLVMIntSGT, [LT] = LLVMIntSLT, [GE] = LLVMIntSGE,
+        [LE] = LLVMIntSLE, [EQ] = LLVMIntEQ,  [NQ] = LLVMIntNE,
+    };
+    OpCode float_opcodes[LAST + 1] = {
+        [ADD] = LLVMFAdd, [SUB] = LLVMFSub, [MUL] = LLVMFMul,
+        [DIV] = LLVMFDiv, [MOD] = LLVMFRem,
+    };
+    RealPredicate float_predicates[LAST + 1] = {
+        [GT] = LLVMRealOGT, [LT] = LLVMRealOLT, [GE] = LLVMRealOGE,
+        [LE] = LLVMRealOLE, [EQ] = LLVMRealOEQ, [NQ] = LLVMRealUNE,
+    };
+    // clang-format on
+    if (inst->is_uint) {
+        opcodes[DIV] = LLVMUDiv;
+        opcodes[MOD] = LLVMURem;
+        opcodes[RSHIFT] = LLVMLShr;
+        predicates[GT] = LLVMIntUGT;
+        predicates[LT] = LLVMIntULT;
+        predicates[GE] = LLVMIntUGE;
+        predicates[LE] = LLVMIntULE;
+    }
     Builder lmb = ucg.builder;
+    Type type = inst->type;
     Value left = llvm_value(inst->left);
     Value right = llvm_value(inst->right);
-    bool is_uint = inst->is_uint;
-    // clang-format off
-    switch (inst->type) {
-    case ADD: return LLVMBuildAdd(lmb, left, right, "");
-    case SUB: return LLVMBuildSub(lmb, left, right, "");
-    case MUL: return LLVMBuildMul(lmb, left, right, "");
-    case AND_LIT: case BAND: return LLVMBuildAnd(lmb, left, right, "");
-    case OR_LIT: case BOR: return LLVMBuildOr(lmb, left, right, "");
-    case BXOR: return LLVMBuildXor(lmb, left, right, "");
-    case LSHIFT: return LLVMBuildShl(lmb, left, right, "");
-    case RSHIFT: {
-        if (is_uint) return LLVMBuildLShr(lmb, left, right, "");
-        return LLVMBuildAShr(lmb, left, right, "");
-    }
-    case DIV: {	
-		if (is_uint) return LLVMBuildUDiv(lmb, left, right, "");
-		return LLVMBuildSDiv(lmb, left, right, "");
-	}
-    case MOD: {
-		if (is_uint) return LLVMBuildURem(lmb, left, right, "");
-		return LLVMBuildSRem(lmb, left, right, "");
-	}
-    default:  break;
-    }
+    bool is_float = llvm_is_float(right);
 
-    IntPredicate how = LLVMIntEQ;
-    switch (inst->type) {
-    case NQ: how = LLVMIntNE; break;
-    case GT: how = is_uint ? LLVMIntUGT : LLVMIntSGT; break;
-    case LT: how = is_uint ? LLVMIntULT : LLVMIntSLT; break;
-    case GE: how = is_uint ? LLVMIntUGE : LLVMIntSGE; break;
-    case LE: how = is_uint ? LLVMIntULE : LLVMIntSLE; break;
-    default: break;
+    if (is_float && float_opcodes[type])
+        inst->elem = LLVMBuildBinOp(lmb, float_opcodes[type], left, right, "");
+    else if (is_float && float_predicates[type])
+        inst->elem = LLVMBuildFCmp(lmb, float_predicates[type], left, right, "");
+    else if (!is_float && opcodes[type])
+        inst->elem = LLVMBuildBinOp(lmb, opcodes[type], left, right, "");
+    else if (!is_float && predicates[type])
+        inst->elem = LLVMBuildICmp(lmb, predicates[type], left, right, "");
+    else if (type == ASSIGN)
+        inst->elem = LLVMBuildStore(lmb, right, left);
+}
+
+void llvm_cast(Ucg *inst) {
+    Builder lmb = ucg.builder;
+    Value value = llvm_value(inst->left);
+    Ucg *to = inst->to_type;
+    TypeRef type = llvm_type(to);
+    bool from_float = llvm_is_float(value);
+    bool to_float = to->type == FLOAT;
+    int bits = 0;
+    if (!from_float)
+        bits = LLVMGetIntTypeWidth(LLVMTypeOf(value));
+    bool from_uint = bits == 1 || inst->is_uint;
+    bool to_bool = to->bits == 1 && bits != 1;
+
+    if (to_bool && from_float) {
+        Value zero = LLVMConstNull(LLVMTypeOf(value));
+        inst->elem = LLVMBuildFCmp(lmb, LLVMRealUNE, value, zero, "");
+    } else if (to_bool) {
+        Value zero = LLVMConstNull(LLVMTypeOf(value));
+        inst->elem = LLVMBuildICmp(lmb, LLVMIntNE, value, zero, "");
+    } else if (from_float && to_float) {
+        inst->elem = LLVMBuildFPCast(lmb, value, type, "");
+    } else if (from_float) {
+        OpCode op = to->is_uint ? LLVMFPToUI : LLVMFPToSI;
+        inst->elem = LLVMBuildCast(lmb, op, value, type, "");
+    } else if (to_float) {
+        OpCode op = from_uint ? LLVMUIToFP : LLVMSIToFP;
+        inst->elem = LLVMBuildCast(lmb, op, value, type, "");
+    } else {
+        inst->elem = LLVMBuildIntCast2(lmb, value, type, !from_uint, "");
     }
-    // clang-format on
-    return LLVMBuildICmp(lmb, how, left, right, "");
 }
 
 void llvm_start(void) {
@@ -3089,12 +3209,13 @@ void llvm_compile(void) {
         case ADD: case SUB: case MUL: case DIV: case MOD:
         case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT:
         case EQ: case NQ: case GT: case LT: case GE: case LE:
-        case AND_LIT: case OR_LIT: {
-            inst->elem = llvm_binop(inst);
-            break;
-        }
+        case AND_LIT: case OR_LIT: case ASSIGN: llvm_op(inst); break;
         case NEG: {
-            inst->elem = LLVMBuildNeg(lmb, llvm_value(inst->left), "");
+            Value value = llvm_value(inst->left);
+            if (llvm_is_float(value))
+                inst->elem = LLVMBuildFNeg(lmb, value, "");
+            else
+                inst->elem = LLVMBuildNeg(lmb, value, "");
             break;
         }
         case NOT: case BNOT: {
@@ -3105,23 +3226,7 @@ void llvm_compile(void) {
             inst->elem = LLVMSizeOf(llvm_type(inst->left));
             break;
         }
-        case AS: {
-            TypeRef to = llvm_type(inst->to_type);
-            Value from = llvm_value(inst->left);
-            unsigned bits = LLVMGetIntTypeWidth(LLVMTypeOf(from));
-            inst->elem = from;
-            if (bits > inst->to_type->bits)
-                inst->elem = LLVMBuildTrunc(lmb, from, to, "");
-            else if (bits < inst->to_type->bits && inst->is_uint)
-                inst->elem = LLVMBuildZExt(lmb, from, to, "");
-            else if (bits < inst->to_type->bits)
-                inst->elem = LLVMBuildSExt(lmb, from, to, "");
-            break;
-        }
-        case ASSIGN: {
-            LLVMBuildStore(lmb, llvm_value(inst->right), llvm_value(inst->left));
-            break;
-        }
+        case CAST: llvm_cast(inst); break;
         case IF: {
             Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
             inst->bloc = LLVMAppendBasicBlockInContext(ctx, fn, "end");
@@ -3204,371 +3309,6 @@ void llvm_link(char *name) {
     bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 0;
     if (!ok)
         assert_error_at(NULL, 0, 0, fmt("linking %s failed", name), NULL);
-}
-
-// ASSERTS
-bool assert_error_at(ucgFile *file, int s, int e, char *msg, char *fix) {
-    ucg_add(file, s, e, msg);
-    if (fix)
-        ucg_help("%s", fix);
-    return false;
-}
-
-bool assert_error(Token *token, char *msg, char *fix) {
-    return assert_error_at(token->file, token->s, token->e, msg, fix);
-}
-
-bool assert_true(bool ok, Token *token, char *msg, char *fix) {
-    return ok || assert_error(token, msg, fix);
-}
-
-bool assert_targs(Node *template, Node *args) {
-    int want = template->params_count;
-    int got = args->children_count;
-    if (got == want)
-        return true;
-    char *declared = "";
-    for (int i = 0; i < want; i++) {
-        char *param = template->params[i]->token->name;
-        declared = fmt("%s%s%s", declared, i ? ", " : "", param);
-    }
-    char *plural = "s";
-    if (want == 1)
-        plural = "";
-    char *form = "'%s' takes %d type argument%s, got %d";
-    char *fix = fmt("it is declared 'template<%s>'", declared);
-    assert_error(args->token, fmt(form, args->token->name, want, plural, got), fix);
-    return false;
-}
-
-void assert_unexpected(Token *token) {
-    ucgFile *file = token->file;
-    int s = token->s;
-    int e = token->e;
-    assert_error_at(file, s, e, fmt("unexpected '%.*s'", e - s, file->buff + s), NULL);
-}
-
-void assert_fit(Node *literal, Node *type) {
-    Token *token = literal->token;
-    Token *kind = type->token;
-    if (kind->bits > 64)
-        return;
-    int bits = kind->bits;
-    if (!kind->is_uint)
-        bits--;
-    unsigned long long max = bits == 64 ? ~0ULL : (1ULL << bits) - 1;
-    unsigned long long limit = max;
-    char *digits = token->num;
-    if (digits[0] == '-') {
-        digits++;
-        limit = kind->is_uint ? 0 : max + 1;
-    }
-    unsigned long long number = strtoull(digits, NULL, 10);
-    if (number <= limit)
-        return;
-    long long min = kind->is_uint ? 0 : -(long long)max - 1;
-    char *fix = fmt("%T goes from %lld to %llu", type, min, max);
-    assert_error(token, fmt("%s doesn't fit in %T", token->num, type), fix);
-}
-
-void assert_type(Node *value, Node *expected) {
-    Node *found = value->value_type;
-    Token *token = value->token;
-    if (!same_type(found, expected))
-        assert_error(token, fmt("expected '%T', found '%T'", expected, found), NULL);
-}
-
-void assert_operation(Node *node) {
-    Node *ltype = node->left->value_type;
-    Node *rtype = node->right->value_type;
-    Token *token = node->token;
-    if (same_type(ltype, rtype))
-        return;
-    char *op = fmt("%.*s", token->e - token->s, token->file->buff + token->s);
-    char *msg = fmt("can't apply '%s' to '%T' and '%T'", op, ltype, rtype);
-    assert_error(token, msg, NULL);
-}
-
-void assert_copy(Node *value, Node *type) {
-    Token *token = value->token;
-    char *msg = "'%T' can't be copied: it needs a drop and has no operator =";
-    char *fix = "define operator = (left &%T, right &%T), or take it as &%T";
-    assert_error(token, fmt(msg, type), fmt(fix, type, type, type));
-}
-
-void assert_drop(Node *node) {
-    Token *token = node->token;
-    if (token->op != DROP)
-        return;
-    bool has_one = node->params_count == 1;
-    Node *type = NULL;
-    if (has_one)
-        type = node->params[0]->data_type;
-    bool is_ref = type && type->token->type == REF;
-    bool is_struct = is_ref && type->data_type->token->type == STRUCT;
-    if (is_struct && node->ret_type == NULL)
-        return;
-    char *msg = "'operator drop' takes one &Struct and returns nothing";
-    assert_error(token, fmt(msg), "write it like: operator drop (value &Vec):");
-}
-
-bool assert_loop(Node *node, Node *in) {
-    Node *type = node->right->value_type;
-    if (in || type == NULL)
-        return in != NULL;
-    Token *token = node->right->token;
-    char *fix = "add it, like: operator in (value &%T, i &i32, x &i32) bool:";
-    return assert_error(token, fmt("can't loop over '%T'", type), fmt(fix, type));
-}
-
-bool assert_operator(Node *node, Node *fn) {
-    Node *right = node->right->value_type;
-    if (fn || right == NULL)
-        return fn != NULL;
-    Token *token = node->token;
-    Node *left = node->left->value_type;
-    char *buff = token->file->buff;
-    char *op = fmt("%.*s", token->e - token->s, buff + token->s);
-    char *msg = "'%T' has no operator '%s' that takes '%T'";
-    char *ret = fmt(" %T", left);
-    if (includes(token->type, EQ, NQ, GT, LT, GE, LE, NULL))
-        ret = " bool";
-    if (base_op[token->type])
-        ret = "";
-    char *fix = "add it, like: operator %s (left &%T, right &%T)%s:";
-    char *help = fmt(fix, op, left, right, ret);
-    return assert_error(token, fmt(msg, left, op, right), help);
-}
-
-bool assert_found(Token *token, void *found, char *kind, char *fix) {
-    if (found)
-        return true;
-    char *help = fmt("declare it first, like: %s", fix);
-    return assert_error(token, fmt("%s '%s'", kind, token->name), help);
-}
-
-bool assert_name(Node *node) {
-    Token *token = node->token;
-    if (node->declared)
-        return true;
-    if (find_named(MODULE, token->name)) {
-        char *fix = fmt("reach its members with ::, like: %s::name", token->name);
-        assert_error(token, fmt("'%s' is a mod, not a value", token->name), fix);
-        return false;
-    }
-    char *fix = fmt("%s i32 = 0", token->name);
-    return assert_found(token, NULL, "undeclared variable", fix);
-}
-
-void assert_enum(Node *node) {
-    Token *token = node->token;
-    if (node->children_count == 0) {
-        char *fix = fmt("add some: enum %s: A, B", token->name);
-        assert_error(token, fmt("enum '%s' has no variants", token->name), fix);
-    }
-    for (int i = 0; i < node->children_count; i++) {
-        Token *name = node->children[i]->token;
-        Node *value = node->children[i]->left;
-        bool cond0 = value && value->token->type == INT && !value->token->is_type;
-        char *msg = "the value of '%s' must be an integer";
-        if (value && !cond0)
-            assert_error(value->token, fmt(msg, name->name), NULL);
-        for (int j = 0; j < i; j++) {
-            bool is_same = strcmp2(node->children[j]->token->name, name->name);
-            if (is_same)
-                assert_error(name, fmt("'%s' is already declared", name->name), NULL);
-        }
-    }
-}
-
-bool assert_struct(Node *node) {
-    Token *token = node->token;
-    Node *type = node->left->value_type;
-    if (type == NULL)
-        return false;
-    bool is_struct = type->token->type == STRUCT;
-    if (is_struct)
-        return type->declared != NULL;
-    return assert_error(token, fmt("'%T' has no attributes", type), NULL);
-}
-
-bool assert_attr(Node *node, Node *attr) {
-    Token *name = node->right->token;
-    char *owner = node->left->value_type->declared->token->name;
-    if (attr)
-        return true;
-    assert_error(name, fmt("'%s' has no attribute '%s'", owner, name->name), NULL);
-    return false;
-}
-
-bool assert_receiver(Node *node) {
-    Token *token = node->token;
-    Node *type = node->children[0]->value_type;
-    if (type == NULL)
-        return false;
-    bool is_ref = type->token->type == REF;
-    bool is_struct = is_ref && type->data_type->token->type == STRUCT;
-    if (is_struct)
-        return type->data_type->declared != NULL;
-    return assert_error(token, fmt("'%T' has no methods", type->data_type), NULL);
-}
-
-void assert_pub(Node *node) {
-    Token *token = node->token;
-    Node *scope = NULL;
-    if (ura.scopes_count)
-        scope = ura.scopes[ura.scopes_count - 1];
-    bool is_inside = scope && scope->token->type == STRUCT;
-    if (!token->is_pub || is_inside)
-        return;
-    char *fix = "move it into a struct, or remove 'pub'";
-    char *msg = "'pub' marks a static method; it may only be used inside a struct";
-    assert_error(token, msg, fix);
-}
-
-bool assert_call(Node *node, Node *scope) {
-    Token *token = node->token;
-    int self = 0;
-    if (token->is_method)
-        self = 1;
-    Node *fn = node->declared;
-    bool is_static = fn && fn->token->is_pub;
-    bool is_instance = fn && scope && scope->token->type == STRUCT && !is_static;
-    if (is_instance) {
-        char *owner = scope->token->name;
-        char *fix = "call it on a value, or declare it 'pub fn' to make it static";
-        assert_error(token, fmt("'%s::%s' needs a receiver", owner, token->name), fix);
-        return false;
-    }
-    if (is_static && token->is_method) {
-        Node *type = node->children[0]->value_type->data_type;
-        char *owner = type->declared->token->name;
-        char *fix = fmt("call it with ::, like: %s::%s()", owner, token->name);
-        char *msg = fmt("'%s' is a 'pub fn', so it is static", token->name);
-        return assert_error(token, msg, fix);
-    }
-    if (node->declared == NULL && token->is_method) {
-        Node *type = node->children[0]->value_type->data_type;
-        char *owner = type->declared->token->name;
-        assert_error(token, fmt("'%s' has no method '%s'", owner, token->name), NULL);
-        return false;
-    }
-    if (node->declared == NULL && scope) {
-        char *owner = scope->token->name;
-        char *msg = fmt("'%s' has no function '%s'", owner, token->name);
-        return assert_error(token, msg, NULL);
-    }
-    if (node->declared == NULL) {
-        char *fix = fmt("declare it first, like: fn %s() i32:", token->name);
-        return assert_error(token, fmt("undeclared function '%s'", token->name), fix);
-    }
-    int expected = node->declared->params_count;
-    bool is_varg = node->declared->token->is_varg;
-    bool cond0 = is_varg && node->children_count >= expected;
-    bool cond1 = cond0 || expected == node->children_count;
-    if (cond1)
-        return true;
-    char *msg = "'%s' expects %d arguments, found %d";
-    if (is_varg)
-        msg = "'%s' expects at least %d arguments, found %d";
-    int found = node->children_count - self;
-    return assert_error(token, fmt(msg, token->name, expected - self, found), NULL);
-}
-
-void assert_return(Node *node, Node *fn) {
-    Token *token = node->token;
-    bool has_value = node->left != NULL;
-    bool has_type = fn->ret_type != NULL;
-    bool cond0 = has_value && !has_type;
-    if (cond0)
-        assert_error(token, "this function returns nothing", NULL);
-    bool cond1 = !has_value && has_type;
-    if (cond1)
-        assert_error(token, "expected a value after 'return'", NULL);
-}
-
-bool assert_access(Node *node) {
-    Token *token = node->token;
-    Node *array = node->left->value_type;
-    Node *index = node->right->value_type;
-    if (array == NULL || index == NULL)
-        return false;
-    if (array->token->type != ARRAY) {
-        return assert_error(token, fmt("can't index '%T'", array), NULL);
-    }
-    if (index->token->type != INT) {
-        char *msg = fmt("the index must be an integer, not '%T'", index);
-        return assert_error(token, msg, NULL);
-    }
-    return true;
-}
-
-bool assert_address(Node *node) {
-    Token *token = node->token;
-    Type type = node->left->token->type;
-    if (node->left->value_type == NULL)
-        return false;
-    if (includes(type, ID, ACCESS, DOT, FN_CALL, NULL))
-        return true;
-    char *fix = "use a variable, an item or an attribute, like: &a or &a[0]";
-    return assert_error(token, "can't take the address of this", fix);
-}
-
-bool assert_match(Node *node) {
-    Node *subject = node->left->value_type;
-    bool is_known = subject && includes(subject->token->type, INT, ENUM, NULL);
-    bool ok = is_known || subject == NULL;
-    if (!ok) {
-        Token *token = node->left->token;
-        char *fix = "match works on integers and enums";
-        assert_error(token, fmt("can't match on '%T'", subject), fix);
-    }
-    for (int i = 0; i + 1 < node->children_count; i++) {
-        Token *token = node->children[i]->token;
-        if (token->type != DEFAULT)
-            continue;
-        char *fix = "move it below the cases";
-        assert_error(token, "'default' must be the last branch", fix);
-        ok = false;
-    }
-    return ok;
-}
-
-void assert_jump(Node *node) {
-    Token *token = node->token;
-    if (node->declared)
-        return;
-    if (token->type == BRK) {
-        char *fix = "break only works inside a while or a match";
-        assert_error(token, "break outside a loop or match", fix);
-    } else {
-        char *fix = "continue only works inside a while";
-        assert_error(token, "continue outside a loop", fix);
-    }
-}
-
-bool assert_value_if(Node *node) {
-    Token *token = node->token;
-    Node *last = node;
-    while (last->next)
-        last = last->next;
-    if (last->token->type != ELSE) {
-        char *fix = "add an else branch, like: if a: 1 else: 2";
-        return assert_error(token, "an if used as a value needs an else", fix);
-    }
-    bool ok = true;
-    for (Node *branch = node; branch; branch = branch->next) {
-        Node *value = branch_value(branch);
-        if (value == NULL) {
-            Token *at = branch->token;
-            assert_error(at, "this branch gives no value", NULL);
-            ok = false;
-            continue;
-        }
-        if (ok && branch != node)
-            assert_type(value, branch_value(node)->value_type);
-    }
-    return ok;
 }
 
 // ERRORS
@@ -3776,7 +3516,7 @@ int main(int ac, char **av) {
 }
 
 /* ============================================================ */
-/*  HELPERS                                                   */
+/*  HELPERS                                                   	*/
 /* ============================================================ */
 
 // ARENA ALLOCATOR
@@ -4225,7 +3965,7 @@ char *ucg_text(void) {
             fprintf(out, "t%lu = sizeof %s\n", inst->inst_index, type_text);
             break;
         }
-        case AS: {
+        case CAST: {
             char *from = fmt("%U", inst->left);
             char *to = fmt("%U", inst->to_type);
             inst->inst_index = temps++;
@@ -4679,7 +4419,7 @@ char *to_string(Type type) {
         NAME(TRY),           NAME(CATCH),         NAME(THROW),
         NAME(CHECK),
 
-        NAME(AS),            NAME(FROM),          NAME(AND_LIT),
+        NAME(CAST),          NAME(FROM),          NAME(AND_LIT),
         NAME(OR_LIT),        NAME(SELF),          NAME(FOR),
         NAME(IN),            NAME(MODULE),        NAME(ARGC),
         NAME(ARGV),          NAME(LINE_NUMBER),   NAME(FILE_NAME),

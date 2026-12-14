@@ -104,6 +104,7 @@ typedef LLVMCodeGenOptLevel CodeGenOptLevel;
 typedef LLVMCodeGenFileType CodeGenFileType;
 typedef LLVMRelocMode RelocMode;
 typedef LLVMIntPredicate IntPredicate;
+typedef LLVMRealPredicate RealPredicate;
 typedef LLVMCodeModel CodeModel;
 typedef LLVMTypeKind TypeKind;
 typedef LLVMAttributeRef AttributeRef;
@@ -316,7 +317,7 @@ enum Type {
     SIZEOF, TYPEOF, DROP, COPY, IS_ZERO, STACK_ALLOC, HEAP_ALLOC, MEMCPY, FREE,
 
     // --- keywords and program info ---
-    AS, FROM, AND_LIT, OR_LIT, SELF, FOR, IN, MODULE,
+    CAST, FROM, AND_LIT, OR_LIT, SELF, FOR, IN, MODULE,
     ARGC, ARGV,
     LINE_NUMBER, FILE_NAME, FN_NAME,
 
@@ -545,9 +546,15 @@ struct GlobalUcg {
 /*  PROTOTYPES                                                  */
 /* ============================================================ */
 
+// defined in main.c, used by assert.c
+extern GlobalUra ura;
+extern GlobalUcg ucg;
+extern Type base_op[];
+
 // prototype start
 Node *bool_type(void);
 Node *branch_value(Node *branch);
+Node *cast_vararg(Node *value);
 Node *copy_value(Node *value, Node *type, bool is_return);
 Node *find_child(Node *scope, Type type, char *name);
 Node *find_declare(char *name);
@@ -560,6 +567,7 @@ Node *find_owner(Node *call);
 Node *find_scope(Type type);
 Node *find_template(char *name);
 Node *new_addr(Node *arg);
+Node *new_cast(Node *value, Node *type);
 Node *new_node(Token *token);
 Node *new_type(Type type, int bits, bool is_uint);
 Node *parse_branch(Node *node);
@@ -587,37 +595,23 @@ Ucg *ucg_fn(char *name, Ucg *ret);
 Ucg *ucg_hold(Node *value);
 Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right);
 Ucg *ucg_new(Type type);
+Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint);
 Ucg *ucg_param(Ucg *fn, char *name, Ucg *type);
 Ucg *ucg_struct(Node *node);
 Ucg *ucg_type_of(Node *type);
 Ucg *ucg_value(Node *type, char *text);
-Value llvm_binop(Ucg *inst);
 Value llvm_value(Ucg *value);
 bool analyze_operands(Node *node);
-bool assert_access(Node *node);
-bool assert_address(Node *node);
-bool assert_attr(Node *node, Node *attr);
-bool assert_call(Node *node, Node *scope);
-bool assert_error(Token *token, char *msg, char *fix);
-bool assert_error_at(ucgFile *file, int s, int e, char *msg, char *fix);
-bool assert_found(Token *token, void *found, char *kind, char *fix);
-bool assert_loop(Node *node, Node *in);
-bool assert_match(Node *node);
-bool assert_name(Node *node);
-bool assert_operator(Node *node, Node *fn);
-bool assert_receiver(Node *node);
-bool assert_struct(Node *node);
-bool assert_targs(Node *template, Node *args);
-bool assert_true(bool ok, Token *token, char *msg, char *fix);
-bool assert_value_if(Node *node);
 bool can_widen(Node *from, Node *to);
 bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
 bool fits_args(Node *fn, Node **args, int count);
+bool fits_literal(Node *value, Node *type);
 bool fits_types(Node *fn, Node **args, int count, bool is_op);
 bool includes(Type to_find, ...);
 bool inside(int space);
 bool is_ref_var(Node *id);
+bool llvm_is_float(Value value);
 bool macro_cond(Node *cond);
 bool needs_drop(Node *type);
 bool same_type(Node *left, Node *right);
@@ -657,16 +651,6 @@ void analyze_scope(Node *node);
 void analyze_type(Node *type);
 void arena_free();
 void arena_reserve(size_t size);
-void assert_copy(Node *value, Node *type);
-void assert_drop(Node *node);
-void assert_enum(Node *node);
-void assert_fit(Node *literal, Node *type);
-void assert_jump(Node *node);
-void assert_operation(Node *node);
-void assert_pub(Node *node);
-void assert_return(Node *node, Node *fn);
-void assert_type(Node *value, Node *expected);
-void assert_unexpected(Token *token);
 void enter_scope(Node *node);
 void exit_scope(void);
 void find_instances(void);
@@ -680,10 +664,12 @@ void fstring(ioFile out, char *text);
 void ftoken(ioFile out, Token *token, int pad);
 void ftype(ioFile out, Node *type);
 void fucg(ioFile out, Ucg *ucg);
+void llvm_cast(Ucg *inst);
 void llvm_compile(void);
 void llvm_finish(void);
 void llvm_leave(Bloc to);
 void llvm_link(char *name);
+void llvm_op(Ucg *inst);
 void llvm_start(void);
 void mkdir2(char *path);
 void move_inits(Node *module, Node *init);
@@ -714,4 +700,39 @@ void ura_analyze(Node *node);
 void ura_codegen(Node *node);
 void ura_parse(void);
 void write_file(char *path, char *text);
+bool assert_access(Node *node);
+bool assert_address(Node *node);
+bool assert_attr(Node *node, Node *attr);
+bool assert_call(Node *node, Node *scope);
+bool assert_error(Token *token, char *msg, char *fix);
+bool assert_error_at(ucgFile *file, int s, int e, char *msg, char *fix);
+bool assert_found(Token *token, void *found, char *kind, char *fix);
+bool assert_loop(Node *node, Node *in);
+bool assert_match(Node *node);
+bool assert_member(Node *node);
+bool assert_name(Node *node);
+bool assert_operator(Node *node, Node *fn);
+bool assert_receiver(Node *node);
+bool assert_struct(Node *node);
+bool assert_target(Node *node);
+bool assert_targs(Node *template, Node *args);
+bool assert_true(bool ok, Token *token, char *msg, char *fix);
+bool assert_unary(Node *node);
+bool assert_value(Node *value, Token *after);
+bool assert_value_if(Node *node);
+bool holds_struct(Node *outer, Node *inner, int depth);
+void assert_attrs(Node *node);
+void assert_copy(Node *value, Node *type);
+void assert_drop(Node *node);
+void assert_enum(Node *node);
+void assert_fit(Node *literal, Node *type);
+void assert_fn_unique(Node *fn);
+void assert_jump(Node *node);
+void assert_operation(Node *node);
+void assert_pub(Node *node);
+void assert_return(Node *node, Node *fn);
+void assert_size(Node *node);
+void assert_type(Node *value, Node *expected);
+void assert_unexpected(Token *token);
+void assert_unique(Node *node);
 // prototype end

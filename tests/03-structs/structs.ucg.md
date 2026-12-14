@@ -226,10 +226,10 @@ fn main() i32:
         t5 = add t4, 1 i32
         t3 = t5
         t6 = attr c, 1 i32
-        t7 = load t6
-        t8 = attr c, 0 i32
-        t9 = load t8
-        t10 = add t7, t9
+        t7 = attr c, 0 i32
+        t8 = load t7
+        t9 = load t6
+        t10 = add t9, t8
         t6 = t10
     end
     t11 = attr c, 1 i32
@@ -758,15 +758,15 @@ struct Rect(a Point, b Point)
 fn Point.move(self &Point, dx i32, dy i32) void:
     t0 = load self
     t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = load dx
-    t4 = add t2, t3
+    t2 = load dx
+    t3 = load t1
+    t4 = add t3, t2
     t1 = t4
     t5 = load self
     t6 = attr t5, 1 i32
-    t7 = load t6
-    t8 = load dy
-    t9 = add t7, t8
+    t7 = load dy
+    t8 = load t6
+    t9 = add t8, t7
     t6 = t9
     return
 end
@@ -980,9 +980,9 @@ proto printf(fmt i8[], ...) i32
 fn Account.deposit(self &Account, n i32) void:
     t0 = load self
     t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = load n
-    t4 = add t2, t3
+    t2 = load n
+    t3 = load t1
+    t4 = add t3, t2
     t1 = t4
     t5 = load self
     t6 = attr t5, 1 i32
@@ -1003,9 +1003,9 @@ fn Account.withdraw(self &Account, n i32) u1:
     end
     t5 = load self
     t6 = attr t5, 0 i32
-    t7 = load t6
-    t8 = load n
-    t9 = sub t7, t8
+    t7 = load n
+    t8 = load t6
+    t9 = sub t8, t7
     t6 = t9
     t10 = load self
     t11 = attr t10, 1 i32
@@ -1228,11 +1228,11 @@ struct Counter(n i32)
 fn Counter.absorb(self &Counter, other &Counter) void:
     t0 = load self
     t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = load other
-    t4 = attr t3, 0 i32
-    t5 = load t4
-    t6 = add t2, t5
+    t2 = load other
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = load t1
+    t6 = add t5, t4
     t1 = t6
     t7 = load other
     t8 = attr t7, 0 i32
@@ -1461,10 +1461,10 @@ fn main() i32:
         t18 = load t17
         t19 = gt t18, 0 i32
     then t19:
-        t20 = load sum
-        t21 = ref q
-        t22 = call Queue.take(t21)
-        t23 = add t20, t22
+        t20 = ref q
+        t21 = call Queue.take(t20)
+        t22 = load sum
+        t23 = add t22, t21
         sum = t23
     end
     t24 = load first
@@ -1557,9 +1557,9 @@ struct Counter(n i32)
 fn Counter.add(self &Counter, k i32) void:
     t0 = load self
     t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = load k
-    t4 = add t2, t3
+    t2 = load k
+    t3 = load t1
+    t4 = add t3, t2
     t1 = t4
     return
 end
@@ -1796,9 +1796,9 @@ end
 fn Acc.add(self &Acc, k i32) i32:
     t0 = load self
     t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = load k
-    t4 = add t2, t3
+    t2 = load k
+    t3 = load t1
+    t4 = add t3, t2
     t1 = t4
     t5 = load self
     t6 = attr t5, 0 i32
@@ -1915,32 +1915,35 @@ fn main() i32:
     t48 = access t47, 0 i32
     t49 = attr t48, 1 i32
     t50 = load t49
-    t51 = load items
-    t52 = access t51, 1 i32
-    t53 = attr t52, 1 i32
-    t54 = load t53
-    t55 = load items
-    t56 = access t55, 2 i32
-    t57 = attr t56, 1 i32
-    t58 = load t57
-    t59 = call printf(t46, t50, t54, t58)
-    t60 = load items
-    t61 = access t60, 0 i32
-    t62 = attr t61, 0 i32
-    t63 = load t62
-    t64 = mul t63, 100 i32
-    t65 = load items
-    t66 = access t65, 1 i32
-    t67 = attr t66, 0 i32
-    t68 = load t67
-    t69 = mul t68, 10 i32
-    t70 = add t64, t69
-    t71 = load items
-    t72 = access t71, 2 i32
-    t73 = attr t72, 0 i32
-    t74 = load t73
-    t75 = add t70, t74
-    return t75
+    t51 = cast t50 to i32
+    t52 = load items
+    t53 = access t52, 1 i32
+    t54 = attr t53, 1 i32
+    t55 = load t54
+    t56 = cast t55 to i32
+    t57 = load items
+    t58 = access t57, 2 i32
+    t59 = attr t58, 1 i32
+    t60 = load t59
+    t61 = cast t60 to i32
+    t62 = call printf(t46, t51, t56, t61)
+    t63 = load items
+    t64 = access t63, 0 i32
+    t65 = attr t64, 0 i32
+    t66 = load t65
+    t67 = mul t66, 100 i32
+    t68 = load items
+    t69 = access t68, 1 i32
+    t70 = attr t69, 0 i32
+    t71 = load t70
+    t72 = mul t71, 10 i32
+    t73 = add t67, t72
+    t74 = load items
+    t75 = access t74, 2 i32
+    t76 = attr t75, 0 i32
+    t77 = load t76
+    t78 = add t73, t77
+    return t78
 end
 ```
 
@@ -2215,19 +2218,19 @@ fn Mat.mul(self &Mat, o &Mat, out &Mat) void:
                 t4 = load k
                 t5 = lt t4, 2 i32
             then t5:
-                t6 = load s
-                t7 = load self
-                t8 = ref t7
-                t9 = load r
-                t10 = load k
-                t11 = call Mat.at(t8, t9, t10)
-                t12 = load o
-                t13 = ref t12
-                t14 = load k
-                t15 = load c
-                t16 = call Mat.at(t13, t14, t15)
-                t17 = mul t11, t16
-                t18 = add t6, t17
+                t6 = load self
+                t7 = ref t6
+                t8 = load r
+                t9 = load k
+                t10 = call Mat.at(t7, t8, t9)
+                t11 = load o
+                t12 = ref t11
+                t13 = load k
+                t14 = load c
+                t15 = call Mat.at(t12, t13, t14)
+                t16 = mul t10, t15
+                t17 = load s
+                t18 = add t17, t16
                 s = t18
                 t19 = load k
                 t20 = add t19, 1 i32
@@ -2458,14 +2461,14 @@ fn sum(p Point) i32:
 end
 fn scale(p Point, k i32) Point:
     t0 = attr p, 0 i32
-    t1 = load t0
-    t2 = load k
-    t3 = mul t1, t2
+    t1 = load k
+    t2 = load t0
+    t3 = mul t2, t1
     t0 = t3
     t4 = attr p, 1 i32
-    t5 = load t4
-    t6 = load k
-    t7 = mul t5, t6
+    t5 = load k
+    t6 = load t4
+    t7 = mul t6, t5
     t4 = t7
     t8 = load p
     return t8

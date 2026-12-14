@@ -183,6 +183,7 @@
 - 180 — lexer: a call with no closing parenthesis
 - 181 — lexer: an unexpected token in an expression
 - 182 — literal: bool literals: declare, zero-init, bool function, reassign
+- 183 — float: a compound bitwise operator is rejected
 
 ---
 
@@ -2753,5 +2754,16 @@ fn main() i32:
     d bool
     c = True
     return 9
+```
+
+---
+
+## 183 — float: a compound bitwise operator is rejected
+
+```ura
+fn main() i32:
+    a f64 = 1.5
+    a &= 2.0
+    return 0
 ```
 

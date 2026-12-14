@@ -240,12 +240,12 @@ then7:                                            ; preds = %then
   br label %end5
 
 end5:                                             ; preds = %then7, %then
-  %sum8 = load i32, i32* %sum, align 4
-  %a9 = load i32*, i32** %a, align 8
-  %i10 = load i32, i32* %i, align 4
-  %access11 = getelementptr inbounds i32, i32* %a9, i32 %i10
-  %access12 = load i32, i32* %access11, align 4
-  %20 = add i32 %sum8, %access12
+  %a8 = load i32*, i32** %a, align 8
+  %i9 = load i32, i32* %i, align 4
+  %access10 = getelementptr inbounds i32, i32* %a8, i32 %i9
+  %access11 = load i32, i32* %access10, align 4
+  %sum12 = load i32, i32* %sum, align 4
+  %20 = add i32 %sum12, %access11
   store i32 %20, i32* %sum, align 4
   %i13 = load i32, i32* %i, align 4
   %21 = add i32 %i13, 1
@@ -287,12 +287,12 @@ loop:                                             ; preds = %then, %entry
   br i1 %2, label %then, label %end
 
 then:                                             ; preds = %loop
-  %total3 = load i32, i32* %total, align 4
-  %a4 = load i32*, i32** %a, align 8
-  %i5 = load i32, i32* %i, align 4
-  %access = getelementptr inbounds i32, i32* %a4, i32 %i5
-  %access6 = load i32, i32* %access, align 4
-  %3 = add i32 %total3, %access6
+  %a3 = load i32*, i32** %a, align 8
+  %i4 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds i32, i32* %a3, i32 %i4
+  %access5 = load i32, i32* %access, align 4
+  %total6 = load i32, i32* %total, align 4
+  %3 = add i32 %total6, %access5
   store i32 %3, i32* %total, align 4
   %i7 = load i32, i32* %i, align 4
   %4 = add i32 %i7, 1
@@ -1013,9 +1013,9 @@ then:                                             ; preds = %loop
   %i2 = load i32, i32* %i, align 4
   %7 = call i32 (i8*, ...) @printf(i8* %6, i32 %i2)
   %p3 = load i32*, i32** %p, align 8
-  %p4 = load i32, i32* %p3, align 4
-  %i5 = load i32, i32* %i, align 4
-  %8 = add i32 %p4, %i5
+  %i4 = load i32, i32* %i, align 4
+  %p5 = load i32, i32* %p3, align 4
+  %8 = add i32 %p5, %i4
   store i32 %8, i32* %p3, align 4
   %i6 = load i32, i32* %i, align 4
   %9 = add i32 %i6, 1
@@ -1376,13 +1376,13 @@ loop:                                             ; preds = %then, %entry
   br i1 %6, label %then, label %end
 
 then:                                             ; preds = %loop
-  %n2 = load i32, i32* %n, align 4
-  %flags3 = load i1*, i1** %flags, align 8
-  %i4 = load i32, i32* %i, align 4
-  %access = getelementptr inbounds i1, i1* %flags3, i32 %i4
-  %access5 = load i1, i1* %access, align 1
-  %7 = zext i1 %access5 to i32
-  %8 = add i32 %n2, %7
+  %flags2 = load i1*, i1** %flags, align 8
+  %i3 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds i1, i1* %flags2, i32 %i3
+  %access4 = load i1, i1* %access, align 1
+  %7 = zext i1 %access4 to i32
+  %n5 = load i32, i32* %n, align 4
+  %8 = add i32 %n5, %7
   store i32 %8, i32* %n, align 4
   %i6 = load i32, i32* %i, align 4
   %9 = add i32 %i6, 1
@@ -1577,25 +1577,26 @@ then:                                             ; preds = %loop
   store i8 0, i8* %4, align 1
   %5 = getelementptr inbounds [3 x i8], [3 x i8]* %1, i32 0, i32 0
   %c2 = load i8, i8* %c, align 1
-  %6 = call i32 (i8*, ...) @printf(i8* %5, i8 %c2)
+  %6 = sext i8 %c2 to i32
+  %7 = call i32 (i8*, ...) @printf(i8* %5, i32 %6)
   %c3 = load i8, i8* %c, align 1
-  %7 = sext i8 %c3 to i32
-  %8 = add i32 %7, 1
-  %9 = trunc i32 %8 to i8
-  store i8 %9, i8* %c, align 1
+  %8 = sext i8 %c3 to i32
+  %9 = add i32 %8, 1
+  %10 = trunc i32 %9 to i8
+  store i8 %10, i8* %c, align 1
   br label %loop
 
 end:                                              ; preds = %loop
-  %10 = alloca [2 x i8], align 1
-  %11 = getelementptr inbounds [2 x i8], [2 x i8]* %10, i32 0, i32 0
-  store i8 10, i8* %11, align 1
-  %12 = getelementptr inbounds [2 x i8], [2 x i8]* %10, i32 0, i32 1
-  store i8 0, i8* %12, align 1
-  %13 = getelementptr inbounds [2 x i8], [2 x i8]* %10, i32 0, i32 0
-  %14 = call i32 (i8*, ...) @printf(i8* %13)
+  %11 = alloca [2 x i8], align 1
+  %12 = getelementptr inbounds [2 x i8], [2 x i8]* %11, i32 0, i32 0
+  store i8 10, i8* %12, align 1
+  %13 = getelementptr inbounds [2 x i8], [2 x i8]* %11, i32 0, i32 1
+  store i8 0, i8* %13, align 1
+  %14 = getelementptr inbounds [2 x i8], [2 x i8]* %11, i32 0, i32 0
+  %15 = call i32 (i8*, ...) @printf(i8* %14)
   %c4 = load i8, i8* %c, align 1
-  %15 = sext i8 %c4 to i32
-  ret i32 %15
+  %16 = sext i8 %c4 to i32
+  ret i32 %16
 }
 ```
 
@@ -1724,15 +1725,15 @@ loop14:                                           ; preds = %then17, %end
   br i1 %29, label %then17, label %end15
 
 then17:                                           ; preds = %loop14
-  %trace18 = load i32, i32* %trace, align 4
-  %t19 = load i32*, i32** %t, align 8
+  %t18 = load i32*, i32** %t, align 8
+  %i19 = load i32, i32* %i, align 4
+  %30 = mul i32 %i19, 3
   %i20 = load i32, i32* %i, align 4
-  %30 = mul i32 %i20, 3
-  %i21 = load i32, i32* %i, align 4
-  %31 = add i32 %30, %i21
-  %access22 = getelementptr inbounds i32, i32* %t19, i32 %31
-  %access23 = load i32, i32* %access22, align 4
-  %32 = add i32 %trace18, %access23
+  %31 = add i32 %30, %i20
+  %access21 = getelementptr inbounds i32, i32* %t18, i32 %31
+  %access22 = load i32, i32* %access21, align 4
+  %trace23 = load i32, i32* %trace, align 4
+  %32 = add i32 %trace23, %access22
   store i32 %32, i32* %trace, align 4
   %i24 = load i32, i32* %i, align 4
   %33 = add i32 %i24, 1
@@ -2269,9 +2270,9 @@ then:                                             ; preds = %loop
   br i1 %23, label %then6, label %end2
 
 then6:                                            ; preds = %then
-  %sum7 = load i32, i32* %sum, align 4
-  %i8 = load i32, i32* %i, align 4
-  %24 = add i32 %sum7, %i8
+  %i7 = load i32, i32* %i, align 4
+  %sum8 = load i32, i32* %sum, align 4
+  %24 = add i32 %sum8, %i7
   store i32 %24, i32* %sum, align 4
   %j = alloca i32, align 4
   %i9 = load i32, i32* %i, align 4
@@ -2290,9 +2291,9 @@ then14:                                           ; preds = %loop11
   %j16 = load i32, i32* %j, align 4
   %access17 = getelementptr inbounds i1, i1* %composite15, i32 %j16
   store i1 true, i1* %access17, align 1
-  %j18 = load i32, i32* %j, align 4
-  %i19 = load i32, i32* %i, align 4
-  %27 = add i32 %j18, %i19
+  %i18 = load i32, i32* %i, align 4
+  %j19 = load i32, i32* %j, align 4
+  %27 = add i32 %j19, %i18
   store i32 %27, i32* %j, align 4
   br label %loop11
 
@@ -3004,12 +3005,12 @@ loop:                                             ; preds = %then, %entry
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %total2 = load i32, i32* %total, align 4
-  %a3 = load i32*, i32** %a, align 8
-  %i4 = load i32, i32* %i, align 4
-  %access = getelementptr inbounds i32, i32* %a3, i32 %i4
-  %access5 = load i32, i32* %access, align 4
-  %2 = add i32 %total2, %access5
+  %a2 = load i32*, i32** %a, align 8
+  %i3 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds i32, i32* %a2, i32 %i3
+  %access4 = load i32, i32* %access, align 4
+  %total5 = load i32, i32* %total, align 4
+  %2 = add i32 %total5, %access4
   store i32 %2, i32* %total, align 4
   %i6 = load i32, i32* %i, align 4
   %3 = add i32 %i6, 1

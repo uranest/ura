@@ -160,12 +160,12 @@ fn main() i32:
             t11 = array " "
             t12 = call printf(t11)
         end
-        t13 = load sum
-        t14 = load a
-        t15 = load i
-        t16 = access t14, t15
-        t17 = load t16
-        t18 = add t13, t17
+        t13 = load a
+        t14 = load i
+        t15 = access t13, t14
+        t16 = load t15
+        t17 = load sum
+        t18 = add t17, t16
         sum = t18
         t19 = load i
         t20 = add t19, 1 i32
@@ -191,12 +191,12 @@ fn sum(a i32[], n i32) i32:
         t1 = load n
         t2 = lt t0, t1
     then t2:
-        t3 = load total
-        t4 = load a
-        t5 = load i
-        t6 = access t4, t5
-        t7 = load t6
-        t8 = add t3, t7
+        t3 = load a
+        t4 = load i
+        t5 = access t3, t4
+        t6 = load t5
+        t7 = load total
+        t8 = add t7, t6
         total = t8
         t9 = load i
         t10 = add t9, 1 i32
@@ -596,9 +596,9 @@ fn main() i32:
         t4 = load i
         t5 = call printf(t3, t4)
         t6 = load p
-        t7 = load t6
-        t8 = load i
-        t9 = add t7, t8
+        t7 = load i
+        t8 = load t6
+        t9 = add t8, t7
         t6 = t9
         t10 = load i
         t11 = add t10, 1 i32
@@ -725,9 +725,9 @@ fn upper(s i8[]) void:
             t16 = load s
             t17 = load i
             t18 = access t16, t17
-            t19 = load t18
-            t20 = cast 32 i32 to i8
-            t21 = sub t19, t20
+            t19 = cast 32 i32 to i8
+            t20 = load t18
+            t21 = sub t20, t19
             t18 = t21
         end
         t22 = load i
@@ -815,13 +815,13 @@ fn main() i32:
         t1 = load i
         t2 = lt t1, 4 i32
     then t2:
-        t3 = load n
-        t4 = load flags
-        t5 = load i
-        t6 = access t4, t5
-        t7 = load t6
-        t8 = cast t7 to i32
-        t9 = add t3, t8
+        t3 = load flags
+        t4 = load i
+        t5 = access t3, t4
+        t6 = load t5
+        t7 = cast t6 to i32
+        t8 = load n
+        t9 = add t8, t7
         n = t9
         t10 = load i
         t11 = add t10, 1 i32
@@ -932,18 +932,19 @@ fn main() i32:
     then t1:
         t2 = array "%c"
         t3 = load c
-        t4 = call printf(t2, t3)
-        t5 = load c
-        t6 = cast t5 to i32
-        t7 = add t6, 1 i32
-        t8 = cast t7 to i8
-        c = t8
+        t4 = cast t3 to i32
+        t5 = call printf(t2, t4)
+        t6 = load c
+        t7 = cast t6 to i32
+        t8 = add t7, 1 i32
+        t9 = cast t8 to i8
+        c = t9
     end
-    t9 = array "\n"
-    t10 = call printf(t9)
-    t11 = load c
-    t12 = cast t11 to i32
-    return t12
+    t10 = array "\n"
+    t11 = call printf(t10)
+    t12 = load c
+    t13 = cast t12 to i32
+    return t13
 end
 ```
 
@@ -1007,15 +1008,15 @@ fn main() i32:
         t20 = load i
         t21 = lt t20, 3 i32
     then t21:
-        t22 = load trace
-        t23 = load t
-        t24 = load i
-        t25 = mul t24, 3 i32
-        t26 = load i
-        t27 = add t25, t26
-        t28 = access t23, t27
-        t29 = load t28
-        t30 = add t22, t29
+        t22 = load t
+        t23 = load i
+        t24 = mul t23, 3 i32
+        t25 = load i
+        t26 = add t24, t25
+        t27 = access t22, t26
+        t28 = load t27
+        t29 = load trace
+        t30 = add t29, t28
         trace = t30
         t31 = load i
         t32 = add t31, 1 i32
@@ -1364,9 +1365,9 @@ fn main() i32:
             t6 = load t5
             t7 = not t6
         then t7:
-            t8 = load sum
-            t9 = load i
-            t10 = add t8, t9
+            t8 = load i
+            t9 = load sum
+            t10 = add t9, t8
             sum = t10
             declare j i32
             t11 = load i
@@ -1381,9 +1382,9 @@ fn main() i32:
                 t17 = load j
                 t18 = access t16, t17
                 t18 = 1 u1
-                t19 = load j
-                t20 = load i
-                t21 = add t19, t20
+                t19 = load i
+                t20 = load j
+                t21 = add t20, t19
                 j = t21
             end
         end
@@ -1784,12 +1785,12 @@ fn sum(a i32[]) i32:
         t0 = load i
         t1 = lt t0, 3 i32
     then t1:
-        t2 = load total
-        t3 = load a
-        t4 = load i
-        t5 = access t3, t4
-        t6 = load t5
-        t7 = add t2, t6
+        t2 = load a
+        t3 = load i
+        t4 = access t2, t3
+        t5 = load t4
+        t6 = load total
+        t7 = add t6, t5
         total = t7
         t8 = load i
         t9 = add t8, 1 i32

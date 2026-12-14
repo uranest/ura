@@ -403,8 +403,10 @@ entry:
   store i8 0, i8* %7, align 1
   %8 = getelementptr inbounds [7 x i8], [7 x i8]* %0, i32 0, i32 0
   %c11 = load i8, i8* %c1, align 1
+  %9 = sext i8 %c11 to i32
   %c22 = load i8, i8* %c2, align 1
-  %9 = call i32 (i8*, ...) @printf(i8* %8, i8 %c11, i8 %c22)
+  %10 = sext i8 %c22 to i32
+  %11 = call i32 (i8*, ...) @printf(i8* %8, i32 %9, i32 %10)
   ret i32 0
 }
 ```
@@ -532,48 +534,50 @@ entry:
   store i8 0, i8* %6, align 1
   %7 = getelementptr inbounds [6 x i8], [6 x i8]* %0, i32 0, i32 0
   %nl1 = load i8, i8* %nl, align 1
-  %8 = call i32 (i8*, ...) @printf(i8* %7, i8 %nl1)
-  %9 = alloca [6 x i8], align 1
-  %10 = getelementptr inbounds [6 x i8], [6 x i8]* %9, i32 0, i32 0
-  store i8 91, i8* %10, align 1
-  %11 = getelementptr inbounds [6 x i8], [6 x i8]* %9, i32 0, i32 1
-  store i8 37, i8* %11, align 1
-  %12 = getelementptr inbounds [6 x i8], [6 x i8]* %9, i32 0, i32 2
-  store i8 99, i8* %12, align 1
-  %13 = getelementptr inbounds [6 x i8], [6 x i8]* %9, i32 0, i32 3
-  store i8 93, i8* %13, align 1
-  %14 = getelementptr inbounds [6 x i8], [6 x i8]* %9, i32 0, i32 4
-  store i8 10, i8* %14, align 1
-  %15 = getelementptr inbounds [6 x i8], [6 x i8]* %9, i32 0, i32 5
-  store i8 0, i8* %15, align 1
-  %16 = getelementptr inbounds [6 x i8], [6 x i8]* %9, i32 0, i32 0
+  %8 = sext i8 %nl1 to i32
+  %9 = call i32 (i8*, ...) @printf(i8* %7, i32 %8)
+  %10 = alloca [6 x i8], align 1
+  %11 = getelementptr inbounds [6 x i8], [6 x i8]* %10, i32 0, i32 0
+  store i8 91, i8* %11, align 1
+  %12 = getelementptr inbounds [6 x i8], [6 x i8]* %10, i32 0, i32 1
+  store i8 37, i8* %12, align 1
+  %13 = getelementptr inbounds [6 x i8], [6 x i8]* %10, i32 0, i32 2
+  store i8 99, i8* %13, align 1
+  %14 = getelementptr inbounds [6 x i8], [6 x i8]* %10, i32 0, i32 3
+  store i8 93, i8* %14, align 1
+  %15 = getelementptr inbounds [6 x i8], [6 x i8]* %10, i32 0, i32 4
+  store i8 10, i8* %15, align 1
+  %16 = getelementptr inbounds [6 x i8], [6 x i8]* %10, i32 0, i32 5
+  store i8 0, i8* %16, align 1
+  %17 = getelementptr inbounds [6 x i8], [6 x i8]* %10, i32 0, i32 0
   %tab2 = load i8, i8* %tab, align 1
-  %17 = call i32 (i8*, ...) @printf(i8* %16, i8 %tab2)
-  %18 = alloca [11 x i8], align 1
-  %19 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 0
-  store i8 91, i8* %19, align 1
-  %20 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 1
-  store i8 37, i8* %20, align 1
-  %21 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 2
-  store i8 99, i8* %21, align 1
-  %22 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 3
-  store i8 93, i8* %22, align 1
-  %23 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 4
-  store i8 32, i8* %23, align 1
-  %24 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 5
-  store i8 91, i8* %24, align 1
-  %25 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 6
-  store i8 37, i8* %25, align 1
-  %26 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 7
-  store i8 99, i8* %26, align 1
-  %27 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 8
-  store i8 93, i8* %27, align 1
-  %28 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 9
-  store i8 10, i8* %28, align 1
-  %29 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 10
-  store i8 0, i8* %29, align 1
-  %30 = getelementptr inbounds [11 x i8], [11 x i8]* %18, i32 0, i32 0
-  %31 = call i32 (i8*, ...) @printf(i8* %30, i8 39, i8 92)
+  %18 = sext i8 %tab2 to i32
+  %19 = call i32 (i8*, ...) @printf(i8* %17, i32 %18)
+  %20 = alloca [11 x i8], align 1
+  %21 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 0
+  store i8 91, i8* %21, align 1
+  %22 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 1
+  store i8 37, i8* %22, align 1
+  %23 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 2
+  store i8 99, i8* %23, align 1
+  %24 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 3
+  store i8 93, i8* %24, align 1
+  %25 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 4
+  store i8 32, i8* %25, align 1
+  %26 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 5
+  store i8 91, i8* %26, align 1
+  %27 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 6
+  store i8 37, i8* %27, align 1
+  %28 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 7
+  store i8 99, i8* %28, align 1
+  %29 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 8
+  store i8 93, i8* %29, align 1
+  %30 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 9
+  store i8 10, i8* %30, align 1
+  %31 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 10
+  store i8 0, i8* %31, align 1
+  %32 = getelementptr inbounds [11 x i8], [11 x i8]* %20, i32 0, i32 0
+  %33 = call i32 (i8*, ...) @printf(i8* %32, i32 39, i32 92)
   ret i32 0
 }
 ```
@@ -599,7 +603,8 @@ entry:
   store i8 0, i8* %4, align 1
   %5 = getelementptr inbounds [4 x i8], [4 x i8]* %0, i32 0, i32 0
   %c1 = load i8, i8* %c, align 1
-  %6 = call i32 (i8*, ...) @printf(i8* %5, i8 %c1)
+  %6 = sext i8 %c1 to i32
+  %7 = call i32 (i8*, ...) @printf(i8* %5, i32 %6)
   ret i32 0
 }
 ```
@@ -636,7 +641,8 @@ entry:
   store i8 0, i8* %4, align 1
   %5 = getelementptr inbounds [3 x i8], [3 x i8]* %1, i32 0, i32 0
   %c1 = load i8, i8* %c, align 1
-  %6 = call i32 (i8*, ...) @printf(i8* %5, i8 %c1)
+  %6 = sext i8 %c1 to i32
+  %7 = call i32 (i8*, ...) @printf(i8* %5, i32 %6)
   ret void
 }
 
@@ -1445,9 +1451,9 @@ then5:                                            ; preds = %then
   br label %loop
 
 end3:                                             ; preds = %then
-  %sum6 = load i32, i32* %sum, align 4
-  %i7 = load i32, i32* %i, align 4
-  %4 = add i32 %sum6, %i7
+  %i6 = load i32, i32* %i, align 4
+  %sum7 = load i32, i32* %sum, align 4
+  %4 = add i32 %sum7, %i6
   store i32 %4, i32* %sum, align 4
   br label %loop
 
@@ -1680,9 +1686,9 @@ loop:                                             ; preds = %then, %entry
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %total3 = load i32, i32* %total, align 4
-  %i4 = load i32, i32* %i, align 4
-  %2 = add i32 %total3, %i4
+  %i3 = load i32, i32* %i, align 4
+  %total4 = load i32, i32* %total, align 4
+  %2 = add i32 %total4, %i3
   store i32 %2, i32* %total, align 4
   %i5 = load i32, i32* %i, align 4
   %3 = add i32 %i5, 1
@@ -2093,7 +2099,7 @@ entry:
 define i32 @main() {
 entry:
   call void @foo(i32 1)
-  call void @foo(i32 1)
+  call void @foo.1(i1 true)
   ret i32 7
 }
 ```
@@ -2894,9 +2900,9 @@ entry:
 then:                                             ; preds = %entry
   %y = alloca i32, align 4
   store i32 10, i32* %y, align 4
-  %r2 = load i32, i32* %r, align 4
-  %y3 = load i32, i32* %y, align 4
-  %1 = add i32 %r2, %y3
+  %y2 = load i32, i32* %y, align 4
+  %r3 = load i32, i32* %r, align 4
+  %1 = add i32 %r3, %y2
   store i32 %1, i32* %r, align 4
   br label %end
 
@@ -2908,9 +2914,9 @@ end:                                              ; preds = %then, %entry
 then6:                                            ; preds = %end
   %y7 = alloca i32, align 4
   store i32 20, i32* %y7, align 4
-  %r8 = load i32, i32* %r, align 4
-  %y9 = load i32, i32* %y7, align 4
-  %3 = add i32 %r8, %y9
+  %y8 = load i32, i32* %y7, align 4
+  %r9 = load i32, i32* %r, align 4
+  %3 = add i32 %r9, %y8
   store i32 %3, i32* %r, align 4
   br label %end4
 
@@ -2929,9 +2935,9 @@ then12:                                           ; preds = %loop
   %i13 = load i32, i32* %i, align 4
   %5 = mul i32 %i13, 100
   store i32 %5, i32* %z, align 4
-  %r14 = load i32, i32* %r, align 4
-  %z15 = load i32, i32* %z, align 4
-  %6 = add i32 %r14, %z15
+  %z14 = load i32, i32* %z, align 4
+  %r15 = load i32, i32* %r, align 4
+  %6 = add i32 %r15, %z14
   store i32 %6, i32* %r, align 4
   %i16 = load i32, i32* %i, align 4
   %7 = add i32 %i16, 1
@@ -3403,8 +3409,8 @@ then:                                             ; preds = %entry
   ret void
 
 end:                                              ; preds = %entry
-  %total = load i32, i32* @total, align 4
   %n2 = load i32, i32* %n, align 4
+  %total = load i32, i32* @total, align 4
   %2 = add i32 %total, %n2
   store i32 %2, i32* @total, align 4
   ret void
@@ -3892,7 +3898,7 @@ entry:
 define i32 @main() {
 entry:
   call void @foo(i32 1)
-  call void @foo(i32 1)
+  call void @foo.1(i1 true)
   ret i32 7
 }
 ```
@@ -4272,5 +4278,10 @@ entry:
   store i1 true, i1* %c, align 1
   ret i32 9
 }
+```
+
+## 183 — float: a compound bitwise operator is rejected
+
+```llvm
 ```
 

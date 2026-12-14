@@ -2394,3 +2394,20 @@ aborting due to 1 error
 9
 ```
 
+## 183 — float: a compound bitwise operator is rejected
+
+```stdout
+```
+```stderr
+error: can't apply '&=' to 'f64'
+at test.ura:3:7
+  |
+3 |     a &= 2.0
+  |       ^^
+help: bitwise operators work on integers
+aborting due to 1 error
+```
+```status
+1
+```
+
