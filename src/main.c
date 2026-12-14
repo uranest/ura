@@ -223,7 +223,7 @@ char *ir_words[] = {
     "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
     "and", "or", "xor", "shl", "shr", "not", "neg",
     "if", "then", "elif", "else", "while", "break", "continue",
-    "call", "proto", "define", "ret", NULL,
+    "call", "proto", "define", "ret", "array", NULL,
     // clang-format on
 };
 
@@ -752,6 +752,17 @@ Node *parse_prime(void) {
         negative->num = fmt("-%s", number->num);
         return new_node(negative);
     }
+    case LBRACK: {
+        token->type = ARRAY_VALUE;
+        while (peek(0)->type != RBRACK && peek(0)->type != LAST) {
+            append(node->children, parse_expr(0));
+            if (peek(0)->type != COMA)
+                break;
+            next();
+        }
+        expect(RBRACK, "expected ']' after the items", "]");
+        return node;
+    }
     case LPARENT: {
         Node *group = parse_expr(0);
         expect(RPARENT, "expected ')' to close the group", ")");
@@ -870,6 +881,14 @@ Node *bool_type(void) {
 }
 
 void adapt(Node *literal, Node *type) {
+    bool is_array = literal->token->type == ARRAY_VALUE;
+    bool cond1 = is_array && type && type->token->type == ARRAY;
+    if (cond1) {
+        for (int i = 0; i < literal->children_count; i++)
+            adapt(literal->children[i], type->data_type);
+        literal->value_type = type;
+        return;
+    }
     bool is_literal = literal->token->type == INT && !literal->token->is_type;
     bool is_int = type && type->token->type == INT;
     bool cond0 = is_literal && is_int;
@@ -963,6 +982,17 @@ void ura_analyze(Node *node) {
     case STRING_VALUE: {
         Node *array = new_type(ARRAY, 0, false);
         array->data_type = new_type(INT, 8, false);
+        node->value_type = array;
+        break;
+    }
+    case ARRAY_VALUE: {
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        Node *array = new_type(ARRAY, 0, false);
+        if (node->children_count)
+            array->data_type = node->children[0]->value_type;
+        for (int i = 1; i < node->children_count; i++)
+            assert_type(node->children[i], array->data_type);
         node->value_type = array;
         break;
     }
@@ -1111,6 +1141,13 @@ Ucg *ucg_call(Ucg *fn) {
     return new;
 }
 
+Ucg *ucg_array(Ucg *item_type) {
+    Ucg *new = ucg_new(ARRAY_VALUE);
+    new->item_type = item_type;
+    append(ucg.insts, new);
+    return new;
+}
+
 Ucg *ucg_var(char *name, Ucg *type) {
     Ucg *new = ucg_new(VAR);
     new->name = name;
@@ -1230,7 +1267,22 @@ void ura_codegen(Node *node) {
         break;
     }
     case STRING_VALUE: {
-        node->token->ucg = ucg_value(node->value_type, node->token->string);
+        Node *item = node->value_type->data_type;
+        Ucg *array = ucg_array(ucg_type_of(item));
+        char *text = node->token->string;
+        for (int i = 0; i <= (int)strlen(text); i++)
+            append(array->items, ucg_value(item, fmt("%d", text[i])));
+        array->value = text;
+        node->token->ucg = array;
+        break;
+    }
+    case ARRAY_VALUE: {
+        for (int i = 0; i < node->children_count; i++)
+            ura_codegen(node->children[i]);
+        Ucg *array = ucg_array(ucg_type_of(node->value_type->data_type));
+        for (int i = 0; i < node->children_count; i++)
+            append(array->items, node->children[i]->token->ucg);
+        node->token->ucg = array;
         break;
     }
     case DECLARE: {
@@ -1351,8 +1403,6 @@ TypeRef llvm_type(Ucg *type) {
 Value llvm_value(Ucg *value) {
     if (value->type != VAL_CREATE)
         return value->elem;
-    if (value->data_type->type == ARRAY)
-        return LLVMBuildGlobalStringPtr(ucg.builder, value->value, "");
     TypeRef type = llvm_type(value->data_type);
     return LLVMConstInt(type, strtoull(value->value, NULL, 10), 0);
 }
@@ -1483,6 +1533,21 @@ void llvm_compile(void) {
             for (int j = 0; j < count; j++)
                 args[j] = llvm_value(inst->args[j]);
             inst->elem = LLVMBuildCall2(lmb, fn->lltype, fn->elem, args, count, "");
+            break;
+        }
+        case ARRAY_VALUE: {
+            TypeRef item = llvm_type(inst->item_type);
+            TypeRef type = LLVMArrayType(item, inst->items_count);
+            Value slot = LLVMBuildAlloca(lmb, type, "");
+            TypeRef int32 = LLVMInt32TypeInContext(ctx);
+            Value zero = LLVMConstInt(int32, 0, 0);
+            for (int j = 0; j < inst->items_count; j++) {
+                Value path[2] = { zero, LLVMConstInt(int32, j, 0) };
+                Value at = LLVMBuildInBoundsGEP2(lmb, type, slot, path, 2, "");
+                LLVMBuildStore(lmb, llvm_value(inst->items[j]), at);
+            }
+            Value path[2] = { zero, zero };
+            inst->elem = LLVMBuildInBoundsGEP2(lmb, type, slot, path, 2, "");
             break;
         }
         case VAR: {
@@ -2339,6 +2404,21 @@ char *ucg_text(void) {
             fprintf(out, "%scall %s(%s)\n", dest, inst->to_call->name, args);
             break;
         }
+        case ARRAY_VALUE: {
+            char *items = "";
+            for (int j = 0; j < inst->items_count; j++) {
+                char *sep = j ? ", " : "";
+                items = fmt("%s%s%U", items, sep, inst->items[j]);
+            }
+            inst->inst_index = temps++;
+            fprintf(out, "t%lu = array ", inst->inst_index);
+            if (inst->value)
+                fstring(out, inst->value);
+            else
+                fprintf(out, "[%s]", items);
+            fputc('\n', out);
+            break;
+        }
         case VAR: {
             char *vtype = fmt("%U", inst->data_type);
             fprintf(out, "declare %s %s\n", inst->name, vtype);
@@ -2498,8 +2578,6 @@ void fucg(ioFile out, Ucg *ucg) {
     } // clang-format off
     case VAR: case PARAM: case FN_DEC: fputs(ucg->name, out); return;
     case VAL_CREATE: { // clang-format on
-        if (ucg->data_type->type == ARRAY)
-            goto string;
         fprintf(out, "%s ", ucg->value);
         fucg(out, ucg->data_type);
         return;
@@ -2510,11 +2588,12 @@ void fucg(ioFile out, Ucg *ucg) {
 temp:
     fprintf(out, "t%lu", ucg->inst_index);
     return;
+}
 
-string:
+void fstring(ioFile out, char *text) {
     fputc('"', out);
-    for (int i = 0; ucg->value[i]; i++) {
-        char c = ucg->value[i];
+    for (int i = 0; text[i]; i++) {
+        char c = text[i];
         if (c == '\n')
             fputs("\\n", out);
         else if (c == '\t')

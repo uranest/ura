@@ -316,9 +316,10 @@ fn main() i32:
     c1 = 97 i8
     declare c2 i8
     c2 = 98 i8
-    t0 = load c1
-    t1 = load c2
-    t2 = call printf("%c %c\n", t0, t1)
+    t0 = array "%c %c\n"
+    t1 = load c1
+    t2 = load c2
+    t3 = call printf(t0, t1, t2)
     return 0 i32
 end
 ```
@@ -409,11 +410,14 @@ fn main() i32:
     nl = 10 i8
     declare tab i8
     tab = 9 i8
-    t0 = load nl
-    t1 = call printf("[%c]\n", t0)
-    t2 = load tab
-    t3 = call printf("[%c]\n", t2)
-    t4 = call printf("[%c] [%c]\n", 39 i8, 92 i8)
+    t0 = array "[%c]\n"
+    t1 = load nl
+    t2 = call printf(t0, t1)
+    t3 = array "[%c]\n"
+    t4 = load tab
+    t5 = call printf(t3, t4)
+    t6 = array "[%c] [%c]\n"
+    t7 = call printf(t6, 39 i8, 92 i8)
     return 0 i32
 end
 ```
@@ -426,8 +430,9 @@ fn main() i32:
     declare c i8
     c = 112 i8
     c = 113 i8
-    t0 = load c
-    t1 = call printf("%c\n", t0)
+    t0 = array "%c\n"
+    t1 = load c
+    t2 = call printf(t0, t1)
     return 0 i32
 end
 ```
@@ -445,17 +450,20 @@ fn answer(yes u1) i8:
     return 78 i8
 end
 fn show(c i8) void:
-    t0 = load c
-    t1 = call printf("%c", t0)
+    t0 = array "%c"
+    t1 = load c
+    t2 = call printf(t0, t1)
     return
 end
 fn main() i32:
     t0 = call answer(1 u1)
     call show(t0)
-    t1 = call printf(" ")
-    t2 = call answer(0 u1)
-    call show(t2)
-    t3 = call printf("\n")
+    t1 = array " "
+    t2 = call printf(t1)
+    t3 = call answer(0 u1)
+    call show(t3)
+    t4 = array "\n"
+    t5 = call printf(t4)
     return 0 i32
 end
 ```
@@ -1556,7 +1564,8 @@ end
 ```ucg
 proto printf(fmt i8[], ...) i32
 fn main() i32:
-    t0 = call printf("hello %d\n", 42 i32)
+    t0 = array "hello %d\n"
+    t1 = call printf(t0, 42 i32)
     return 0 i32
 end
 ```
@@ -1570,12 +1579,13 @@ fn main() i32:
     a = 1 i32
     declare b i32
     b = 2 i32
-    t0 = load a
-    t1 = load b
-    t2 = load a
-    t3 = load b
-    t4 = add t2, t3
-    t5 = call printf("%d + %d = %d\n", t0, t1, t4)
+    t0 = array "%d + %d = %d\n"
+    t1 = load a
+    t2 = load b
+    t3 = load a
+    t4 = load b
+    t5 = add t3, t4
+    t6 = call printf(t0, t1, t2, t5)
     return 0 i32
 end
 ```
@@ -1595,8 +1605,10 @@ end
 ```ucg
 proto printf(fmt i8[], ...) i32
 fn main() i32:
-    t0 = call printf("a\tb\n")
-    t1 = call printf("\"quoted\" \\ done\n")
+    t0 = array "a\tb\n"
+    t1 = call printf(t0)
+    t2 = array "\"quoted\" \\ done\n"
+    t3 = call printf(t2)
     return 0 i32
 end
 ```
@@ -1606,8 +1618,9 @@ end
 ```ucg
 proto printf(fmt i8[], ...) i32
 fn main() i32:
-    t0 = call printf("abc")
-    return t0
+    t0 = array "abc"
+    t1 = call printf(t0)
+    return t1
 end
 ```
 
@@ -1622,19 +1635,22 @@ fn main() i32:
         t0 = load i
         t1 = lt t0, 3 i32
     then t1:
-        t2 = load i
-        t3 = call printf("%d", t2)
+        t2 = array "%d"
+        t3 = load i
+        t4 = call printf(t2, t3)
         if:
-            t4 = load i
-            t5 = lt t4, 2 i32
-        then t5:
-            t6 = call printf(" ")
+            t5 = load i
+            t6 = lt t5, 2 i32
+        then t6:
+            t7 = array " "
+            t8 = call printf(t7)
         end
-        t7 = load i
-        t8 = add t7, 1 i32
-        i = t8
+        t9 = load i
+        t10 = add t9, 1 i32
+        i = t10
     end
-    t9 = call printf("\n")
+    t11 = array "\n"
+    t12 = call printf(t11)
     return 0 i32
 end
 ```
@@ -1654,7 +1670,8 @@ end
 ```ucg
 proto printf(s i8[], ...) void
 fn main() i32:
-    call printf("tab\there\n")
+    t0 = array "tab\there\n"
+    call printf(t0)
     return 0 i32
 end
 ```
@@ -1746,15 +1763,16 @@ fn main() i32:
     declare y i32
     t1 = call gcd(17 i32, 5 i32)
     y = t1
-    t2 = load x
-    t3 = load y
-    t4 = load x
-    t5 = call gcd(t4, 4 i32)
-    t6 = call printf("%d %d %d\n", t2, t3, t5)
-    t7 = load x
-    t8 = load y
-    t9 = add t7, t8
-    return t9
+    t2 = array "%d %d %d\n"
+    t3 = load x
+    t4 = load y
+    t5 = load x
+    t6 = call gcd(t5, 4 i32)
+    t7 = call printf(t2, t3, t4, t6)
+    t8 = load x
+    t9 = load y
+    t10 = add t8, t9
+    return t10
 end
 ```
 
