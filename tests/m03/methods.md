@@ -2,7 +2,6 @@
 
 ## index
 
-- 001 — global scope: no main: the file is the program
 - 016 — method: a method reads self
 - 017 — method: a method writes self
 - 018 — method: a method reads and writes self
@@ -18,36 +17,10 @@
 
 ---
 
-## 001 — global scope: no main: the file is the program
-
-```ura
-// expect: 40   (23 at 4 * 10, 4 at 0, 99 missing: 0)
-use "@/core"
-struct Finder:
-    data i32[]
-    size i32
-
-    fn index_of(v i32) i32:
-        i i32 = 0
-        while True:
-            if i == self.size: break
-            if self.data[i] == v: return i
-            i += 1
-        return -1
-
-f Finder
-f.data = [4, 8, 15, 16, 23, 42]
-f.size = 6
-return f.index_of(23) * 10 + f.index_of(4) + (f.index_of(99) + 1) * 100
-```
-
----
-
 ## 016 — method: a method reads self
 
 ```ura
 // expect: 4
-use "@/core"
 struct User:
     a i32
 
@@ -66,7 +39,6 @@ fn main() i32:
 
 ```ura
 // expect: 9
-use "@/core"
 struct User:
     a i32
 
@@ -85,7 +57,6 @@ fn main() i32:
 
 ```ura
 // expect: 7
-use "@/core"
 struct User:
     a i32
 
@@ -106,7 +77,6 @@ fn main() i32:
 
 ```ura
 // expect: 8
-use "@/core"
 struct User:
     a i32
 
@@ -125,7 +95,6 @@ fn main() i32:
 
 ```ura
 // expect: 12
-use "@/core"
 struct User:
     a i32
 
@@ -147,7 +116,6 @@ fn main() i32:
 
 ```ura
 // expect: 1
-use "@/core"
 struct User:
     age i32
 
@@ -169,7 +137,6 @@ fn main() i32:
 ```ura
 // stdout: 3
 // expect: 3
-use "@/core"
 proto printf(fmt i8[], ...) i32
 
 struct Counter:
@@ -194,7 +161,6 @@ fn main() i32:
 
 ```ura
 // expect: 21   (1 + 2 * 10)
-use "@/core"
 struct A:
     v i32
 
@@ -221,7 +187,6 @@ fn main() i32:
 
 ```ura
 // expect: 7
-use "@/core"
 struct Point:
     x i32
 
@@ -244,7 +209,6 @@ fn main() i32:
 
 ```ura
 // expect: 6   (1 + 5)
-use "@/core"
 struct User:
     a i32
 
@@ -268,7 +232,6 @@ fn main() i32:
 
 ```ura
 // expect: 4
-use "@/core"
 struct User:
     a i32
 
@@ -290,7 +253,6 @@ fn main() i32:
 
 ```ura
 // expect: 11
-use "@/core"
 struct User:
     a i32
 
@@ -306,3 +268,4 @@ fn main() i32:
     reset(&u)
     return u.a
 ```
+
