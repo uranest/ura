@@ -874,8 +874,20 @@ Node *parse_struct(Node *node) {
 
 Node *parse_branch(Node *node) {
     Token *token = node->token;
-    if (token->type != ELSE)
+    bool is_case = token->type == CASE;
+    bool has_cond = !includes(token->type, ELSE, DEFAULT, CASE, NULL);
+    if (has_cond)
         node->cond = parse_expr(0);
+    if (is_case && peek(0)->type == DOTS) {
+        ucg_token(token, "expected a value after 'case'");
+        ucg_help("write the value, like: case 1:");
+    }
+    while (is_case && peek(0)->type != DOTS) {
+        append(node->params, parse_expr(0));
+        if (peek(0)->type != COMA)
+            break;
+        next();
+    }
     expect(DOTS, "expected ':' after the condition", ":");
     Token *dots = ura.tokens[ura.exe_pos - 1];
     while (true) {
@@ -912,7 +924,14 @@ Node *parse_prime(void) {
         node->token->is_value = prev->line == token->line && prev->type != DOTS;
         return parse_branch(node);
     }
-    case LOOP: return parse_branch(node);
+    case LOOP: case CASE: case DEFAULT: return parse_branch(node);
+    case MATCH: {
+        node->left = parse_expr(0);
+        expect(DOTS, "expected ':' after the value to match", ":");
+        while (inside(token->space))
+            append(node->children, parse_expr(0));
+        break;
+    }
     case MACRO_ERROR: return parse_macro_error(node);
     case SIZEOF: case TYPEOF: {
         char *word = "sizeof";
@@ -1949,8 +1968,46 @@ void ura_analyze(Node *node) {
             node->value_type = branch_value(node)->value_type;
         break;
     }
+    case MATCH: {
+        ura_analyze(node->left);
+        Node *subject = node->left->value_type;
+        bool ok = assert_match(node);
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++) {
+            Node *branch = node->children[i];
+            for (int j = 0; j < branch->params_count; j++) {
+                Node *value = branch->params[j];
+                ura_analyze(value);
+                if (!ok)
+                    continue;
+                adapt(value, subject);
+                branch->params[j] = value = widen(value, subject);
+                assert_type(value, subject);
+            }
+            enter_scope(branch);
+            for (int j = 0; j < branch->children_count; j++)
+                ura_analyze(branch->children[j]);
+            exit_scope();
+        }
+        exit_scope();
+        break;
+    }
+    case CASE: case DEFAULT: {
+        Token *token = node->token;
+        char *word = "case";
+        if (token->type == DEFAULT)
+            word = "default";
+        ucg_error(token->s, token->e, "'%s' without a matching 'match'", word);
+        ucg_help("put it inside a match, like: match a:");
+        break;
+    }
     case BRK: case CNT: {
-        node->declared = find_scope(LOOP);
+        for (int i = ura.scopes_count - 1; i >= 0 && !node->declared; i--) {
+            Type type = ura.scopes[i]->token->type;
+            bool is_match = type == MATCH && node->token->type == BRK;
+            if (type == LOOP || is_match)
+                node->declared = ura.scopes[i];
+        }
         assert_jump(node);
         break;
     }
@@ -2350,6 +2407,41 @@ void ura_codegen(Node *node) {
         ucg_bloc(ENDIF, head);
         if (result)
             node->token->ucg = ucg_inst(DREF, NULL, result, NULL);
+        break;
+    }
+    case MATCH: {
+        ura_codegen(node->left);
+        Ucg *subject = node->left->token->ucg;
+        Ucg *head = ucg_bloc(IF, NULL);
+        node->token->ucg = head;
+        Ucg *then = NULL;
+        for (int i = 0; i < node->children_count; i++) {
+            Node *branch = node->children[i];
+            bool is_case = branch->token->type == CASE;
+            if (i > 0) {
+                Type kind = ELIF;
+                if (!is_case)
+                    kind = ELSE;
+                then->next = ucg_bloc(kind, head);
+            }
+            Ucg *cond = NULL;
+            for (int j = 0; j < branch->params_count; j++) {
+                ura_codegen(branch->params[j]);
+                Ucg *value = branch->params[j]->token->ucg;
+                Ucg *same = ucg_inst(EQ, NULL, subject, value);
+                if (cond == NULL)
+                    cond = same;
+                else
+                    cond = ucg_inst(OR_LIT, NULL, cond, same);
+            }
+            if (is_case) {
+                then = ucg_bloc(THEN, head);
+                then->cond = cond;
+            }
+            for (int j = 0; j < branch->children_count; j++)
+                ura_codegen(branch->children[j]);
+        }
+        ucg_bloc(ENDIF, head);
         break;
     }
     case LOOP: {
@@ -2929,6 +3021,26 @@ bool assert_address(Node *node) {
     ucg_error(token->s, token->e, "can't take the address of this");
     ucg_help("use a variable, an item or an attribute, like: &a or &a[0]");
     return false;
+}
+
+bool assert_match(Node *node) {
+    Node *subject = node->left->value_type;
+    bool is_known = subject && includes(subject->token->type, INT, ENUM, NULL);
+    bool ok = is_known || subject == NULL;
+    if (!ok) {
+        Token *token = node->left->token;
+        ucg_error(token->s, token->e, "can't match on '%T'", subject);
+        ucg_help("match works on integers and enums");
+    }
+    for (int i = 0; i + 1 < node->children_count; i++) {
+        Token *token = node->children[i]->token;
+        if (token->type != DEFAULT)
+            continue;
+        ucg_error(token->s, token->e, "'default' must be the last branch");
+        ucg_help("move it below the cases");
+        ok = false;
+    }
+    return ok;
 }
 
 void assert_jump(Node *node) {
@@ -3859,7 +3971,7 @@ void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) 
 
     expand(Node *, kids);
     zero_init(kids);
-    bool is_fn = includes(token->type, FN_DEC, PROTO, NULL);
+    bool is_fn = includes(token->type, FN_DEC, PROTO, CASE, NULL);
     bool is_use = token->type == STRUCT && token->is_type;
     if (node->left && !is_use)
         append(kids, node->left);

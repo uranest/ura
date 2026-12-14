@@ -589,6 +589,7 @@ bool assert_address(Node *node);
 bool assert_attr(Node *node, Node *attr);
 bool assert_call(Node *node, Node *scope);
 bool assert_found(Token *token, void *found, char *kind, char *fix);
+bool assert_match(Node *node);
 bool assert_name(Node *node);
 bool assert_receiver(Node *node);
 bool assert_struct(Node *node);

@@ -120,3 +120,234 @@ end
 ```ucg
 ```
 
+## 013 — match: over an enum inside a function
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn describe(s i32) i32:
+    t0 = load s
+    if:
+        t1 = eq t0, 0 i32
+    then t1:
+        return 0 i32
+    elif:
+        t2 = eq t0, 1 i32
+    then t2:
+        return 1 i32
+    else:
+        return -1 i32
+    end
+    return -2 i32
+end
+fn main() i32:
+    t0 = array "%d %d\n"
+    t1 = call describe(1 i32)
+    t2 = call describe(2 i32)
+    t3 = call printf(t0, t1, t2)
+    return 0 i32
+end
+```
+
+## 014 — match: a single-value case matches
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare a i32
+    a = 1 i32
+    t0 = load a
+    if:
+        t1 = eq t0, 1 i32
+    then t1:
+        t2 = array "one\n"
+        t3 = call printf(t2)
+    else:
+        t4 = array "other\n"
+        t5 = call printf(t4)
+    end
+    return 0 i32
+end
+```
+
+## 015 — match: a case with several values
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare a i32
+    a = 3 i32
+    t0 = load a
+    if:
+        t1 = eq t0, 1 i32
+        t2 = eq t0, 2 i32
+        t3 = or t1, t2
+        t4 = eq t0, 3 i32
+        t5 = or t3, t4
+    then t5:
+        t6 = array "small\n"
+        t7 = call printf(t6)
+    else:
+        t8 = array "big\n"
+        t9 = call printf(t8)
+    end
+    return 0 i32
+end
+```
+
+## 016 — match: default runs when nothing matches
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare a i32
+    a = 99 i32
+    t0 = load a
+    if:
+        t1 = eq t0, 1 i32
+    then t1:
+        t2 = array "one\n"
+        t3 = call printf(t2)
+    else:
+        t4 = array "fallback\n"
+        t5 = call printf(t4)
+    end
+    return 0 i32
+end
+```
+
+## 017 — match: break leaves the match early
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare a i32
+    a = 1 i32
+    t0 = load a
+    if:
+        t1 = eq t0, 1 i32
+    then t1:
+        t2 = array "before\n"
+        t3 = call printf(t2)
+        break
+        t4 = array "after\n"
+        t5 = call printf(t4)
+    end
+    return 0 i32
+end
+```
+
+## 018 — match: break exits the match, not the enclosing loop
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = lt t0, 3 i32
+    then t1:
+        t2 = load i
+        t3 = add t2, 1 i32
+        i = t3
+        t4 = load i
+        if:
+            t5 = eq t4, 2 i32
+        then t5:
+            break
+        end
+        t6 = array "%d\n"
+        t7 = load i
+        t8 = call printf(t6, t7)
+    end
+    return 0 i32
+end
+```
+
+## 019 — match: continue applies to the loop, skipping the rest of the iteration
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = lt t0, 3 i32
+    then t1:
+        t2 = load i
+        t3 = add t2, 1 i32
+        i = t3
+        t4 = load i
+        if:
+            t5 = eq t4, 2 i32
+        then t5:
+            continue
+        end
+        t6 = array "%d\n"
+        t7 = load i
+        t8 = call printf(t6, t7)
+    end
+    return 0 i32
+end
+```
+
+## 020 — match: a case needs at least one value
+
+```ucg
+```
+
+## 021 — match: case value type must match the subject
+
+```ucg
+```
+
+## 022 — match: a case with no enclosing match
+
+```ucg
+```
+
+## 023 — match: a default with no enclosing match
+
+```ucg
+```
+
+## 024 — match: default must be the last branch
+
+```ucg
+```
+
+## 025 — match: the subject must be an integer or an enum
+
+```ucg
+```
+
+## 026 — match: the subject is evaluated once
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn next() i32:
+    t0 = array "next\n"
+    t1 = call printf(t0)
+    return 2 i32
+end
+fn main() i32:
+    t0 = call next()
+    if:
+        t1 = eq t0, 1 i32
+    then t1:
+        t2 = array "one\n"
+        t3 = call printf(t2)
+    elif:
+        t4 = eq t0, 2 i32
+    then t4:
+        t5 = array "two\n"
+        t6 = call printf(t5)
+    else:
+        t7 = array "other\n"
+        t8 = call printf(t7)
+    end
+    return 0 i32
+end
+```
+

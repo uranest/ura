@@ -1,0 +1,72 @@
+struct Box<i32>(value i32)
+struct Box<Box<i32>>(value Box<i32>)
+struct Pair<i8,i32>(key i8, value i32)
+struct Box<i32>(value i32)
+fn main() i32:
+    declare a Box<i32>
+    t0 = ref a
+    call Box<i32>.set(t0, 20 i32)
+    declare n Box<Box<i32>>
+    t1 = attr n, 0 i32
+    t2 = attr t1, 0 i32
+    t2 = 9 i32
+    declare p Pair<i8,i32>
+    t3 = attr p, 0 i32
+    t3 = 122 i8
+    t4 = attr p, 1 i32
+    t4 = 5 i32
+    declare x i32
+    t5 = call twice<i32>(5 i32)
+    x = t5
+    t6 = attr a, 0 i32
+    t7 = load t6
+    t8 = attr n, 0 i32
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = add t7, t10
+    t12 = attr p, 1 i32
+    t13 = load t12
+    t14 = add t11, t13
+    t15 = load x
+    t16 = add t14, t15
+    return t16
+end
+fn Box<i32>.set(self &Box<i32>, v i32) void:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load v
+    t1 = t2
+    return
+end
+fn twice<i32>(v i32) i32:
+    t0 = load v
+    t1 = load v
+    t2 = add t0, t1
+    return t2
+end
+fn Box<Box<i32>>.set(self &Box<Box<i32>>, v Box<i32>) void:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load v
+    t1 = t2
+    return
+end
+fn twice<Box<i32>>(v Box<i32>) Box<i32>:
+    t0 = load v
+    t1 = load v
+    t2 = add t0, t1
+    return t2
+end
+fn Box<i32>.set(self &Box<i32>, v i32) void:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load v
+    t1 = t2
+    return
+end
+fn twice<i32>(v i32) i32:
+    t0 = load v
+    t1 = load v
+    t2 = add t0, t1
+    return t2
+end
