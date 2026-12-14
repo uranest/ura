@@ -900,6 +900,39 @@ void ura_parse(void) {
     entry->children_size = init->children_size;
 }
 
+// ANALYZE
+Node *new_type(Type type, int bits, bool is_uint) {
+    Token *token = arena_alloc(1, sizeof(Token));
+    token->type = type;
+    token->bits = bits;
+    token->is_type = true;
+    token->is_uint = is_uint;
+    return new_node(token);
+}
+
+Node *bool_type(void) {
+    return new_type(INT, 1, true);
+}
+
+bool same_type(Node *left, Node *right) {
+    bool cond0 = left == NULL || right == NULL;
+    if (cond0)
+        return true;
+    Token *first = left->token;
+    Token *second = right->token;
+    bool is_array = first->type == ARRAY && second->type == ARRAY;
+    bool is_ref = first->type == REF && second->type == REF;
+    bool is_struct = first->type == STRUCT && second->type == STRUCT;
+    if (is_array || is_ref)
+        return same_type(left->data_type, right->data_type);
+    if (is_struct)
+        return left->declared == right->declared;
+    bool is_same = first->type == second->type;
+    bool is_bits = first->bits == second->bits;
+    bool is_sign = first->is_uint == second->is_uint;
+    return is_same && is_bits && is_sign;
+}
+
 void enter_scope(Node *node) {
     append(ura.scopes, node);
     ura.scope = node;
@@ -981,20 +1014,6 @@ Node *find_struct(char *name) {
     return find_child(ura.tree, STRUCT, name);
 }
 
-// ANALYZE
-Node *new_type(Type type, int bits, bool is_uint) {
-    Token *token = arena_alloc(1, sizeof(Token));
-    token->type = type;
-    token->bits = bits;
-    token->is_type = true;
-    token->is_uint = is_uint;
-    return new_node(token);
-}
-
-Node *bool_type(void) {
-    return new_type(INT, 1, true);
-}
-
 void resolve_type(Node *type) {
     if (type == NULL)
         return;
@@ -1031,7 +1050,7 @@ void adapt(Node *literal, Node *type) {
     }
 }
 
-bool widens(Node *from, Node *to) {
+bool can_widen(Node *from, Node *to) {
     bool is_int = from->token->type == INT && to->token->type == INT;
     bool is_wider = to->token->bits > from->token->bits;
     bool is_safe = from->token->is_uint == to->token->is_uint || from->token->is_uint;
@@ -1040,7 +1059,7 @@ bool widens(Node *from, Node *to) {
 
 Node *widen(Node *value, Node *type) {
     bool cond0 = value->value_type == NULL || type == NULL;
-    bool cond1 = cond0 || !widens(value->value_type, type);
+    bool cond1 = cond0 || !can_widen(value->value_type, type);
     if (cond1)
         return value;
     Token *token = arena_alloc(1, sizeof(Token));
@@ -1059,6 +1078,12 @@ void analyze_operands(Node *node) {
     node->left = widen(node->left, node->right->value_type);
     node->right = widen(node->right, node->left->value_type);
     assert_operation(node);
+}
+
+Node *branch_value(Node *branch) {
+    if (branch->children_count == 0)
+        return NULL;
+    return branch->children[branch->children_count - 1];
 }
 
 void ura_analyze(Node *node) {
@@ -1088,18 +1113,6 @@ void ura_analyze(Node *node) {
         exit_scope();
         break;
     }
-    case DOT: {
-        ura_analyze(node->left);
-        if (!assert_struct(node))
-            break;
-        Node *decl = node->left->value_type->declared;
-        Node *attr = find_child(decl, DECLARE, node->right->token->name);
-        if (!assert_attr(node, attr))
-            break;
-        node->token->index = attr->token->index;
-        node->value_type = attr->data_type;
-        break;
-    }
     case FN_DEC: case PROTO: {
         for (int i = 0; i < node->params_count; i++)
             node->params[i]->value_type = node->params[i]->data_type;
@@ -1107,17 +1120,6 @@ void ura_analyze(Node *node) {
         for (int i = 0; i < node->children_count; i++)
             ura_analyze(node->children[i]);
         exit_scope();
-        break;
-    }
-    case RETURN: {
-        Node *fn = find_scope(FN_DEC);
-        if (node->left) {
-            ura_analyze(node->left);
-            adapt(node->left, fn->ret_type);
-            node->left = widen(node->left, fn->ret_type);
-            assert_type(node->left, fn->ret_type);
-        }
-        assert_return(node, fn);
         break;
     }
     case FN_CALL: {
@@ -1136,6 +1138,60 @@ void ura_analyze(Node *node) {
         }
         if (ok)
             node->value_type = node->declared->ret_type;
+        break;
+    }
+    case RETURN: {
+        Node *fn = find_scope(FN_DEC);
+        if (node->left) {
+            ura_analyze(node->left);
+            adapt(node->left, fn->ret_type);
+            node->left = widen(node->left, fn->ret_type);
+            assert_type(node->left, fn->ret_type);
+        }
+        assert_return(node, fn);
+        break;
+    }
+    case DECLARE: {
+        resolve_type(node->data_type);
+        node->value_type = node->data_type;
+        break;
+    }
+    case ID: {
+        node->declared = find_declare(node->token->name);
+        if (!assert_name(node))
+            break;
+        Node *type = node->declared->value_type;
+        if (type->token->type == REF)
+            type = type->data_type;
+        node->value_type = type;
+        break;
+    }
+    case DOT: {
+        ura_analyze(node->left);
+        if (!assert_struct(node))
+            break;
+        Node *decl = node->left->value_type->declared;
+        Node *attr = find_child(decl, DECLARE, node->right->token->name);
+        if (!assert_attr(node, attr))
+            break;
+        node->token->index = attr->token->index;
+        node->value_type = attr->data_type;
+        break;
+    }
+    case ACCESS: {
+        ura_analyze(node->left);
+        ura_analyze(node->right);
+        if (assert_access(node))
+            node->value_type = node->left->value_type->data_type;
+        break;
+    }
+    case ADDR: {
+        ura_analyze(node->left);
+        if (!assert_address(node))
+            break;
+        Node *ref = new_type(REF, 0, false);
+        ref->data_type = node->left->value_type;
+        node->value_type = ref;
         break;
     }
     case INT: {
@@ -1158,62 +1214,6 @@ void ura_analyze(Node *node) {
         for (int i = 1; i < node->children_count; i++)
             assert_type(node->children[i], array->data_type);
         node->value_type = array;
-        break;
-    }
-    case ACCESS: {
-        ura_analyze(node->left);
-        ura_analyze(node->right);
-        if (assert_access(node))
-            node->value_type = node->left->value_type->data_type;
-        break;
-    }
-    case DECLARE: {
-        resolve_type(node->data_type);
-        node->value_type = node->data_type;
-        break;
-    }
-    case ID: {
-        node->declared = find_declare(node->token->name);
-        if (!assert_name(node))
-            break;
-        Node *type = node->declared->value_type;
-        if (type->token->type == REF)
-            type = type->data_type;
-        node->value_type = type;
-        break;
-    }
-    case ADDR: {
-        ura_analyze(node->left);
-        if (!assert_address(node))
-            break;
-        Node *ref = new_type(REF, 0, false);
-        ref->data_type = node->left->value_type;
-        node->value_type = ref;
-        break;
-    }
-    case AS: {
-        ura_analyze(node->left);
-        node->value_type = node->right;
-        break;
-    }
-    case BRK: case CNT: {
-        node->declared = find_scope(LOOP);
-        assert_jump(node);
-        break;
-    }
-    case IF: case ELIF: case ELSE: case LOOP: {
-        if (node->cond) {
-            ura_analyze(node->cond);
-            assert_type(node->cond, bool_type());
-        }
-        enter_scope(node);
-        for (int i = 0; i < node->children_count; i++)
-            ura_analyze(node->children[i]);
-        exit_scope();
-        if (node->next)
-            ura_analyze(node->next);
-        if (node->token->is_value && assert_value_if(node))
-            node->value_type = branch_value(node)->value_type;
         break;
     }
     case ADD: case SUB: case MUL: case DIV: case MOD:
@@ -1246,6 +1246,11 @@ void ura_analyze(Node *node) {
         node->value_type = bool_type();
         break;
     }
+    case AS: {
+        ura_analyze(node->left);
+        node->value_type = node->right;
+        break;
+    }
     case ASSIGN: case ADD_ASSIGN: case SUB_ASSIGN:
     case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN:
     case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
@@ -1265,6 +1270,26 @@ void ura_analyze(Node *node) {
         node->right = widen(node->right, want);
         assert_type(node->right, want);
         node->value_type = node->left->value_type;
+        break;
+    }
+    case IF: case ELIF: case ELSE: case LOOP: {
+        if (node->cond) {
+            ura_analyze(node->cond);
+            assert_type(node->cond, bool_type());
+        }
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        exit_scope();
+        if (node->next)
+            ura_analyze(node->next);
+        if (node->token->is_value && assert_value_if(node))
+            node->value_type = branch_value(node)->value_type;
+        break;
+    }
+    case BRK: case CNT: {
+        node->declared = find_scope(LOOP);
+        assert_jump(node);
         break;
     }
     default: break;
@@ -1304,6 +1329,13 @@ Ucg *ucg_type_of(Node *type) {
     return new;
 }
 
+Ucg *ucg_value(Node *type, char *text) {
+    Ucg *new = ucg_new(VAL_CREATE);
+    new->value = text;
+    new->data_type = ucg_type_of(type);
+    return new;
+}
+
 Ucg *ucg_struct(Node *node) {
     Ucg *new = ucg_new(STRUCT);
     new->name = node->token->name;
@@ -1321,10 +1353,19 @@ Ucg *ucg_struct(Node *node) {
     return new;
 }
 
-Ucg *ucg_value(Node *type, char *text) {
-    Ucg *new = ucg_new(VAL_CREATE);
-    new->value = text;
-    new->data_type = ucg_type_of(type);
+Ucg *ucg_global(char *name, Ucg *type) {
+    Ucg *new = ucg_new(GLOBAL);
+    new->name = name;
+    new->data_type = type;
+    append(ucg.insts, new);
+    return new;
+}
+
+Ucg *ucg_var(char *name, Ucg *type) {
+    Ucg *new = ucg_new(VAR);
+    new->name = name;
+    new->data_type = type;
+    append(ucg.insts, new);
     return new;
 }
 
@@ -1362,6 +1403,52 @@ void ucg_open(Ucg *fn) {
 Ucg *ucg_call(Ucg *fn) {
     Ucg *new = ucg_new(FN_CALL);
     new->to_call = fn;
+    append(ucg.insts, new);
+    return new;
+}
+
+void ucg_ret(Ucg *value) {
+    Ucg *new = ucg_new(RETURN);
+    new->to_ret = value;
+    append(ucg.insts, new);
+}
+
+void ucg_end(Ucg *fn) {
+    Ucg *last = ucg.insts[ucg.insts_count - 1];
+    if (last->type != RETURN) {
+        Ucg *zero = NULL;
+        if (fn->ret->type != VOID) {
+            zero = ucg_new(VAL_CREATE);
+            zero->value = "0";
+            zero->data_type = fn->ret;
+        }
+        ucg_ret(zero);
+    }
+    append(ucg.insts, ucg_new(END));
+}
+
+bool is_ref_var(Node *id) {
+    return id->declared->value_type->token->type == REF;
+}
+
+Ucg *ucg_load(Ucg *var) {
+    Ucg *new = ucg_new(DREF);
+    new->name = var->name;
+    new->to_dref = var;
+    append(ucg.insts, new);
+    return new;
+}
+
+void ucg_assign(Ucg *dest, Ucg *src) {
+    Ucg *new = ucg_new(ASSIGN);
+    new->left = dest;
+    new->right = src;
+    append(ucg.insts, new);
+}
+
+Ucg *ucg_addr(Ucg *dest) {
+    Ucg *new = ucg_new(ADDR);
+    new->left = dest;
     append(ucg.insts, new);
     return new;
 }
@@ -1408,34 +1495,18 @@ Ucg *ucg_dest(Node *left) {
     return ucg_access(left->left->token->ucg, left->right->token->ucg);
 }
 
-Ucg *ucg_global(char *name, Ucg *type) {
-    Ucg *new = ucg_new(GLOBAL);
-    new->name = name;
-    new->data_type = type;
-    append(ucg.insts, new);
-    return new;
-}
-
-Ucg *ucg_var(char *name, Ucg *type) {
-    Ucg *new = ucg_new(VAR);
-    new->name = name;
-    new->data_type = type;
-    append(ucg.insts, new);
-    return new;
-}
-
-void ucg_assign(Ucg *dest, Ucg *src) {
-    Ucg *new = ucg_new(ASSIGN);
-    new->left = dest;
-    new->right = src;
-    append(ucg.insts, new);
-}
-
 Ucg *ucg_binop(Type type, Ucg *left, Ucg *right, bool is_uint) {
     Ucg *new = ucg_new(type);
     new->is_uint = is_uint;
     new->left = left;
     new->right = right;
+    append(ucg.insts, new);
+    return new;
+}
+
+Ucg *ucg_unary(Type type, Ucg *value) {
+    Ucg *new = ucg_new(type);
+    new->left = value;
     append(ucg.insts, new);
     return new;
 }
@@ -1454,52 +1525,6 @@ Ucg *ucg_bloc(Type type, Ucg *base) {
     new->base = base ? base : new;
     append(ucg.insts, new);
     return new;
-}
-
-Ucg *ucg_unary(Type type, Ucg *value) {
-    Ucg *new = ucg_new(type);
-    new->left = value;
-    append(ucg.insts, new);
-    return new;
-}
-
-bool is_ref_var(Node *id) {
-    return id->declared->value_type->token->type == REF;
-}
-
-Ucg *ucg_addr(Ucg *dest) {
-    Ucg *new = ucg_new(ADDR);
-    new->left = dest;
-    append(ucg.insts, new);
-    return new;
-}
-
-Ucg *ucg_load(Ucg *var) {
-    Ucg *new = ucg_new(DREF);
-    new->name = var->name;
-    new->to_dref = var;
-    append(ucg.insts, new);
-    return new;
-}
-
-void ucg_ret(Ucg *value) {
-    Ucg *new = ucg_new(RETURN);
-    new->to_ret = value;
-    append(ucg.insts, new);
-}
-
-void ucg_end(Ucg *fn) {
-    Ucg *last = ucg.insts[ucg.insts_count - 1];
-    if (last->type != RETURN) {
-        Ucg *zero = NULL;
-        if (fn->ret->type != VOID) {
-            zero = ucg_new(VAL_CREATE);
-            zero->value = "0";
-            zero->data_type = fn->ret;
-        }
-        ucg_ret(zero);
-    }
-    append(ucg.insts, ucg_new(END));
 }
 
 void ura_codegen(Node *node) {
@@ -1523,6 +1548,15 @@ void ura_codegen(Node *node) {
         }
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
+        break;
+    }
+    case STRUCT: {
+        if (node->token->ucg == NULL)
+            ucg_struct(node);
+        for (int i = 0; i < node->children_count; i++) {
+            if (node->children[i]->token->type == STRUCT)
+                ura_codegen(node->children[i]);
+        }
         break;
     }
     case PROTO: ucg_open(node->token->ucg); break;
@@ -1551,6 +1585,27 @@ void ura_codegen(Node *node) {
         ucg_ret(value);
         break;
     }
+    case DECLARE: {
+        if (node->token->ucg)
+            break;
+        node->token->ucg = ucg_var(node->token->name, ucg_type_of(node->data_type));
+        break;
+    }
+    case ID: {
+        Ucg *value = ucg_load(node->declared->token->ucg);
+        if (is_ref_var(node))
+            value = ucg_load(value);
+        node->token->ucg = value;
+        break;
+    }
+    case ACCESS: case DOT: {
+        node->token->ucg = ucg_load(ucg_dest(node));
+        break;
+    }
+    case ADDR: {
+        node->token->ucg = ucg_addr(ucg_dest(node->left));
+        break;
+    }
     case INT: {
         node->token->ucg = ucg_value(node->value_type, node->token->num);
         break;
@@ -1574,36 +1629,6 @@ void ura_codegen(Node *node) {
         node->token->ucg = array;
         break;
     }
-    case ACCESS: case DOT: {
-        node->token->ucg = ucg_load(ucg_dest(node));
-        break;
-    }
-    case STRUCT: {
-        if (node->token->ucg == NULL)
-            ucg_struct(node);
-        for (int i = 0; i < node->children_count; i++) {
-            if (node->children[i]->token->type == STRUCT)
-                ura_codegen(node->children[i]);
-        }
-        break;
-    }
-    case DECLARE: {
-        if (node->token->ucg)
-            break;
-        node->token->ucg = ucg_var(node->token->name, ucg_type_of(node->data_type));
-        break;
-    }
-    case ID: {
-        Ucg *value = ucg_load(node->declared->token->ucg);
-        if (is_ref_var(node))
-            value = ucg_load(value);
-        node->token->ucg = value;
-        break;
-    }
-    case ADDR: {
-        node->token->ucg = ucg_addr(ucg_dest(node->left));
-        break;
-    }
     case ADD: case SUB: case MUL: case DIV: case MOD:
     case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT:
     case EQ: case NQ: case GT: case LT: case GE: case LE:
@@ -1614,6 +1639,30 @@ void ura_codegen(Node *node) {
         Ucg *right = node->right->token->ucg;
         bool is_uint = node->left->value_type->token->is_uint;
         node->token->ucg = ucg_binop(node->token->type, left, right, is_uint);
+        break;
+    }
+    case NOT: case NEG: case BNOT: {
+        ura_codegen(node->left);
+        node->token->ucg = ucg_unary(node->token->type, node->left->token->ucg);
+        break;
+    }
+    case AS: {
+        ura_codegen(node->left);
+        Ucg *to = ucg_type_of(node->value_type);
+        bool is_uint = node->left->value_type->token->is_uint;
+        node->token->ucg = ucg_cast(node->left->token->ucg, to, is_uint);
+        break;
+    }
+    case ASSIGN: {
+        Ucg *dest = NULL;
+        if (node->token->is_rebind)
+            dest = node->left->declared->token->ucg;
+        if (!node->token->is_rebind)
+            dest = ucg_dest(node->left);
+        if (node->left->token->type == DECLARE)
+            dest->is_set = true;
+        ura_codegen(node->right);
+        ucg_assign(dest, node->right->token->ucg);
         break;
     }
     case ADD_ASSIGN: case SUB_ASSIGN:
@@ -1656,11 +1705,6 @@ void ura_codegen(Node *node) {
             node->token->ucg = ucg_load(result);
         break;
     }
-    case NOT: case NEG: case BNOT: {
-        ura_codegen(node->left);
-        node->token->ucg = ucg_unary(node->token->type, node->left->token->ucg);
-        break;
-    }
     case LOOP: {
         Ucg *head = ucg_bloc(LOOP, NULL);
         node->token->ucg = head;
@@ -1674,25 +1718,6 @@ void ura_codegen(Node *node) {
     }
     case BRK: case CNT: {
         ucg_bloc(node->token->type, node->declared->token->ucg);
-        break;
-    }
-    case AS: {
-        ura_codegen(node->left);
-        Ucg *to = ucg_type_of(node->value_type);
-        bool is_uint = node->left->value_type->token->is_uint;
-        node->token->ucg = ucg_cast(node->left->token->ucg, to, is_uint);
-        break;
-    }
-    case ASSIGN: {
-        Ucg *dest = NULL;
-        if (node->token->is_rebind)
-            dest = node->left->declared->token->ucg;
-        if (!node->token->is_rebind)
-            dest = ucg_dest(node->left);
-        if (node->left->token->type == DECLARE)
-            dest->is_set = true;
-        ura_codegen(node->right);
-        ucg_assign(dest, node->right->token->ucg);
         break;
     }
     default: break;
@@ -1831,6 +1856,14 @@ void llvm_compile(void) {
         Ucg *inst = ucg.insts[i];
         // clang-format off
         switch (inst->type) {
+        case STRUCT: {
+            int count = inst->attrs_count;
+            TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
+            for (int j = 0; j < count; j++)
+                types[j] = llvm_type(inst->attrs[j]->data_type);
+            LLVMStructSetBody(llvm_type(inst), types, count, 0);
+            break;
+        }
         case FN_DEC: {
             Bloc entry = LLVMAppendBasicBlockInContext(ctx, inst->elem, "entry");
             LLVMPositionBuilderAtEnd(lmb, entry);
@@ -1851,43 +1884,11 @@ void llvm_compile(void) {
             inst->elem = LLVMBuildCall2(lmb, fn->lltype, fn->elem, args, count, "");
             break;
         }
-        case ADDR: inst->elem = llvm_value(inst->left); break;
-        case ACCESS: {
-            Value base = llvm_value(inst->left);
-            Value at = llvm_value(inst->right);
-            TypeRef item = LLVMGetElementType(LLVMTypeOf(base));
-            inst->elem = LLVMBuildInBoundsGEP2(lmb, item, base, &at, 1, inst->name);
-            break;
-        }
-        case STRUCT: {
-            int count = inst->attrs_count;
-            TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
-            for (int j = 0; j < count; j++)
-                types[j] = llvm_type(inst->attrs[j]->data_type);
-            LLVMStructSetBody(llvm_type(inst), types, count, 0);
-            break;
-        }
-        case DOT: {
-            Value base = llvm_value(inst->left);
-            TypeRef type = LLVMGetElementType(LLVMTypeOf(base));
-            Value zero = LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0);
-            Value path[2] = { zero, llvm_value(inst->right) };
-            inst->elem = LLVMBuildInBoundsGEP2(lmb, type, base, path, 2, inst->name);
-            break;
-        }
-        case ARRAY_VALUE: {
-            TypeRef item = llvm_type(inst->item_type);
-            TypeRef type = LLVMArrayType(item, inst->items_count);
-            Value slot = LLVMBuildAlloca(lmb, type, "");
-            TypeRef int32 = LLVMInt32TypeInContext(ctx);
-            Value zero = LLVMConstInt(int32, 0, 0);
-            for (int j = 0; j < inst->items_count; j++) {
-                Value path[2] = { zero, LLVMConstInt(int32, j, 0) };
-                Value at = LLVMBuildInBoundsGEP2(lmb, type, slot, path, 2, "");
-                LLVMBuildStore(lmb, llvm_value(inst->items[j]), at);
-            }
-            Value path[2] = { zero, zero };
-            inst->elem = LLVMBuildInBoundsGEP2(lmb, type, slot, path, 2, "");
+        case RETURN: {
+            if (inst->to_ret)
+                LLVMBuildRet(lmb, llvm_value(inst->to_ret));
+            else
+                LLVMBuildRetVoid(lmb);
             break;
         }
         case GLOBAL: {
@@ -1903,8 +1904,41 @@ void llvm_compile(void) {
                 LLVMBuildStore(lmb, LLVMConstNull(type), inst->elem);
             break;
         }
-        case ASSIGN: {
-            LLVMBuildStore(lmb, llvm_value(inst->right), llvm_value(inst->left));
+        case DREF: {
+            Ucg *var = inst->to_dref;
+            TypeRef type = LLVMGetElementType(LLVMTypeOf(var->elem));
+            inst->elem = LLVMBuildLoad2(lmb, type, var->elem, var->name);
+            break;
+        }
+        case DOT: {
+            Value base = llvm_value(inst->left);
+            TypeRef type = LLVMGetElementType(LLVMTypeOf(base));
+            Value zero = LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0);
+            Value path[2] = { zero, llvm_value(inst->right) };
+            inst->elem = LLVMBuildInBoundsGEP2(lmb, type, base, path, 2, inst->name);
+            break;
+        }
+        case ACCESS: {
+            Value base = llvm_value(inst->left);
+            Value at = llvm_value(inst->right);
+            TypeRef item = LLVMGetElementType(LLVMTypeOf(base));
+            inst->elem = LLVMBuildInBoundsGEP2(lmb, item, base, &at, 1, inst->name);
+            break;
+        }
+        case ADDR: inst->elem = llvm_value(inst->left); break;
+        case ARRAY_VALUE: {
+            TypeRef item = llvm_type(inst->item_type);
+            TypeRef type = LLVMArrayType(item, inst->items_count);
+            Value slot = LLVMBuildAlloca(lmb, type, "");
+            TypeRef int32 = LLVMInt32TypeInContext(ctx);
+            Value zero = LLVMConstInt(int32, 0, 0);
+            for (int j = 0; j < inst->items_count; j++) {
+                Value path[2] = { zero, LLVMConstInt(int32, j, 0) };
+                Value at = LLVMBuildInBoundsGEP2(lmb, type, slot, path, 2, "");
+                LLVMBuildStore(lmb, llvm_value(inst->items[j]), at);
+            }
+            Value path[2] = { zero, zero };
+            inst->elem = LLVMBuildInBoundsGEP2(lmb, type, slot, path, 2, "");
             break;
         }
         case ADD: case SUB: case MUL: case DIV: case MOD:
@@ -1912,6 +1946,14 @@ void llvm_compile(void) {
         case EQ: case NQ: case GT: case LT: case GE: case LE:
         case AND_LIT: case OR_LIT: {
             inst->elem = llvm_binop(inst);
+            break;
+        }
+        case NEG: {
+            inst->elem = LLVMBuildNeg(lmb, llvm_value(inst->left), "");
+            break;
+        }
+        case NOT: case BNOT: {
+            inst->elem = LLVMBuildNot(lmb, llvm_value(inst->left), "");
             break;
         }
         case AS: {
@@ -1927,18 +1969,8 @@ void llvm_compile(void) {
                 inst->elem = LLVMBuildSExt(lmb, from, to, "");
             break;
         }
-        case NOT: case BNOT: {
-            inst->elem = LLVMBuildNot(lmb, llvm_value(inst->left), "");
-            break;
-        }
-        case NEG: {
-            inst->elem = LLVMBuildNeg(lmb, llvm_value(inst->left), "");
-            break;
-        }
-        case DREF: {
-            Ucg *var = inst->to_dref;
-            TypeRef type = LLVMGetElementType(LLVMTypeOf(var->elem));
-            inst->elem = LLVMBuildLoad2(lmb, type, var->elem, var->name);
+        case ASSIGN: {
+            LLVMBuildStore(lmb, llvm_value(inst->right), llvm_value(inst->left));
             break;
         }
         case IF: {
@@ -1963,6 +1995,18 @@ void llvm_compile(void) {
             LLVMPositionBuilderAtEnd(lmb, then);
             break;
         }
+        case ELIF: case ELSE: {
+            llvm_leave(inst->base->bloc);
+            LLVMPositionBuilderAtEnd(lmb, inst->bloc);
+            break;
+        }
+        case ENDIF: {
+            Bloc end = inst->base->bloc;
+            llvm_leave(end);
+            LLVMMoveBasicBlockAfter(end, LLVMGetInsertBlock(lmb));
+            LLVMPositionBuilderAtEnd(lmb, end);
+            break;
+        }
         case LOOP: {
             Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
             Bloc loop = LLVMAppendBasicBlockInContext(ctx, fn, "loop");
@@ -1981,25 +2025,6 @@ void llvm_compile(void) {
         }
         case BRK: LLVMBuildBr(lmb, inst->base->bloc); break;
         case CNT: LLVMBuildBr(lmb, inst->base->caller_bloc); break;
-        case ELIF: case ELSE: {
-            llvm_leave(inst->base->bloc);
-            LLVMPositionBuilderAtEnd(lmb, inst->bloc);
-            break;
-        }
-        case ENDIF: {
-            Bloc end = inst->base->bloc;
-            llvm_leave(end);
-            LLVMMoveBasicBlockAfter(end, LLVMGetInsertBlock(lmb));
-            LLVMPositionBuilderAtEnd(lmb, end);
-            break;
-        }
-        case RETURN: {
-            if (inst->to_ret)
-                LLVMBuildRet(lmb, llvm_value(inst->to_ret));
-            else
-                LLVMBuildRetVoid(lmb);
-            break;
-        }
         default:     break;
         }
         // clang-format on
@@ -2063,25 +2088,6 @@ void assert_fit(Node *literal, Node *type) {
     ucg_help("%T goes from %lld to %llu", type, min, max);
 }
 
-bool same_type(Node *left, Node *right) {
-    bool cond0 = left == NULL || right == NULL;
-    if (cond0)
-        return true;
-    Token *first = left->token;
-    Token *second = right->token;
-    bool is_array = first->type == ARRAY && second->type == ARRAY;
-    bool is_ref = first->type == REF && second->type == REF;
-    bool is_struct = first->type == STRUCT && second->type == STRUCT;
-    if (is_array || is_ref)
-        return same_type(left->data_type, right->data_type);
-    if (is_struct)
-        return left->declared == right->declared;
-    bool is_same = first->type == second->type;
-    bool is_bits = first->bits == second->bits;
-    bool is_sign = first->is_uint == second->is_uint;
-    return is_same && is_bits && is_sign;
-}
-
 void assert_type(Node *value, Node *expected) {
     Node *found = value->value_type;
     Token *token = value->token;
@@ -2098,19 +2104,6 @@ void assert_operation(Node *node) {
     char *op = fmt("%.*s", e - s, token->file->buff + s);
     if (!same_type(ltype, rtype))
         ucg_error(s, e, "can't apply '%s' to '%T' and '%T'", op, ltype, rtype);
-}
-
-void assert_jump(Node *node) {
-    Token *token = node->token;
-    if (node->declared)
-        return;
-    if (token->type == BRK) {
-        ucg_error(token->s, token->e, "break outside a loop or match");
-        ucg_help("break only works inside a while or a match");
-    } else {
-        ucg_error(token->s, token->e, "continue outside a loop");
-        ucg_help("continue only works inside a while");
-    }
 }
 
 bool assert_name(Node *node) {
@@ -2172,10 +2165,16 @@ bool assert_call(Node *node) {
     return false;
 }
 
-Node *branch_value(Node *branch) {
-    if (branch->children_count == 0)
-        return NULL;
-    return branch->children[branch->children_count - 1];
+void assert_return(Node *node, Node *fn) {
+    Token *token = node->token;
+    bool has_value = node->left != NULL;
+    bool has_type = fn->ret_type != NULL;
+    bool cond0 = has_value && !has_type;
+    if (cond0)
+        ucg_error(token->s, token->e, "this function returns nothing");
+    bool cond1 = !has_value && has_type;
+    if (cond1)
+        ucg_error(token->s, token->e, "expected a value after 'return'");
 }
 
 bool assert_access(Node *node) {
@@ -2207,6 +2206,19 @@ bool assert_address(Node *node) {
     return false;
 }
 
+void assert_jump(Node *node) {
+    Token *token = node->token;
+    if (node->declared)
+        return;
+    if (token->type == BRK) {
+        ucg_error(token->s, token->e, "break outside a loop or match");
+        ucg_help("break only works inside a while or a match");
+    } else {
+        ucg_error(token->s, token->e, "continue outside a loop");
+        ucg_help("continue only works inside a while");
+    }
+}
+
 bool assert_value_if(Node *node) {
     Token *token = node->token;
     Node *last = node;
@@ -2230,18 +2242,6 @@ bool assert_value_if(Node *node) {
             assert_type(value, branch_value(node)->value_type);
     }
     return ok;
-}
-
-void assert_return(Node *node, Node *fn) {
-    Token *token = node->token;
-    bool has_value = node->left != NULL;
-    bool has_type = fn->ret_type != NULL;
-    bool cond0 = has_value && !has_type;
-    if (cond0)
-        ucg_error(token->s, token->e, "this function returns nothing");
-    bool cond1 = !has_value && has_type;
-    if (cond1)
-        ucg_error(token->s, token->e, "expected a value after 'return'");
 }
 
 // ERRORS
@@ -2780,6 +2780,16 @@ char *ucg_text(void) {
         fprintf(out, "%*s", depth * 4, "");
         // clang-format off
         switch (type) {
+        case STRUCT: {
+            char *attrs = "";
+            for (int j = 0; j < inst->attrs_count; j++) {
+                Ucg *attr = inst->attrs[j];
+                char *sep = j ? ", " : "";
+                attrs = fmt("%s%s%s %U", attrs, sep, attr->name, attr->data_type);
+            }
+            fprintf(out, "struct %s(%s)\n", inst->name, attrs);
+            break;
+        }
         case FN_DEC: case PROTO: {
             temps = 0;
             char *params = "";
@@ -2816,10 +2826,34 @@ char *ucg_text(void) {
             fprintf(out, "%scall %s(%s)\n", dest, inst->to_call->name, args);
             break;
         }
-        case ADDR: {
-            char *dest = fmt("%U", inst->left);
+        case RETURN: {
+            char *value = "";
+            if (inst->to_ret)
+                value = fmt(" %U", inst->to_ret);
+            fprintf(out, "return%s\n", value);
+            break;
+        }
+        case GLOBAL: {
+            char *vtype = fmt("%U", inst->data_type);
+            fprintf(out, "global %s %s\n", inst->name, vtype);
+            break;
+        }
+        case VAR: {
+            char *vtype = fmt("%U", inst->data_type);
+            fprintf(out, "declare %s %s\n", inst->name, vtype);
+            break;
+        }
+        case DREF: {
+            char *var = fmt("%U", inst->to_dref);
             inst->inst_index = temps++;
-            fprintf(out, "t%lu = ref %s\n", inst->inst_index, dest);
+            fprintf(out, "t%lu = load %s\n", inst->inst_index, var);
+            break;
+        }
+        case DOT: {
+            char *base = fmt("%U", inst->left);
+            char *index = fmt("%U", inst->right);
+            inst->inst_index = temps++;
+            fprintf(out, "t%lu = attr %s, %s\n", inst->inst_index, base, index);
             break;
         }
         case ACCESS: {
@@ -2829,21 +2863,10 @@ char *ucg_text(void) {
             fprintf(out, "t%lu = access %s, %s\n", inst->inst_index, array, index);
             break;
         }
-        case STRUCT: {
-            char *attrs = "";
-            for (int j = 0; j < inst->attrs_count; j++) {
-                Ucg *attr = inst->attrs[j];
-                char *sep = j ? ", " : "";
-                attrs = fmt("%s%s%s %U", attrs, sep, attr->name, attr->data_type);
-            }
-            fprintf(out, "struct %s(%s)\n", inst->name, attrs);
-            break;
-        }
-        case DOT: {
-            char *base = fmt("%U", inst->left);
-            char *index = fmt("%U", inst->right);
+        case ADDR: {
+            char *dest = fmt("%U", inst->left);
             inst->inst_index = temps++;
-            fprintf(out, "t%lu = attr %s, %s\n", inst->inst_index, base, index);
+            fprintf(out, "t%lu = ref %s\n", inst->inst_index, dest);
             break;
         }
         case ARRAY_VALUE: {
@@ -2861,22 +2884,6 @@ char *ucg_text(void) {
             fputc('\n', out);
             break;
         }
-        case GLOBAL: {
-            char *vtype = fmt("%U", inst->data_type);
-            fprintf(out, "global %s %s\n", inst->name, vtype);
-            break;
-        }
-        case VAR: {
-            char *vtype = fmt("%U", inst->data_type);
-            fprintf(out, "declare %s %s\n", inst->name, vtype);
-            break;
-        }
-        case ASSIGN: {
-            char *src = fmt("%U", inst->right);
-            char *dest = fmt("%U", inst->left);
-            fprintf(out, "%s = %s\n", dest, src);
-            break;
-        }
         case ADD: case SUB: case MUL: case DIV: case MOD: case BAND: case BOR:
         case BXOR: case LSHIFT: case RSHIFT: case EQ: case NQ: case GT: case LT:
         case GE: case LE: case AND_LIT: case OR_LIT: {
@@ -2887,13 +2894,6 @@ char *ucg_text(void) {
             fprintf(out, "t%lu = %s %s, %s\n", inst->inst_index, op, left, right);
             break;
         }
-        case AS: {
-            char *from = fmt("%U", inst->left);
-            char *to = fmt("%U", inst->to_type);
-            inst->inst_index = temps++;
-            fprintf(out, "t%lu = cast %s to %s\n", inst->inst_index, from, to);
-            break;
-        }
         case NOT: case NEG: case BNOT: {
             char *value = fmt("%U", inst->left);
             char *op = ucg_ops[type];
@@ -2901,23 +2901,23 @@ char *ucg_text(void) {
             fprintf(out, "t%lu = %s %s\n", inst->inst_index, op, value);
             break;
         }
-        case DREF: {
-            char *var = fmt("%U", inst->to_dref);
+        case AS: {
+            char *from = fmt("%U", inst->left);
+            char *to = fmt("%U", inst->to_type);
             inst->inst_index = temps++;
-            fprintf(out, "t%lu = load %s\n", inst->inst_index, var);
+            fprintf(out, "t%lu = cast %s to %s\n", inst->inst_index, from, to);
             break;
         }
-        case RETURN: {
-            char *value = "";
-            if (inst->to_ret)
-                value = fmt(" %U", inst->to_ret);
-            fprintf(out, "return%s\n", value);
+        case ASSIGN: {
+            char *src = fmt("%U", inst->right);
+            char *dest = fmt("%U", inst->left);
+            fprintf(out, "%s = %s\n", dest, src);
             break;
         }
         case IF:      fputs("if:\n", out); break;
+        case THEN:    fprintf(out, "then %s:\n", fmt("%U", inst->cond)); break;
         case ELIF:    fputs("elif:\n", out); break;
         case ELSE:    fputs("else:\n", out); break;
-        case THEN:    fprintf(out, "then %s:\n", fmt("%U", inst->cond)); break;
         case ENDIF:   fputs("end\n", out); break;
         case LOOP:    fputs("while:\n", out); break;
         case ENDLOOP: fputs("end\n", out); break;
