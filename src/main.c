@@ -839,9 +839,12 @@ Node *parse_operator(Node *node) {
     token->name = "operator";
     Token *symbol = peek(0);
     Type type = symbol->type;
+    if (type == ID && strcmp2(symbol->name, "drop"))
+        type = DROP;
     bool is_binary = precedence[type] > 1 && precedence[type] < precedence[AS];
     bool is_logic = includes(type, AND_LIT, OR_LIT, NULL);
-    bool is_op = (is_binary && !is_logic) || base_op[type] || type == IN;
+    bool is_word = includes(type, IN, DROP, NULL);
+    bool is_op = (is_binary && !is_logic) || base_op[type] || is_word;
     if (!is_op) {
         ucg_token(token, "expected an operator after 'operator'");
         ucg_help("write one, like: operator + (left &Vec, right &Vec) Vec:");
@@ -849,10 +852,11 @@ Node *parse_operator(Node *node) {
     }
     next();
     token->op = type;
-    char *text = symbol->file->buff + symbol->s;
-    token->name = fmt("operator%.*s", symbol->e - symbol->s, text);
-    if (type == IN)
-        token->name = "operator.in";
+    char *buff = symbol->file->buff;
+    char *dot = "";
+    if (is_word)
+        dot = ".";
+    token->name = fmt("operator%s%.*s", dot, symbol->e - symbol->s, buff + symbol->s);
     return parse_fn(node);
 }
 
@@ -1871,6 +1875,7 @@ void ura_analyze(Node *node) {
         break;
     }
     case FN_DEC: case PROTO: {
+        assert_drop(node);
         for (int i = 0; i < node->params_count; i++)
             node->params[i]->value_type = node->params[i]->data_type;
         enter_scope(node);
@@ -2344,6 +2349,101 @@ Ucg *ucg_dest(Node *left) {
     // clang-format on
 }
 
+Node *find_drop(Node *type) {
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *fn = ura.tree->children[i];
+        bool is_drop = fn->token->type == FN_DEC && fn->token->op == DROP;
+        if (!is_drop || fn->params_count != 1)
+            continue;
+        Node *owner = fn->params[0]->data_type->data_type;
+        if (same_type(owner, type))
+            return fn;
+    }
+    return NULL;
+}
+
+bool needs_drop(Node *type) {
+    if (type->token->type != STRUCT)
+        return false;
+    if (find_drop(type))
+        return true;
+    for (int i = 0; i < type->declared->children_count; i++) {
+        Node *attr = type->declared->children[i];
+        if (attr->token->type == DECLARE && needs_drop(attr->data_type))
+            return true;
+    }
+    return false;
+}
+
+void ucg_drop(Ucg *target, Node *type) {
+    Node *drop = find_drop(type);
+    if (drop) {
+        Ucg *self = ucg_inst(ADDR, NULL, target, NULL);
+        Ucg *call = ucg_inst(FN_CALL, NULL, drop->token->ucg, NULL);
+        append(call->args, self);
+    }
+    Node *owner = type->declared;
+    for (int i = owner->children_count - 1; i >= 0; i--) {
+        Node *attr = owner->children[i];
+        if (attr->token->type != DECLARE || !needs_drop(attr->data_type))
+            continue;
+        Node *i32 = new_type(INT, 32, false);
+        Ucg *index = ucg_value(i32, fmt("%d", attr->token->index));
+        ucg_drop(ucg_inst(DOT, "attr", target, index), attr->data_type);
+    }
+}
+
+void ucg_drop_temps(int mark) {
+    for (int i = ucg.temps_count - 1; i >= mark; i--)
+        ucg_drop(ucg.temps[i], ucg.temp_types[i]);
+    ucg.temps_count = mark;
+    ucg.temp_types_count = mark;
+}
+
+void ucg_drop_until(Node *until, Ucg *moved) {
+    for (int i = ura.scopes_count - 1; i >= 0; i--) {
+        Node *scope = ura.scopes[i];
+        for (int j = scope->drops_count - 1; j >= 0; j--) {
+            if (scope->drops[j] != moved)
+                ucg_drop(scope->drops[j], scope->drop_types[j]);
+        }
+        if (scope == until)
+            break;
+    }
+}
+
+void ucg_body(Node *node, int start) {
+    node->drops_count = 0;
+    node->drop_types_count = 0;
+    enter_scope(node);
+    bool is_done = false;
+    for (int i = start; i < node->children_count && !is_done; i++) {
+        Node *child = node->children[i];
+        int mark = ucg.temps_count;
+        ura_codegen(child);
+        Node *decl = child;
+        if (child->token->type == ASSIGN)
+            decl = child->left;
+        if (decl->token->type == DECLARE && needs_drop(decl->data_type)) {
+            append(node->drops, decl->token->ucg);
+            append(node->drop_types, decl->data_type);
+        }
+        Node *result = child->value_type;
+        bool is_call = child->token->type == FN_CALL && result && needs_drop(result);
+        if (is_call) {
+            Ucg *temp = ucg_inst(VAR, "result", ucg_type_of(result), NULL);
+            ucg_inst(ASSIGN, NULL, temp, child->token->ucg);
+            append(ucg.temps, temp);
+            append(ucg.temp_types, result);
+        }
+        ucg_drop_temps(mark);
+        is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
+    }
+    if (!is_done)
+        ucg_drop_until(node, NULL);
+    exit_scope();
+}
+
 Ucg *ucg_bloc(Type type, Ucg *base) {
     Ucg *new = ucg_new(type);
     new->base = base ? base : new;
@@ -2404,8 +2504,7 @@ void ura_codegen(Node *node) {
     case FN_DEC: {
         append(ucg.insts, node->token->ucg);
         ucg.fn_depth++;
-        for (int i = 0; i < node->children_count; i++)
-            ura_codegen(node->children[i]);
+        ucg_body(node, 0);
         ucg.fn_depth--;
         ucg_end(node->token->ucg);
         if (ucg.fn_depth == 0) {
@@ -2432,6 +2531,11 @@ void ura_codegen(Node *node) {
             ura_codegen(node->left);
             value = node->left->token->ucg;
         }
+        Ucg *moved = NULL;
+        if (node->left && node->left->token->type == ID)
+            moved = node->left->declared->token->ucg;
+        ucg_drop_temps(0);
+        ucg_drop_until(NULL, moved);
         ucg_inst(RETURN, NULL, value, NULL);
         break;
     }
@@ -2466,6 +2570,10 @@ void ura_codegen(Node *node) {
                 name = fmt("%s.value", left->token->name);
             dest = ucg_inst(VAR, name, ucg_type_of(left->value_type), NULL);
             ucg_inst(ASSIGN, NULL, dest, left->token->ucg);
+            if (needs_drop(left->value_type)) {
+                append(ucg.temps, dest);
+                append(ucg.temp_types, left->value_type);
+            }
         }
         node->token->ucg = ucg_inst(ADDR, NULL, dest, NULL);
         break;
@@ -2568,8 +2676,7 @@ void ura_codegen(Node *node) {
                 then = ucg_bloc(THEN, head);
                 then->cond = branch->cond->token->ucg;
             }
-            for (int i = 0; i < branch->children_count; i++)
-                ura_codegen(branch->children[i]);
+            ucg_body(branch, 0);
             if (result)
                 ucg_inst(ASSIGN, NULL, result, branch_value(branch)->token->ucg);
         }
@@ -2581,6 +2688,7 @@ void ura_codegen(Node *node) {
     case MATCH: {
         ura_codegen(node->left);
         Ucg *subject = node->left->token->ucg;
+        enter_scope(node);
         Ucg *head = ucg_bloc(IF, NULL);
         node->token->ucg = head;
         Ucg *then = NULL;
@@ -2607,9 +2715,9 @@ void ura_codegen(Node *node) {
                 then = ucg_bloc(THEN, head);
                 then->cond = cond;
             }
-            for (int j = 0; j < branch->children_count; j++)
-                ura_codegen(branch->children[j]);
+            ucg_body(branch, 0);
         }
+        exit_scope();
         ucg_bloc(ENDIF, head);
         break;
     }
@@ -2619,8 +2727,7 @@ void ura_codegen(Node *node) {
         ura_codegen(node->cond);
         Ucg *then = ucg_bloc(THEN, head);
         then->cond = node->cond->token->ucg;
-        for (int i = 0; i < node->children_count; i++)
-            ura_codegen(node->children[i]);
+        ucg_body(node, 0);
         ucg_bloc(ENDLOOP, head);
         break;
     }
@@ -2642,12 +2749,12 @@ void ura_codegen(Node *node) {
         append(call->args, value);
         Ucg *then = ucg_bloc(THEN, head);
         then->cond = call;
-        for (int i = 1; i < node->children_count; i++)
-            ura_codegen(node->children[i]);
+        ucg_body(node, 1);
         ucg_bloc(ENDLOOP, head);
         break;
     }
     case BRK: case CNT: {
+        ucg_drop_until(node->declared, NULL);
         ucg_bloc(node->token->type, node->declared->token->ucg);
         break;
     }
@@ -3063,6 +3170,23 @@ void assert_operation(Node *node) {
         ucg_error(s, e, "can't apply '%s' to '%T' and '%T'", op, ltype, rtype);
 }
 
+void assert_drop(Node *node) {
+    Token *token = node->token;
+    if (token->op != DROP)
+        return;
+    bool has_one = node->params_count == 1;
+    Node *type = NULL;
+    if (has_one)
+        type = node->params[0]->data_type;
+    bool is_ref = type && type->token->type == REF;
+    bool is_struct = is_ref && type->data_type->token->type == STRUCT;
+    if (is_struct && node->ret_type == NULL)
+        return;
+    char *msg = "'operator drop' takes one &Struct and returns nothing";
+    ucg_error(token->s, token->e, msg);
+    ucg_help("write it like: operator drop (value &Vec):");
+}
+
 bool assert_loop(Node *node, Node *in) {
     Node *type = node->right->value_type;
     if (in || type == NULL)
@@ -3080,7 +3204,8 @@ bool assert_operator(Node *node, Node *fn) {
         return fn != NULL;
     Token *token = node->token;
     Node *left = node->left->value_type;
-    char *op = fmt("%.*s", token->e - token->s, token->file->buff + token->s);
+    char *buff = token->file->buff;
+    char *op = fmt("%.*s", token->e - token->s, buff + token->s);
     char *msg = "'%T' has no operator '%s' that takes '%T'";
     ucg_error(token->s, token->e, msg, left, op, right);
     char *ret = fmt(" %T", left);
@@ -3238,7 +3363,7 @@ bool assert_address(Node *node) {
     Type type = node->left->token->type;
     if (node->left->value_type == NULL)
         return false;
-    if (includes(type, ID, ACCESS, DOT, NULL))
+    if (includes(type, ID, ACCESS, DOT, FN_CALL, NULL))
         return true;
     ucg_error(token->s, token->e, "can't take the address of this");
     ucg_help("use a variable, an item or an attribute, like: &a or &a[0]");

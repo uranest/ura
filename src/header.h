@@ -497,6 +497,8 @@ struct Node {
 
     expand(Node *, children);
     expand(Node *, params);
+    expand(Ucg *, drops);
+    expand(Node *, drop_types);
 };
 
 struct GlobalUra {
@@ -536,6 +538,8 @@ struct GlobalUcg {
 
     expand(Ucg *, insts);
     expand(Node *, pending);
+    expand(Ucg *, temps);
+    expand(Node *, temp_types);
     int fn_depth;
     expand(UcgError, errors);
 };
@@ -549,6 +553,7 @@ Node *bool_type(void);
 Node *branch_value(Node *branch);
 Node *find_child(Node *scope, Type type, char *name);
 Node *find_declare(char *name);
+Node *find_drop(Node *type);
 Node *find_module(Node *path);
 Node *find_named(Type type, char *name);
 Node *find_operator(Type symbol, Node **args, int count);
@@ -612,6 +617,7 @@ bool includes(Type to_find, ...);
 bool inside(int space);
 bool is_ref_var(Node *id);
 bool macro_cond(Node *cond);
+bool needs_drop(Node *type);
 bool same_type(Node *left, Node *right);
 bool strchr2(char *str, int to_find);
 bool strcmp2(char *left, char *right);
@@ -648,6 +654,7 @@ void analyze_call(Node *node, Node *scope);
 void analyze_operator(Node *node);
 void arena_free();
 void arena_reserve(size_t size);
+void assert_drop(Node *node);
 void assert_enum(Node *node);
 void assert_fit(Node *literal, Node *type);
 void assert_jump(Node *node);
@@ -690,6 +697,10 @@ void resolve_type(Node *type);
 void save(char *ext, char *text);
 void symlink2(char *src, char *dest);
 void tokenize_range(int s, int e);
+void ucg_body(Node *node, int start);
+void ucg_drop(Ucg *target, Node *type);
+void ucg_drop_temps(int mark);
+void ucg_drop_until(Node *until, Ucg *moved);
 void ucg_end(Ucg *fn);
 void ucg_module(Node *node, char *prefix);
 void ucg_report_errors(void);

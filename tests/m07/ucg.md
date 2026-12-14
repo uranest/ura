@@ -229,8 +229,6 @@ fn main() i32:
         t2 = array "before\n"
         t3 = call printf(t2)
         break
-        t4 = array "after\n"
-        t5 = call printf(t4)
     end
     return 0 i32
 end
@@ -1262,6 +1260,535 @@ end
 ```
 
 ## 050 — operator: an undeclared right operand reports one error
+
+```ucg
+```
+
+## 051 — drop: locals are dropped at the end of the block, in reverse
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn Tag.show(self &Tag) void:
+    t0 = array "show %d\n"
+    t1 = load self
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn main() i32:
+    declare a Tag
+    t0 = call create(1 i32)
+    a = t0
+    declare b Tag
+    t1 = call create(2 i32)
+    b = t1
+    t2 = array "body\n"
+    t3 = call printf(t2)
+    t4 = ref b
+    call operator.drop(t4)
+    t5 = ref a
+    call operator.drop(t5)
+    return 0 i32
+end
+```
+
+## 052 — drop: return unwinds every scope and keeps the returned local
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn Tag.show(self &Tag) void:
+    t0 = array "show %d\n"
+    t1 = load self
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn early() i32:
+    declare a Tag
+    t0 = call create(1 i32)
+    a = t0
+    if:
+        t1 = lt 1 i32, 2 i32
+    then t1:
+        declare b Tag
+        t2 = call create(10 i32)
+        b = t2
+        t3 = ref b
+        call operator.drop(t3)
+        t4 = ref a
+        call operator.drop(t4)
+        return 7 i32
+    end
+    t5 = ref a
+    call operator.drop(t5)
+    return 0 i32
+end
+fn giveback() Tag:
+    declare t Tag
+    t0 = call create(99 i32)
+    t = t0
+    t1 = load t
+    return t1
+end
+fn main() i32:
+    declare r i32
+    t0 = call early()
+    r = t0
+    t1 = array "early %d\n"
+    t2 = load r
+    t3 = call printf(t1, t2)
+    declare g Tag
+    t4 = call giveback()
+    g = t4
+    t5 = array "g %d\n"
+    t6 = attr g, 0 i32
+    t7 = load t6
+    t8 = call printf(t5, t7)
+    t9 = ref g
+    call operator.drop(t9)
+    return 0 i32
+end
+```
+
+## 053 — drop: continue and break drop the loop body locals
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn Tag.show(self &Tag) void:
+    t0 = array "show %d\n"
+    t1 = load self
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn main() i32:
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = lt t0, 3 i32
+    then t1:
+        declare h Tag
+        t2 = load i
+        t3 = add 20 i32, t2
+        t4 = call create(t3)
+        h = t4
+        t5 = load i
+        t6 = add t5, 1 i32
+        i = t6
+        if:
+            t7 = load i
+            t8 = eq t7, 2 i32
+        then t8:
+            t9 = ref h
+            call operator.drop(t9)
+            continue
+        end
+        if:
+            t10 = load i
+            t11 = eq t10, 3 i32
+        then t11:
+            t12 = ref h
+            call operator.drop(t12)
+            break
+        end
+        t13 = array "loop %d\n"
+        t14 = load i
+        t15 = call printf(t13, t14)
+        t16 = ref h
+        call operator.drop(t16)
+    end
+    t17 = array "end\n"
+    t18 = call printf(t17)
+    return 0 i32
+end
+```
+
+## 054 — drop: a call result that is not stored is dropped at once
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn Tag.show(self &Tag) void:
+    t0 = array "show %d\n"
+    t1 = load self
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn main() i32:
+    t0 = call create(5 i32)
+    declare result Tag
+    result = t0
+    t1 = ref result
+    call operator.drop(t1)
+    t2 = array "after\n"
+    t3 = call printf(t2)
+    return 0 i32
+end
+```
+
+## 055 — drop: temporaries of operators die at the end of the statement
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn Tag.show(self &Tag) void:
+    t0 = array "show %d\n"
+    t1 = load self
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn operator+(left &Tag, right &Tag) Tag:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load right
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    t6 = add t2, t5
+    t7 = call create(t6)
+    return t7
+end
+fn main() i32:
+    declare a Tag
+    t0 = call create(1 i32)
+    a = t0
+    declare b Tag
+    t1 = call create(2 i32)
+    b = t1
+    t2 = ref a
+    t3 = ref b
+    t4 = call operator+(t2, t3)
+    declare operator+.value Tag
+    operator+.value = t4
+    t5 = ref operator+.value
+    call Tag.show(t5)
+    t6 = ref operator+.value
+    call operator.drop(t6)
+    t7 = array "--\n"
+    t8 = call printf(t7)
+    t9 = ref a
+    t10 = ref b
+    t11 = call operator+(t9, t10)
+    declare operator+.value Tag
+    operator+.value = t11
+    t12 = ref operator+.value
+    t13 = ref a
+    t14 = call operator+(t12, t13)
+    declare operator+.value Tag
+    operator+.value = t14
+    t15 = ref operator+.value
+    call Tag.show(t15)
+    t16 = ref operator+.value
+    call operator.drop(t16)
+    t17 = ref operator+.value
+    call operator.drop(t17)
+    t18 = array "end\n"
+    t19 = call printf(t18)
+    t20 = ref b
+    call operator.drop(t20)
+    t21 = ref a
+    call operator.drop(t21)
+    return 0 i32
+end
+```
+
+## 056 — drop: attributes are dropped after the struct, in reverse
+
+```ucg
+struct Tag(id i32)
+struct Pair(first Tag, second Tag, n i32)
+proto printf(fmt i8[], ...) i32
+fn operator.drop(value &Tag) void:
+    t0 = array "drop tag %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn operator.drop(value &Pair) void:
+    t0 = array "drop pair %d\n"
+    t1 = load value
+    t2 = attr t1, 2 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn main() i32:
+    declare p Pair
+    t0 = attr p, 0 i32
+    t1 = attr t0, 0 i32
+    t1 = 1 i32
+    t2 = attr p, 1 i32
+    t3 = attr t2, 0 i32
+    t3 = 2 i32
+    t4 = attr p, 2 i32
+    t4 = 7 i32
+    t5 = ref p
+    call operator.drop(t5)
+    t6 = attr p, 1 i32
+    t7 = ref t6
+    call operator.drop(t7)
+    t8 = attr p, 0 i32
+    t9 = ref t8
+    call operator.drop(t9)
+    return 0 i32
+end
+```
+
+## 057 — drop: a struct without operator drop calls nothing
+
+```ucg
+struct Plain(x i32)
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare p Plain
+    t0 = attr p, 0 i32
+    t0 = 3 i32
+    t1 = array "%d\n"
+    t2 = attr p, 0 i32
+    t3 = load t2
+    t4 = call printf(t1, t3)
+    return 0 i32
+end
+```
+
+## 058 — drop: locals of a match branch
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn Tag.show(self &Tag) void:
+    t0 = array "show %d\n"
+    t1 = load self
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn main() i32:
+    declare n i32
+    n = 2 i32
+    t0 = load n
+    if:
+        t1 = eq t0, 2 i32
+    then t1:
+        declare a Tag
+        t2 = call create(2 i32)
+        a = t2
+        t3 = array "case\n"
+        t4 = call printf(t3)
+        t5 = ref a
+        call operator.drop(t5)
+    else:
+        declare b Tag
+        t6 = call create(3 i32)
+        b = t6
+        t7 = ref b
+        call operator.drop(t7)
+    end
+    t8 = array "end\n"
+    t9 = call printf(t8)
+    return 0 i32
+end
+```
+
+## 059 — drop: locals of a for body, and the iterated temporary after the loop
+
+```ucg
+struct Tag(id i32)
+proto printf(fmt i8[], ...) i32
+fn Tag.show(self &Tag) void:
+    t0 = array "show %d\n"
+    t1 = load self
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn operator.drop(value &Tag) void:
+    t0 = array "drop %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn create(n i32) Tag:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t1 = load n
+    t0 = t1
+    t2 = load t
+    return t2
+end
+fn operator.in(value &Tag, i &i32, x &i32) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load value
+        t3 = attr t2, 0 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load x
+    t7 = load i
+    t8 = load t7
+    t6 = t8
+    t9 = load i
+    t10 = load i
+    t11 = load t10
+    t12 = add t11, 1 i32
+    t9 = t12
+    return 1 u1
+end
+fn main() i32:
+    t0 = call create(4 i32)
+    declare create.value Tag
+    create.value = t0
+    t1 = ref create.value
+    declare n.index i32
+    n.index = 0 i32
+    declare n i32
+    while:
+        t2 = ref n.index
+        t3 = ref n
+        t4 = call operator.in(t1, t2, t3)
+    then t4:
+        declare t Tag
+        t5 = load n
+        t6 = add t5, 100 i32
+        t7 = call create(t6)
+        t = t7
+        if:
+            t8 = load n
+            t9 = eq t8, 2 i32
+        then t9:
+            t10 = ref t
+            call operator.drop(t10)
+            break
+        end
+        t11 = ref t
+        call operator.drop(t11)
+    end
+    t12 = ref create.value
+    call operator.drop(t12)
+    t13 = array "end\n"
+    t14 = call printf(t13)
+    return 0 i32
+end
+```
+
+## 060 — drop: operator drop takes one &Struct
 
 ```ucg
 ```

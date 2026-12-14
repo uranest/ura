@@ -212,7 +212,6 @@ fallback
 
 ```stdout
 before
-after
 ```
 ```stderr
 ```
@@ -683,6 +682,149 @@ at test.ura:18:19
 18 |     c Range = r + zz
    |                   ^^
 help: declare it first, like: zz i32 = 0
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 051 — drop: locals are dropped at the end of the block, in reverse
+
+```stdout
+body
+drop 2
+drop 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 052 — drop: return unwinds every scope and keeps the returned local
+
+```stdout
+drop 10
+drop 1
+early 7
+g 99
+drop 99
+```
+```stderr
+```
+```status
+0
+```
+
+## 053 — drop: continue and break drop the loop body locals
+
+```stdout
+loop 1
+drop 20
+drop 21
+drop 22
+end
+```
+```stderr
+```
+```status
+0
+```
+
+## 054 — drop: a call result that is not stored is dropped at once
+
+```stdout
+drop 5
+after
+```
+```stderr
+```
+```status
+0
+```
+
+## 055 — drop: temporaries of operators die at the end of the statement
+
+```stdout
+show 3
+drop 3
+--
+show 4
+drop 4
+drop 3
+end
+drop 2
+drop 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 056 — drop: attributes are dropped after the struct, in reverse
+
+```stdout
+drop pair 7
+drop tag 2
+drop tag 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 057 — drop: a struct without operator drop calls nothing
+
+```stdout
+3
+```
+```stderr
+```
+```status
+0
+```
+
+## 058 — drop: locals of a match branch
+
+```stdout
+case
+drop 2
+end
+```
+```stderr
+```
+```status
+0
+```
+
+## 059 — drop: locals of a for body, and the iterated temporary after the loop
+
+```stdout
+drop 100
+drop 101
+drop 102
+drop 4
+end
+```
+```stderr
+```
+```status
+0
+```
+
+## 060 — drop: operator drop takes one &Struct
+
+```stdout
+```
+```stderr
+error: 'operator drop' takes one &Struct and returns nothing
+at test.ura:6:1
+  |
+6 | operator drop (value &Tag, other &Tag):
+  | ^^^^^^^^
+help: write it like: operator drop (value &Vec):
 aborting due to 1 error
 ```
 ```status
