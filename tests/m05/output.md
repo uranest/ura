@@ -126,3 +126,69 @@ aborting due to 1 error
 0
 ```
 
+## 007 — lexer: use missing opening quote
+
+```stdout
+```
+```stderr
+error: expected '"' after 'use'
+at test.ura:2:1
+  |
+2 | use @/header
+  | ^^^
+help: write the path in quotes, like: use "name"
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 008 — lexer: use with unclosed quote
+
+```stdout
+```
+```stderr
+error: unterminated 'use' path, expected closing '"'
+at test.ura:2:5
+  |
+2 | use "@/header
+  |     ^^^^^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 009 — lexer: link missing opening quote
+
+```stdout
+```
+```stderr
+error: expected '"' after 'link'
+at test.ura:3:1
+  |
+3 | link header.h
+  | ^^^^
+help: write the path in quotes, like: link "name"
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 010 — lexer: link with unclosed quote
+
+```stdout
+```
+```stderr
+error: unterminated 'link' path, expected closing '"'
+at test.ura:3:6
+  |
+3 | link "header.h
+  |      ^^^^^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+

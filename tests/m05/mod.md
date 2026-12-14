@@ -2,6 +2,10 @@
 
 ## index
 
+- 007 — lexer: use missing opening quote
+- 008 — lexer: use with unclosed quote
+- 009 — lexer: link missing opening quote
+- 010 — lexer: link with unclosed quote
 - 011 — mod: a module function is called with ::
 - 012 — mod: nested modules: a::b::f()
 - 014 — mod: a module may be referenced before it is declared
@@ -12,6 +16,60 @@
 - 020 — mod: a global inside a module, read and written with ::
 - 021 — mod: a module call is arity-checked
 - 023 — mod: a struct attribute with the name of a module global
+
+---
+
+## 007 — lexer: use missing opening quote
+
+```ura
+// error: expected '"' after 'use'
+use @/header
+
+fn main() i32:
+    io::out("hi\n")
+    return 0
+```
+
+---
+
+## 008 — lexer: use with unclosed quote
+
+```ura
+// error: unterminated 'use' path, expected closing '"'
+use "@/header
+
+fn main() i32:
+    io::out("hi\n")
+    return 0
+```
+
+---
+
+## 009 — lexer: link missing opening quote
+
+```ura
+// error: expected '"' after 'link'
+// errors/lexer/008 — `link` missing opening quote
+link header.h
+
+fn main() i32:
+    io::out("hi\n")
+    return 0
+```
+
+---
+
+## 010 — lexer: link with unclosed quote
+
+```ura
+// error: unterminated 'link' path, expected closing '"'
+// errors/lexer/009 — `link` with unclosed quote
+link "header.h
+
+fn main() i32:
+    io::out("hi\n")
+    return 0
+```
 
 ---
 

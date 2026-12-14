@@ -147,3 +147,23 @@ fn main() i32:
 end
 ```
 
+## 007 — lexer: use missing opening quote
+
+```ucg
+```
+
+## 008 — lexer: use with unclosed quote
+
+```ucg
+```
+
+## 009 — lexer: link missing opening quote
+
+```ucg
+```
+
+## 010 — lexer: link with unclosed quote
+
+```ucg
+```
+

@@ -456,6 +456,30 @@ int tokenize_number(char *buff, int s, int e) {
     return e1;
 }
 
+int tokenize_path(char *buff, Token *keyword, int e) {
+    int s = keyword->e;
+    char *word = strndup2(buff + keyword->s, keyword->e - keyword->s);
+    while (s < e && buff[s] == ' ')
+        s++;
+    if (buff[s] != '"') {
+        ucg_error(keyword->s, keyword->e, "expected '\"' after '%s'", word);
+        ucg_help("write the path in quotes, like: %s \"name\"", word);
+        return s + strcspn(buff + s, "\n");
+    }
+    int close = s + 1;
+    while (close < e && buff[close] != '"' && buff[close] != '\n')
+        close++;
+    if (buff[close] != '"') {
+        ucg_error(s, close, "unterminated '%s' path, expected closing '\"'", word);
+        return close;
+    }
+    char *text = strndup2(buff + s + 1, close - s - 1);
+    new_token(STRING_VALUE, s, close + 1)->string = text;
+    if (keyword->type == USE && !ura_use_path(text))
+        ucg_error(s, close + 1, "can't find '%s'", text);
+    return close + 1;
+}
+
 int tokenize_id(char *buff, int s, int e) {
     int e1 = s + 1;
     while (e1 < e) {
@@ -484,6 +508,8 @@ int tokenize_id(char *buff, int s, int e) {
     token->s = s;
     token->e = e1;
 
+    if (includes(token->type, USE, LINK, NULL))
+        return tokenize_path(buff, token, e);
     return e1;
 }
 
@@ -589,6 +615,19 @@ bool ura_use_file(char *path) {
     ura.space = 0;
     tokenize_range(0, file->len);
     return true;
+}
+
+bool ura_use_path(char *name) {
+    if (strncmp2(name, "@/", 2))
+        return false;
+    ucgFile *prev = ura.file;
+    int line = ura.line;
+    int space = ura.space;
+    bool ok = ura_use_file(fmt("%s/%s.ura", dirname2(prev->path), name));
+    ura.file = prev;
+    ura.line = line;
+    ura.space = space;
+    return ok;
 }
 
 // PARSER
@@ -951,8 +990,14 @@ void ura_parse(void) {
     root->name = "ura-scope";
     ura.tree = new_node(root);
     find_types();
-    while (peek(0)->type != LAST)
+    while (peek(0)->type != LAST) {
+        if (includes(peek(0)->type, USE, LINK, NULL)) {
+            next();
+            next();
+            continue;
+        }
         append(ura.tree->children, parse_expr(0));
+    }
 
     Node *entry = find_fn("main");
     Node *init = new_main();
@@ -3377,8 +3422,10 @@ void ftoken(ioFile out, Token *token, int pad) {
         fprintf(out, " %s", token->num);
         return;
     }
-    if (type == STRING_VALUE)
-        fprintf(out, " \"%s\"", token->string);
+    if (type == STRING_VALUE) {
+        fputc(' ', out);
+        fstring(out, token->string);
+    }
 }
 
 void ftype(ioFile out, Node *type) {

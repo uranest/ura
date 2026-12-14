@@ -260,3 +260,23 @@ entry:
 }
 ```
 
+## 007 — lexer: use missing opening quote
+
+```llvm
+```
+
+## 008 — lexer: use with unclosed quote
+
+```llvm
+```
+
+## 009 — lexer: link missing opening quote
+
+```llvm
+```
+
+## 010 — lexer: link with unclosed quote
+
+```llvm
+```
+
