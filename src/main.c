@@ -1221,16 +1221,15 @@ void ura_codegen(Node *node) {
     }
     case IF: {
         Ucg *head = ucg_bloc(IF, NULL);
+        Ucg *then = NULL;
         for (Node *branch = node; branch; branch = branch->next) {
             Type type = branch->token->type;
             if (type != IF)
-                ucg_bloc(type, head);
+                then->next = ucg_bloc(type, head);
             if (type != ELSE) {
                 ura_codegen(branch->cond);
-                Ucg *then = ucg_bloc(THEN, head);
+                then = ucg_bloc(THEN, head);
                 then->cond = branch->cond->ucg;
-                if (branch->next)
-                    then->next_type = branch->next->token->type;
             }
             for (int i = 0; i < branch->children_count; i++)
                 ura_codegen(branch->children[i]);
@@ -1478,12 +1477,15 @@ void llvm_compile(void) {
             Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
             Bloc then = LLVMAppendBasicBlockInContext(ctx, fn, "then");
             Bloc other = head->bloc;
-            if (inst->next_type == ELIF)
-                other = LLVMAppendBasicBlockInContext(ctx, fn, "elif");
-            if (inst->next_type == ELSE)
-                other = LLVMAppendBasicBlockInContext(ctx, fn, "else");
+            Ucg *next = inst->next;
+            if (next) {
+                char *name = "else";
+                if (next->type == ELIF)
+                    name = "elif";
+                next->bloc = LLVMAppendBasicBlockInContext(ctx, fn, name);
+                other = next->bloc;
+            }
             LLVMBuildCondBr(lmb, llvm_value(inst->cond), then, other);
-            head->caller_bloc = other;
             LLVMPositionBuilderAtEnd(lmb, then);
             break;
         }
@@ -1514,7 +1516,7 @@ void llvm_compile(void) {
         case CNT: LLVMBuildBr(lmb, inst->base->caller_bloc); break;
         case ELIF: case ELSE: {
             llvm_leave(inst->base->bloc);
-            LLVMPositionBuilderAtEnd(lmb, inst->base->caller_bloc);
+            LLVMPositionBuilderAtEnd(lmb, inst->bloc);
             break;
         }
         case ENDIF: {

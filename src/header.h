@@ -397,7 +397,7 @@ struct Ucg {
         struct { // IF, THEN, ELIF, ELSE, ENDIF, LOOP, DO, ENDLOOP, BRK, CNT
             Ucg *cond;
             Ucg *base;
-            Type next_type; // THEN: the type of the branch after it
+            Ucg *next; // THEN: the ELIF or ELSE marker after it
         };
         struct { // values and operations
             union {
