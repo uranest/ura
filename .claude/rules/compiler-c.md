@@ -62,6 +62,8 @@
 - `if` with `&&` or `||`: `bool cond0 = a && b; if (cond0)`. Count from `cond0` in each
   function.
 - Keep short-circuit guards when you split a condition into bools.
+- A long line that joins two tests, `return a && b` too, is always split into 2 named
+  bools first. Same for a call with long arguments: named locals.
 - `NULL` default then `if`, not a `: NULL` ternary.
 - Read through a pointer with `p[0]`, never `*p`.
 - `case` / `default` bodies longer than one line use `{ }`. One-line cases are aligned

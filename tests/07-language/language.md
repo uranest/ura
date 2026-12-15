@@ -94,6 +94,10 @@
 - 090 — template: operators on Array<T> inside the template, and a cast between arrays
 - 091 — drop(x): drops one value now and clears it, does nothing for plain types
 - 092 — drop(x): needs a variable, an attribute or an item
+- 093 — struct: from takes attributes and methods of a template, a struct and a grandparent; overrides win
+- 094 — struct: from a struct that doesn't exist
+- 095 — struct: can't inherit itself
+- 096 — struct: two structs that take from each other
 
 ---
 
@@ -2367,6 +2371,99 @@ fn main() i32:
 // error: drop takes a variable, an attribute or an item
 fn main() i32:
     drop(1)
+    return 0
+```
+
+---
+
+## 093 — struct: from takes attributes and methods of a template, a struct and a grandparent; overrides win
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+template<T>:
+    struct Pair:
+        first T
+        second T
+
+        fn set(a T, b T):
+            self.first = a
+            self.second = b
+
+struct Named:
+    label i8[]
+
+    fn name() i8[]:
+        return self.label
+
+    fn kind() i8[]:
+        return "plain"
+
+struct Text from Pair<char> and Named:
+    words i32
+
+    fn set(a char, b char):
+        self.first = a
+        self.second = b
+        self.words += 2
+
+struct Title from Text:
+    size i32
+
+    fn kind() i8[]:
+        return "title"
+
+fn main() i32:
+    text Text
+    text.label = "greeting"
+    printf($"{text.name()} {text.words} ")
+    text.set('h', 'i')
+    printf($"{text.words}\n")
+
+    title Title
+    title.label = "title"
+    title.set('h', 'i')
+    printf($"{title.kind()} {title.words} {title.words}\n")
+    printf($"{title.first}{title.second} {text.second}\n")
+    return 0
+```
+
+---
+
+## 094 — struct: from a struct that doesn't exist
+
+```ura
+struct Box from Nothing:
+    n i32
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 095 — struct: can't inherit itself
+
+```ura
+struct Box from Box:
+    n i32
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 096 — struct: two structs that take from each other
+
+```ura
+struct A from B:
+    x i32
+
+struct B from A:
+    y i32
+
+fn main() i32:
     return 0
 ```
 

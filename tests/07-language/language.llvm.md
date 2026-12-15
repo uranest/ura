@@ -4091,3 +4091,238 @@ entry:
 ```llvm
 ```
 
+## 093 — struct: from takes attributes and methods of a template, a struct and a grandparent; overrides win
+
+```llvm
+%Named = type { i8* }
+%Text = type { i8, i8, i8*, i32 }
+%Title = type { i8, i8, i8*, i32, i32 }
+%"Pair<char>" = type { i8, i8 }
+
+@str = private global [6 x i8] c"plain\00"
+@str.1 = private global [6 x i8] c"plain\00"
+@str.2 = private global [6 x i8] c"title\00"
+@str.3 = private global [9 x i8] c"greeting\00"
+@str.4 = private global [1 x i8] zeroinitializer
+@str.5 = private global [2 x i8] c" \00"
+@str.6 = private global [2 x i8] c" \00"
+@0 = private unnamed_addr constant [11 x i8] c"%s%s%s%d%s\00", align 1
+@str.7 = private global [1 x i8] zeroinitializer
+@str.8 = private global [2 x i8] c"\0A\00"
+@1 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
+@str.9 = private global [6 x i8] c"title\00"
+@str.10 = private global [1 x i8] zeroinitializer
+@str.11 = private global [2 x i8] c" \00"
+@str.12 = private global [2 x i8] c" \00"
+@str.13 = private global [2 x i8] c"\0A\00"
+@2 = private unnamed_addr constant [15 x i8] c"%s%s%s%d%s%d%s\00", align 1
+@str.14 = private global [1 x i8] zeroinitializer
+@str.15 = private global [1 x i8] zeroinitializer
+@str.16 = private global [2 x i8] c" \00"
+@str.17 = private global [2 x i8] c"\0A\00"
+@3 = private unnamed_addr constant [15 x i8] c"%s%c%s%c%s%c%s\00", align 1
+
+declare i32 @printf(i8*, ...)
+
+define i8* @Named.name(%Named* %0) {
+entry:
+  %self = alloca %Named*, align 8
+  store %Named* %0, %Named** %self, align 8
+  %self1 = load %Named*, %Named** %self, align 8
+  %attr = getelementptr inbounds %Named, %Named* %self1, i32 0, i32 0
+  %attr2 = load i8*, i8** %attr, align 8
+  ret i8* %attr2
+}
+
+define i8* @Named.kind(%Named* %0) {
+entry:
+  %self = alloca %Named*, align 8
+  store %Named* %0, %Named** %self, align 8
+  ret i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str, i32 0, i32 0)
+}
+
+define i8* @Text.name(%Text* %0) {
+entry:
+  %self = alloca %Text*, align 8
+  store %Text* %0, %Text** %self, align 8
+  %self1 = load %Text*, %Text** %self, align 8
+  %attr = getelementptr inbounds %Text, %Text* %self1, i32 0, i32 2
+  %attr2 = load i8*, i8** %attr, align 8
+  ret i8* %attr2
+}
+
+define i8* @Text.kind(%Text* %0) {
+entry:
+  %self = alloca %Text*, align 8
+  store %Text* %0, %Text** %self, align 8
+  ret i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.1, i32 0, i32 0)
+}
+
+define void @Text.set(%Text* %0, i8 %1, i8 %2) {
+entry:
+  %self = alloca %Text*, align 8
+  store %Text* %0, %Text** %self, align 8
+  %a = alloca i8, align 1
+  store i8 %1, i8* %a, align 1
+  %b = alloca i8, align 1
+  store i8 %2, i8* %b, align 1
+  %self1 = load %Text*, %Text** %self, align 8
+  %attr = getelementptr inbounds %Text, %Text* %self1, i32 0, i32 0
+  %a2 = load i8, i8* %a, align 1
+  store i8 %a2, i8* %attr, align 1
+  %self3 = load %Text*, %Text** %self, align 8
+  %attr4 = getelementptr inbounds %Text, %Text* %self3, i32 0, i32 1
+  %b5 = load i8, i8* %b, align 1
+  store i8 %b5, i8* %attr4, align 1
+  %self6 = load %Text*, %Text** %self, align 8
+  %attr7 = getelementptr inbounds %Text, %Text* %self6, i32 0, i32 3
+  %attr8 = load i32, i32* %attr7, align 4
+  %3 = add i32 %attr8, 2
+  store i32 %3, i32* %attr7, align 4
+  ret void
+}
+
+define i8* @Title.name(%Title* %0) {
+entry:
+  %self = alloca %Title*, align 8
+  store %Title* %0, %Title** %self, align 8
+  %self1 = load %Title*, %Title** %self, align 8
+  %attr = getelementptr inbounds %Title, %Title* %self1, i32 0, i32 2
+  %attr2 = load i8*, i8** %attr, align 8
+  ret i8* %attr2
+}
+
+define void @Title.set(%Title* %0, i8 %1, i8 %2) {
+entry:
+  %self = alloca %Title*, align 8
+  store %Title* %0, %Title** %self, align 8
+  %a = alloca i8, align 1
+  store i8 %1, i8* %a, align 1
+  %b = alloca i8, align 1
+  store i8 %2, i8* %b, align 1
+  %self1 = load %Title*, %Title** %self, align 8
+  %attr = getelementptr inbounds %Title, %Title* %self1, i32 0, i32 0
+  %a2 = load i8, i8* %a, align 1
+  store i8 %a2, i8* %attr, align 1
+  %self3 = load %Title*, %Title** %self, align 8
+  %attr4 = getelementptr inbounds %Title, %Title* %self3, i32 0, i32 1
+  %b5 = load i8, i8* %b, align 1
+  store i8 %b5, i8* %attr4, align 1
+  %self6 = load %Title*, %Title** %self, align 8
+  %attr7 = getelementptr inbounds %Title, %Title* %self6, i32 0, i32 3
+  %attr8 = load i32, i32* %attr7, align 4
+  %3 = add i32 %attr8, 2
+  store i32 %3, i32* %attr7, align 4
+  ret void
+}
+
+define i8* @Title.kind(%Title* %0) {
+entry:
+  %self = alloca %Title*, align 8
+  store %Title* %0, %Title** %self, align 8
+  ret i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.2, i32 0, i32 0)
+}
+
+define i32 @main() {
+entry:
+  %text = alloca %Text, align 8
+  store %Text zeroinitializer, %Text* %text, align 8
+  %attr = getelementptr inbounds %Text, %Text* %text, i32 0, i32 2
+  store i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.3, i32 0, i32 0), i8** %attr, align 8
+  %0 = call i8* @Text.name(%Text* %text)
+  %attr1 = getelementptr inbounds %Text, %Text* %text, i32 0, i32 3
+  %attr2 = load i32, i32* %attr1, align 4
+  %1 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.4, i32 0, i32 0), i8* %0, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0), i32 %attr2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %2 = add i32 %1, 1
+  %3 = sext i32 %2 to i64
+  %4 = call i8* @malloc(i64 %3)
+  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %4, i64 %3, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.4, i32 0, i32 0), i8* %0, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0), i32 %attr2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %6 = call i32 (i8*, ...) @printf(i8* %4)
+  call void @free(i8* %4)
+  call void @Text.set(%Text* %text, i8 104, i8 105)
+  %attr3 = getelementptr inbounds %Text, %Text* %text, i32 0, i32 3
+  %attr4 = load i32, i32* %attr3, align 4
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.7, i32 0, i32 0), i32 %attr4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
+  %8 = add i32 %7, 1
+  %9 = sext i32 %8 to i64
+  %10 = call i8* @malloc(i64 %9)
+  %11 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %10, i64 %9, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.7, i32 0, i32 0), i32 %attr4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
+  %12 = call i32 (i8*, ...) @printf(i8* %10)
+  call void @free(i8* %10)
+  %title = alloca %Title, align 8
+  store %Title zeroinitializer, %Title* %title, align 8
+  %attr5 = getelementptr inbounds %Title, %Title* %title, i32 0, i32 2
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** %attr5, align 8
+  call void @Title.set(%Title* %title, i8 104, i8 105)
+  %13 = call i8* @Title.kind(%Title* %title)
+  %attr6 = getelementptr inbounds %Title, %Title* %title, i32 0, i32 3
+  %attr7 = load i32, i32* %attr6, align 4
+  %attr8 = getelementptr inbounds %Title, %Title* %title, i32 0, i32 3
+  %attr9 = load i32, i32* %attr8, align 4
+  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.10, i32 0, i32 0), i8* %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.11, i32 0, i32 0), i32 %attr7, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.12, i32 0, i32 0), i32 %attr9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0))
+  %15 = add i32 %14, 1
+  %16 = sext i32 %15 to i64
+  %17 = call i8* @malloc(i64 %16)
+  %18 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %17, i64 %16, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.10, i32 0, i32 0), i8* %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.11, i32 0, i32 0), i32 %attr7, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.12, i32 0, i32 0), i32 %attr9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0))
+  %19 = call i32 (i8*, ...) @printf(i8* %17)
+  call void @free(i8* %17)
+  %attr10 = getelementptr inbounds %Title, %Title* %title, i32 0, i32 0
+  %attr11 = load i8, i8* %attr10, align 1
+  %20 = sext i8 %attr11 to i32
+  %attr12 = getelementptr inbounds %Title, %Title* %title, i32 0, i32 1
+  %attr13 = load i8, i8* %attr12, align 1
+  %21 = sext i8 %attr13 to i32
+  %attr14 = getelementptr inbounds %Text, %Text* %text, i32 0, i32 1
+  %attr15 = load i8, i8* %attr14, align 1
+  %22 = sext i8 %attr15 to i32
+  %23 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.14, i32 0, i32 0), i32 %20, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %21, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0), i32 %22, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.17, i32 0, i32 0))
+  %24 = add i32 %23, 1
+  %25 = sext i32 %24 to i64
+  %26 = call i8* @malloc(i64 %25)
+  %27 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %26, i64 %25, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.14, i32 0, i32 0), i32 %20, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %21, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0), i32 %22, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.17, i32 0, i32 0))
+  %28 = call i32 (i8*, ...) @printf(i8* %26)
+  call void @free(i8* %26)
+  ret i32 0
+}
+
+define void @"Pair<char>.set"(%"Pair<char>"* %0, i8 %1, i8 %2) {
+entry:
+  %self = alloca %"Pair<char>"*, align 8
+  store %"Pair<char>"* %0, %"Pair<char>"** %self, align 8
+  %a = alloca i8, align 1
+  store i8 %1, i8* %a, align 1
+  %b = alloca i8, align 1
+  store i8 %2, i8* %b, align 1
+  %self1 = load %"Pair<char>"*, %"Pair<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Pair<char>", %"Pair<char>"* %self1, i32 0, i32 0
+  %a2 = load i8, i8* %a, align 1
+  store i8 %a2, i8* %attr, align 1
+  %self3 = load %"Pair<char>"*, %"Pair<char>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Pair<char>", %"Pair<char>"* %self3, i32 0, i32 1
+  %b5 = load i8, i8* %b, align 1
+  store i8 %b5, i8* %attr4, align 1
+  ret void
+}
+
+declare i32 @snprintf(i8*, i64, i8*, ...)
+
+declare i8* @malloc(i64)
+
+declare void @free(i8*)
+```
+
+## 094 — struct: from a struct that doesn't exist
+
+```llvm
+```
+
+## 095 — struct: can't inherit itself
+
+```llvm
+```
+
+## 096 — struct: two structs that take from each other
+
+```llvm
+```
+

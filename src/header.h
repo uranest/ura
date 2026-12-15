@@ -21,6 +21,7 @@
 #include <fcntl.h>
 #include <float.h>
 #include <libgen.h>
+#include <limits.h>
 #include <math.h>
 #include <signal.h>
 #include <stdarg.h>
@@ -366,6 +367,8 @@ struct Token {
     bool is_rebind;
     bool is_method;
     bool is_pub;
+    bool is_inherited;
+    char *parent;
     Type op;
 
     Ucg *ucg;
@@ -611,14 +614,18 @@ bool can_widen(Node *from, Node *to);
 bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
 bool fits_args(Node *fn, Node **args, int count);
+bool fits_child(Node *type, Node *found, bool takes_value);
 bool fits_literal(Node *value, Node *type);
 bool fits_types(Node *fn, Node **args, int count, bool is_op);
 bool includes(Type to_find, ...);
 bool inside(int space);
+bool is_overridden(Node *scope, int at);
+bool is_parent(Node *type, Node *found);
 bool is_ref_var(Node *id);
 bool llvm_is_float(Value value);
 bool macro_cond(Node *cond);
 bool needs_drop(Node *type);
+bool same_params(Node *left, Node *right);
 bool same_type(Node *left, Node *right);
 bool strchr2(char *str, int to_find);
 bool strcmp2(char *left, char *right);
@@ -638,6 +645,8 @@ char *to_string(Type type);
 char *ucg_text(void);
 char **readdir2(char *path);
 char type_char(Token *token);
+int find_dots(int at);
+int find_struct(char *name);
 int find_type_at(void);
 int line_width(int last_line);
 int pline(char *line, int width, int number);
@@ -686,6 +695,7 @@ void mkdir2(char *path);
 void move_inits(Node *module, Node *init);
 void new_arena(size_t size);
 void new_instance(Node *template, Node *args, char *suffix);
+void parse_from(int at);
 void parse_instance(int at);
 void parse_macro(int at);
 void parse_params(Node *node);
@@ -722,6 +732,7 @@ bool assert_match(Node *node);
 bool assert_member(Node *node);
 bool assert_name(Node *node);
 bool assert_operator(Node *node, Node *fn);
+bool assert_parent(Token *parent, Token *child, int head);
 bool assert_receiver(Node *node);
 bool assert_struct(Node *node);
 bool assert_target(Node *node);

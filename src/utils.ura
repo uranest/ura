@@ -114,18 +114,47 @@ template<T>:
 
         fn push(value T):
             if self.size == self.room:
-                self.grow()
+                more i32 = self.room * 2
+                if more == 0:
+                    more = 2
+                self.reserve(more)
+
             self.data[self.size] = value
             self.size += 1
 
-        fn grow():
-            self.room = self.room * 2 + 4
-            grown T[] = calloc(self.room as u64, sizeof(T)) as T[]
-            used u64 = self.size as u64 * sizeof(T)
-            if used > 0:
+        // the items are moved byte by byte, so none is copied or dropped
+        fn reserve(room i32):
+            if room <= self.room:
+                return
+            grown T[] = calloc(room as u64, sizeof(T)) as T[]
+            if self.size > 0:
+                used u64 = self.size as u64 * sizeof(T)
                 memcpy(grown as i8[], self.data as i8[], used)
+
             free(self.data as i8[])
             self.data = grown
+            self.room = room
+
+        fn pop():
+            if self.size == 0:
+                return
+            self.size -= 1
+            drop(self.data[self.size])
+
+        fn clear():
+            while self.size > 0:
+                self.pop()
+
+        fn front() T:
+            return self.data[0]
+
+        fn back() T:
+            return self.data[self.size - 1]
+
+    operator = (left &Array<T>, right &Array<T>):
+        left.reserve(right.size)
+        while left.size < right.size:
+            left.push(right.data[left.size])
 
     operator [] (list &Array<T>, index i32) &T:
         return &list.data[index]
@@ -138,8 +167,5 @@ template<T>:
         return True
 
     operator drop (list &Array<T>):
-        i i32 = 0
-        while i < list.size:
-            drop(list.data[i])
-            i += 1
+        list.clear()
         free(list.data as i8[])

@@ -1303,3 +1303,64 @@ aborting due to 1 error
 1
 ```
 
+## 093 — struct: from takes attributes and methods of a template, a struct and a grandparent; overrides win
+
+```stdout
+greeting 0 2
+title 2 2
+hi i
+```
+```stderr
+```
+```status
+0
+```
+
+## 094 — struct: from a struct that doesn't exist
+
+```stdout
+```
+```stderr
+error: no struct named 'Nothing' to take from
+at test.ura:1:17
+  |
+1 | struct Box from Nothing:
+  |                 ^^^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 095 — struct: can't inherit itself
+
+```stdout
+```
+```stderr
+error: 'Box' can't inherit itself
+at test.ura:1:17
+  |
+1 | struct Box from Box:
+  |                 ^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 096 — struct: two structs that take from each other
+
+```stdout
+```
+```stderr
+error: 'B' can't inherit itself through 'A'
+at test.ura:4:15
+  |
+4 | struct B from A:
+  |               ^
+aborting due to 1 error
+```
+```status
+1
+```
+

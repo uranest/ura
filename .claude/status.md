@@ -1,4 +1,4 @@
-# Status (2026-12-14)
+# Status (2026-12-15)
 
 ## Goal
 
@@ -26,7 +26,14 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - `operator []` returns `&T`, so `b[i]` reads and writes.
 - Templates can hold operators that name `Array<T>`; `as` takes any type, arrays too.
 - `drop(x)` drops one value and clears it. A `for` variable is dropped.
-- `src/utils.ura` has `Array<T>`: `push`, `[]`, `for x in`, drops its items.
+- `src/utils.ura` has `Array<T>` like `std::vector`: `data`, `size`, `room` (2, 4, 8, ...),
+  `push`, `pop`, `clear`, `reserve`, `front`, `back`, `[]`, `for x in`, copy, drops its items.
+- `struct B from A and C:` (steps 1 and 2): `parse_from` is a token pass before parsing.
+  It copies each parent body into the child (grandparents first, parent name becomes the
+  child name, tokens get `is_inherited`). A child method replaces an inherited one with the
+  same name and parameter types (`is_overridden`, `same_params`). Errors: `assert_parent`.
+  Tests 093 to 095 in `07-language`. `same_type` compares struct names too, so it works
+  before analyze.
 - `[]` is no array; reassigning drops the old value; `a & b` is bit and.
 - LLVM features report: `LLVM_RAPPORT.md`.
 - Compiler crashes from the pending tests are fixed.
@@ -48,13 +55,31 @@ Deep error checks are for later (features come first).
 7. The LLVM verifier is never called.
 8. A `&` attribute can't be read through (`box.at.x`).
 
+## Watch out
+
+- Autosync on logout commits everything, also `src/main`, `src/main.ura`, `src/main.ll`,
+  `src/main.ucg`, `src/main.ast`. Unstage them before a real commit.
+- Nothing of the `from` work is committed yet (the 2026-12-14 autosync commits were reset
+  locally to `0c40228`; `origin/dev` still has them, so the next push needs
+  `--force-with-lease` after the user agrees).
+
 ## Next
 
 Features first. Most pending tests use `use "@/core"`; the core library symlinks in
 `ura-libs/` point to `~/.ura/deps`, which does not exist here.
 
-Later: `String` inherits from the `Array<char>` template (`struct String from Array<char>`).
-Next is `from` in the compiler.
+Now: `from` step 3. A child passes where a parent `&Parent` is wanted (first parent
+only, only behind `&`, exact match wins). Design agreed, waiting for "go":
+- 3a: `parse_from` saves the first parent name in a new Token field `parent`;
+  `is_parent(type, found)` walks that chain; `fits_types` accepts it after no exact match;
+  `fix_args` adds `new_cast` (pointer bitcast).
+- 3b: dropping a child also calls the parent's `operator drop` (child first, then parent).
+- Why: operators are declared outside the struct, so `struct Text from Array<char>` today
+  gets fields and methods but no `[]`, `=`, `in` or `drop` (leaks 4 bytes in valgrind).
+- Pending 036 (`from` with core `Array`) waits for step 3 and the `core` package.
+
+Later: `String` inherits from `Array<char>` (`struct String from Array<char>`; needs its
+own push that keeps the trailing 0 for C), then struct literals `{ x: 1 }`.
 
 Then: M10 try/catch/throw with the memory redesign, M11 builtins and function values,
 M12 CLI and optimize, M12b VS Code extension, M13 dependencies, M14 remove `old.c`.
@@ -63,4 +88,4 @@ Wait for M13 (`ura.lock`):
 - the `-help` text still describes `ura.conf` and `ura deps`;
 - the check for a `link` library that is not installed, which likely goes through `ura.lock`.
 
-395 tests are still in `tests/pending`; most need the core library.
+392 tests are still in `tests/pending`; most need the core library.

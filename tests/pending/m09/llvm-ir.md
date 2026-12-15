@@ -9140,18 +9140,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 037 — struct: from a struct that doesn't exist
-
-```stderr
-error: no struct named 'Nothing' to take from
-at test.ura:2:18
-  |
-2 | struct Text from Nothing:
-  |                  ^^^^^^^
-error: aborting due to 1 error
-1
-```
-
 ## 038 — struct: String from Array<char> in "@/posix/string", temporaries are dropped
 
 ```llvm

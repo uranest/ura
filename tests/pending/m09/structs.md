@@ -183,19 +183,6 @@ fn main() i32:
 
 ---
 
-## 037 — struct: from a struct that doesn't exist
-
-```ura
-use "@/core"
-struct Text from Nothing:
-    size i32
-
-fn main() i32:
-    return 0
-```
-
----
-
 ## 038 — struct: String from Array<char> in "@/posix/string", temporaries are dropped
 
 ```ura

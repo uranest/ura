@@ -3205,3 +3205,162 @@ end
 ```ucg
 ```
 
+## 093 — struct: from takes attributes and methods of a template, a struct and a grandparent; overrides win
+
+```ucg
+struct Named(label i8[])
+struct Text(first i8, second i8, label i8[], words i32)
+struct Title(first i8, second i8, label i8[], words i32, size i32)
+struct Pair<char>(first i8, second i8)
+proto printf(fmt i8[], ...) i32
+fn Named.name(self &Named) i8[]:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    return t2
+end
+fn Named.kind(self &Named) i8[]:
+    t0 = array "plain"
+    return t0
+end
+fn Text.name(self &Text) i8[]:
+    t0 = load self
+    t1 = attr t0, 2 i32
+    t2 = load t1
+    return t2
+end
+fn Text.kind(self &Text) i8[]:
+    t0 = array "plain"
+    return t0
+end
+fn Text.set(self &Text, a i8, b i8) void:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load a
+    t1 = t2
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load b
+    t4 = t5
+    t6 = load self
+    t7 = attr t6, 3 i32
+    t8 = load t7
+    t9 = add t8, 2 i32
+    t7 = t9
+    return
+end
+fn Title.name(self &Title) i8[]:
+    t0 = load self
+    t1 = attr t0, 2 i32
+    t2 = load t1
+    return t2
+end
+fn Title.set(self &Title, a i8, b i8) void:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load a
+    t1 = t2
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load b
+    t4 = t5
+    t6 = load self
+    t7 = attr t6, 3 i32
+    t8 = load t7
+    t9 = add t8, 2 i32
+    t7 = t9
+    return
+end
+fn Title.kind(self &Title) i8[]:
+    t0 = array "title"
+    return t0
+end
+fn main() i32:
+    declare text Text
+    t0 = attr text, 2 i32
+    t1 = array "greeting"
+    t0 = t1
+    t2 = array ""
+    t3 = ref text
+    t4 = call Text.name(t3)
+    t5 = array " "
+    t6 = attr text, 3 i32
+    t7 = load t6
+    t8 = array " "
+    t9 = format "%s%s%s%d%s", t2, t4, t5, t7, t8
+    t10 = call printf(t9)
+    free t9
+    t11 = ref text
+    call Text.set(t11, 104 i8, 105 i8)
+    t12 = array ""
+    t13 = attr text, 3 i32
+    t14 = load t13
+    t15 = array "\n"
+    t16 = format "%s%d%s", t12, t14, t15
+    t17 = call printf(t16)
+    free t16
+    declare title Title
+    t18 = attr title, 2 i32
+    t19 = array "title"
+    t18 = t19
+    t20 = ref title
+    call Title.set(t20, 104 i8, 105 i8)
+    t21 = array ""
+    t22 = ref title
+    t23 = call Title.kind(t22)
+    t24 = array " "
+    t25 = attr title, 3 i32
+    t26 = load t25
+    t27 = array " "
+    t28 = attr title, 3 i32
+    t29 = load t28
+    t30 = array "\n"
+    t31 = format "%s%s%s%d%s%d%s", t21, t23, t24, t26, t27, t29, t30
+    t32 = call printf(t31)
+    free t31
+    t33 = array ""
+    t34 = attr title, 0 i32
+    t35 = load t34
+    t36 = cast t35 to i32
+    t37 = array ""
+    t38 = attr title, 1 i32
+    t39 = load t38
+    t40 = cast t39 to i32
+    t41 = array " "
+    t42 = attr text, 1 i32
+    t43 = load t42
+    t44 = cast t43 to i32
+    t45 = array "\n"
+    t46 = format "%s%c%s%c%s%c%s", t33, t36, t37, t40, t41, t44, t45
+    t47 = call printf(t46)
+    free t46
+    return 0 i32
+end
+fn Pair<char>.set(self &Pair<char>, a i8, b i8) void:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load a
+    t1 = t2
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load b
+    t4 = t5
+    return
+end
+```
+
+## 094 — struct: from a struct that doesn't exist
+
+```ucg
+```
+
+## 095 — struct: can't inherit itself
+
+```ucg
+```
+
+## 096 — struct: two structs that take from each other
+
+```ucg
+```
+

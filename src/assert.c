@@ -113,7 +113,8 @@ void assert_drop(Node *node) {
         type = node->params[0]->data_type;
     bool is_ref = type && type->token->type == REF;
     bool is_struct = is_ref && type->data_type->token->type == STRUCT;
-    if (is_struct && node->ret_type == NULL)
+    bool cond0 = is_struct && node->ret_type == NULL;
+    if (cond0)
         return;
     char *msg = "'operator drop' takes one &Struct and returns nothing";
     assert_error(token, fmt(msg), "write it like: operator drop (value &Vec):");
@@ -121,7 +122,8 @@ void assert_drop(Node *node) {
 
 bool assert_loop(Node *node, Node *in) {
     Node *type = node->right->value_type;
-    if (in || type == NULL)
+    bool cond0 = in || type == NULL;
+    if (cond0)
         return in != NULL;
     Token *token = node->right->token;
     char *fix = "add it, like: operator in (value &%T, i &i32, x &i32) bool:";
@@ -130,7 +132,8 @@ bool assert_loop(Node *node, Node *in) {
 
 bool assert_operator(Node *node, Node *fn) {
     Node *right = node->right->value_type;
-    if (fn || right == NULL)
+    bool cond0 = fn || right == NULL;
+    if (cond0)
         return fn != NULL;
     Token *token = node->token;
     Node *left = node->left->value_type;
@@ -157,7 +160,8 @@ bool assert_found(Token *token, void *found, char *kind, char *fix) {
 bool assert_name(Node *node) {
     Token *token = node->token;
     Node *declared = node->declared;
-    if (declared && declared->value_type == NULL) {
+    bool cond0 = declared && declared->value_type == NULL;
+    if (cond0) {
         char *msg = "'%s' is used before its declaration, on line %d";
         char *fix = "move the declaration above this line";
         return assert_error(token, fmt(msg, token->name, declared->token->line), fix);
@@ -184,7 +188,8 @@ void assert_enum(Node *node) {
         Node *value = node->children[i]->left;
         bool cond0 = value && value->token->type == INT && !value->token->is_type;
         char *msg = "the value of '%s' must be an integer";
-        if (value && !cond0)
+        bool cond1 = value && !cond0;
+        if (cond1)
             assert_error(value->token, fmt(msg, name->name), NULL);
         for (int j = 0; j < i; j++) {
             bool is_same = strcmp2(node->children[j]->token->name, name->name);
@@ -243,7 +248,8 @@ bool assert_unary(Node *node) {
     bool is_bitwise = token->type == BNOT && type->token->type != INT;
     char *op = fmt("%.*s", token->e - token->s, token->file->buff + token->s);
     char *msg = fmt("can't apply '%s' to '%T'", op, type);
-    return (is_number && !is_bitwise) || assert_error(token, msg, NULL);
+    bool ok = is_number && !is_bitwise;
+    return ok || assert_error(token, msg, NULL);
 }
 
 void assert_unique(Node *node) {
@@ -272,12 +278,9 @@ void assert_unique(Node *node) {
         bool is_kind = type == token->type;
         is_kind = is_kind || (is_var && includes(type, DECLARE, PARAM, NULL));
         bool is_clash = is_kind && strcmp2(other->token->name, token->name);
-        if (is_clash && is_fn)
-            is_clash = other->params_count == node->params_count;
-        for (int j = 0; is_fn && is_clash && j < node->params_count; j++) {
-            Node *want = node->params[j]->data_type;
-            is_clash = same_type(other->params[j]->data_type, want);
-        }
+        bool cond0 = is_clash && is_fn;
+        if (cond0)
+            is_clash = same_params(other, node);
         if (!is_clash)
             continue;
 
@@ -286,19 +289,46 @@ void assert_unique(Node *node) {
             msg = "struct '%s' is already declared, on line %d";
         if (is_fn)
             msg = "'%s' is already defined with these parameters";
-        bool cond0 = is_fn && (other->ret_type == NULL) != (node->ret_type == NULL);
-        bool cond1 = is_fn && !same_type(other->ret_type, node->ret_type);
-        if (cond0 || cond1)
+        bool cond1 = is_fn && (other->ret_type == NULL) != (node->ret_type == NULL);
+        bool cond2 = is_fn && !same_type(other->ret_type, node->ret_type);
+        bool cond3 = cond1 || cond2;
+        if (cond3)
             msg = "'%s' can't be overloaded on its return type";
         char *rest = token->file->buff + token->e;
         rest = fmt("%.*s", (int)strcspn(rest, "\n"), rest);
         char *value = strchr(rest, '=');
         char *fix = NULL;
-        if (is_var && value)
+        bool cond4 = is_var && value;
+        if (cond4)
             fix = fmt("use %s %s", token->name, value);
         assert_error(token, fmt(msg, token->name, other->token->line), fix);
         return;
     }
+}
+
+bool assert_parent(Token *parent, Token *child, int head) {
+    bool is_self = strcmp2(parent->name, child->name);
+    char *name = NULL;
+    if (head >= 0)
+        name = ura.tokens[head]->parent;
+    bool is_loop = false;
+    while (true) {
+        bool cond0 = name && !is_loop;
+        if (!cond0) break;
+        is_loop = strcmp2(name, child->name);
+        int at = find_struct(name);
+        name = NULL;
+        if (at >= 0)
+            name = ura.tokens[at]->parent;
+    }
+    char *form = "'%s' can't inherit itself through '%s'";
+    char *msg = fmt(form, child->name, parent->name);
+    if (is_self)
+        msg = fmt("'%s' can't inherit itself", parent->name);
+    if (head < 0)
+        msg = fmt("no struct named '%s' to take from", parent->name);
+    bool ok = !is_self && !is_loop && head >= 0;
+    return ok || assert_error(parent, msg, NULL);
 }
 
 bool holds_struct(Node *seen, Node *outer, Node *inner) {
@@ -307,7 +337,8 @@ bool holds_struct(Node *seen, Node *outer, Node *inner) {
         Node *type = attr->data_type;
         bool is_attr = attr->token->type == DECLARE;
         bool is_struct = is_attr && type && type->token->type == STRUCT;
-        if (!is_struct || type->declared == NULL)
+        bool cond0 = !is_struct || type->declared == NULL;
+        if (cond0)
             continue;
         Node *held = type->declared;
         if (held == inner)
@@ -370,7 +401,8 @@ void assert_pub(Node *node) {
     if (ura.scopes_count)
         scope = ura.scopes[ura.scopes_count - 1];
     bool is_inside = scope && scope->token->type == STRUCT;
-    if (!token->is_pub || is_inside)
+    bool cond0 = !token->is_pub || is_inside;
+    if (cond0)
         return;
     char *fix = "move it into a struct, or remove 'pub'";
     char *msg = "'pub' marks a static method; it may only be used inside a struct";
@@ -391,20 +423,23 @@ bool assert_call(Node *node, Node *scope) {
         assert_error(token, fmt("'%s::%s' needs a receiver", owner, token->name), fix);
         return false;
     }
-    if (is_static && token->is_method) {
+    bool cond0 = is_static && token->is_method;
+    if (cond0) {
         Node *type = node->children[0]->value_type->data_type;
         char *owner = type->declared->token->name;
         char *fix = fmt("call it with ::, like: %s::%s()", owner, token->name);
         char *msg = fmt("'%s' is a 'pub fn', so it is static", token->name);
         return assert_error(token, msg, fix);
     }
-    if (node->declared == NULL && token->is_method) {
+    bool cond1 = node->declared == NULL && token->is_method;
+    if (cond1) {
         Node *type = node->children[0]->value_type->data_type;
         char *owner = type->declared->token->name;
         assert_error(token, fmt("'%s' has no method '%s'", owner, token->name), NULL);
         return false;
     }
-    if (node->declared == NULL && scope) {
+    bool cond2 = node->declared == NULL && scope;
+    if (cond2) {
         char *owner = scope->token->name;
         char *msg = fmt("'%s' has no function '%s'", owner, token->name);
         return assert_error(token, msg, NULL);
@@ -415,9 +450,9 @@ bool assert_call(Node *node, Node *scope) {
     }
     int expected = node->declared->params_count;
     bool is_varg = node->declared->token->is_varg;
-    bool cond0 = is_varg && node->children_count >= expected;
-    bool cond1 = cond0 || expected == node->children_count;
-    if (cond1)
+    bool cond3 = is_varg && node->children_count >= expected;
+    bool cond4 = cond3 || expected == node->children_count;
+    if (cond4)
         return true;
     char *msg = "'%s' expects %d arguments, found %d";
     if (is_varg)
@@ -442,7 +477,8 @@ bool assert_access(Node *node) {
     Token *token = node->token;
     Node *array = node->left->value_type;
     Node *index = node->right->value_type;
-    if (array == NULL || index == NULL)
+    bool cond0 = array == NULL || index == NULL;
+    if (cond0)
         return false;
     if (array->token->type != ARRAY) {
         return assert_error(token, fmt("can't index '%T'", array), NULL);
@@ -460,7 +496,8 @@ bool assert_address(Node *node) {
     if (node->left->value_type == NULL)
         return false;
     bool is_written = type == FN_CALL && !token->is_method;
-    if (!is_written && includes(type, ID, ACCESS, DOT, FN_CALL, NULL))
+    bool cond0 = !is_written && includes(type, ID, ACCESS, DOT, FN_CALL, NULL);
+    if (cond0)
         return true;
     char *fix = "use a variable, an item or an attribute, like: &a or &a[0]";
     return assert_error(token, "can't take the address of this", fix);
@@ -517,7 +554,8 @@ bool assert_value_if(Node *node) {
             ok = false;
             continue;
         }
-        if (ok && branch != node)
+        bool cond0 = ok && branch != node;
+        if (cond0)
             assert_type(value, branch_value(node)->value_type);
     }
     return ok;
