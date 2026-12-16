@@ -9,14 +9,9 @@
 - 054 — null: assigned to a value
 - 055 — null: compared with a value
 - 056 — null: address of null
-- 057 — expressions: compound assign on chars
-- 058 — expressions: negate a string
 - 067 — arrays: missing comma between elements
 - 079 — program: null compared to null
-- 086 — array: indexing a non-array
-- 087 — array: non-integer index
 - 089 — array: array size is not an integer
-- 092 — array: unknown member
 - 111 — ref: a ref declared without a value starts as null
 - 117 — ref: a nested function may not capture an enclosing local
 - 118 — ref: linked list: build with ref, walk it with cur = ref cur.next
@@ -111,29 +106,6 @@ fn main() i32:
 
 ---
 
-## 057 — expressions: compound assign on chars
-
-```ura
-use "@/core"
-fn main() i32:
-    s i8[] = "a"
-    s += 1
-    return 0
-```
-
----
-
-## 058 — expressions: negate a string
-
-```ura
-use "@/core"
-fn main() i32:
-    s i8[] = -"a"
-    return 0
-```
-
----
-
 ## 067 — arrays: missing comma between elements
 
 ```ura
@@ -157,32 +129,6 @@ fn main() i32:
 
 ---
 
-## 086 — array: indexing a non-array
-
-```ura
-// error: Cannot index 'i32', it is not an array
-use "@/core"
-fn main() i32:
-    a i32 = 5
-    io::out($"{a[0]}")
-    return 0
-```
-
----
-
-## 087 — array: non-integer index
-
-```ura
-// error: Array index must be an integer, got f32
-use "@/core"
-fn main() i32:
-    a i32[] = [1, 2, 3]
-    io::out($"{a[1.5]}")
-    return 0
-```
-
----
-
 ## 089 — array: array size is not an integer
 
 ```ura
@@ -190,19 +136,6 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     a i32[] = i32[1.5]
-    return 0
-```
-
----
-
-## 092 — array: unknown member
-
-```ura
-// error: Unknown member '.size'
-use "@/core"
-fn main() i32:
-    a i32[] = [1, 2, 3]
-    io::out($"{a.size}")
     return 0
 ```
 

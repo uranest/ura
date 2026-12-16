@@ -9,7 +9,6 @@
 - 017 — heap: new<T>(1) gives one zeroed struct, a ref points at it
 - 021 — heap: operator drop frees the nodes a tree owns
 - 022 — heap: a function fills a heap struct and returns a ref to it
-- 026 — lexer: :: must be followed by a name
 - 029 — operator: calling .drop() yourself is rejected
 - 034 — operator: a heap-owning struct: create, deep-copy operator = and drop
 - 035 — operator: a growable string struct: nullable buffer, grow, join and drop
@@ -22,7 +21,6 @@
 - 042 — ref: a field read chained directly on a ref-returning call
 - 043 — struct: a heap array of structs: new<Room>(N), then free
 - 045 — struct: an unknown type as a parameter, a return type, or an array element
-- 046 — struct: destructor must take no parameters
 
 ---
 
@@ -188,20 +186,6 @@ fn main() i32:
 
 ---
 
-## 026 — lexer: :: must be followed by a name
-
-```ura
-// error: Expected a name after '::'
-use "@/core"
-use "@/posix"
-
-fn main() i32:
-    s String = String::
-    return 0
-```
-
----
-
 ## 029 — operator: calling .drop() yourself is rejected
 
 ```ura
@@ -230,7 +214,6 @@ fn main() i32:
 // expect: 0
 use "@/core"
 
-use "@/posix"
 
 struct Buffer:
     value char[]
@@ -276,7 +259,6 @@ fn main() i32:
 // expect: 0
 use "@/core"
 
-use "@/posix"
 
 struct String2:
     value char[]
@@ -354,7 +336,6 @@ fn main() i32:
 // stdout: The Quick Cass enters!
 // expect: 0
 use "@/core"
-use "@/posix"
 
 struct Hero:
     name  char[]
@@ -586,27 +567,6 @@ fn make() Widget:
 fn main() i32:
     arr Widget[] = new<Widget>(3)
     io::out("hi\n")
-    return 0
-```
-
----
-
-## 046 — struct: destructor must take no parameters
-
-```ura
-// error: Destructor 'drop' takes no parameters; write 'operator clean():'
-use "@/core"
-use "@/posix"
-
-struct Box:
-    value i32
-
-operator clean(value &Box, extra i32) void:
-    return
-
-fn main() i32:
-    b Box
-    b.value = 1
     return 0
 ```
 

@@ -1,12 +1,17 @@
-/* *********************************************************** */
-/*                                                             */
-/*    _   _ ____      _        header.h                        */
-/*   | | | |  _ \    / \                                       */
-/*   | | | | |_) |  / _ \      Mohammed Hrima                  */
-/*   | |_| |  _ <  / ___ \     mohammedxhrima@gmail.com        */
-/*    \___/|_| \_\/_/   \_\                                    */
-/*                                                             */
-/* *********************************************************** */
+/*
+ * ┌─────────────────────────────────────────────────────────────────┐
+ * │                                                                 │
+ * │    _    _   _____                                               │
+ * │   | |  | | |  __ \      /\           header.h                   │
+ * │   | |  | | | |__) |    /  \          types, tables, prototypes  │
+ * │   | |  | | |  _  /    / /\ \                                    │
+ * │   | |__| | | | \ \   / ____ \        Mohammed Hrima             │
+ * │    \____/  |_|  \_\ /_/    \_\       mohammedxhrima@gmail.com   │
+ * │                                                                 │
+ * │   prototypes written by build. humans need not apply.           │
+ * │                                                                 │
+ * └─────────────────────────────────────────────────────────────────┘
+ */
 
 #pragma once
 
@@ -567,6 +572,7 @@ Node *new_text(Token *token, char *text);
 Node *new_type(Type type, int bits, bool is_uint);
 Node *parse_branch(Node *node);
 Node *parse_call(Node *node);
+Node *parse_decl_type(void);
 Node *parse_enum(Node *node);
 Node *parse_expr(int min_op);
 Node *parse_fn(Node *node);
@@ -580,6 +586,7 @@ Node *parse_spec(Node *node);
 Node *parse_struct(Node *node);
 Node *parse_struct_value(Node *node);
 Node *parse_type(void);
+Node *parse_type_first(void);
 Node *widen(Node *value, Node *type);
 Token *copy_token(Token *from, Type type);
 Token *new_token(Type type, int s, int e);
@@ -620,6 +627,7 @@ bool same_params(Node *left, Node *right);
 bool same_type(Node *left, Node *right);
 bool strchr2(char *str, int to_find);
 bool strcmp2(char *left, char *right);
+bool string_goes_on(char *buff, int s, int at);
 bool strncmp2(char *left, char *right, size_t count);
 bool ura_use_file(char *path);
 bool ura_use_path(char *name);
@@ -645,6 +653,7 @@ int capture_from(Node **list, Node *fn);
 int find_dots(int at);
 int find_struct(char *name);
 int find_type_at(void);
+int indent_in(char *buff, int pos);
 int line_width(int last_line);
 int pline(char *line, int width, int number);
 int run_cmd(char **argv, char *out_path);

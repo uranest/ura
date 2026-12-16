@@ -197,10 +197,29 @@
 - 194 — unsigned: u8 wraps, u32 divides and compares unsigned, u64, casts
 - 195 — bool: not, with and / or and in if / elif
 - 196 — float: 2.5f is an f32
-- 197 — float: a negative f64 literal into an f32
+- 197 — float: a negative literal into an f32 takes f32, like 2.5 does
 - 198 — array: any integer type is an index, an unsigned one is zero-extended
 - 199 — sizeof: takes a struct type name
 - 200 — operator: logical ops: &&, ||, !, and, or, not
+- 201 — operator: a comparison result is a bool, not an i32
+- 202 — variable: redeclaring a variable in the same scope
+- 203 — variable: using a name that was never declared
+- 204 — variable: assigning to a name that was never declared
+- 205 — variable: a variable does not outlive the block that declared it
+- 206 — variable: redeclaring a global
+- 207 — variable: a bool takes only True or False
+- 208 — variable: assigning a string or a struct to an integer
+- 209 — use: a package that doesn't exist
+- 210 — variables: a variable with the name of a parameter
+- 211 — operator: all arithmetic ops in dungeon combat context
+- 212 — bool: i1 and bool are the same type
+- 213 — operator: bitwise & | ^ << >> on scalars, compound forms, & stays a ref before a type, >> closes nested templates
+- 214 — multi-line string: a newline and the spaces after it become one space
+- 215 — multi-line string: as a call argument, blank lines dropped
+- 216 — multi-line string: escapes and quotes inside
+- 217 — operator: type mismatch between operands
+- 218 — variable: a use before a shadowing declaration binds to the outer one
+- 219 — variables: the type written before the name
 
 ---
 
@@ -3104,10 +3123,10 @@ fn main() i32:
 
 ---
 
-## 197 — float: a negative f64 literal into an f32
+## 197 — float: a negative literal into an f32 takes f32, like 2.5 does
 
 ```ura
-// error: expected 'f32', found 'f64'
+// expect: 0
 use "@/core"
 fn main() i32:
     a f32 = -2.5
@@ -3199,5 +3218,405 @@ fn main() i32:
     alive bool = is_alive(hp)
     io::out($"!!alive: {!(!alive)}\n")   // True
     return 0
+```
+
+---
+
+## 201 — operator: a comparison result is a bool, not an i32
+
+```ura
+// error: expected 'i32', found 'bool'
+use "@/core"
+
+fn main() i32:
+    a i32 = 5
+    n i32 = a < 9
+    return 0
+```
+
+---
+
+## 202 — variable: redeclaring a variable in the same scope
+
+```ura
+// error: 'a' is already declared, on line 5
+use "@/core"
+
+fn main() i32:
+    a i32 = 1
+    a i32 = 2
+    return a
+```
+
+---
+
+## 203 — variable: using a name that was never declared
+
+```ura
+// error: undeclared variable 'y'
+use "@/core"
+
+fn main() i32:
+    x i32 = 5
+    io::out($"{y}\n")
+    return 0
+```
+
+---
+
+## 204 — variable: assigning to a name that was never declared
+
+```ura
+// error: undeclared variable 'score'
+use "@/core"
+
+fn main() i32:
+    score = 100
+    io::out($"{score}\n")
+    return 0
+```
+
+---
+
+## 205 — variable: a variable does not outlive the block that declared it
+
+```ura
+// error: undeclared variable 'y'
+use "@/core"
+
+fn main() i32:
+    x i32 = 1
+    if x > 0:
+        y i32 = 5
+    io::out($"{y}\n")
+    return 0
+```
+
+---
+
+## 206 — variable: redeclaring a global
+
+```ura
+// error: 'score' is already declared, on line 4
+use "@/core"
+
+score i32 = 0
+score i32 = 10
+
+fn main() i32:
+    io::out($"{score}\n")
+    return 0
+```
+
+---
+
+## 207 — variable: a bool takes only True or False
+
+```ura
+// error: expected 'bool', found 'i32'
+use "@/core"
+
+fn main() i32:
+    b bool = 5
+    return 0
+```
+
+---
+
+## 208 — variable: assigning a string or a struct to an integer
+
+```ura
+// error: expected 'i32', found 'i8[]'
+use "@/core"
+
+struct Point:
+    x i32
+
+fn main() i32:
+    a i32 = "hello"
+    p Point
+    b i32 = p
+    io::out($"{a}{b}\n")
+    return 0
+```
+
+---
+
+## 209 — use: a package that doesn't exist
+
+```ura
+// error: can't find '@/nothing'
+use "@/core"
+use "@/nothing"
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 210 — variables: a variable with the name of a parameter
+
+```ura
+// error: 'r' is already declared, on line 3
+use "@/core"
+fn f(r i32) i32:
+    r i32 = 2
+    return r
+
+fn main() i32:
+    return f(1)
+```
+
+---
+
+## 211 — operator: all arithmetic ops in dungeon combat context
+
+```ura
+// stdout: atk + def:       33
+// stdout: atk - def:       17
+// stdout: kills * 50:      150
+// stdout: total / count:   25
+// stdout: atk % xp_cap:    25
+// stdout: 10 + 5:          15
+// stdout: base_atk + atk:  35
+// stdout: 2 + 3 * 4:       14
+// stdout: (2 + 3) * 4:     20
+// stdout: add:  1.800000
+// stdout: sub:  1.200000
+// stdout: mul:  0.450000
+// stdout: div:  5.000000
+// stdout: lt:   False
+// stdout: gt:   True
+// stdout: lte:  False
+// stdout: gte:  True
+// stdout: clamp(0.52): 0.520000
+// stdout: clamp(0.01): 0.050000
+// expect: 0
+use "@/core"
+
+fn base_atk() i32:
+    return 10
+
+fn clamp(t f32) f32:
+    if t < 0.05:
+        return 0.05
+    return t
+
+fn main() i32:
+    atk     i32 = 25
+    def     i32 = 8
+    kills   i32 = 3
+    total   i32 = 100
+    count   i32 = 4
+    xp_cap  i32 = 70
+
+    // var + var
+    io::out($"atk + def:       {atk + def}\n")
+    // var - var
+    io::out($"atk - def:       {atk - def}\n")
+    // var * var
+    io::out($"kills * 50:      {kills * 50}\n")
+    // var / var
+    io::out($"total / count:   {total / count}\n")
+    // var % var
+    io::out($"atk % xp_cap:    {atk % xp_cap}\n")
+    // val + val
+    io::out($"10 + 5:          {10 + 5}\n")
+    // fn + var
+    io::out($"base_atk + atk:  {base_atk() + atk}\n")
+    // chained with precedence
+    io::out($"2 + 3 * 4:       {2 + 3 * 4}\n")
+    io::out($"(2 + 3) * 4:     {(2 + 3) * 4}\n")
+
+    a f32 = 1.5
+    b f32 = 0.3
+
+    io::out($"add:  {a + b}\n")  // 1.8
+    io::out($"sub:  {a - b}\n")  // 1.2
+    io::out($"mul:  {a * b}\n")  // 0.45
+    io::out($"div:  {a / b}\n")  // 5.0
+
+    io::out($"lt:   {a < b}\n")  // 0 (false)
+    io::out($"gt:   {a > b}\n")  // 1 (true)
+    io::out($"lte:  {a <= b}\n")  // 0
+    io::out($"gte:  {a >= b}\n")  // 1
+
+    t f32 = 0.8 - 0.28
+    io::out($"clamp(0.52): {clamp(t)}\n")  // 0.52
+    io::out($"clamp(0.01): {clamp(0.01)}\n")  // 0.05
+    return 0
+```
+
+---
+
+## 212 — bool: i1 and bool are the same type
+
+```ura
+// expect: 2
+use "@/core"
+fn main() i32:
+    a i1 = True
+    b bool = a
+    if b:
+        return 2
+    return 0
+```
+
+---
+
+## 213 — operator: bitwise & | ^ << >> on scalars, compound forms, & stays a ref before a type, >> closes nested templates
+
+```ura
+// stdout: 2 7 5 16 -4
+// stdout: 15
+// stdout: 6 6 True
+// stdout: 9 1
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    a i32 = 6
+    b i32 = 3
+    io::out($"{a & b} {a | b} {a ^ b} {1 << 4} {-16 >> 2}\n")
+    u u32 = 4294967280
+    io::out($"{u >> 28}\n")
+    c i32 = 1
+    c <<= 3
+    c |= 1
+    c &= 13
+    c ^= 4
+    c >>= 1
+    io::out($"{c} {1 + 2 << 1} {a & b == 2}\n")
+    r &i32 = &a
+    r = 9
+    grid Array<Array<i32>>
+    io::out($"{a} {grid.size() + 1}\n")
+    return 0
+```
+
+---
+
+## 214 — multi-line string: a newline and the spaces after it become one space
+
+```ura
+// stdout: hello world
+// stdout: hello again
+// stdout: line 14
+// expect: 0
+use "@/core"
+fn main() i32:
+    a String = "hello
+        world\n"
+    io::out($"{a}")
+    b String = "
+        hello again\n
+        "
+    io::out($"{b}")
+    io::out($"line {ura::line}\n")
+    return 0
+```
+
+---
+
+## 215 — multi-line string: as a call argument, blank lines dropped
+
+```ura
+// stdout: one two
+// stdout: three
+// expect: 0
+use "@/core"
+fn show(text String):
+    io::out($"{text}")
+
+fn main() i32:
+    show("one
+
+        two\n
+        three\n")
+    return 0
+```
+
+---
+
+## 216 — multi-line string: escapes and quotes inside
+
+```ura
+// stdout: name: "ura"
+// stdout: 	tab
+// expect: 0
+use "@/core"
+fn main() i32:
+    io::out("
+        name: \"ura\"\n
+        \ttab\n
+        ")
+    return 0
+```
+
+---
+
+## 217 — operator: type mismatch between operands
+
+```ura
+// error: 'twice' is a fn, not a value
+use "@/core"
+
+fn twice(n i32) i32:
+    return n + n
+fn main() i32:
+    return twice + 1
+```
+
+---
+
+## 218 — variable: a use before a shadowing declaration binds to the outer one
+
+```ura
+// stdout: outer 1
+// stdout: inner 2
+// stdout: after 1
+// stdout: loop y 6
+// stdout: shadow y 0
+// expect: 0
+use "@/core"
+
+fn pick(n i32) i32:
+    return n * 2
+
+fn main() i32:
+    x i32 = 1
+    if 1 < 2:
+        // resolves to the OUTER x, even though an inner x follows
+        io::out($"outer {x}\n")
+        x i32 = 2
+        io::out($"inner {x}\n")
+    io::out($"after {x}\n")
+
+    y i32 = pick(3)
+    while y > 0:
+        io::out($"loop y {y}\n")
+        y i32 = 0
+        io::out($"shadow y {y}\n")
+        break
+    return 0
+```
+
+---
+
+## 219 — variables: the type written before the name
+
+```ura
+// error: the type goes after the name
+use "@/core"
+struct Point:
+    x i32
+
+fn main() i32:
+    i32 x = 1
+    i8[] s = "ab"
+    Point p
+    p.x = x
+    return p.x
 ```
 

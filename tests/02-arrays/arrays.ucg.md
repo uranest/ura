@@ -2383,6 +2383,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -2906,5 +2914,15 @@ fn operator.clean(list &Array<char>) void:
     call free(t5)
     return
 end
+```
+
+## 079 — lexer: :: must be followed by a name
+
+```ucg
+```
+
+## 080 — struct: destructor must take no parameters
+
+```ucg
 ```
 

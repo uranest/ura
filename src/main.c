@@ -1,12 +1,17 @@
-/* *********************************************************** */
-/*                                                             */
-/*    _   _ ____      _        main.c                          */
-/*   | | | |  _ \    / \                                       */
-/*   | | | | |_) |  / _ \      Mohammed Hrima                  */
-/*   | |_| |  _ <  / ___ \     mohammedxhrima@gmail.com        */
-/*    \___/|_| \_\/_/   \_\                                    */
-/*                                                             */
-/* *********************************************************** */
+/*
+ * ┌─────────────────────────────────────────────────────────────────┐
+ * │                                                                 │
+ * │    _    _   _____                                               │
+ * │   | |  | | |  __ \      /\           main.c                     │
+ * │   | |  | | | |__) |    /  \          the ura compiler           │
+ * │   | |  | | |  _  /    / /\ \                                    │
+ * │   | |__| | | | \ \   / ____ \        Mohammed Hrima             │
+ * │    \____/  |_|  \_\ /_/    \_\       mohammedxhrima@gmail.com   │
+ * │                                                                 │
+ * │   old version had 10000 lines. this one has feelings.           │
+ * │                                                                 │
+ * └─────────────────────────────────────────────────────────────────┘
+ */
 
 #include "./header.h"
 
@@ -24,7 +29,7 @@ Keyword keywords[] = {
 
     // signed ints
     { "bool",     { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
-    { "i1",       { .type = INT,   .is_type = true, .bits = 1 } },
+    { "i1",       { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
     { "char",     { .type = INT,   .is_type = true, .bits = 8, .is_char = true } },
     { "i8",       { .type = INT,   .is_type = true, .bits = 8 } },
     { "i16",      { .type = INT,   .is_type = true, .bits = 16 } },
@@ -274,6 +279,31 @@ Token *copy_token(Token *from, Type type) {
     return new;
 }
 
+// The spaces at the start of the line that holds pos.
+int indent_in(char *buff, int pos) {
+    while (pos > 0 && buff[pos - 1] != '\n')
+        pos--;
+    return strspn(buff + pos, " ");
+}
+
+// A newline inside "...": the string goes on when the next line is deeper
+// than the line the string starts on, or when the string starts with " and a
+// newline (a block, it ends on its closing quote):
+//
+//     a String = "hello          b String = "
+//         world\n"                  hello again\n
+//                                    "
+bool string_goes_on(char *buff, int s, int at) {
+    if (buff[s] != '"')
+        return false;
+    if (buff[s + 1] == '\n')
+        return true;
+    int next = at;
+    while (isspace((unsigned char)buff[next]))
+        next++;
+    return indent_in(buff, next) > indent_in(buff, s);
+}
+
 // Reads one quoted thing, starting on its quote:
 //
 //     "hi\n"          STRING_VALUE   text = hi + newline
@@ -297,8 +327,11 @@ int tokenize_quoted(char *buff, int s, int e) {
     int count = 0;
 
     while (true) {
-        bool cond0 = e1 < e && buff[e1] && buff[e1] != '\n';
+        bool cond0 = e1 < e && buff[e1];
         if (!cond0) break;
+        bool is_newline = buff[e1] == '\n';
+        if (is_newline && !string_goes_on(buff, s, e1))
+            break;
         bool has_next = e1 + 1 < e;
         bool cond1 = has_next && buff[e1] == '\\';
         if (cond1) {
@@ -345,6 +378,17 @@ closed:
         bool cond3 = buff[i] == '"' && i + 1 < e2;
         if (cond3) {
             i = strchr(buff + i + 1, '"') - buff + 1;
+            continue;
+        }
+        // a newline and the indent after it are one space; none at the
+        // start, at the end, or after a \n:   "hello      ->   "hello world"
+        //                                          world"
+        if (buff[i] == '\n') {
+            while (i < e2 && isspace((unsigned char)buff[i]))
+                i++;
+            bool has_text = count > 0 && text[count - 1] != '\n';
+            if (has_text && i < e2)
+                text[count++] = ' ';
             continue;
         }
         bool cond4 = buff[i] != '\\' || i + 1 == e2;
@@ -1091,6 +1135,21 @@ int find_type_at(void) {
     return -1;
 }
 
+// Where a type must come (after a declared name, a param, a return type),
+// a name that is no type is taken as one: analyze then says
+// "unknown type 'Foo'" instead of "undeclared variable".
+//
+//     x Foo          fn f(a Foo)          fn f() Foo:
+Node *parse_decl_type(void) {
+    Node *type = parse_type();
+    Token *prev = ura.tokens[ura.exe_pos - 1];
+    bool is_name = peek(0)->type == ID && peek(1)->type != DOUBLE_DOTS;
+    bool cond0 = type == NULL && is_name && peek(0)->line == prev->line;
+    if (cond0)
+        type = new_node(copy_token(next(), STRUCT));
+    return type;
+}
+
 Node *parse_type(void) {
     bool is_ref = peek(0)->type == REF && peek(1)->is_type;
     if (is_ref) {
@@ -1108,8 +1167,9 @@ Node *parse_type(void) {
         next();
     }
     next();
+    // a copy: the parser may step back over this name and read it again
     if (type->token->type == ID)
-        type->token->type = STRUCT;
+        type->token = copy_token(type->token, STRUCT);
     while (true) {
         bool cond0 = peek(0)->type == LBRACK && peek(1)->type == RBRACK;
         if (!cond0) break;
@@ -1127,7 +1187,7 @@ void parse_params(Node *node) {
         Token *name = next();
         name->type = PARAM;
         Node *param = new_node(name);
-        param->data_type = parse_type();
+        param->data_type = parse_decl_type();
         if (param->data_type == NULL)
             assert_error(name, fmt("expected a type after '%s'", name->name), NULL);
         append(node->params, param);
@@ -1136,8 +1196,15 @@ void parse_params(Node *node) {
         next();
     }
     if (peek(0)->type == VARIADIC) {
-        next();
+        Token *dots = next();
         node->token->is_varg = true;
+        // f(..., a i32): the rest can't be named after the ...
+        if (peek(0)->type != RPARENT) {
+            char *msg = "'...' must be the last parameter";
+            assert_error(dots, msg, "move it to the end");
+            while (!includes(peek(0)->type, RPARENT, LAST, NULL))
+                next();
+        }
     }
 }
 
@@ -1221,7 +1288,7 @@ Node *parse_fn(Node *node) {
         parse_params(node);
         expect(RPARENT, "expected ')' after the parameters", ")");
     }
-    node->ret_type = parse_type();
+    node->ret_type = parse_decl_type();
     // "fn f() void:" is "fn f():": no return type is NULL everywhere
     Node *ret = node->ret_type;
     bool is_void = ret && ret->token->type == VOID;
@@ -1260,6 +1327,9 @@ Node *parse_operator(Node *node) {
     token->name = "operator";
     Token *symbol = peek(0);
     Type type = symbol->type;
+    // operator & is the bit and, like a & b in parse_expr
+    if (type == REF)
+        type = BAND;
     bool cond0 = type == ID && strcmp2(symbol->name, "clean");
     if (cond0)
         type = CLEAN;
@@ -1421,7 +1491,14 @@ Node *parse_branch(Node *node) {
     Token *token = node->token;
     bool is_case = token->type == CASE;
     bool has_cond = !includes(token->type, ELSE, DEFAULT, CASE, NULL);
-    if (has_cond)
+    // if: with nothing between the word and the ':'
+    bool is_empty = has_cond && peek(0)->type == DOTS;
+    if (is_empty) {
+        char *word = fmt("%.*s", token->e - token->s, token->file->buff + token->s);
+        char *fix = fmt("write it, like: %s x > 0:", word);
+        assert_error(token, fmt("expected a condition after '%s'", word), fix);
+    }
+    if (has_cond && !is_empty)
         node->cond = parse_expr(0);
     bool cond0 = is_case && peek(0)->type == DOTS;
     if (cond0) {
@@ -1461,11 +1538,42 @@ Node *parse_branch(Node *node) {
     return node;
 }
 
+// i32 x = 1: the type goes after the name. It is read as x i32 = 1, so
+// the lines after it see x, and the error says how to write it.
+Node *parse_type_first(void) {
+    int at = ura.exe_pos;
+    ura.exe_pos--;
+    Token *first = peek(0);
+    Node *type = parse_type();
+    Token *name = peek(0);
+    bool is_name = type && name->type == ID && name->line == first->line;
+    if (!is_name) {
+        ura.exe_pos = at;
+        return NULL;
+    }
+    char *buff = first->file->buff;
+    Token *last = ura.tokens[ura.exe_pos - 1];
+    char *kind = fmt("%.*s", last->e - first->s, buff + first->s);
+    int end = name->e + strcspn(buff + name->e, "\n");
+    char *fix = fmt("%s %s%.*s", name->name, kind, end - name->e, buff + name->e);
+    assert_error(first, "the type goes after the name", fix);
+    next();
+    name->type = DECLARE;
+    Node *declare = new_node(name);
+    declare->data_type = type;
+    return declare;
+}
+
 // One value: a number, a name, a call, a declaration, an if, a struct, ...
 // The operators between values are parse_expr's job.
 Node *parse_prime(void) {
     Token *token = next();
     Node *node = new_node(token);
+    if (token->is_type) {
+        Node *declare = parse_type_first();
+        if (declare)
+            return declare;
+    }
     // clang-format off
     switch (token->type) {
     case INT: case FLOAT: case STRING_VALUE: case BRK: case CNT: break;
@@ -1534,6 +1642,7 @@ Node *parse_prime(void) {
         node->left = parse_expr(precedence[MUL]);
         break;
     }
+    case ADD: return parse_expr(precedence[MUL]);
     case SUB: {
         // -5 becomes one number, not neg(5): the size check of i32 needs it
         // (2147483648 is too big for i32, -2147483648 is fine)
@@ -1600,11 +1709,12 @@ Node *parse_prime(void) {
             return parse_call(node);
         // a name followed by a type is a declaration:  x i32,  p &Point
         bool is_ref = peek(0)->type == REF && peek(1)->is_type;
-        bool is_type = find_type_at() >= 0;
+        // a second name is a type too, known or not:  x Foo  ->  unknown type 'Foo'
+        bool is_type = find_type_at() >= 0 || peek(0)->type == ID;
         bool cond3 = (is_type || is_ref) && peek(0)->line == token->line;
         if (cond3) {
             token->type = DECLARE;
-            node->data_type = parse_type();
+            node->data_type = parse_decl_type();
         }
         break;
     }
@@ -2338,7 +2448,17 @@ int capture_from(Node **list, Node *fn) {
     return count;
 }
 
+// A declaration below the use is skipped: the name means an outer one.
+//
+//     x i32 = 1
+//     if a > 0:
+//         io::out($"{x}")       the outer x
+//         x i32 = 2             the inner x starts here
+//
+// With no outer one, the one below is given back, and assert_name says
+// "used before its declaration".
 Node *find_declare(char *name) {
+    Node *below = NULL;
     for (int i = ura.scopes_count - 1; i >= 0; i--) {
         Node *scope = ura.scopes[i];
         if (scope->token->type == STRUCT)
@@ -2356,11 +2476,20 @@ Node *find_declare(char *name) {
                 child = child->left;
             bool is_same = child->token->type == DECLARE;
             bool cond0 = is_same && strcmp2(child->token->name, name);
+            bool cond1 = cond0 && child->value_type == NULL;
+            if (cond1) {
+                if (below == NULL)
+                    below = child;
+                continue;
+            }
             if (cond0)
                 return capture(i, child);
         }
     }
-    return find_child(ura.tree, DECLARE, name);
+    Node *global = find_child(ura.tree, DECLARE, name);
+    if (global)
+        return global;
+    return below;
 }
 
 Node *find_child(Node *scope, Type type, char *name) {
@@ -2654,6 +2783,19 @@ void set_literal_type(Node *literal, Node *type) {
         }
         literal->value_type = type;
     }
+    // t f32 = 0.8 - 0.28: math made only of literals takes the type too
+    bool is_math = includes(literal->token->type, ADD, SUB, MUL, DIV, MOD, NEG, NULL);
+    bool cond3 = is_math && type && literal->left;
+    if (cond3) {
+        set_literal_type(literal->left, type);
+        if (literal->right)
+            set_literal_type(literal->right, type);
+        bool is_left = same_type(literal->left->value_type, type);
+        bool is_right = !literal->right || same_type(literal->right->value_type, type);
+        bool cond4 = is_left && is_right && literal->left->value_type;
+        if (cond4)
+            literal->value_type = type;
+    }
     if (fits_literal(literal, type))
         literal->value_type = type;
 }
@@ -2705,6 +2847,13 @@ bool analyze_operands(Node *node) {
         analyze_operator(node);
         return false;
     }
+    // 1 + 9000000000: when both are literals, the wider type wins
+    Node *ltype = node->left->value_type;
+    Node *rtype = node->right->value_type;
+    bool is_pair = fits_literal(node->left, rtype) && fits_literal(node->right, ltype);
+    bool cond1 = is_pair && ltype->token->bits < rtype->token->bits;
+    if (cond1)
+        set_literal_type(node->left, rtype);
     set_literal_type(node->right, node->left->value_type);
     set_literal_type(node->left, node->right->value_type);
     node->left = widen(node->left, node->right->value_type);

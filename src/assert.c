@@ -193,6 +193,10 @@ bool assert_name(Node *node) {
         assert_error(token, fmt("'%s' is a mod, not a value", token->name), fix);
         return false;
     }
+    if (find_named(FN_DEC, token->name)) {
+        char *fix = fmt("call it: %s(...)", token->name);
+        return assert_error(token, fmt("'%s' is a fn, not a value", token->name), fix);
+    }
     char *fix = fmt("%s i32 = 0", token->name);
     return assert_found(token, NULL, "undeclared variable", fix);
 }

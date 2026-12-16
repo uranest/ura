@@ -44,6 +44,9 @@ mod io:
     fn err(text i8[]):
         dprintf(2, "%s", text)
 
+    fn write(fd i32, data i8[], size i32):
+        dprintf(fd, "%.*s", size, data)
+
 // digits are collected right to left
 fn reversed(digits i8[], count i32, negative bool) String:
     data i8[] = malloc(90)

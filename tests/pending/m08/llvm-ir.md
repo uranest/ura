@@ -2326,18 +2326,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 026 — lexer: :: must be followed by a name
-
-```stderr
-error: expected a value after '::'
-at test.ura:6:22
-  |
-6 |     s String = String::
-  |                      ^^
-error: aborting due to 1 error
-1
-```
-
 ## 029 — operator: calling .drop() yourself is rejected
 
 ```stderr
@@ -6524,19 +6512,6 @@ at test.ura:12:9
 12 |     arr Widget[] = new<Widget>(3)
    |         ^^^^^^
 error: aborting due to 9 errors
-1
-```
-
-## 046 — struct: destructor must take no parameters
-
-```stderr
-error: operator drop takes one parameter, the value
-at test.ura:9:1
-  |
-9 | operator drop(value &Box, extra i32) void:
-  | ^^^^^^^^
-help: write operator drop(value &T):
-error: aborting due to 1 error
 1
 ```
 

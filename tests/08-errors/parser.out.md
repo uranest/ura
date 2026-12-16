@@ -288,3 +288,83 @@ aborting due to 1 error
 1
 ```
 
+## 081 — array: indexing a non-array
+
+```stdout
+```
+```stderr
+error: can't index 'i32'
+at test.ura:5:17
+  |
+5 |     io::out($"{a[0]}")
+  |                 ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 082 — array: non-integer index
+
+```stdout
+```
+```stderr
+error: the index must be an integer, not 'f64'
+at test.ura:5:17
+  |
+5 |     io::out($"{a[1.5]}")
+  |                 ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 083 — array: unknown member
+
+```stdout
+```
+```stderr
+error: 'i32[]' has no attributes
+at test.ura:5:17
+  |
+5 |     io::out($"{a.size}")
+  |                 ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 104 — expressions: compound assign on chars
+
+```stdout
+```
+```stderr
+error: can't apply '+=' to 'i8[]' and 'i32'
+at test.ura:5:7
+  |
+5 |     s += 1
+  |       ^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 105 — expressions: negate a string
+
+```stdout
+```
+```stderr
+error: can't apply '-' to 'i8[]'
+at test.ura:4:14
+  |
+4 |     s i8[] = -"a"
+  |              ^
+aborting due to 1 error
+```
+```status
+1
+```
+

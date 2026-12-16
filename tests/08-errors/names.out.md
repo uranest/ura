@@ -278,3 +278,270 @@ made 4
 0
 ```
 
+## 084 — name error: a struct declared twice
+
+```stdout
+```
+```stderr
+error: struct 'User' is already declared, on line 3
+at test.ura:6:1
+  |
+6 | struct User:
+  | ^^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 085 — method: wrong argument count to a method
+
+```stdout
+```
+```stderr
+error: 'climb' expects 1 arguments, found 0
+at test.ura:12:7
+   |
+12 |     r.climb()
+   |       ^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 086 — struct: a field declared twice
+
+```stdout
+```
+```stderr
+error: 'hp' is already declared, on line 6
+at test.ura:7:5
+  |
+7 |     hp   i32
+  |     ^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 087 — struct: a struct that contains itself by value
+
+```stdout
+```
+```stderr
+error: struct 'Node' can't contain itself
+at test.ura:4:1
+  |
+4 | struct Node:
+  | ^^^^^^
+help: hold an array or a ref instead, so the size stays finite
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 088 — struct: two structs that contain each other by value
+
+```stdout
+```
+```stderr
+error: struct 'A' can't contain itself
+at test.ura:4:1
+  |
+4 | struct A:
+  | ^^^^^^
+help: hold an array or a ref instead, so the size stays finite
+error: struct 'B' can't contain itself
+at test.ura:7:1
+  |
+7 | struct B:
+  | ^^^^^^
+help: hold an array or a ref instead, so the size stays finite
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 089 — struct: reading a field the struct does not have
+
+```stdout
+```
+```stderr
+error: 'Player' has no attribute 'nope'
+at test.ura:10:18
+   |
+10 |     io::out($"{p.nope}")
+   |                  ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 090 — struct: reading a field from a scalar
+
+```stdout
+```
+```stderr
+error: 'i32' has no attributes
+at test.ura:6:17
+  |
+6 |     io::out($"{x.foo}")
+  |                 ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 091 — struct: a struct declared twice in the same scope
+
+```stdout
+```
+```stderr
+error: struct 'Player' is already declared, on line 4
+at test.ura:7:1
+  |
+7 | struct Player:
+  | ^^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 106 — structs: missing name
+
+```stdout
+```
+```stderr
+error: expected a struct name after 'struct'
+at test.ura:3:1
+  |
+3 | struct :
+  | ^^^^^^
+help: use struct Name:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 107 — structs: expression inside a struct
+
+```stdout
+```
+```stderr
+error: a struct holds only attributes and methods
+at test.ura:5:7
+  |
+5 |     1 + 2
+  |       ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 108 — structs: attribute without a type
+
+```stdout
+```
+```stderr
+error: attribute 'a' needs a type
+at test.ura:4:5
+  |
+4 |     a
+  |     ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 109 — structs: no attributes
+
+```stdout
+```
+```stderr
+error: struct 'E' has no attributes
+at test.ura:3:1
+  |
+3 | struct E:
+  | ^^^^^^
+help: add one, like: x i32
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 110 — structs: contains itself by value
+
+```stdout
+```
+```stderr
+error: struct 'N' can't contain itself
+at test.ura:3:1
+  |
+3 | struct N:
+  | ^^^^^^
+help: hold an array or a ref instead, so the size stays finite
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 111 — structs: method with wrong arguments
+
+```stdout
+```
+```stderr
+error: 'add' expects 1 arguments, found 2
+at test.ura:11:14
+   |
+11 |     return u.add(1, 2)
+   |              ^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 115 — structs: attribute declared twice
+
+```stdout
+```
+```stderr
+error: 'a' is already declared, on line 4
+at test.ura:5:5
+  |
+5 |     a i32
+  |     ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 117 — struct: struct redefinition
+
+```stdout
+```
+```stderr
+error: struct 'Point' is already declared, on line 4
+at test.ura:8:1
+  |
+8 | struct Point:
+  | ^^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+

@@ -2,28 +2,9 @@
 
 ## index
 
-- 002 — multi-line string: a block string, its first and last newline add nothing
 - 016 — string: String constructors and accessors
 - 017 — string: assign, push, pop, join and clear
 - 018 — string: find, contains, starts_with and ends_with
-
----
-
-## 002 — multi-line string: a block string, its first and last newline add nothing
-
-```ura
-// stdout: hello world 12
-// expect: 0
-use "@/core"
-fn main() i32:
-    a i32 = 12
-    text String = "
-                hello
-                world
-              "
-    io::out($"{text} {a}\n")
-    return 0
-```
 
 ---
 
@@ -40,7 +21,6 @@ fn main() i32:
 // stdout: hello
 // expect: 0
 use "@/core"
-use "@/posix"
 
 fn main() i32:
     s1 String = String::create("")
@@ -81,7 +61,6 @@ fn main() i32:
 // stdout: 0 True
 // expect: 0
 use "@/core"
-use "@/posix"
 
 fn main() i32:
     s String = String::create("")
@@ -141,7 +120,6 @@ fn main() i32:
 // stdout: True
 // expect: 0
 use "@/core"
-use "@/posix"
 
 fn main() i32:
     s String = String::create("hello world")

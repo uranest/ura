@@ -244,6 +244,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -1005,6 +1013,14 @@ fn io.err(text i8[]) void:
     t0 = array "%s"
     t1 = load text
     t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
     return
 end
 fn reversed(digits i8[], count i32, negative u1) String:
@@ -1772,6 +1788,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -2532,6 +2556,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -3281,6 +3313,14 @@ fn io.err(text i8[]) void:
     t0 = array "%s"
     t1 = load text
     t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
     return
 end
 fn reversed(digits i8[], count i32, negative u1) String:
@@ -4045,6 +4085,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -4802,6 +4850,14 @@ fn io.err(text i8[]) void:
     t0 = array "%s"
     t1 = load text
     t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
     return
 end
 fn reversed(digits i8[], count i32, negative u1) String:
@@ -5564,6 +5620,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -6314,6 +6378,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -7058,6 +7130,14 @@ fn io.err(text i8[]) void:
     t0 = array "%s"
     t1 = load text
     t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
     return
 end
 fn reversed(digits i8[], count i32, negative u1) String:
@@ -7812,6 +7892,14 @@ fn io.err(text i8[]) void:
     t0 = array "%s"
     t1 = load text
     t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
     return
 end
 fn reversed(digits i8[], count i32, negative u1) String:
@@ -8573,6 +8661,14 @@ fn io.err(text i8[]) void:
     t0 = array "%s"
     t1 = load text
     t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
     return
 end
 fn reversed(digits i8[], count i32, negative u1) String:
@@ -9340,6 +9436,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -10097,6 +10201,14 @@ fn io.err(text i8[]) void:
     t0 = array "%s"
     t1 = load text
     t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
     return
 end
 fn reversed(digits i8[], count i32, negative u1) String:
@@ -10859,6 +10971,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -11606,6 +11726,14 @@ fn io.err(text i8[]) void:
     t0 = array "%s"
     t1 = load text
     t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
     return
 end
 fn reversed(digits i8[], count i32, negative u1) String:
@@ -12431,6 +12559,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -13184,6 +13320,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -13933,6 +14077,14 @@ fn io.err(text i8[]) void:
     t0 = array "%s"
     t1 = load text
     t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
     return
 end
 fn reversed(digits i8[], count i32, negative u1) String:
@@ -14782,6 +14934,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -15543,6 +15703,14 @@ fn io.err(text i8[]) void:
     t2 = call dprintf(2 i32, t0, t1)
     return
 end
+fn io.write(fd i32, data i8[], size i32) void:
+    t0 = load fd
+    t1 = array "%.*s"
+    t2 = load size
+    t3 = load data
+    t4 = call dprintf(t0, t1, t2, t3)
+    return
+end
 fn reversed(digits i8[], count i32, negative u1) String:
     declare data i8[]
     t0 = call malloc(90 u64)
@@ -16052,6 +16220,31 @@ end
 ```
 
 ## 068 — logic: a lone and shows 'and' in the error
+
+```ucg
+```
+
+## 081 — array: indexing a non-array
+
+```ucg
+```
+
+## 082 — array: non-integer index
+
+```ucg
+```
+
+## 083 — array: unknown member
+
+```ucg
+```
+
+## 104 — expressions: compound assign on chars
+
+```ucg
+```
+
+## 105 — expressions: negate a string
 
 ```ucg
 ```

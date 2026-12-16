@@ -78,6 +78,8 @@
 - 076 — refs: address of a call
 - 077 — array: an empty literal is no array, safe to compare and free
 - 078 — (was milestone08 001) array: 2D array literal and nested indexing
+- 079 — lexer: :: must be followed by a name
+- 080 — struct: destructor must take no parameters
 
 ---
 
@@ -1340,6 +1342,39 @@ fn main() i32:
     io::out($"m[0][0]={m[0][0]} m[1][1]={m[1][1]}\n")
     m[0][1] = 99
     io::out($"m[0][1]={m[0][1]}\n")
+    return 0
+```
+
+---
+
+## 079 — lexer: :: must be followed by a name
+
+```ura
+// error: expected a call after 'String::'
+use "@/core"
+
+fn main() i32:
+    s String = String::
+    return 0
+```
+
+---
+
+## 080 — struct: destructor must take no parameters
+
+```ura
+// error: 'operator clean' takes one &Struct and returns nothing
+use "@/core"
+
+struct Box:
+    value i32
+
+operator clean(value &Box, extra i32) void:
+    return
+
+fn main() i32:
+    b Box
+    b.value = 1
     return 0
 ```
 

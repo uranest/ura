@@ -25,6 +25,11 @@
 - 041 — ref: ref a == ref a is identity true, ref a == ref b is false
 - 067 — logic: a lone && shows '&&' in the error
 - 068 — logic: a lone and shows 'and' in the error
+- 081 — array: indexing a non-array
+- 082 — array: non-integer index
+- 083 — array: unknown member
+- 104 — expressions: compound assign on chars
+- 105 — expressions: negate a string
 
 ---
 
@@ -496,6 +501,70 @@ fn main() i32:
 ```ura
 fn main() i32:
     b bool = and
+    return 0
+```
+
+---
+
+## 081 — array: indexing a non-array
+
+```ura
+// error: can't index 'i32'
+use "@/core"
+fn main() i32:
+    a i32 = 5
+    io::out($"{a[0]}")
+    return 0
+```
+
+---
+
+## 082 — array: non-integer index
+
+```ura
+// error: the index must be an integer, not 'f64'
+use "@/core"
+fn main() i32:
+    a i32[] = [1, 2, 3]
+    io::out($"{a[1.5]}")
+    return 0
+```
+
+---
+
+## 083 — array: unknown member
+
+```ura
+// error: 'i32[]' has no attributes
+use "@/core"
+fn main() i32:
+    a i32[] = [1, 2, 3]
+    io::out($"{a.size}")
+    return 0
+```
+
+---
+
+## 104 — expressions: compound assign on chars
+
+```ura
+// error: can't apply '+=' to 'i8[]' and 'i32'
+use "@/core"
+fn main() i32:
+    s i8[] = "a"
+    s += 1
+    return 0
+```
+
+---
+
+## 105 — expressions: negate a string
+
+```ura
+// error: can't apply '-' to 'i8[]'
+use "@/core"
+fn main() i32:
+    s i8[] = -"a"
     return 0
 ```
 

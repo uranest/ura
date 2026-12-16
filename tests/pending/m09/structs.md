@@ -2,51 +2,8 @@
 
 ## index
 
-- 028 — struct: pub inside struct must be followed by fn
-- 029 — struct: instance method called via :: instead of .
 - 037 — struct: from a struct that doesn't exist
 - 038 — struct: String from Array<char> in "@/posix/string", temporaries are dropped
-
----
-
-## 028 — struct: pub inside struct must be followed by fn
-
-```ura
-// error: Expected 'fn' after 'pub'
-use "@/core"
-use "@/posix"
-
-struct Counter:
-    n i32
-
-    pub n i32
-
-fn main() i32:
-    io::out("hi\n")
-    return 0
-```
-
----
-
-## 029 — struct: instance method called via :: instead of .
-
-```ura
-// error: 'Counter::bump' needs a receiver; call it on a value, or declare it 'pub fn' to make it static
-use "@/core"
-use "@/posix"
-
-struct Counter:
-    n i32
-
-    fn bump():
-        self.n += 1
-
-fn main() i32:
-    c Counter
-    c.n = 0
-    Counter::bump()
-    return 0
-```
 
 ---
 
@@ -54,7 +11,6 @@ fn main() i32:
 
 ```ura
 use "@/core"
-use "@/posix"
 
 fn main() i32:
     s String = "  Hello World  "

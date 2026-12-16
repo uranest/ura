@@ -19,6 +19,43 @@
 - 018 — function: a fn without a return type returns nothing
 - 019 — literal: char literals: declare, print, escapes, in a function
 - 020 — loop: basic while: count enemy kills
+- 069 — tokenizer error: character with two letters
+- 070 — name error: a variable used before its declaration
+- 071 — name error: a variable declared twice
+- 072 — name error: a function declared twice
+- 073 — function: redeclaring a function
+- 074 — function: too many arguments
+- 075 — function: an argument of the wrong type
+- 076 — function: two parameters with the same name
+- 077 — lexer: unterminated block comment
+- 078 — lexer: a parameter missing its type
+- 079 — lexer: if and while missing their colon
+- 080 — lexer: a struct declaration missing its name
+- 092 — tokenizer: character with two letters
+- 093 — functions: missing name
+- 094 — functions: defined twice
+- 095 — functions: overloaded on return type only
+- 096 — expressions: missing operand
+- 097 — expressions: assign to a literal
+- 098 — expressions: assign to a call
+- 099 — expressions: compare a number and a string
+- 100 — calls: trailing comma
+- 101 — calls: use a void result
+- 102 — types: bool into i32
+- 103 — types: number into bool
+- 112 — functions: parameter declared twice
+- 113 — variables: declared twice
+- 114 — variables: used before its declaration
+- 116 — type: compound assignment/unary operator
+- 118 — lexer: member access with no member name after .
+- 119 — name error: unknown type
+- 120 — functions: variadic not last
+- 121 — functions: unknown return type
+- 122 — functions: unknown parameter type
+- 123 — variables: unknown type
+- 124 — control flow: if without a condition
+- 125 — lexer: proto not followed by fn
+- 126 — builtin: custom putchar via write: print dungeon tiles
 
 ---
 
@@ -335,6 +372,552 @@ fn main() i32:
     while kills < 5:
         kills = kills + 1
     io::out($"<{kills}>\n")
+    return 0
+```
+
+---
+
+## 069 — tokenizer error: character with two letters
+
+```ura
+// error: a character holds one letter, found 'ab'
+// help: use "ab" for a string
+use "@/core"
+fn main() i32:
+    c char = 'ab'
+    return 0
+```
+
+---
+
+## 070 — name error: a variable used before its declaration
+
+```ura
+// error: 'x' is used before its declaration, on line 6
+// help: move the declaration above this line
+use "@/core"
+fn main() i32:
+    y i32 = x + 1
+    x i32 = 1
+    return y
+```
+
+---
+
+## 071 — name error: a variable declared twice
+
+```ura
+// error: 'x' is already declared, on line 5
+// help: use x = 2
+use "@/core"
+fn main() i32:
+    x i32 = 1
+    x i32 = 2
+    return x
+```
+
+---
+
+## 072 — name error: a function declared twice
+
+```ura
+// error: 'f' is already defined with these parameters
+use "@/core"
+fn f() i32:
+    return 1
+
+fn f() i32:
+    return 2
+
+fn main() i32:
+    return f()
+```
+
+---
+
+## 073 — function: redeclaring a function
+
+```ura
+// error: 'dup' is already defined with these parameters
+use "@/core"
+
+fn dup() i32:
+    return 1
+
+fn dup() i32:
+    return 2
+
+fn main() i32:
+    return dup()
+```
+
+---
+
+## 074 — function: too many arguments
+
+```ura
+// error: 'add' expects 2 arguments, found 3
+use "@/core"
+
+fn add(a i32, b i32) i32:
+    return a + b
+
+fn main() i32:
+    x i32 = add(1, 2, 3)
+    io::out($"{x}\n")
+    return 0
+```
+
+---
+
+## 075 — function: an argument of the wrong type
+
+```ura
+// error: expected 'i8[]', found 'i32'
+use "@/core"
+
+fn show(s char[]):
+    io::out($"{s}\n")
+
+fn main() i32:
+    show(42)
+    return 0
+```
+
+---
+
+## 076 — function: two parameters with the same name
+
+```ura
+// error: 'a' is already declared, on line 4
+use "@/core"
+
+fn add(a i32, a i32) i32:
+    return a
+
+fn main() i32:
+    io::out($"{add(1, 2)}\n")
+    return 0
+```
+
+---
+
+## 077 — lexer: unterminated block comment
+
+```ura
+// error: unterminated comment
+use "@/core"
+
+/* this comment never closes
+fn main() i32:
+    io::out("hi\n")
+    return 0
+```
+
+---
+
+## 078 — lexer: a parameter missing its type
+
+```ura
+// error: expected a type after 'a'
+use "@/core"
+
+fn add(a, b i32) i32:
+    return a + b
+
+fn main() i32:
+    io::out($"{add(1, 2)}\n")
+    return 0
+```
+
+---
+
+## 079 — lexer: if and while missing their colon
+
+```ura
+// error: expected ':' after the condition
+use "@/core"
+
+fn main() i32:
+    x i32 = 5
+    if x > 0
+        io::out("positive\n")
+    return 0
+```
+
+---
+
+## 080 — lexer: a struct declaration missing its name
+
+```ura
+// error: expected a struct name after 'struct'
+use "@/core"
+
+struct:
+    x i32
+
+fn main() i32:
+    io::out("hi\n")
+    return 0
+```
+
+---
+
+## 092 — tokenizer: character with two letters
+
+```ura
+// error: a character holds one letter, found 'ab'
+use "@/core"
+fn main() i32:
+    c i8 = 'ab'
+    return 0
+```
+
+---
+
+## 093 — functions: missing name
+
+```ura
+// error: expected a name after 'fn'
+use "@/core"
+fn () i32:
+    return 0
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 094 — functions: defined twice
+
+```ura
+// error: 'f' is already defined with these parameters
+use "@/core"
+fn f() i32:
+    return 1
+
+fn f() i32:
+    return 2
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 095 — functions: overloaded on return type only
+
+```ura
+// error: 'f' can't be overloaded on its return type
+use "@/core"
+fn f() i32:
+    return 1
+
+fn f() i8:
+    return 'a'
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 096 — expressions: missing operand
+
+```ura
+// error: expected a value after '+'
+use "@/core"
+fn main() i32:
+    a i32 = 1 +
+    return a
+```
+
+---
+
+## 097 — expressions: assign to a literal
+
+```ura
+// error: can't assign to a value
+use "@/core"
+fn main() i32:
+    a i32 = 1
+    1 = a
+    return a
+```
+
+---
+
+## 098 — expressions: assign to a call
+
+```ura
+// error: can't assign to a value
+use "@/core"
+fn f() i32:
+    return 1
+
+fn main() i32:
+    f() = 3
+    return 0
+```
+
+---
+
+## 099 — expressions: compare a number and a string
+
+```ura
+// error: can't apply '==' to 'i32' and 'i8[]'
+use "@/core"
+fn main() i32:
+    a i32 = 1
+    if a == "x":
+        return 1
+    return 0
+```
+
+---
+
+## 100 — calls: trailing comma
+
+```ura
+// error: expected an argument after ','
+use "@/core"
+fn f(a i32) i32:
+    return a
+
+fn main() i32:
+    return f(1,)
+```
+
+---
+
+## 101 — calls: use a void result
+
+```ura
+// error: expected 'i32', found 'void'
+use "@/core"
+fn v():
+    return
+
+fn main() i32:
+    x i32 = v()
+    return x
+```
+
+---
+
+## 102 — types: bool into i32
+
+```ura
+// error: expected 'i32', found 'bool'
+use "@/core"
+fn main() i32:
+    a i32 = True
+    return a
+```
+
+---
+
+## 103 — types: number into bool
+
+```ura
+// error: expected 'bool', found 'i32'
+use "@/core"
+fn main() i32:
+    b bool = 1
+    return 0
+```
+
+---
+
+## 112 — functions: parameter declared twice
+
+```ura
+// error: 'a' is already declared, on line 3
+use "@/core"
+fn f(a i32, a i32) i32:
+    return a
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 113 — variables: declared twice
+
+```ura
+// error: 'a' is already declared, on line 4
+use "@/core"
+fn main() i32:
+    a i32 = 1
+    a i32 = 2
+    return a
+```
+
+---
+
+## 114 — variables: used before its declaration
+
+```ura
+// error: 'a' is used before its declaration, on line 5
+use "@/core"
+fn main() i32:
+    b i32 = a
+    a i32 = 1
+    return b
+```
+
+---
+
+## 116 — type: compound assignment/unary operator
+
+```ura
+use "@/core"
+fn main() i32:
+    a i32 = -10
+    a += +2
+    a *= 4
+    a /= 2
+    a -= 2
+    a %= 3
+```
+
+---
+
+## 118 — lexer: member access with no member name after .
+
+```ura
+// error: expected an attribute or method name after '.'
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+
+fn main() i32:
+    p Point
+    p.
+    return 0
+```
+
+---
+
+## 119 — name error: unknown type
+
+```ura
+// error: unknown type 'Point'
+// help: declare it: struct Point:
+use "@/core"
+fn main() i32:
+    p Point
+    return 0
+```
+
+---
+
+## 120 — functions: variadic not last
+
+```ura
+// error: '...' must be the last parameter
+use "@/core"
+proto p(..., a i32) i32
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 121 — functions: unknown return type
+
+```ura
+// error: unknown type 'Foo'
+use "@/core"
+fn f() Foo:
+    return 0
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 122 — functions: unknown parameter type
+
+```ura
+// error: unknown type 'Foo'
+use "@/core"
+fn f(a Foo) i32:
+    return 0
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 123 — variables: unknown type
+
+```ura
+// error: unknown type 'Foo'
+use "@/core"
+fn main() i32:
+    x Foo
+    return 0
+```
+
+---
+
+## 124 — control flow: if without a condition
+
+```ura
+// error: expected a condition after 'if'
+use "@/core"
+fn main() i32:
+    if:
+        return 1
+    return 0
+```
+
+---
+
+## 125 — lexer: proto not followed by fn
+
+```ura
+// error: expected '(' after the function name
+use "@/core"
+
+proto x i32
+
+fn main() i32:
+    io::out("hi\n")
+    return 0
+```
+
+---
+
+## 126 — builtin: custom putchar via write: print dungeon tiles
+
+```ura
+// stdout: DUNGEON
+// expect: 0
+use "@/core"
+
+fn putchar(c char) i32:
+    buf char[] = [c, '\0']
+    io::write(1, buf, 1)
+    return 0
+
+fn main() i32:
+    putchar('D')
+    putchar('U')
+    putchar('N')
+    putchar('G')
+    putchar('E')
+    putchar('O')
+    putchar('N')
+    putchar('\n')
     return 0
 ```
 

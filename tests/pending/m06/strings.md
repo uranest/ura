@@ -29,7 +29,6 @@
 // stdout: a
 // expect: 0
 use "@/core"
-use "@/posix"
 
 fn main() i32:
     s String = String::create("Hello World")
@@ -115,7 +114,6 @@ fn main() i32:
 // stdout: abc True
 // expect: 0
 use "@/core"
-use "@/posix"
 
 fn main() i32:
     a String = String::create("hello")
@@ -175,7 +173,6 @@ fn main() i32:
 // stdout: -2000000
 // expect: 0
 use "@/core"
-use "@/posix"
 
 fn main() i32:
     s1 String = String::create("12345")

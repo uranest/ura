@@ -13,7 +13,6 @@
 // stdout: test
 // expect: 0
 use "@/core"
-use "@/posix"
 
 fn kind(s String) i32:
     match s:

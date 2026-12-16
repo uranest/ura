@@ -1421,3 +1421,148 @@ drop 1
 0
 ```
 
+## 114 — method: calling a non-pub method with ::
+
+```stdout
+```
+```stderr
+error: 'Room::depth' needs a receiver
+at test.ura:11:22
+   |
+11 |     io::out($"{Room::depth()}\n")
+   |                      ^^^^^
+help: call it on a value, or declare it 'pub fn' to make it static
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 115 — method: :: on a type that does not exist
+
+```stdout
+```
+```stderr
+error: unknown module or type 'Nope'
+at test.ura:5:16
+  |
+5 |     io::out($"{Nope::create()}\n")
+  |                ^^^^
+help: declare it first, like: mod Nope:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 116 — operator: assigning a void result
+
+```stdout
+```
+```stderr
+error: expected 'Vec', found 'void'
+at test.ura:12:15
+   |
+12 |     e Vec = a.show()
+   |               ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 117 — operator: a binary operator with mismatched scalar types
+
+```stdout
+```
+```stderr
+error: can't apply '+' to 'i32' and 'i8[]'
+at test.ura:7:18
+  |
+7 |     io::out($"{n + s}\n")
+  |                  ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 118 — operator: bitwise operator overloads, and one returning a scalar
+
+```stdout
+and 8  or 14  xor 6
+shl 48  shr 3
+dot 23
+```
+```stderr
+```
+```status
+0
+```
+
+## 119 — operator: bitwise and shift overloads taking a ref parameter
+
+```stdout
+a & b:  8
+a | b:  14
+a ^ b:  6
+a << 2: 48
+a >> 1: 6
+```
+```stderr
+```
+```status
+0
+```
+
+## 120 — struct: pub inside struct must be followed by fn
+
+```stdout
+```
+```stderr
+error: expected 'fn' after 'pub'
+at test.ura:7:5
+  |
+7 |     pub n i32
+  |     ^^^
+help: write it like: pub fn name():
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 121 — struct: instance method called via :: instead of .
+
+```stdout
+```
+```stderr
+error: 'Counter::bump' needs a receiver
+at test.ura:13:14
+   |
+13 |     Counter::bump()
+   |              ^^^^
+help: call it on a value, or declare it 'pub fn' to make it static
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 122 — operator: adding two structs without an operator + overload
+
+```stdout
+```
+```stderr
+error: 'Vec' has no operator '+' that takes 'Vec'
+at test.ura:11:15
+   |
+11 |     c Vec = a + b
+   |               ^
+help: add it, like: operator + (left &Vec, right &Vec) Vec:
+aborting due to 1 error
+```
+```status
+1
+```
+

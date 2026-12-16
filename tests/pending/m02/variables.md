@@ -3,8 +3,6 @@
 ## index
 
 - 128 — array: Array<T>: append, insert, pop, pop(index), first/last, resize, reverse
-- 129 — use: a package that doesn't exist
-- 131 — operator: bitwise & | ^ << >> on scalars, compound forms, & stays a ref before a type, >> closes nested templates
 - 134 — as: a struct can't be cast, operator = converts it
 - 135 — ref: &T and T[] are the same pointer, each fits where the other is expected
 
@@ -38,50 +36,6 @@ fn main() i32:
     c.append('h')
     c.append('i')
     io::out($"{c[0]}{c[1]} {typeof(c)}\n")
-    return 0
-```
-
----
-
-## 129 — use: a package that doesn't exist
-
-```ura
-use "@/core"
-use "@/nothing"
-
-fn main() i32:
-    return 0
-```
-
----
-
-## 131 — operator: bitwise & | ^ << >> on scalars, compound forms, & stays a ref before a type, >> closes nested templates
-
-```ura
-// stdout: 2 7 5 16 -4
-// stdout: 15
-// stdout: 6 6 True
-// stdout: 9 1
-// expect: 0
-use "@/core"
-
-fn main() i32:
-    a i32 = 6
-    b i32 = 3
-    io::out($"{a & b} {a | b} {a ^ b} {1 << 4} {-16 >> 2}\n")
-    u u32 = 4294967280
-    io::out($"{u >> 28}\n")
-    c i32 = 1
-    c <<= 3
-    c |= 1
-    c &= 13
-    c ^= 4
-    c >>= 1
-    io::out($"{c} {1 + 2 << 1} {a & b == 2}\n")
-    r &i32 = &a
-    r = 9
-    grid Array<Array<i32>>
-    io::out($"{a} {grid.size() + 1}\n")
     return 0
 ```
 

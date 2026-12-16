@@ -283,7 +283,6 @@ fn main() i32:
 
 ```ura
 use "@/core"
-use "@/posix"
 
 PORT i32 = 8080
 BACKLOG i32 = 16
@@ -334,7 +333,6 @@ fn main() i32:
 
 ```ura
 use "@/core"
-use "@/posix"
 
 HOST String = "127.0.0.1"
 PORT i32 = 8080

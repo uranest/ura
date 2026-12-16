@@ -27,6 +27,22 @@
 - 064 — struct: a struct as a by-value parameter
 - 065 — struct: a 'ref' struct parameter mutates the caller's struct
 - 066 — struct: returning a struct: the create() constructor convention
+- 084 — name error: a struct declared twice
+- 085 — method: wrong argument count to a method
+- 086 — struct: a field declared twice
+- 087 — struct: a struct that contains itself by value
+- 088 — struct: two structs that contain each other by value
+- 089 — struct: reading a field the struct does not have
+- 090 — struct: reading a field from a scalar
+- 091 — struct: a struct declared twice in the same scope
+- 106 — structs: missing name
+- 107 — structs: expression inside a struct
+- 108 — structs: attribute without a type
+- 109 — structs: no attributes
+- 110 — structs: contains itself by value
+- 111 — structs: method with wrong arguments
+- 115 — structs: attribute declared twice
+- 117 — struct: struct redefinition
 
 ---
 
@@ -609,6 +625,272 @@ fn describe(r Room) char[]:
 fn main() i32:
     a Room = create(4)
     io::out($"{describe(a)} {a.floor}\n")
+    return 0
+```
+
+---
+
+## 084 — name error: a struct declared twice
+
+```ura
+// error: struct 'User' is already declared, on line 3
+use "@/core"
+struct User:
+    a i32
+
+struct User:
+    b i32
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 085 — method: wrong argument count to a method
+
+```ura
+// error: 'climb' expects 1 arguments, found 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+    fn climb(n i32):
+        self.floor = self.floor + n
+
+fn main() i32:
+    r Room
+    r.climb()
+    return 0
+```
+
+---
+
+## 086 — struct: a field declared twice
+
+```ura
+// error: 'hp' is already declared, on line 6
+use "@/core"
+
+struct Player:
+    name char[]
+    hp   i32
+    hp   i32
+
+fn main() i32:
+    p Player
+    return 0
+```
+
+---
+
+## 087 — struct: a struct that contains itself by value
+
+```ura
+// error: struct 'Node' can't contain itself
+use "@/core"
+
+struct Node:
+    value i32
+    next  Node
+
+fn main() i32:
+    n Node
+    return 0
+```
+
+---
+
+## 088 — struct: two structs that contain each other by value
+
+```ura
+// error: struct 'A' can't contain itself
+use "@/core"
+
+struct A:
+    b B
+
+struct B:
+    a A
+
+fn main() i32:
+    x A
+    return 0
+```
+
+---
+
+## 089 — struct: reading a field the struct does not have
+
+```ura
+// error: 'Player' has no attribute 'nope'
+use "@/core"
+
+struct Player:
+    name char[]
+    hp   i32
+
+fn main() i32:
+    p Player
+    io::out($"{p.nope}")
+    return 0
+```
+
+---
+
+## 090 — struct: reading a field from a scalar
+
+```ura
+// error: 'i32' has no attributes
+use "@/core"
+
+fn main() i32:
+    x i32 = 3
+    io::out($"{x.foo}")
+    return 0
+```
+
+---
+
+## 091 — struct: a struct declared twice in the same scope
+
+```ura
+// error: struct 'Player' is already declared, on line 4
+use "@/core"
+
+struct Player:
+    hp i32
+
+struct Player:
+    mp i32
+
+fn main() i32:
+    p Player
+    return 0
+```
+
+---
+
+## 106 — structs: missing name
+
+```ura
+// error: expected a struct name after 'struct'
+use "@/core"
+struct :
+    a i32
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 107 — structs: expression inside a struct
+
+```ura
+// error: a struct holds only attributes and methods
+use "@/core"
+struct User:
+    a i32
+    1 + 2
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 108 — structs: attribute without a type
+
+```ura
+// error: attribute 'a' needs a type
+use "@/core"
+struct User:
+    a
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 109 — structs: no attributes
+
+```ura
+// error: struct 'E' has no attributes
+use "@/core"
+struct E:
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 110 — structs: contains itself by value
+
+```ura
+// error: struct 'N' can't contain itself
+use "@/core"
+struct N:
+    next N
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 111 — structs: method with wrong arguments
+
+```ura
+// error: 'add' expects 1 arguments, found 2
+use "@/core"
+struct User:
+    a i32
+
+    fn add(n i32) i32:
+        return self.a + n
+
+fn main() i32:
+    u User
+    return u.add(1, 2)
+```
+
+---
+
+## 115 — structs: attribute declared twice
+
+```ura
+// error: 'a' is already declared, on line 4
+use "@/core"
+struct User:
+    a i32
+    a i32
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 117 — struct: struct redefinition
+
+```ura
+// error: struct 'Point' is already declared, on line 4
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+
+struct Point:
+    a i32
+    b i32
+
+fn main() i32:
+    io::out("hi\n")
     return 0
 ```
 

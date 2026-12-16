@@ -6,9 +6,6 @@
 - 017 — mod: a pub static method on a struct inside a module
 - 022 — os: argc and argv from mod os
 - 025 — unic: utf-8 char literals, printed as utf-8
-- 026 — multi-line string: a newline and the spaces after it become one space
-- 027 — multi-line string: as a call argument, blank lines dropped
-- 028 — multi-line string: escapes and quotes inside
 
 ---
 
@@ -83,65 +80,6 @@ fn main() i32:
     octopus unic = '🐙'
     io::out($"{a} {e} {bay} {wave} {shell} {octopus}\n")
     io::out($"{e as i32} {bay as i32} {wave as i32}\n")
-    return 0
-```
-
----
-
-## 026 — multi-line string: a newline and the spaces after it become one space
-
-```ura
-// stdout: hello world
-// stdout: hello again
-// stdout: line 14
-// expect: 0
-use "@/core"
-fn main() i32:
-    a String = "hello
-        world\n"
-    io::out($"{a}")
-    b String = "
-        hello again\n
-        "
-    io::out($"{b}")
-    io::out($"line {ura::line}\n")
-    return 0
-```
-
----
-
-## 027 — multi-line string: as a call argument, blank lines dropped
-
-```ura
-// stdout: one two
-// stdout: three
-// expect: 0
-use "@/core"
-fn show(text String):
-    io::out($"{text}")
-
-fn main() i32:
-    show("one
-
-        two\n
-        three\n")
-    return 0
-```
-
----
-
-## 028 — multi-line string: escapes and quotes inside
-
-```ura
-// stdout: name: "ura"
-// stdout: 	tab
-// expect: 0
-use "@/core"
-fn main() i32:
-    io::out("
-        name: \"ura\"\n
-        \ttab\n
-        ")
     return 0
 ```
 

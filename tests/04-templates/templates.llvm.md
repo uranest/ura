@@ -248,6 +248,7 @@ entry:
 
 @str = private global [3 x i8] c"%s\00"
 @str.6 = private global [3 x i8] c"%s\00"
+@str.7 = private global [5 x i8] c"%.*s\00"
 
 declare i32 @printf(i8*, ...)
 
@@ -559,6 +560,21 @@ entry:
   store i8* %0, i8** %text, align 8
   %text1 = load i8*, i8** %text, align 8
   %1 = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.6, i32 0, i32 0), i8* %text1)
+  ret void
+}
+
+define void @io.write(i32 %0, i8* %1, i32 %2) {
+entry:
+  %fd = alloca i32, align 4
+  %data = alloca i8*, align 8
+  %size = alloca i32, align 4
+  store i32 %0, i32* %fd, align 4
+  store i8* %1, i8** %data, align 8
+  store i32 %2, i32* %size, align 4
+  %fd1 = load i32, i32* %fd, align 4
+  %size2 = load i32, i32* %size, align 4
+  %data3 = load i8*, i8** %data, align 8
+  %3 = call i32 (i32, i8*, ...) @dprintf(i32 %fd1, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i32 %size2, i8* %data3)
   ret void
 }
 

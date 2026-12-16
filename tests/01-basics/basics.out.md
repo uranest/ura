@@ -1566,11 +1566,11 @@ at test.ura:1:12
   |            ^
 help: use fn f(a i32) b i32) i32:
 error: expected ':' after the function header
-at test.ura:1:12
+at test.ura:1:14
   |
 1 | fn f(a i32 b i32) i32:
-  |            ^
-help: use fn f(a i32: b i32) i32:
+  |              ^^^
+help: use fn f(a i32 b: i32) i32:
 error: unexpected ')'
 at test.ura:1:17
   |
@@ -2584,20 +2584,14 @@ yes False
 0
 ```
 
-## 197 — float: a negative f64 literal into an f32
+## 197 — float: a negative literal into an f32 takes f32, like 2.5 does
 
 ```stdout
 ```
 ```stderr
-error: expected 'f32', found 'f64'
-at test.ura:4:13
-  |
-4 |     a f32 = -2.5
-  |             ^
-aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 198 — array: any integer type is an index, an unsigned one is zero-extended
@@ -2636,5 +2630,340 @@ hero advances
 ```
 ```status
 0
+```
+
+## 201 — operator: a comparison result is a bool, not an i32
+
+```stdout
+```
+```stderr
+error: expected 'i32', found 'bool'
+at test.ura:6:15
+  |
+6 |     n i32 = a < 9
+  |               ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 202 — variable: redeclaring a variable in the same scope
+
+```stdout
+```
+```stderr
+error: 'a' is already declared, on line 5
+at test.ura:6:5
+  |
+6 |     a i32 = 2
+  |     ^
+help: use a = 2
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 203 — variable: using a name that was never declared
+
+```stdout
+```
+```stderr
+error: undeclared variable 'y'
+at test.ura:6:16
+  |
+6 |     io::out($"{y}\n")
+  |                ^
+help: declare it first, like: y i32 = 0
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 204 — variable: assigning to a name that was never declared
+
+```stdout
+```
+```stderr
+error: undeclared variable 'score'
+at test.ura:5:5
+  |
+5 |     score = 100
+  |     ^^^^^
+help: declare it first, like: score i32 = 0
+error: undeclared variable 'score'
+at test.ura:6:16
+  |
+6 |     io::out($"{score}\n")
+  |                ^^^^^
+help: declare it first, like: score i32 = 0
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 205 — variable: a variable does not outlive the block that declared it
+
+```stdout
+```
+```stderr
+error: undeclared variable 'y'
+at test.ura:8:16
+  |
+8 |     io::out($"{y}\n")
+  |                ^
+help: declare it first, like: y i32 = 0
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 206 — variable: redeclaring a global
+
+```stdout
+```
+```stderr
+error: 'score' is already declared, on line 4
+at test.ura:5:1
+  |
+5 | score i32 = 10
+  | ^^^^^
+help: use score = 10
+error: 'score' is already declared, on line 4
+at test.ura:5:1
+  |
+5 | score i32 = 10
+  | ^^^^^
+help: use score = 10
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 207 — variable: a bool takes only True or False
+
+```stdout
+```
+```stderr
+error: expected 'bool', found 'i32'
+at test.ura:5:14
+  |
+5 |     b bool = 5
+  |              ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 208 — variable: assigning a string or a struct to an integer
+
+```stdout
+```
+```stderr
+error: expected 'i32', found 'i8[]'
+at test.ura:8:13
+  |
+8 |     a i32 = "hello"
+  |             ^^^^^^^
+error: expected 'i32', found 'Point'
+at test.ura:10:13
+   |
+10 |     b i32 = p
+   |             ^
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 209 — use: a package that doesn't exist
+
+```stdout
+```
+```stderr
+error: can't find '@/nothing'
+at test.ura:3:5
+  |
+3 | use "@/nothing"
+  |     ^^^^^^^^^^^
+help: install it first, like: ura install nothing
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 210 — variables: a variable with the name of a parameter
+
+```stdout
+```
+```stderr
+error: 'r' is already declared, on line 3
+at test.ura:4:5
+  |
+4 |     r i32 = 2
+  |     ^
+help: use r = 2
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 211 — operator: all arithmetic ops in dungeon combat context
+
+```stdout
+atk + def:       33
+atk - def:       17
+kills * 50:      150
+total / count:   25
+atk % xp_cap:    25
+10 + 5:          15
+base_atk + atk:  35
+2 + 3 * 4:       14
+(2 + 3) * 4:     20
+add:  1.800000
+sub:  1.200000
+mul:  0.450000
+div:  5.000000
+lt:   False
+gt:   True
+lte:  False
+gte:  True
+clamp(0.52): 0.520000
+clamp(0.01): 0.050000
+```
+```stderr
+```
+```status
+0
+```
+
+## 212 — bool: i1 and bool are the same type
+
+```stdout
+```
+```stderr
+```
+```status
+2
+```
+
+## 213 — operator: bitwise & | ^ << >> on scalars, compound forms, & stays a ref before a type, >> closes nested templates
+
+```stdout
+2 7 5 16 -4
+15
+6 6 True
+9 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 214 — multi-line string: a newline and the spaces after it become one space
+
+```stdout
+hello world
+hello again
+line 14
+```
+```stderr
+```
+```status
+0
+```
+
+## 215 — multi-line string: as a call argument, blank lines dropped
+
+```stdout
+one two
+three
+```
+```stderr
+```
+```status
+0
+```
+
+## 216 — multi-line string: escapes and quotes inside
+
+```stdout
+name: "ura"
+	tab
+```
+```stderr
+```
+```status
+0
+```
+
+## 217 — operator: type mismatch between operands
+
+```stdout
+```
+```stderr
+error: 'twice' is a fn, not a value
+at test.ura:7:12
+  |
+7 |     return twice + 1
+  |            ^^^^^
+help: call it: twice(...)
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 218 — variable: a use before a shadowing declaration binds to the outer one
+
+```stdout
+outer 1
+inner 2
+after 1
+loop y 6
+shadow y 0
+```
+```stderr
+```
+```status
+0
+```
+
+## 219 — variables: the type written before the name
+
+```stdout
+```
+```stderr
+error: the type goes after the name
+at test.ura:7:5
+  |
+7 |     i32 x = 1
+  |     ^^^
+help: x i32 = 1
+error: the type goes after the name
+at test.ura:8:5
+  |
+8 |     i8[] s = "ab"
+  |     ^^
+help: s i8[] = "ab"
+error: the type goes after the name
+at test.ura:9:5
+  |
+9 |     Point p
+  |     ^^^^^
+help: p Point
+aborting due to 3 errors
+```
+```status
+1
 ```
 

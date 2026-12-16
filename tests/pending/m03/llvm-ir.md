@@ -834,106 +834,6 @@ entry:
 }
 ```
 
-## 061 — name error: a struct declared twice
-
-```stderr
-error: struct 'User' is already declared, on line 3
-at test.ura:6:8
-  |
-6 | struct User:
-  |        ^^^^
-error: aborting due to 1 error
-1
-```
-
-## 065 — structs: missing name
-
-```stderr
-error: expected a struct name after 'struct'
-at test.ura:2:8
-  |
-2 | struct :
-  |        ^
-help: use struct Name :
-error: aborting due to 1 error
-1
-```
-
-## 067 — structs: expression inside a struct
-
-```stderr
-error: a struct holds only attributes and methods
-at test.ura:4:7
-  |
-4 |     1 + 2
-  |       ^
-error: aborting due to 1 error
-1
-```
-
-## 068 — structs: attribute without a type
-
-```stderr
-error: attribute 'a' needs a type
-at test.ura:3:5
-  |
-3 |     a
-  |     ^
-help: like: a i32
-error: aborting due to 1 error
-1
-```
-
-## 069 — structs: attribute declared twice
-
-```stderr
-error: 'a' is already declared, on line 3
-at test.ura:4:5
-  |
-4 |     a i32
-  |     ^
-error: aborting due to 1 error
-1
-```
-
-## 070 — structs: no attributes
-
-```stderr
-error: struct 'E' has no attributes
-at test.ura:2:8
-  |
-2 | struct E:
-  |        ^
-error: aborting due to 1 error
-1
-```
-
-## 071 — structs: contains itself by value
-
-```stderr
-error: struct 'N' can't contain itself
-at test.ura:3:10
-  |
-3 |     next N
-  |          ^
-help: use a ref: '&N'
-error: aborting due to 1 error
-1
-```
-
-## 074 — structs: method with wrong arguments
-
-```stderr
-error: 'User' has no method 'add' that takes (i32, i32)
-at test.ura:10:14
-   |
-10 |     return u.add(1, 2)
-   |              ^^^
-help: 'add' takes (i32)
-error: aborting due to 1 error
-1
-```
-
 ## 077 — structs: method called on the type
 
 ```stderr
@@ -1066,19 +966,6 @@ endloop:                                          ; preds = %while0
   %ADD5 = add i32 %"$sum4", %MUL
   ret i32 %ADD5
 }
-```
-
-## 097 — method: wrong argument count to a method
-
-```stderr
-error: 'Room' has no method 'climb' that takes ()
-at test.ura:12:7
-   |
-12 |     r.climb()
-   |       ^^^^^
-help: 'climb' takes (i32)
-error: aborting due to 1 error
-1
 ```
 
 ## 104 — struct: a struct declared inside a loop body
@@ -1770,18 +1657,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 122 — struct: a field declared twice
-
-```stderr
-error: 'hp' is already declared, on line 6
-at test.ura:7:5
-  |
-7 |     hp   i32
-  |     ^^
-error: aborting due to 1 error
-1
-```
-
 ## 123 — struct: a field whose type does not exist
 
 ```stderr
@@ -1794,32 +1669,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 124 — struct: a struct that contains itself by value
-
-```stderr
-error: struct 'Node' can't contain itself
-at test.ura:6:11
-  |
-6 |     next  Node
-  |           ^^^^
-help: use a ref: '&Node'
-error: aborting due to 1 error
-1
-```
-
-## 125 — struct: two structs that contain each other by value
-
-```stderr
-error: struct 'A' can't contain itself
-at test.ura:5:7
-  |
-5 |     b B
-  |       ^
-help: use a ref: '&B'
-error: aborting due to 1 error
-1
-```
-
 ## 126 — struct: a variable of a type that was never declared
 
 ```stderr
@@ -1828,43 +1677,6 @@ at test.ura:5:7
   |
 5 |     p Player
   |       ^^^^^^
-error: aborting due to 1 error
-1
-```
-
-## 127 — struct: reading a field the struct does not have
-
-```stderr
-error: 'Player' has no attribute 'nope'
-at test.ura:10:18
-   |
-10 |     io::out($"{p.nope}")
-   |                  ^^^^
-help: Player has: name, hp
-error: aborting due to 1 error
-1
-```
-
-## 128 — struct: reading a field from a scalar
-
-```stderr
-error: 'x' is 'i32', not a struct
-at test.ura:6:16
-  |
-6 |     io::out($"{x.foo}")
-  |                ^
-error: aborting due to 1 error
-1
-```
-
-## 131 — struct: a struct declared twice in the same scope
-
-```stderr
-error: struct 'Player' is already declared, on line 4
-at test.ura:7:8
-  |
-7 | struct Player:
-  |        ^^^^^^
 error: aborting due to 1 error
 1
 ```
@@ -2220,17 +2032,5 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
-```
-
-## 133 — struct: struct redefinition
-
-```stderr
-error: struct 'Point' is already declared, on line 5
-at test.ura:9:8
-  |
-9 | struct Point:
-  |        ^^^^^
-error: aborting due to 1 error
-1
 ```
 

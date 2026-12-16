@@ -915,3 +915,37 @@ m[0][1]=99
 0
 ```
 
+## 079 — lexer: :: must be followed by a name
+
+```stdout
+```
+```stderr
+error: expected a call after 'String::'
+at test.ura:6:5
+  |
+6 |     return 0
+  |     ^^^^^^
+help: call a pub fn, like: String::create()
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 080 — struct: destructor must take no parameters
+
+```stdout
+```
+```stderr
+error: 'operator clean' takes one &Struct and returns nothing
+at test.ura:7:1
+  |
+7 | operator clean(value &Box, extra i32) void:
+  | ^^^^^^^^
+help: write it like: operator clean (value &Vec):
+aborting due to 1 error
+```
+```status
+1
+```
+

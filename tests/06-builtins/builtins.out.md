@@ -460,3 +460,114 @@ is alnum
 0
 ```
 
+## 037 — builtin: sizeof without parentheses
+
+```stdout
+```
+```stderr
+error: expected '(' after 'sizeof'
+at test.ura:5:23
+  |
+5 |     io::out($"{sizeof x}")
+  |                       ^
+help: use io::out($"{sizeof( x}")
+error: expected ')' after the type or value
+at test.ura:5:24
+  |
+5 |     io::out($"{sizeof x}")
+  |                        ^
+help: use io::out($"{sizeof x)}")
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 038 — builtin: typeof without parentheses
+
+```stdout
+```
+```stderr
+error: expected '(' after 'typeof'
+at test.ura:5:23
+  |
+5 |     io::out($"{typeof x}")
+  |                       ^
+help: use io::out($"{typeof( x}")
+error: expected ')' after the type or value
+at test.ura:5:24
+  |
+5 |     io::out($"{typeof x}")
+  |                        ^
+help: use io::out($"{typeof x)}")
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 039 — literal: a return that does not match the function's type
+
+```stdout
+```
+```stderr
+error: expected 'i32', found 'f64'
+at test.ura:5:12
+  |
+5 |     return 1.5
+  |            ^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 040 — operator: bitwise operator on f32 operands is rejected
+
+```stdout
+```
+```stderr
+error: can't apply '&' to 'f64'
+at test.ura:5:17
+  |
+5 |     x f32 = 1.5 & 2.0
+  |                 ^
+help: bitwise operators work on integers
+error: expected 'f32', found 'f64'
+at test.ura:5:17
+  |
+5 |     x f32 = 1.5 & 2.0
+  |                 ^
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 041 — multi-line string: a block string, its first and last newline add nothing
+
+```stdout
+hello world 12
+```
+```stderr
+```
+```status
+0
+```
+
+## 042 — literal: an integer literal too wide for i32 keeps its width
+
+```stdout
+9000000000
+9000000000
+9000000001
+9000000001
+18000000000
+42 2147483647
+```
+```stderr
+```
+```status
+0
+```
+

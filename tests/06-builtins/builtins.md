@@ -38,6 +38,12 @@
 - 034 — libft: isalnum
 - 035 — libft: isalpha
 - 036 — libft: isdigit
+- 037 — builtin: sizeof without parentheses
+- 038 — builtin: typeof without parentheses
+- 039 — literal: a return that does not match the function's type
+- 040 — operator: bitwise operator on f32 operands is rejected
+- 041 — multi-line string: a block string, its first and last newline add nothing
+- 042 — literal: an integer literal too wide for i32 keeps its width
 
 ---
 
@@ -836,6 +842,107 @@ fn main() i32:
         io::out("is alnum\n")
     else:
         io::out("is not alnum\n")
+    return 0
+```
+
+---
+
+## 037 — builtin: sizeof without parentheses
+
+```ura
+// error: expected '(' after 'sizeof'
+use "@/core"
+fn main() i32:
+    x i32 = 5
+    io::out($"{sizeof x}")
+    return 0
+```
+
+---
+
+## 038 — builtin: typeof without parentheses
+
+```ura
+// error: expected '(' after 'typeof'
+use "@/core"
+fn main() i32:
+    x i32 = 5
+    io::out($"{typeof x}")
+    return 0
+```
+
+---
+
+## 039 — literal: a return that does not match the function's type
+
+```ura
+// error: expected 'i32', found 'f64'
+use "@/core"
+
+fn f() i32:
+    return 1.5
+
+fn main() i32:
+    io::out($"{f()}\n")
+    return 0
+```
+
+---
+
+## 040 — operator: bitwise operator on f32 operands is rejected
+
+```ura
+// error: can't apply '&' to 'f64'
+use "@/core"
+
+fn main() i32:
+    x f32 = 1.5 & 2.0
+    return 0
+```
+
+---
+
+## 041 — multi-line string: a block string, its first and last newline add nothing
+
+```ura
+// stdout: hello world 12
+// expect: 0
+use "@/core"
+fn main() i32:
+    a i32 = 12
+    text String = "
+                hello
+                world
+              "
+    io::out($"{text} {a}\n")
+    return 0
+```
+
+---
+
+## 042 — literal: an integer literal too wide for i32 keeps its width
+
+```ura
+// stdout: 9000000000
+// stdout: 9000000000
+// stdout: 9000000001
+// stdout: 9000000001
+// stdout: 18000000000
+// stdout: 42 2147483647
+// expect: 0
+use "@/core"
+
+fn twice(n i64) i64:
+    return n * 2
+
+fn main() i32:
+    with_target i64 = 9000000000
+    io::out($"{with_target}\n")
+    io::out($"{9000000000}\n")
+    io::out($"{9000000000 + 1}\n")
+    io::out($"{1 + 9000000000}\n")
+    io::out($"{twice(9000000000)}\n")
+    io::out($"{42} {2147483647}\n")
     return 0
 ```
 

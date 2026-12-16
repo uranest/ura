@@ -5,14 +5,9 @@
 - 001 — builtins: typeof without an argument
 - 002 — builtins: sizeof with two arguments
 - 005 — builtin: sizeof folds to a constant
-- 008 — builtin: sizeof without parentheses
-- 009 — builtin: typeof without parentheses
 - 010 — builtin: typeof and sizeof on chars, bool, and a literal
 - 017 — cast: a struct cannot be cast to or from a scalar
 - 018 — cast: casting a scalar to a struct
-- 024 — literal: a return that does not match the function's type
-- 026 — literal: an integer literal too wide for i32 keeps its width
-- 032 — operator: bitwise operator on f32 operands is rejected
 - 033 — operator: divide by zero prints file:line and exits 1
 - 034 — operator: f32 division by zero traps (not inf)
 - 035 — literal: f32 and f64 math, casts and printf
@@ -56,32 +51,6 @@ fn main() i32:
    s i8[]
    p Pad
    return sizeof(x) + sizeof(s) + sizeof(p)
-```
-
----
-
-## 008 — builtin: sizeof without parentheses
-
-```ura
-// error: Expected '(' after 'sizeof'
-use "@/core"
-fn main() i32:
-    x i32 = 5
-    io::out($"{sizeof x}")
-    return 0
-```
-
----
-
-## 009 — builtin: typeof without parentheses
-
-```ura
-// error: Expected '(' after 'typeof'
-use "@/core"
-fn main() i32:
-    x i32 = 5
-    io::out($"{typeof x}")
-    return 0
 ```
 
 ---
@@ -136,63 +105,6 @@ struct Point:
 fn main() i32:
     p Point = 5 as Point
     io::out($"{p.x}\n")
-    return 0
-```
-
----
-
-## 024 — literal: a return that does not match the function's type
-
-```ura
-// error: 'f' returns i32, but this returns f32
-use "@/core"
-
-fn f() i32:
-    return 1.5
-
-fn main() i32:
-    io::out($"{f()}\n")
-    return 0
-```
-
----
-
-## 026 — literal: an integer literal too wide for i32 keeps its width
-
-```ura
-// stdout: 9000000000
-// stdout: 9000000000
-// stdout: 9000000001
-// stdout: 9000000001
-// stdout: 18000000000
-// stdout: 42 2147483647
-// expect: 0
-use "@/core"
-
-fn twice(n i64) i64:
-    return n * 2
-
-fn main() i32:
-    with_target i64 = 9000000000
-    io::out($"{with_target}\n")
-    io::out($"{9000000000}\n")
-    io::out($"{9000000000 + 1}\n")
-    io::out($"{1 + 9000000000}\n")
-    io::out($"{twice(9000000000)}\n")
-    io::out($"{42} {2147483647}\n")
-    return 0
-```
-
----
-
-## 032 — operator: bitwise operator on f32 operands is rejected
-
-```ura
-// error: Bitwise and shift operators require integer operands
-use "@/core"
-
-fn main() i32:
-    x f32 = 1.5 & 2.0
     return 0
 ```
 
