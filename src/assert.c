@@ -98,14 +98,14 @@ void assert_operation(Node *node) {
 
 void assert_copy(Node *value, Node *type) {
     Token *token = value->token;
-    char *msg = "'%T' can't be copied: it needs a drop and has no operator =";
+    char *msg = "'%T' can't be copied: it has operator clean and no operator =";
     char *fix = "define operator = (left &%T, right &%T), or take it as &%T";
     assert_error(token, fmt(msg, type), fmt(fix, type, type, type));
 }
 
-void assert_drop(Node *node) {
+void assert_clean(Node *node) {
     Token *token = node->token;
-    if (token->op != DROP)
+    if (token->op != CLEAN)
         return;
     bool has_one = node->params_count == 1;
     Node *type = NULL;
@@ -116,8 +116,8 @@ void assert_drop(Node *node) {
     bool cond0 = is_struct && node->ret_type == NULL;
     if (cond0)
         return;
-    char *msg = "'operator drop' takes one &Struct and returns nothing";
-    assert_error(token, fmt(msg), "write it like: operator drop (value &Vec):");
+    char *msg = "'operator clean' takes one &Struct and returns nothing";
+    assert_error(token, fmt(msg), "write it like: operator clean (value &Vec):");
 }
 
 bool assert_loop(Node *node, Node *in) {

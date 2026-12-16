@@ -215,7 +215,7 @@ Targets here: X86, AArch64, ARM, RISCV, WebAssembly, ...
 
 ## LLVM does not give
 
-types, overloads, `drop`, standard library, garbage collector, printing text,
+types, overloads, `clean`, standard library, garbage collector, printing text,
 C struct rules.
 
 ## Versions

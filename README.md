@@ -133,7 +133,7 @@ The full specification is tests/milestone0.md; it wins where it differs from thi
 
 + Every error shows the file, line and column, the source line with the faulty part underlined, and a help line when there is a likely fix.
 + All errors of a stage are collected and printed together. Compilation stops after the first stage that has errors (tokens, tree, analysis).
-+ Warnings exist too (001): unused or unreachable code, an operator drop declared alone. A directive silences the next declaration.
++ Warnings exist too (001): unused or unreachable code, an operator clean declared alone. A directive silences the next declaration.
 
 ### Command line
 
@@ -211,7 +211,7 @@ Rebuilt from 003, with the error messages of 001.
 ### Milestone 8: heap, drop and array extras (50 tests)
 
 + new T allocates one zeroed struct and binds it to a reference (p &P = new P). clean frees it and nulls the reference; cleaning a null reference or cleaning twice is safe. A function can return new T through a reference result (fn make() &P:). [001]
-+ operator drop: a destructor with no parameters and no result. It runs at the end of the scope, on return (the returned local survives), on break and continue, on fall-through of an if block, in reverse order, for the structs a struct owns at any depth (not for what it borrows), and for globals. Calling .drop() by hand is an error, and clean on a struct value is an error. [001]
++ operator clean: a destructor with no parameters and no result. It runs at the end of the scope, on return (the returned local survives), on break and continue, on fall-through of an if block, in reverse order, for the structs a struct owns at any depth (not for what it borrows), and for globals. Calling .drop() by hand is an error, and clean on a struct value is an error. [001]
 + Arrays beyond the basics: sized arrays i32[N] with zero values, runtime-sized stack arrays, 2D and 3D arrays and matrices, arrays of structs (stack and heap), new i32[n] on the heap with clean, recursive clean of multi-dimensional arrays, clean nulling the array. [001]
 + Slices a[1..4] are views on the same storage (end excluded). .len on stack arrays, heap arrays, slices and multi-dimensional arrays. A bounds check (off by default) traps at runtime when the index or the slice range is out of bounds. [001]
 + Errors: clean on a non-array or a struct, new without an array type, array size not an integer, range bounds not integers, .len on a non-array, empty array literal, destructor with parameters or a result. [001]

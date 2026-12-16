@@ -1624,7 +1624,7 @@ end:                                              ; preds = %loop
 ```llvm
 ```
 
-## 051 — drop: locals are dropped at the end of the block, in reverse
+## 051 — clean: locals are cleaned at the end of the block, in reverse
 
 ```llvm
 %Tag = type { i32 }
@@ -1646,7 +1646,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -1679,13 +1679,13 @@ entry:
   %1 = call %Tag @create(i32 2)
   store %Tag %1, %Tag* %b, align 4
   %2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.2, i32 0, i32 0))
-  call void @operator.drop(%Tag* %b)
-  call void @operator.drop(%Tag* %a)
+  call void @operator.clean(%Tag* %b)
+  call void @operator.clean(%Tag* %a)
   ret i32 0
 }
 ```
 
-## 052 — drop: return unwinds every scope and keeps the returned local
+## 052 — clean: return unwinds every scope and keeps the returned local
 
 ```llvm
 %Tag = type { i32 }
@@ -1708,7 +1708,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -1743,12 +1743,12 @@ then:                                             ; preds = %entry
   %b = alloca %Tag, align 8
   %1 = call %Tag @create(i32 10)
   store %Tag %1, %Tag* %b, align 4
-  call void @operator.drop(%Tag* %b)
-  call void @operator.drop(%Tag* %a)
+  call void @operator.clean(%Tag* %b)
+  call void @operator.clean(%Tag* %a)
   ret i32 7
 
 end:                                              ; preds = %entry
-  call void @operator.drop(%Tag* %a)
+  call void @operator.clean(%Tag* %a)
   ret i32 0
 }
 
@@ -1774,12 +1774,12 @@ entry:
   %attr = getelementptr inbounds %Tag, %Tag* %g, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %3 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.3, i32 0, i32 0), i32 %attr2)
-  call void @operator.drop(%Tag* %g)
+  call void @operator.clean(%Tag* %g)
   ret i32 0
 }
 ```
 
-## 053 — drop: continue and break drop the loop body locals
+## 053 — clean: continue and break clean the loop body locals
 
 ```llvm
 %Tag = type { i32 }
@@ -1802,7 +1802,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -1851,7 +1851,7 @@ then:                                             ; preds = %loop
   br i1 %4, label %then6, label %end4
 
 then6:                                            ; preds = %then
-  call void @operator.drop(%Tag* %h)
+  call void @operator.clean(%Tag* %h)
   br label %loop
 
 end4:                                             ; preds = %then
@@ -1860,13 +1860,13 @@ end4:                                             ; preds = %then
   br i1 %5, label %then9, label %end7
 
 then9:                                            ; preds = %end4
-  call void @operator.drop(%Tag* %h)
+  call void @operator.clean(%Tag* %h)
   br label %end
 
 end7:                                             ; preds = %end4
   %i10 = load i32, i32* %i, align 4
   %6 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.2, i32 0, i32 0), i32 %i10)
-  call void @operator.drop(%Tag* %h)
+  call void @operator.clean(%Tag* %h)
   br label %loop
 
 end:                                              ; preds = %then9, %loop
@@ -1875,7 +1875,7 @@ end:                                              ; preds = %then9, %loop
 }
 ```
 
-## 054 — drop: a call result that is not stored is dropped at once
+## 054 — clean: a call result that is not stored is cleaned at once
 
 ```llvm
 %Tag = type { i32 }
@@ -1897,7 +1897,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -1927,13 +1927,13 @@ entry:
   %create.value = alloca %Tag, align 8
   store %Tag zeroinitializer, %Tag* %create.value, align 4
   store %Tag %0, %Tag* %create.value, align 4
-  call void @operator.drop(%Tag* %create.value)
+  call void @operator.clean(%Tag* %create.value)
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.2, i32 0, i32 0))
   ret i32 0
 }
 ```
 
-## 055 — drop: temporaries of operators die at the end of the statement
+## 055 — clean: temporaries of operators die at the end of the statement
 
 ```llvm
 %Tag = type { i32 }
@@ -1956,7 +1956,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -2010,7 +2010,7 @@ entry:
   store %Tag zeroinitializer, %Tag* %"operator+.value", align 4
   store %Tag %2, %Tag* %"operator+.value", align 4
   call void @Tag.show(%Tag* %"operator+.value")
-  call void @operator.drop(%Tag* %"operator+.value")
+  call void @operator.clean(%Tag* %"operator+.value")
   %3 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.2, i32 0, i32 0))
   %4 = call %Tag @"operator+"(%Tag* %a, %Tag* %b)
   %"operator+.value1" = alloca %Tag, align 8
@@ -2021,16 +2021,16 @@ entry:
   store %Tag zeroinitializer, %Tag* %"operator+.value2", align 4
   store %Tag %5, %Tag* %"operator+.value2", align 4
   call void @Tag.show(%Tag* %"operator+.value2")
-  call void @operator.drop(%Tag* %"operator+.value2")
-  call void @operator.drop(%Tag* %"operator+.value1")
+  call void @operator.clean(%Tag* %"operator+.value2")
+  call void @operator.clean(%Tag* %"operator+.value1")
   %6 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0))
-  call void @operator.drop(%Tag* %b)
-  call void @operator.drop(%Tag* %a)
+  call void @operator.clean(%Tag* %b)
+  call void @operator.clean(%Tag* %a)
   ret i32 0
 }
 ```
 
-## 056 — drop: attributes are dropped after the struct, in reverse
+## 056 — clean: attributes are cleaned after the struct, in reverse
 
 ```llvm
 %Tag = type { i32 }
@@ -2041,7 +2041,7 @@ entry:
 
 declare i32 @printf(i8*, ...)
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -2052,7 +2052,7 @@ entry:
   ret void
 }
 
-define void @operator.drop.1(%Pair* %0) {
+define void @operator.clean.1(%Pair* %0) {
 entry:
   %value = alloca %Pair*, align 8
   store %Pair* %0, %Pair** %value, align 8
@@ -2075,16 +2075,16 @@ entry:
   store i32 2, i32* %attr3, align 4
   %attr4 = getelementptr inbounds %Pair, %Pair* %p, i32 0, i32 2
   store i32 7, i32* %attr4, align 4
-  call void @operator.drop.1(%Pair* %p)
+  call void @operator.clean.1(%Pair* %p)
   %attr5 = getelementptr inbounds %Pair, %Pair* %p, i32 0, i32 1
-  call void @operator.drop(%Tag* %attr5)
+  call void @operator.clean(%Tag* %attr5)
   %attr6 = getelementptr inbounds %Pair, %Pair* %p, i32 0, i32 0
-  call void @operator.drop(%Tag* %attr6)
+  call void @operator.clean(%Tag* %attr6)
   ret i32 0
 }
 ```
 
-## 057 — drop: a struct without operator drop calls nothing
+## 057 — clean: a struct without operator clean calls nothing
 
 ```llvm
 %Plain = type { i32 }
@@ -2106,7 +2106,7 @@ entry:
 }
 ```
 
-## 058 — drop: locals of a match branch
+## 058 — clean: locals of a match branch
 
 ```llvm
 %Tag = type { i32 }
@@ -2129,7 +2129,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -2166,14 +2166,14 @@ then:                                             ; preds = %entry
   %1 = call %Tag @create(i32 2)
   store %Tag %1, %Tag* %a, align 4
   %2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.2, i32 0, i32 0))
-  call void @operator.drop(%Tag* %a)
+  call void @operator.clean(%Tag* %a)
   br label %end
 
 else:                                             ; preds = %entry
   %b = alloca %Tag, align 8
   %3 = call %Tag @create(i32 3)
   store %Tag %3, %Tag* %b, align 4
-  call void @operator.drop(%Tag* %b)
+  call void @operator.clean(%Tag* %b)
   br label %end
 
 end:                                              ; preds = %else, %then
@@ -2182,7 +2182,7 @@ end:                                              ; preds = %else, %then
 }
 ```
 
-## 059 — drop: locals of a for body, and the iterated temporary after the loop
+## 059 — clean: locals of a for body, and the iterated temporary after the loop
 
 ```llvm
 %Tag = type { i32 }
@@ -2204,7 +2204,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -2288,21 +2288,21 @@ then:                                             ; preds = %loop
   br i1 %4, label %then4, label %end2
 
 then4:                                            ; preds = %then
-  call void @operator.drop(%Tag* %t)
+  call void @operator.clean(%Tag* %t)
   br label %end
 
 end2:                                             ; preds = %then
-  call void @operator.drop(%Tag* %t)
+  call void @operator.clean(%Tag* %t)
   br label %loop
 
 end:                                              ; preds = %then4, %loop
-  call void @operator.drop(%Tag* %create.value)
+  call void @operator.clean(%Tag* %create.value)
   %5 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.2, i32 0, i32 0))
   ret i32 0
 }
 ```
 
-## 060 — drop: operator drop takes one &Struct
+## 060 — clean: operator clean takes one &Struct
 
 ```llvm
 ```
@@ -2490,7 +2490,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -2522,12 +2522,12 @@ entry:
   %attr = getelementptr inbounds %Tag, %Tag* %b, i32 0, i32 0
   %attr1 = load i32, i32* %attr, align 4
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.2, i32 0, i32 0), i32 %attr1)
-  call void @operator.drop(%Tag* %b)
+  call void @operator.clean(%Tag* %b)
   ret i32 0
 }
 ```
 
-## 065 — copy: a by-value argument is copied and dropped by the callee
+## 065 — copy: a by-value argument is copied and cleaned by the callee
 
 ```llvm
 %Tag = type { i32 }
@@ -2560,7 +2560,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -2593,7 +2593,7 @@ entry:
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.2, i32 0, i32 0), i32 %attr1)
   %attr2 = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %attr3 = load i32, i32* %attr2, align 4
-  call void @operator.drop(%Tag* %t)
+  call void @operator.clean(%Tag* %t)
   ret i32 %attr3
 }
 
@@ -2617,17 +2617,17 @@ entry:
   store i32 %4, i32* %m, align 4
   %m3 = load i32, i32* %m, align 4
   %5 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.4, i32 0, i32 0), i32 %m3)
-  call void @operator.drop(%Tag* %a)
+  call void @operator.clean(%Tag* %a)
   ret i32 0
 }
 ```
 
-## 066 — copy: a struct with drop and no operator = can't be copied
+## 066 — copy: a struct with clean and no operator = can't be copied
 
 ```llvm
 ```
 
-## 067 — copy: a struct with drop and no operator = can't be passed by value
+## 067 — copy: a struct with clean and no operator = can't be passed by value
 
 ```llvm
 ```
@@ -2664,7 +2664,7 @@ entry:
   ret void
 }
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -2714,9 +2714,9 @@ entry:
   %attr2 = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %attr3 = load i32, i32* %attr2, align 4
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.2, i32 0, i32 0), i32 %attr3)
-  call void @operator.drop(%Tag* %t)
+  call void @operator.clean(%Tag* %t)
   %attr4 = getelementptr inbounds %Holder, %Holder* %h, i32 0, i32 0
-  call void @operator.drop(%Tag* %attr4)
+  call void @operator.clean(%Tag* %attr4)
   ret i32 0
 }
 ```
@@ -2898,7 +2898,7 @@ entry:
 ```llvm
 ```
 
-## 078 — drop: globals and mod globals are dropped when main ends
+## 078 — clean: globals and mod globals are cleaned when main ends
 
 ```llvm
 %Tag = type { i32 }
@@ -2911,7 +2911,7 @@ entry:
 
 declare i32 @printf(i8*, ...)
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -2944,15 +2944,15 @@ entry:
   %0 = call %Tag @make(i32 9)
   store %Tag %0, %Tag* %local, align 4
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.1, i32 0, i32 0))
-  call void @operator.drop(%Tag* %local)
-  call void @operator.drop(%Tag* @b)
-  call void @operator.drop(%Tag* @a)
-  call void @operator.drop(%Tag* @app.t)
+  call void @operator.clean(%Tag* %local)
+  call void @operator.clean(%Tag* @b)
+  call void @operator.clean(%Tag* @a)
+  call void @operator.clean(%Tag* @app.t)
   ret i32 0
 }
 ```
 
-## 079 — drop: globals are dropped on an early return from main
+## 079 — clean: globals are cleaned on an early return from main
 
 ```llvm
 %Tag = type { i32 }
@@ -2965,7 +2965,7 @@ entry:
 
 declare i32 @printf(i8*, ...)
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -2987,7 +2987,7 @@ entry:
   store i32 %n1, i32* %attr, align 4
   %n2 = load i32, i32* %n, align 4
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.1, i32 0, i32 0), i32 %n2)
-  call void @operator.drop(%Tag* %local)
+  call void @operator.clean(%Tag* %local)
   ret void
 }
 
@@ -3002,18 +3002,18 @@ entry:
 
 then:                                             ; preds = %entry
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.2, i32 0, i32 0))
-  call void @operator.drop(%Tag* @g)
-  call void @operator.drop(%Tag* @app.t)
+  call void @operator.clean(%Tag* @g)
+  call void @operator.clean(%Tag* @app.t)
   ret i32 1
 
 end:                                              ; preds = %entry
-  call void @operator.drop(%Tag* @g)
-  call void @operator.drop(%Tag* @app.t)
+  call void @operator.clean(%Tag* @g)
+  call void @operator.clean(%Tag* @app.t)
   ret i32 0
 }
 ```
 
-## 080 — drop: globals are dropped when main falls off its end
+## 080 — clean: globals are cleaned when main falls off its end
 
 ```llvm
 %Tag = type { i32 }
@@ -3024,7 +3024,7 @@ end:                                              ; preds = %entry
 
 declare i32 @printf(i8*, ...)
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -3039,7 +3039,7 @@ define i32 @main() {
 entry:
   store i32 5, i32* getelementptr inbounds (%Tag, %Tag* @g, i32 0, i32 0), align 4
   %0 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.1, i32 0, i32 0))
-  call void @operator.drop(%Tag* @g)
+  call void @operator.clean(%Tag* @g)
   ret i32 0
 }
 ```
@@ -3110,12 +3110,12 @@ entry:
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* %attr3)
   %copy4 = load %String, %String* %copy, align 8
-  call void @operator.drop(%String* %left1)
+  call void @operator.clean(%String* %left1)
   store %String %copy4, %String* %left1, align 8
   ret void
 }
 
-define void @operator.drop(%String* %0) {
+define void @operator.clean(%String* %0) {
 entry:
   %value = alloca %String*, align 8
   store %String* %0, %String** %value, align 8
@@ -3177,14 +3177,14 @@ entry:
   %attr12 = getelementptr inbounds %String, %String* %back, i32 0, i32 0
   %attr13 = load i8*, i8** %attr12, align 8
   %2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.5, i32 0, i32 0), i8* %attr13)
-  call void @operator.drop(%String* %back)
-  call void @operator.drop(%String* %copy2)
-  call void @operator.drop(%String* %name)
+  call void @operator.clean(%String* %back)
+  call void @operator.clean(%String* %copy2)
+  call void @operator.clean(%String* %name)
   ret i32 0
 }
 ```
 
-## 082 — drop: the old value is dropped when a variable is reassigned
+## 082 — clean: the old value is cleaned when a variable is reassigned
 
 ```llvm
 %Tag = type { i32 }
@@ -3194,7 +3194,7 @@ entry:
 
 declare i32 @printf(i8*, ...)
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -3224,10 +3224,10 @@ entry:
   %0 = call %Tag @make(i32 1)
   store %Tag %0, %Tag* %tag, align 4
   %1 = call %Tag @make(i32 2)
-  call void @operator.drop(%Tag* %tag)
+  call void @operator.clean(%Tag* %tag)
   store %Tag %1, %Tag* %tag, align 4
   %2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.1, i32 0, i32 0))
-  call void @operator.drop(%Tag* %tag)
+  call void @operator.clean(%Tag* %tag)
   ret i32 0
 }
 ```
@@ -3319,12 +3319,12 @@ entry:
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* %attr3)
   %copy4 = load %String, %String* %copy, align 8
-  call void @operator.drop(%String* %left1)
+  call void @operator.clean(%String* %left1)
   store %String %copy4, %String* %left1, align 8
   ret void
 }
 
-define void @operator.drop(%String* %0) {
+define void @operator.clean(%String* %0) {
 entry:
   %value = alloca %String*, align 8
   store %String* %0, %String** %value, align 8
@@ -3371,7 +3371,7 @@ entry:
   store %String zeroinitializer, %String* %copy2, align 8
   call void @"operator="(%String* %copy2, i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.4, i32 0, i32 0))
   %copy3 = load %String, %String* %copy2, align 8
-  call void @operator.drop(%String* %name)
+  call void @operator.clean(%String* %name)
   store %String %copy3, %String* %name, align 8
   %p = alloca %Point, align 8
   store %Point zeroinitializer, %Point* %p, align 4
@@ -3383,7 +3383,7 @@ entry:
   store %String %2, %String* %"operator$.value", align 8
   %3 = call i8* @"operator$"(%String* %"operator$.value")
   %4 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.6, i32 0, i32 0), i8* %3)
-  call void @operator.drop(%String* %"operator$.value")
+  call void @operator.clean(%String* %"operator$.value")
   %5 = call i8* @"operator$"(%String* %name)
   %6 = call %String @"operator$.2"(%Point* %p)
   %"operator$.value4" = alloca %String, align 8
@@ -3391,7 +3391,7 @@ entry:
   store %String %6, %String* %"operator$.value4", align 8
   %7 = call i8* @"operator$"(%String* %"operator$.value4")
   %8 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.7, i32 0, i32 0), i8* %5, i8* %7)
-  call void @operator.drop(%String* %"operator$.value4")
+  call void @operator.clean(%String* %"operator$.value4")
   %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @0, i32 0, i32 0), i32 5)
   %10 = add i32 %9, 1
   %11 = sext i32 %10 to i64
@@ -3399,7 +3399,7 @@ entry:
   %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %12, i64 %11, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @0, i32 0, i32 0), i32 5)
   %14 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.8, i32 0, i32 0), i8* %12)
   call void @free(i8* %12)
-  call void @operator.drop(%String* %name)
+  call void @operator.clean(%String* %name)
   ret i32 0
 }
 
@@ -3884,7 +3884,7 @@ end5:                                             ; preds = %loop4
   %16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %15, i64 %14, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.2, i32 0, i32 0), i32 %attr8, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.3, i32 0, i32 0), i32 %attr10, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
   %17 = call i32 (i8*, ...) @printf(i8* %15)
   call void @free(i8* %15)
-  call void @operator.drop(%"Array<i32>"* %list)
+  call void @operator.clean(%"Array<i32>"* %list)
   ret i32 0
 }
 
@@ -4032,7 +4032,7 @@ end:                                              ; preds = %entry
   ret i1 true
 }
 
-define void @operator.drop(%"Array<i32>"* %0) {
+define void @operator.clean(%"Array<i32>"* %0) {
 entry:
   %list = alloca %"Array<i32>"*, align 8
   store %"Array<i32>"* %0, %"Array<i32>"** %list, align 8
@@ -4049,7 +4049,7 @@ declare i32 @snprintf(i8*, i64, i8*, ...)
 declare i8* @malloc(i64)
 ```
 
-## 091 — drop(x): drops one value now and clears it, does nothing for plain types
+## 091 — clean(x): cleans one value now and clears it, does nothing for plain types
 
 ```llvm
 %Tag = type { i32 }
@@ -4059,7 +4059,7 @@ declare i8* @malloc(i64)
 
 declare i32 @printf(i8*, ...)
 
-define void @operator.drop(%Tag* %0) {
+define void @operator.clean(%Tag* %0) {
 entry:
   %value = alloca %Tag*, align 8
   store %Tag* %0, %Tag** %value, align 8
@@ -4076,17 +4076,17 @@ entry:
   store %Tag zeroinitializer, %Tag* %tag, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %tag, i32 0, i32 0
   store i32 1, i32* %attr, align 4
-  call void @operator.drop(%Tag* %tag)
+  call void @operator.clean(%Tag* %tag)
   store %Tag zeroinitializer, %Tag* %tag, align 4
   %0 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.1, i32 0, i32 0))
   %number = alloca i32, align 4
   store i32 5, i32* %number, align 4
-  call void @operator.drop(%Tag* %tag)
+  call void @operator.clean(%Tag* %tag)
   ret i32 0
 }
 ```
 
-## 092 — drop(x): needs a variable, an attribute or an item
+## 092 — clean(x): needs a variable, an attribute or an item
 
 ```llvm
 ```

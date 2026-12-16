@@ -23,13 +23,13 @@ fn main() i32:
 ## 002 — struct: destructor must return void
 
 ```ura
-// error: Destructor 'drop' returns void; drop the return type
+// error: Destructor 'clean' returns void; clean the return type
 
 struct Box:
     value i32
 
 
-operator drop(value &Box) i32:
+operator clean(value &Box) i32:
     return 0
 
 fn main() i32:

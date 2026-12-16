@@ -35,7 +35,7 @@
 - One name per concept everywhere. Reuse the existing name, no synonyms.
 - Never use these in a name: `place`, `mark` (or `marker`), `temp` / `tmp` when the
   thing has a real meaning, `probe`, `unwind`, `defer`.
-- A name says what the thing is. Drop code has `drop` in its names.
+- A name says what the thing is. Code that cleans a value has `clean` in its names.
 - Simple English. No fancy words (`materialize`, `resolve`, `hoist`, `adapt`).
 - Helper families match their caller: analyze helpers are `analyze_*`.
 

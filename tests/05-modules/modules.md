@@ -4,7 +4,7 @@
 
 - 001 — macro: @if/@elif/@else selects the matching platform branch
 - 002 — macro: or joins two platform checks
-- 003 — macro: a non-matching branch is dropped before parsing
+- 003 — macro: a non-matching branch is cleaned before parsing
 - 004 — macro: a platform-gated top-level declaration
 - 005 — macro: @if selects a return inside a function
 - 006 — macro: @if inside a struct picks an attribute
@@ -63,7 +63,7 @@ fn main() i32:
 
 ---
 
-## 003 — macro: a non-matching branch is dropped before parsing
+## 003 — macro: a non-matching branch is cleaned before parsing
 
 ```ura
 // stdout: kept

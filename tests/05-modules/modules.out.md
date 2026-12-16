@@ -22,7 +22,7 @@ posix
 0
 ```
 
-## 003 — macro: a non-matching branch is dropped before parsing
+## 003 — macro: a non-matching branch is cleaned before parsing
 
 ```stdout
 kept

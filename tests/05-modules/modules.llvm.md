@@ -28,7 +28,7 @@ entry:
 }
 ```
 
-## 003 — macro: a non-matching branch is dropped before parsing
+## 003 — macro: a non-matching branch is cleaned before parsing
 
 ```llvm
 @str = private global [6 x i8] c"kept\0A\00"

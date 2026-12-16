@@ -13,7 +13,7 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 | M0 to M5 | tokenizer, parser, analyze, codegen, variables, ops, functions, arrays, structs, methods |
 | M6 | `use`, `mod`, `link`, `@if` macros, `ura::line`, templates, `sizeof`, `typeof` |
 | M8 | enum, match, operators on structs, `for x in v` |
-| M9 | `operator drop`, `operator =`, copy and move, `pub fn` + `::`, globals dropped |
+| M9 | `operator clean`, `operator =`, copy and move, `pub fn` + `::`, globals dropped |
 
 - Floats work: literals, math, compare, negate, casts, `...` argument promotion.
 - The backend follows `old.c`: `llvm_op` with four tables, `ucg_op` as the builder.
@@ -25,7 +25,7 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - String literals are program data (writable, shared between runs of the same line).
 - `operator []` returns `&T`, so `b[i]` reads and writes.
 - Templates can hold operators that name `Array<T>`; `as` takes any type, arrays too.
-- `drop(x)` drops one value and clears it. A `for` variable is dropped.
+- `clean(x)` cleans one value and clears it. A `for` variable is dropped.
 - `src/utils.ura` has `Array<T>` like `std::vector`: `data`, `size`, `room` (2, 4, 8, ...),
   `push`, `pop`, `clear`, `reserve`, `front`, `back`, `[]`, `for x in`, copy, drops its items.
 - `struct B from A and C:` (steps 1 and 2): `parse_from` is a token pass before parsing.
@@ -35,6 +35,15 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
   Tests 093 to 095 in `07-language`. `same_type` compares struct names too, so it works
   before analyze.
 - `[]` is no array; reassigning drops the old value; `a & b` is bit and.
+- The language word `drop` is now `clean` (`operator clean`, `clean(x)`); C names too
+  (`needs_clean`, `ucg_clean`, token `CLEAN`). Pending tests still say `drop`.
+- New pass `ura_normalize` (analyze -> normalize -> codegen), step n1: it appends a `CLEAN`
+  node (with `declared` = the variable) at every way out of a scope: end of body, `return`,
+  `break`, `continue` (as children of those nodes). Codegen only emits them. Still in
+  codegen: the clean of the old value on reassign. n2 is done: `new_hold` wraps a value
+  that is not a variable (`&make()`, `make().id`, a call statement) in a `HOLD` node, and
+  `new_clean` adds a `CLEAN` after the statement (`ura.holds`, shared values are held
+  once). Plan n3 and n4: `for` / `match` / `+=`, scope order and module names.
 - LLVM features report: `LLVM_RAPPORT.md`.
 - Compiler crashes from the pending tests are fixed.
 - All suites pass except one nested-function test in `01-basics` (expected until M11).
@@ -73,9 +82,9 @@ only, only behind `&`, exact match wins). Design agreed, waiting for "go":
 - 3a: `parse_from` saves the first parent name in a new Token field `parent`;
   `is_parent(type, found)` walks that chain; `fits_types` accepts it after no exact match;
   `fix_args` adds `new_cast` (pointer bitcast).
-- 3b: dropping a child also calls the parent's `operator drop` (child first, then parent).
+- 3b: dropping a child also calls the parent's `operator clean` (child first, then parent).
 - Why: operators are declared outside the struct, so `struct Text from Array<char>` today
-  gets fields and methods but no `[]`, `=`, `in` or `drop` (leaks 4 bytes in valgrind).
+  gets fields and methods but no `[]`, `=`, `in` or `clean` (leaks 4 bytes in valgrind).
 - Pending 036 (`from` with core `Array`) waits for step 3 and the `core` package.
 
 Later: `String` inherits from `Array<char>` (`struct String from Array<char>`; needs its

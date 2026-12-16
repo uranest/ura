@@ -27,12 +27,12 @@ aborting due to 2 errors
 ```stdout
 ```
 ```stderr
-error: 'operator drop' takes one &Struct and returns nothing
+error: 'operator clean' takes one &Struct and returns nothing
 at test.ura:7:1
   |
-7 | operator drop(value &Box) i32:
+7 | operator clean(value &Box) i32:
   | ^^^^^^^^
-help: write it like: operator drop (value &Vec):
+help: write it like: operator clean (value &Vec):
 aborting due to 1 error
 ```
 ```status

@@ -52,23 +52,23 @@
 - 048 — for: a struct without operator in is an error
 - 049 — for: operator in needs i and x as refs
 - 050 — operator: an undeclared right operand reports one error
-- 051 — drop: locals are dropped at the end of the block, in reverse
-- 052 — drop: return unwinds every scope and keeps the returned local
-- 053 — drop: continue and break drop the loop body locals
-- 054 — drop: a call result that is not stored is dropped at once
-- 055 — drop: temporaries of operators die at the end of the statement
-- 056 — drop: attributes are dropped after the struct, in reverse
-- 057 — drop: a struct without operator drop calls nothing
-- 058 — drop: locals of a match branch
-- 059 — drop: locals of a for body, and the iterated temporary after the loop
-- 060 — drop: operator drop takes one &Struct
+- 051 — clean: locals are cleaned at the end of the block, in reverse
+- 052 — clean: return unwinds every scope and keeps the returned local
+- 053 — clean: continue and break clean the loop body locals
+- 054 — clean: a call result that is not stored is cleaned at once
+- 055 — clean: temporaries of operators die at the end of the statement
+- 056 — clean: attributes are cleaned after the struct, in reverse
+- 057 — clean: a struct without operator clean calls nothing
+- 058 — clean: locals of a match branch
+- 059 — clean: locals of a for body, and the iterated temporary after the loop
+- 060 — clean: operator clean takes one &Struct
 - 061 — copy: operator = builds a declared struct from another
 - 062 — copy: operator = is used on reassignment
 - 063 — copy: operator = from another type, on declaration and assignment
 - 064 — copy: a call result is moved, not copied
-- 065 — copy: a by-value argument is copied and dropped by the callee
-- 066 — copy: a struct with drop and no operator = can't be copied
-- 067 — copy: a struct with drop and no operator = can't be passed by value
+- 065 — copy: a by-value argument is copied and cleaned by the callee
+- 066 — copy: a struct with clean and no operator = can't be copied
+- 067 — copy: a struct with clean and no operator = can't be passed by value
 - 068 — copy: returning an attribute copies it
 - 069 — copy: a plain struct is copied bit by bit
 - 070 — static: a pub fn has no self, is called with ::, and statics compose
@@ -79,11 +79,11 @@
 - 075 — static: an instance method called with :: instead of .
 - 076 — static: a pub fn called with . instead of ::
 - 077 — static: pub may only be used inside a struct
-- 078 — drop: globals and mod globals are dropped when main ends
-- 079 — drop: globals are dropped on an early return from main
-- 080 — drop: globals are dropped when main falls off its end
+- 078 — clean: globals and mod globals are cleaned when main ends
+- 079 — clean: globals are cleaned on an early return from main
+- 080 — clean: globals are cleaned when main falls off its end
 - 081 — string: a String on malloc, copied, passed by ref and returned
-- 082 — drop: the old value is dropped when a variable is reassigned
+- 082 — clean: the old value is cleaned when a variable is reassigned
 - 083 — operator $: a struct turns into text, through another struct too
 - 084 — operator $: a struct without it prints its attributes, a returned literal stays alive
 - 085 — operator $: two that call each other never end
@@ -92,8 +92,8 @@
 - 088 — operator []: a struct without it can't be indexed
 - 089 — operator []: it must return an address
 - 090 — template: operators on Array<T> inside the template, and a cast between arrays
-- 091 — drop(x): drops one value now and clears it, does nothing for plain types
-- 092 — drop(x): needs a variable, an attribute or an item
+- 091 — clean(x): cleans one value now and clears it, does nothing for plain types
+- 092 — clean(x): needs a variable, an attribute or an item
 - 093 — struct: from takes attributes and methods of a template, a struct and a grandparent; overrides win
 - 094 — struct: from a struct that doesn't exist
 - 095 — struct: can't inherit itself
@@ -1163,7 +1163,7 @@ fn main() i32:
 
 ---
 
-## 051 — drop: locals are dropped at the end of the block, in reverse
+## 051 — clean: locals are cleaned at the end of the block, in reverse
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1174,7 +1174,7 @@ struct Tag:
     fn show():
         printf("show %d\n", self.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1191,7 +1191,7 @@ fn main() i32:
 
 ---
 
-## 052 — drop: return unwinds every scope and keeps the returned local
+## 052 — clean: return unwinds every scope and keeps the returned local
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1202,7 +1202,7 @@ struct Tag:
     fn show():
         printf("show %d\n", self.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1231,7 +1231,7 @@ fn main() i32:
 
 ---
 
-## 053 — drop: continue and break drop the loop body locals
+## 053 — clean: continue and break clean the loop body locals
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1242,7 +1242,7 @@ struct Tag:
     fn show():
         printf("show %d\n", self.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1266,7 +1266,7 @@ fn main() i32:
 
 ---
 
-## 054 — drop: a call result that is not stored is dropped at once
+## 054 — clean: a call result that is not stored is cleaned at once
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1277,7 +1277,7 @@ struct Tag:
     fn show():
         printf("show %d\n", self.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1293,7 +1293,7 @@ fn main() i32:
 
 ---
 
-## 055 — drop: temporaries of operators die at the end of the statement
+## 055 — clean: temporaries of operators die at the end of the statement
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1304,7 +1304,7 @@ struct Tag:
     fn show():
         printf("show %d\n", self.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1327,7 +1327,7 @@ fn main() i32:
 
 ---
 
-## 056 — drop: attributes are dropped after the struct, in reverse
+## 056 — clean: attributes are cleaned after the struct, in reverse
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1335,7 +1335,7 @@ proto printf(fmt i8[], ...) i32
 struct Tag:
     id i32
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop tag %d\n", value.id)
 
 struct Pair:
@@ -1343,7 +1343,7 @@ struct Pair:
     second Tag
     n i32
 
-operator drop (value &Pair):
+operator clean (value &Pair):
     printf("drop pair %d\n", value.n)
 
 fn main() i32:
@@ -1356,7 +1356,7 @@ fn main() i32:
 
 ---
 
-## 057 — drop: a struct without operator drop calls nothing
+## 057 — clean: a struct without operator clean calls nothing
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1373,7 +1373,7 @@ fn main() i32:
 
 ---
 
-## 058 — drop: locals of a match branch
+## 058 — clean: locals of a match branch
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1384,7 +1384,7 @@ struct Tag:
     fn show():
         printf("show %d\n", self.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1406,7 +1406,7 @@ fn main() i32:
 
 ---
 
-## 059 — drop: locals of a for body, and the iterated temporary after the loop
+## 059 — clean: locals of a for body, and the iterated temporary after the loop
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1417,7 +1417,7 @@ struct Tag:
     fn show():
         printf("show %d\n", self.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1443,7 +1443,7 @@ fn main() i32:
 
 ---
 
-## 060 — drop: operator drop takes one &Struct
+## 060 — clean: operator clean takes one &Struct
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1451,7 +1451,7 @@ proto printf(fmt i8[], ...) i32
 struct Tag:
     id i32
 
-operator drop (value &Tag, other &Tag):
+operator clean (value &Tag, other &Tag):
     printf("x\n")
 
 fn main() i32:
@@ -1542,7 +1542,7 @@ operator = (left &Tag, right &Tag):
     left.id = right.id + 1000
     printf("copy %d\n", right.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1558,7 +1558,7 @@ fn main() i32:
 
 ---
 
-## 065 — copy: a by-value argument is copied and dropped by the callee
+## 065 — copy: a by-value argument is copied and cleaned by the callee
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1570,7 +1570,7 @@ operator = (left &Tag, right &Tag):
     left.id = right.id + 1000
     printf("copy %d\n", right.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1593,7 +1593,7 @@ fn main() i32:
 
 ---
 
-## 066 — copy: a struct with drop and no operator = can't be copied
+## 066 — copy: a struct with clean and no operator = can't be copied
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1601,7 +1601,7 @@ proto printf(fmt i8[], ...) i32
 struct Buffer:
     size i32
 
-operator drop (value &Buffer):
+operator clean (value &Buffer):
     printf("drop\n")
 
 fn main() i32:
@@ -1612,7 +1612,7 @@ fn main() i32:
 
 ---
 
-## 067 — copy: a struct with drop and no operator = can't be passed by value
+## 067 — copy: a struct with clean and no operator = can't be passed by value
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1620,7 +1620,7 @@ proto printf(fmt i8[], ...) i32
 struct Buffer:
     size i32
 
-operator drop (value &Buffer):
+operator clean (value &Buffer):
     printf("drop\n")
 
 fn take(b Buffer) i32:
@@ -1645,7 +1645,7 @@ operator = (left &Tag, right &Tag):
     left.id = right.id + 1000
     printf("copy %d\n", right.id)
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn create(n i32) Tag:
@@ -1851,7 +1851,7 @@ fn main() i32:
 
 ---
 
-## 078 — drop: globals and mod globals are dropped when main ends
+## 078 — clean: globals and mod globals are cleaned when main ends
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1859,7 +1859,7 @@ proto printf(fmt i8[], ...) i32
 struct Tag:
     id i32
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 mod app:
@@ -1884,7 +1884,7 @@ fn main() i32:
 
 ---
 
-## 079 — drop: globals are dropped on an early return from main
+## 079 — clean: globals are cleaned on an early return from main
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1892,7 +1892,7 @@ proto printf(fmt i8[], ...) i32
 struct Tag:
     id i32
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 mod app:
@@ -1917,7 +1917,7 @@ fn main() i32:
 
 ---
 
-## 080 — drop: globals are dropped when main falls off its end
+## 080 — clean: globals are cleaned when main falls off its end
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1925,7 +1925,7 @@ proto printf(fmt i8[], ...) i32
 struct Tag:
     id i32
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 g Tag
@@ -1964,7 +1964,7 @@ operator = (left &String, right i8[]):
 operator = (left &String, right &String):
     left = right.data
 
-operator drop (value &String):
+operator clean (value &String):
     free(value.data)
 
 fn greet(name &String) String:
@@ -1985,7 +1985,7 @@ fn main() i32:
 
 ---
 
-## 082 — drop: the old value is dropped when a variable is reassigned
+## 082 — clean: the old value is cleaned when a variable is reassigned
 
 ```ura
 // stdout: drop 1
@@ -1997,7 +1997,7 @@ proto printf(fmt i8[], ...) i32
 struct Tag:
     id i32
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn make(id i32) Tag:
@@ -2045,7 +2045,7 @@ operator = (left &String, right i8[]):
 operator = (left &String, right &String):
     left = right.data
 
-operator drop (value &String):
+operator clean (value &String):
     free(value.data)
 
 operator $ (value &String) i8[]:
@@ -2318,7 +2318,7 @@ template<T>:
         i = i + 1
         return True
 
-    operator drop (list &Array<T>):
+    operator clean (list &Array<T>):
         free(list.data as i8[])
 
 fn main() i32:
@@ -2337,7 +2337,7 @@ fn main() i32:
 
 ---
 
-## 091 — drop(x): drops one value now and clears it, does nothing for plain types
+## 091 — clean(x): cleans one value now and clears it, does nothing for plain types
 
 ```ura
 // stdout: drop 1
@@ -2349,28 +2349,28 @@ proto printf(fmt i8[], ...) i32
 struct Tag:
     id i32
 
-operator drop (value &Tag):
+operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
 fn main() i32:
     tag Tag
     tag.id = 1
-    drop(tag)
+    clean(tag)
     printf("dropped\n")
 
     number i32 = 5
-    drop(number)
+    clean(number)
     return 0
 ```
 
 ---
 
-## 092 — drop(x): needs a variable, an attribute or an item
+## 092 — clean(x): needs a variable, an attribute or an item
 
 ```ura
-// error: drop takes a variable, an attribute or an item
+// error: clean takes a variable, an attribute or an item
 fn main() i32:
-    drop(1)
+    clean(1)
     return 0
 ```
 

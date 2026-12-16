@@ -1854,8 +1854,8 @@ entry:
   store i32* %4, i32** %attr, align 8
   %attr1 = getelementptr inbounds %Queue, %Queue* %q, i32 0, i32 4
   store i32 3, i32* %attr1, align 4
-  %dropped = alloca i32, align 4
-  store i32 0, i32* %dropped, align 4
+  %cleaned = alloca i32, align 4
+  store i32 0, i32* %cleaned, align 4
   %i = alloca i32, align 4
   store i32 1, i32* %i, align 4
   br label %loop
@@ -1872,9 +1872,9 @@ then:                                             ; preds = %loop
   br i1 %7, label %then5, label %end3
 
 then5:                                            ; preds = %then
-  %dropped6 = load i32, i32* %dropped, align 4
-  %8 = add i32 %dropped6, 1
-  store i32 %8, i32* %dropped, align 4
+  %cleaned6 = load i32, i32* %cleaned, align 4
+  %8 = add i32 %cleaned6, 1
+  store i32 %8, i32* %cleaned, align 4
   br label %end3
 
 end3:                                             ; preds = %then5, %then
@@ -1911,8 +1911,8 @@ end9:                                             ; preds = %loop8
   %sum15 = load i32, i32* %sum, align 4
   %16 = mul i32 %sum15, 10
   %17 = add i32 %15, %16
-  %dropped16 = load i32, i32* %dropped, align 4
-  %18 = add i32 %17, %dropped16
+  %cleaned16 = load i32, i32* %cleaned, align 4
+  %18 = add i32 %17, %cleaned16
   ret i32 %18
 }
 ```

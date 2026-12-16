@@ -1264,7 +1264,7 @@ end
 ```ucg
 ```
 
-## 051 — drop: locals are dropped at the end of the block, in reverse
+## 051 — clean: locals are cleaned at the end of the block, in reverse
 
 ```ucg
 struct Tag(id i32)
@@ -1277,7 +1277,7 @@ fn Tag.show(self &Tag) void:
     t4 = call printf(t0, t3)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -1303,14 +1303,14 @@ fn main() i32:
     t2 = array "body\n"
     t3 = call printf(t2)
     t4 = ref b
-    call operator.drop(t4)
+    call operator.clean(t4)
     t5 = ref a
-    call operator.drop(t5)
+    call operator.clean(t5)
     return 0 i32
 end
 ```
 
-## 052 — drop: return unwinds every scope and keeps the returned local
+## 052 — clean: return unwinds every scope and keeps the returned local
 
 ```ucg
 struct Tag(id i32)
@@ -1323,7 +1323,7 @@ fn Tag.show(self &Tag) void:
     t4 = call printf(t0, t3)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -1350,13 +1350,13 @@ fn early() i32:
         t2 = call create(10 i32)
         b = t2
         t3 = ref b
-        call operator.drop(t3)
+        call operator.clean(t3)
         t4 = ref a
-        call operator.drop(t4)
+        call operator.clean(t4)
         return 7 i32
     end
     t5 = ref a
-    call operator.drop(t5)
+    call operator.clean(t5)
     return 0 i32
 end
 fn giveback() Tag:
@@ -1381,12 +1381,12 @@ fn main() i32:
     t7 = load t6
     t8 = call printf(t5, t7)
     t9 = ref g
-    call operator.drop(t9)
+    call operator.clean(t9)
     return 0 i32
 end
 ```
 
-## 053 — drop: continue and break drop the loop body locals
+## 053 — clean: continue and break clean the loop body locals
 
 ```ucg
 struct Tag(id i32)
@@ -1399,7 +1399,7 @@ fn Tag.show(self &Tag) void:
     t4 = call printf(t0, t3)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -1435,7 +1435,7 @@ fn main() i32:
             t8 = eq t7, 2 i32
         then t8:
             t9 = ref h
-            call operator.drop(t9)
+            call operator.clean(t9)
             continue
         end
         if:
@@ -1443,14 +1443,14 @@ fn main() i32:
             t11 = eq t10, 3 i32
         then t11:
             t12 = ref h
-            call operator.drop(t12)
+            call operator.clean(t12)
             break
         end
         t13 = array "loop %d\n"
         t14 = load i
         t15 = call printf(t13, t14)
         t16 = ref h
-        call operator.drop(t16)
+        call operator.clean(t16)
     end
     t17 = array "end\n"
     t18 = call printf(t17)
@@ -1458,7 +1458,7 @@ fn main() i32:
 end
 ```
 
-## 054 — drop: a call result that is not stored is dropped at once
+## 054 — clean: a call result that is not stored is cleaned at once
 
 ```ucg
 struct Tag(id i32)
@@ -1471,7 +1471,7 @@ fn Tag.show(self &Tag) void:
     t4 = call printf(t0, t3)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -1492,14 +1492,14 @@ fn main() i32:
     declare create.value Tag
     create.value = t0
     t1 = ref create.value
-    call operator.drop(t1)
+    call operator.clean(t1)
     t2 = array "after\n"
     t3 = call printf(t2)
     return 0 i32
 end
 ```
 
-## 055 — drop: temporaries of operators die at the end of the statement
+## 055 — clean: temporaries of operators die at the end of the statement
 
 ```ucg
 struct Tag(id i32)
@@ -1512,7 +1512,7 @@ fn Tag.show(self &Tag) void:
     t4 = call printf(t0, t3)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -1554,7 +1554,7 @@ fn main() i32:
     t5 = ref operator+.value
     call Tag.show(t5)
     t6 = ref operator+.value
-    call operator.drop(t6)
+    call operator.clean(t6)
     t7 = array "--\n"
     t8 = call printf(t7)
     t9 = ref a
@@ -1570,26 +1570,26 @@ fn main() i32:
     t15 = ref operator+.value
     call Tag.show(t15)
     t16 = ref operator+.value
-    call operator.drop(t16)
+    call operator.clean(t16)
     t17 = ref operator+.value
-    call operator.drop(t17)
+    call operator.clean(t17)
     t18 = array "end\n"
     t19 = call printf(t18)
     t20 = ref b
-    call operator.drop(t20)
+    call operator.clean(t20)
     t21 = ref a
-    call operator.drop(t21)
+    call operator.clean(t21)
     return 0 i32
 end
 ```
 
-## 056 — drop: attributes are dropped after the struct, in reverse
+## 056 — clean: attributes are cleaned after the struct, in reverse
 
 ```ucg
 struct Tag(id i32)
 struct Pair(first Tag, second Tag, n i32)
 proto printf(fmt i8[], ...) i32
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop tag %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -1597,7 +1597,7 @@ fn operator.drop(value &Tag) void:
     t4 = call printf(t0, t3)
     return
 end
-fn operator.drop(value &Pair) void:
+fn operator.clean(value &Pair) void:
     t0 = array "drop pair %d\n"
     t1 = load value
     t2 = attr t1, 2 i32
@@ -1616,18 +1616,18 @@ fn main() i32:
     t4 = attr p, 2 i32
     t4 = 7 i32
     t5 = ref p
-    call operator.drop(t5)
+    call operator.clean(t5)
     t6 = attr p, 1 i32
     t7 = ref t6
-    call operator.drop(t7)
+    call operator.clean(t7)
     t8 = attr p, 0 i32
     t9 = ref t8
-    call operator.drop(t9)
+    call operator.clean(t9)
     return 0 i32
 end
 ```
 
-## 057 — drop: a struct without operator drop calls nothing
+## 057 — clean: a struct without operator clean calls nothing
 
 ```ucg
 struct Plain(x i32)
@@ -1644,7 +1644,7 @@ fn main() i32:
 end
 ```
 
-## 058 — drop: locals of a match branch
+## 058 — clean: locals of a match branch
 
 ```ucg
 struct Tag(id i32)
@@ -1657,7 +1657,7 @@ fn Tag.show(self &Tag) void:
     t4 = call printf(t0, t3)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -1686,13 +1686,13 @@ fn main() i32:
         t3 = array "case\n"
         t4 = call printf(t3)
         t5 = ref a
-        call operator.drop(t5)
+        call operator.clean(t5)
     else:
         declare b Tag
         t6 = call create(3 i32)
         b = t6
         t7 = ref b
-        call operator.drop(t7)
+        call operator.clean(t7)
     end
     t8 = array "end\n"
     t9 = call printf(t8)
@@ -1700,7 +1700,7 @@ fn main() i32:
 end
 ```
 
-## 059 — drop: locals of a for body, and the iterated temporary after the loop
+## 059 — clean: locals of a for body, and the iterated temporary after the loop
 
 ```ucg
 struct Tag(id i32)
@@ -1713,7 +1713,7 @@ fn Tag.show(self &Tag) void:
     t4 = call printf(t0, t3)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -1774,21 +1774,21 @@ fn main() i32:
             t9 = eq t8, 2 i32
         then t9:
             t10 = ref t
-            call operator.drop(t10)
+            call operator.clean(t10)
             break
         end
         t11 = ref t
-        call operator.drop(t11)
+        call operator.clean(t11)
     end
     t12 = ref create.value
-    call operator.drop(t12)
+    call operator.clean(t12)
     t13 = array "end\n"
     t14 = call printf(t13)
     return 0 i32
 end
 ```
 
-## 060 — drop: operator drop takes one &Struct
+## 060 — clean: operator clean takes one &Struct
 
 ```ucg
 ```
@@ -1934,7 +1934,7 @@ fn operator=(left &Tag, right &Tag) void:
     t10 = call printf(t6, t9)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -1959,12 +1959,12 @@ fn main() i32:
     t3 = load t2
     t4 = call printf(t1, t3)
     t5 = ref b
-    call operator.drop(t5)
+    call operator.clean(t5)
     return 0 i32
 end
 ```
 
-## 065 — copy: a by-value argument is copied and dropped by the callee
+## 065 — copy: a by-value argument is copied and cleaned by the callee
 
 ```ucg
 struct Tag(id i32)
@@ -1984,7 +1984,7 @@ fn operator=(left &Tag, right &Tag) void:
     t10 = call printf(t6, t9)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -2008,7 +2008,7 @@ fn take(t Tag) i32:
     t4 = attr t, 0 i32
     t5 = load t4
     t6 = ref t
-    call operator.drop(t6)
+    call operator.clean(t6)
     return t5
 end
 fn main() i32:
@@ -2034,17 +2034,17 @@ fn main() i32:
     t11 = load m
     t12 = call printf(t10, t11)
     t13 = ref a
-    call operator.drop(t13)
+    call operator.clean(t13)
     return 0 i32
 end
 ```
 
-## 066 — copy: a struct with drop and no operator = can't be copied
+## 066 — copy: a struct with clean and no operator = can't be copied
 
 ```ucg
 ```
 
-## 067 — copy: a struct with drop and no operator = can't be passed by value
+## 067 — copy: a struct with clean and no operator = can't be passed by value
 
 ```ucg
 ```
@@ -2070,7 +2070,7 @@ fn operator=(left &Tag, right &Tag) void:
     t10 = call printf(t6, t9)
     return
 end
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -2110,10 +2110,10 @@ fn main() i32:
     t6 = load t5
     t7 = call printf(t4, t6)
     t8 = ref t
-    call operator.drop(t8)
+    call operator.clean(t8)
     t9 = attr h, 0 i32
     t10 = ref t9
-    call operator.drop(t10)
+    call operator.clean(t10)
     return 0 i32
 end
 ```
@@ -2264,7 +2264,7 @@ end
 ```ucg
 ```
 
-## 078 — drop: globals and mod globals are dropped when main ends
+## 078 — clean: globals and mod globals are cleaned when main ends
 
 ```ucg
 struct Tag(id i32)
@@ -2272,7 +2272,7 @@ global app.t Tag
 global a Tag
 global b Tag
 proto printf(fmt i8[], ...) i32
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -2301,25 +2301,25 @@ fn main() i32:
     t4 = array "run\n"
     t5 = call printf(t4)
     t6 = ref local
-    call operator.drop(t6)
+    call operator.clean(t6)
     t7 = ref b
-    call operator.drop(t7)
+    call operator.clean(t7)
     t8 = ref a
-    call operator.drop(t8)
+    call operator.clean(t8)
     t9 = ref app.t
-    call operator.drop(t9)
+    call operator.clean(t9)
     return 0 i32
 end
 ```
 
-## 079 — drop: globals are dropped on an early return from main
+## 079 — clean: globals are cleaned on an early return from main
 
 ```ucg
 struct Tag(id i32)
 global app.t Tag
 global g Tag
 proto printf(fmt i8[], ...) i32
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -2336,7 +2336,7 @@ fn stop(n i32) void:
     t3 = load n
     t4 = call printf(t2, t3)
     t5 = ref local
-    call operator.drop(t5)
+    call operator.clean(t5)
     return
 end
 fn main() i32:
@@ -2353,26 +2353,26 @@ fn main() i32:
         t5 = array "early\n"
         t6 = call printf(t5)
         t7 = ref g
-        call operator.drop(t7)
+        call operator.clean(t7)
         t8 = ref app.t
-        call operator.drop(t8)
+        call operator.clean(t8)
         return 1 i32
     end
     t9 = ref g
-    call operator.drop(t9)
+    call operator.clean(t9)
     t10 = ref app.t
-    call operator.drop(t10)
+    call operator.clean(t10)
     return 0 i32
 end
 ```
 
-## 080 — drop: globals are dropped when main falls off its end
+## 080 — clean: globals are cleaned when main falls off its end
 
 ```ucg
 struct Tag(id i32)
 global g Tag
 proto printf(fmt i8[], ...) i32
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -2386,7 +2386,7 @@ fn main() i32:
     t1 = array "end\n"
     t2 = call printf(t1)
     t3 = ref g
-    call operator.drop(t3)
+    call operator.clean(t3)
     return 0 i32
 end
 ```
@@ -2435,11 +2435,11 @@ fn operator=(left &String, right &String) void:
     call operator=(t4, t3)
     t5 = load copy
     t6 = ref t0
-    call operator.drop(t6)
+    call operator.clean(t6)
     t0 = t5
     return
 end
-fn operator.drop(value &String) void:
+fn operator.clean(value &String) void:
     t0 = load value
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -2500,21 +2500,21 @@ fn main() i32:
     t21 = load t20
     t22 = call printf(t19, t21)
     t23 = ref back
-    call operator.drop(t23)
+    call operator.clean(t23)
     t24 = ref copy
-    call operator.drop(t24)
+    call operator.clean(t24)
     t25 = ref name
-    call operator.drop(t25)
+    call operator.clean(t25)
     return 0 i32
 end
 ```
 
-## 082 — drop: the old value is dropped when a variable is reassigned
+## 082 — clean: the old value is cleaned when a variable is reassigned
 
 ```ucg
 struct Tag(id i32)
 proto printf(fmt i8[], ...) i32
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -2536,12 +2536,12 @@ fn main() i32:
     tag = t0
     t1 = call make(2 i32)
     t2 = ref tag
-    call operator.drop(t2)
+    call operator.clean(t2)
     tag = t1
     t3 = array "end\n"
     t4 = call printf(t3)
     t5 = ref tag
-    call operator.drop(t5)
+    call operator.clean(t5)
     return 0 i32
 end
 ```
@@ -2606,11 +2606,11 @@ fn operator=(left &String, right &String) void:
     call operator=(t4, t3)
     t5 = load copy
     t6 = ref t0
-    call operator.drop(t6)
+    call operator.clean(t6)
     t0 = t5
     return
 end
-fn operator.drop(value &String) void:
+fn operator.clean(value &String) void:
     t0 = load value
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -2648,7 +2648,7 @@ fn main() i32:
     call operator=(t4, t3)
     t5 = load copy
     t6 = ref name
-    call operator.drop(t6)
+    call operator.clean(t6)
     name = t5
     declare p Point
     t7 = array "%s\n"
@@ -2664,7 +2664,7 @@ fn main() i32:
     t15 = call operator$(t14)
     t16 = call printf(t11, t15)
     t17 = ref operator$.value
-    call operator.drop(t17)
+    call operator.clean(t17)
     t18 = array "%s and %s\n"
     t19 = ref name
     t20 = call operator$(t19)
@@ -2676,13 +2676,13 @@ fn main() i32:
     t24 = call operator$(t23)
     t25 = call printf(t18, t20, t24)
     t26 = ref operator$.value
-    call operator.drop(t26)
+    call operator.clean(t26)
     t27 = array "%s\n"
     t28 = format "%d", 5 i32
     t29 = call printf(t27, t28)
     free t28
     t30 = ref name
-    call operator.drop(t30)
+    call operator.clean(t30)
     return 0 i32
 end
 ```
@@ -3041,7 +3041,7 @@ fn main() i32:
     t27 = call printf(t26)
     free t26
     t28 = ref list
-    call operator.drop(t28)
+    call operator.clean(t28)
     return 0 i32
 end
 fn Array<i32>.push(self &Array<i32>, value i32) void:
@@ -3160,7 +3160,7 @@ fn operator.in(list &Array<i32>, i &i32, item &i32) u1:
     t14 = t17
     return 1 u1
 end
-fn operator.drop(list &Array<i32>) void:
+fn operator.clean(list &Array<i32>) void:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -3170,12 +3170,12 @@ fn operator.drop(list &Array<i32>) void:
 end
 ```
 
-## 091 — drop(x): drops one value now and clears it, does nothing for plain types
+## 091 — clean(x): cleans one value now and clears it, does nothing for plain types
 
 ```ucg
 struct Tag(id i32)
 proto printf(fmt i8[], ...) i32
-fn operator.drop(value &Tag) void:
+fn operator.clean(value &Tag) void:
     t0 = array "drop %d\n"
     t1 = load value
     t2 = attr t1, 0 i32
@@ -3188,19 +3188,19 @@ fn main() i32:
     t0 = attr tag, 0 i32
     t0 = 1 i32
     t1 = ref tag
-    call operator.drop(t1)
+    call operator.clean(t1)
     tag = 0 Tag
     t2 = array "dropped\n"
     t3 = call printf(t2)
     declare number i32
     number = 5 i32
     t4 = ref tag
-    call operator.drop(t4)
+    call operator.clean(t4)
     return 0 i32
 end
 ```
 
-## 092 — drop(x): needs a variable, an attribute or an item
+## 092 — clean(x): needs a variable, an attribute or an item
 
 ```ucg
 ```

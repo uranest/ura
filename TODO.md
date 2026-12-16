@@ -52,10 +52,10 @@ language
 - try / catch with a typed `catch e Type:`, throw any value, uncaught errors in main exit 1 through core's `uncaught`
 - operators written outside the struct, left side first: `operator +(left &T, right &T)`;
   conversions `operator =(left &To, right &From)`; `operator $` for $ strings
-- ownership: `operator =`, temporaries moved, a type with a drop and no `operator =` can't be copied, `drop(x)`,
-  `operator drop(value &T)` at block ends in reverse order, globals dropped at the end of main
+- ownership: `operator =`, temporaries moved, a type with a drop and no `operator =` can't be copied, `clean(x)`,
+  `operator clean(value &T)` at block ends in reverse order, globals dropped at the end of main
 - `use` (packages `@/core` and pasted files, circular use is an error), `mod` (top level only, nested, used before declared)
-- builtins: sizeof, typeof, drop, isZero, memory_alloc / memory_copy / memory_free
+- builtins: sizeof, typeof, clean, isZero, memory_alloc / memory_copy / memory_free
 - `ura::argc`, `ura::argv`, `ura::line`, `ura::filename`, `ura::function`, renamed with @ and shorter names
   (`@argc`, `@argv`, `@line`, `@file`, `@fn`: decide the names)
 - unic, chars `'a'` (one letter), escapes `\n \t \r \0 \\ \" \e`, adjacent string literals on new lines join
@@ -154,7 +154,7 @@ heap allocation: new copies any value from the stack to the heap
     p &Point = new make_point()               // a call that returns something
     // easiest approach: build the value, then copy it to the heap
     // if new fails it throws
-    // no automatic freeing: containers free through their drop operator, drop(x) frees heap memory
+    // no automatic freeing: containers free through their clean operator, clean(x) frees heap memory
     // never a size in a type: a i32[3] is an error
 
 bitmap arena allocator (default)

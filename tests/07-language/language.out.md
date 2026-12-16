@@ -688,7 +688,7 @@ aborting due to 1 error
 1
 ```
 
-## 051 — drop: locals are dropped at the end of the block, in reverse
+## 051 — clean: locals are cleaned at the end of the block, in reverse
 
 ```stdout
 body
@@ -701,7 +701,7 @@ drop 1
 0
 ```
 
-## 052 — drop: return unwinds every scope and keeps the returned local
+## 052 — clean: return unwinds every scope and keeps the returned local
 
 ```stdout
 drop 10
@@ -716,7 +716,7 @@ drop 99
 0
 ```
 
-## 053 — drop: continue and break drop the loop body locals
+## 053 — clean: continue and break clean the loop body locals
 
 ```stdout
 loop 1
@@ -731,7 +731,7 @@ end
 0
 ```
 
-## 054 — drop: a call result that is not stored is dropped at once
+## 054 — clean: a call result that is not stored is cleaned at once
 
 ```stdout
 drop 5
@@ -743,7 +743,7 @@ after
 0
 ```
 
-## 055 — drop: temporaries of operators die at the end of the statement
+## 055 — clean: temporaries of operators die at the end of the statement
 
 ```stdout
 show 3
@@ -762,7 +762,7 @@ drop 1
 0
 ```
 
-## 056 — drop: attributes are dropped after the struct, in reverse
+## 056 — clean: attributes are cleaned after the struct, in reverse
 
 ```stdout
 drop pair 7
@@ -775,7 +775,7 @@ drop tag 1
 0
 ```
 
-## 057 — drop: a struct without operator drop calls nothing
+## 057 — clean: a struct without operator clean calls nothing
 
 ```stdout
 3
@@ -786,7 +786,7 @@ drop tag 1
 0
 ```
 
-## 058 — drop: locals of a match branch
+## 058 — clean: locals of a match branch
 
 ```stdout
 case
@@ -799,7 +799,7 @@ end
 0
 ```
 
-## 059 — drop: locals of a for body, and the iterated temporary after the loop
+## 059 — clean: locals of a for body, and the iterated temporary after the loop
 
 ```stdout
 drop 100
@@ -814,17 +814,17 @@ end
 0
 ```
 
-## 060 — drop: operator drop takes one &Struct
+## 060 — clean: operator clean takes one &Struct
 
 ```stdout
 ```
 ```stderr
-error: 'operator drop' takes one &Struct and returns nothing
+error: 'operator clean' takes one &Struct and returns nothing
 at test.ura:6:1
   |
-6 | operator drop (value &Tag, other &Tag):
+6 | operator clean (value &Tag, other &Tag):
   | ^^^^^^^^
-help: write it like: operator drop (value &Vec):
+help: write it like: operator clean (value &Vec):
 aborting due to 1 error
 ```
 ```status
@@ -877,7 +877,7 @@ drop 1
 0
 ```
 
-## 065 — copy: a by-value argument is copied and dropped by the callee
+## 065 — copy: a by-value argument is copied and cleaned by the callee
 
 ```stdout
 copy 1
@@ -895,12 +895,12 @@ drop 1
 0
 ```
 
-## 066 — copy: a struct with drop and no operator = can't be copied
+## 066 — copy: a struct with clean and no operator = can't be copied
 
 ```stdout
 ```
 ```stderr
-error: 'Buffer' can't be copied: it needs a drop and has no operator =
+error: 'Buffer' can't be copied: it has operator clean and no operator =
 at test.ura:11:16
    |
 11 |     b Buffer = a
@@ -912,12 +912,12 @@ aborting due to 1 error
 1
 ```
 
-## 067 — copy: a struct with drop and no operator = can't be passed by value
+## 067 — copy: a struct with clean and no operator = can't be passed by value
 
 ```stdout
 ```
 ```stderr
-error: 'Buffer' can't be copied: it needs a drop and has no operator =
+error: 'Buffer' can't be copied: it has operator clean and no operator =
 at test.ura:14:17
    |
 14 |     return take(a)
@@ -1088,7 +1088,7 @@ aborting due to 1 error
 1
 ```
 
-## 078 — drop: globals and mod globals are dropped when main ends
+## 078 — clean: globals and mod globals are cleaned when main ends
 
 ```stdout
 run
@@ -1103,7 +1103,7 @@ drop 3
 0
 ```
 
-## 079 — drop: globals are dropped on an early return from main
+## 079 — clean: globals are cleaned on an early return from main
 
 ```stdout
 stop 7
@@ -1118,7 +1118,7 @@ drop 2
 1
 ```
 
-## 080 — drop: globals are dropped when main falls off its end
+## 080 — clean: globals are cleaned when main falls off its end
 
 ```stdout
 end
@@ -1143,7 +1143,7 @@ hello
 0
 ```
 
-## 082 — drop: the old value is dropped when a variable is reassigned
+## 082 — clean: the old value is cleaned when a variable is reassigned
 
 ```stdout
 drop 1
@@ -1273,7 +1273,7 @@ size 10, room 12
 0
 ```
 
-## 091 — drop(x): drops one value now and clears it, does nothing for plain types
+## 091 — clean(x): cleans one value now and clears it, does nothing for plain types
 
 ```stdout
 drop 1
@@ -1286,17 +1286,17 @@ drop 0
 0
 ```
 
-## 092 — drop(x): needs a variable, an attribute or an item
+## 092 — clean(x): needs a variable, an attribute or an item
 
 ```stdout
 ```
 ```stderr
-error: drop takes a variable, an attribute or an item
+error: clean takes a variable, an attribute or an item
 at test.ura:3:5
   |
-3 |     drop(1)
-  |     ^^^^
-help: write it like: drop(list.data[i])
+3 |     clean(1)
+  |     ^^^^^
+help: write it like: clean(list.data[i])
 aborting due to 1 error
 ```
 ```status

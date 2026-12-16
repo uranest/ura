@@ -890,7 +890,7 @@ fn main() i32:
 ## 037 — crazy: ring-buffer queue: full, wrap around, drain
 
 ```ura
-// expect: 242   (first 1 * 100, sum 2 + 3 + 9 = 14 * 10, 2 dropped)
+// expect: 242   (first 1 * 100, sum 2 + 3 + 9 = 14 * 10, 2 cleaned)
 struct Queue:
     items i32[]
     head i32
@@ -915,17 +915,17 @@ fn main() i32:
     q Queue
     q.items = [0, 0, 0]
     q.cap = 3
-    dropped i32 = 0
+    cleaned i32 = 0
     i i32 = 1
     while i <= 5:
-        if !q.put(i): dropped += 1
+        if !q.put(i): cleaned += 1
         i += 1
     first i32 = q.take()
     q.put(9)
     sum i32 = 0
     while q.size > 0:
         sum += q.take()
-    return first * 100 + sum * 10 + dropped
+    return first * 100 + sum * 10 + cleaned
 ```
 
 ---

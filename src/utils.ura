@@ -20,7 +20,7 @@ operator = (left &String, right i8[]):
 operator = (left &String, right &String):
     left = right.data
 
-operator drop (value &String):
+operator clean (value &String):
     free(value.data)
 
 // String to text
@@ -122,7 +122,7 @@ template<T>:
             self.data[self.size] = value
             self.size += 1
 
-        // the items are moved byte by byte, so none is copied or dropped
+        // the items are moved byte by byte, so none is copied or cleaned
         fn reserve(room i32):
             if room <= self.room:
                 return
@@ -139,7 +139,7 @@ template<T>:
             if self.size == 0:
                 return
             self.size -= 1
-            drop(self.data[self.size])
+            clean(self.data[self.size])
 
         fn clear():
             while self.size > 0:
@@ -166,6 +166,6 @@ template<T>:
         i = i + 1
         return True
 
-    operator drop (list &Array<T>):
+    operator clean (list &Array<T>):
         list.clear()
         free(list.data as i8[])

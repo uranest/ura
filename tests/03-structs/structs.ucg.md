@@ -1426,8 +1426,8 @@ fn main() i32:
     t0 = t1
     t2 = attr q, 4 i32
     t2 = 3 i32
-    declare dropped i32
-    dropped = 0 i32
+    declare cleaned i32
+    cleaned = 0 i32
     declare i i32
     i = 1 i32
     while:
@@ -1440,9 +1440,9 @@ fn main() i32:
             t7 = call Queue.put(t5, t6)
             t8 = not t7
         then t8:
-            t9 = load dropped
+            t9 = load cleaned
             t10 = add t9, 1 i32
-            dropped = t10
+            cleaned = t10
         end
         t11 = load i
         t12 = add t11, 1 i32
@@ -1472,7 +1472,7 @@ fn main() i32:
     t26 = load sum
     t27 = mul t26, 10 i32
     t28 = add t25, t27
-    t29 = load dropped
+    t29 = load cleaned
     t30 = add t28, t29
     return t30
 end

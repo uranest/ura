@@ -22,7 +22,7 @@ fn main() i32:
 end
 ```
 
-## 003 — macro: a non-matching branch is dropped before parsing
+## 003 — macro: a non-matching branch is cleaned before parsing
 
 ```ucg
 proto printf(fmt i8[], ...) i32

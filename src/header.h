@@ -315,7 +315,7 @@ enum Type {
     MACRO_URL, MACRO_PATH, MACRO_CMD,
 
     // --- built-ins ---
-    SIZEOF, TYPEOF, DROP, COPY, IS_ZERO, STACK_ALLOC, HEAP_ALLOC, MEMCPY, FREE,
+    SIZEOF, TYPEOF, CLEAN, HOLD, COPY, IS_ZERO, STACK_ALLOC, HEAP_ALLOC, MEMCPY, FREE,
 
     // --- keywords and program info ---
     CAST, FROM, AND_LIT, OR_LIT, SELF, FOR, IN, MODULE,
@@ -326,7 +326,7 @@ enum Type {
     BLOC,
     IF, ELIF, ELSE, THEN, ENDIF,
     LOOP, ENDLOOP, BRK, CNT,
-    MATCH, CASE, DEFAULT, CLEAN,
+    MATCH, CASE, DEFAULT,
 
     // --- error handling ---
     TRY, CATCH, THROW, CHECK,
@@ -501,7 +501,7 @@ struct Node {
 
     expand(Node *, children);
     expand(Node *, params);
-    expand(Node *, drops);
+    expand(Node *, cleans);
 };
 
 struct GlobalUra {
@@ -514,6 +514,7 @@ struct GlobalUra {
     Node *tree;
 
     expand(Node *, scopes);
+    expand(Node *, holds);
     Node *scope;
     expand(Node *, templates);
     expand(char *, instances);
@@ -541,7 +542,6 @@ struct GlobalUcg {
 
     expand(Ucg *, insts);
     expand(Node *, pending);
-    expand(Node *, drops);
     int fn_depth;
     expand(UcgError, errors);
 };
@@ -562,8 +562,8 @@ Node *branch_value(Node *branch);
 Node *cast_vararg(Node *value);
 Node *copy_value(Node *value, Node *type, bool is_return);
 Node *find_child(Node *scope, Type type, char *name);
+Node *find_clean(Node *type);
 Node *find_declare(char *name);
-Node *find_drop(Node *type);
 Node *find_module(Node *path);
 Node *find_named(Type type, char *name);
 Node *find_operator(Type symbol, Node **args, int count);
@@ -574,6 +574,8 @@ Node *find_template(char *name);
 Node *new_addr(Node *arg);
 Node *new_call(Token *token, Node *fn);
 Node *new_cast(Node *value, Node *type);
+Node *new_clean(Node *target);
+Node *new_hold(Node *value);
 Node *new_node(Token *token);
 Node *new_text(Token *token, char *text);
 Node *new_type(Type type, int bits, bool is_uint);
@@ -599,7 +601,6 @@ Ucg *ucg_bloc(Type type, Ucg *base);
 Ucg *ucg_decl(Node *node);
 Ucg *ucg_dest(Node *left);
 Ucg *ucg_fn(char *name, Ucg *ret);
-Ucg *ucg_hold(Node *value);
 Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right);
 Ucg *ucg_new(Type type);
 Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint);
@@ -624,7 +625,7 @@ bool is_parent(Node *type, Node *found);
 bool is_ref_var(Node *id);
 bool llvm_is_float(Value value);
 bool macro_cond(Node *cond);
-bool needs_drop(Node *type);
+bool needs_clean(Node *type);
 bool same_params(Node *left, Node *right);
 bool same_type(Node *left, Node *right);
 bool strchr2(char *str, int to_find);
@@ -708,16 +709,14 @@ void replace_tokens(int at, int end, Token **items, int count);
 void save(char *ext, char *text);
 void symlink2(char *src, char *dest);
 void tokenize_range(int s, int e);
-void ucg_add_drop(Ucg *var, Node *type);
 void ucg_body(Node *node, int start);
-void ucg_drop(Ucg *target, Node *type);
-void ucg_drop_from(int first);
-void ucg_drop_until(Node *until, Ucg *moved);
+void ucg_clean(Ucg *target, Node *type);
 void ucg_end(Ucg *fn);
 void ucg_module(Node *node, char *prefix);
 void ucg_report_errors(void);
 void ura_analyze(Node *node);
 void ura_codegen(Node *node);
+void ura_normalize(Node *node);
 void ura_parse(void);
 void write_file(char *path, char *text);
 bool assert_access(Node *node);
@@ -743,8 +742,8 @@ bool assert_value(Node *value, Token *after);
 bool assert_value_if(Node *node);
 bool holds_struct(Node *seen, Node *outer, Node *inner);
 void assert_attrs(Node *node);
+void assert_clean(Node *node);
 void assert_copy(Node *value, Node *type);
-void assert_drop(Node *node);
 void assert_enum(Node *node);
 void assert_fit(Node *literal, Node *type);
 void assert_jump(Node *node);
