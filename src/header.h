@@ -571,6 +571,7 @@ Node *parse_enum(Node *node);
 Node *parse_expr(int min_op);
 Node *parse_fn(Node *node);
 Node *parse_for(Node *node);
+Node *parse_items(Node *node, Type close, char *msg, char *fix);
 Node *parse_macro_error(Node *node);
 Node *parse_operator(Node *node);
 Node *parse_prime(void);

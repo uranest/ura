@@ -875,19 +875,25 @@ Node *parse_macro_error(Node *node) {
     return node;
 }
 
-Node *parse_call(Node *node) {
-    node->token->type = FN_CALL;
-    next();
-    while (!includes(peek(0)->type, RPARENT, LAST, NULL)) {
+Node *parse_items(Node *node, Type close, char *msg, char *fix) {
+    bool is_call = node->token->type == FN_CALL;
+    while (!includes(peek(0)->type, close, LAST, NULL)) {
         append(node->children, parse_expr(0));
         if (peek(0)->type != COMA)
             break;
         Token *comma = next();
-        if (peek(0)->type == RPARENT)
+        bool cond0 = is_call && peek(0)->type == close;
+        if (cond0)
             assert_error(comma, "expected an argument after ','", "remove the ','");
     }
-    expect(RPARENT, "expected ')' after the arguments", ")");
+    expect(close, msg, fix);
     return node;
+}
+
+Node *parse_call(Node *node) {
+    node->token->type = FN_CALL;
+    next();
+    return parse_items(node, RPARENT, "expected ')' after the arguments", ")");
 }
 
 Node *parse_fn(Node *node) {
@@ -1176,14 +1182,7 @@ Node *parse_prime(void) {
     }
     case LBRACK: {
         token->type = ARRAY_VALUE;
-        while (!includes(peek(0)->type, RBRACK, LAST, NULL)) {
-            append(node->children, parse_expr(0));
-            if (peek(0)->type != COMA)
-                break;
-            next();
-        }
-        expect(RBRACK, "expected ']' after the items", "]");
-        return node;
+        return parse_items(node, RBRACK, "expected ']' after the items", "]");
     }
     case LPARENT: {
         Node *group = parse_expr(0);
@@ -5079,77 +5078,71 @@ char *fmt(char *pattern, ...) {
         while (isdigit(pattern[i]))
             spec[sp_size++] = pattern[i++];
 
-        while (strchr2("hlz", pattern[i]))
-            spec[sp_size++] = pattern[i++];
-
+        char length = 0;
+        while (strchr2("hlz", pattern[i])) {
+            char mod = pattern[i++];
+            if (mod == 'l' && length == 'l')
+                mod = 'L';
+            length = mod;
+        }
         if (pattern[i] == '\0')
             break;
 
         char conv = pattern[i];
+        bool is_int = strchr2("diuxXo", conv);
+        if (is_int) {
+            spec[sp_size++] = 'l';
+            spec[sp_size++] = 'l';
+        }
         spec[sp_size++] = conv;
         spec[sp_size] = '\0';
 
-        bool is_ll = strstr(spec, "ll") != NULL;
-        bool is_l = !is_ll && strchr(spec, 'l') != NULL;
-        bool is_z = strchr(spec, 'z') != NULL;
-        bool is_signed = conv == 'd' || conv == 'i';
-        bool is_unsigned = strchr2("uxXo", conv);
-        bool is_double = strchr2("fFeEgGaA", conv);
-        if (conv == 't') {
-            fputs(to_string(va_arg(ap, Type)), out);
-            continue;
-        }
-        if (conv == 'U') {
-            fucg(out, va_arg(ap, Ucg *));
-            continue;
-        }
-        if (conv == 'T') {
-            ftype(out, va_arg(ap, Node *));
-            continue;
-        }
-        if (conv == 'k') {
-            ftoken(out, va_arg(ap, Token *), 9);
-            continue;
-        }
-        if (conv == 'n') {
-            fnode(out, va_arg(ap, Node *), "", "", -1);
-            continue;
-        }
-        char *string = "";
-        if (conv == 's')
-            string = va_arg(ap, char *);
-        if (string == NULL)
-            string = "(null)";
-        if (conv == 's') {
-            fprintf(out, spec, string);
-            continue;
-        }
-#define arg_as(T)                          \
-    {                                      \
-        fprintf(out, spec, va_arg(ap, T)); \
-        continue;                          \
-    }
         // clang-format off
-        if (conv == 'c') arg_as(int)
-        if (conv == 'p') arg_as(void *)
-        bool cond0 = is_signed && is_ll;
-        if (cond0) arg_as(long long)
-        bool cond1 = is_signed && is_l;
-        if (cond1) arg_as(long)
-        bool cond2 = is_signed && is_z;
-        if (cond2) arg_as(ssize_t)
-        if (is_signed) arg_as(int)
-        bool cond3 = is_unsigned && is_ll;
-        if (cond3) arg_as(unsigned long long)
-        bool cond4 = is_unsigned && is_l;
-        if (cond4) arg_as(unsigned long)
-        bool cond5 = is_unsigned && is_z;
-        if (cond5) arg_as(size_t)
-        if (is_unsigned) arg_as(unsigned)
-        if (is_double) arg_as(double)
-        fputs(spec, out);
+        switch (conv) {
+        case 't': fputs(to_string(va_arg(ap, Type)), out); break;
+        case 'U': fucg(out, va_arg(ap, Ucg *)); break;
+        case 'T': ftype(out, va_arg(ap, Node *)); break;
+        case 'k': ftoken(out, va_arg(ap, Token *), 9); break;
+        case 'n': fnode(out, va_arg(ap, Node *), "", "", -1); break;
+        case 'c': fprintf(out, spec, va_arg(ap, int)); break;
+        case 'p': fprintf(out, spec, va_arg(ap, void *)); break;
+        case 'f': case 'F': case 'e': case 'E':
+        case 'g': case 'G': case 'a': case 'A': {
+            fprintf(out, spec, va_arg(ap, double));
+            break;
+        }
+        case 's': {
+            char *string = va_arg(ap, char *);
+            if (string == NULL)
+                string = "(null)";
+            fprintf(out, spec, string);
+            break;
+        }
+        case 'd': case 'i': {
+            long long number = 0;
+            switch (length) {
+            case 'L': number = va_arg(ap, long long); break;
+            case 'l': number = va_arg(ap, long); break;
+            case 'z': number = va_arg(ap, ssize_t); break;
+            default:  number = va_arg(ap, int); break;
+            }
+            fprintf(out, spec, number);
+            break;
+        }
+        case 'u': case 'x': case 'X': case 'o': {
+            unsigned long long number = 0;
+            switch (length) {
+            case 'L': number = va_arg(ap, unsigned long long); break;
+            case 'l': number = va_arg(ap, unsigned long); break;
+            case 'z': number = va_arg(ap, size_t); break;
+            default:  number = va_arg(ap, unsigned); break;
+            }
+            fprintf(out, spec, number);
+            break;
+        }
+        default: fputs(spec, out); break;
+        }
         // clang-format on
-#undef arg_as
     }
     va_end(ap);
 
