@@ -53,9 +53,13 @@ end
 
 -- Compiles `code` as test.ura in a temporary folder with -oucg -oll, then runs
 -- the program (its stdin is the "// stdin:" lines). Returns
--- { ok, ucg, ll, stdout, stderr, status }: when the compile fails, stderr and
--- status are the compiler's, else the program's.
-local function compile_case(code)
+-- valgrind runs the program a second time to find leaks and bad accesses; absent: no check
+local have_valgrind = base.succeeds("command -v valgrind")
+
+-- { ok, ucg, ll, stdout, stderr, status, leaks }: when the compile fails, stderr and
+-- status are the compiler's, else the program's. With check_leaks, leaks holds the
+-- valgrind report ("" when the run is clean).
+local function compile_case(code, check_leaks)
     local dir = trim((capture("mktemp -d")))
     write_file(dir .. "/test.ura", code)
 
@@ -84,6 +88,17 @@ local function compile_case(code)
         write_file(dir .. "/stdin.txt", table.concat(input))
         result.stdout, result.status = capture(cd .. "./test < stdin.txt 2>err.txt")
         result.stderr = read_file(dir .. "/err.txt") or ""
+    end
+
+    -- only a program that reaches an allocator can leak: the others skip valgrind
+    local allocates = result.ll:match("@malloc") or result.ll:match("@calloc")
+    allocates = allocates or result.ll:match("@realloc") or result.ll:match("@strdup")
+    result.leaks = ""
+    if result.ok and check_leaks and have_valgrind and allocates then
+        local run = "valgrind -q --leak-check=full --errors-for-leak-kinds=definite"
+        run = run .. " --log-file=leaks.txt ./test < stdin.txt >/dev/null 2>&1"
+        capture(cd:gsub("timeout 10", "timeout 60") .. run)
+        result.leaks = read_file(dir .. "/leaks.txt") or ""
     end
 
     os.execute("rm -rf " .. quote(dir))
@@ -362,7 +377,7 @@ local function test_entry(md_path, section, all)
         return false
     end
 
-    local result = compile_case(code)
+    local result = compile_case(code, true)
     local passed = true
     for _, kind in ipairs(RECORDINGS) do
         local recording = find_section(all[kind], section.number)
@@ -372,6 +387,14 @@ local function test_entry(md_path, section, all)
         passed = passed and compare(recorded, fresh, kind, name, link)
     end
     passed = passed and check_run(code, result, name, link)
+
+    -- "// leaks: ok" lets a test that leaks on purpose pass
+    local allowed = code:match("\n// leaks: ok") ~= nil
+    if result.leaks ~= "" and not allowed then
+        red(link .. " " .. name .. " (leaks)")
+        print_failure(result.leaks)
+        passed = false
+    end
 
     if passed then green(link .. " " .. name) end
     return passed

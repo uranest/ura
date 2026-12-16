@@ -94,14 +94,24 @@ fn main() i32:
     declare v Vec<i32>
     t0 = ref v
     call Vec<i32>.init(t0)
+    t1 = ref v
+    call operator.clean(t1)
     return 0 i32
 end
 proto malloc(size u64) i32[]
+proto free(ptr i32[]) void
 fn Vec<i32>.init(self &Vec<i32>) void:
     t0 = load self
     t1 = attr t0, 0 i32
     t2 = call malloc(40 u64)
     t1 = t2
+    return
+end
+fn operator.clean(self &Vec<i32>) void:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    call free(t2)
     return
 end
 ```

@@ -117,10 +117,13 @@ entry:
   %v = alloca %"Vec<i32>", align 8
   store %"Vec<i32>" zeroinitializer, %"Vec<i32>"* %v, align 8
   call void @"Vec<i32>.init"(%"Vec<i32>"* %v)
+  call void @operator.clean(%"Vec<i32>"* %v)
   ret i32 0
 }
 
 declare i32* @malloc(i64)
+
+declare void @free(i32*)
 
 define void @"Vec<i32>.init"(%"Vec<i32>"* %0) {
 entry:
@@ -130,6 +133,17 @@ entry:
   %attr = getelementptr inbounds %"Vec<i32>", %"Vec<i32>"* %self1, i32 0, i32 0
   %1 = call i32* @malloc(i64 40)
   store i32* %1, i32** %attr, align 8
+  ret void
+}
+
+define void @operator.clean(%"Vec<i32>"* %0) {
+entry:
+  %self = alloca %"Vec<i32>"*, align 8
+  store %"Vec<i32>"* %0, %"Vec<i32>"** %self, align 8
+  %self1 = load %"Vec<i32>"*, %"Vec<i32>"** %self, align 8
+  %attr = getelementptr inbounds %"Vec<i32>", %"Vec<i32>"* %self1, i32 0, i32 0
+  %attr2 = load i32*, i32** %attr, align 8
+  call void @free(i32* %attr2)
   ret void
 }
 ```

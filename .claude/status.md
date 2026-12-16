@@ -37,6 +37,13 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - `[]` is no array; reassigning drops the old value; `a & b` is bit and.
 - The language word `drop` is now `clean` (`operator clean`, `clean(x)`); C names too
   (`needs_clean`, `codegen_clean`, token `CLEAN`). Pending tests still say `drop`.
+- Local functions (`fn` inside a fn): a call finds them in the enclosing scopes. Parent
+  variables work: `find_declare` records them in `fn->captures` (`capture`); normalize adds
+  one hidden `&` PARAM per capture, points the IDs at it, adds `&var` to every call, then moves
+  the fn to the top level as `outer.name`. No closures or function values. The user owns the
+  risk when the parent cleans or moves a captured value. Tests 057, 186, 187.
+- `lua config/main.lua tests` also runs valgrind on each program (leaks fail the test;
+  `// leaks: ok` allows one). All suites are leak free.
 - New pass `ura_assert` (analyze -> assert -> normalize), in `assert.c`: one switch over the
   finished tree. It holds the checks that only read the tree: enum, unique, struct size,
   `pub`, `operator clean`, return, break/continue, `default` last, bool conditions, array
@@ -58,7 +65,7 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
   only prints.
 - LLVM features report: `LLVM_RAPPORT.md`.
 - Compiler crashes from the pending tests are fixed.
-- All suites pass except one nested-function test in `01-basics` (expected until M11).
+- All suites pass.
 - M7 (core lib: Array, String, io, memory) is parked.
 
 ## Open problems
@@ -94,7 +101,9 @@ only, only behind `&`, exact match wins). Design agreed, waiting for "go":
 - 3a: `parse_from` saves the first parent name in a new Token field `parent`;
   `is_parent(type, found)` walks that chain; `fits_types` accepts it after no exact match;
   `convert_args` adds `new_cast` (pointer bitcast).
-- 3b: dropping a child also calls the parent's `operator clean` (child first, then parent).
+- 3b done: dropping a child also calls each parent's `operator clean` (child first, then
+  parent, then grandparent; `find_parent`). Test 097. `from Array<char>` (with `<>`) is not
+  parsed yet: `parse_from` reads only plain names.
 - Why: operators are declared outside the struct, so `struct Text from Array<char>` today
   gets fields and methods but no `[]`, `=`, `in` or `clean` (leaks 4 bytes in valgrind).
 - Pending 036 (`from` with core `Array`) waits for step 3 and the `core` package.

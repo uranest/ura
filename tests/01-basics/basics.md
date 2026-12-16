@@ -186,6 +186,8 @@
 - 183 — float: a compound bitwise operator is rejected
 - 184 — functions: return at top level
 - 185 — operator: & between two values is bit and, alone it is an address
+- 186 — function: a local function changes the variables of its parent, also nested and recursive
+- 187 — function: a local function uses a parent struct and a function declared after main
 
 ---
 
@@ -2803,5 +2805,61 @@ fn main() i32:
     printf($"addr {read(&b) & 3}\n")
     printf($"nested {a & b & 3}\n")
     return a & b
+```
+
+---
+
+## 186 — function: a local function changes the variables of its parent, also nested and recursive
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+fn main() i32:
+    count i32 = 0
+    fn bump(n i32):
+        count += n
+        if n > 1:
+            bump(n - 1)
+    fn twice() i32:
+        fn inner() i32:
+            return count * 2
+        return inner()
+    bump(3)
+    printf("%d %d\n", count, twice())
+    return 0
+```
+
+---
+
+## 187 — function: a local function uses a parent struct and a function declared after main
+
+```ura
+proto printf(fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[])
+
+struct Tag:
+    id i32
+    data i8[]
+
+operator clean (value &Tag):
+    printf("clean %d\n", value.id)
+    free(value.data)
+
+fn main() i32:
+    t Tag
+    t.id = 5
+    t.data = calloc(8, 1)
+    total i32 = 0
+    fn add(n i32) i32:
+        t.id += n
+        total += t.id
+        return total
+    show()
+    printf("%d %d\n", add(1), add(2))
+    return 0
+
+fn show():
+    printf("show\n")
 ```
 

@@ -494,6 +494,7 @@ struct Node {
     expand(Node *, children);
     expand(Node *, params);
     expand(Node *, cleans);
+    expand(Node *, captures);
 };
 
 struct GlobalUra {
@@ -553,14 +554,16 @@ Node *analyze_copy(Node *value, Node *type, bool is_return);
 Node *analyze_operator_text(Token *token, Node *first);
 Node *bool_type(void);
 Node *branch_value(Node *branch);
+Node *capture(int at, Node *found);
 Node *cast_vararg(Node *value);
 Node *find_child(Node *scope, Type type, char *name);
-Node *find_clean(Node *type);
+Node *find_clean(Node *owner);
 Node *find_declare(char *name);
 Node *find_fn(Node *scope, Type symbol, char *name, Node **args, int count);
 Node *find_module(Node *path);
 Node *find_named(Type type, char *name);
 Node *find_owner(Node *call);
+Node *find_parent(Node *owner);
 Node *find_scope(Type type);
 Node *find_template(char *name);
 Node *new_addr(Node *arg);

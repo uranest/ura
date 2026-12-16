@@ -1364,3 +1364,16 @@ aborting due to 1 error
 1
 ```
 
+## 097 — struct: dropping a child also cleans its parents, child first
+
+```stdout
+clean Base 1
+clean Kid 8
+clean Base 7
+```
+```stderr
+```
+```status
+0
+```
+

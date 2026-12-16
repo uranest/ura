@@ -98,6 +98,7 @@
 - 094 — struct: from a struct that doesn't exist
 - 095 — struct: can't inherit itself
 - 096 — struct: two structs that take from each other
+- 097 — struct: dropping a child also cleans its parents, child first
 
 ---
 
@@ -2464,6 +2465,41 @@ struct B from A:
     y i32
 
 fn main() i32:
+    return 0
+```
+
+---
+
+## 097 — struct: dropping a child also cleans its parents, child first
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Base:
+    id i32
+
+operator clean (self &Base):
+    printf("clean Base %d\n", self.id)
+
+struct Kid from Base:
+    n i32
+
+operator clean (self &Kid):
+    printf("clean Kid %d\n", self.n)
+
+struct Baby from Kid:
+    m i32
+
+struct Plain from Base:
+    p i32
+
+fn main() i32:
+    k Baby
+    k.id = 7
+    k.n = 8
+    k.m = 9
+    p Plain
+    p.id = 1
     return 0
 ```
 

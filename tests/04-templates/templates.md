@@ -104,11 +104,15 @@ fn main() i32:
 ```ura
 template<T>:
     proto malloc(size u64) T[]
+    proto free(ptr T[])
 
     struct Vec:
         arr T[]
         fn init():
             self.arr = malloc(40)
+
+    operator clean (self &Vec<T>):
+        free(self.arr)
 
 fn main() i32:
     v Vec<i32>

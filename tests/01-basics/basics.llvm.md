@@ -1954,6 +1954,16 @@ entry:
 ## 057 — function: function inside a function
 
 ```llvm
+define i32 @main() {
+entry:
+  %0 = call i32 @main.help()
+  ret i32 %0
+}
+
+define i32 @main.help() {
+entry:
+  ret i32 7
+}
 ```
 
 ## 058 — function: calling function before declaration
@@ -3971,5 +3981,151 @@ declare i32 @snprintf(i8*, i64, i8*, ...)
 declare i8* @malloc(i64)
 
 declare void @free(i8*)
+```
+
+## 186 — function: a local function changes the variables of its parent, also nested and recursive
+
+```llvm
+@str = private global [7 x i8] c"%d %d\0A\00"
+
+declare i32 @printf(i8*, ...)
+
+define i32 @main() {
+entry:
+  %count = alloca i32, align 4
+  store i32 0, i32* %count, align 4
+  call void @main.bump(i32 3, i32* %count)
+  %count1 = load i32, i32* %count, align 4
+  %0 = call i32 @main.twice(i32* %count)
+  %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str, i32 0, i32 0), i32 %count1, i32 %0)
+  ret i32 0
+}
+
+define void @main.bump(i32 %0, i32* %1) {
+entry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %count = alloca i32*, align 8
+  store i32* %1, i32** %count, align 8
+  %count1 = load i32*, i32** %count, align 8
+  %n2 = load i32, i32* %n, align 4
+  %count3 = load i32, i32* %count1, align 4
+  %2 = add i32 %count3, %n2
+  store i32 %2, i32* %count1, align 4
+  %n4 = load i32, i32* %n, align 4
+  %3 = icmp sgt i32 %n4, 1
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %entry
+  %n5 = load i32, i32* %n, align 4
+  %4 = sub i32 %n5, 1
+  %count6 = load i32*, i32** %count, align 8
+  call void @main.bump(i32 %4, i32* %count6)
+  br label %end
+
+end:                                              ; preds = %then, %entry
+  ret void
+}
+
+define i32 @main.twice(i32* %0) {
+entry:
+  %count = alloca i32*, align 8
+  store i32* %0, i32** %count, align 8
+  %count1 = load i32*, i32** %count, align 8
+  %1 = call i32 @main.twice.inner(i32* %count1)
+  ret i32 %1
+}
+
+define i32 @main.twice.inner(i32* %0) {
+entry:
+  %count = alloca i32*, align 8
+  store i32* %0, i32** %count, align 8
+  %count1 = load i32*, i32** %count, align 8
+  %count2 = load i32, i32* %count1, align 4
+  %1 = mul i32 %count2, 2
+  ret i32 %1
+}
+```
+
+## 187 — function: a local function uses a parent struct and a function declared after main
+
+```llvm
+%Tag = type { i32, i8* }
+
+@str = private global [10 x i8] c"clean %d\0A\00"
+@str.1 = private global [7 x i8] c"%d %d\0A\00"
+@str.2 = private global [6 x i8] c"show\0A\00"
+
+declare i32 @printf(i8*, ...)
+
+declare i8* @calloc(i64, i64)
+
+declare void @free(i8*)
+
+define void @operator.clean(%Tag* %0) {
+entry:
+  %value = alloca %Tag*, align 8
+  store %Tag* %0, %Tag** %value, align 8
+  %value1 = load %Tag*, %Tag** %value, align 8
+  %attr = getelementptr inbounds %Tag, %Tag* %value1, i32 0, i32 0
+  %attr2 = load i32, i32* %attr, align 4
+  %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str, i32 0, i32 0), i32 %attr2)
+  %value3 = load %Tag*, %Tag** %value, align 8
+  %attr4 = getelementptr inbounds %Tag, %Tag* %value3, i32 0, i32 1
+  %attr5 = load i8*, i8** %attr4, align 8
+  call void @free(i8* %attr5)
+  ret void
+}
+
+define i32 @main() {
+entry:
+  %t = alloca %Tag, align 8
+  store %Tag zeroinitializer, %Tag* %t, align 8
+  %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
+  store i32 5, i32* %attr, align 4
+  %attr1 = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 1
+  %0 = call i8* @calloc(i64 8, i64 1)
+  store i8* %0, i8** %attr1, align 8
+  %total = alloca i32, align 4
+  store i32 0, i32* %total, align 4
+  call void @show()
+  %1 = call i32 @main.add(i32 1, %Tag* %t, i32* %total)
+  %2 = call i32 @main.add(i32 2, %Tag* %t, i32* %total)
+  %3 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.1, i32 0, i32 0), i32 %1, i32 %2)
+  call void @operator.clean(%Tag* %t)
+  ret i32 0
+}
+
+define void @show() {
+entry:
+  %0 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.2, i32 0, i32 0))
+  ret void
+}
+
+define i32 @main.add(i32 %0, %Tag* %1, i32* %2) {
+entry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %t = alloca %Tag*, align 8
+  store %Tag* %1, %Tag** %t, align 8
+  %total = alloca i32*, align 8
+  store i32* %2, i32** %total, align 8
+  %t1 = load %Tag*, %Tag** %t, align 8
+  %attr = getelementptr inbounds %Tag, %Tag* %t1, i32 0, i32 0
+  %n2 = load i32, i32* %n, align 4
+  %attr3 = load i32, i32* %attr, align 4
+  %3 = add i32 %attr3, %n2
+  store i32 %3, i32* %attr, align 4
+  %total4 = load i32*, i32** %total, align 8
+  %t5 = load %Tag*, %Tag** %t, align 8
+  %attr6 = getelementptr inbounds %Tag, %Tag* %t5, i32 0, i32 0
+  %attr7 = load i32, i32* %attr6, align 4
+  %total8 = load i32, i32* %total4, align 4
+  %4 = add i32 %total8, %attr7
+  store i32 %4, i32* %total4, align 4
+  %total9 = load i32*, i32** %total, align 8
+  %total10 = load i32, i32* %total9, align 4
+  ret i32 %total10
+}
 ```
 

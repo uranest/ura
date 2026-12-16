@@ -1512,6 +1512,13 @@ end
 ## 057 — function: function inside a function
 
 ```ucg
+fn main() i32:
+    t0 = call main.help()
+    return t0
+end
+fn main.help() i32:
+    return 7 i32
+end
 ```
 
 ## 058 — function: calling function before declaration
@@ -3177,6 +3184,120 @@ fn main() i32:
     t33 = load b
     t34 = and t32, t33
     return t34
+end
+```
+
+## 186 — function: a local function changes the variables of its parent, also nested and recursive
+
+```ucg
+proto printf(fmt i8[], ...) i32
+fn main() i32:
+    declare count i32
+    count = 0 i32
+    t0 = ref count
+    call main.bump(3 i32, t0)
+    t1 = array "%d %d\n"
+    t2 = load count
+    t3 = ref count
+    t4 = call main.twice(t3)
+    t5 = call printf(t1, t2, t4)
+    return 0 i32
+end
+fn main.bump(n i32, count &i32) void:
+    t0 = load count
+    t1 = load n
+    t2 = load t0
+    t3 = add t2, t1
+    t0 = t3
+    if:
+        t4 = load n
+        t5 = gt t4, 1 i32
+    then t5:
+        t6 = load n
+        t7 = sub t6, 1 i32
+        t8 = load count
+        t9 = ref t8
+        call main.bump(t7, t9)
+    end
+    return
+end
+fn main.twice(count &i32) i32:
+    t0 = load count
+    t1 = ref t0
+    t2 = call main.twice.inner(t1)
+    return t2
+end
+fn main.twice.inner(count &i32) i32:
+    t0 = load count
+    t1 = load t0
+    t2 = mul t1, 2 i32
+    return t2
+end
+```
+
+## 187 — function: a local function uses a parent struct and a function declared after main
+
+```ucg
+struct Tag(id i32, data i8[])
+proto printf(fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+fn operator.clean(value &Tag) void:
+    t0 = array "clean %d\n"
+    t1 = load value
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    t5 = load value
+    t6 = attr t5, 1 i32
+    t7 = load t6
+    call free(t7)
+    return
+end
+fn main() i32:
+    declare t Tag
+    t0 = attr t, 0 i32
+    t0 = 5 i32
+    t1 = attr t, 1 i32
+    t2 = call calloc(8 u64, 1 u64)
+    t1 = t2
+    declare total i32
+    total = 0 i32
+    call show()
+    t3 = array "%d %d\n"
+    t4 = ref t
+    t5 = ref total
+    t6 = call main.add(1 i32, t4, t5)
+    t7 = ref t
+    t8 = ref total
+    t9 = call main.add(2 i32, t7, t8)
+    t10 = call printf(t3, t6, t9)
+    t11 = ref t
+    call operator.clean(t11)
+    return 0 i32
+end
+fn show() void:
+    t0 = array "show\n"
+    t1 = call printf(t0)
+    return
+end
+fn main.add(n i32, t &Tag, total &i32) i32:
+    t0 = load t
+    t1 = attr t0, 0 i32
+    t2 = load n
+    t3 = load t1
+    t4 = add t3, t2
+    t1 = t4
+    t5 = load total
+    t6 = load t
+    t7 = attr t6, 0 i32
+    t8 = load t7
+    t9 = load t5
+    t10 = add t9, t8
+    t5 = t10
+    t11 = load total
+    t12 = load t11
+    return t12
 end
 ```
 

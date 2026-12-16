@@ -3364,3 +3364,51 @@ end
 ```ucg
 ```
 
+## 097 — struct: dropping a child also cleans its parents, child first
+
+```ucg
+struct Base(id i32)
+struct Kid(id i32, n i32)
+struct Baby(id i32, n i32, m i32)
+struct Plain(id i32, p i32)
+proto printf(fmt i8[], ...) i32
+fn operator.clean(self &Base) void:
+    t0 = array "clean Base %d\n"
+    t1 = load self
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn operator.clean(self &Kid) void:
+    t0 = array "clean Kid %d\n"
+    t1 = load self
+    t2 = attr t1, 1 i32
+    t3 = load t2
+    t4 = call printf(t0, t3)
+    return
+end
+fn main() i32:
+    declare k Baby
+    t0 = attr k, 0 i32
+    t0 = 7 i32
+    t1 = attr k, 1 i32
+    t1 = 8 i32
+    t2 = attr k, 2 i32
+    t2 = 9 i32
+    declare p Plain
+    t3 = attr p, 0 i32
+    t3 = 1 i32
+    t4 = ref p
+    t5 = cast t4 to &Base
+    call operator.clean(t5)
+    t6 = ref k
+    t7 = cast t6 to &Kid
+    call operator.clean(t7)
+    t8 = ref k
+    t9 = cast t8 to &Base
+    call operator.clean(t9)
+    return 0 i32
+end
+```
+

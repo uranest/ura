@@ -26,3 +26,10 @@ the file with a placeholder section holding the last number, copy, then remove i
 - C prototypes use the real C signedness: `strlen` returns `u64`, `malloc` and `write`
   sizes are `u64`. Check each one against the C header.
 - No implicit anything except lossless integer widening.
+
+## Leaks
+
+- `tests` runs a program that calls `malloc`, `calloc`, `realloc` or `strdup` a second
+  time under valgrind and fails the test on a definite leak or a bad access. `record` does not. Valgrind missing: no check.
+- Write test programs that free what they allocate (`operator clean`). A test that leaks on
+  purpose gets a line `// leaks: ok`.

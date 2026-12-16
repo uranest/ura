@@ -1809,6 +1809,23 @@ Node *find_scope(Type type) {
     return NULL;
 }
 
+Node *capture(int at, Node *found) {
+    bool is_global = ura.scopes[at]->token->type == MODULE;
+    if (is_global)
+        return found;
+    for (int i = ura.scopes_count - 1; i > at; i--) {
+        Node *fn = ura.scopes[i];
+        if (fn->token->type != FN_DEC)
+            continue;
+        bool is_new = true;
+        for (int j = 0; j < fn->captures_count; j++)
+            is_new = is_new && fn->captures[j] != found;
+        if (is_new)
+            append(fn->captures, found);
+    }
+    return found;
+}
+
 Node *find_declare(char *name) {
     for (int i = ura.scopes_count - 1; i >= 0; i--) {
         Node *scope = ura.scopes[i];
@@ -1818,7 +1835,7 @@ Node *find_declare(char *name) {
             for (int j = 0; j < scope->params_count; j++) {
                 Node *param = scope->params[j];
                 if (strcmp2(param->token->name, name))
-                    return param;
+                    return capture(i, param);
             }
         }
         for (int j = 0; j < scope->children_count; j++) {
@@ -1828,7 +1845,7 @@ Node *find_declare(char *name) {
             bool is_same = child->token->type == DECLARE;
             bool cond0 = is_same && strcmp2(child->token->name, name);
             if (cond0)
-                return child;
+                return capture(i, child);
         }
     }
     return find_child(ura.tree, DECLARE, name);
@@ -1845,6 +1862,13 @@ Node *find_child(Node *scope, Type type, char *name) {
     return NULL;
 }
 
+Node *find_parent(Node *owner) {
+    Node *parent = NULL;
+    if (owner->token->parent)
+        parent = find_named(STRUCT, owner->token->parent);
+    return parent;
+}
+
 bool is_parent(Node *type, Node *found) {
     bool is_none = type == NULL || found == NULL;
     bool is_struct = !is_none && type->token->type == STRUCT;
@@ -1854,14 +1878,11 @@ bool is_parent(Node *type, Node *found) {
         return false;
     Node *owner = found->declared;
     while (true) {
-        bool cond1 = owner && owner->token->parent;
+        owner = find_parent(owner);
+        bool cond1 = owner && owner != type->declared;
         if (!cond1) break;
-        owner = find_named(STRUCT, owner->token->parent);
-        bool cond2 = owner && owner == type->declared;
-        if (cond2)
-            return true;
     }
-    return false;
+    return owner != NULL;
 }
 
 bool fits_child(Node *type, Node *found, bool takes_value) {
@@ -1944,10 +1965,10 @@ Node *find_owner(Node *call) {
         bool cond0 = i >= 0 && !token->is_method;
         if (!cond0) break;
         Node *scope = ura.scopes[i];
-        bool is_module = scope->token->type == MODULE;
+        bool is_local = scope->token->type != STRUCT;
         Node **args = call->children;
         int count = call->children_count;
-        bool cond1 = is_module && find_fn(scope, NONE, token->name, args, count);
+        bool cond1 = is_local && find_fn(scope, NONE, token->name, args, count);
         if (cond1)
             return scope;
     }
@@ -2422,6 +2443,11 @@ void ura_analyze(Node *node) {
         enter_scope(node);
         for (int i = 0; i < node->params_count; i++)
             node->params[i]->value_type = node->params[i]->data_type;
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            if (includes(child->token->type, FN_DEC, PROTO, NULL))
+                analyze_fn(child);
+        }
         for (int i = 0; i < node->children_count; i++)
             ura_analyze(node->children[i]);
         exit_scope();
@@ -2867,11 +2893,38 @@ void ura_normalize(Node *node) {
             node->left = new_hold(node->left);
         break;
     }
+    case ID: {
+        Node *fn = find_scope(FN_DEC);
+        if (fn == NULL)
+            break;
+        int hidden = fn->params_count - fn->captures_count;
+        for (int i = 0; i < fn->captures_count; i++) {
+            if (fn->captures[i] == node->declared)
+                node->declared = fn->params[hidden + i];
+        }
+        break;
+    }
     case FN_CALL: case FORMAT: case ARRAY_VALUE: case COPY: case CLEAN: {
         for (int i = 0; i < node->children_count; i++)
             ura_normalize(node->children[i]);
         if (kind == FORMAT)
             append(ura.holds, node);
+        Node *callee = NULL;
+        if (kind == FN_CALL)
+            callee = node->declared;
+        int captured = 0;
+        if (callee)
+            captured = callee->captures_count;
+        for (int i = 0; i < captured; i++) {
+            Node *decl = callee->captures[i];
+            Node *id = new_node(copy_token(decl->token, ID));
+            id->declared = decl;
+            id->value_type = decl->value_type;
+            if (decl->value_type->token->type == REF)
+                id->value_type = decl->value_type->data_type;
+            ura_normalize(id);
+            append(node->children, new_addr(id));
+        }
         break;
     }
     case MATCH: {
@@ -2914,6 +2967,21 @@ void ura_normalize(Node *node) {
                 ura_normalize(node->params[i]);
         }
         enter_scope(node);
+        int captured = 0;
+        if (kind == FN_DEC)
+            captured = node->captures_count;
+        for (int i = 0; i < captured; i++) {
+            Node *decl = node->captures[i];
+            Node *type = decl->value_type;
+            if (type->token->type != REF) {
+                type = new_type(REF, 0, false);
+                type->data_type = decl->value_type;
+            }
+            Node *param = new_node(copy_token(decl->token, PARAM));
+            param->data_type = type;
+            param->value_type = type;
+            append(node->params, param);
+        }
         for (int i = 0; ; i++) {
             bool cond4 = kind == FN_DEC && i < node->params_count;
             if (!cond4) break;
@@ -2928,6 +2996,18 @@ void ura_normalize(Node *node) {
             if (!cond5) break;
             int before = ura.holds_count;
             Node *child = node->children[i];
+            if (includes(child->token->type, FN_DEC, PROTO, NULL)) {
+                Node *outer = find_scope(FN_DEC);
+                char *name = fmt("%s.%s", outer->token->name, child->token->name);
+                if (child->token->type == FN_DEC)
+                    child->token->name = name;
+                append(ura.tree->children, child);
+                for (int k = i; k + 1 < node->children_count; k++)
+                    node->children[k] = node->children[k + 1];
+                node->children_count--;
+                i--;
+                continue;
+            }
             ura_normalize(child);
             bool is_call = child->token->type == FN_CALL && child->value_type;
             bool cond6 = is_call && needs_clean(child->value_type);
@@ -3155,15 +3235,14 @@ Ucg *codegen_dest(Node *left) {
     // clang-format on
 }
 
-Node *find_clean(Node *type) {
+Node *find_clean(Node *owner) {
     for (int i = 0; i < ura.tree->children_count; i++) {
         Node *fn = ura.tree->children[i];
         bool is_clean = fn->token->type == FN_DEC && fn->token->op == CLEAN;
         bool cond0 = !is_clean || fn->params_count != 1;
         if (cond0)
             continue;
-        Node *owner = fn->params[0]->data_type->data_type;
-        if (same_type(owner, type))
+        if (fn->params[0]->data_type->data_type->declared == owner)
             return fn;
     }
     return NULL;
@@ -3172,8 +3251,10 @@ Node *find_clean(Node *type) {
 bool needs_clean(Node *type) {
     if (type->token->type != STRUCT)
         return false;
-    if (find_clean(type))
-        return true;
+    for (Node *up = type->declared; up; up = find_parent(up)) {
+        if (find_clean(up))
+            return true;
+    }
     for (int i = 0; i < type->declared->children_count; i++) {
         Node *attr = type->declared->children[i];
         bool cond0 = attr->token->type == DECLARE && needs_clean(attr->data_type);
@@ -3188,9 +3269,15 @@ void codegen_clean(Ucg *target, Node *type) {
         ucg_inst(FREE, NULL, target, NULL);
         return;
     }
-    Node *clean = find_clean(type);
-    if (clean) {
+    for (Node *up = type->declared; up; up = find_parent(up)) {
+        Node *clean = find_clean(up);
+        if (clean == NULL)
+            continue;
         Ucg *self = ucg_inst(ADDR, NULL, target, NULL);
+        if (up != type->declared) {
+            Ucg *to = codegen_type_of(clean->params[0]->data_type);
+            self = ucg_inst(CAST, NULL, self, to);
+        }
         Ucg *call = ucg_inst(FN_CALL, NULL, clean->token->ucg, NULL);
         append(call->args, self);
     }

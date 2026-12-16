@@ -4326,3 +4326,62 @@ declare void @free(i8*)
 ```llvm
 ```
 
+## 097 — struct: dropping a child also cleans its parents, child first
+
+```llvm
+%Base = type { i32 }
+%Kid = type { i32, i32 }
+%Baby = type { i32, i32, i32 }
+%Plain = type { i32, i32 }
+
+@str = private global [15 x i8] c"clean Base %d\0A\00"
+@str.2 = private global [14 x i8] c"clean Kid %d\0A\00"
+
+declare i32 @printf(i8*, ...)
+
+define void @operator.clean(%Base* %0) {
+entry:
+  %self = alloca %Base*, align 8
+  store %Base* %0, %Base** %self, align 8
+  %self1 = load %Base*, %Base** %self, align 8
+  %attr = getelementptr inbounds %Base, %Base* %self1, i32 0, i32 0
+  %attr2 = load i32, i32* %attr, align 4
+  %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([15 x i8], [15 x i8]* @str, i32 0, i32 0), i32 %attr2)
+  ret void
+}
+
+define void @operator.clean.1(%Kid* %0) {
+entry:
+  %self = alloca %Kid*, align 8
+  store %Kid* %0, %Kid** %self, align 8
+  %self1 = load %Kid*, %Kid** %self, align 8
+  %attr = getelementptr inbounds %Kid, %Kid* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.2, i32 0, i32 0), i32 %attr2)
+  ret void
+}
+
+define i32 @main() {
+entry:
+  %k = alloca %Baby, align 8
+  store %Baby zeroinitializer, %Baby* %k, align 4
+  %attr = getelementptr inbounds %Baby, %Baby* %k, i32 0, i32 0
+  store i32 7, i32* %attr, align 4
+  %attr1 = getelementptr inbounds %Baby, %Baby* %k, i32 0, i32 1
+  store i32 8, i32* %attr1, align 4
+  %attr2 = getelementptr inbounds %Baby, %Baby* %k, i32 0, i32 2
+  store i32 9, i32* %attr2, align 4
+  %p = alloca %Plain, align 8
+  store %Plain zeroinitializer, %Plain* %p, align 4
+  %attr3 = getelementptr inbounds %Plain, %Plain* %p, i32 0, i32 0
+  store i32 1, i32* %attr3, align 4
+  %0 = bitcast %Plain* %p to %Base*
+  call void @operator.clean(%Base* %0)
+  %1 = bitcast %Baby* %k to %Kid*
+  call void @operator.clean.1(%Kid* %1)
+  %2 = bitcast %Baby* %k to %Base*
+  call void @operator.clean(%Base* %2)
+  ret i32 0
+}
+```
+

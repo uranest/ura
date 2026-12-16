@@ -562,16 +562,9 @@ Y N
 ```stdout
 ```
 ```stderr
-error: undeclared function 'help'
-at test.ura:5:12
-  |
-5 |     return help()
-  |            ^^^^
-help: declare it first, like: fn help() i32:
-aborting due to 1 error
 ```
 ```status
-1
+7
 ```
 
 ## 058 — function: calling function before declaration
@@ -2440,5 +2433,29 @@ nested 1
 ```
 ```status
 1
+```
+
+## 186 — function: a local function changes the variables of its parent, also nested and recursive
+
+```stdout
+6 12
+```
+```stderr
+```
+```status
+0
+```
+
+## 187 — function: a local function uses a parent struct and a function declared after main
+
+```stdout
+show
+6 14
+clean 8
+```
+```stderr
+```
+```status
+0
 ```
 
