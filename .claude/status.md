@@ -1,4 +1,4 @@
-# Status (2026-12-16)
+# Status (2026-12-16, evening)
 
 ## Goal
 
@@ -14,6 +14,8 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 | M6 | `use`, `mod`, `link`, `@if` macros, `ura::line`, templates, `sizeof`, `typeof` |
 | M8 | enum, match, operators on structs, `for x in v` |
 | M9 | `operator clean`, `operator =`, copy and move, `pub fn` + `::`, globals dropped |
+| M13 | packages: `use "@/name"`, `ura.lock`, `ura install / update / remove / list` |
+| spec | `spec` (tagged union), build, `match` with names, clean of the stored case |
 
 - Floats work: literals, math, compare, negate, casts, `...` argument promotion.
 - The backend follows `old.c`: `llvm_op` with four tables, `ucg_op` as the builder.
@@ -77,7 +79,27 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 
 - Libs: `ura-libs/<name>/` holds real files (only `core` for now). `make dev` links each one
   to `~/.ura/deps/<name>` (`_ura_link_libs` in `config/config.sh`), so `use "@/core"` reads
-  them. Later each folder moves to its own repo with its history. Next: `ura.lock`.
+  them. Later each folder moves to its own repo with its history (GitHub org `uranest`).
+- Packages: `ura.lock` next to the first file, one line per package
+  (`dep <name> <version> <url> <commit>`), read once into `ura.locks`. Packages live in
+  `~/.ura/deps/<name>@<version>`. `ura -help` explains everything with examples, in color.
+- Struct literals `{x: 1, y: 2}` (or `{x = 1}`): the type comes from the place
+  (`set_literal_type`), missing attributes are 0, a hidden `attr` variable is filled.
+- Every `alloca` goes to the top of its fn (`llvm_alloc`, from `old.c`): a variable in a
+  loop no longer grows the stack each pass.
+- `&&` / `||` and `and` / `or` are one token each (`AND`, `OR`); errors print what was
+  written. `fn f() void:` is the same as `fn f():` (`ret_type` NULL).
+- `Array<T>` has `size()` too (same number as `.size`).
+- `spec` (errors and "no value" are values, no try/catch, no null for ura values):
+  `spec Age: ok(value i32), empty()`. Each case is written like a fn and built like a
+  call: `Age::ok(5)`. Layout `{ i32 tag, [n x word] room }`, the room sized and aligned by
+  the biggest case (LLVM data layout). `match a: case ok(v):` tests the tag; names are refs
+  into the value (no copy); a match may leave cases out. A spec cleans only the case it
+  holds (`codegen_clean_spec`); copying one whose case needs a clean is an error. No
+  `Result`, `Option` or `?`: each fn declares its own spec (user's choice). Tests 101-119 in
+  `07-language`. try/catch/throw are removed.
+- Pending sweep: 454 of 702 pending tests moved or dropped as duplicates (scanner in the
+  session scratchpad: compile each entry, check `// error`, `// stdout`, `// expect`).
 
 ## Open problems
 
@@ -98,27 +120,26 @@ Deep error checks are for later (features come first).
 
 - Autosync on logout commits everything, also `src/main`, `src/main.ura`, `src/main.ll`,
   `src/main.ucg`, `src/main.ast`. Unstage them before a real commit.
-- Nothing of the `from` work is committed yet (the 2026-12-14 autosync commits were reset
-  locally to `0c40228`; `origin/dev` still has them, so the next push needs
-  `--force-with-lease` after the user agrees).
+- `dev` history was rewritten (2026-12-16) to remove the `created:` / `updated:` header
+  lines. `origin/dev` still has the old history: the next push needs `--force-with-lease`
+  after the user agrees. Backup: `/goinfre/mhrima/ura-history/dev-before-header-clean.bundle`.
+- A change in `ura-libs/core` changes the recorded ucg / LLVM of every test that uses core:
+  re-record and check that only lines were added.
+- Two structs with the same name (one in core, one in the program) give no error: analyze
+  takes the first one found.
+- `opt-12 -verify -disable-output file.ll` finds bad IR when LLVM crashes in its passes.
 
 ## Next
 
-Features first. Most pending tests use `use "@/core"`; `ura-libs/core` now holds the
-first part of it (`Array`, `String`, `io`). `math`, `posix`, `graphics` are still empty.
+Features first. Options the user listed:
 
-Now: `from` steps 1 to 3b are done (parent passes behind `&`, child clean calls the parent
-clean). `from Array<char>` (with `<>`) parses with `use "@/core"`.
-`String` is now `struct String from Array<char>` (own `push`, `pop`, `=`).
+1. Error for a struct name used twice (core and program).
+2. Infer the type of struct literals and spec cases in more places.
+3. Pending sweep again (248 left; `m12/try.md` uses try/catch: rewrite with `spec` or
+   delete). The pending files still say `drop` in places; struct tests use the old Array
+   names (`count`, `cap`, `append`).
+4. Memory builtins redesign: they return a spec.
 
-Later: `String` inherits from `Array<char>` (`struct String from Array<char>`; needs its
-own push that keeps the trailing 0 for C), then struct literals `{ x: 1 }`.
-
-Then: M10 try/catch/throw with the memory redesign, M11 builtins and function values,
-M12 CLI and optimize, M12b VS Code extension, M13 dependencies, M14 remove `old.c`.
-
-Wait for M13 (`ura.lock`):
-- the `-help` text still describes `ura.conf` and `ura deps`;
-- the check for a `link` library that is not installed, which likely goes through `ura.lock`.
-
-392 tests are still in `tests/pending`; most need the core library.
+Later: M11 builtins and function values (`FN_TYPE`), sized arrays `i32[5]`
+(`STACK_ALLOC`), `argc` / `argv`, `ura run` / `ura init`, M12 CLI and optimize,
+M14 remove `old.c`.

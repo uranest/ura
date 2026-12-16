@@ -747,7 +747,6 @@ bool assert_value(Node *value, Token *after);
 bool assert_value_if(Node *node);
 bool holds_struct(Node *seen, Node *outer, Node *inner);
 void assert_attrs(Node *node);
-void assert_cases(Node *node, Node *spec);
 void assert_copy(Node *value, Node *type);
 void assert_fit(Node *literal, Node *type);
 void assert_operation(Node *node);
