@@ -317,8 +317,6 @@ enum Flag {
     NAME(IF) NAME(ELIF) NAME(ELSE) NAME(THEN) NAME(ENDIF) \
     NAME(LOOP) NAME(ENDLOOP) NAME(BRK) NAME(CNT) \
     NAME(MATCH) NAME(CASE) NAME(DEFAULT) \
-    /*  error handling  */ \
-    NAME(TRY) NAME(CATCH) NAME(THROW) NAME(CHECK) \
     /*  markers  */ \
     NAME(END) \
     NAME(LAST)

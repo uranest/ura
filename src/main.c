@@ -83,8 +83,6 @@ Keyword keywords[] = {
     { "match",    { .type = MATCH } },
     { "case",     { .type = CASE } },    { "default",  { .type = DEFAULT } },
     { "return",   { .type = RETURN } },
-    { "try",      { .type = TRY } },     { "catch",    { .type = CATCH } },
-    { "throw",    { .type = THROW } },
 
     // other keywords
     { "null",     { .type = ZERO } },
