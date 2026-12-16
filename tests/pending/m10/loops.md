@@ -9,7 +9,6 @@
 - 008 — loop: for over struct fields: an Array of rows and an Array of structs
 - 009 — loop: Range::create with a step
 - 012 — loop: break and continue inside a for
-- 013 — loop: continue: skip wall tiles '#', count open spaces
 
 ---
 
@@ -208,26 +207,3 @@ fn main() i32:
     return 0
 ```
 
----
-
-## 013 — loop: continue: skip wall tiles '#', count open spaces
-
-```ura
-// stdout: Open tiles: 6
-// expect: 0
-use "@/core"
-
-fn main() i32:
-    tiles Array<char> = ['#', '.', '#', '.', '.',
-                         '#', '.', '@', '.', '#']
-    open i32 = 0
-    i    i32 = 0
-    while i < tiles.len():
-        if tiles[i] == '#':
-            i = i + 1
-            continue
-        open = open + 1
-        i = i + 1
-    io::out($"Open tiles: {open}\n")
-    return 0
-```

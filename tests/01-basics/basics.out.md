@@ -2869,12 +2869,12 @@ clamp(0.01): 0.050000
 0
 ```
 
-## 214 — multi-line string: a newline and the spaces after it become one space
+## 214 — joined strings: two literals on two lines are one string
 
 ```stdout
 hello world
 hello again
-line 14
+line 13
 ```
 ```stderr
 ```
@@ -2882,7 +2882,7 @@ line 14
 0
 ```
 
-## 215 — multi-line string: as a call argument, blank lines dropped
+## 215 — joined strings: as a call argument
 
 ```stdout
 one two
@@ -2894,7 +2894,7 @@ three
 0
 ```
 
-## 216 — multi-line string: escapes and quotes inside
+## 216 — joined strings: escapes and quotes inside
 
 ```stdout
 name: "ura"
@@ -2965,5 +2965,17 @@ aborting due to 3 errors
 ```
 ```status
 1
+```
+
+## 220 — ref: &T and T[] are the same pointer, passed across with as
+
+```stdout
+hi
+7
+```
+```stderr
+```
+```status
+0
 ```
 

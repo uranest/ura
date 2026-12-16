@@ -279,31 +279,6 @@ Token *copy_token(Token *from, Type type) {
     return new;
 }
 
-// The spaces at the start of the line that holds pos.
-int indent_in(char *buff, int pos) {
-    while (pos > 0 && buff[pos - 1] != '\n')
-        pos--;
-    return strspn(buff + pos, " ");
-}
-
-// A newline inside "...": the string goes on when the next line is deeper
-// than the line the string starts on, or when the string starts with " and a
-// newline (a block, it ends on its closing quote):
-//
-//     a String = "hello          b String = "
-//         world\n"                  hello again\n
-//                                    "
-bool string_goes_on(char *buff, int s, int at) {
-    if (buff[s] != '"')
-        return false;
-    if (buff[s + 1] == '\n')
-        return true;
-    int next = at;
-    while (isspace((unsigned char)buff[next]))
-        next++;
-    return indent_in(buff, next) > indent_in(buff, s);
-}
-
 // Reads one quoted thing, starting on its quote:
 //
 //     "hi\n"          STRING_VALUE   text = hi + newline
@@ -327,11 +302,8 @@ int tokenize_quoted(char *buff, int s, int e) {
     int count = 0;
 
     while (true) {
-        bool cond0 = e1 < e && buff[e1];
+        bool cond0 = e1 < e && buff[e1] && buff[e1] != '\n';
         if (!cond0) break;
-        bool is_newline = buff[e1] == '\n';
-        if (is_newline && !string_goes_on(buff, s, e1))
-            break;
         bool has_next = e1 + 1 < e;
         bool cond1 = has_next && buff[e1] == '\\';
         if (cond1) {
@@ -378,17 +350,6 @@ closed:
         bool cond3 = buff[i] == '"' && i + 1 < e2;
         if (cond3) {
             i = strchr(buff + i + 1, '"') - buff + 1;
-            continue;
-        }
-        // a newline and the indent after it are one space; none at the
-        // start, at the end, or after a \n:   "hello      ->   "hello world"
-        //                                          world"
-        if (buff[i] == '\n') {
-            while (i < e2 && isspace((unsigned char)buff[i]))
-                i++;
-            bool has_text = count > 0 && text[count - 1] != '\n';
-            if (has_text && i < e2)
-                text[count++] = ' ';
             continue;
         }
         bool cond4 = buff[i] != '\\' || i + 1 == e2;
@@ -1638,8 +1599,9 @@ Node *parse_prime(void) {
         break;
     }
     case REF: {
+        // &c as i8[] is (&c) as i8[]: the & takes .x, [i] and calls, not as
         token->type = ADDR;
-        node->left = parse_expr(precedence[MUL]);
+        node->left = parse_expr(precedence[CAST]);
         break;
     }
     case ADD: return parse_expr(precedence[MUL]);

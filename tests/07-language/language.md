@@ -128,6 +128,11 @@
 - 124 — spec: a case without a matching match is an error
 - 125 — spec: code after a return does not run, the caller matches the error
 - 126 — spec: a case in a match written without ()
+- 127 — spec: an error handled in the same function
+- 128 — spec: an error passed up across two calls by hand
+- 129 — spec: a function handles an error, then gives its caller a new one
+- 130 — spec: a match inside a match, the inner one handles its error
+- 131 — loop: continue: skip wall tiles '#', count open spaces
 
 ---
 
@@ -3252,6 +3257,143 @@ fn main() i32:
     match d:
         case ok:
             return 1
+    return 0
+```
+
+---
+
+## 127 — spec: an error handled in the same function
+
+```ura
+// stdout: caught: boom
+// expect: 0
+use "@/core"
+
+spec Done:
+    ok()
+    error(text i8[])
+
+fn boom() Done:
+    return Done::error("boom")
+
+fn main() i32:
+    match boom():
+        case ok():
+            io::out("fine\n")
+        case error(text):
+            io::out($"caught: {text}\n")
+    return 0
+```
+
+---
+
+## 128 — spec: an error passed up across two calls by hand
+
+```ura
+// stdout: caught: from deep
+// stdout: after
+// expect: 0
+use "@/core"
+
+spec Done:
+    ok()
+    error(text i8[])
+
+fn deep() Done:
+    return Done::error("from deep")
+
+// passes the error up: match it, return it
+fn middle() Done:
+    match deep():
+        case error(text):
+            return Done::error(text)
+    return Done::ok()
+
+fn main() i32:
+    match middle():
+        case error(text):
+            io::out($"caught: {text}\n")
+    io::out("after\n")
+    return 0
+```
+
+---
+
+## 129 — spec: a function handles an error, then gives its caller a new one
+
+```ura
+// stdout: mid: first
+// stdout: main: second
+// expect: 0
+use "@/core"
+
+spec Done:
+    ok()
+    error(text i8[])
+
+fn first() Done:
+    return Done::error("first")
+
+fn middle() Done:
+    match first():
+        case error(text):
+            io::out($"mid: {text}\n")
+            return Done::error("second")
+    return Done::ok()
+
+fn main() i32:
+    match middle():
+        case error(text):
+            io::out($"main: {text}\n")
+    return 0
+```
+
+---
+
+## 130 — spec: a match inside a match, the inner one handles its error
+
+```ura
+// stdout: inner: inner
+// expect: 0
+use "@/core"
+
+spec Done:
+    ok()
+    error(text i8[])
+
+fn fail(text i8[]) Done:
+    return Done::error(text)
+
+fn main() i32:
+    match fail("outer"):
+        case error(outer):
+            match fail("inner"):
+                case error(text):
+                    io::out($"inner: {text}\n")
+    return 0
+```
+
+---
+
+## 131 — loop: continue: skip wall tiles '#', count open spaces
+
+```ura
+// stdout: Open tiles: 6
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    tiles String = "#.#.."
+                   "#.@.#"
+    open i32 = 0
+    i    i32 = 0
+    while i < tiles.size:
+        if tiles[i] == '#':
+            i = i + 1
+            continue
+        open = open + 1
+        i = i + 1
+    io::out($"Open tiles: {open}\n")
     return 0
 ```
 

@@ -226,11 +226,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -997,11 +1006,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -1770,11 +1788,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -2538,11 +2565,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -3297,11 +3333,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -4067,11 +4112,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -4834,11 +4888,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -5602,11 +5665,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -6360,11 +6432,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -7114,11 +7195,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -7876,11 +7966,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -8645,11 +8744,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -9418,11 +9526,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -10185,11 +10302,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -10953,11 +11079,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -11710,11 +11845,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -12541,11 +12685,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -13302,11 +13455,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -14061,11 +14223,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -14916,11 +15087,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"
@@ -15685,11 +15865,20 @@ fn operator=(left &String, right &String) void:
     return
 end
 fn operator$(value &String) i8[]:
-    t0 = load value
-    t1 = attr t0, 0 i32
-    t2 = load t1
-    t3 = cast t2 to i8[]
-    return t3
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
 end
 fn io.out(text i8[]) void:
     t0 = array "%s"

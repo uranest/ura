@@ -214,12 +214,13 @@
 - 211 — operator: all arithmetic ops in dungeon combat context
 - 212 — bool: i1 and bool are the same type
 - 213 — operator: bitwise & | ^ << >> on scalars, compound forms, & stays a ref before a type, >> closes nested templates
-- 214 — multi-line string: a newline and the spaces after it become one space
-- 215 — multi-line string: as a call argument, blank lines dropped
-- 216 — multi-line string: escapes and quotes inside
+- 214 — joined strings: two literals on two lines are one string
+- 215 — joined strings: as a call argument
+- 216 — joined strings: escapes and quotes inside
 - 217 — operator: type mismatch between operands
 - 218 — variable: a use before a shadowing declaration binds to the outer one
 - 219 — variables: the type written before the name
+- 220 — ref: &T and T[] are the same pointer, passed across with as
 
 ---
 
@@ -3497,21 +3498,20 @@ fn main() i32:
 
 ---
 
-## 214 — multi-line string: a newline and the spaces after it become one space
+## 214 — joined strings: two literals on two lines are one string
 
 ```ura
 // stdout: hello world
 // stdout: hello again
-// stdout: line 14
+// stdout: line 13
 // expect: 0
 use "@/core"
 fn main() i32:
-    a String = "hello
-        world\n"
+    a String = "hello "
+        "world\n"
     io::out($"{a}")
-    b String = "
-        hello again\n
-        "
+    b String = "hello "
+        "again\n"
     io::out($"{b}")
     io::out($"line {ura::line}\n")
     return 0
@@ -3519,7 +3519,7 @@ fn main() i32:
 
 ---
 
-## 215 — multi-line string: as a call argument, blank lines dropped
+## 215 — joined strings: as a call argument
 
 ```ura
 // stdout: one two
@@ -3530,16 +3530,15 @@ fn show(text String):
     io::out($"{text}")
 
 fn main() i32:
-    show("one
-
-        two\n
-        three\n")
+    show("one "
+        "two\n"
+        "three\n")
     return 0
 ```
 
 ---
 
-## 216 — multi-line string: escapes and quotes inside
+## 216 — joined strings: escapes and quotes inside
 
 ```ura
 // stdout: name: "ura"
@@ -3547,10 +3546,8 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    io::out("
-        name: \"ura\"\n
-        \ttab\n
-        ")
+    io::out("name: \"ura\"\n"
+        "\ttab\n")
     return 0
 ```
 
@@ -3618,5 +3615,32 @@ fn main() i32:
     Point p
     p.x = x
     return p.x
+```
+
+---
+
+## 220 — ref: &T and T[] are the same pointer, passed across with as
+
+```ura
+// stdin: hi
+// stdout: hi
+// stdout: 7
+// expect: 0
+use "@/core"
+
+proto read(fd i32, text i8[], count i64) i64
+
+fn first(values &i32) i32:
+    return values
+
+fn main() i32:
+    c char
+    line String
+    while read(0, &c as i8[], 1) == 1 and c != '\n':
+        line.push(c)
+    io::out($"{line}\n")
+    numbers i32[] = [7, 8]
+    io::out($"{first(numbers as &i32)}\n")
+    return 0
 ```
 

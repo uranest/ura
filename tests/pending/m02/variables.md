@@ -4,7 +4,6 @@
 
 - 128 — array: Array<T>: append, insert, pop, pop(index), first/last, resize, reverse
 - 134 — as: a struct can't be cast, operator = converts it
-- 135 — ref: &T and T[] are the same pointer, each fits where the other is expected
 
 ---
 
@@ -55,29 +54,3 @@ fn main() i32:
     return 0
 ```
 
----
-
-## 135 — ref: &T and T[] are the same pointer, each fits where the other is expected
-
-```ura
-// stdin: hi
-// stdout: hi
-// stdout: 7
-// expect: 0
-use "@/core"
-
-proto read(fd i32, text i8[], count i64) i64
-
-fn first(values &i32) i32:
-    return values
-
-fn main() i32:
-    c char
-    line String
-    while read(0, &c, 1) == 1 and c != '\n':
-        line.append(c)
-    io::out($"{line}\n")
-    numbers i32[] = [7, 8]
-    io::out($"{first(numbers)}\n")
-    return 0
-```

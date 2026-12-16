@@ -42,8 +42,11 @@
 - 038 — builtin: typeof without parentheses
 - 039 — literal: a return that does not match the function's type
 - 040 — operator: bitwise operator on f32 operands is rejected
-- 041 — multi-line string: a block string, its first and last newline add nothing
+- 041 — joined strings: three pieces, one of them a space
 - 042 — literal: an integer literal too wide for i32 keeps its width
+- 043 — builtin: sizeof folds to a constant
+- 044 — literal: f32 and f64 math, casts and printf
+- 045 — builtin: default argument promotion in a user variadic call
 
 ---
 
@@ -902,7 +905,7 @@ fn main() i32:
 
 ---
 
-## 041 — multi-line string: a block string, its first and last newline add nothing
+## 041 — joined strings: three pieces, one of them a space
 
 ```ura
 // stdout: hello world 12
@@ -910,10 +913,9 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     a i32 = 12
-    text String = "
-                hello
-                world
-              "
+    text String = "hello"
+        " "
+        "world"
     io::out($"{text} {a}\n")
     return 0
 ```
@@ -943,6 +945,84 @@ fn main() i32:
     io::out($"{1 + 9000000000}\n")
     io::out($"{twice(9000000000)}\n")
     io::out($"{42} {2147483647}\n")
+    return 0
+```
+
+---
+
+## 043 — builtin: sizeof folds to a constant
+
+```ura
+use "@/core"
+struct Pad:
+   flag i8
+   count i32
+
+fn main() i32:
+   x i32
+   s i8[]
+   p Pad
+   return (sizeof(x) + sizeof(s) + sizeof(p)) as i32
+```
+
+---
+
+## 044 — literal: f32 and f64 math, casts and printf
+
+```ura
+// stdout: 5.000000 1.000000 6.000000 1.500000
+// stdout: 4.500000 9.000000 -9.000000
+// stdout: 3.750000 3 7.000000 1.000000
+// expect: 7
+use "@/core"
+
+fn half() f32:
+    return 0.5
+
+fn main() i32:
+    a f32 = 3.0
+    b f32 = 2.0
+    printf("%f %f %f %f\n", a + b, a - b, a * b, a / b)
+    a += 1.5
+    c f64 = 4.5
+    c *= 2.0
+    printf("%f %f %f\n", a, c, -c)
+    d f64 = 3.75
+    printf("%f %d %f %f\n", d, d as i32, 7 as f64, True as f64)
+    if a > b and half() == 0.5:
+        return 7
+    return 0
+```
+
+---
+
+## 045 — builtin: default argument promotion in a user variadic call
+
+```ura
+// stdout: 3.50 A 7 1 42
+// stdout: 123456789
+// stdout: 2.50 Z 9
+// stdout: 7.00 43
+// stdout: 1 0
+// stdout: none
+// expect: 0
+use "@/core"
+
+
+fn main() i32:
+    f f32 = 3.5
+    c char  = 'A'
+    s i16 = 7 as i16
+    b bool  = True
+    l i64  = 123456789 as i64
+    i i32   = 42
+
+    printf("%.2f %c %d %d %d\n", f, c, s, b, i)
+    printf("%ld\n", l)
+    printf("%.2f %c %d\n", 2.5, 'Z', 9)
+    printf("%.2f %d\n", f + f, i + 1)
+    printf("%d %d\n", 1 < 2, 3 == 4)
+    printf("none\n")
     return 0
 ```
 

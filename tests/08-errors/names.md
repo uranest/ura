@@ -43,6 +43,7 @@
 - 111 — structs: method with wrong arguments
 - 115 — structs: attribute declared twice
 - 117 — struct: struct redefinition
+- 128 — ref: &T where T[] goes, or T[] where &T goes, needs as
 
 ---
 
@@ -891,6 +892,30 @@ struct Point:
 
 fn main() i32:
     io::out("hi\n")
+    return 0
+```
+
+---
+
+## 128 — ref: &T where T[] goes, or T[] where &T goes, needs as
+
+```ura
+// error: expected 'i8[]', found '&i8'
+use "@/core"
+
+proto read(fd i32, text i8[], count i64) i64
+
+fn first(values &i32) i32:
+    return values
+
+fn main() i32:
+    c char
+    line String
+    while read(0, &c, 1) == 1 and c != '\n':
+        line.push(c)
+    io::out($"{line}\n")
+    numbers i32[] = [7, 8]
+    io::out($"{first(numbers)}\n")
     return 0
 ```
 

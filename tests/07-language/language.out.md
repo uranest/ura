@@ -1792,3 +1792,60 @@ aborting due to 1 error
 1
 ```
 
+## 127 — spec: an error handled in the same function
+
+```stdout
+caught: boom
+```
+```stderr
+```
+```status
+0
+```
+
+## 128 — spec: an error passed up across two calls by hand
+
+```stdout
+caught: from deep
+after
+```
+```stderr
+```
+```status
+0
+```
+
+## 129 — spec: a function handles an error, then gives its caller a new one
+
+```stdout
+mid: first
+main: second
+```
+```stderr
+```
+```status
+0
+```
+
+## 130 — spec: a match inside a match, the inner one handles its error
+
+```stdout
+inner: inner
+```
+```stderr
+```
+```status
+0
+```
+
+## 131 — loop: continue: skip wall tiles '#', count open spaces
+
+```stdout
+Open tiles: 6
+```
+```stderr
+```
+```status
+0
+```
+

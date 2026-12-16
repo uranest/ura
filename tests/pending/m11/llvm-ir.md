@@ -31,23 +31,6 @@ error: aborting due to 1 error
 1
 ```
 
-## 005 — builtin: sizeof folds to a constant
-
-```llvm
-%Pad = type { i8, i32 }
-
-define i32 @main() {
-entry:
-  %x = alloca i32, align 4
-  %s = alloca i8*, align 8
-  %p = alloca %Pad, align 8
-  store i32 0, i32* %x, align 4
-  store i8* null, i8** %s, align 8
-  store %Pad zeroinitializer, %Pad* %p, align 4
-  ret i32 add (i32 add (i32 ptrtoint (i32* getelementptr (i32, i32* null, i32 1) to i32), i32 ptrtoint (i1** getelementptr (i1*, i1** null, i32 1) to i32)), i32 ptrtoint (%Pad* getelementptr (%Pad, %Pad* null, i32 1) to i32))
-}
-```
-
 ## 010 — builtin: typeof and sizeof on chars, bool, and a literal
 
 ```llvm
@@ -451,99 +434,6 @@ if0.then:                                         ; preds = %if0
 endif:                                            ; preds = %if0.then, %if0
   %DIV = fdiv float %"$a", %"$b"
   store float %DIV, float* %c, align 4
-  ret i32 0
-}
-
-declare i32 @dprintf(i32, i8*, ...)
-
-declare void @exit(i32)
-```
-
-## 035 — literal: f32 and f64 math, casts and printf
-
-```llvm
-@str = private unnamed_addr constant [13 x i8] c"%f %f %f %f\0A\00", align 1
-@str.1 = private unnamed_addr constant [33 x i8] c"runtime error: Division by zero\0A\00", align 1
-@str.2 = private unnamed_addr constant [10 x i8] c"%f %f %f\0A\00", align 1
-@str.3 = private unnamed_addr constant [13 x i8] c"%f %d %f %f\0A\00", align 1
-
-declare i32 @printf(i8*, ...)
-
-define float @half() {
-entry:
-  ret float 5.000000e-01
-}
-
-define i32 @main() {
-entry:
-  %a = alloca float, align 4
-  %b = alloca float, align 4
-  %c = alloca double, align 8
-  %d = alloca double, align 8
-  store float 3.000000e+00, float* %a, align 4
-  store float 2.000000e+00, float* %b, align 4
-  %"$a" = load float, float* %a, align 4
-  %"$b" = load float, float* %b, align 4
-  %ADD = fadd float %"$a", %"$b"
-  %"$a2" = load float, float* %a, align 4
-  %"$b3" = load float, float* %b, align 4
-  %SUB = fsub float %"$a2", %"$b3"
-  %"$a4" = load float, float* %a, align 4
-  %"$b5" = load float, float* %b, align 4
-  %MUL = fmul float %"$a4", %"$b5"
-  %"$a6" = load float, float* %a, align 4
-  %"$b7" = load float, float* %b, align 4
-  br label %if0
-
-if0:                                              ; preds = %entry
-  %EQ = fcmp oeq float %"$b7", 0.000000e+00
-  br i1 %EQ, label %if0.then, label %endif
-
-if0.then:                                         ; preds = %if0
-  %call.dprintf = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([33 x i8], [33 x i8]* @str.1, i32 0, i32 0))
-  call void @exit(i32 1)
-  br label %endif
-
-endif:                                            ; preds = %if0.then, %if0
-  %DIV = fdiv float %"$a6", %"$b7"
-  %0 = fpext float %ADD to double
-  %1 = fpext float %SUB to double
-  %2 = fpext float %MUL to double
-  %3 = fpext float %DIV to double
-  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str, i32 0, i32 0), double %0, double %1, double %2, double %3)
-  %"$a8" = load float, float* %a, align 4
-  %ADD9 = fadd float %"$a8", 1.500000e+00
-  store float %ADD9, float* %a, align 4
-  store double 4.500000e+00, double* %c, align 8
-  %"$c" = load double, double* %c, align 8
-  %MUL10 = fmul double %"$c", 2.000000e+00
-  store double %MUL10, double* %c, align 8
-  %"$c11" = load double, double* %c, align 8
-  %NEG = fneg double %"$c11"
-  %"$a12" = load float, float* %a, align 4
-  %"$c13" = load double, double* %c, align 8
-  %4 = fpext float %"$a12" to double
-  %call.printf14 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.2, i32 0, i32 0), double %4, double %"$c13", double %NEG)
-  store double 3.750000e+00, double* %d, align 8
-  %"$d" = load double, double* %d, align 8
-  %AS = fptosi double %"$d" to i32
-  %"$d15" = load double, double* %d, align 8
-  %call.printf16 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.3, i32 0, i32 0), double %"$d15", i32 %AS, double 7.000000e+00, double 1.000000e+00)
-  br label %if1
-
-if1:                                              ; preds = %endif
-  %"$a17" = load float, float* %a, align 4
-  %"$b18" = load float, float* %b, align 4
-  %GT = fcmp ogt float %"$a17", %"$b18"
-  %call.half = call float @half()
-  %EQ19 = fcmp oeq float %call.half, 5.000000e-01
-  %AND = and i1 %GT, %EQ19
-  br i1 %AND, label %if1.then, label %endif1
-
-if1.then:                                         ; preds = %if1
-  ret i32 7
-
-endif1:                                           ; preds = %if1
   ret i32 0
 }
 

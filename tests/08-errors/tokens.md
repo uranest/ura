@@ -56,6 +56,7 @@
 - 124 — control flow: if without a condition
 - 125 — lexer: proto not followed by fn
 - 126 — builtin: custom putchar via write: print dungeon tiles
+- 127 — lexer: a newline inside a string is an error, join two strings instead
 
 ---
 
@@ -918,6 +919,18 @@ fn main() i32:
     putchar('O')
     putchar('N')
     putchar('\n')
+    return 0
+```
+
+---
+
+## 127 — lexer: a newline inside a string is an error, join two strings instead
+
+```ura
+// error: unterminated "
+fn main() i32:
+    a i8[] = "hello
+        world"
     return 0
 ```
 

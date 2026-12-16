@@ -2,7 +2,6 @@
 
 ## index
 
-- 001 — builtin: default argument promotion in a user variadic call
 - 016 — function: proto then definition, and definition then proto
 - 018 — function: conflict between two of your own protos
 - 025 — project: calc
@@ -12,39 +11,6 @@
 - 041 — link: an SDL2 window drawn from ura
 - 042 — link: a library that is not installed
 - 043 — macros: @if / @elif / @else on os and has()
-
----
-
-## 001 — builtin: default argument promotion in a user variadic call
-
-```ura
-// stdout: 3.50 A 7 1 42
-// stdout: 123456789
-// stdout: 2.50 Z 9
-// stdout: 7.00 43
-// stdout: 1 0
-// stdout: none
-// expect: 0
-use "@/core"
-
-proto printf(format i8[], ...) i32
-
-fn main() i32:
-    f f32 = 3.5
-    c char  = 'A'
-    s i16 = 7 as i16
-    b bool  = True
-    l i64  = 123456789 as i64
-    i i32   = 42
-
-    printf("%.2f %c %d %d %d\n", f, c, s, b, i)
-    printf("%ld\n", l)
-    printf("%.2f %c %d\n", 2.5, 'Z', 9)
-    printf("%.2f %d\n", f + f, i + 1)
-    printf("%d %d\n", 1 < 2, 3 == 4)
-    printf("none\n")
-    return 0
-```
 
 ---
 

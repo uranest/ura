@@ -35,6 +35,8 @@ operator = (left &String, right &String):
         i += 1
 
 operator $ (value &String) i8[]:
+    if value.size == 0:
+        return ""
     return value.data as i8[]
 
 mod io:

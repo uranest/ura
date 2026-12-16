@@ -1,54 +1,5 @@
 # m13 llvm ir
 
-## 001 — builtin: default argument promotion in a user variadic call
-
-```llvm
-@str = private unnamed_addr constant [18 x i8] c"%.2f %c %d %d %d\0A\00", align 1
-@str.1 = private unnamed_addr constant [5 x i8] c"%ld\0A\00", align 1
-@str.2 = private unnamed_addr constant [12 x i8] c"%.2f %c %d\0A\00", align 1
-@str.3 = private unnamed_addr constant [9 x i8] c"%.2f %d\0A\00", align 1
-@str.4 = private unnamed_addr constant [7 x i8] c"%d %d\0A\00", align 1
-@str.5 = private unnamed_addr constant [6 x i8] c"none\0A\00", align 1
-
-declare i32 @printf(i8*, ...)
-
-define i32 @main() {
-entry:
-  %f = alloca float, align 4
-  %c = alloca i8, align 1
-  %s = alloca i16, align 2
-  %b = alloca i1, align 1
-  %l = alloca i64, align 8
-  %i = alloca i32, align 4
-  store float 3.500000e+00, float* %f, align 4
-  store i8 65, i8* %c, align 1
-  store i16 7, i16* %s, align 2
-  store i1 true, i1* %b, align 1
-  store i64 123456789, i64* %l, align 8
-  store i32 42, i32* %i, align 4
-  %"$f" = load float, float* %f, align 4
-  %"$c" = load i8, i8* %c, align 1
-  %"$s" = load i16, i16* %s, align 2
-  %"$b" = load i1, i1* %b, align 1
-  %"$i" = load i32, i32* %i, align 4
-  %0 = fpext float %"$f" to double
-  %call.printf = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([18 x i8], [18 x i8]* @str, i32 0, i32 0), double %0, i8 %"$c", i16 %"$s", i1 %"$b", i32 %"$i")
-  %"$l" = load i64, i64* %l, align 8
-  %call.printf1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.1, i32 0, i32 0), i64 %"$l")
-  %call.printf2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.2, i32 0, i32 0), double 2.500000e+00, i8 90, i32 9)
-  %"$f3" = load float, float* %f, align 4
-  %"$f4" = load float, float* %f, align 4
-  %ADD = fadd float %"$f3", %"$f4"
-  %"$i5" = load i32, i32* %i, align 4
-  %ADD6 = add i32 %"$i5", 1
-  %1 = fpext float %ADD to double
-  %call.printf7 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.3, i32 0, i32 0), double %1, i32 %ADD6)
-  %call.printf8 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.4, i32 0, i32 0), i1 true, i1 false)
-  %call.printf9 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.5, i32 0, i32 0))
-  ret i32 0
-}
-```
-
 ## 016 — function: proto then definition, and definition then proto
 
 ```llvm

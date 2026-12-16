@@ -832,3 +832,26 @@ DUNGEON
 0
 ```
 
+## 127 — lexer: a newline inside a string is an error, join two strings instead
+
+```stdout
+```
+```stderr
+error: unterminated "
+at test.ura:3:14
+  |
+3 |     a i8[] = "hello
+  |              ^^^^^^
+help: close it with " on the same line
+error: unterminated "
+at test.ura:4:14
+  |
+4 |         world"
+  |              ^
+help: close it with " on the same line
+aborting due to 2 errors
+```
+```status
+1
+```
+

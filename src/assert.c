@@ -104,6 +104,21 @@ void assert_type(Node *value, Node *expected) {
         bool cond0 = is_ref && is_id && same_type(found, expected->data_type);
         if (cond0)
             fix = fmt("pass its address: &%s", token->name);
+        // &c where an i8[] goes, or an i32[] where a &i32 goes: one value and
+        // many are not the same thing, so the cast is written
+        bool is_array = expected && found && expected->token->type == ARRAY;
+        bool is_pair = is_array && found->token->type == REF;
+        is_pair = is_pair || (is_ref && found && found->token->type == ARRAY);
+        bool cond1 = is_pair && same_type(found->data_type, expected->data_type);
+        Node *name = value;
+        if (value->token->type == ADDR)
+            name = value->left;
+        char *sign = "";
+        if (value->token->type == ADDR)
+            sign = "&";
+        bool cond2 = cond1 && name->token->type == ID;
+        if (cond2)
+            fix = fmt("write it: %s%s as %T", sign, name->token->name, expected);
         char *msg = fmt("expected '%T', found '%T'", expected, found);
         assert_error(token, msg, fix);
     }

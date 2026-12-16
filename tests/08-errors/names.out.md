@@ -545,3 +545,26 @@ aborting due to 1 error
 1
 ```
 
+## 128 — ref: &T where T[] goes, or T[] where &T goes, needs as
+
+```stdout
+```
+```stderr
+error: expected 'i8[]', found '&i8'
+at test.ura:12:19
+   |
+12 |     while read(0, &c, 1) == 1 and c != '\n':
+   |                   ^
+help: write it: &c as i8[]
+error: expected '&i32', found 'i32[]'
+at test.ura:16:22
+   |
+16 |     io::out($"{first(numbers)}\n")
+   |                      ^^^^^^^
+help: write it: numbers as &i32
+aborting due to 2 errors
+```
+```status
+1
+```
+

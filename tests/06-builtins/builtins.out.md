@@ -544,7 +544,7 @@ aborting due to 2 errors
 1
 ```
 
-## 041 — multi-line string: a block string, its first and last newline add nothing
+## 041 — joined strings: three pieces, one of them a space
 
 ```stdout
 hello world 12
@@ -564,6 +564,45 @@ hello world 12
 9000000001
 18000000000
 42 2147483647
+```
+```stderr
+```
+```status
+0
+```
+
+## 043 — builtin: sizeof folds to a constant
+
+```stdout
+```
+```stderr
+```
+```status
+20
+```
+
+## 044 — literal: f32 and f64 math, casts and printf
+
+```stdout
+5.000000 1.000000 6.000000 1.500000
+4.500000 9.000000 -9.000000
+3.750000 3 7.000000 1.000000
+```
+```stderr
+```
+```status
+7
+```
+
+## 045 — builtin: default argument promotion in a user variadic call
+
+```stdout
+3.50 A 7 1 42
+123456789
+2.50 Z 9
+7.00 43
+1 0
+none
 ```
 ```stderr
 ```
