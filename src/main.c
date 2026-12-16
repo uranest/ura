@@ -205,6 +205,13 @@ char *escaped[256] = {
     // clang-format on
 };
 
+char *stages[][3] = {
+    { "tokens", "the tokens",           NULL  },
+    { "ast",    "the analyzed tree",    "ast" },
+    { "ucg",    "the ucg instructions", "ucg" },
+    { "ll",     "the LLVM IR",          "ll"  },
+};
+
 Type base_op[LAST + 1] = {
     [ADD_ASSIGN] = ADD,       [SUB_ASSIGN] = SUB,   [MUL_ASSIGN] = MUL,
     [DIV_ASSIGN] = DIV,       [MOD_ASSIGN] = MOD,   [BAND_ASSIGN] = BAND,
@@ -212,7 +219,8 @@ Type base_op[LAST + 1] = {
     [RSHIFT_ASSIGN] = RSHIFT,
 };
 
-char *ucg_ops[LAST + 1] = {
+// the word of every ucg line that gives a value: t0 = word left, right
+char *ucg_words[LAST + 1] = {
     // clang-format off
     [ADD] = "add", [SUB] = "sub", [MUL] = "mul", [DIV] = "div", [MOD] = "mod",
     [EQ] = "eq",   [NQ] = "nq",   [GT] = "gt",   [LT] = "lt",   [GE] = "ge",
@@ -220,6 +228,8 @@ char *ucg_ops[LAST + 1] = {
     [AND_LIT] = "and", [BAND] = "and", [OR_LIT] = "or", [BOR] = "or",
     [BXOR] = "xor", [LSHIFT] = "shl", [RSHIFT] = "shr",
     [NOT] = "not", [BNOT] = "not", [NEG] = "neg",
+    [DREF] = "load", [DOT] = "attr", [ACCESS] = "access", [ADDR] = "ref",
+    [SIZEOF] = "sizeof",
     // clang-format on
 };
 
@@ -3080,12 +3090,10 @@ Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right) {
     new->left = left;
     new->right = right;
     bool is_call = type == FN_CALL && left->ret->type != VOID;
-    bool is_math = ucg_ops[type] != NULL;
-    bool cond0 = is_call || is_math;
-    bool cond1 = includes(type, DREF, DOT, ACCESS, ADDR, ARRAY_VALUE, FORMAT, NULL);
-    bool cond2 = includes(type, SIZEOF, CAST, NULL);
-    bool cond3 = cond0 || cond1 || cond2;
-    if (cond3)
+    bool has_word = ucg_words[type] != NULL;
+    bool is_other = includes(type, ARRAY_VALUE, FORMAT, CAST, NULL);
+    bool cond0 = is_call || has_word || is_other;
+    if (cond0)
         new->inst_index = ucg.numbers++;
     append(ucg.insts, new);
     return new;
@@ -4078,6 +4086,13 @@ void llvm_compile(void) {
     }
 }
 
+char *llvm_text(void) {
+    char *ir = LLVMPrintModuleToString(ucg.module);
+    char *text = fmt("%s", ir);
+    LLVMDisposeMessage(ir);
+    return text;
+}
+
 void llvm_link(char *name) {
     char *object = fmt("%s.o", name);
     char *error = NULL;
@@ -4160,6 +4175,30 @@ void ucg_report_errors(void) {
 }
 
 // MAIN
+void ura_output(int flag, char *title, char *(*make)(void), bool is_code) {
+    int stage = 0;
+    while (flag >> (stage + 1))
+        stage++;
+    int count = sizeof(stages) / sizeof(stages[0]);
+    if (ura.flags & flag) {
+        ptitle(title);
+        if (is_code)
+            pcode(make());
+        else
+            print("%s", make());
+        print("\n");
+    }
+    bool colors = ura.colors;
+    ura.colors = false;
+    if (ura.flags & (flag << count))
+        save(stages[stage][2], make());
+    ura.colors = colors;
+}
+
+char *ast_text(void) {
+    return fmt("%n\n", ura.tree);
+}
+
 int main(int ac, char **av) {
     atexit(arena_free);
     atexit(llvm_finish);
@@ -4175,19 +4214,35 @@ int main(int ac, char **av) {
         }
         bool is_help = strcmp2(arg, "-help") || strcmp2(arg, "-h");
         bool is_version = strcmp2(arg, "-version") || strcmp2(arg, "-v");
+        char *flags = "";
+        char *all = "";
+        bool is_flag = false;
+        int count = sizeof(stages) / sizeof(stages[0]);
+        for (int j = 0; j < count; j++) {
+            char *print = fmt("-%s", stages[j][0]);
+            char *save = fmt("-o%s", stages[j][0]);
+            flags = fmt("%s  %-11s print %s\n", flags, print, stages[j][1]);
+            all = fmt("%s %s", all, print);
+            bool is_print = strcmp2(arg, print);
+            bool is_save = stages[j][2] && strcmp2(arg, save);
+            if (stages[j][2]) {
+                char *to = fmt("write %s to <name>.%s", stages[j][1], stages[j][2]);
+                flags = fmt("%s  %-11s %s\n", flags, save, to);
+                all = fmt("%s %s", all, save);
+            }
+            if (is_print)
+                ura.flags |= 1 << j;
+            if (is_save)
+                ura.flags |= 1 << (j + count);
+            is_flag = is_flag || is_print || is_save;
+        }
         if (is_help) {
             help(
                 "compile files into an executable named after the first one:\n"
                 "  ura <file>.ura [more.ura] [flags]\n"
                 "\n"
                 "flags:\n"
-                "  -tokens     print the tokens\n"
-                "  -ast        print the analyzed tree\n"
-                "  -ucg        print the ucg instructions\n"
-                "  -ll         print the LLVM IR\n"
-                "  -oast       write the analyzed tree to <name>.ast\n"
-                "  -oucg       write the ucg instructions to <name>.ucg\n"
-                "  -oll        write the LLVM IR to <name>.ll\n"
+                "%s"
                 "\n"
                 "projects (ura.conf):\n"
                 "  ura init <name>         create a project\n"
@@ -4203,7 +4258,8 @@ int main(int ac, char **av) {
                 "  ura <script>            run a @script (run, build, ...)\n"
                 "\n"
                 "  ura -version / -v       print the ura and LLVM versions\n"
-                "  ura -help / -h          show this help\n"
+                "  ura -help / -h          show this help\n",
+                flags
             );
         }
         if (is_version)
@@ -4211,20 +4267,9 @@ int main(int ac, char **av) {
         bool cond0 = is_help || is_version;
         if (cond0)
             exit(0);
-#define check_arg(str, flag) \
-    if (strcmp2(arg, str)) { \
-        ura.flags |= flag;   \
-        continue;            \
-    }
-        check_arg("-tokens", PRINT_TOKENS);
-        check_arg("-ast", PRINT_AST);
-        check_arg("-ucg", PRINT_UCG);
-        check_arg("-ll", PRINT_LL);
-        check_arg("-oast", SAVE_AST);
-        check_arg("-oucg", SAVE_UCG);
-        check_arg("-oll", SAVE_LL);
-
-        char *fix = "ura main.ura -tokens -ast -ucg -ll -oast -oucg -oll";
+        if (is_flag)
+            continue;
+        char *fix = fmt("ura main.ura%s", all);
         assert_error_at(NULL, 0, 0, fmt("unknown flag %s", arg), fix);
     }
     if (ura.paths_count == 0) {
@@ -4270,16 +4315,7 @@ int main(int ac, char **av) {
     // ANALYZE
     ura_analyze(ura.tree);
     ucg_report_errors();
-    if (ura.flags & PRINT_AST) {
-        ptitle("AST");
-        print("%n\n", ura.tree);
-    }
-    if (ura.flags & SAVE_AST) {
-        bool colors = ura.colors;
-        ura.colors = false;
-        save("ast", fmt("%n\n", ura.tree));
-        ura.colors = colors;
-    }
+    ura_output(PRINT_AST, "AST", ast_text, false);
 
     // ASSERT
     ura_assert(ura.tree);
@@ -4290,33 +4326,12 @@ int main(int ac, char **av) {
 
     // CODEGEN
     ura_codegen(ura.tree);
-    if (ura.flags & PRINT_UCG) {
-        ptitle("UCG");
-        pcode(ucg_text());
-        print("\n");
-    }
-    if (ura.flags & SAVE_UCG)
-        save("ucg", ucg_text());
+    ura_output(PRINT_UCG, "UCG", ucg_text, true);
 
     // LLVM
     llvm_start();
     llvm_compile();
-    bool is_print = ura.flags & PRINT_LL;
-    bool is_save = ura.flags & SAVE_LL;
-    do {
-        bool cond1 = !is_print && !is_save;
-        if (cond1)
-            break;
-        char *ir = LLVMPrintModuleToString(ucg.module);
-        if (is_print) {
-            ptitle("LLVM");
-            pcode(ir);
-            print("\n");
-        }
-        if (is_save)
-            save("ll", ir);
-        LLVMDisposeMessage(ir);
-    } while (0);
+    ura_output(PRINT_LL, "LLVM", llvm_text, true);
     llvm_link(file_stem(ura.paths[0]));
     ucg_report_errors();
     return 0;
@@ -4712,28 +4727,6 @@ char *ucg_text(void) {
             fprintf(out, "declare %s %s\n", inst->name, vtype);
             break;
         }
-        case DREF: {
-            char *var = fmt("%U", inst->to_dref);
-            fprintf(out, "t%lu = load %s\n", inst->inst_index, var);
-            break;
-        }
-        case DOT: {
-            char *base = fmt("%U", inst->left);
-            char *index = fmt("%U", inst->right);
-            fprintf(out, "t%lu = attr %s, %s\n", inst->inst_index, base, index);
-            break;
-        }
-        case ACCESS: {
-            char *array = fmt("%U", inst->left);
-            char *index = fmt("%U", inst->right);
-            fprintf(out, "t%lu = access %s, %s\n", inst->inst_index, array, index);
-            break;
-        }
-        case ADDR: {
-            char *dest = fmt("%U", inst->left);
-            fprintf(out, "t%lu = ref %s\n", inst->inst_index, dest);
-            break;
-        }
         case ARRAY_VALUE: {
             char *items = "";
             for (int j = 0; j < inst->items_count; j++) {
@@ -4762,26 +4755,6 @@ char *ucg_text(void) {
             fprintf(out, "free %s\n", value);
             break;
         }
-        case ADD: case SUB: case MUL: case DIV: case MOD: case BAND: case BOR:
-        case BXOR: case LSHIFT: case RSHIFT: case EQ: case NQ: case GT: case LT:
-        case GE: case LE: case AND_LIT: case OR_LIT: {
-            char *left = fmt("%U", inst->left);
-            char *right = fmt("%U", inst->right);
-            char *op = ucg_ops[type];
-            fprintf(out, "t%lu = %s %s, %s\n", inst->inst_index, op, left, right);
-            break;
-        }
-        case NOT: case NEG: case BNOT: {
-            char *value = fmt("%U", inst->left);
-            char *op = ucg_ops[type];
-            fprintf(out, "t%lu = %s %s\n", inst->inst_index, op, value);
-            break;
-        }
-        case SIZEOF: {
-            char *type_text = fmt("%U", inst->left);
-            fprintf(out, "t%lu = sizeof %s\n", inst->inst_index, type_text);
-            break;
-        }
         case CAST: {
             char *from = fmt("%U", inst->left);
             char *to = fmt("%U", inst->to_type);
@@ -4804,7 +4777,17 @@ char *ucg_text(void) {
         case BRK:     fputs("break\n", out); break;
         case CNT:     fputs("continue\n", out); break;
         case END:     fputs("end\n", out); break;
-        default: break;
+        default: {
+            char *word = ucg_words[type];
+            if (word == NULL)
+                break;
+            char *left = fmt("%U", inst->left);
+            char *right = "";
+            if (inst->right)
+                right = fmt(", %U", inst->right);
+            fprintf(out, "t%lu = %s %s%s\n", inst->inst_index, word, left, right);
+            break;
+        }
         }
         // clang-format on
         bool cond1 = includes(type, FN_DEC, IF, LOOP, THEN, ELIF, ELSE, NULL);
@@ -5178,76 +5161,8 @@ char *fmt(char *pattern, ...) {
 }
 
 char *to_string(Type type) {
-#define NAME(t) [t] = #t
-    char *types[LAST + 1] = {
-        // clang-format off
-        NAME(ERR),
-        NAME(ID),            NAME(SCOPE),         NAME(URA),
-
-        NAME(VAR),           NAME(DECLARE),       NAME(INIT_VAR),
-        NAME(ARG),           NAME(PARAM),         NAME(GLOBAL),
-
-        NAME(VAL_CREATE),    NAME(TEMPLATE),      NAME(TEMPLATE_TYPE),
-        NAME(TYPES),
-
-        NAME(ANY),           NAME(VOID),          NAME(FN_TYPE),       NAME(INT),
-        NAME(FLOAT),         NAME(STRING_VALUE),  NAME(REF),  NAME(ADDR),
-        NAME(POINT_TO),      NAME(ZERO),
-
-        NAME(STRUCT),        NAME(STRUCT_CALL),   NAME(STRUCT_VALUE),
-        NAME(DOT),           NAME(ATTR),          NAME(ENUM),
-        NAME(DREF),          NAME(OWN),
-
-        NAME(LPARENT),       NAME(RPARENT),       NAME(LBRACK),
-        NAME(RBRACK),        NAME(LCBRACK),       NAME(RCBRACK),
-        NAME(DOTS),          NAME(DOUBLE_DOTS),   NAME(COMA),
-        NAME(OPERATOR),      NAME(PUB),
-
-        NAME(ARRAY),         NAME(ARRAY_VALUE),   NAME(ACCESS),
-
-        NAME(ASSIGN),        NAME(ADD_ASSIGN),    NAME(SUB_ASSIGN),
-        NAME(MUL_ASSIGN),    NAME(DIV_ASSIGN),    NAME(MOD_ASSIGN),
-        NAME(BAND_ASSIGN),   NAME(BOR_ASSIGN),    NAME(BXOR_ASSIGN),
-        NAME(LSHIFT_ASSIGN), NAME(RSHIFT_ASSIGN),
-
-        NAME(ADD),           NAME(SUB),           NAME(MUL),
-        NAME(DIV),           NAME(MOD),
-        NAME(BAND),          NAME(BOR),           NAME(BXOR),
-        NAME(LSHIFT),        NAME(RSHIFT),
-
-        NAME(GT),            NAME(LT),            NAME(GE),
-        NAME(LE),            NAME(EQ),            NAME(NQ),
-
-        NAME(AND),           NAME(OR),            NAME(NOT),
-        NAME(NEG),           NAME(BNOT),
-
-        NAME(PROTO),         NAME(FN_ENTRY),      NAME(FN_DEC),
-        NAME(ARGS),          NAME(PARAMS),        NAME(VARIADIC),
-        NAME(FN_CALL),
-        NAME(RETURN),        NAME(FORMAT),
-        NAME(LINK),          NAME(USE),
-        NAME(MACRO_IF),      NAME(MACRO_ELIF),    NAME(MACRO_ELSE),
-        NAME(MACRO_ERROR),   NAME(MACRO_NAME),    NAME(MACRO_VERSION),
-        NAME(MACRO_ENTRY),   NAME(MACRO_SCRIPT),  NAME(MACRO_DEPENDENCY),
-        NAME(MACRO_URL),     NAME(MACRO_PATH),    NAME(MACRO_CMD),
-        NAME(SIZEOF),        NAME(TYPEOF),        NAME(CLEAN),          NAME(HOLD),
-        NAME(COPY),          NAME(HEAP_ALLOC),    NAME(MEMCPY),
-        NAME(FREE),          NAME(IS_ZERO),       NAME(STACK_ALLOC),
-
-        NAME(IF),            NAME(ELIF),          NAME(ELSE),
-        NAME(THEN),          NAME(END),           NAME(BLOC),
-        NAME(LOOP),          NAME(BRK),           NAME(CNT),
-        NAME(MATCH),         NAME(CASE),          NAME(DEFAULT),
-        NAME(TRY),           NAME(CATCH),         NAME(THROW),
-        NAME(CHECK),
-
-        NAME(CAST),          NAME(FROM),          NAME(AND_LIT),
-        NAME(OR_LIT),        NAME(SELF),          NAME(FOR),
-        NAME(IN),            NAME(MODULE),        NAME(ARGC),
-        NAME(ARGV),          NAME(LINE_NUMBER),   NAME(FILE_NAME),
-        NAME(FN_NAME),
-        NAME(LAST),
-    }; // clang-format on
+#define NAME(type) [type] = #type,
+    char *types[LAST + 1] = { TYPE_LIST(NAME) };
 #undef NAME
 
     bool cond0 = (unsigned)type > LAST || types[type] == NULL;

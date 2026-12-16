@@ -225,7 +225,6 @@ typedef LLVMOpcode OpCode;
 
 // ENUMS
 typedef enum Type Type;
-typedef enum UcgOutputMode UcgOutputMode;
 
 // STRUCTS
 typedef struct Arena Arena;
@@ -242,100 +241,92 @@ typedef struct GlobalUcg GlobalUcg;
 /*  ENUMS                                                       */
 /* ============================================================ */
 
-enum UcgOutputMode {
-    OUTPUT_EXE = 1,
-    OUTPUT_SHARED,
-    OUTPUT_STATIC
-};
-
+// a save flag is its print flag shifted by the number of stages in stages[]
 enum Flag {
     PRINT_TOKENS = 1 << 0,
     PRINT_AST = 1 << 1,
     PRINT_UCG = 1 << 2,
     PRINT_LL = 1 << 3,
-    SAVE_AST = 1 << 4,
-    SAVE_UCG = 1 << 5,
-    SAVE_LL = 1 << 6
+    SAVE_AST = 1 << 5,
+    SAVE_UCG = 1 << 6,
+    SAVE_LL = 1 << 7,
+    OUTPUT_EXE = 1 << 8,
+    OUTPUT_SHARED = 1 << 9,
+    OUTPUT_STATIC = 1 << 10
 };
 
+// clang-format off
+#define TYPE_LIST(NAME) \
+    /*  special  */ \
+    NAME(NONE) NAME(ERR) NAME(SCOPE) NAME(URA) \
+    /*  variables (ID becomes VAR after getting declared)  */ \
+    NAME(ID) NAME(VAR) NAME(PARAM) NAME(GLOBAL) \
+    NAME(DECLARE) NAME(INIT_VAR) NAME(DREF) NAME(ARG) \
+    NAME(VAL_CREATE) \
+    /*  types  */ \
+    NAME(TEMPLATE) NAME(TYPES) NAME(TEMPLATE_TYPE) \
+    NAME(ANY) NAME(VOID) NAME(FN_TYPE) \
+    NAME(INT) NAME(FLOAT) \
+    NAME(STRING_VALUE) \
+    NAME(REF) NAME(ADDR) NAME(POINT_TO) NAME(ZERO) \
+    /*  structs and enums  */ \
+    NAME(STRUCT) NAME(STRUCT_CALL) NAME(STRUCT_VALUE) NAME(DOT) NAME(ATTR) \
+    NAME(ENUM) NAME(OWN) \
+    /*  punctuation  */ \
+    NAME(LPARENT) NAME(RPARENT) NAME(DOTS) NAME(DOUBLE_DOTS) NAME(COMA) \
+    NAME(OPERATOR) NAME(PUB) \
+    /*  brackets and arrays  */ \
+    NAME(LBRACK) NAME(RBRACK) \
+    NAME(LCBRACK) NAME(RCBRACK) \
+    NAME(ARRAY) NAME(ARRAY_VALUE) NAME(ACCESS) \
+    /*  assignment  */ \
+    NAME(ASSIGN) \
+    NAME(ADD_ASSIGN) NAME(SUB_ASSIGN) NAME(MUL_ASSIGN) NAME(DIV_ASSIGN) \
+    NAME(MOD_ASSIGN) \
+    NAME(BAND_ASSIGN) NAME(BOR_ASSIGN) NAME(BXOR_ASSIGN) NAME(LSHIFT_ASSIGN) \
+    NAME(RSHIFT_ASSIGN) \
+    /*  arithmetic and bitwise  */ \
+    NAME(ADD) NAME(SUB) NAME(MUL) NAME(DIV) NAME(MOD) \
+    NAME(BAND) NAME(BOR) NAME(BXOR) NAME(LSHIFT) NAME(RSHIFT) \
+    /*  comparison  */ \
+    NAME(GT) NAME(LT) NAME(GE) NAME(LE) NAME(EQ) NAME(NQ) \
+    /*  logic  */ \
+    NAME(AND) NAME(OR) NAME(NOT) NAME(NEG) NAME(BNOT) \
+    /*  functions  */ \
+    NAME(PROTO) \
+    NAME(FN_DEC) NAME(ARGS) NAME(PARAMS) NAME(VARIADIC) NAME(FN_CALL) \
+    NAME(RETURN) NAME(FORMAT) \
+    NAME(FN_ENTRY) \
+    /*  directives (link, use, #macros)  */ \
+    NAME(LINK) NAME(USE) \
+    NAME(MACRO_IF) NAME(MACRO_ELIF) NAME(MACRO_ELSE) NAME(MACRO_ERROR) \
+    NAME(MACRO_NAME) NAME(MACRO_VERSION) NAME(MACRO_ENTRY) NAME(MACRO_SCRIPT) \
+    NAME(MACRO_DEPENDENCY) \
+    NAME(MACRO_URL) NAME(MACRO_PATH) NAME(MACRO_CMD) \
+    /*  built-ins  */ \
+    NAME(SIZEOF) NAME(TYPEOF) NAME(CLEAN) NAME(HOLD) NAME(COPY) NAME(IS_ZERO) \
+    NAME(STACK_ALLOC) NAME(HEAP_ALLOC) NAME(MEMCPY) NAME(FREE) \
+    /*  keywords and program info  */ \
+	NAME(CAST) NAME(FROM) NAME(AND_LIT) NAME(OR_LIT) NAME(SELF) NAME(FOR) \
+    NAME(IN) NAME(MODULE) \
+    NAME(ARGC) NAME(ARGV) \
+    NAME(LINE_NUMBER) NAME(FILE_NAME) NAME(FN_NAME) \
+    /*  control flow  */ \
+    NAME(BLOC) \
+    NAME(IF) NAME(ELIF) NAME(ELSE) NAME(THEN) NAME(ENDIF) \
+    NAME(LOOP) NAME(ENDLOOP) NAME(BRK) NAME(CNT) \
+    NAME(MATCH) NAME(CASE) NAME(DEFAULT) \
+    /*  error handling  */ \
+    NAME(TRY) NAME(CATCH) NAME(THROW) NAME(CHECK) \
+    /*  markers  */ \
+    NAME(END) \
+    NAME(LAST)
+// clang-format on
+
 enum Type {
-    // clang-format off
-
-    // --- special ---
-    NONE, ERR, SCOPE, URA,
-
-    // --- variables (ID becomes VAR after getting declared) ---
-    ID, VAR, PARAM, GLOBAL,
-    DECLARE, INIT_VAR, DREF, ARG,
-    VAL_CREATE,
-
-    // --- types ---
-    TEMPLATE, TYPES, TEMPLATE_TYPE,
-    ANY, VOID, FN_TYPE,
-    INT, FLOAT,
-    STRING_VALUE,
-    REF, ADDR, POINT_TO, ZERO,
-
-    // --- structs and enums ---
-    STRUCT, STRUCT_CALL, STRUCT_VALUE, DOT, ATTR, ENUM, OWN,
-
-    // --- punctuation ---
-    LPARENT, RPARENT, DOTS, DOUBLE_DOTS, COMA,
-    OPERATOR, PUB,
-
-    // --- brackets and arrays ---
-    LBRACK, RBRACK,
-    LCBRACK, RCBRACK,
-    ARRAY, ARRAY_VALUE, ACCESS,
-
-    // --- assignment ---
-    ASSIGN,
-    ADD_ASSIGN, SUB_ASSIGN, MUL_ASSIGN, DIV_ASSIGN, MOD_ASSIGN,
-    BAND_ASSIGN, BOR_ASSIGN, BXOR_ASSIGN, LSHIFT_ASSIGN, RSHIFT_ASSIGN,
-
-    // --- arithmetic and bitwise ---
-    ADD, SUB, MUL, DIV, MOD,
-    BAND, BOR, BXOR, LSHIFT, RSHIFT,
-
-    // --- comparison ---
-    GT, LT, GE, LE, EQ, NQ,
-
-    // --- logic ---
-    AND, OR, NOT, NEG, BNOT,
-
-    // --- functions ---
-    PROTO,
-    FN_DEC, ARGS, PARAMS, VARIADIC, FN_CALL, RETURN, FORMAT,
-    FN_ENTRY,
-
-    // --- directives (link, use, #macros) ---
-    LINK, USE,
-    MACRO_IF, MACRO_ELIF, MACRO_ELSE, MACRO_ERROR,
-    MACRO_NAME, MACRO_VERSION, MACRO_ENTRY, MACRO_SCRIPT, MACRO_DEPENDENCY,
-    MACRO_URL, MACRO_PATH, MACRO_CMD,
-
-    // --- built-ins ---
-    SIZEOF, TYPEOF, CLEAN, HOLD, COPY, IS_ZERO, STACK_ALLOC, HEAP_ALLOC, MEMCPY, FREE,
-
-    // --- keywords and program info ---
-    CAST, FROM, AND_LIT, OR_LIT, SELF, FOR, IN, MODULE,
-    ARGC, ARGV,
-    LINE_NUMBER, FILE_NAME, FN_NAME,
-
-    // --- control flow ---
-    BLOC,
-    IF, ELIF, ELSE, THEN, ENDIF,
-    LOOP, ENDLOOP, BRK, CNT,
-    MATCH, CASE, DEFAULT,
-
-    // --- error handling ---
-    TRY, CATCH, THROW, CHECK,
-
-    // --- markers ---
-    END,
-    LAST,
-
-    // clang-format on
+#define NAME(type) type,
+    TYPE_LIST(NAME)
+#undef NAME
 };
 
 /* ============================================================ */
@@ -627,12 +618,14 @@ bool strcmp2(char *left, char *right);
 bool strncmp2(char *left, char *right, size_t count);
 bool ura_use_file(char *path);
 bool ura_use_path(char *name);
+char *ast_text(void);
 char *dirname2(char *path);
 char *file_stem(char *path);
 char *fmt(char *pattern, ...);
 char *format_of(Node *type);
 char *getcwd2(void);
 char *home2(void);
+char *llvm_text(void);
 char *macro_text(Node *node);
 char *realpath2(char *path);
 char *relative_path(ucgFile *file);
@@ -710,6 +703,7 @@ void ucg_report_errors(void);
 void ura_analyze(Node *node);
 void ura_codegen(Node *node);
 void ura_normalize(Node *node);
+void ura_output(int flag, char *title, char *(* make)(void), bool is_code);
 void ura_parse(void);
 void write_file(char *path, char *text);
 bool assert_access(Node *node);
