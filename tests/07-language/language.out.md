@@ -1450,7 +1450,7 @@ aborting due to 1 error
 error: 'circle' holds 1 value, found 0
 at test.ura:7:22
   |
-7 |     a Shape = Shape::circle
+7 |     a Shape = Shape::circle()
   |                      ^^^^^^
 help: write them all, like: Shape::circle(...)
 aborting due to 1 error
@@ -1516,21 +1516,14 @@ rect 3.000000 2.000000
 13
 ```
 
-## 108 — spec: a match that leaves a case out
+## 108 — spec: a match may leave cases out, they do nothing
 
 ```stdout
 ```
 ```stderr
-error: 'empty' of 'Shape' is not handled
-at test.ura:8:5
-  |
-8 |     match s:
-  |     ^^^^^
-help: add case empty: or default:
-aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 109 — spec: a match on a case that does not exist
@@ -1667,6 +1660,40 @@ at test.ura:12:13
 12 |     b Age = a
    |             ^
 help: move it (return it, or pass it straight on), or take it as &Age
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 118 — spec: a case written without ()
+
+```stdout
+```
+```stderr
+error: expected '(' after the case name
+at test.ura:3:5
+  |
+3 |     empty
+  |     ^^^^^
+help: use empty()
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 119 — spec: a case built without ()
+
+```stdout
+```
+```stderr
+error: 'empty' is a case, build it like a call
+at test.ura:6:22
+  |
+6 |     a Shape = Shape::empty
+  |                      ^^^^^
+help: write: Shape::empty()
 aborting due to 1 error
 ```
 ```status

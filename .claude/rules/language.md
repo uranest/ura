@@ -3,12 +3,14 @@
 - Only lossless integer widening is implicit. Everything else is written with `as`.
 - No virtual methods, vtables or interfaces. Inheritance is compile time only.
 - No `.len` on `T[]`, ever. Containers hold the length.
-- No try/catch, no `null` for ura values. Errors and "no value" are values: `spec`
-  (a type that holds one of several cases, each with its data), `Option<T>` and
-  `Result<T>` in core, `?` passes an error up. `null` stays only for raw C pointers.
-  `enum` stays for C-like numbered constants.
+- No try/catch, no `null` for ura values. Errors and "no value" are plain `spec`s that
+  each fn names for what it means (`spec Age: ok(value i32), too_old(value i32)`). No
+  `Result`, `Option` or `?` for now; an error is passed up with a `match`. `null` stays
+  only for raw C pointers. `enum` stays for C-like numbered constants.
+- Every spec case is written like a fn: `none()`, built with `Age::none()`. A `match`
+  on a spec may leave cases out; they do nothing.
 - Memory builtins (`memory_alloc`, `memory_copy`, `memory_free`) wait for a redesign
-  that returns `Result`, after `spec`.
+  that returns a spec, after `spec`.
 - Local functions and closures: redesign small. Do not port the old parent-variable code.
 - Dependencies (M13): no `ura.conf`. `use "@/json"` declares the dependency, packages
   live in `~/.ura/deps/<name>@<version>`, `ura install` writes `ura.lock`.

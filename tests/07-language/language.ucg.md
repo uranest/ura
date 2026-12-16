@@ -5263,9 +5263,48 @@ fn main() i32:
 end
 ```
 
-## 108 — spec: a match that leaves a case out
+## 108 — spec: a match may leave cases out, they do nothing
 
 ```ucg
+fn main() i32:
+    struct Shape.circle(radius f32)
+    struct Shape.rect(w f32, h f32)
+    struct Shape.empty()
+    spec Shape(Shape.circle, Shape.rect, Shape.empty)
+    declare s Shape
+    declare attr Shape
+    t0 = attr attr, 0 i32
+    t0 = 2 i32
+    t1 = attr attr, 1 i32
+    t2 = cast t1 to &Shape.empty
+    t3 = load attr
+    s = t3
+    t4 = attr s, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 0 i32
+    then t6:
+        t7 = attr s, 1 i32
+        t8 = cast t7 to &Shape.circle
+        declare r &f32
+        t9 = attr t8, 0 i32
+        r = t9
+        return 1 i32
+    elif:
+        t10 = eq t5, 1 i32
+    then t10:
+        t11 = attr s, 1 i32
+        t12 = cast t11 to &Shape.rect
+        declare w &f32
+        t13 = attr t12, 0 i32
+        w = t13
+        declare h &f32
+        t14 = attr t12, 1 i32
+        h = t14
+        return 2 i32
+    end
+    return 0 i32
+end
 ```
 
 ## 109 — spec: a match on a case that does not exist
@@ -7557,6 +7596,16 @@ end
 ```
 
 ## 117 — spec: copying a spec whose case needs a clean
+
+```ucg
+```
+
+## 118 — spec: a case written without ()
+
+```ucg
+```
+
+## 119 — spec: a case built without ()
 
 ```ucg
 ```

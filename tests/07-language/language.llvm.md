@@ -6849,9 +6849,59 @@ end25:                                            ; preds = %loop
 }
 ```
 
-## 108 — spec: a match that leaves a case out
+## 108 — spec: a match may leave cases out, they do nothing
 
 ```llvm
+%Shape = type { i32, [2 x i32] }
+%Shape.empty = type {}
+%Shape.circle = type { float }
+%Shape.rect = type { float, float }
+
+define i32 @main() {
+entry:
+  %s = alloca %Shape, align 8
+  %attr = alloca %Shape, align 8
+  %r = alloca float*, align 8
+  %w = alloca float*, align 8
+  %h = alloca float*, align 8
+  store %Shape zeroinitializer, %Shape* %attr, align 4
+  %attr1 = getelementptr inbounds %Shape, %Shape* %attr, i32 0, i32 0
+  store i32 2, i32* %attr1, align 4
+  %attr2 = getelementptr inbounds %Shape, %Shape* %attr, i32 0, i32 1
+  %0 = bitcast [2 x i32]* %attr2 to %Shape.empty*
+  %attr3 = load %Shape, %Shape* %attr, align 4
+  store %Shape %attr3, %Shape* %s, align 4
+  %attr4 = getelementptr inbounds %Shape, %Shape* %s, i32 0, i32 0
+  %attr5 = load i32, i32* %attr4, align 4
+  %1 = icmp eq i32 %attr5, 0
+  br i1 %1, label %then, label %elif
+
+then:                                             ; preds = %entry
+  %attr6 = getelementptr inbounds %Shape, %Shape* %s, i32 0, i32 1
+  %2 = bitcast [2 x i32]* %attr6 to %Shape.circle*
+  store float* null, float** %r, align 8
+  %attr7 = getelementptr inbounds %Shape.circle, %Shape.circle* %2, i32 0, i32 0
+  store float* %attr7, float** %r, align 8
+  ret i32 1
+
+elif:                                             ; preds = %entry
+  %3 = icmp eq i32 %attr5, 1
+  br i1 %3, label %then8, label %end
+
+then8:                                            ; preds = %elif
+  %attr9 = getelementptr inbounds %Shape, %Shape* %s, i32 0, i32 1
+  %4 = bitcast [2 x i32]* %attr9 to %Shape.rect*
+  store float* null, float** %w, align 8
+  %attr10 = getelementptr inbounds %Shape.rect, %Shape.rect* %4, i32 0, i32 0
+  store float* %attr10, float** %w, align 8
+  store float* null, float** %h, align 8
+  %attr11 = getelementptr inbounds %Shape.rect, %Shape.rect* %4, i32 0, i32 1
+  store float* %attr11, float** %h, align 8
+  ret i32 2
+
+end:                                              ; preds = %elif
+  ret i32 0
+}
 ```
 
 ## 109 — spec: a match on a case that does not exist
@@ -9870,6 +9920,16 @@ entry:
 ```
 
 ## 117 — spec: copying a spec whose case needs a clean
+
+```llvm
+```
+
+## 118 — spec: a case written without ()
+
+```llvm
+```
+
+## 119 — spec: a case built without ()
 
 ```llvm
 ```

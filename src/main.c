@@ -1335,7 +1335,9 @@ Node *parse_enum(Node *node) {
 //     spec Shape:                      SPEC Shape
 //         circle(radius f32)    ->     ├── CASE circle   params: radius f32
 //         rect(w f32, h f32)           ├── CASE rect     params: w f32, h f32
-//         empty                        └── CASE empty
+//         empty()                      └── CASE empty
+//
+// Every case is written like a fn, with () even when it holds nothing.
 //
 // The cases are numbered in order (0, 1, 2), like enum names: that number is
 // the tag a value keeps to say which case it holds.
@@ -1353,8 +1355,7 @@ Node *parse_spec(Node *node) {
         Node *one = new_node(next());
         name->type = CASE;
         name->index = tag++;
-        if (peek(0)->type == LPARENT) {
-            next();
+        if (expect(LPARENT, "expected '(' after the case name", "()")) {
             parse_params(one);
             expect(RPARENT, "expected ')' after the case data", ")");
         }

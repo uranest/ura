@@ -409,6 +409,13 @@ bool assert_case(Node *node, Node *spec, bool is_match) {
     Token *token = node->token;
     char *owner = spec->token->name;
     Node *found = node->declared;
+    // Shape::empty is built like a call: Shape::empty()
+    bool is_call = is_match || token->type == FN_CALL;
+    if (!is_call) {
+        char *msg = fmt("'%s' is a case, build it like a call", token->name);
+        char *fix = fmt("write: %s::%s()", owner, token->name);
+        return assert_error(token, msg, fix);
+    }
     if (found == NULL) {
         char *msg = fmt("'%s' has no case '%s'", owner, token->name);
         char *fix = fmt("add it: spec %s: %s", owner, token->name);
@@ -427,31 +434,6 @@ bool assert_case(Node *node, Node *spec, bool is_match) {
     char *msg = fmt(form, token->name, want, plural, got);
     char *fix = fmt("write them all, like: %s::%s(...)", owner, token->name);
     return assert_error(token, msg, fix);
-}
-
-// A match on a spec takes every case, or has a default:
-//
-//     match s:                         error: 'empty' of 'Shape' is not handled
-//         case circle(r): ...          help: add case empty: or default:
-//         case rect(w, h): ...
-void assert_cases(Node *node, Node *spec) {
-    int count = node->children_count;
-    bool has_default = count && node->children[count - 1]->token->type == DEFAULT;
-    if (has_default)
-        return;
-    for (int i = 0; i < spec->children_count; i++) {
-        Node *one = spec->children[i];
-        bool is_taken = false;
-        for (int j = 0; j < node->children_count; j++) {
-            Node *branch = node->children[j];
-            for (int k = 0; k < branch->params_count; k++)
-                is_taken = is_taken || branch->params[k]->declared == one;
-        }
-        char *name = one->token->name;
-        char *msg = fmt("'%s' of '%s' is not handled", name, spec->token->name);
-        char *fix = fmt("add case %s: or default:", name);
-        assert_true(is_taken, node->token, msg, fix);
-    }
 }
 
 // p.z or {z: 1} on a struct with no z
@@ -818,8 +800,6 @@ void ura_assert(Node *node) {
         Node *subject = node->left->value_type;
         bool is_known = subject && includes(subject->token->type, INT, ENUM, NULL);
         bool is_spec = subject && subject->token->type == SPEC;
-        if (is_spec)
-            assert_cases(node, subject->declared);
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++) {
             Node *branch = node->children[i];

@@ -109,7 +109,7 @@
 - 105 — spec: a case built with too few values
 - 106 — spec: match names the data of each case, area of three shapes
 - 107 — spec: a name writes into the value, match on a call, default, cases with no names
-- 108 — spec: a match that leaves a case out
+- 108 — spec: a match may leave cases out, they do nothing
 - 109 — spec: a match on a case that does not exist
 - 110 — spec: a match case with too few names
 - 111 — spec: a match case with a value where a name goes
@@ -119,6 +119,8 @@
 - 115 — spec: an Error with a String message in a case, cleaned when the value goes
 - 116 — spec: reassign cleans the old case, a spec inside a spec, temporaries in a match
 - 117 — spec: copying a spec whose case needs a clean
+- 118 — spec: a case written without ()
+- 119 — spec: a case built without ()
 
 ---
 
@@ -2583,7 +2585,7 @@ fn main() i32:
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn keep(s Shape) Shape:
     return s
@@ -2591,7 +2593,7 @@ fn keep(s Shape) Shape:
 fn main() i32:
     a Shape = Shape::circle(2.0)
     b Shape = keep(Shape::rect(3.0, 4.0))
-    c Shape = Shape::empty
+    c Shape = Shape::empty()
     return sizeof(Shape) as i32
 ```
 
@@ -2602,7 +2604,7 @@ fn main() i32:
 ```ura
 spec Inner:
     num(n i64)
-    none
+    none()
 
 spec Outer:
     wrap(i Inner, tag i8)
@@ -2621,10 +2623,10 @@ fn main() i32:
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn main() i32:
-    a Shape = Shape::circle
+    a Shape = Shape::circle()
     return 0
 ```
 
@@ -2636,7 +2638,7 @@ fn main() i32:
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn main() i32:
     a Shape = Shape::square(1.0)
@@ -2651,7 +2653,7 @@ fn main() i32:
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn main() i32:
     a Shape = Shape::rect(1.0)
@@ -2668,7 +2670,7 @@ use "@/core"
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn area(s Shape) f32:
     match s:
@@ -2682,7 +2684,7 @@ fn area(s Shape) f32:
 fn main() i32:
     a Shape = Shape::circle(2.0)
     b Shape = Shape::rect(3.0, 4.0)
-    c Shape = Shape::empty
+    c Shape = Shape::empty()
     io::out($"{area(a)} {area(b)} {area(c)}\n")
     return 0
 ```
@@ -2697,11 +2699,11 @@ proto printf(fmt i8[], ...) i32
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn make(n i32) Shape:
     if n == 0:
-        return Shape::empty
+        return Shape::empty()
     return Shape::rect(n as f32, 2.0)
 
 fn grow(s &Shape):
@@ -2738,16 +2740,16 @@ fn main() i32:
 
 ---
 
-## 108 — spec: a match that leaves a case out
+## 108 — spec: a match may leave cases out, they do nothing
 
 ```ura
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn main() i32:
-    s Shape = Shape::empty
+    s Shape = Shape::empty()
     match s:
         case circle(r):
             return 1
@@ -2764,10 +2766,10 @@ fn main() i32:
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn main() i32:
-    s Shape = Shape::empty
+    s Shape = Shape::empty()
     match s:
         case square:
             return 1
@@ -2784,10 +2786,10 @@ fn main() i32:
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn main() i32:
-    s Shape = Shape::empty
+    s Shape = Shape::empty()
     match s:
         case rect(w):
             return 1
@@ -2804,10 +2806,10 @@ fn main() i32:
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn main() i32:
-    s Shape = Shape::empty
+    s Shape = Shape::empty()
     match s:
         case circle(5):
             return 1
@@ -2829,7 +2831,7 @@ proto printf(fmt i8[], ...) i32
 // no null: "maybe a number" is a spec
 spec MaybeIndex:
     some(at i32)
-    none
+    none()
 
 fn find(list i32[], size i32, wanted i32) MaybeIndex:
     i i32 = 0
@@ -2837,7 +2839,7 @@ fn find(list i32[], size i32, wanted i32) MaybeIndex:
         if list[i] == wanted:
             return MaybeIndex::some(i)
         i += 1
-    return MaybeIndex::none
+    return MaybeIndex::none()
 
 fn main() i32:
     list i32[] = [10, 20, 30, 40]
@@ -2920,10 +2922,10 @@ fn main() i32:
 spec Shape:
     circle(radius f32)
     rect(w f32, h f32)
-    empty
+    empty()
 
 fn main() i32:
-    s Shape = Shape::empty
+    s Shape = Shape::empty()
     match s:
         case circle(r), rect(w, h):
             return 1
@@ -2995,7 +2997,7 @@ spec Age:
 spec Twice:
     one(a Age)
     two(a Age, b Age)
-    nothing
+    nothing()
 
 fn bad(text i8[]) Age:
     return Age::error({code: 7, message: text})
@@ -3038,6 +3040,33 @@ spec Age:
 fn main() i32:
     a Age = Age::ok(1)
     b Age = a
+    return 0
+```
+
+---
+
+## 118 — spec: a case written without ()
+
+```ura
+spec Shape:
+    circle(radius f32)
+    empty
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 119 — spec: a case built without ()
+
+```ura
+spec Shape:
+    circle(radius f32)
+    empty()
+
+fn main() i32:
+    a Shape = Shape::empty
     return 0
 ```
 
