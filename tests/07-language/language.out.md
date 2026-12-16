@@ -1377,3 +1377,48 @@ clean Base 7
 0
 ```
 
+## 098 — enum: match over an enum inside a function
+
+```stdout
+1 -1
+```
+```stderr
+```
+```status
+0
+```
+
+## 099 — loop: for without a loop variable
+
+```stdout
+```
+```stderr
+error: expected a name after 'for'
+at test.ura:4:9
+  |
+4 |     for in Range::create(0, 5):
+  |         ^^
+help: use for x in Range::create(0, 5):
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 100 — loop: for over a non-iterable
+
+```stdout
+```
+```stderr
+error: can't loop over 'i32'
+at test.ura:5:14
+  |
+5 |     for i in x:
+  |              ^
+help: add it, like: operator in (value &i32, i &i32, x &i32) bool:
+aborting due to 1 error
+```
+```status
+1
+```
+

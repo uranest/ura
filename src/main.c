@@ -67,7 +67,7 @@ Keyword keywords[] = {
     { "mod",      { .type = MODULE } },
 
     // word operators
-    { "and",      { .type = AND_LIT } }, { "or",       { .type = OR_LIT } },
+    { "and",      { .type = AND } }, 	 { "or",       { .type = OR } },
     { "not",      { .type = NOT } },     { "is",       { .type = EQ } },
     { "as",       { .type = CAST } },
     { "sizeof",   { .type = SIZEOF } },
@@ -167,7 +167,6 @@ int precedence[LAST + 1] = {
 
     // logical
     [OR] = 11,          [AND] = 12,
-    [OR_LIT] = 11,      [AND_LIT] = 12,
 
     // comparison
     [EQ] = 21,           [NQ] = 21,
@@ -230,7 +229,7 @@ char *ucg_words[LAST + 1] = {
     [ADD] = "add", [SUB] = "sub", [MUL] = "mul", [DIV] = "div", [MOD] = "mod",
     [EQ] = "eq",   [NQ] = "nq",   [GT] = "gt",   [LT] = "lt",   [GE] = "ge",
     [LE] = "le",
-    [AND_LIT] = "and", [BAND] = "and", [OR_LIT] = "or", [BOR] = "or",
+    [AND] = "and", [BAND] = "and", [OR] = "or", [BOR] = "or",
     [BXOR] = "xor", [LSHIFT] = "shl", [RSHIFT] = "shr",
     [NOT] = "not", [BNOT] = "not", [NEG] = "neg",
     [DREF] = "load", [DOT] = "attr", [ACCESS] = "access", [ADDR] = "ref",
@@ -1178,6 +1177,33 @@ Node *parse_items(Node *node, Type close, char *msg, char *fix) {
     return node;
 }
 
+// {x: 1, y: 2}  ->  STRUCT_VALUE
+//                     ├── ATTR x   left: 1
+//                     └── ATTR y   left: 2
+//
+// {x = 1, y = 2} is the same value.
+// No type here: the value takes the one its place wants (set_literal_type).
+Node *parse_struct_value(Node *node) {
+    node->token->type = STRUCT_VALUE;
+    while (peek(0)->type == ID) {
+        Node *attr = new_node(next());
+        attr->token->type = ATTR;
+        Token *sep = peek(0);
+        bool ok = includes(sep->type, DOTS, ASSIGN, NULL);
+        if (ok)
+            next();
+        else
+            expect(DOTS, "expected ':' or '=' after the attribute name", ":");
+        attr->left = parse_expr(0);
+        append(node->children, attr);
+        if (peek(0)->type != COMA)
+            break;
+        next();
+    }
+    expect(RCBRACK, "expected '}' to close the struct value", "}");
+    return node;
+}
+
 Node *parse_call(Node *node) {
     node->token->type = FN_CALL;
     next();
@@ -1197,6 +1223,11 @@ Node *parse_fn(Node *node) {
         expect(RPARENT, "expected ')' after the parameters", ")");
     }
     node->ret_type = parse_type();
+    // "fn f() void:" is "fn f():": no return type is NULL everywhere
+    Node *ret = node->ret_type;
+    bool is_void = ret && ret->token->type == VOID;
+    if (is_void)
+        node->ret_type = NULL;
     if (token->type == PROTO)
         return node;
     expect(DOTS, "expected ':' after the function header", ":");
@@ -1234,7 +1265,7 @@ Node *parse_operator(Node *node) {
     if (cond0)
         type = CLEAN;
     bool is_binary = precedence[type] > 1 && precedence[type] < precedence[CAST];
-    bool is_logic = includes(type, AND_LIT, OR_LIT, NULL);
+    bool is_logic = includes(type, AND, OR, NULL);
     bool is_word = includes(type, IN, CLEAN, NULL);
     bool is_op = (is_binary && !is_logic) || base_op[type] || is_word;
     is_op = is_op || type == ASSIGN;
@@ -1448,7 +1479,7 @@ Node *parse_prime(void) {
         break;
     }
     case NOT: {
-        node->left = parse_expr(precedence[AND_LIT]);
+        node->left = parse_expr(precedence[AND]);
         break;
     }
     case BNOT: {
@@ -1492,6 +1523,7 @@ Node *parse_prime(void) {
         token->type = ARRAY_VALUE;
         return parse_items(node, RBRACK, "expected ']' after the items", "]");
     }
+    case LCBRACK: return parse_struct_value(node);
     case LPARENT: {
         Node *group = parse_expr(0);
         expect(RPARENT, "expected ')' to close the group", ")");
@@ -1666,8 +1698,8 @@ char *macro_text(Node *node) {
 bool macro_cond(Node *cond) {
     Token *token = cond->token;
     switch (token->type) { // clang-format off
-    case AND_LIT: return macro_cond(cond->left) && macro_cond(cond->right);
-    case OR_LIT: return macro_cond(cond->left) || macro_cond(cond->right);
+    case AND: return macro_cond(cond->left) && macro_cond(cond->right);
+    case OR: return macro_cond(cond->left) || macro_cond(cond->right);
     case NOT: return !macro_cond(cond->left);
     case INT: return !strcmp2(token->num, "0");
     case EQ: case NQ: {
@@ -2558,6 +2590,31 @@ void set_literal_type(Node *literal, Node *type) {
         literal->value_type = type;
         return;
     }
+    // p Point = {x: 1}: each attribute value takes its attribute's type.
+    // data_type keeps the type the place wanted, for the error when it is
+    // no struct (n i32 = {x: 1})
+    bool is_value = literal->token->type == STRUCT_VALUE;
+    if (is_value)
+        literal->data_type = type;
+    bool cond1 = is_value && type && type->token->type == STRUCT;
+    bool cond2 = cond1 && type->declared;
+    if (cond2) {
+        Node *decl = type->declared;
+        for (int i = 0; i < literal->children_count; i++) {
+            Node *attr = literal->children[i];
+            Token *name = attr->token;
+            Node *found = find_child(decl, DECLARE, name->name);
+            if (!assert_attr(decl, name, found))
+                continue;
+            Node *want = found->data_type;
+            attr->declared = found;
+            name->index = found->token->index;
+            attr->left = analyze_copy(attr->left, want, false);
+            set_literal_type(attr->left, want);
+            attr->left = widen(attr->left, want);
+        }
+        literal->value_type = type;
+    }
     if (fits_literal(literal, type))
         literal->value_type = type;
 }
@@ -3003,7 +3060,7 @@ void ura_analyze(Node *node) {
             break;
         Node *decl = node->left->value_type->declared;
         Node *attr = find_child(decl, DECLARE, node->right->token->name);
-        if (!assert_attr(node, attr))
+        if (!assert_attr(decl, node->right->token, attr))
             break;
         node->token->index = attr->token->index;
         node->value_type = attr->data_type;
@@ -3150,6 +3207,12 @@ void ura_analyze(Node *node) {
         node->value_type = array;
         break;
     }
+    case STRUCT_VALUE: {
+        // the type comes later, from the place: set_literal_type
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]->left);
+        break;
+    }
     case ADD: case SUB: case MUL: case DIV: case MOD:
     case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT: {
         if (analyze_operands(node))
@@ -3161,7 +3224,7 @@ void ura_analyze(Node *node) {
             node->value_type = bool_type();
         break;
     }
-    case AND_LIT: case OR_LIT: {
+    case AND: case OR: {
         ura_analyze(node->left);
         ura_analyze(node->right);
         node->value_type = bool_type();
@@ -3421,12 +3484,15 @@ void ura_normalize(Node *node) {
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN:
     case ADD: case SUB: case MUL: case DIV: case MOD: case BAND: case BOR: case BXOR:
     case LSHIFT: case RSHIFT: case EQ: case NQ: case GT: case LT: case GE: case LE:
-    case AND_LIT: case OR_LIT: {
+    case AND: case OR: {
         ura_normalize(node->left);
         ura_normalize(node->right);
         break;
     }
-    case NOT: case NEG: case BNOT: case CAST: ura_normalize(node->left); break;
+    case NOT: case NEG: case BNOT: case CAST: case ATTR: {
+        ura_normalize(node->left);
+        break;
+    }
     case ACCESS: {
         ura_normalize(node->left);
         if (node->right)
@@ -3463,7 +3529,8 @@ void ura_normalize(Node *node) {
         }
         break;
     }
-    case FN_CALL: case FORMAT: case ARRAY_VALUE: case COPY: case CLEAN: {
+    case FN_CALL: case FORMAT: case ARRAY_VALUE: case STRUCT_VALUE:
+    case COPY: case CLEAN: {
         for (int i = 0; i < node->children_count; i++)
             ura_normalize(node->children[i]);
         if (kind == FORMAT)
@@ -4043,10 +4110,29 @@ void ura_codegen(Node *node) {
         node->token->ucg = array;
         break;
     }
+    case STRUCT_VALUE: {
+        // {x: 10, y: 11} is a hidden variable, filled one attribute at a time:
+        //
+        //     declare attr Point       starts at 0: a missing attribute is 0
+        //     attr.x = 10
+        //     attr.y = 11
+        //     load attr                the value
+        Ucg *var = ucg_inst(VAR, "attr", codegen_type_of(node->value_type), NULL);
+        Node *i32 = new_type(INT, 32, false);
+        for (int i = 0; i < node->children_count; i++) {
+            Node *attr = node->children[i];
+            ura_codegen(attr->left);
+            Ucg *index = codegen_value(i32, fmt("%d", attr->token->index));
+            Ucg *dest = ucg_inst(DOT, "attr", var, index);
+            ucg_inst(ASSIGN, NULL, dest, attr->left->token->ucg);
+        }
+        node->token->ucg = ucg_inst(DREF, NULL, var, NULL);
+        break;
+    }
     case ADD: case SUB: case MUL: case DIV: case MOD:
     case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT:
     case EQ: case NQ: case GT: case LT: case GE: case LE:
-    case AND_LIT: case OR_LIT: {
+    case AND: case OR: {
         ura_codegen(node->left);
         ura_codegen(node->right);
         Ucg *left = node->left->token->ucg;
@@ -4205,7 +4291,7 @@ void ura_codegen(Node *node) {
                 if (cond == NULL)
                     cond = same;
                 else
-                    cond = ucg_inst(OR_LIT, NULL, cond, same);
+                    cond = ucg_inst(OR, NULL, cond, same);
             }
             if (is_case) {
                 then = ucg_bloc(THEN, head);
@@ -4330,7 +4416,7 @@ void llvm_op(Ucg *inst) {
     OpCode opcodes[LAST + 1] = {
         [ADD] = LLVMAdd,     [SUB] = LLVMSub,    [MUL] = LLVMMul,
         [DIV] = LLVMSDiv,    [MOD] = LLVMSRem,
-        [AND_LIT] = LLVMAnd, [OR_LIT] = LLVMOr,
+        [AND] = LLVMAnd, [OR] = LLVMOr,
         [BAND] = LLVMAnd,    [BOR] = LLVMOr,     [BXOR] = LLVMXor,
         [LSHIFT] = LLVMShl,  [RSHIFT] = LLVMAShr,
     };
@@ -4474,6 +4560,29 @@ void llvm_leave(Bloc to) {
         LLVMBuildBr(lmb, to);
 }
 
+// Every alloca goes to the top of the fn, after the other allocas. An
+// alloca inside a loop takes new stack on each pass and never gives it
+// back: 10 million passes and the program crashes.
+//
+//     entry:                     loop:
+//         %x = alloca i32            store 0, %x     <- zeroed again each pass
+//         ...                        ...
+Value llvm_alloc(TypeRef type, char *name) {
+    Builder lmb = ucg.builder;
+    Bloc at = LLVMGetInsertBlock(lmb);
+    Bloc entry = LLVMGetEntryBasicBlock(LLVMGetBasicBlockParent(at));
+    Value inst = LLVMGetFirstInstruction(entry);
+    while (inst && LLVMIsAAllocaInst(inst))
+        inst = LLVMGetNextInstruction(inst);
+    if (inst)
+        LLVMPositionBuilderBefore(lmb, inst);
+    else
+        LLVMPositionBuilderAtEnd(lmb, entry);
+    Value slot = LLVMBuildAlloca(lmb, type, name);
+    LLVMPositionBuilderAtEnd(lmb, at);
+    return slot;
+}
+
 Value llvm_extern(char *name, TypeRef type) {
     Value fn = LLVMGetNamedFunction(ucg.module, name);
     if (fn == NULL)
@@ -4588,7 +4697,7 @@ void llvm_compile(void) {
             for (int j = 0; j < inst->params_count; j++) {
                 Ucg *param = inst->params[j];
                 TypeRef type = llvm_type(param->data_type);
-                param->elem = LLVMBuildAlloca(lmb, type, param->name);
+                param->elem = llvm_alloc(type, param->name);
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, j), param->elem);
             }
             break;
@@ -4617,7 +4726,7 @@ void llvm_compile(void) {
         }
         case VAR: {
             TypeRef type = llvm_type(inst->data_type);
-            inst->elem = LLVMBuildAlloca(lmb, type, inst->name);
+            inst->elem = llvm_alloc(type, inst->name);
             // "x i32" with no value starts at 0
             if (!inst->is_set)
                 LLVMBuildStore(lmb, LLVMConstNull(type), inst->elem);
@@ -4667,7 +4776,7 @@ void llvm_compile(void) {
                 break;
             }
             TypeRef type = LLVMArrayType(item, inst->items_count);
-            Value slot = LLVMBuildAlloca(lmb, type, "");
+            Value slot = llvm_alloc(type, "");
             TypeRef int32 = LLVMInt32TypeInContext(ctx);
             Value zero = LLVMConstInt(int32, 0, 0);
             for (int j = 0; j < inst->items_count; j++) {
@@ -4682,7 +4791,7 @@ void llvm_compile(void) {
         case ADD: case SUB: case MUL: case DIV: case MOD:
         case BAND: case BOR: case BXOR: case LSHIFT: case RSHIFT:
         case EQ: case NQ: case GT: case LT: case GE: case LE:
-        case AND_LIT: case OR_LIT: case ASSIGN: llvm_op(inst); break;
+        case AND: case OR: case ASSIGN: llvm_op(inst); break;
         case NEG: {
             Value value = llvm_value(inst->left);
             if (llvm_is_float(value))

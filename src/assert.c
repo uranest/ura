@@ -399,9 +399,9 @@ bool assert_struct(Node *node) {
     return assert_error(token, fmt("'%T' has no attributes", type), NULL);
 }
 
-bool assert_attr(Node *node, Node *attr) {
-    Token *name = node->right->token;
-    char *owner = node->left->value_type->declared->token->name;
+// p.z or {z: 1} on a struct with no z
+bool assert_attr(Node *decl, Token *name, Node *attr) {
+    char *owner = decl->token->name;
     if (attr)
         return true;
     assert_error(name, fmt("'%s' has no attribute '%s'", owner, name->name), NULL);
@@ -681,15 +681,15 @@ void ura_assert(Node *node) {
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN:
     case ADD: case SUB: case MUL: case DIV: case MOD: case BAND: case BOR: case BXOR:
     case LSHIFT: case RSHIFT: case EQ: case NQ: case GT: case LT: case GE: case LE:
-    case AND_LIT: case OR_LIT: case ACCESS: {
+    case AND: case OR: case ACCESS: {
         ura_assert(node->left);
         if (node->right)
             ura_assert(node->right);
-        if (includes(kind, AND_LIT, OR_LIT, NULL)) {
+        if (includes(kind, AND, OR, NULL)) {
             assert_type(node->left, bool_type());
             assert_type(node->right, bool_type());
         }
-        bool is_math = !includes(kind, AND_LIT, OR_LIT, ACCESS, ASSIGN, NULL);
+        bool is_math = !includes(kind, AND, OR, ACCESS, ASSIGN, NULL);
         bool cond5 = is_math && node->value_type;
         if (cond5)
             assert_operation(node);
@@ -700,6 +700,26 @@ void ura_assert(Node *node) {
             if (token->is_rebind)
                 want = node->left->declared->value_type;
             assert_type(node->right, want);
+        }
+        break;
+    }
+    case STRUCT_VALUE: {
+        // no struct type came from the place:  n i32 = {x: 1}
+        if (node->value_type == NULL) {
+            char *msg = "a struct value needs a type here";
+            char *fix = "give it one, like: p Point = {x: 1}";
+            if (node->data_type) {
+                msg = fmt("expected '%T', found a struct value", node->data_type);
+                fix = NULL;
+            }
+            assert_error(token, msg, fix);
+            break;
+        }
+        for (int i = 0; i < node->children_count; i++) {
+            Node *attr = node->children[i];
+            ura_assert(attr->left);
+            if (attr->declared)
+                assert_type(attr->left, attr->declared->data_type);
         }
         break;
     }

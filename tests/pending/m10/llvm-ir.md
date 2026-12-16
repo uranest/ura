@@ -2062,54 +2062,6 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 005 — loop: for without a loop variable
-
-```stderr
-error: expected a name after 'for'
-at test.ura:4:9
-  |
-4 |     for in Range::create(0, 5):
-  |         ^^
-help: use for x in Range::create(0, 5):
-error: expected 'in' after the loop name
-at test.ura:4:9
-  |
-4 |     for in Range::create(0, 5):
-  |         ^^
-help: use for in in Range::create(0, 5):
-error: unexpected 'in'
-at test.ura:4:9
-  |
-4 |     for in Range::create(0, 5):
-  |         ^^
-error: expected ':' after the for line
-at test.ura:4:12
-  |
-4 |     for in Range::create(0, 5):
-  |            ^^^^^
-help: use for in: Range::create(0, 5):
-error: unexpected ':'
-at test.ura:4:31
-  |
-4 |     for in Range::create(0, 5):
-  |                               ^
-error: aborting due to 5 errors
-1
-```
-
-## 006 — loop: for over a non-iterable
-
-```stderr
-error: can't loop over 'i32'
-at test.ura:5:14
-  |
-5 |     for i in x:
-  |              ^
-help: add operator in(value &T, i &i32, x &E) bool
-error: aborting due to 1 error
-1
-```
-
 ## 008 — loop: for over struct fields: an Array of rows and an Array of structs
 
 ```llvm

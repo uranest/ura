@@ -76,8 +76,12 @@
 - A guarded block: `bool ok = ...; do { if (!ok) break; ... } while (0);`
 - `includes(type, A, B, NULL)` ends with `NULL`.
 - Group related enum values on one line.
-- Comment only what the code cannot say. A hard function gets 1 to 5 lines with a small
-  example (`a + b becomes add(a, b)`), in short plain English.
+- Comment only what the code cannot say. Jai / Tsoding style: plain words, the way I
+  talk, never polished AI text. No `@` tags.
+- A hard function gets a picture on top: real ura code, the tree, a before/after, or a
+  small table (`a + b  ->  add(a, b)`). Examples must be real: copy errors and ucg from
+  the tests.
+- Short notes inside the code are welcome where a step is not obvious.
 - `goto` is fine for one exit label.
 - Never pass a variable by pointer only to change it.
 - New code follows the patterns already in the file.

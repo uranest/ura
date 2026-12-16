@@ -6,8 +6,6 @@
 - 002 — loop: for over Range::create in both directions
 - 003 — loop: array-for iterates elements by value
 - 004 — loop: change array elements through an index
-- 005 — loop: for without a loop variable
-- 006 — loop: for over a non-iterable
 - 008 — loop: for over struct fields: an Array of rows and an Array of structs
 - 009 — loop: Range::create with a step
 - 012 — loop: break and continue inside a for
@@ -88,33 +86,6 @@ fn main() i32:
     for x in nums:
         io::out($"{x} ")
     io::out("\n")
-    return 0
-```
-
----
-
-## 005 — loop: for without a loop variable
-
-```ura
-// error: expected a name after 'for'
-use "@/core"
-fn main() i32:
-    for in Range::create(0, 5):
-        io::out($"{1}")
-    return 0
-```
-
----
-
-## 006 — loop: for over a non-iterable
-
-```ura
-// error: can't loop over 'i32'
-use "@/core"
-fn main() i32:
-    x i32 = 5
-    for i in x:
-        io::out($"{i}")
     return 0
 ```
 

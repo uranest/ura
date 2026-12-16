@@ -1,0 +1,290 @@
+# parser out
+
+## 021 — array: 1D i32 array: literal, index read, indexed write
+
+```stdout
+a[0]=10 a[1]=20 a[2]=30
+after a[1]=99: 99
+```
+```stderr
+```
+```status
+0
+```
+
+## 022 — array: variable index and element arithmetic
+
+```stdout
+a[i]=20 a[i-1]=15
+a[0]+a[3]=25
+```
+```stderr
+```
+```status
+0
+```
+
+## 023 — array: arrays of bool, char, f32
+
+```stdout
+b[0]=True c[1]=b f[2]=3.000000
+```
+```stderr
+```
+```status
+0
+```
+
+## 024 — function: single ref param: buff hero hp
+
+```stdout
+<100>
+```
+```stderr
+```
+```status
+0
+```
+
+## 025 — function: swap two weapon damage values via refs
+
+```stdout
+<15 30>
+```
+```stderr
+```
+```status
+0
+```
+
+## 026 — function: refs used in expression, return result
+
+```stdout
+<50>
+```
+```stderr
+```
+```status
+0
+```
+
+## 027 — function: compound ref assign through in a loop
+
+```stdout
+<5>
+```
+```stderr
+```
+```status
+0
+```
+
+## 028 — function: ref-to-value: ref passing a where value is expected
+
+```stdout
+HP: 75
+```
+```stderr
+```
+```status
+0
+```
+
+## 029 — ref: basic ref: bind to hp, ref write through
+
+```stdout
+<0>
+```
+```stderr
+```
+```status
+0
+```
+
+## 030 — ref: aliasing: two refs to same hp, both see mutations
+
+```stdout
+<70>
+```
+```stderr
+```
+```status
+0
+```
+
+## 031 — ref: compound ref assignment through in a loop
+
+```stdout
+<200>
+```
+```stderr
+```
+```status
+0
+```
+
+## 032 — ref: separate refs to different vars: hp ref ref and mp
+
+```stdout
+HP after hit:   70
+MP after spell: 30
+```
+```stderr
+```
+```status
+0
+```
+
+## 033 — ref: multiply and subtract through refs: f64 shield, pay mana
+
+```stdout
+<20 55>
+```
+```stderr
+```
+```status
+0
+```
+
+## 034 — ref: chain of compound mutations ref through a
+
+```stdout
+<270>
+```
+```stderr
+```
+```status
+0
+```
+
+## 035 — ref: reference in conditional
+
+```stdout
+healthy
+```
+```stderr
+```
+```status
+0
+```
+
+## 036 — ref: a ref reads correctly through every operator + as a by-value arg
+
+```stdout
+15
+7
+24
+True
+True
+8
+24
+-12
+-13
+24
+```
+```stderr
+```
+```status
+0
+```
+
+## 037 — ref: ref? nullable: bound at declaration, guarded reads pass, write-through works
+
+```stdout
+42
+7
+```
+```stderr
+```
+```status
+0
+```
+
+## 038 — ref: nested fn shares an enclosing var through a ref parameter (the sanctioned path)
+
+```stdout
+6
+```
+```stderr
+```
+```status
+0
+```
+
+## 039 — ref: a ref reads correctly through the remaining math / comparison / bitwise / cast / logical ops
+
+```stdout
+3
+2
+False
+True
+True
+False
+23
+16
+5
+20
+False
+True
+False
+```
+```stderr
+```
+```status
+0
+```
+
+## 040 — ref: = ref rebinds the pointer, = value writes through the referent
+
+```stdout
+99 99 88
+```
+```stderr
+```
+```status
+0
+```
+
+## 041 — ref: ref a == ref a is identity true, ref a == ref b is false
+
+```stdout
+True False
+```
+```stderr
+```
+```status
+0
+```
+
+## 067 — logic: a lone && shows '&&' in the error
+
+```stdout
+```
+```stderr
+error: unexpected '&&'
+at test.ura:2:14
+  |
+2 |     b bool = &&
+  |              ^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 068 — logic: a lone and shows 'and' in the error
+
+```stdout
+```
+```stderr
+error: unexpected 'and'
+at test.ura:2:14
+  |
+2 |     b bool = and
+  |              ^^^
+aborting due to 1 error
+```
+```status
+1
+```
+

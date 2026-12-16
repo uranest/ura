@@ -5,7 +5,6 @@
 - 128 — array: Array<T>: append, insert, pop, pop(index), first/last, resize, reverse
 - 129 — use: a package that doesn't exist
 - 131 — operator: bitwise & | ^ << >> on scalars, compound forms, & stays a ref before a type, >> closes nested templates
-- 132 — array: any integer type is an index, an unsigned one is zero-extended
 - 134 — as: a struct can't be cast, operator = converts it
 - 135 — ref: &T and T[] are the same pointer, each fits where the other is expected
 
@@ -83,24 +82,6 @@ fn main() i32:
     r = 9
     grid Array<Array<i32>>
     io::out($"{a} {grid.size() + 1}\n")
-    return 0
-```
-
----
-
-## 132 — array: any integer type is an index, an unsigned one is zero-extended
-
-```ura
-// stdout: 30 20 10 40
-// expect: 0
-use "@/core"
-fn main() i32:
-    a i32[] = [10, 20, 30, 40]
-    i u64 = 2
-    j u8 = 1
-    k i64 = 0
-    big u8 = 3
-    io::out($"{a[i]} {a[j]} {a[k]} {a[big]}\n")
     return 0
 ```
 

@@ -308,7 +308,7 @@ enum Flag {
     NAME(IS_ZERO) \
     NAME(STACK_ALLOC) NAME(HEAP_ALLOC) NAME(MEMCPY) NAME(FREE) \
     /*  keywords and program info  */ \
-	NAME(CAST) NAME(FROM) NAME(AND_LIT) NAME(OR_LIT) NAME(SELF) NAME(FOR) \
+	NAME(CAST) NAME(FROM) NAME(SELF) NAME(FOR) \
     NAME(IN) NAME(MODULE) \
     NAME(ARGC) NAME(ARGV) \
     NAME(LINE_NUMBER) NAME(FILE_NAME) NAME(FN_NAME) \
@@ -579,6 +579,7 @@ Node *parse_operator(Node *node);
 Node *parse_prime(void);
 Node *parse_scope(Node *node, char *kind);
 Node *parse_struct(Node *node);
+Node *parse_struct_value(Node *node);
 Node *parse_type(void);
 Node *widen(Node *value, Node *type);
 Token *copy_token(Token *from, Type type);
@@ -597,6 +598,7 @@ Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right);
 Ucg *ucg_new(Type type);
 Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint);
 Ucg *ucg_param(Ucg *fn, char *name, Ucg *type);
+Value llvm_alloc(TypeRef type, char *name);
 Value llvm_extern(char *name, TypeRef type);
 Value llvm_value(Ucg *value);
 bool analyze_operands(Node *node);
@@ -720,7 +722,7 @@ void write_file(char *path, char *text);
 void write_lock(char *name, char *line);
 bool assert_access(Node *node);
 bool assert_address(Node *node);
-bool assert_attr(Node *node, Node *attr);
+bool assert_attr(Node *decl, Token *name, Node *attr);
 bool assert_call(Node *node, Node *scope);
 bool assert_error(Token *token, char *msg, char *fix);
 bool assert_error_at(ucgFile *file, int s, int e, char *msg, char *fix);

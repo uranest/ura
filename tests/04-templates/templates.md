@@ -15,6 +15,7 @@
 - 012 — templates: body holds something else
 - 013 — templates: missing colon
 - 014 — template: declared inside a function
+- 015 — templates: used outside the scope it is declared in
 
 ---
 
@@ -216,5 +217,22 @@ fn main() i32:
     b Box<i32>
     b.value = 4
     return b.value
+```
+
+---
+
+## 015 — templates: used outside the scope it is declared in
+
+```ura
+use "@/core"
+fn f() i32:
+    template<T>:
+        struct Box:
+            value T
+    return 0
+
+fn main() i32:
+    b Box<i32>
+    return 0
 ```
 

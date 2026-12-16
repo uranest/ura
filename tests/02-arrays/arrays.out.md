@@ -903,3 +903,15 @@ empty
 0
 ```
 
+## 078 — (was milestone08 001) array: 2D array literal and nested indexing
+
+```stdout
+m[0][0]=1 m[1][1]=4
+m[0][1]=99
+```
+```stderr
+```
+```status
+0
+```
+

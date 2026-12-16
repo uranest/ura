@@ -99,6 +99,9 @@
 - 095 — struct: can't inherit itself
 - 096 — struct: two structs that take from each other
 - 097 — struct: dropping a child also cleans its parents, child first
+- 098 — enum: match over an enum inside a function
+- 099 — loop: for without a loop variable
+- 100 — loop: for over a non-iterable
 
 ---
 
@@ -2500,6 +2503,58 @@ fn main() i32:
     k.m = 9
     p Plain
     p.id = 1
+    return 0
+```
+
+---
+
+## 098 — enum: match over an enum inside a function
+
+```ura
+// stdout: 1 -1
+// expect: 0
+use "@/core"
+enum Signal: LOW, HIGH, FLOAT
+
+fn describe(s Signal) i32:
+    match s:
+        case Signal::LOW:
+            return 0
+        case Signal::HIGH:
+            return 1
+        default:
+            return -1
+    return -2
+
+fn main() i32:
+    io::out($"{describe(Signal::HIGH)} {describe(Signal::FLOAT)}\n")
+    return 0
+```
+
+---
+
+## 099 — loop: for without a loop variable
+
+```ura
+// error: expected a name after 'for'
+use "@/core"
+fn main() i32:
+    for in Range::create(0, 5):
+        io::out($"{1}")
+    return 0
+```
+
+---
+
+## 100 — loop: for over a non-iterable
+
+```ura
+// error: can't loop over 'i32'
+use "@/core"
+fn main() i32:
+    x i32 = 5
+    for i in x:
+        io::out($"{i}")
     return 0
 ```
 

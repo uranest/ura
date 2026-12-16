@@ -865,3 +865,311 @@ aborting due to 1 error
 10
 ```
 
+## 076 — struct: a struct value {x: 10, y: 11}: missing attributes are zero, nested, returned
+
+```stdout
+```
+```stderr
+```
+```status
+39
+```
+
+## 077 — struct: a struct value with an unknown attribute
+
+```stdout
+```
+```stderr
+error: 'Point' has no attribute 'z'
+at test.ura:8:22
+  |
+8 |     p Point = {x: 1, z: 2}
+  |                      ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 078 — struct: a struct value given to an i32
+
+```stdout
+```
+```stderr
+error: expected 'i32', found a struct value
+at test.ura:4:13
+  |
+4 |     n i32 = {x: 1}
+  |             ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 079 — struct: a struct value with = and :, passed to a fn, assigned again
+
+```stdout
+```
+```stderr
+```
+```status
+40
+```
+
+## 080 — struct: a struct value with no ':' or '='
+
+```stdout
+```
+```stderr
+error: expected ':' or '=' after the attribute name
+at test.ura:5:14
+  |
+5 |     p P = {x 1}
+  |              ^
+help: use p P = {x: 1}
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 081 — struct: struct values with operator clean: reassign cleans the old one, a param is cleaned
+
+```stdout
+clean 1
+show 3
+clean 3
+end
+clean 4
+clean 2
+```
+```stderr
+```
+```status
+0
+```
+
+## 082 — struct: struct values that own malloc memory, nested and returned, no leak
+
+```stdout
+22
+```
+```stderr
+```
+```status
+0
+```
+
+## 083 — output: output and errput print every scalar type in one call
+
+```stdout
+hp: 100 speed: 1.500000 alive: True grade: S 100%
+```
+```stderr
+bad value: 7
+```
+```status
+0
+```
+
+## 084 — $ strings: \{ and \} are literal braces
+
+```stdout
+set { x: 5 }
+{}
+```
+```stderr
+```
+```status
+0
+```
+
+## 085 — operator $: a struct formats itself inside {}
+
+```stdout
+p = (1, 2)
+line = (1, 2) -> (3, 4)
+0 (0, 0)
+1 (1, 1)
+```
+```stderr
+```
+```status
+0
+```
+
+## 086 — method: a pub fn is static: no self, called with ::
+
+```stdout
+floor = 7
+```
+```stderr
+```
+```status
+0
+```
+
+## 087 — method: two structs declare the same pub fn, and statics compose
+
+```stdout
+room 3 tower 9
+zero 0
+level 40
+method 5
+mixed 3
+```
+```stderr
+```
+```status
+0
+```
+
+## 088 — operator: operator + on two structs
+
+```stdout
+11 22
+```
+```stderr
+```
+```status
+0
+```
+
+## 089 — operator: two overloads of + with different right-hand types
+
+```stdout
+11 6
+```
+```stderr
+```
+```status
+0
+```
+
+## 090 — operator: operator == returning bool
+
+```stdout
+True False
+```
+```stderr
+```
+```status
+0
+```
+
+## 091 — operator: indexing an array literal directly
+
+```stdout
+20
+```
+```stderr
+```
+```status
+0
+```
+
+## 092 — operator: operators and a method on the same struct
+
+```stdout
+(11, 22)
+a == a  True
+a == b  False
+(11, 22)
+```
+```stderr
+```
+```status
+0
+```
+
+## 093 — ownership: operator = taking the other side by value
+
+```stdout
+```
+```stderr
+```
+```status
+0
+```
+
+## 094 — operator: operator = copies on declaration and on reassignment
+
+```stdout
+decl   5 99
+assign 5 99
+```
+```stderr
+```
+```status
+0
+```
+
+## 095 — operator: compound assignment operators
+
+```stdout
+after += 14
+after -= 11
+```
+```stderr
+```
+```status
+0
+```
+
+## 096 — operator: every operator on one struct, and = from an i32 overload
+
+```stdout
+(11, 22) tag 0
+(6, 7) tag 0
+a == a  True
+a == b  False
+(11, 22) tag 0
+(1, 2) tag 99
+(1, 2) tag 99
+(20, 30) tag 0
+(17, 27) tag 0
+```
+```stderr
+```
+```status
+0
+```
+
+## 097 — operator: every overloadable operator on one struct
+
+```stdout
+a + b   (11, 15)
+a - b   (7, 9)
+a * 3   (27, 36)
+a / 2   (4, 6)
+a mod 4 (1, 0)
+== False  != True
+<  False  >  True
+<= False  >= True
+c = a    (9, 12)
+c += b   (11, 15)
+c -= b   (9, 12)
+c *= 2   (18, 24)
+c /= 3   (6, 8)
+c %= 5   (1, 3)
+a is longer
+steps to pass a: 4
+```
+```stderr
+```
+```status
+0
+```
+
+## 098 — operator: compound bitwise assignment overloads
+
+```stdout
+8 11 14 56 28
+```
+```stderr
+```
+```status
+0
+```
+

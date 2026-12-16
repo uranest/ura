@@ -77,6 +77,7 @@
 - 075 — use: an error after a use points at the user's file and line
 - 076 — refs: address of a call
 - 077 — array: an empty literal is no array, safe to compare and free
+- 078 — (was milestone08 001) array: 2D array literal and nested indexing
 
 ---
 
@@ -1321,6 +1322,24 @@ fn main() i32:
     box.data = []
     show(&box)
     free(box.data)
+    return 0
+```
+
+---
+
+## 078 — (was milestone08 001) array: 2D array literal and nested indexing
+
+```ura
+// stdout: m[0][0]=1 m[1][1]=4
+// stdout: m[0][1]=99
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    m i32[][] = [[1, 2], [3, 4]]
+    io::out($"m[0][0]={m[0][0]} m[1][1]={m[1][1]}\n")
+    m[0][1] = 99
+    io::out($"m[0][1]={m[0][1]}\n")
     return 0
 ```
 

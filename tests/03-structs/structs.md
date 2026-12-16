@@ -77,6 +77,29 @@
 - 073 — struct: assigning a struct copies it
 - 074 — struct: a struct declared inside a function
 - 075 — struct: a nested struct as a parameter and a copy
+- 076 — struct: a struct value {x: 10, y: 11}: missing attributes are zero, nested, returned
+- 077 — struct: a struct value with an unknown attribute
+- 078 — struct: a struct value given to an i32
+- 079 — struct: a struct value with = and :, passed to a fn, assigned again
+- 080 — struct: a struct value with no ':' or '='
+- 081 — struct: struct values with operator clean: reassign cleans the old one, a param is cleaned
+- 082 — struct: struct values that own malloc memory, nested and returned, no leak
+- 083 — output: output and errput print every scalar type in one call
+- 084 — $ strings: \{ and \} are literal braces
+- 085 — operator $: a struct formats itself inside {}
+- 086 — method: a pub fn is static: no self, called with ::
+- 087 — method: two structs declare the same pub fn, and statics compose
+- 088 — operator: operator + on two structs
+- 089 — operator: two overloads of + with different right-hand types
+- 090 — operator: operator == returning bool
+- 091 — operator: indexing an array literal directly
+- 092 — operator: operators and a method on the same struct
+- 093 — ownership: operator = taking the other side by value
+- 094 — operator: operator = copies on declaration and on reassignment
+- 095 — operator: compound assignment operators
+- 096 — operator: every operator on one struct, and = from an i32 overload
+- 097 — operator: every overloadable operator on one struct
+- 098 — operator: compound bitwise assignment overloads
 
 ---
 
@@ -1701,5 +1724,826 @@ fn main() i32:
     r.max.y = 8
     c Rect = r
     return size(c)
+```
+
+---
+
+## 076 — struct: a struct value {x: 10, y: 11}: missing attributes are zero, nested, returned
+
+```ura
+// expect: 39   (10 + 11 + 3 + 0 + 1 + 2 + 5 + 7)
+use "@/core"
+struct Point:
+    x i32
+    y i32
+
+struct Rect:
+    min Point
+    max Point
+
+fn origin() Point:
+    return {x: 0, y: 0}
+
+fn main() i32:
+    p Point = {x: 10, y: 11}
+    q Point = {x: 3}
+    r Rect = {
+        min: {x: 1, y: 2},
+        max: {x: 5, y: 7},
+    }
+    o Point = origin()
+    return p.x + p.y + q.x + q.y + r.min.x + r.min.y + r.max.x + r.max.y + o.x
+```
+
+---
+
+## 077 — struct: a struct value with an unknown attribute
+
+```ura
+// error: 'Point' has no attribute 'z'
+use "@/core"
+struct Point:
+    x i32
+    y i32
+
+fn main() i32:
+    p Point = {x: 1, z: 2}
+    return p.x
+```
+
+---
+
+## 078 — struct: a struct value given to an i32
+
+```ura
+// error: expected 'i32', found a struct value
+use "@/core"
+fn main() i32:
+    n i32 = {x: 1}
+    return n
+```
+
+---
+
+## 079 — struct: a struct value with = and :, passed to a fn, assigned again
+
+```ura
+struct Point:
+    x i32
+    y i32
+
+struct Rect:
+    min Point
+    max Point
+
+fn origin() Point:
+    return {x: 0, y: 0}
+
+fn sum(p Point) i32:
+    return p.x + p.y
+
+fn main() i32:
+    p Point = {x: 10, y: 11}
+    q Point = {x = 3}
+    r Rect = {
+        min = {x = 1, y: 2},
+        max: {x: 5, y: 7},
+    }
+    o Point = origin()
+    s i32 = sum({x: 100, y: 200})
+    q = {y: 4}
+    return p.x + p.y + q.x + q.y + r.min.x + r.min.y + r.max.x + r.max.y + o.x + s - 300
+```
+
+---
+
+## 080 — struct: a struct value with no ':' or '='
+
+```ura
+struct P:
+    x i32
+
+fn main() i32:
+    p P = {x 1}
+    return p.x
+```
+
+---
+
+## 081 — struct: struct values with operator clean: reassign cleans the old one, a param is cleaned
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+struct Tag:
+    id i32
+
+operator clean (value &Tag):
+    printf("clean %d\n", value.id)
+
+fn show(t Tag):
+    printf("show %d\n", t.id)
+
+fn create(n i32) Tag:
+    return {id: n}
+
+fn main() i32:
+    a Tag = {id: 1}
+    a = {id: 2}
+    show({id: 3})
+    b Tag = create(4)
+    printf("end\n")
+    return 0
+```
+
+---
+
+## 082 — struct: struct values that own malloc memory, nested and returned, no leak
+
+```ura
+proto malloc(size u64) i8[]
+proto free(p i8[])
+proto printf(fmt i8[], ...) i32
+
+struct Buf:
+    data i8[]
+    size i32
+
+operator clean (value &Buf):
+    free(value.data)
+
+struct Pair:
+    left Buf
+    right Buf
+
+fn make(n i32) Buf:
+    return {data: malloc(n as u64), size: n}
+
+fn main() i32:
+    a Buf = {data: malloc(8), size: 8}
+    a = {data: malloc(16), size: 16}
+    p Pair = {
+        left: {data: malloc(4), size: 4},
+        right = make(2),
+    }
+    total i32 = a.size + p.left.size + p.right.size
+    printf("%d\n", total)
+    return 0
+```
+
+---
+
+## 083 — output: output and errput print every scalar type in one call
+
+```ura
+// stdout: hp: 100 speed: 1.500000 alive: True grade: S 100%
+// stderr: bad value: 7
+// expect: 0
+use "@/core"
+fn main() i32:
+    hp i32 = 100
+    speed f32 = 1.5
+    alive bool = True
+    grade char = 'S'
+    io::out($"hp: {hp} speed: {speed} alive: {alive} grade: {grade} 100%\n")
+    io::err($"bad value: {7}\n")
+    return 0
+```
+
+---
+
+## 084 — $ strings: \{ and \} are literal braces
+
+```ura
+// stdout: set { x: 5 }
+// stdout: {}
+// expect: 0
+use "@/core"
+fn main() i32:
+    x i32 = 5
+    io::out($"set \{ x: {x} \}\n")
+    io::out("\{\}\n")
+    return 0
+```
+
+---
+
+## 085 — operator $: a struct formats itself inside {}
+
+```ura
+// stdout: p = (1, 2)
+// stdout: line = (1, 2) -> (3, 4)
+// stdout: 0 (0, 0)
+// stdout: 1 (1, 1)
+// expect: 0
+use "@/core"
+struct Point:
+    x i32
+    y i32
+
+operator $(left &Point) String:
+    return $"({left.x}, {left.y})"
+
+struct Line:
+    a Point
+    b Point
+
+operator $(left &Line) String:
+    return $"{left.a} -> {left.b}"
+
+fn main() i32:
+    p Point
+    p.x = 1
+    p.y = 2
+    io::out($"p = {p}\n")
+    l Line
+    l.a = p
+    l.b.x = 3
+    l.b.y = 4
+    io::out($"line = {l}\n")
+    i i32 = 0
+    while i < 2:
+        q Point
+        q.x = i
+        q.y = i
+        io::out($"{i} {q}\n")
+        i += 1
+    return 0
+```
+
+---
+
+## 086 — method: a pub fn is static: no self, called with ::
+
+```ura
+// stdout: floor = 7
+// expect: 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+    pub fn create(f i32) Room:
+        r Room
+        r.floor = f
+        return r
+
+fn main() i32:
+    r Room = Room::create(7)
+    io::out($"floor = {r.floor}\n")
+    return 0
+```
+
+---
+
+## 087 — method: two structs declare the same pub fn, and statics compose
+
+```ura
+// stdout: room 3 tower 9
+// stdout: zero 0
+// stdout: level 40
+// stdout: method 5
+// stdout: mixed 3
+// expect: 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+    pub fn create(f i32) Room:
+        r Room
+        r.floor = f
+        return r
+
+    pub fn zero() Room:
+        return Room::create(0)
+
+    pub fn level(f i32) i32:
+        return f * 10
+
+    fn depth() i32:
+        return self.floor
+
+struct Tower:
+    height i32
+
+    pub fn create(h i32) Tower:
+        t Tower
+        t.height = h
+        return t
+
+fn main() i32:
+    a Room  = Room::create(3)
+    b Tower = Tower::create(9)
+    io::out($"room {a.floor} tower {b.height}\n")
+    io::out($"zero {Room::zero().floor}\n")
+    io::out($"level {Room::level(4)}\n")
+    io::out($"method {Room::create(5).depth()}\n")
+    n i32 = Room::create(2).depth() + Tower::create(1).height
+    io::out($"mixed {n}\n")
+    return 0
+```
+
+---
+
+## 088 — operator: operator + on two structs
+
+```ura
+// stdout: 11 22
+// expect: 0
+use "@/core"
+
+struct Vec:
+    x i32
+    y i32
+
+    pub fn create(a i32, b i32) Vec:
+        v Vec
+        v.x = a
+        v.y = b
+        return v
+
+operator +(left &Vec, other Vec) Vec:
+    return Vec::create(left.x + other.x, left.y + other.y)
+
+fn main() i32:
+    a Vec = Vec::create(1, 2)
+    b Vec = Vec::create(10, 20)
+    c Vec = a + b
+    io::out($"{c.x} {c.y}\n")
+    return 0
+```
+
+---
+
+## 089 — operator: two overloads of + with different right-hand types
+
+```ura
+// stdout: 11 6
+// expect: 0
+use "@/core"
+
+struct Vec:
+    x i32
+
+    pub fn create(a i32) Vec:
+        v Vec
+        v.x = a
+        return v
+
+operator +(left &Vec, other Vec) Vec:
+    return Vec::create(left.x + other.x)
+
+operator +(left &Vec, n i32) Vec:
+    return Vec::create(left.x + n)
+
+fn main() i32:
+    a Vec = Vec::create(1)
+    b Vec = Vec::create(10)
+    io::out($"{(a + b).x} {(a + 5).x}\n")
+    return 0
+```
+
+---
+
+## 090 — operator: operator == returning bool
+
+```ura
+// stdout: True False
+// expect: 0
+use "@/core"
+
+struct Vec:
+    x i32
+
+    pub fn create(a i32) Vec:
+        v Vec
+        v.x = a
+        return v
+
+operator ==(left &Vec, other Vec) bool:
+    return left.x == other.x
+
+fn main() i32:
+    a Vec = Vec::create(3)
+    b Vec = Vec::create(3)
+    c Vec = Vec::create(9)
+    io::out($"{a == b} {a == c}\n")
+    return 0
+```
+
+---
+
+## 091 — operator: indexing an array literal directly
+
+```ura
+// stdout: 20
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    io::out($"{[10, 20, 30][1]}\n")
+    return 0
+```
+
+---
+
+## 092 — operator: operators and a method on the same struct
+
+```ura
+// stdout: (11, 22)
+// stdout: a == a  True
+// stdout: a == b  False
+// stdout: (11, 22)
+// expect: 0
+use "@/core"
+
+struct Vec:
+    x i32
+    y i32
+
+    pub fn create(a i32, b i32) Vec:
+        v Vec
+        v.x = a
+        v.y = b
+        return v
+
+    fn show():
+        io::out($"({self.x}, {self.y})\n")
+
+operator +(left &Vec, other Vec) Vec:
+    return Vec::create(left.x + other.x, left.y + other.y)
+
+operator ==(left &Vec, other Vec) bool:
+    return left.x == other.x and left.y == other.y
+
+fn main() i32:
+    a Vec = Vec::create(1, 2)
+    b Vec = Vec::create(10, 20)
+
+    c Vec = a + b
+    c.show()
+
+    // the same variable on both sides
+    io::out($"a == a  {a == a}\n")
+    io::out($"a == b  {a == b}\n")
+
+    // an operator result used directly as a receiver
+    (a + b).show()
+    return 0
+```
+
+---
+
+## 093 — ownership: operator = taking the other side by value
+
+```ura
+use "@/core"
+struct Vec:
+    x i32
+
+
+operator =(left &Vec, other Vec):
+    left.x = other.x
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 094 — operator: operator = copies on declaration and on reassignment
+
+```ura
+// stdout: decl   5 99
+// stdout: assign 5 99
+// expect: 0
+use "@/core"
+
+struct Vec:
+    x i32
+    tag i32
+
+operator =(left &Vec, other &Vec) void:
+    left.x   = other.x
+    left.tag = 99
+
+fn main() i32:
+    a Vec
+    a.x = 5
+
+    // declaration: copies through operator =, tag becomes 99
+    b Vec = a
+    io::out($"decl   {b.x} {b.tag}\n")
+
+    // reassignment: calls operator =, tag becomes 99
+    c Vec
+    c = a
+    io::out($"assign {c.x} {c.tag}\n")
+    return 0
+```
+
+---
+
+## 095 — operator: compound assignment operators
+
+```ura
+// stdout: after += 14
+// stdout: after -= 11
+// expect: 0
+use "@/core"
+
+struct Vec:
+    x i32
+
+operator +=(left &Vec, other Vec) void:
+    left.x = left.x + other.x
+
+operator -=(left &Vec, n i32) void:
+    left.x = left.x - n
+
+fn main() i32:
+    a Vec
+    a.x = 10
+    b Vec
+    b.x = 4
+
+    a += b
+    io::out($"after += {a.x}\n")
+
+    a -= 3
+    io::out($"after -= {a.x}\n")
+    return 0
+```
+
+---
+
+## 096 — operator: every operator on one struct, and = from an i32 overload
+
+```ura
+// stdout: (11, 22) tag 0
+// stdout: (6, 7) tag 0
+// stdout: a == a  True
+// stdout: a == b  False
+// stdout: (11, 22) tag 0
+// stdout: (1, 2) tag 99
+// stdout: (1, 2) tag 99
+// stdout: (20, 30) tag 0
+// stdout: (17, 27) tag 0
+// expect: 0
+use "@/core"
+
+struct Vec:
+    x i32
+    y i32
+    tag i32
+
+    pub fn create(a i32, b i32) Vec:
+        v Vec
+        v.x = a
+        v.y = b
+        return v
+
+    fn show():
+        io::out($"({self.x}, {self.y}) tag {self.tag}\n")
+
+operator +(left &Vec, other Vec) Vec:
+    return Vec::create(left.x + other.x, left.y + other.y)
+
+operator +(left &Vec, n i32) Vec:
+    return Vec::create(left.x + n, left.y + n)
+
+operator ==(left &Vec, other Vec) bool:
+    return left.x == other.x and left.y == other.y
+
+operator =(left &Vec, other &Vec) void:
+    left.x   = other.x
+    left.y   = other.y
+    left.tag = 99
+
+operator +=(left &Vec, other Vec) void:
+    left.x = left.x + other.x
+    left.y = left.y + other.y
+
+operator -=(left &Vec, n i32) void:
+    left.x = left.x - n
+    left.y = left.y - n
+
+fn main() i32:
+    a Vec = Vec::create(1, 2)
+    b Vec = Vec::create(10, 20)
+
+    c Vec = a + b
+    c.show()
+
+    // the i32 overload's result as a declaration initialiser
+    d Vec = a + 5
+    d.show()
+
+    io::out($"a == a  {a == a}\n")
+    io::out($"a == b  {a == b}\n")
+
+    (a + b).show()
+
+    // a declaration copies through operator =, tag becomes 99
+    e Vec = a
+    e.show()
+
+    // reassignment does call operator =, so tag becomes 99
+    f Vec
+    f = a
+    f.show()
+
+    g Vec = Vec::create(10, 10)
+    g += b
+    g.show()
+    g -= 3
+    g.show()
+    return 0
+```
+
+---
+
+## 097 — operator: every overloadable operator on one struct
+
+```ura
+// stdout: a + b   (11, 15)
+// stdout: a - b   (7, 9)
+// stdout: a * 3   (27, 36)
+// stdout: a / 2   (4, 6)
+// stdout: a mod 4 (1, 0)
+// stdout: == False  != True
+// stdout: <  False  >  True
+// stdout: <= False  >= True
+// stdout: c = a    (9, 12)
+// stdout: c += b   (11, 15)
+// stdout: c -= b   (9, 12)
+// stdout: c *= 2   (18, 24)
+// stdout: c /= 3   (6, 8)
+// stdout: c %= 5   (1, 3)
+// stdout: a is longer
+// stdout: steps to pass a: 4
+// expect: 0
+use "@/core"
+
+struct Vec2:
+    x i32
+    y i32
+
+    pub fn create(a i32, b i32) Vec2:
+        v Vec2
+        v.x = a
+        v.y = b
+        return v
+
+    fn taxicab() i32:
+        return self.abs(self.x) + self.abs(self.y)
+
+    fn abs(n i32) i32:
+        if n < 0:
+            return 0 - n
+        return n
+
+    fn show(label char[]):
+        io::out($"{label}({self.x}, {self.y})\n")
+
+operator +(left &Vec2, other Vec2) Vec2:
+    return Vec2::create(left.x + other.x, left.y + other.y)
+
+operator -(left &Vec2, other Vec2) Vec2:
+    return Vec2::create(left.x - other.x, left.y - other.y)
+
+operator *(left &Vec2, n i32) Vec2:
+    return Vec2::create(left.x * n, left.y * n)
+
+operator /(left &Vec2, n i32) Vec2:
+    return Vec2::create(left.x / n, left.y / n)
+
+operator %(left &Vec2, n i32) Vec2:
+    return Vec2::create(left.x % n, left.y % n)
+
+operator ==(left &Vec2, other Vec2) bool:
+    return left.x == other.x and left.y == other.y
+
+operator !=(left &Vec2, other Vec2) bool:
+    return left.x != other.x or left.y != other.y
+
+operator <(left &Vec2, other Vec2) bool:
+    return left.taxicab() < other.taxicab()
+
+operator >(left &Vec2, other Vec2) bool:
+    return left.taxicab() > other.taxicab()
+
+operator <=(left &Vec2, other Vec2) bool:
+    return left.taxicab() <= other.taxicab()
+
+operator >=(left &Vec2, other Vec2) bool:
+    return left.taxicab() >= other.taxicab()
+
+operator =(left &Vec2, other &Vec2) void:
+    left.x = other.x
+    left.y = other.y
+
+operator +=(left &Vec2, other Vec2) void:
+    left.x = left.x + other.x
+    left.y = left.y + other.y
+
+operator -=(left &Vec2, other Vec2) void:
+    left.x = left.x - other.x
+    left.y = left.y - other.y
+
+operator *=(left &Vec2, n i32) void:
+    left.x = left.x * n
+    left.y = left.y * n
+
+operator /=(left &Vec2, n i32) void:
+    left.x = left.x / n
+    left.y = left.y / n
+
+operator %=(left &Vec2, n i32) void:
+    left.x = left.x % n
+    left.y = left.y % n
+
+fn main() i32:
+    a Vec2 = Vec2::create(9, 12)
+    b Vec2 = Vec2::create(2, 3)
+
+    (a + b).show("a + b   ")
+    (a - b).show("a - b   ")
+    (a * 3).show("a * 3   ")
+    (a / 2).show("a / 2   ")
+    (a % 4).show("a mod 4 ")
+
+    io::out($"== {a == b}  != {a != b}\n")
+    io::out($"<  {a < b}  >  {a > b}\n")
+    io::out($"<= {a <= b}  >= {a >= b}\n")
+
+    c Vec2 = Vec2::create(0, 0)
+    c = a
+    c.show("c = a    ")
+    c += b
+    c.show("c += b   ")
+    c -= b
+    c.show("c -= b   ")
+    c *= 2
+    c.show("c *= 2   ")
+    c /= 3
+    c.show("c /= 3   ")
+    c %= 5
+    c.show("c %= 5   ")
+
+    // an overloaded comparison driving a branch and a loop
+    if a > b:
+        io::out("a is longer\n")
+    n i32 = 0
+    d Vec2 = Vec2::create(1, 1)
+    while d < a:
+        d += b
+        n += 1
+    io::out($"steps to pass a: {n}\n")
+    return 0
+```
+
+---
+
+## 098 — operator: compound bitwise assignment overloads
+
+```ura
+// stdout: 8 11 14 56 28
+// expect: 0
+use "@/core"
+
+struct Flags:
+    bits i32
+
+operator &=(left &Flags, n i32) void:
+    left.bits = left.bits & n
+
+operator |=(left &Flags, n i32) void:
+    left.bits = left.bits | n
+
+operator ^=(left &Flags, n i32) void:
+    left.bits = left.bits ^ n
+
+operator <<=(left &Flags, n i32) void:
+    left.bits = left.bits << n
+
+operator >>=(left &Flags, n i32) void:
+    left.bits = left.bits >> n
+
+fn main() i32:
+    f Flags
+    f.bits = 12
+    f &= 10
+    io::out($"{f.bits} ")
+    f |= 3
+    io::out($"{f.bits} ")
+    f ^= 5
+    io::out($"{f.bits} ")
+    f <<= 2
+    io::out($"{f.bits} ")
+    f >>= 1
+    io::out($"{f.bits}\n")
+    return 0
 ```
 

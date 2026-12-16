@@ -9,7 +9,6 @@
 - 005 — (was milestone03 093) method: a method on an array element
 - 006 — (was milestone03 112) struct: a stack array of structs: Room[N]
 - 007 — (was milestone03 113) struct: a 2D array of structs: Room[N][M]
-- 010 — (was milestone08 001) array: 2D array literal and nested indexing
 - 011 — (was milestone08 002) array: sized 2D matrix i32[N][M], zero-init and writes
 - 012 — (was milestone08 003) array: 3D sized array with runtime size
 - 013 — (was milestone08 006) array: multi-dim heap: new<i32[]>(N), a row each, free each
@@ -159,24 +158,6 @@ fn main() i32:
     g[1][0].name  = "grid-b"
     g[1][0].floor = 4
     io::out($"{g[0][0].name}@{g[0][0].floor} {g[1][0].name}@{g[1][0].floor}\n")
-    return 0
-```
-
----
-
-## 010 — (was milestone08 001) array: 2D array literal and nested indexing
-
-```ura
-// stdout: m[0][0]=1 m[1][1]=4
-// stdout: m[0][1]=99
-// expect: 0
-use "@/core"
-
-fn main() i32:
-    m i32[][] = [[1, 2], [3, 4]]
-    io::out($"m[0][0]={m[0][0]} m[1][1]={m[1][1]}\n")
-    m[0][1] = 99
-    io::out($"m[0][1]={m[0][1]}\n")
     return 0
 ```
 

@@ -3,7 +3,6 @@
 ## index
 
 - 008 — template: sizeof of the type parameter
-- 015 — templates: used outside the scope it is declared in
 - 016 — template: several functions in one template, each instance renames all of them; memory_alloc, memory_copy, memory_free
 - 017 — template: an array type as the type argument, sizeof(T) with T = char[]
 
@@ -26,23 +25,6 @@ fn main() i32:
     x.init()
     x.arr[3] = 7
     return x.arr[3]
-```
-
----
-
-## 015 — templates: used outside the scope it is declared in
-
-```ura
-use "@/core"
-fn f() i32:
-    template<T>:
-        struct Box:
-            value T
-    return 0
-
-fn main() i32:
-    b Box<i32>
-    return 0
 ```
 
 ---

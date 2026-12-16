@@ -2459,3 +2459,182 @@ clean 8
 0
 ```
 
+## 188 — operator: all comparison ops on hero/enemy stats
+
+```stdout
+hero_hp == min_hp: True
+hero_hp != orc_hp: True
+orc_hp < hero_hp:  True
+orc_hp > hero_hp:  False
+orc_hp <= 60:      True
+hero_hp >= 100:    True
+strong enemy
+hero is at full health and winning
+```
+```stderr
+```
+```status
+0
+```
+
+## 189 — operator: compound assignment += -= *= /= %=
+
+```stdout
+15
+12
+48
+8
+3
+```
+```stderr
+```
+```status
+0
+```
+
+## 190 — operator: and / or with comparisons and precedence
+
+```stdout
+True
+True
+False
+True
+```
+```stderr
+```
+```status
+0
+```
+
+## 191 — variable: hero stats: declare all common types
+
+```stdout
+=== Aldric enters the dungeon ===
+HP: 100 | MP: 50 | Speed: 1.500000
+Alive: True
+```
+```stderr
+```
+```status
+0
+```
+
+## 192 — variable: reassignment: hp loss, xp gain, mp drain
+
+```stdout
+After combat:
+HP: 88
+MP: 40
+XP: 50
+```
+```stderr
+```
+```status
+0
+```
+
+## 193 — variable: all primitive types in one place
+
+```stdout
+name:  Aldric
+hp:    100
+xp:    999999
+level: 12
+grade: S
+alive: True
+ratio: 0.850000
+```
+```stderr
+```
+```status
+0
+```
+
+## 194 — unsigned: u8 wraps, u32 divides and compares unsigned, u64, casts
+
+```stdout
+u8 4 4000000000 2000000000 True 18000000000
+2 4000000000.000000 255
+```
+```stderr
+```
+```status
+0
+```
+
+## 195 — bool: not, with and / or and in if / elif
+
+```stdout
+yes False
+```
+```stderr
+```
+```status
+0
+```
+
+## 196 — float: 2.5f is an f32
+
+```stdout
+-2.500000 -1.000000 0.500000
+```
+```stderr
+```
+```status
+0
+```
+
+## 197 — float: a negative f64 literal into an f32
+
+```stdout
+```
+```stderr
+error: expected 'f32', found 'f64'
+at test.ura:4:13
+  |
+4 |     a f32 = -2.5
+  |             ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 198 — array: any integer type is an index, an unsigned one is zero-extended
+
+```stdout
+30 20 10 40
+```
+```stderr
+```
+```status
+0
+```
+
+## 199 — sizeof: takes a struct type name
+
+```stdout
+8
+```
+```stderr
+```
+```status
+0
+```
+
+## 200 — operator: logical ops: &&, ||, !, and, or, not
+
+```stdout
+can_proceed: True
+escape:      False
+blocked:     False
+hero fights
+hero advances
+!!alive: True
+```
+```stderr
+```
+```status
+0
+```
+

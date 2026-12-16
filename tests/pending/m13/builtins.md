@@ -3,20 +3,12 @@
 ## index
 
 - 001 — builtin: default argument promotion in a user variadic call
-- 005 — directive: a platform-gated top-level proto
-- 014 — function: nested non-capturing helper function
 - 016 — function: proto then definition, and definition then proto
 - 018 — function: conflict between two of your own protos
-- 020 — function: infinite recursion overflows the stack
 - 025 — project: calc
 - 027 — project: net server
 - 028 — project: net client
-- 029 — dungeon: floor04
-- 030 — dungeon: floor09b
 - 032 — dungeon: boss
-- 034 — libft: isalnum
-- 035 — libft: isalpha
-- 036 — libft: isdigit
 - 041 — link: an SDL2 window drawn from ura
 - 042 — link: a library that is not installed
 - 043 — macros: @if / @elif / @else on os and has()
@@ -52,38 +44,6 @@ fn main() i32:
     printf("%d %d\n", 1 < 2, 3 == 4)
     printf("none\n")
     return 0
-```
-
----
-
-## 005 — directive: a platform-gated top-level proto
-
-```ura
-// stdout: True
-// expect: 0
-use "@/core"
-@if os == "macos" or os == "linux":
-    proto getpid() i32
-@else:
-    proto GetCurrentProcessId() u32
-
-fn main() i32:
-    io::out($"{getpid() > 0}\n")
-    return 0
-```
-
----
-
-## 014 — function: nested non-capturing helper function
-
-```ura
-// expect: 42
-use "@/core"
-
-fn main() i32:
-    fn dbl(k i32) i32:
-        return k + k
-    return dbl(21)
 ```
 
 ---
@@ -125,21 +85,6 @@ proto scan(a i32, b i8[], c i32) i32
 fn main() i32:
     io::out("unreachable\n")
     return 0
-```
-
----
-
-## 020 — function: infinite recursion overflows the stack
-
-```ura
-// expect: 139
-use "@/core"
-
-fn recurse(n i32) i32:
-    return recurse(n)
-
-fn main() i32:
-    return recurse(1)
 ```
 
 ---
@@ -428,54 +373,6 @@ fn main() i32:
 
 ---
 
-## 029 — dungeon: floor04
-
-```ura
-// stdout: Orc takes 17 damage — dead: True
-// stdout: 4 squared: 16
-// expect: 0
-// dungeon/floor04.ura
-use "@/core"
-fn clamp(val i32, lo i32, hi i32) i32:
-    if val < lo: return lo
-    if val > hi: return hi
-    return val
-
-fn damage(atk i32, def i32) i32:
-    return clamp(atk - def, 0, 999)
-
-fn is_dead(hp i32) bool:
-    return hp <= 0
-
-fn square(n i32) i32:      return n * n
-fn is_digit(c char) bool:  return c >= '0' and c <= '9'
-
-fn main() i32:
-    d i32 = damage(25, 8)
-    io::out($"Orc takes {d} damage — dead: {is_dead(d - 60)}\n")
-    io::out($"4 squared: {square(4)}\n")
-    return 0
-```
-
----
-
-## 030 — dungeon: floor09b
-
-```ura
-// stdout: 100
-// expect: 0
-// dungeon/floor09b.ura
-use "@/core"
-fn main() i32:
-    hp  i32     = 80
-    r &i32 = &hp
-    r   = 100
-    io::out($"{hp}\n")
-    return 0
-```
-
----
-
 ## 032 — dungeon: boss
 
 ```ura
@@ -561,65 +458,6 @@ fn main() i32:
         party[i].stats.hp -= 10
     io::out($"Trap! {party[0]} hp={party[0].stats.hp}\n")
     io::out($"sizeof={sizeof(champ)} typeof={typeof(champ)}\n")
-    return 0
-```
-
----
-
-## 034 — libft: isalnum
-
-```ura
-// stdout: is alnum
-// expect: 0
-// libft/isalnum.ura
-use "@/core"
-fn isalpha(c char) bool: return c >= 'a' and c <= 'z'
-fn isdigit(c char) bool: return c >= '1' and c <= '9'
-fn isalnum(c char) bool: return isalpha(c) or isdigit(c)
-
-fn main() i32:
-    if isalnum('1'):
-        io::out("is alnum\n")
-    else:
-        io::out("is not alnum\n")
-    return 0
-```
-
----
-
-## 035 — libft: isalpha
-
-```ura
-// stdout: is not alpha
-// expect: 0
-// libft/isalpha.ura
-use "@/core"
-fn isalpha(c char) bool: return c >= 'a' and c <= 'z'
-
-fn main() i32:
-    if isalpha('1'):
-        io::out("is alpha\n")
-    else:
-        io::out("is not alpha\n")
-    return 0
-```
-
----
-
-## 036 — libft: isdigit
-
-```ura
-// stdout: is alnum
-// expect: 0
-// libft/isdigit.ura
-use "@/core"
-fn isdigit(c char) bool: return c >= '1' and c <= '9'
-
-fn main() i32:
-    if isdigit('1'):
-        io::out("is alnum\n")
-    else:
-        io::out("is not alnum\n")
     return 0
 ```
 
@@ -727,4 +565,3 @@ fn main() i32:
     return 0
 ```
 
----

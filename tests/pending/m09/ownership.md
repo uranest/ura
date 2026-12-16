@@ -3,7 +3,6 @@
 ## index
 
 - 040 — ownership: nested arrays, an Array attribute, reassignment, drop(x), returning an attribute copies
-- 041 — ownership: operator = taking the other side by value
 - 042 — ownership: a method called before its definition still copies a by-value String
 
 ---
@@ -53,23 +52,6 @@ fn main() i32:
     popped Array<i32> = grid.pop()
     drop(row)
     io::out($"{popped.size()} {row.size()} {grid.size()}\n")
-    return 0
-```
-
----
-
-## 041 — ownership: operator = taking the other side by value
-
-```ura
-use "@/core"
-struct Vec:
-    x i32
-
-
-operator =(left &Vec, other Vec):
-    left.x = other.x
-
-fn main() i32:
     return 0
 ```
 

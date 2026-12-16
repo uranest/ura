@@ -3301,3 +3301,9192 @@ fn main.add(n i32, t &Tag, total &i32) i32:
 end
 ```
 
+## 188 — operator: all comparison ops on hero/enemy stats
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn enemy_atk() i32:
+    return 18 i32
+end
+fn main() i32:
+    declare hero_hp i32
+    hero_hp = 100 i32
+    declare orc_hp i32
+    orc_hp = 60 i32
+    declare min_hp i32
+    min_hp = 100 i32
+    t0 = array "hero_hp == min_hp: "
+    t1 = load hero_hp
+    t2 = load min_hp
+    t3 = eq t1, t2
+    t4 = array "\n"
+    t5 = format "%s%s%s", t0, t3, t4
+    call io.out(t5)
+    free t5
+    t6 = array "hero_hp != orc_hp: "
+    t7 = load hero_hp
+    t8 = load orc_hp
+    t9 = nq t7, t8
+    t10 = array "\n"
+    t11 = format "%s%s%s", t6, t9, t10
+    call io.out(t11)
+    free t11
+    t12 = array "orc_hp < hero_hp:  "
+    t13 = load orc_hp
+    t14 = load hero_hp
+    t15 = lt t13, t14
+    t16 = array "\n"
+    t17 = format "%s%s%s", t12, t15, t16
+    call io.out(t17)
+    free t17
+    t18 = array "orc_hp > hero_hp:  "
+    t19 = load orc_hp
+    t20 = load hero_hp
+    t21 = gt t19, t20
+    t22 = array "\n"
+    t23 = format "%s%s%s", t18, t21, t22
+    call io.out(t23)
+    free t23
+    t24 = array "orc_hp <= 60:      "
+    t25 = load orc_hp
+    t26 = le t25, 60 i32
+    t27 = array "\n"
+    t28 = format "%s%s%s", t24, t26, t27
+    call io.out(t28)
+    free t28
+    t29 = array "hero_hp >= 100:    "
+    t30 = load hero_hp
+    t31 = ge t30, 100 i32
+    t32 = array "\n"
+    t33 = format "%s%s%s", t29, t31, t32
+    call io.out(t33)
+    free t33
+    if:
+        t34 = call enemy_atk()
+        t35 = gt t34, 15 i32
+    then t35:
+        t36 = array "strong enemy\n"
+        call io.out(t36)
+    else:
+        t37 = array "weak enemy\n"
+        call io.out(t37)
+    end
+    if:
+        t38 = load hero_hp
+        t39 = eq t38, 100 i32
+        t40 = load orc_hp
+        t41 = load hero_hp
+        t42 = lt t40, t41
+        t43 = and t39, t42
+    then t43:
+        t44 = array "hero is at full health and winning\n"
+        call io.out(t44)
+    end
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 189 — operator: compound assignment += -= *= /= %=
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    declare x i32
+    x = 10 i32
+    t0 = load x
+    t1 = add t0, 5 i32
+    x = t1
+    t2 = array ""
+    t3 = load x
+    t4 = array "\n"
+    t5 = format "%s%d%s", t2, t3, t4
+    call io.out(t5)
+    free t5
+    t6 = load x
+    t7 = sub t6, 3 i32
+    x = t7
+    t8 = array ""
+    t9 = load x
+    t10 = array "\n"
+    t11 = format "%s%d%s", t8, t9, t10
+    call io.out(t11)
+    free t11
+    t12 = load x
+    t13 = mul t12, 4 i32
+    x = t13
+    t14 = array ""
+    t15 = load x
+    t16 = array "\n"
+    t17 = format "%s%d%s", t14, t15, t16
+    call io.out(t17)
+    free t17
+    t18 = load x
+    t19 = div t18, 6 i32
+    x = t19
+    t20 = array ""
+    t21 = load x
+    t22 = array "\n"
+    t23 = format "%s%d%s", t20, t21, t22
+    call io.out(t23)
+    free t23
+    t24 = load x
+    t25 = mod t24, 5 i32
+    x = t25
+    t26 = array ""
+    t27 = load x
+    t28 = array "\n"
+    t29 = format "%s%d%s", t26, t27, t28
+    call io.out(t29)
+    free t29
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 190 — operator: and / or with comparisons and precedence
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    declare a i32
+    a = 5 i32
+    declare b i32
+    b = 9 i32
+    t0 = array ""
+    t1 = load a
+    t2 = load b
+    t3 = lt t1, t2
+    t4 = load b
+    t5 = eq t4, 9 i32
+    t6 = and t3, t5
+    t7 = array "\n"
+    t8 = format "%s%s%s", t0, t6, t7
+    call io.out(t8)
+    free t8
+    t9 = array ""
+    t10 = load a
+    t11 = load b
+    t12 = gt t10, t11
+    t13 = load b
+    t14 = eq t13, 9 i32
+    t15 = or t12, t14
+    t16 = array "\n"
+    t17 = format "%s%s%s", t9, t15, t16
+    call io.out(t17)
+    free t17
+    t18 = array ""
+    t19 = load a
+    t20 = load b
+    t21 = lt t19, t20
+    t22 = load a
+    t23 = load b
+    t24 = gt t22, t23
+    t25 = and t21, t24
+    t26 = array "\n"
+    t27 = format "%s%s%s", t18, t25, t26
+    call io.out(t27)
+    free t27
+    t28 = array ""
+    t29 = load a
+    t30 = load b
+    t31 = lt t29, t30
+    t32 = load a
+    t33 = load b
+    t34 = gt t32, t33
+    t35 = or t31, t34
+    t36 = array "\n"
+    t37 = format "%s%s%s", t28, t35, t36
+    call io.out(t37)
+    free t37
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 191 — variable: hero stats: declare all common types
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    declare name i8[]
+    t0 = array "Aldric"
+    name = t0
+    declare hp i32
+    hp = 100 i32
+    declare mp i32
+    mp = 50 i32
+    declare alive u1
+    alive = 1 u1
+    declare speed f32
+    speed = 1.5 f32
+    t1 = array "=== "
+    t2 = load name
+    t3 = array " enters the dungeon ===\n"
+    t4 = format "%s%s%s", t1, t2, t3
+    call io.out(t4)
+    free t4
+    t5 = array "HP: "
+    t6 = load hp
+    t7 = array " | MP: "
+    t8 = load mp
+    t9 = array " | Speed: "
+    t10 = load speed
+    t11 = cast t10 to f64
+    t12 = array "\n"
+    t13 = format "%s%d%s%d%s%f%s", t5, t6, t7, t8, t9, t11, t12
+    call io.out(t13)
+    free t13
+    t14 = array "Alive: "
+    t15 = load alive
+    t16 = array "\n"
+    t17 = format "%s%s%s", t14, t15, t16
+    call io.out(t17)
+    free t17
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 192 — variable: reassignment: hp loss, xp gain, mp drain
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    declare hp i32
+    hp = 100 i32
+    declare mp i32
+    mp = 50 i32
+    declare xp i32
+    xp = 0 i32
+    t0 = load hp
+    t1 = sub t0, 12 i32
+    hp = t1
+    t2 = load mp
+    t3 = sub t2, 10 i32
+    mp = t3
+    t4 = load xp
+    t5 = add t4, 50 i32
+    xp = t5
+    t6 = array "After combat:\n"
+    call io.out(t6)
+    t7 = array "HP: "
+    t8 = load hp
+    t9 = array "\n"
+    t10 = format "%s%d%s", t7, t8, t9
+    call io.out(t10)
+    free t10
+    t11 = array "MP: "
+    t12 = load mp
+    t13 = array "\n"
+    t14 = format "%s%d%s", t11, t12, t13
+    call io.out(t14)
+    free t14
+    t15 = array "XP: "
+    t16 = load xp
+    t17 = array "\n"
+    t18 = format "%s%d%s", t15, t16, t17
+    call io.out(t18)
+    free t18
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 193 — variable: all primitive types in one place
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    declare name i8[]
+    t0 = array "Aldric"
+    name = t0
+    declare hp i32
+    hp = 100 i32
+    declare xp i64
+    t1 = cast 999999 i32 to i64
+    xp = t1
+    declare level i16
+    t2 = cast 12 i32 to i16
+    level = t2
+    declare grade i8
+    grade = 83 i8
+    declare alive u1
+    alive = 1 u1
+    declare ratio f32
+    ratio = 0.85 f32
+    t3 = array "name:  "
+    t4 = load name
+    t5 = array "\n"
+    t6 = format "%s%s%s", t3, t4, t5
+    call io.out(t6)
+    free t6
+    t7 = array "hp:    "
+    t8 = load hp
+    t9 = array "\n"
+    t10 = format "%s%d%s", t7, t8, t9
+    call io.out(t10)
+    free t10
+    t11 = array "xp:    "
+    t12 = load xp
+    t13 = array "\n"
+    t14 = format "%s%lld%s", t11, t12, t13
+    call io.out(t14)
+    free t14
+    t15 = array "level: "
+    t16 = load level
+    t17 = cast t16 to i32
+    t18 = array "\n"
+    t19 = format "%s%d%s", t15, t17, t18
+    call io.out(t19)
+    free t19
+    t20 = array "grade: "
+    t21 = load grade
+    t22 = cast t21 to i32
+    t23 = array "\n"
+    t24 = format "%s%c%s", t20, t22, t23
+    call io.out(t24)
+    free t24
+    t25 = array "alive: "
+    t26 = load alive
+    t27 = array "\n"
+    t28 = format "%s%s%s", t25, t26, t27
+    call io.out(t28)
+    free t28
+    t29 = array "ratio: "
+    t30 = load ratio
+    t31 = cast t30 to f64
+    t32 = array "\n"
+    t33 = format "%s%f%s", t29, t31, t32
+    call io.out(t33)
+    free t33
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 194 — unsigned: u8 wraps, u32 divides and compares unsigned, u64, casts
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    declare small u8
+    small = 250 u8
+    t0 = load small
+    t1 = add t0, 10 u8
+    small = t1
+    declare big u32
+    big = 4000000000 u32
+    declare half u32
+    t2 = load big
+    t3 = div t2, 2 u32
+    half = t3
+    declare wide u64
+    wide = 18000000000 u64
+    t4 = array ""
+    t5 = array "u8"
+    t6 = array " "
+    t7 = load small
+    t8 = cast t7 to i32
+    t9 = array " "
+    t10 = load big
+    t11 = array " "
+    t12 = load half
+    t13 = array " "
+    t14 = load big
+    t15 = gt t14, 100 u32
+    t16 = array " "
+    t17 = load wide
+    t18 = array "\n"
+    t19 = format "%s%s%s%u%s%u%s%u%s%s%s%llu%s", t4, t5, t6, t8, t9, t10, t11, t12, t13, t15, t16, t17, t18
+    call io.out(t19)
+    free t19
+    t20 = array ""
+    t21 = sizeof u16
+    t22 = array " "
+    t23 = load big
+    t24 = cast t23 to f64
+    t25 = array " "
+    t26 = cast -1 i32 to u8
+    t27 = cast t26 to i32
+    t28 = array "\n"
+    t29 = format "%s%llu%s%f%s%u%s", t20, t21, t22, t24, t25, t27, t28
+    call io.out(t29)
+    free t29
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 195 — bool: not, with and / or and in if / elif
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    declare x i32
+    x = 5 i32
+    declare big u1
+    t0 = load x
+    t1 = lt t0, 3 i32
+    t2 = not t1
+    big = t2
+    if:
+        t3 = load big
+        t4 = not t3
+        t5 = load x
+        t6 = eq t5, 0 i32
+        t7 = or t4, t6
+    then t7:
+        t8 = array "no\n"
+        call io.out(t8)
+    elif:
+        t9 = load x
+        t10 = gt t9, 10 i32
+        t11 = not t10
+        t12 = load big
+        t13 = and t11, t12
+    then t13:
+        t14 = array "yes "
+        t15 = load big
+        t16 = not t15
+        t17 = array "\n"
+        t18 = format "%s%s%s", t14, t16, t17
+        call io.out(t18)
+        free t18
+    end
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 196 — float: 2.5f is an f32
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    declare a f32
+    t0 = neg 2.5 f32
+    a = t0
+    declare b f32
+    t1 = load a
+    t2 = add 1.5 f32, t1
+    b = t2
+    declare c f32
+    c = 0.5 f32
+    t3 = array ""
+    t4 = load a
+    t5 = cast t4 to f64
+    t6 = array " "
+    t7 = load b
+    t8 = cast t7 to f64
+    t9 = array " "
+    t10 = load c
+    t11 = cast t10 to f64
+    t12 = array "\n"
+    t13 = format "%s%f%s%f%s%f%s", t3, t5, t6, t8, t9, t11, t12
+    call io.out(t13)
+    free t13
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 197 — float: a negative f64 literal into an f32
+
+```ucg
+```
+
+## 198 — array: any integer type is an index, an unsigned one is zero-extended
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    declare a i32[]
+    t0 = array [10 i32, 20 i32, 30 i32, 40 i32]
+    a = t0
+    declare i u64
+    i = 2 u64
+    declare j u8
+    j = 1 u8
+    declare k i64
+    k = 0 i64
+    declare big u8
+    big = 3 u8
+    t1 = array ""
+    t2 = load a
+    t3 = load i
+    t4 = access t2, t3
+    t5 = load t4
+    t6 = array " "
+    t7 = load a
+    t8 = load j
+    t9 = access t7, t8
+    t10 = load t9
+    t11 = array " "
+    t12 = load a
+    t13 = load k
+    t14 = access t12, t13
+    t15 = load t14
+    t16 = array " "
+    t17 = load a
+    t18 = load big
+    t19 = access t17, t18
+    t20 = load t19
+    t21 = array "\n"
+    t22 = format "%s%d%s%d%s%d%s%d%s", t1, t5, t6, t10, t11, t15, t16, t20, t21
+    call io.out(t22)
+    free t22
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 199 — sizeof: takes a struct type name
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Pair(a i32, b i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn main() i32:
+    t0 = array ""
+    t1 = sizeof Pair
+    t2 = array "\n"
+    t3 = format "%s%llu%s", t0, t1, t2
+    call io.out(t3)
+    free t3
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 200 — operator: logical ops: &&, ||, !, and, or, not
+
+```ucg
+struct String(data i8[], size i32, room i32)
+struct Array<char>(data i8[], size i32, room i32)
+proto printf(fmt i8[], ...) i32
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto malloc(size u64) i8[]
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call String.pop(t5)
+    end
+    return
+end
+fn String.front(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn String.back(self &String) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    t8 = load self
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = load self
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = access t10, t13
+    t15 = cast 0 i32 to i8
+    t14 = t15
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    return t3
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn io.err(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(2 i32, t0, t1)
+    return
+end
+fn reversed(digits i8[], count i32, negative u1) String:
+    declare data i8[]
+    t0 = call malloc(90 u64)
+    data = t0
+    declare size i32
+    size = 0 i32
+    if:
+        t1 = load negative
+    then t1:
+        t2 = load data
+        t3 = load size
+        t4 = access t2, t3
+        t4 = 45 i8
+        t5 = load size
+        t6 = add t5, 1 i32
+        size = t6
+    end
+    while:
+        t7 = load count
+        t8 = gt t7, 0 i32
+    then t8:
+        t9 = load count
+        t10 = sub t9, 1 i32
+        count = t10
+        t11 = load data
+        t12 = load size
+        t13 = access t11, t12
+        t14 = load digits
+        t15 = load count
+        t16 = access t14, t15
+        t17 = load t16
+        t13 = t17
+        t18 = load size
+        t19 = add t18, 1 i32
+        size = t19
+    end
+    t20 = load data
+    t21 = load size
+    t22 = access t20, t21
+    t23 = cast 0 i32 to i8
+    t22 = t23
+    declare text String
+    t24 = load data
+    declare copy String
+    t25 = ref copy
+    call operator=(t25, t24)
+    t26 = load copy
+    text = t26
+    t27 = load data
+    call free(t27)
+    t28 = load digits
+    call free(t28)
+    t29 = load text
+    return t29
+end
+fn operator$(value &i128) String:
+    declare rest i128
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare digits i8[]
+    t2 = call malloc(80 u64)
+    digits = t2
+    declare count i32
+    count = 0 i32
+    while:
+    then 1 u1:
+        declare digit i32
+        t3 = load rest
+        t4 = mod t3, 10 i128
+        t5 = cast t4 to i32
+        digit = t5
+        if:
+            t6 = load digit
+            t7 = lt t6, 0 i32
+        then t7:
+            t8 = load digit
+            t9 = neg t8
+            digit = t9
+        end
+        t10 = load digits
+        t11 = load count
+        t12 = access t10, t11
+        t13 = cast 48 i8 to i32
+        t14 = load digit
+        t15 = add t13, t14
+        t16 = cast t15 to i8
+        t12 = t16
+        t17 = load count
+        t18 = add t17, 1 i32
+        count = t18
+        t19 = load rest
+        t20 = div t19, 10 i128
+        rest = t20
+        if:
+            t21 = load rest
+            t22 = eq t21, 0 i128
+        then t22:
+            break
+        end
+    end
+    t23 = load digits
+    t24 = load count
+    t25 = load value
+    t26 = load t25
+    t27 = lt t26, 0 i128
+    t28 = call reversed(t23, t24, t27)
+    return t28
+end
+fn pieces(words u32[], negative u1) String:
+    declare digits i8[]
+    t0 = call malloc(80 u64)
+    digits = t0
+    declare count i32
+    count = 0 i32
+    declare more u1
+    more = 1 u1
+    while:
+        t1 = load more
+    then t1:
+        declare left u64
+        left = 0 u64
+        more = 0 u1
+        declare at i32
+        at = 7 i32
+        while:
+            t2 = load at
+            t3 = ge t2, 0 i32
+        then t3:
+            declare current u64
+            t4 = load left
+            t5 = shl t4, 32 u64
+            t6 = load words
+            t7 = load at
+            t8 = access t6, t7
+            t9 = load t8
+            t10 = cast t9 to u64
+            t11 = or t5, t10
+            current = t11
+            t12 = load words
+            t13 = load at
+            t14 = access t12, t13
+            t15 = load current
+            t16 = div t15, 10 u64
+            t17 = cast t16 to u32
+            t14 = t17
+            t18 = load current
+            t19 = mod t18, 10 u64
+            left = t19
+            if:
+                t20 = load words
+                t21 = load at
+                t22 = access t20, t21
+                t23 = load t22
+                t24 = nq t23, 0 u32
+            then t24:
+                more = 1 u1
+            end
+            t25 = load at
+            t26 = sub t25, 1 i32
+            at = t26
+        end
+        t27 = load digits
+        t28 = load count
+        t29 = access t27, t28
+        t30 = cast 48 i8 to i32
+        t31 = load left
+        t32 = cast t31 to i32
+        t33 = add t30, t32
+        t34 = cast t33 to i8
+        t29 = t34
+        t35 = load count
+        t36 = add t35, 1 i32
+        count = t36
+    end
+    t37 = load digits
+    t38 = load count
+    t39 = load negative
+    t40 = call reversed(t37, t38, t39)
+    return t40
+end
+fn operator$(value &u256) String:
+    declare rest u256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    declare words u32[]
+    t2 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = lt t3, 8 i32
+    then t4:
+        t5 = load words
+        t6 = load i
+        t7 = access t5, t6
+        t8 = load rest
+        t9 = cast t8 to u32
+        t7 = t9
+        t10 = load rest
+        t11 = shr t10, 32 u256
+        rest = t11
+        t12 = load i
+        t13 = add t12, 1 i32
+        i = t13
+    end
+    t14 = load words
+    t15 = call pieces(t14, 0 u1)
+    return t15
+end
+fn operator$(value &i256) String:
+    declare rest i256
+    t0 = load value
+    t1 = load t0
+    rest = t1
+    if:
+        t2 = load rest
+        t3 = lt t2, 0 i256
+    then t3:
+        t4 = load rest
+        t5 = neg t4
+        rest = t5
+    end
+    declare words u32[]
+    t6 = array [0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32, 0 u32]
+    words = t6
+    declare i i32
+    i = 0 i32
+    while:
+        t7 = load i
+        t8 = lt t7, 8 i32
+    then t8:
+        t9 = load words
+        t10 = load i
+        t11 = access t9, t10
+        t12 = load rest
+        t13 = cast t12 to u32
+        t11 = t13
+        t14 = load rest
+        t15 = shr t14, 32 i256
+        rest = t15
+        t16 = load i
+        t17 = add t16, 1 i32
+        i = t17
+    end
+    t18 = load words
+    t19 = load value
+    t20 = load t19
+    t21 = lt t20, 0 i256
+    t22 = call pieces(t18, t21)
+    return t22
+end
+fn is_alive(hp i32) u1:
+    t0 = load hp
+    t1 = gt t0, 0 i32
+    return t1
+end
+fn has_key(keys i32) u1:
+    t0 = load keys
+    t1 = gt t0, 0 i32
+    return t1
+end
+fn main() i32:
+    declare hp i32
+    hp = 60 i32
+    declare keys i32
+    keys = 1 i32
+    declare exhausted u1
+    exhausted = 0 u1
+    declare can_proceed u1
+    t0 = load hp
+    t1 = call is_alive(t0)
+    t2 = load keys
+    t3 = call has_key(t2)
+    t4 = and t1, t3
+    t5 = load exhausted
+    t6 = not t5
+    t7 = and t4, t6
+    can_proceed = t7
+    t8 = array "can_proceed: "
+    t9 = load can_proceed
+    t10 = array "\n"
+    t11 = format "%s%s%s", t8, t9, t10
+    call io.out(t11)
+    free t11
+    declare escape u1
+    t12 = load hp
+    t13 = lt t12, 10 i32
+    t14 = load keys
+    t15 = eq t14, 0 i32
+    t16 = or t13, t15
+    escape = t16
+    t17 = array "escape:      "
+    t18 = load escape
+    t19 = array "\n"
+    t20 = format "%s%s%s", t17, t18, t19
+    call io.out(t20)
+    free t20
+    declare blocked u1
+    t21 = load can_proceed
+    t22 = not t21
+    blocked = t22
+    t23 = array "blocked:     "
+    t24 = load blocked
+    t25 = array "\n"
+    t26 = format "%s%s%s", t23, t24, t25
+    call io.out(t26)
+    free t26
+    if:
+        t27 = load hp
+        t28 = call is_alive(t27)
+        t29 = load exhausted
+        t30 = not t29
+        t31 = and t28, t30
+    then t31:
+        t32 = array "hero fights\n"
+        call io.out(t32)
+    end
+    if:
+        t33 = load hp
+        t34 = lt t33, 10 i32
+        t35 = load keys
+        t36 = eq t35, 0 i32
+        t37 = or t34, t36
+    then t37:
+        t38 = array "hero retreats\n"
+        call io.out(t38)
+    else:
+        t39 = array "hero advances\n"
+        call io.out(t39)
+    end
+    declare alive u1
+    t40 = load hp
+    t41 = call is_alive(t40)
+    alive = t41
+    t42 = array "!!alive: "
+    t43 = load alive
+    t44 = not t43
+    t45 = not t44
+    t46 = array "\n"
+    t47 = format "%s%s%s", t42, t45, t46
+    call io.out(t47)
+    free t47
+    return 0 i32
+end
+fn Array<char>.push(self &Array<char>, value i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        declare more i32
+        t7 = load self
+        t8 = attr t7, 2 i32
+        t9 = load t8
+        t10 = mul t9, 2 i32
+        more = t10
+        if:
+            t11 = load more
+            t12 = eq t11, 0 i32
+        then t12:
+            more = 2 i32
+        end
+        t13 = load self
+        t14 = ref t13
+        t15 = load more
+        call Array<char>.reserve(t14, t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t21 = load t20
+    t22 = access t18, t21
+    t23 = load value
+    t22 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    return
+end
+fn Array<char>.reserve(self &Array<char>, room i32) void:
+    if:
+        t0 = load room
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load room
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load room
+    t36 = t37
+    return
+end
+fn Array<char>.pop(self &Array<char>) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        return
+    end
+    t4 = load self
+    t5 = attr t4, 1 i32
+    t6 = load t5
+    t7 = sub t6, 1 i32
+    t5 = t7
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = ref t4
+        call Array<char>.pop(t5)
+    end
+    return
+end
+fn Array<char>.front(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = load t3
+    return t4
+end
+fn Array<char>.back(self &Array<char>) i8:
+    t0 = load self
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load self
+    t4 = attr t3, 1 i32
+    t5 = load t4
+    t6 = sub t5, 1 i32
+    t7 = access t2, t6
+    t8 = load t7
+    return t8
+end
+fn operator=(left &Array<char>, right &Array<char>) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = load right
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    call Array<char>.reserve(t1, t4)
+    while:
+        t5 = load left
+        t6 = attr t5, 1 i32
+        t7 = load t6
+        t8 = load right
+        t9 = attr t8, 1 i32
+        t10 = load t9
+        t11 = lt t7, t10
+    then t11:
+        t12 = load left
+        t13 = ref t12
+        t14 = load right
+        t15 = attr t14, 0 i32
+        t16 = load t15
+        t17 = load left
+        t18 = attr t17, 1 i32
+        t19 = load t18
+        t20 = access t16, t19
+        t21 = load t20
+        call Array<char>.push(t13, t21)
+    end
+    return
+end
+fn operator[](list &Array<char>, index i32) &i8:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.in(list &Array<char>, i &i32, item &i8) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = load t12
+    t6 = t13
+    t14 = load i
+    t15 = load i
+    t16 = load t15
+    t17 = add t16, 1 i32
+    t14 = t17
+    return 1 u1
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+

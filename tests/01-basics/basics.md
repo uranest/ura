@@ -188,6 +188,19 @@
 - 185 — operator: & between two values is bit and, alone it is an address
 - 186 — function: a local function changes the variables of its parent, also nested and recursive
 - 187 — function: a local function uses a parent struct and a function declared after main
+- 188 — operator: all comparison ops on hero/enemy stats
+- 189 — operator: compound assignment += -= *= /= %=
+- 190 — operator: and / or with comparisons and precedence
+- 191 — variable: hero stats: declare all common types
+- 192 — variable: reassignment: hp loss, xp gain, mp drain
+- 193 — variable: all primitive types in one place
+- 194 — unsigned: u8 wraps, u32 divides and compares unsigned, u64, casts
+- 195 — bool: not, with and / or and in if / elif
+- 196 — float: 2.5f is an f32
+- 197 — float: a negative f64 literal into an f32
+- 198 — array: any integer type is an index, an unsigned one is zero-extended
+- 199 — sizeof: takes a struct type name
+- 200 — operator: logical ops: &&, ||, !, and, or, not
 
 ---
 
@@ -2861,5 +2874,330 @@ fn main() i32:
 
 fn show():
     printf("show\n")
+```
+
+---
+
+## 188 — operator: all comparison ops on hero/enemy stats
+
+```ura
+// stdout: hero_hp == min_hp: True
+// stdout: hero_hp != orc_hp: True
+// stdout: orc_hp < hero_hp:  True
+// stdout: orc_hp > hero_hp:  False
+// stdout: orc_hp <= 60:      True
+// stdout: hero_hp >= 100:    True
+// stdout: strong enemy
+// stdout: hero is at full health and winning
+// expect: 0
+use "@/core"
+
+fn enemy_atk() i32:
+    return 18
+
+fn main() i32:
+    hero_hp  i32 = 100
+    orc_hp   i32 = 60
+    min_hp   i32 = 100
+
+    io::out($"hero_hp == min_hp: {hero_hp == min_hp}\n")   // True
+    io::out($"hero_hp != orc_hp: {hero_hp != orc_hp}\n")   // True
+    io::out($"orc_hp < hero_hp:  {orc_hp < hero_hp}\n")   // True
+    io::out($"orc_hp > hero_hp:  {orc_hp > hero_hp}\n")   // False
+    io::out($"orc_hp <= 60:      {orc_hp <= 60}\n")   // True
+    io::out($"hero_hp >= 100:    {hero_hp >= 100}\n")   // True
+
+    // comparison with fn call
+    if enemy_atk() > 15:
+        io::out("strong enemy\n")
+    else:
+        io::out("weak enemy\n")
+
+    // chained via if
+    if hero_hp == 100 and orc_hp < hero_hp:
+        io::out("hero is at full health and winning\n")
+    return 0
+```
+
+---
+
+## 189 — operator: compound assignment += -= *= /= %=
+
+```ura
+// stdout: 15
+// stdout: 12
+// stdout: 48
+// stdout: 8
+// stdout: 3
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    x i32 = 10
+    x += 5
+    io::out($"{x}\n")
+    x -= 3
+    io::out($"{x}\n")
+    x *= 4
+    io::out($"{x}\n")
+    x /= 6
+    io::out($"{x}\n")
+    x %= 5
+    io::out($"{x}\n")
+    return 0
+```
+
+---
+
+## 190 — operator: and / or with comparisons and precedence
+
+```ura
+// stdout: True
+// stdout: True
+// stdout: False
+// stdout: True
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    a i32 = 5
+    b i32 = 9
+    io::out($"{a < b and b == 9}\n")
+    io::out($"{a > b or b == 9}\n")
+    io::out($"{a < b and a > b}\n")
+    io::out($"{a < b or a > b}\n")
+    return 0
+```
+
+---
+
+## 191 — variable: hero stats: declare all common types
+
+```ura
+// stdout: === Aldric enters the dungeon ===
+// stdout: HP: 100 | MP: 50 | Speed: 1.500000
+// stdout: Alive: True
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    name  char[] = "Aldric"
+    hp    i32   = 100
+    mp    i32   = 50
+    alive bool  = True
+    speed f32 = 1.5
+    io::out($"=== {name} enters the dungeon ===\n")
+    io::out($"HP: {hp} | MP: {mp} | Speed: {speed}\n")
+    io::out($"Alive: {alive}\n")
+    return 0
+```
+
+---
+
+## 192 — variable: reassignment: hp loss, xp gain, mp drain
+
+```ura
+// stdout: After combat:
+// stdout: HP: 88
+// stdout: MP: 40
+// stdout: XP: 50
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    hp i32 = 100
+    mp i32 = 50
+    xp i32 = 0
+
+    hp = hp - 12
+    mp -= 10
+    xp += 50
+
+    io::out("After combat:\n")
+    io::out($"HP: {hp}\n")
+    io::out($"MP: {mp}\n")
+    io::out($"XP: {xp}\n")
+    return 0
+```
+
+---
+
+## 193 — variable: all primitive types in one place
+
+```ura
+// stdout: name:  Aldric
+// stdout: hp:    100
+// stdout: xp:    999999
+// stdout: level: 12
+// stdout: grade: S
+// stdout: alive: True
+// stdout: ratio: 0.850000
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    name   char[] = "Aldric"
+    hp     i32   = 100
+    xp     i64  = 999999 as i64
+    level  i16 = 12 as i16
+    grade  char  = 'S'
+    alive  bool  = True
+    ratio  f32 = 0.85
+
+    io::out($"name:  {name}\n")
+    io::out($"hp:    {hp}\n")
+    io::out($"xp:    {xp}\n")
+    io::out($"level: {level}\n")
+    io::out($"grade: {grade}\n")
+    io::out($"alive: {alive}\n")
+    io::out($"ratio: {ratio}\n")
+    return 0
+```
+
+---
+
+## 194 — unsigned: u8 wraps, u32 divides and compares unsigned, u64, casts
+
+```ura
+use "@/core"
+fn main() i32:
+    small u8 = 250
+    small += 10
+    big u32 = 4000000000
+    half u32 = big / 2
+    wide u64 = 18000000000
+    io::out($"{typeof(small)} {small} {big} {half} {big > 100} {wide}\n")
+    io::out($"{sizeof(u16)} {big as f64} {-1 as u8}\n")
+    return 0
+```
+
+---
+
+## 195 — bool: not, with and / or and in if / elif
+
+```ura
+use "@/core"
+fn main() i32:
+    x i32 = 5
+    big bool = not (x < 3)
+    if not big or x == 0:
+        io::out("no\n")
+    elif not (x > 10) and big:
+        io::out($"yes {not big}\n")
+    return 0
+```
+
+---
+
+## 196 — float: 2.5f is an f32
+
+```ura
+// stdout: -2.500000 -1.000000 0.500000
+use "@/core"
+fn main() i32:
+    a f32 = -2.5f
+    b f32 = 1.5f + a
+    c f32 = 0.5
+    io::out($"{a} {b} {c}\n")
+    return 0
+```
+
+---
+
+## 197 — float: a negative f64 literal into an f32
+
+```ura
+// error: expected 'f32', found 'f64'
+use "@/core"
+fn main() i32:
+    a f32 = -2.5
+    return 0
+```
+
+---
+
+## 198 — array: any integer type is an index, an unsigned one is zero-extended
+
+```ura
+// stdout: 30 20 10 40
+// expect: 0
+use "@/core"
+fn main() i32:
+    a i32[] = [10, 20, 30, 40]
+    i u64 = 2
+    j u8 = 1
+    k i64 = 0
+    big u8 = 3
+    io::out($"{a[i]} {a[j]} {a[k]} {a[big]}\n")
+    return 0
+```
+
+---
+
+## 199 — sizeof: takes a struct type name
+
+```ura
+// stdout: 8
+// expect: 0
+use "@/core"
+struct Pair:
+    a i32
+    b i32
+
+fn main() i32:
+    io::out($"{sizeof(Pair)}\n")
+    return 0
+```
+
+---
+
+## 200 — operator: logical ops: &&, ||, !, and, or, not
+
+```ura
+// stdout: can_proceed: True
+// stdout: escape:      False
+// stdout: blocked:     False
+// stdout: hero fights
+// stdout: hero advances
+// stdout: !!alive: True
+// expect: 0
+use "@/core"
+
+fn is_alive(hp i32) bool:
+    return hp > 0
+
+fn has_key(keys i32) bool:
+    return keys > 0
+
+fn main() i32:
+    hp       i32  = 60
+    keys     i32  = 1
+    exhausted bool = False
+
+    // &&
+    can_proceed bool = is_alive(hp) && has_key(keys) && !exhausted
+    io::out($"can_proceed: {can_proceed}\n")   // True
+
+    // ||
+    escape bool = hp < 10 || keys == 0
+    io::out($"escape:      {escape}\n")   // False
+
+    // !
+    blocked bool = !can_proceed
+    io::out($"blocked:     {blocked}\n")   // False
+
+    // and / or / not keywords
+    if is_alive(hp) and not exhausted:
+        io::out("hero fights\n")
+
+    if hp < 10 or keys == 0:
+        io::out("hero retreats\n")
+    else:
+        io::out("hero advances\n")
+
+    // f64 negation
+    alive bool = is_alive(hp)
+    io::out($"!!alive: {!(!alive)}\n")   // True
+    return 0
 ```
 

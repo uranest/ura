@@ -466,10 +466,10 @@ declare i32 @printf(i8*, ...)
 define %Vec @"operator+"(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
-  store %Vec* %1, %Vec** %right, align 8
   %r = alloca %Vec, align 8
+  store %Vec* %0, %Vec** %left, align 8
+  store %Vec* %1, %Vec** %right, align 8
   store %Vec zeroinitializer, %Vec* %r, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %r, i32 0, i32 0
   %left1 = load %Vec*, %Vec** %left, align 8
@@ -496,18 +496,18 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
+  %b = alloca %Vec, align 8
+  %c = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %a, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 1, i32* %attr, align 4
   %attr1 = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 1
   store i32 2, i32* %attr1, align 4
-  %b = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %b, align 4
   %attr2 = getelementptr inbounds %Vec, %Vec* %b, i32 0, i32 0
   store i32 10, i32* %attr2, align 4
   %attr3 = getelementptr inbounds %Vec, %Vec* %b, i32 0, i32 1
   store i32 20, i32* %attr3, align 4
-  %c = alloca %Vec, align 8
   %0 = call %Vec @"operator+"(%Vec* %a, %Vec* %b)
   store %Vec %0, %Vec* %c, align 4
   %attr4 = getelementptr inbounds %Vec, %Vec* %c, i32 0, i32 0
@@ -531,10 +531,10 @@ declare i32 @printf(i8*, ...)
 define %Vec @"operator+"(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
-  store %Vec* %1, %Vec** %right, align 8
   %r = alloca %Vec, align 8
+  store %Vec* %0, %Vec** %left, align 8
+  store %Vec* %1, %Vec** %right, align 8
   store %Vec zeroinitializer, %Vec* %r, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %r, i32 0, i32 0
   %left1 = load %Vec*, %Vec** %left, align 8
@@ -561,24 +561,24 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
+  %b = alloca %Vec, align 8
+  %c = alloca %Vec, align 8
+  %"operator+.value" = alloca %Vec, align 8
+  %"operator+.value4" = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %a, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 1, i32* %attr, align 4
   %attr1 = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 1
   store i32 2, i32* %attr1, align 4
-  %b = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %b, align 4
   %attr2 = getelementptr inbounds %Vec, %Vec* %b, i32 0, i32 0
   store i32 10, i32* %attr2, align 4
   %attr3 = getelementptr inbounds %Vec, %Vec* %b, i32 0, i32 1
   store i32 20, i32* %attr3, align 4
-  %c = alloca %Vec, align 8
   %0 = call %Vec @"operator+"(%Vec* %a, %Vec* %b)
-  %"operator+.value" = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %"operator+.value", align 4
   store %Vec %0, %Vec* %"operator+.value", align 4
   %1 = call %Vec @"operator+"(%Vec* %"operator+.value", %Vec* %a)
-  %"operator+.value4" = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %"operator+.value4", align 4
   store %Vec %1, %Vec* %"operator+.value4", align 4
   %2 = call %Vec @"operator+"(%Vec* %"operator+.value4", %Vec* %b)
@@ -605,8 +605,8 @@ declare i32 @printf(i8*, ...)
 define i1 @"operator=="(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
+  store %Vec* %0, %Vec** %left, align 8
   store %Vec* %1, %Vec** %right, align 8
   %left1 = load %Vec*, %Vec** %left, align 8
   %attr = getelementptr inbounds %Vec, %Vec* %left1, i32 0, i32 0
@@ -629,8 +629,8 @@ entry:
 define i1 @"operator!="(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
+  store %Vec* %0, %Vec** %left, align 8
   store %Vec* %1, %Vec** %right, align 8
   %left1 = load %Vec*, %Vec** %left, align 8
   %attr = getelementptr inbounds %Vec, %Vec* %left1, i32 0, i32 0
@@ -653,8 +653,8 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
-  store %Vec zeroinitializer, %Vec* %a, align 4
   %b = alloca %Vec, align 8
+  store %Vec zeroinitializer, %Vec* %a, align 4
   store %Vec zeroinitializer, %Vec* %b, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 1, i32* %attr, align 4
@@ -694,8 +694,8 @@ declare i32 @printf(i8*, ...)
 define void @"operator+="(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
+  store %Vec* %0, %Vec** %left, align 8
   store %Vec* %1, %Vec** %right, align 8
   %left1 = load %Vec*, %Vec** %left, align 8
   %attr = getelementptr inbounds %Vec, %Vec* %left1, i32 0, i32 0
@@ -723,12 +723,12 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
+  %b = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %a, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 1, i32* %attr, align 4
   %attr1 = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 1
   store i32 2, i32* %attr1, align 4
-  %b = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %b, align 4
   %attr2 = getelementptr inbounds %Vec, %Vec* %b, i32 0, i32 0
   store i32 10, i32* %attr2, align 4
@@ -757,10 +757,10 @@ declare i32 @printf(i8*, ...)
 define %Vec @"operator*"(%Vec* %0, i32 %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %n = alloca i32, align 4
-  store i32 %1, i32* %n, align 4
   %r = alloca %Vec, align 8
+  store %Vec* %0, %Vec** %left, align 8
+  store i32 %1, i32* %n, align 4
   store %Vec zeroinitializer, %Vec* %r, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %r, i32 0, i32 0
   %left1 = load %Vec*, %Vec** %left, align 8
@@ -783,12 +783,12 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
+  %c = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %a, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 3, i32* %attr, align 4
   %attr1 = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 1
   store i32 4, i32* %attr1, align 4
-  %c = alloca %Vec, align 8
   %0 = call %Vec @"operator*"(%Vec* %a, i32 5)
   store %Vec %0, %Vec* %c, align 4
   %attr2 = getelementptr inbounds %Vec, %Vec* %c, i32 0, i32 0
@@ -812,10 +812,10 @@ declare i32 @printf(i8*, ...)
 define %Vec @"operator+"(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
-  store %Vec* %1, %Vec** %right, align 8
   %r = alloca %Vec, align 8
+  store %Vec* %0, %Vec** %left, align 8
+  store %Vec* %1, %Vec** %right, align 8
   store %Vec zeroinitializer, %Vec* %r, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %r, i32 0, i32 0
   %left1 = load %Vec*, %Vec** %left, align 8
@@ -842,10 +842,10 @@ entry:
 define %Vec @"operator+.1"(%Vec* %0, i32 %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %n = alloca i32, align 4
-  store i32 %1, i32* %n, align 4
   %r = alloca %Vec, align 8
+  store %Vec* %0, %Vec** %left, align 8
+  store i32 %1, i32* %n, align 4
   store %Vec zeroinitializer, %Vec* %r, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %r, i32 0, i32 0
   %left1 = load %Vec*, %Vec** %left, align 8
@@ -868,21 +868,21 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
+  %b = alloca %Vec, align 8
+  %c = alloca %Vec, align 8
+  %d = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %a, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 1, i32* %attr, align 4
   %attr1 = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 1
   store i32 2, i32* %attr1, align 4
-  %b = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %b, align 4
   %attr2 = getelementptr inbounds %Vec, %Vec* %b, i32 0, i32 0
   store i32 10, i32* %attr2, align 4
   %attr3 = getelementptr inbounds %Vec, %Vec* %b, i32 0, i32 1
   store i32 20, i32* %attr3, align 4
-  %c = alloca %Vec, align 8
   %0 = call %Vec @"operator+"(%Vec* %a, %Vec* %b)
   store %Vec %0, %Vec* %c, align 4
-  %d = alloca %Vec, align 8
   %1 = call %Vec @"operator+.1"(%Vec* %a, i32 100)
   store %Vec %1, %Vec* %d, align 4
   %attr4 = getelementptr inbounds %Vec, %Vec* %c, i32 0, i32 0
@@ -911,8 +911,8 @@ declare i32 @printf(i8*, ...)
 define i1 @"operator<"(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
+  store %Vec* %0, %Vec** %left, align 8
   store %Vec* %1, %Vec** %right, align 8
   %left1 = load %Vec*, %Vec** %left, align 8
   %attr = getelementptr inbounds %Vec, %Vec* %left1, i32 0, i32 0
@@ -927,8 +927,8 @@ entry:
 define i1 @"operator>="(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
+  store %Vec* %0, %Vec** %left, align 8
   store %Vec* %1, %Vec** %right, align 8
   %left1 = load %Vec*, %Vec** %left, align 8
   %attr = getelementptr inbounds %Vec, %Vec* %left1, i32 0, i32 0
@@ -943,8 +943,8 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
-  store %Vec zeroinitializer, %Vec* %a, align 4
   %b = alloca %Vec, align 8
+  store %Vec zeroinitializer, %Vec* %a, align 4
   store %Vec zeroinitializer, %Vec* %b, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 1, i32* %attr, align 4
@@ -982,10 +982,10 @@ declare i32 @printf(i8*, ...)
 define %Vec @"operator+"(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
-  store %Vec* %1, %Vec** %right, align 8
   %r = alloca %Vec, align 8
+  store %Vec* %0, %Vec** %left, align 8
+  store %Vec* %1, %Vec** %right, align 8
   store %Vec zeroinitializer, %Vec* %r, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %r, i32 0, i32 0
   %left1 = load %Vec*, %Vec** %left, align 8
@@ -1012,10 +1012,10 @@ entry:
 define i32 @sum(%Vec* %0, %Vec* %1) {
 entry:
   %a = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %a, align 8
   %b = alloca %Vec*, align 8
-  store %Vec* %1, %Vec** %b, align 8
   %c = alloca %Vec, align 8
+  store %Vec* %0, %Vec** %a, align 8
+  store %Vec* %1, %Vec** %b, align 8
   %a1 = load %Vec*, %Vec** %a, align 8
   %b2 = load %Vec*, %Vec** %b, align 8
   %2 = call %Vec @"operator+"(%Vec* %a1, %Vec* %b2)
@@ -1031,12 +1031,12 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
+  %b = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %a, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 1, i32* %attr, align 4
   %attr1 = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 1
   store i32 2, i32* %attr1, align 4
-  %b = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %b, align 4
   %attr2 = getelementptr inbounds %Vec, %Vec* %b, i32 0, i32 0
   store i32 10, i32* %attr2, align 4
@@ -1086,10 +1086,10 @@ declare i32 @printf(i8*, ...)
 define %Range @create(i32 %0, i32 %1) {
 entry:
   %start = alloca i32, align 4
-  store i32 %0, i32* %start, align 4
   %end = alloca i32, align 4
-  store i32 %1, i32* %end, align 4
   %r = alloca %Range, align 8
+  store i32 %0, i32* %start, align 4
+  store i32 %1, i32* %end, align 4
   store %Range zeroinitializer, %Range* %r, align 4
   %attr = getelementptr inbounds %Range, %Range* %r, i32 0, i32 0
   %start1 = load i32, i32* %start, align 4
@@ -1104,10 +1104,10 @@ entry:
 define i1 @operator.in(%Range* %0, i32* %1, i32* %2) {
 entry:
   %value = alloca %Range*, align 8
-  store %Range* %0, %Range** %value, align 8
   %i = alloca i32*, align 8
-  store i32* %1, i32** %i, align 8
   %x = alloca i32*, align 8
+  store %Range* %0, %Range** %value, align 8
+  store i32* %1, i32** %i, align 8
   store i32* %2, i32** %x, align 8
   %value1 = load %Range*, %Range** %value, align 8
   %attr = getelementptr inbounds %Range, %Range* %value1, i32 0, i32 0
@@ -1144,12 +1144,12 @@ end:                                              ; preds = %entry
 define i32 @main() {
 entry:
   %r = alloca %Range, align 8
+  %a.index = alloca i32, align 4
+  %a = alloca i32, align 4
   %0 = call %Range @create(i32 0, i32 5)
   store %Range %0, %Range* %r, align 4
-  %a.index = alloca i32, align 4
   store i32 0, i32* %a.index, align 4
   store i32 0, i32* %a.index, align 4
-  %a = alloca i32, align 4
   store i32 0, i32* %a, align 4
   br label %loop
 
@@ -1181,10 +1181,10 @@ declare i32 @printf(i8*, ...)
 define %Range @create(i32 %0, i32 %1) {
 entry:
   %start = alloca i32, align 4
-  store i32 %0, i32* %start, align 4
   %end = alloca i32, align 4
-  store i32 %1, i32* %end, align 4
   %r = alloca %Range, align 8
+  store i32 %0, i32* %start, align 4
+  store i32 %1, i32* %end, align 4
   store %Range zeroinitializer, %Range* %r, align 4
   %attr = getelementptr inbounds %Range, %Range* %r, i32 0, i32 0
   %start1 = load i32, i32* %start, align 4
@@ -1199,10 +1199,10 @@ entry:
 define i1 @operator.in(%Range* %0, i32* %1, i32* %2) {
 entry:
   %value = alloca %Range*, align 8
-  store %Range* %0, %Range** %value, align 8
   %i = alloca i32*, align 8
-  store i32* %1, i32** %i, align 8
   %x = alloca i32*, align 8
+  store %Range* %0, %Range** %value, align 8
+  store i32* %1, i32** %i, align 8
   store i32* %2, i32** %x, align 8
   %value1 = load %Range*, %Range** %value, align 8
   %attr = getelementptr inbounds %Range, %Range* %value1, i32 0, i32 0
@@ -1238,14 +1238,14 @@ end:                                              ; preds = %entry
 
 define i32 @main() {
 entry:
-  %0 = call %Range @create(i32 3, i32 6)
   %create.value = alloca %Range, align 8
+  %a.index = alloca i32, align 4
+  %a = alloca i32, align 4
+  %0 = call %Range @create(i32 3, i32 6)
   store %Range zeroinitializer, %Range* %create.value, align 4
   store %Range %0, %Range* %create.value, align 4
-  %a.index = alloca i32, align 4
   store i32 0, i32* %a.index, align 4
   store i32 0, i32* %a.index, align 4
-  %a = alloca i32, align 4
   store i32 0, i32* %a, align 4
   br label %loop
 
@@ -1277,10 +1277,10 @@ declare i32 @printf(i8*, ...)
 define %Range @create(i32 %0, i32 %1) {
 entry:
   %start = alloca i32, align 4
-  store i32 %0, i32* %start, align 4
   %end = alloca i32, align 4
-  store i32 %1, i32* %end, align 4
   %r = alloca %Range, align 8
+  store i32 %0, i32* %start, align 4
+  store i32 %1, i32* %end, align 4
   store %Range zeroinitializer, %Range* %r, align 4
   %attr = getelementptr inbounds %Range, %Range* %r, i32 0, i32 0
   %start1 = load i32, i32* %start, align 4
@@ -1295,10 +1295,10 @@ entry:
 define i1 @operator.in(%Range* %0, i32* %1, i32* %2) {
 entry:
   %value = alloca %Range*, align 8
-  store %Range* %0, %Range** %value, align 8
   %i = alloca i32*, align 8
-  store i32* %1, i32** %i, align 8
   %x = alloca i32*, align 8
+  store %Range* %0, %Range** %value, align 8
+  store i32* %1, i32** %i, align 8
   store i32* %2, i32** %x, align 8
   %value1 = load %Range*, %Range** %value, align 8
   %attr = getelementptr inbounds %Range, %Range* %value1, i32 0, i32 0
@@ -1334,14 +1334,14 @@ end:                                              ; preds = %entry
 
 define i32 @main() {
 entry:
-  %0 = call %Range @create(i32 0, i32 10)
   %create.value = alloca %Range, align 8
+  %a.index = alloca i32, align 4
+  %a = alloca i32, align 4
+  %0 = call %Range @create(i32 0, i32 10)
   store %Range zeroinitializer, %Range* %create.value, align 4
   store %Range %0, %Range* %create.value, align 4
-  %a.index = alloca i32, align 4
   store i32 0, i32* %a.index, align 4
   store i32 0, i32* %a.index, align 4
-  %a = alloca i32, align 4
   store i32 0, i32* %a, align 4
   br label %loop
 
@@ -1389,10 +1389,10 @@ declare i32 @printf(i8*, ...)
 define %Range @create(i32 %0, i32 %1) {
 entry:
   %start = alloca i32, align 4
-  store i32 %0, i32* %start, align 4
   %end = alloca i32, align 4
-  store i32 %1, i32* %end, align 4
   %r = alloca %Range, align 8
+  store i32 %0, i32* %start, align 4
+  store i32 %1, i32* %end, align 4
   store %Range zeroinitializer, %Range* %r, align 4
   %attr = getelementptr inbounds %Range, %Range* %r, i32 0, i32 0
   %start1 = load i32, i32* %start, align 4
@@ -1407,10 +1407,10 @@ entry:
 define i1 @operator.in(%Range* %0, i32* %1, i32* %2) {
 entry:
   %value = alloca %Range*, align 8
-  store %Range* %0, %Range** %value, align 8
   %i = alloca i32*, align 8
-  store i32* %1, i32** %i, align 8
   %x = alloca i32*, align 8
+  store %Range* %0, %Range** %value, align 8
+  store i32* %1, i32** %i, align 8
   store i32* %2, i32** %x, align 8
   %value1 = load %Range*, %Range** %value, align 8
   %attr = getelementptr inbounds %Range, %Range* %value1, i32 0, i32 0
@@ -1446,14 +1446,17 @@ end:                                              ; preds = %entry
 
 define i32 @main() {
 entry:
-  %0 = call %Range @create(i32 0, i32 2)
   %create.value = alloca %Range, align 8
+  %i.index = alloca i32, align 4
+  %i = alloca i32, align 4
+  %create.value1 = alloca %Range, align 8
+  %j.index = alloca i32, align 4
+  %j = alloca i32, align 4
+  %0 = call %Range @create(i32 0, i32 2)
   store %Range zeroinitializer, %Range* %create.value, align 4
   store %Range %0, %Range* %create.value, align 4
-  %i.index = alloca i32, align 4
   store i32 0, i32* %i.index, align 4
   store i32 0, i32* %i.index, align 4
-  %i = alloca i32, align 4
   store i32 0, i32* %i, align 4
   br label %loop
 
@@ -1463,13 +1466,10 @@ loop:                                             ; preds = %end3, %entry
 
 then:                                             ; preds = %loop
   %2 = call %Range @create(i32 0, i32 3)
-  %create.value1 = alloca %Range, align 8
   store %Range zeroinitializer, %Range* %create.value1, align 4
   store %Range %2, %Range* %create.value1, align 4
-  %j.index = alloca i32, align 4
   store i32 0, i32* %j.index, align 4
   store i32 0, i32* %j.index, align 4
-  %j = alloca i32, align 4
   store i32 0, i32* %j, align 4
   br label %loop2
 
@@ -1504,10 +1504,10 @@ declare i32 @printf(i8*, ...)
 define %Range @create(i32 %0, i32 %1) {
 entry:
   %start = alloca i32, align 4
-  store i32 %0, i32* %start, align 4
   %end = alloca i32, align 4
-  store i32 %1, i32* %end, align 4
   %r = alloca %Range, align 8
+  store i32 %0, i32* %start, align 4
+  store i32 %1, i32* %end, align 4
   store %Range zeroinitializer, %Range* %r, align 4
   %attr = getelementptr inbounds %Range, %Range* %r, i32 0, i32 0
   %start1 = load i32, i32* %start, align 4
@@ -1522,10 +1522,10 @@ entry:
 define i1 @operator.in(%Range* %0, i32* %1, i64* %2) {
 entry:
   %value = alloca %Range*, align 8
-  store %Range* %0, %Range** %value, align 8
   %i = alloca i32*, align 8
-  store i32* %1, i32** %i, align 8
   %x = alloca i64*, align 8
+  store %Range* %0, %Range** %value, align 8
+  store i32* %1, i32** %i, align 8
   store i64* %2, i64** %x, align 8
   %value1 = load %Range*, %Range** %value, align 8
   %attr = getelementptr inbounds %Range, %Range* %value1, i32 0, i32 0
@@ -1563,15 +1563,15 @@ end:                                              ; preds = %entry
 define i32 @main() {
 entry:
   %big = alloca i64, align 8
+  %create.value = alloca %Range, align 8
+  %a.index = alloca i32, align 4
+  %a = alloca i64, align 8
   store i64 0, i64* %big, align 8
   %0 = call %Range @create(i32 0, i32 4)
-  %create.value = alloca %Range, align 8
   store %Range zeroinitializer, %Range* %create.value, align 4
   store %Range %0, %Range* %create.value, align 4
-  %a.index = alloca i32, align 4
   store i32 0, i32* %a.index, align 4
   store i32 0, i32* %a.index, align 4
-  %a = alloca i64, align 8
   store i64 0, i64* %a, align 8
   br label %loop
 
@@ -1660,8 +1660,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -1673,9 +1673,9 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Tag, align 8
+  %b = alloca %Tag, align 8
   %0 = call %Tag @create(i32 1)
   store %Tag %0, %Tag* %a, align 4
-  %b = alloca %Tag, align 8
   %1 = call %Tag @create(i32 2)
   store %Tag %1, %Tag* %b, align 4
   %2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.2, i32 0, i32 0))
@@ -1722,8 +1722,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -1735,12 +1735,12 @@ entry:
 define i32 @early() {
 entry:
   %a = alloca %Tag, align 8
+  %b = alloca %Tag, align 8
   %0 = call %Tag @create(i32 1)
   store %Tag %0, %Tag* %a, align 4
   br i1 true, label %then, label %end
 
 then:                                             ; preds = %entry
-  %b = alloca %Tag, align 8
   %1 = call %Tag @create(i32 10)
   store %Tag %1, %Tag* %b, align 4
   call void @operator.clean(%Tag* %b)
@@ -1764,11 +1764,11 @@ entry:
 define i32 @main() {
 entry:
   %r = alloca i32, align 4
+  %g = alloca %Tag, align 8
   %0 = call i32 @early()
   store i32 %0, i32* %r, align 4
   %r1 = load i32, i32* %r, align 4
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.2, i32 0, i32 0), i32 %r1)
-  %g = alloca %Tag, align 8
   %2 = call %Tag @giveback()
   store %Tag %2, %Tag* %g, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %g, i32 0, i32 0
@@ -1816,8 +1816,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -1829,6 +1829,7 @@ entry:
 define i32 @main() {
 entry:
   %i = alloca i32, align 4
+  %h = alloca %Tag, align 8
   store i32 0, i32* %i, align 4
   br label %loop
 
@@ -1838,7 +1839,6 @@ loop:                                             ; preds = %end7, %then6, %entr
   br i1 %0, label %then, label %end
 
 then:                                             ; preds = %loop
-  %h = alloca %Tag, align 8
   %i2 = load i32, i32* %i, align 4
   %1 = add i32 20, %i2
   %2 = call %Tag @create(i32 %1)
@@ -1911,8 +1911,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -1923,8 +1923,8 @@ entry:
 
 define i32 @main() {
 entry:
-  %0 = call %Tag @create(i32 5)
   %create.value = alloca %Tag, align 8
+  %0 = call %Tag @create(i32 5)
   store %Tag zeroinitializer, %Tag* %create.value, align 4
   store %Tag %0, %Tag* %create.value, align 4
   call void @operator.clean(%Tag* %create.value)
@@ -1970,8 +1970,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -1983,8 +1983,8 @@ entry:
 define %Tag @"operator+"(%Tag* %0, %Tag* %1) {
 entry:
   %left = alloca %Tag*, align 8
-  store %Tag* %0, %Tag** %left, align 8
   %right = alloca %Tag*, align 8
+  store %Tag* %0, %Tag** %left, align 8
   store %Tag* %1, %Tag** %right, align 8
   %left1 = load %Tag*, %Tag** %left, align 8
   %attr = getelementptr inbounds %Tag, %Tag* %left1, i32 0, i32 0
@@ -2000,24 +2000,24 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Tag, align 8
+  %b = alloca %Tag, align 8
+  %"operator+.value" = alloca %Tag, align 8
+  %"operator+.value1" = alloca %Tag, align 8
+  %"operator+.value2" = alloca %Tag, align 8
   %0 = call %Tag @create(i32 1)
   store %Tag %0, %Tag* %a, align 4
-  %b = alloca %Tag, align 8
   %1 = call %Tag @create(i32 2)
   store %Tag %1, %Tag* %b, align 4
   %2 = call %Tag @"operator+"(%Tag* %a, %Tag* %b)
-  %"operator+.value" = alloca %Tag, align 8
   store %Tag zeroinitializer, %Tag* %"operator+.value", align 4
   store %Tag %2, %Tag* %"operator+.value", align 4
   call void @Tag.show(%Tag* %"operator+.value")
   call void @operator.clean(%Tag* %"operator+.value")
   %3 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.2, i32 0, i32 0))
   %4 = call %Tag @"operator+"(%Tag* %a, %Tag* %b)
-  %"operator+.value1" = alloca %Tag, align 8
   store %Tag zeroinitializer, %Tag* %"operator+.value1", align 4
   store %Tag %4, %Tag* %"operator+.value1", align 4
   %5 = call %Tag @"operator+"(%Tag* %"operator+.value1", %Tag* %a)
-  %"operator+.value2" = alloca %Tag, align 8
   store %Tag zeroinitializer, %Tag* %"operator+.value2", align 4
   store %Tag %5, %Tag* %"operator+.value2", align 4
   call void @Tag.show(%Tag* %"operator+.value2")
@@ -2143,8 +2143,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -2156,13 +2156,14 @@ entry:
 define i32 @main() {
 entry:
   %n = alloca i32, align 4
+  %a = alloca %Tag, align 8
+  %b = alloca %Tag, align 8
   store i32 2, i32* %n, align 4
   %n1 = load i32, i32* %n, align 4
   %0 = icmp eq i32 %n1, 2
   br i1 %0, label %then, label %else
 
 then:                                             ; preds = %entry
-  %a = alloca %Tag, align 8
   %1 = call %Tag @create(i32 2)
   store %Tag %1, %Tag* %a, align 4
   %2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.2, i32 0, i32 0))
@@ -2170,7 +2171,6 @@ then:                                             ; preds = %entry
   br label %end
 
 else:                                             ; preds = %entry
-  %b = alloca %Tag, align 8
   %3 = call %Tag @create(i32 3)
   store %Tag %3, %Tag* %b, align 4
   call void @operator.clean(%Tag* %b)
@@ -2218,8 +2218,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -2231,10 +2231,10 @@ entry:
 define i1 @operator.in(%Tag* %0, i32* %1, i32* %2) {
 entry:
   %value = alloca %Tag*, align 8
-  store %Tag* %0, %Tag** %value, align 8
   %i = alloca i32*, align 8
-  store i32* %1, i32** %i, align 8
   %x = alloca i32*, align 8
+  store %Tag* %0, %Tag** %value, align 8
+  store i32* %1, i32** %i, align 8
   store i32* %2, i32** %x, align 8
   %i1 = load i32*, i32** %i, align 8
   %i2 = load i32, i32* %i1, align 4
@@ -2262,14 +2262,15 @@ end:                                              ; preds = %entry
 
 define i32 @main() {
 entry:
-  %0 = call %Tag @create(i32 4)
   %create.value = alloca %Tag, align 8
+  %n.index = alloca i32, align 4
+  %n = alloca i32, align 4
+  %t = alloca %Tag, align 8
+  %0 = call %Tag @create(i32 4)
   store %Tag zeroinitializer, %Tag* %create.value, align 4
   store %Tag %0, %Tag* %create.value, align 4
-  %n.index = alloca i32, align 4
   store i32 0, i32* %n.index, align 4
   store i32 0, i32* %n.index, align 4
-  %n = alloca i32, align 4
   store i32 0, i32* %n, align 4
   br label %loop
 
@@ -2278,7 +2279,6 @@ loop:                                             ; preds = %end2, %entry
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %t = alloca %Tag, align 8
   %n1 = load i32, i32* %n, align 4
   %2 = add i32 %n1, 100
   %3 = call %Tag @create(i32 %2)
@@ -2319,8 +2319,8 @@ declare i32 @printf(i8*, ...)
 define void @"operator="(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
+  store %Vec* %0, %Vec** %left, align 8
   store %Vec* %1, %Vec** %right, align 8
   %left1 = load %Vec*, %Vec** %left, align 8
   %attr = getelementptr inbounds %Vec, %Vec* %left1, i32 0, i32 0
@@ -2337,11 +2337,11 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
+  %b = alloca %Vec, align 8
+  %copy = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %a, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 5, i32* %attr, align 4
-  %b = alloca %Vec, align 8
-  %copy = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %copy, align 4
   call void @"operator="(%Vec* %copy, %Vec* %a)
   %copy1 = load %Vec, %Vec* %copy, align 4
@@ -2367,8 +2367,8 @@ declare i32 @printf(i8*, ...)
 define void @"operator="(%Vec* %0, %Vec* %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %right = alloca %Vec*, align 8
+  store %Vec* %0, %Vec** %left, align 8
   store %Vec* %1, %Vec** %right, align 8
   %left1 = load %Vec*, %Vec** %left, align 8
   %attr = getelementptr inbounds %Vec, %Vec* %left1, i32 0, i32 0
@@ -2385,12 +2385,12 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
+  %c = alloca %Vec, align 8
+  %copy = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %a, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 5, i32* %attr, align 4
-  %c = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %c, align 4
-  %copy = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %copy, align 4
   call void @"operator="(%Vec* %copy, %Vec* %a)
   %copy1 = load %Vec, %Vec* %copy, align 4
@@ -2417,8 +2417,8 @@ declare i32 @printf(i8*, ...)
 define void @"operator="(%Vec* %0, i32 %1) {
 entry:
   %left = alloca %Vec*, align 8
-  store %Vec* %0, %Vec** %left, align 8
   %n = alloca i32, align 4
+  store %Vec* %0, %Vec** %left, align 8
   store i32 %1, i32* %n, align 4
   %left1 = load %Vec*, %Vec** %left, align 8
   %attr = getelementptr inbounds %Vec, %Vec* %left1, i32 0, i32 0
@@ -2436,6 +2436,7 @@ define i32 @main() {
 entry:
   %v = alloca %Vec, align 8
   %copy = alloca %Vec, align 8
+  %copy5 = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %copy, align 4
   call void @"operator="(%Vec* %copy, i32 4)
   %copy1 = load %Vec, %Vec* %copy, align 4
@@ -2445,7 +2446,6 @@ entry:
   %attr3 = getelementptr inbounds %Vec, %Vec* %v, i32 0, i32 1
   %attr4 = load i32, i32* %attr3, align 4
   %0 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str, i32 0, i32 0), i32 %attr2, i32 %attr4)
-  %copy5 = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %copy5, align 4
   call void @"operator="(%Vec* %copy5, i32 7)
   %copy6 = load %Vec, %Vec* %copy5, align 4
@@ -2473,8 +2473,8 @@ declare i32 @printf(i8*, ...)
 define void @"operator="(%Tag* %0, %Tag* %1) {
 entry:
   %left = alloca %Tag*, align 8
-  store %Tag* %0, %Tag** %left, align 8
   %right = alloca %Tag*, align 8
+  store %Tag* %0, %Tag** %left, align 8
   store %Tag* %1, %Tag** %right, align 8
   %left1 = load %Tag*, %Tag** %left, align 8
   %attr = getelementptr inbounds %Tag, %Tag* %left1, i32 0, i32 0
@@ -2504,8 +2504,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -2543,8 +2543,8 @@ declare i32 @printf(i8*, ...)
 define void @"operator="(%Tag* %0, %Tag* %1) {
 entry:
   %left = alloca %Tag*, align 8
-  store %Tag* %0, %Tag** %left, align 8
   %right = alloca %Tag*, align 8
+  store %Tag* %0, %Tag** %left, align 8
   store %Tag* %1, %Tag** %right, align 8
   %left1 = load %Tag*, %Tag** %left, align 8
   %attr = getelementptr inbounds %Tag, %Tag* %left1, i32 0, i32 0
@@ -2574,8 +2574,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -2600,10 +2600,11 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Tag, align 8
-  %0 = call %Tag @create(i32 1)
-  store %Tag %0, %Tag* %a, align 4
   %n = alloca i32, align 4
   %copy = alloca %Tag, align 8
+  %m = alloca i32, align 4
+  %0 = call %Tag @create(i32 1)
+  store %Tag %0, %Tag* %a, align 4
   store %Tag zeroinitializer, %Tag* %copy, align 4
   call void @"operator="(%Tag* %copy, %Tag* %a)
   %copy1 = load %Tag, %Tag* %copy, align 4
@@ -2611,7 +2612,6 @@ entry:
   store i32 %1, i32* %n, align 4
   %n2 = load i32, i32* %n, align 4
   %2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.3, i32 0, i32 0), i32 %n2)
-  %m = alloca i32, align 4
   %3 = call %Tag @create(i32 2)
   %4 = call i32 @take(%Tag %3)
   store i32 %4, i32* %m, align 4
@@ -2647,8 +2647,8 @@ declare i32 @printf(i8*, ...)
 define void @"operator="(%Tag* %0, %Tag* %1) {
 entry:
   %left = alloca %Tag*, align 8
-  store %Tag* %0, %Tag** %left, align 8
   %right = alloca %Tag*, align 8
+  store %Tag* %0, %Tag** %left, align 8
   store %Tag* %1, %Tag** %right, align 8
   %left1 = load %Tag*, %Tag** %left, align 8
   %attr = getelementptr inbounds %Tag, %Tag* %left1, i32 0, i32 0
@@ -2678,8 +2678,8 @@ entry:
 define %Tag @create(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -2691,10 +2691,10 @@ entry:
 define %Tag @inner(%Holder* %0) {
 entry:
   %h = alloca %Holder*, align 8
+  %copy = alloca %Tag, align 8
   store %Holder* %0, %Holder** %h, align 8
   %h1 = load %Holder*, %Holder** %h, align 8
   %attr = getelementptr inbounds %Holder, %Holder* %h1, i32 0, i32 0
-  %copy = alloca %Tag, align 8
   store %Tag zeroinitializer, %Tag* %copy, align 4
   call void @"operator="(%Tag* %copy, %Tag* %attr)
   %copy2 = load %Tag, %Tag* %copy, align 4
@@ -2704,11 +2704,11 @@ entry:
 define i32 @main() {
 entry:
   %h = alloca %Holder, align 8
+  %t = alloca %Tag, align 8
   store %Holder zeroinitializer, %Holder* %h, align 4
   %attr = getelementptr inbounds %Holder, %Holder* %h, i32 0, i32 0
   %attr1 = getelementptr inbounds %Tag, %Tag* %attr, i32 0, i32 0
   store i32 5, i32* %attr1, align 4
-  %t = alloca %Tag, align 8
   %0 = call %Tag @inner(%Holder* %h)
   store %Tag %0, %Tag* %t, align 4
   %attr2 = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
@@ -2733,10 +2733,10 @@ declare i32 @printf(i8*, ...)
 define i32 @main() {
 entry:
   %a = alloca %Vec, align 8
+  %b = alloca %Vec, align 8
   store %Vec zeroinitializer, %Vec* %a, align 4
   %attr = getelementptr inbounds %Vec, %Vec* %a, i32 0, i32 0
   store i32 3, i32* %attr, align 4
-  %b = alloca %Vec, align 8
   %a1 = load %Vec, %Vec* %a, align 4
   store %Vec %a1, %Vec* %b, align 4
   %attr2 = getelementptr inbounds %Vec, %Vec* %b, i32 0, i32 0
@@ -2767,8 +2767,8 @@ declare i32 @printf(i8*, ...)
 define %Room @Room.create(i32 %0) {
 entry:
   %f = alloca i32, align 4
-  store i32 %0, i32* %f, align 4
   %r = alloca %Room, align 8
+  store i32 %0, i32* %f, align 4
   store %Room zeroinitializer, %Room* %r, align 4
   %attr = getelementptr inbounds %Room, %Room* %r, i32 0, i32 0
   %f1 = load i32, i32* %f, align 4
@@ -2805,8 +2805,8 @@ entry:
 define %Tower @Tower.create(i32 %0) {
 entry:
   %h = alloca i32, align 4
-  store i32 %0, i32* %h, align 4
   %t = alloca %Tower, align 8
+  store i32 %0, i32* %h, align 4
   store %Tower zeroinitializer, %Tower* %t, align 4
   %attr = getelementptr inbounds %Tower, %Tower* %t, i32 0, i32 0
   %h1 = load i32, i32* %h, align 4
@@ -2818,9 +2818,14 @@ entry:
 define i32 @main() {
 entry:
   %a = alloca %Room, align 8
+  %b = alloca %Tower, align 8
+  %zero.value = alloca %Room, align 8
+  %create.value = alloca %Room, align 8
+  %n = alloca i32, align 4
+  %create.value6 = alloca %Room, align 8
+  %create.value7 = alloca %Tower, align 8
   %0 = call %Room @Room.create(i32 3)
   store %Room %0, %Room* %a, align 4
-  %b = alloca %Tower, align 8
   %1 = call %Tower @Tower.create(i32 9)
   store %Tower %1, %Tower* %b, align 4
   %attr = getelementptr inbounds %Room, %Room* %a, i32 0, i32 0
@@ -2829,7 +2834,6 @@ entry:
   %attr3 = load i32, i32* %attr2, align 4
   %2 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([18 x i8], [18 x i8]* @str, i32 0, i32 0), i32 %attr1, i32 %attr3)
   %3 = call %Room @Room.zero()
-  %zero.value = alloca %Room, align 8
   store %Room zeroinitializer, %Room* %zero.value, align 4
   store %Room %3, %Room* %zero.value, align 4
   %attr4 = getelementptr inbounds %Room, %Room* %zero.value, i32 0, i32 0
@@ -2838,19 +2842,15 @@ entry:
   %5 = call i32 @Room.level(i32 4)
   %6 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.2, i32 0, i32 0), i32 %5)
   %7 = call %Room @Room.create(i32 5)
-  %create.value = alloca %Room, align 8
   store %Room zeroinitializer, %Room* %create.value, align 4
   store %Room %7, %Room* %create.value, align 4
   %8 = call i32 @Room.depth(%Room* %create.value)
   %9 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.3, i32 0, i32 0), i32 %8)
-  %n = alloca i32, align 4
   %10 = call %Room @Room.create(i32 2)
-  %create.value6 = alloca %Room, align 8
   store %Room zeroinitializer, %Room* %create.value6, align 4
   store %Room %10, %Room* %create.value6, align 4
   %11 = call i32 @Room.depth(%Room* %create.value6)
   %12 = call %Tower @Tower.create(i32 1)
-  %create.value7 = alloca %Tower, align 8
   store %Tower zeroinitializer, %Tower* %create.value7, align 4
   store %Tower %12, %Tower* %create.value7, align 4
   %attr8 = getelementptr inbounds %Tower, %Tower* %create.value7, i32 0, i32 0
@@ -2925,8 +2925,8 @@ entry:
 define %Tag @make(i32 %0) {
 entry:
   %id = alloca i32, align 4
-  store i32 %0, i32* %id, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %id, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %id1 = load i32, i32* %id, align 4
@@ -2937,10 +2937,10 @@ entry:
 
 define i32 @main() {
 entry:
+  %local = alloca %Tag, align 8
   store i32 1, i32* getelementptr inbounds (%Tag, %Tag* @a, i32 0, i32 0), align 4
   store i32 2, i32* getelementptr inbounds (%Tag, %Tag* @b, i32 0, i32 0), align 4
   store i32 3, i32* getelementptr inbounds (%Tag, %Tag* @app.t, i32 0, i32 0), align 4
-  %local = alloca %Tag, align 8
   %0 = call %Tag @make(i32 9)
   store %Tag %0, %Tag* %local, align 4
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.1, i32 0, i32 0))
@@ -2979,8 +2979,8 @@ entry:
 define void @stop(i32 %0) {
 entry:
   %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
   %local = alloca %Tag, align 8
+  store i32 %0, i32* %n, align 4
   store %Tag zeroinitializer, %Tag* %local, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %local, i32 0, i32 0
   %n1 = load i32, i32* %n, align 4
@@ -3068,8 +3068,8 @@ declare i8* @memcpy(i8*, i8*, i64)
 define void @"operator="(%String* %0, i8* %1) {
 entry:
   %left = alloca %String*, align 8
-  store %String* %0, %String** %left, align 8
   %right = alloca i8*, align 8
+  store %String* %0, %String** %left, align 8
   store i8* %1, i8** %right, align 8
   %left1 = load %String*, %String** %left, align 8
   %attr = getelementptr inbounds %String, %String* %left1, i32 0, i32 1
@@ -3099,14 +3099,14 @@ entry:
 define void @"operator=.1"(%String* %0, %String* %1) {
 entry:
   %left = alloca %String*, align 8
-  store %String* %0, %String** %left, align 8
   %right = alloca %String*, align 8
+  %copy = alloca %String, align 8
+  store %String* %0, %String** %left, align 8
   store %String* %1, %String** %right, align 8
   %left1 = load %String*, %String** %left, align 8
   %right2 = load %String*, %String** %right, align 8
   %attr = getelementptr inbounds %String, %String* %right2, i32 0, i32 0
   %attr3 = load i8*, i8** %attr, align 8
-  %copy = alloca %String, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* %attr3)
   %copy4 = load %String, %String* %copy, align 8
@@ -3129,9 +3129,9 @@ entry:
 define %String @greet(%String* %0) {
 entry:
   %name = alloca %String*, align 8
-  store %String* %0, %String** %name, align 8
   %hello = alloca %String, align 8
   %copy = alloca %String, align 8
+  store %String* %0, %String** %name, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
@@ -3150,12 +3150,13 @@ define i32 @main() {
 entry:
   %name = alloca %String, align 8
   %copy = alloca %String, align 8
+  %copy2 = alloca %String, align 8
+  %copy3 = alloca %String, align 8
+  %back = alloca %String, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.3, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
   store %String %copy1, %String* %name, align 8
-  %copy2 = alloca %String, align 8
-  %copy3 = alloca %String, align 8
   store %String zeroinitializer, %String* %copy3, align 8
   call void @"operator=.1"(%String* %copy3, %String* %name)
   %copy4 = load %String, %String* %copy3, align 8
@@ -3171,7 +3172,6 @@ entry:
   %attr10 = getelementptr inbounds %String, %String* %copy2, i32 0, i32 1
   %attr11 = load i64, i64* %attr10, align 8
   %0 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.4, i32 0, i32 0), i8* %attr7, i8* %attr9, i64 %attr11)
-  %back = alloca %String, align 8
   %1 = call %String @greet(%String* %name)
   store %String %1, %String* %back, align 8
   %attr12 = getelementptr inbounds %String, %String* %back, i32 0, i32 0
@@ -3208,8 +3208,8 @@ entry:
 define %Tag @make(i32 %0) {
 entry:
   %id = alloca i32, align 4
-  store i32 %0, i32* %id, align 4
   %t = alloca %Tag, align 8
+  store i32 %0, i32* %id, align 4
   store %Tag zeroinitializer, %Tag* %t, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %t, i32 0, i32 0
   %id1 = load i32, i32* %id, align 4
@@ -3260,8 +3260,8 @@ declare i8* @memcpy(i8*, i8*, i64)
 define void @"operator="(%String* %0, i8* %1) {
 entry:
   %left = alloca %String*, align 8
-  store %String* %0, %String** %left, align 8
   %right = alloca i8*, align 8
+  store %String* %0, %String** %left, align 8
   store i8* %1, i8** %right, align 8
   %left1 = load %String*, %String** %left, align 8
   %attr = getelementptr inbounds %String, %String* %left1, i32 0, i32 0
@@ -3308,14 +3308,14 @@ end:                                              ; preds = %then, %entry
 define void @"operator=.1"(%String* %0, %String* %1) {
 entry:
   %left = alloca %String*, align 8
-  store %String* %0, %String** %left, align 8
   %right = alloca %String*, align 8
+  %copy = alloca %String, align 8
+  store %String* %0, %String** %left, align 8
   store %String* %1, %String** %right, align 8
   %left1 = load %String*, %String** %left, align 8
   %right2 = load %String*, %String** %right, align 8
   %attr = getelementptr inbounds %String, %String* %right2, i32 0, i32 0
   %attr3 = load i8*, i8** %attr, align 8
-  %copy = alloca %String, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* %attr3)
   %copy4 = load %String, %String* %copy, align 8
@@ -3348,9 +3348,9 @@ entry:
 define %String @"operator$.2"(%Point* %0) {
 entry:
   %value = alloca %Point*, align 8
-  store %Point* %0, %Point** %value, align 8
   %text = alloca %String, align 8
   %copy = alloca %String, align 8
+  store %Point* %0, %Point** %value, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
@@ -3363,22 +3363,23 @@ define i32 @main() {
 entry:
   %name = alloca %String, align 8
   %copy = alloca %String, align 8
+  %copy2 = alloca %String, align 8
+  %p = alloca %Point, align 8
+  %"operator$.value" = alloca %String, align 8
+  %"operator$.value4" = alloca %String, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.3, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
   store %String %copy1, %String* %name, align 8
-  %copy2 = alloca %String, align 8
   store %String zeroinitializer, %String* %copy2, align 8
   call void @"operator="(%String* %copy2, i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.4, i32 0, i32 0))
   %copy3 = load %String, %String* %copy2, align 8
   call void @operator.clean(%String* %name)
   store %String %copy3, %String* %name, align 8
-  %p = alloca %Point, align 8
   store %Point zeroinitializer, %Point* %p, align 4
   %0 = call i8* @"operator$"(%String* %name)
   %1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.5, i32 0, i32 0), i8* %0)
   %2 = call %String @"operator$.2"(%Point* %p)
-  %"operator$.value" = alloca %String, align 8
   store %String zeroinitializer, %String* %"operator$.value", align 8
   store %String %2, %String* %"operator$.value", align 8
   %3 = call i8* @"operator$"(%String* %"operator$.value")
@@ -3386,7 +3387,6 @@ entry:
   call void @operator.clean(%String* %"operator$.value")
   %5 = call i8* @"operator$"(%String* %name)
   %6 = call %String @"operator$.2"(%Point* %p)
-  %"operator$.value4" = alloca %String, align 8
   store %String zeroinitializer, %String* %"operator$.value4", align 8
   store %String %6, %String* %"operator$.value4", align 8
   %7 = call i8* @"operator$"(%String* %"operator$.value4")
@@ -3492,8 +3492,8 @@ entry:
 
 define %Line @make() {
 entry:
-  call void @text(i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.2, i32 0, i32 0))
   %line = alloca %Line, align 8
+  call void @text(i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.2, i32 0, i32 0))
   store %Line zeroinitializer, %Line* %line, align 4
   %attr = getelementptr inbounds %Line, %Line* %line, i32 0, i32 1
   %attr1 = getelementptr inbounds %Point, %Point* %attr, i32 0, i32 0
@@ -3508,6 +3508,10 @@ entry:
 define i32 @main() {
 entry:
   %point = alloca %Point, align 8
+  %user = alloca %User, align 8
+  %node = alloca %Node, align 8
+  %box = alloca %Box, align 8
+  %make.value = alloca %Line, align 8
   store %Point zeroinitializer, %Point* %point, align 4
   %attr = getelementptr inbounds %Point, %Point* %point, i32 0, i32 0
   store i32 1, i32* %attr, align 4
@@ -3524,7 +3528,6 @@ entry:
   %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %3, i64 %2, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.4, i32 0, i32 0), i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.5, i32 0, i32 0), i32 %attr3, i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i32 %attr5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.7, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
   call void @text(i8* %3)
   call void @free(i8* %3)
-  %user = alloca %User, align 8
   store %User zeroinitializer, %User* %user, align 8
   %attr6 = getelementptr inbounds %User, %User* %user, i32 0, i32 0
   store i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.9, i32 0, i32 0), i8** %attr6, align 8
@@ -3549,7 +3552,6 @@ entry:
   %11 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %10, i64 %9, i8* getelementptr inbounds ([29 x i8], [29 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.10, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.12, i32 0, i32 0), i8* %attr11, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.13, i32 0, i32 0), i32 %5, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.14, i32 0, i32 0), i8* %6, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.15, i32 0, i32 0), i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.16, i32 0, i32 0), i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.17, i32 0, i32 0), i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.18, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.19, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
   call void @text(i8* %10)
   call void @free(i8* %10)
-  %node = alloca %Node, align 8
   store %Node zeroinitializer, %Node* %node, align 8
   %attr16 = getelementptr inbounds %Node, %Node* %node, i32 0, i32 0
   store i32 5, i32* %attr16, align 4
@@ -3562,7 +3564,6 @@ entry:
   %16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %15, i64 %14, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.21, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.22, i32 0, i32 0), i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.23, i32 0, i32 0), i32 %attr18, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.24, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.25, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.26, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.27, i32 0, i32 0))
   call void @text(i8* %15)
   call void @free(i8* %15)
-  %box = alloca %Box, align 8
   store %Box zeroinitializer, %Box* %box, align 4
   %attr19 = getelementptr inbounds %Box, %Box* %box, i32 0, i32 1
   store i32 7, i32* %attr19, align 4
@@ -3578,7 +3579,6 @@ entry:
   call void @text(i8* %21)
   call void @free(i8* %21)
   %23 = call %Line @make()
-  %make.value = alloca %Line, align 8
   store %Line zeroinitializer, %Line* %make.value, align 4
   store %Line %23, %Line* %make.value, align 4
   %attr23 = getelementptr inbounds %Line, %Line* %make.value, i32 0, i32 0
@@ -3657,18 +3657,18 @@ entry:
 define i32 @main() {
 entry:
   %letter = alloca i8, align 1
-  store i8 65, i8* %letter, align 1
   %number = alloca i8, align 1
-  store i8 65, i8* %number, align 1
   %ok = alloca i1, align 1
-  store i1 true, i1* %ok, align 1
   %ratio = alloca float, align 4
-  store float 1.500000e+00, float* %ratio, align 4
   %large = alloca i64, align 8
-  store i64 -446744073709551616, i64* %large, align 8
   %name = alloca i8*, align 8
-  store i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str, i32 0, i32 0), i8** %name, align 8
   %point = alloca %Point, align 8
+  store i8 65, i8* %letter, align 1
+  store i8 65, i8* %number, align 1
+  store i1 true, i1* %ok, align 1
+  store float 1.500000e+00, float* %ratio, align 4
+  store i64 -446744073709551616, i64* %large, align 8
+  store i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str, i32 0, i32 0), i8** %name, align 8
   store %Point zeroinitializer, %Point* %point, align 8
   %attr = getelementptr inbounds %Point, %Point* %point, i32 0, i32 0
   store i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.1, i32 0, i32 0), i8** %attr, align 8
@@ -3737,8 +3737,8 @@ declare void @free(i32*)
 define i32* @"operator[]"(%Bag* %0, i32 %1) {
 entry:
   %list = alloca %Bag*, align 8
-  store %Bag* %0, %Bag** %list, align 8
   %index = alloca i32, align 4
+  store %Bag* %0, %Bag** %list, align 8
   store i32 %1, i32* %index, align 4
   %list1 = load %Bag*, %Bag** %list, align 8
   %attr = getelementptr inbounds %Bag, %Bag* %list1, i32 0, i32 0
@@ -3751,6 +3751,7 @@ entry:
 define i32 @main() {
 entry:
   %bag = alloca %Bag, align 8
+  %first = alloca i32*, align 8
   store %Bag zeroinitializer, %Bag* %bag, align 8
   %attr = getelementptr inbounds %Bag, %Bag* %bag, i32 0, i32 0
   %0 = call i32* @calloc(i64 10, i64 4)
@@ -3766,7 +3767,6 @@ entry:
   %7 = load i32, i32* %6, align 4
   %8 = add i32 %7, 1
   store i32 %8, i32* %6, align 4
-  %first = alloca i32*, align 8
   %9 = call i32* @"operator[]"(%Bag* %bag, i32 0)
   store i32* %9, i32** %first, align 8
   %10 = call i32* @"operator[]"(%Bag* %bag, i32 0)
@@ -3827,8 +3827,10 @@ declare i8* @memcpy(i8*, i8*, i64)
 define i32 @main() {
 entry:
   %list = alloca %"Array<i32>", align 8
-  store %"Array<i32>" zeroinitializer, %"Array<i32>"* %list, align 8
   %i = alloca i32, align 4
+  %x.index = alloca i32, align 4
+  %x = alloca i32, align 4
+  store %"Array<i32>" zeroinitializer, %"Array<i32>"* %list, align 8
   store i32 0, i32* %i, align 4
   br label %loop
 
@@ -3850,10 +3852,8 @@ end:                                              ; preds = %loop
   %3 = load i32, i32* %2, align 4
   %4 = add i32 %3, 100
   store i32 %4, i32* %2, align 4
-  %x.index = alloca i32, align 4
   store i32 0, i32* %x.index, align 4
   store i32 0, i32* %x.index, align 4
-  %x = alloca i32, align 4
   store i32 0, i32* %x, align 4
   br label %loop4
 
@@ -3891,8 +3891,8 @@ end5:                                             ; preds = %loop4
 define void @"Array<i32>.push"(%"Array<i32>"* %0, i32 %1) {
 entry:
   %self = alloca %"Array<i32>"*, align 8
-  store %"Array<i32>"* %0, %"Array<i32>"** %self, align 8
   %value = alloca i32, align 4
+  store %"Array<i32>"* %0, %"Array<i32>"** %self, align 8
   store i32 %1, i32* %value, align 4
   %self1 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self1, i32 0, i32 1
@@ -3929,6 +3929,8 @@ end:                                              ; preds = %then, %entry
 define void @"Array<i32>.grow"(%"Array<i32>"* %0) {
 entry:
   %self = alloca %"Array<i32>"*, align 8
+  %grown = alloca i32*, align 8
+  %used = alloca i64, align 8
   store %"Array<i32>"* %0, %"Array<i32>"** %self, align 8
   %self1 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self1, i32 0, i32 2
@@ -3938,7 +3940,6 @@ entry:
   %1 = mul i32 %attr4, 2
   %2 = add i32 %1, 4
   store i32 %2, i32* %attr, align 4
-  %grown = alloca i32*, align 8
   %self5 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr6 = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self5, i32 0, i32 2
   %attr7 = load i32, i32* %attr6, align 4
@@ -3946,7 +3947,6 @@ entry:
   %4 = call i8* @calloc(i64 %3, i64 ptrtoint (i32* getelementptr (i32, i32* null, i32 1) to i64))
   %5 = bitcast i8* %4 to i32*
   store i32* %5, i32** %grown, align 8
-  %used = alloca i64, align 8
   %self8 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr9 = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self8, i32 0, i32 1
   %attr10 = load i32, i32* %attr9, align 4
@@ -3984,8 +3984,8 @@ end:                                              ; preds = %then, %entry
 define i32* @"operator[]"(%"Array<i32>"* %0, i32 %1) {
 entry:
   %list = alloca %"Array<i32>"*, align 8
-  store %"Array<i32>"* %0, %"Array<i32>"** %list, align 8
   %index = alloca i32, align 4
+  store %"Array<i32>"* %0, %"Array<i32>"** %list, align 8
   store i32 %1, i32* %index, align 4
   %list1 = load %"Array<i32>"*, %"Array<i32>"** %list, align 8
   %attr = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %list1, i32 0, i32 0
@@ -3998,10 +3998,10 @@ entry:
 define i1 @operator.in(%"Array<i32>"* %0, i32* %1, i32* %2) {
 entry:
   %list = alloca %"Array<i32>"*, align 8
-  store %"Array<i32>"* %0, %"Array<i32>"** %list, align 8
   %i = alloca i32*, align 8
-  store i32* %1, i32** %i, align 8
   %item = alloca i32*, align 8
+  store %"Array<i32>"* %0, %"Array<i32>"** %list, align 8
+  store i32* %1, i32** %i, align 8
   store i32* %2, i32** %item, align 8
   %i1 = load i32*, i32** %i, align 8
   %i2 = load i32, i32* %i1, align 4
@@ -4073,13 +4073,13 @@ entry:
 define i32 @main() {
 entry:
   %tag = alloca %Tag, align 8
+  %number = alloca i32, align 4
   store %Tag zeroinitializer, %Tag* %tag, align 4
   %attr = getelementptr inbounds %Tag, %Tag* %tag, i32 0, i32 0
   store i32 1, i32* %attr, align 4
   call void @operator.clean(%Tag* %tag)
   store %Tag zeroinitializer, %Tag* %tag, align 4
   %0 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.1, i32 0, i32 0))
-  %number = alloca i32, align 4
   store i32 5, i32* %number, align 4
   call void @operator.clean(%Tag* %tag)
   ret i32 0
@@ -4161,10 +4161,10 @@ entry:
 define void @Text.set(%Text* %0, i8 %1, i8 %2) {
 entry:
   %self = alloca %Text*, align 8
-  store %Text* %0, %Text** %self, align 8
   %a = alloca i8, align 1
-  store i8 %1, i8* %a, align 1
   %b = alloca i8, align 1
+  store %Text* %0, %Text** %self, align 8
+  store i8 %1, i8* %a, align 1
   store i8 %2, i8* %b, align 1
   %self1 = load %Text*, %Text** %self, align 8
   %attr = getelementptr inbounds %Text, %Text* %self1, i32 0, i32 0
@@ -4195,10 +4195,10 @@ entry:
 define void @Title.set(%Title* %0, i8 %1, i8 %2) {
 entry:
   %self = alloca %Title*, align 8
-  store %Title* %0, %Title** %self, align 8
   %a = alloca i8, align 1
-  store i8 %1, i8* %a, align 1
   %b = alloca i8, align 1
+  store %Title* %0, %Title** %self, align 8
+  store i8 %1, i8* %a, align 1
   store i8 %2, i8* %b, align 1
   %self1 = load %Title*, %Title** %self, align 8
   %attr = getelementptr inbounds %Title, %Title* %self1, i32 0, i32 0
@@ -4226,6 +4226,7 @@ entry:
 define i32 @main() {
 entry:
   %text = alloca %Text, align 8
+  %title = alloca %Title, align 8
   store %Text zeroinitializer, %Text* %text, align 8
   %attr = getelementptr inbounds %Text, %Text* %text, i32 0, i32 2
   store i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.3, i32 0, i32 0), i8** %attr, align 8
@@ -4249,7 +4250,6 @@ entry:
   %11 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %10, i64 %9, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.7, i32 0, i32 0), i32 %attr4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
   %12 = call i32 (i8*, ...) @printf(i8* %10)
   call void @free(i8* %10)
-  %title = alloca %Title, align 8
   store %Title zeroinitializer, %Title* %title, align 8
   %attr5 = getelementptr inbounds %Title, %Title* %title, i32 0, i32 2
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** %attr5, align 8
@@ -4288,10 +4288,10 @@ entry:
 define void @"Pair<char>.set"(%"Pair<char>"* %0, i8 %1, i8 %2) {
 entry:
   %self = alloca %"Pair<char>"*, align 8
-  store %"Pair<char>"* %0, %"Pair<char>"** %self, align 8
   %a = alloca i8, align 1
-  store i8 %1, i8* %a, align 1
   %b = alloca i8, align 1
+  store %"Pair<char>"* %0, %"Pair<char>"** %self, align 8
+  store i8 %1, i8* %a, align 1
   store i8 %2, i8* %b, align 1
   %self1 = load %"Pair<char>"*, %"Pair<char>"** %self, align 8
   %attr = getelementptr inbounds %"Pair<char>", %"Pair<char>"* %self1, i32 0, i32 0
@@ -4364,6 +4364,7 @@ entry:
 define i32 @main() {
 entry:
   %k = alloca %Baby, align 8
+  %p = alloca %Plain, align 8
   store %Baby zeroinitializer, %Baby* %k, align 4
   %attr = getelementptr inbounds %Baby, %Baby* %k, i32 0, i32 0
   store i32 7, i32* %attr, align 4
@@ -4371,7 +4372,6 @@ entry:
   store i32 8, i32* %attr1, align 4
   %attr2 = getelementptr inbounds %Baby, %Baby* %k, i32 0, i32 2
   store i32 9, i32* %attr2, align 4
-  %p = alloca %Plain, align 8
   store %Plain zeroinitializer, %Plain* %p, align 4
   %attr3 = getelementptr inbounds %Plain, %Plain* %p, i32 0, i32 0
   store i32 1, i32* %attr3, align 4
@@ -4383,5 +4383,1024 @@ entry:
   call void @operator.clean(%Base* %2)
   ret i32 0
 }
+```
+
+## 098 — enum: match over an enum inside a function
+
+```llvm
+%String = type { i8*, i32, i32 }
+%"Array<char>" = type { i8*, i32, i32 }
+
+@str = private global [3 x i8] c"%s\00"
+@str.6 = private global [3 x i8] c"%s\00"
+@str.7 = private global [1 x i8] zeroinitializer
+@str.8 = private global [2 x i8] c" \00"
+@str.9 = private global [2 x i8] c"\0A\00"
+@0 = private unnamed_addr constant [11 x i8] c"%s%d%s%d%s\00", align 1
+
+declare i32 @printf(i8*, ...)
+
+declare i32 @dprintf(i32, i8*, ...)
+
+declare i8* @malloc(i64)
+
+declare i8* @calloc(i64, i64)
+
+declare void @free(i8*)
+
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
+
+define void @String.reserve(%String* %0, i32 %1) {
+entry:
+  %self = alloca %String*, align 8
+  %room = alloca i32, align 4
+  %grown = alloca i8*, align 8
+  %used = alloca i64, align 8
+  store %String* %0, %String** %self, align 8
+  store i32 %1, i32* %room, align 4
+  %room1 = load i32, i32* %room, align 4
+  %self2 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self2, i32 0, i32 2
+  %attr3 = load i32, i32* %attr, align 4
+  %2 = icmp sle i32 %room1, %attr3
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %entry
+  ret void
+
+end:                                              ; preds = %entry
+  %room4 = load i32, i32* %room, align 4
+  %3 = sext i32 %room4 to i64
+  %4 = call i8* @calloc(i64 %3, i64 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i64))
+  store i8* %4, i8** %grown, align 8
+  %self6 = load %String*, %String** %self, align 8
+  %attr7 = getelementptr inbounds %String, %String* %self6, i32 0, i32 1
+  %attr8 = load i32, i32* %attr7, align 4
+  %5 = icmp sgt i32 %attr8, 0
+  br i1 %5, label %then9, label %end5
+
+then9:                                            ; preds = %end
+  %self10 = load %String*, %String** %self, align 8
+  %attr11 = getelementptr inbounds %String, %String* %self10, i32 0, i32 1
+  %attr12 = load i32, i32* %attr11, align 4
+  %6 = sext i32 %attr12 to i64
+  %7 = mul i64 %6, ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i64)
+  store i64 %7, i64* %used, align 8
+  %grown13 = load i8*, i8** %grown, align 8
+  %self14 = load %String*, %String** %self, align 8
+  %attr15 = getelementptr inbounds %String, %String* %self14, i32 0, i32 0
+  %attr16 = load i8*, i8** %attr15, align 8
+  %used17 = load i64, i64* %used, align 8
+  %8 = call i8* @memcpy(i8* %grown13, i8* %attr16, i64 %used17)
+  br label %end5
+
+end5:                                             ; preds = %then9, %end
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 0
+  %attr20 = load i8*, i8** %attr19, align 8
+  call void @free(i8* %attr20)
+  %self21 = load %String*, %String** %self, align 8
+  %attr22 = getelementptr inbounds %String, %String* %self21, i32 0, i32 0
+  %grown23 = load i8*, i8** %grown, align 8
+  store i8* %grown23, i8** %attr22, align 8
+  %self24 = load %String*, %String** %self, align 8
+  %attr25 = getelementptr inbounds %String, %String* %self24, i32 0, i32 2
+  %room26 = load i32, i32* %room, align 4
+  store i32 %room26, i32* %attr25, align 4
+  ret void
+}
+
+define void @String.clear(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  br label %loop
+
+loop:                                             ; preds = %then, %entry
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  %1 = icmp sgt i32 %attr2, 0
+  br i1 %1, label %then, label %end
+
+then:                                             ; preds = %loop
+  %self3 = load %String*, %String** %self, align 8
+  call void @String.pop(%String* %self3)
+  br label %loop
+
+end:                                              ; preds = %loop
+  ret void
+}
+
+define i8 @String.front(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 0
+  %attr2 = load i8*, i8** %attr, align 8
+  %access = getelementptr inbounds i8, i8* %attr2, i32 0
+  %access3 = load i8, i8* %access, align 1
+  ret i8 %access3
+}
+
+define i8 @String.back(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 0
+  %attr2 = load i8*, i8** %attr, align 8
+  %self3 = load %String*, %String** %self, align 8
+  %attr4 = getelementptr inbounds %String, %String* %self3, i32 0, i32 1
+  %attr5 = load i32, i32* %attr4, align 4
+  %1 = sub i32 %attr5, 1
+  %access = getelementptr inbounds i8, i8* %attr2, i32 %1
+  %access6 = load i8, i8* %access, align 1
+  ret i8 %access6
+}
+
+define void @String.push(%String* %0, i8 %1) {
+entry:
+  %self = alloca %String*, align 8
+  %letter = alloca i8, align 1
+  store %String* %0, %String** %self, align 8
+  store i8 %1, i8* %letter, align 1
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  %2 = add i32 %attr2, 2
+  %self3 = load %String*, %String** %self, align 8
+  %attr4 = getelementptr inbounds %String, %String* %self3, i32 0, i32 2
+  %attr5 = load i32, i32* %attr4, align 4
+  %3 = icmp sgt i32 %2, %attr5
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %entry
+  %self6 = load %String*, %String** %self, align 8
+  %self7 = load %String*, %String** %self, align 8
+  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
+  %attr9 = load i32, i32* %attr8, align 4
+  %4 = mul i32 %attr9, 2
+  %5 = add i32 %4, 2
+  call void @String.reserve(%String* %self6, i32 %5)
+  br label %end
+
+end:                                              ; preds = %then, %entry
+  %self10 = load %String*, %String** %self, align 8
+  %attr11 = getelementptr inbounds %String, %String* %self10, i32 0, i32 0
+  %attr12 = load i8*, i8** %attr11, align 8
+  %self13 = load %String*, %String** %self, align 8
+  %attr14 = getelementptr inbounds %String, %String* %self13, i32 0, i32 1
+  %attr15 = load i32, i32* %attr14, align 4
+  %access = getelementptr inbounds i8, i8* %attr12, i32 %attr15
+  %letter16 = load i8, i8* %letter, align 1
+  store i8 %letter16, i8* %access, align 1
+  %self17 = load %String*, %String** %self, align 8
+  %attr18 = getelementptr inbounds %String, %String* %self17, i32 0, i32 1
+  %attr19 = load i32, i32* %attr18, align 4
+  %6 = add i32 %attr19, 1
+  store i32 %6, i32* %attr18, align 4
+  ret void
+}
+
+define void @String.pop(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  %1 = icmp eq i32 %attr2, 0
+  br i1 %1, label %then, label %end
+
+then:                                             ; preds = %entry
+  ret void
+
+end:                                              ; preds = %entry
+  %self3 = load %String*, %String** %self, align 8
+  %attr4 = getelementptr inbounds %String, %String* %self3, i32 0, i32 1
+  %attr5 = load i32, i32* %attr4, align 4
+  %2 = sub i32 %attr5, 1
+  store i32 %2, i32* %attr4, align 4
+  %self6 = load %String*, %String** %self, align 8
+  %attr7 = getelementptr inbounds %String, %String* %self6, i32 0, i32 0
+  %attr8 = load i8*, i8** %attr7, align 8
+  %self9 = load %String*, %String** %self, align 8
+  %attr10 = getelementptr inbounds %String, %String* %self9, i32 0, i32 1
+  %attr11 = load i32, i32* %attr10, align 4
+  %access = getelementptr inbounds i8, i8* %attr8, i32 %attr11
+  store i8 0, i8* %access, align 1
+  ret void
+}
+
+define void @"operator="(%String* %0, i8* %1) {
+entry:
+  %left = alloca %String*, align 8
+  %right = alloca i8*, align 8
+  %count = alloca i32, align 4
+  %i = alloca i32, align 4
+  store %String* %0, %String** %left, align 8
+  store i8* %1, i8** %right, align 8
+  %left1 = load %String*, %String** %left, align 8
+  call void @String.clear(%String* %left1)
+  %right2 = load i8*, i8** %right, align 8
+  %2 = call i64 @strlen(i8* %right2)
+  %3 = trunc i64 %2 to i32
+  store i32 %3, i32* %count, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %then, %entry
+  %i3 = load i32, i32* %i, align 4
+  %count4 = load i32, i32* %count, align 4
+  %4 = icmp slt i32 %i3, %count4
+  br i1 %4, label %then, label %end
+
+then:                                             ; preds = %loop
+  %left5 = load %String*, %String** %left, align 8
+  %right6 = load i8*, i8** %right, align 8
+  %i7 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds i8, i8* %right6, i32 %i7
+  %access8 = load i8, i8* %access, align 1
+  call void @String.push(%String* %left5, i8 %access8)
+  %i9 = load i32, i32* %i, align 4
+  %5 = add i32 %i9, 1
+  store i32 %5, i32* %i, align 4
+  br label %loop
+
+end:                                              ; preds = %loop
+  ret void
+}
+
+define void @"operator=.1"(%String* %0, %String* %1) {
+entry:
+  %left = alloca %String*, align 8
+  %right = alloca %String*, align 8
+  %i = alloca i32, align 4
+  store %String* %0, %String** %left, align 8
+  store %String* %1, %String** %right, align 8
+  %left1 = load %String*, %String** %left, align 8
+  call void @String.clear(%String* %left1)
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %then, %entry
+  %i2 = load i32, i32* %i, align 4
+  %right3 = load %String*, %String** %right, align 8
+  %attr = getelementptr inbounds %String, %String* %right3, i32 0, i32 1
+  %attr4 = load i32, i32* %attr, align 4
+  %2 = icmp slt i32 %i2, %attr4
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %loop
+  %left5 = load %String*, %String** %left, align 8
+  %right6 = load %String*, %String** %right, align 8
+  %attr7 = getelementptr inbounds %String, %String* %right6, i32 0, i32 0
+  %attr8 = load i8*, i8** %attr7, align 8
+  %i9 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds i8, i8* %attr8, i32 %i9
+  %access10 = load i8, i8* %access, align 1
+  call void @String.push(%String* %left5, i8 %access10)
+  %i11 = load i32, i32* %i, align 4
+  %3 = add i32 %i11, 1
+  store i32 %3, i32* %i, align 4
+  br label %loop
+
+end:                                              ; preds = %loop
+  ret void
+}
+
+define i8* @"operator$"(%String* %0) {
+entry:
+  %value = alloca %String*, align 8
+  store %String* %0, %String** %value, align 8
+  %value1 = load %String*, %String** %value, align 8
+  %attr = getelementptr inbounds %String, %String* %value1, i32 0, i32 0
+  %attr2 = load i8*, i8** %attr, align 8
+  ret i8* %attr2
+}
+
+define void @io.out(i8* %0) {
+entry:
+  %text = alloca i8*, align 8
+  store i8* %0, i8** %text, align 8
+  %text1 = load i8*, i8** %text, align 8
+  %1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %text1)
+  ret void
+}
+
+define void @io.err(i8* %0) {
+entry:
+  %text = alloca i8*, align 8
+  store i8* %0, i8** %text, align 8
+  %text1 = load i8*, i8** %text, align 8
+  %1 = call i32 (i32, i8*, ...) @dprintf(i32 2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.6, i32 0, i32 0), i8* %text1)
+  ret void
+}
+
+define %String @reversed(i8* %0, i32 %1, i1 %2) {
+entry:
+  %digits = alloca i8*, align 8
+  %count = alloca i32, align 4
+  %negative = alloca i1, align 1
+  %data = alloca i8*, align 8
+  %size = alloca i32, align 4
+  %text = alloca %String, align 8
+  %copy = alloca %String, align 8
+  store i8* %0, i8** %digits, align 8
+  store i32 %1, i32* %count, align 4
+  store i1 %2, i1* %negative, align 1
+  %3 = call i8* @malloc(i64 90)
+  store i8* %3, i8** %data, align 8
+  store i32 0, i32* %size, align 4
+  %negative1 = load i1, i1* %negative, align 1
+  br i1 %negative1, label %then, label %end
+
+then:                                             ; preds = %entry
+  %data2 = load i8*, i8** %data, align 8
+  %size3 = load i32, i32* %size, align 4
+  %access = getelementptr inbounds i8, i8* %data2, i32 %size3
+  store i8 45, i8* %access, align 1
+  %size4 = load i32, i32* %size, align 4
+  %4 = add i32 %size4, 1
+  store i32 %4, i32* %size, align 4
+  br label %end
+
+end:                                              ; preds = %then, %entry
+  br label %loop
+
+loop:                                             ; preds = %then7, %end
+  %count6 = load i32, i32* %count, align 4
+  %5 = icmp sgt i32 %count6, 0
+  br i1 %5, label %then7, label %end5
+
+then7:                                            ; preds = %loop
+  %count8 = load i32, i32* %count, align 4
+  %6 = sub i32 %count8, 1
+  store i32 %6, i32* %count, align 4
+  %data9 = load i8*, i8** %data, align 8
+  %size10 = load i32, i32* %size, align 4
+  %access11 = getelementptr inbounds i8, i8* %data9, i32 %size10
+  %digits12 = load i8*, i8** %digits, align 8
+  %count13 = load i32, i32* %count, align 4
+  %access14 = getelementptr inbounds i8, i8* %digits12, i32 %count13
+  %access15 = load i8, i8* %access14, align 1
+  store i8 %access15, i8* %access11, align 1
+  %size16 = load i32, i32* %size, align 4
+  %7 = add i32 %size16, 1
+  store i32 %7, i32* %size, align 4
+  br label %loop
+
+end5:                                             ; preds = %loop
+  %data17 = load i8*, i8** %data, align 8
+  %size18 = load i32, i32* %size, align 4
+  %access19 = getelementptr inbounds i8, i8* %data17, i32 %size18
+  store i8 0, i8* %access19, align 1
+  %data20 = load i8*, i8** %data, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator="(%String* %copy, i8* %data20)
+  %copy21 = load %String, %String* %copy, align 8
+  store %String %copy21, %String* %text, align 8
+  %data22 = load i8*, i8** %data, align 8
+  call void @free(i8* %data22)
+  %digits23 = load i8*, i8** %digits, align 8
+  call void @free(i8* %digits23)
+  %text24 = load %String, %String* %text, align 8
+  ret %String %text24
+}
+
+define %String @"operator$.2"(i128* %0) {
+entry:
+  %value = alloca i128*, align 8
+  %rest = alloca i128, align 8
+  %digits = alloca i8*, align 8
+  %count = alloca i32, align 4
+  %digit = alloca i32, align 4
+  store i128* %0, i128** %value, align 8
+  %value1 = load i128*, i128** %value, align 8
+  %value2 = load i128, i128* %value1, align 8
+  store i128 %value2, i128* %rest, align 8
+  %1 = call i8* @malloc(i64 80)
+  store i8* %1, i8** %digits, align 8
+  store i32 0, i32* %count, align 4
+  br label %loop
+
+loop:                                             ; preds = %end13, %entry
+  br i1 true, label %then, label %end
+
+then:                                             ; preds = %loop
+  %rest3 = load i128, i128* %rest, align 8
+  %2 = srem i128 %rest3, 10
+  %3 = trunc i128 %2 to i32
+  store i32 %3, i32* %digit, align 4
+  %digit5 = load i32, i32* %digit, align 4
+  %4 = icmp slt i32 %digit5, 0
+  br i1 %4, label %then6, label %end4
+
+then6:                                            ; preds = %then
+  %digit7 = load i32, i32* %digit, align 4
+  %5 = sub i32 0, %digit7
+  store i32 %5, i32* %digit, align 4
+  br label %end4
+
+end4:                                             ; preds = %then6, %then
+  %digits8 = load i8*, i8** %digits, align 8
+  %count9 = load i32, i32* %count, align 4
+  %access = getelementptr inbounds i8, i8* %digits8, i32 %count9
+  %digit10 = load i32, i32* %digit, align 4
+  %6 = add i32 48, %digit10
+  %7 = trunc i32 %6 to i8
+  store i8 %7, i8* %access, align 1
+  %count11 = load i32, i32* %count, align 4
+  %8 = add i32 %count11, 1
+  store i32 %8, i32* %count, align 4
+  %rest12 = load i128, i128* %rest, align 8
+  %9 = sdiv i128 %rest12, 10
+  store i128 %9, i128* %rest, align 8
+  %rest14 = load i128, i128* %rest, align 8
+  %10 = icmp eq i128 %rest14, 0
+  br i1 %10, label %then15, label %end13
+
+then15:                                           ; preds = %end4
+  br label %end
+
+end13:                                            ; preds = %end4
+  br label %loop
+
+end:                                              ; preds = %then15, %loop
+  %digits16 = load i8*, i8** %digits, align 8
+  %count17 = load i32, i32* %count, align 4
+  %value18 = load i128*, i128** %value, align 8
+  %value19 = load i128, i128* %value18, align 8
+  %11 = icmp slt i128 %value19, 0
+  %12 = call %String @reversed(i8* %digits16, i32 %count17, i1 %11)
+  ret %String %12
+}
+
+define %String @pieces(i32* %0, i1 %1) {
+entry:
+  %words = alloca i32*, align 8
+  %negative = alloca i1, align 1
+  %digits = alloca i8*, align 8
+  %count = alloca i32, align 4
+  %more = alloca i1, align 1
+  %left = alloca i64, align 8
+  %at = alloca i32, align 4
+  %current = alloca i64, align 8
+  store i32* %0, i32** %words, align 8
+  store i1 %1, i1* %negative, align 1
+  %2 = call i8* @malloc(i64 80)
+  store i8* %2, i8** %digits, align 8
+  store i32 0, i32* %count, align 4
+  store i1 true, i1* %more, align 1
+  br label %loop
+
+loop:                                             ; preds = %end3, %entry
+  %more1 = load i1, i1* %more, align 1
+  br i1 %more1, label %then, label %end
+
+then:                                             ; preds = %loop
+  store i64 0, i64* %left, align 8
+  store i1 false, i1* %more, align 1
+  store i32 7, i32* %at, align 4
+  br label %loop2
+
+loop2:                                            ; preds = %end15, %then
+  %at4 = load i32, i32* %at, align 4
+  %3 = icmp sge i32 %at4, 0
+  br i1 %3, label %then5, label %end3
+
+then5:                                            ; preds = %loop2
+  %left6 = load i64, i64* %left, align 8
+  %4 = shl i64 %left6, 32
+  %words7 = load i32*, i32** %words, align 8
+  %at8 = load i32, i32* %at, align 4
+  %access = getelementptr inbounds i32, i32* %words7, i32 %at8
+  %access9 = load i32, i32* %access, align 4
+  %5 = zext i32 %access9 to i64
+  %6 = or i64 %4, %5
+  store i64 %6, i64* %current, align 8
+  %words10 = load i32*, i32** %words, align 8
+  %at11 = load i32, i32* %at, align 4
+  %access12 = getelementptr inbounds i32, i32* %words10, i32 %at11
+  %current13 = load i64, i64* %current, align 8
+  %7 = udiv i64 %current13, 10
+  %8 = trunc i64 %7 to i32
+  store i32 %8, i32* %access12, align 4
+  %current14 = load i64, i64* %current, align 8
+  %9 = urem i64 %current14, 10
+  store i64 %9, i64* %left, align 8
+  %words16 = load i32*, i32** %words, align 8
+  %at17 = load i32, i32* %at, align 4
+  %access18 = getelementptr inbounds i32, i32* %words16, i32 %at17
+  %access19 = load i32, i32* %access18, align 4
+  %10 = icmp ne i32 %access19, 0
+  br i1 %10, label %then20, label %end15
+
+then20:                                           ; preds = %then5
+  store i1 true, i1* %more, align 1
+  br label %end15
+
+end15:                                            ; preds = %then20, %then5
+  %at21 = load i32, i32* %at, align 4
+  %11 = sub i32 %at21, 1
+  store i32 %11, i32* %at, align 4
+  br label %loop2
+
+end3:                                             ; preds = %loop2
+  %digits22 = load i8*, i8** %digits, align 8
+  %count23 = load i32, i32* %count, align 4
+  %access24 = getelementptr inbounds i8, i8* %digits22, i32 %count23
+  %left25 = load i64, i64* %left, align 8
+  %12 = trunc i64 %left25 to i32
+  %13 = add i32 48, %12
+  %14 = trunc i32 %13 to i8
+  store i8 %14, i8* %access24, align 1
+  %count26 = load i32, i32* %count, align 4
+  %15 = add i32 %count26, 1
+  store i32 %15, i32* %count, align 4
+  br label %loop
+
+end:                                              ; preds = %loop
+  %digits27 = load i8*, i8** %digits, align 8
+  %count28 = load i32, i32* %count, align 4
+  %negative29 = load i1, i1* %negative, align 1
+  %16 = call %String @reversed(i8* %digits27, i32 %count28, i1 %negative29)
+  ret %String %16
+}
+
+define %String @"operator$.3"(i256* %0) {
+entry:
+  %value = alloca i256*, align 8
+  %rest = alloca i256, align 8
+  %words = alloca i32*, align 8
+  %1 = alloca [8 x i32], align 4
+  %i = alloca i32, align 4
+  store i256* %0, i256** %value, align 8
+  %value1 = load i256*, i256** %value, align 8
+  %value2 = load i256, i256* %value1, align 8
+  store i256 %value2, i256* %rest, align 8
+  %2 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 0
+  store i32 0, i32* %2, align 4
+  %3 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 1
+  store i32 0, i32* %3, align 4
+  %4 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 2
+  store i32 0, i32* %4, align 4
+  %5 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 3
+  store i32 0, i32* %5, align 4
+  %6 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 4
+  store i32 0, i32* %6, align 4
+  %7 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 5
+  store i32 0, i32* %7, align 4
+  %8 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 6
+  store i32 0, i32* %8, align 4
+  %9 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 7
+  store i32 0, i32* %9, align 4
+  %10 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 0
+  store i32* %10, i32** %words, align 8
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %then, %entry
+  %i3 = load i32, i32* %i, align 4
+  %11 = icmp slt i32 %i3, 8
+  br i1 %11, label %then, label %end
+
+then:                                             ; preds = %loop
+  %words4 = load i32*, i32** %words, align 8
+  %i5 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds i32, i32* %words4, i32 %i5
+  %rest6 = load i256, i256* %rest, align 8
+  %12 = trunc i256 %rest6 to i32
+  store i32 %12, i32* %access, align 4
+  %rest7 = load i256, i256* %rest, align 8
+  %13 = lshr i256 %rest7, 32
+  store i256 %13, i256* %rest, align 8
+  %i8 = load i32, i32* %i, align 4
+  %14 = add i32 %i8, 1
+  store i32 %14, i32* %i, align 4
+  br label %loop
+
+end:                                              ; preds = %loop
+  %words9 = load i32*, i32** %words, align 8
+  %15 = call %String @pieces(i32* %words9, i1 false)
+  ret %String %15
+}
+
+define %String @"operator$.4"(i256* %0) {
+entry:
+  %value = alloca i256*, align 8
+  %rest = alloca i256, align 8
+  %words = alloca i32*, align 8
+  %1 = alloca [8 x i32], align 4
+  %i = alloca i32, align 4
+  store i256* %0, i256** %value, align 8
+  %value1 = load i256*, i256** %value, align 8
+  %value2 = load i256, i256* %value1, align 8
+  store i256 %value2, i256* %rest, align 8
+  %rest3 = load i256, i256* %rest, align 8
+  %2 = icmp slt i256 %rest3, 0
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %entry
+  %rest4 = load i256, i256* %rest, align 8
+  %3 = sub i256 0, %rest4
+  store i256 %3, i256* %rest, align 8
+  br label %end
+
+end:                                              ; preds = %then, %entry
+  %4 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 0
+  store i32 0, i32* %4, align 4
+  %5 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 1
+  store i32 0, i32* %5, align 4
+  %6 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 2
+  store i32 0, i32* %6, align 4
+  %7 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 3
+  store i32 0, i32* %7, align 4
+  %8 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 4
+  store i32 0, i32* %8, align 4
+  %9 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 5
+  store i32 0, i32* %9, align 4
+  %10 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 6
+  store i32 0, i32* %10, align 4
+  %11 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 7
+  store i32 0, i32* %11, align 4
+  %12 = getelementptr inbounds [8 x i32], [8 x i32]* %1, i32 0, i32 0
+  store i32* %12, i32** %words, align 8
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %then7, %end
+  %i6 = load i32, i32* %i, align 4
+  %13 = icmp slt i32 %i6, 8
+  br i1 %13, label %then7, label %end5
+
+then7:                                            ; preds = %loop
+  %words8 = load i32*, i32** %words, align 8
+  %i9 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds i32, i32* %words8, i32 %i9
+  %rest10 = load i256, i256* %rest, align 8
+  %14 = trunc i256 %rest10 to i32
+  store i32 %14, i32* %access, align 4
+  %rest11 = load i256, i256* %rest, align 8
+  %15 = ashr i256 %rest11, 32
+  store i256 %15, i256* %rest, align 8
+  %i12 = load i32, i32* %i, align 4
+  %16 = add i32 %i12, 1
+  store i32 %16, i32* %i, align 4
+  br label %loop
+
+end5:                                             ; preds = %loop
+  %words13 = load i32*, i32** %words, align 8
+  %value14 = load i256*, i256** %value, align 8
+  %value15 = load i256, i256* %value14, align 8
+  %17 = icmp slt i256 %value15, 0
+  %18 = call %String @pieces(i32* %words13, i1 %17)
+  ret %String %18
+}
+
+define i32 @describe(i32 %0) {
+entry:
+  %s = alloca i32, align 4
+  store i32 %0, i32* %s, align 4
+  %s1 = load i32, i32* %s, align 4
+  %1 = icmp eq i32 %s1, 0
+  br i1 %1, label %then, label %elif
+
+then:                                             ; preds = %entry
+  ret i32 0
+
+elif:                                             ; preds = %entry
+  %2 = icmp eq i32 %s1, 1
+  br i1 %2, label %then2, label %else
+
+then2:                                            ; preds = %elif
+  ret i32 1
+
+else:                                             ; preds = %elif
+  ret i32 -1
+
+end:                                              ; No predecessors!
+  ret i32 -2
+}
+
+define i32 @main() {
+entry:
+  %0 = call i32 @describe(i32 1)
+  %1 = call i32 @describe(i32 2)
+  %2 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.7, i32 0, i32 0), i32 %0, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0), i32 %1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.9, i32 0, i32 0))
+  %3 = add i32 %2, 1
+  %4 = sext i32 %3 to i64
+  %5 = call i8* @malloc(i64 %4)
+  %6 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %5, i64 %4, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.7, i32 0, i32 0), i32 %0, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0), i32 %1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.9, i32 0, i32 0))
+  call void @io.out(i8* %5)
+  call void @free(i8* %5)
+  ret i32 0
+}
+
+define void @"Array<char>.push"(%"Array<char>"* %0, i8 %1) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  %value = alloca i8, align 1
+  %more = alloca i32, align 4
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  store i8 %1, i8* %value, align 1
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  %self3 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self3, i32 0, i32 2
+  %attr5 = load i32, i32* %attr4, align 4
+  %2 = icmp eq i32 %attr2, %attr5
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %entry
+  %self6 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self6, i32 0, i32 2
+  %attr8 = load i32, i32* %attr7, align 4
+  %3 = mul i32 %attr8, 2
+  store i32 %3, i32* %more, align 4
+  %more10 = load i32, i32* %more, align 4
+  %4 = icmp eq i32 %more10, 0
+  br i1 %4, label %then11, label %end9
+
+then11:                                           ; preds = %then
+  store i32 2, i32* %more, align 4
+  br label %end9
+
+end9:                                             ; preds = %then11, %then
+  %self12 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %more13 = load i32, i32* %more, align 4
+  call void @"Array<char>.reserve"(%"Array<char>"* %self12, i32 %more13)
+  br label %end
+
+end:                                              ; preds = %end9, %entry
+  %self14 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr15 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self14, i32 0, i32 0
+  %attr16 = load i8*, i8** %attr15, align 8
+  %self17 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr18 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self17, i32 0, i32 1
+  %attr19 = load i32, i32* %attr18, align 4
+  %access = getelementptr inbounds i8, i8* %attr16, i32 %attr19
+  %value20 = load i8, i8* %value, align 1
+  store i8 %value20, i8* %access, align 1
+  %self21 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr22 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self21, i32 0, i32 1
+  %attr23 = load i32, i32* %attr22, align 4
+  %5 = add i32 %attr23, 1
+  store i32 %5, i32* %attr22, align 4
+  ret void
+}
+
+define void @"Array<char>.reserve"(%"Array<char>"* %0, i32 %1) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  %room = alloca i32, align 4
+  %grown = alloca i8*, align 8
+  %used = alloca i64, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  store i32 %1, i32* %room, align 4
+  %room1 = load i32, i32* %room, align 4
+  %self2 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self2, i32 0, i32 2
+  %attr3 = load i32, i32* %attr, align 4
+  %2 = icmp sle i32 %room1, %attr3
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %entry
+  ret void
+
+end:                                              ; preds = %entry
+  %room4 = load i32, i32* %room, align 4
+  %3 = sext i32 %room4 to i64
+  %4 = call i8* @calloc(i64 %3, i64 ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i64))
+  store i8* %4, i8** %grown, align 8
+  %self6 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self6, i32 0, i32 1
+  %attr8 = load i32, i32* %attr7, align 4
+  %5 = icmp sgt i32 %attr8, 0
+  br i1 %5, label %then9, label %end5
+
+then9:                                            ; preds = %end
+  %self10 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr11 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self10, i32 0, i32 1
+  %attr12 = load i32, i32* %attr11, align 4
+  %6 = sext i32 %attr12 to i64
+  %7 = mul i64 %6, ptrtoint (i8* getelementptr (i8, i8* null, i32 1) to i64)
+  store i64 %7, i64* %used, align 8
+  %grown13 = load i8*, i8** %grown, align 8
+  %self14 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr15 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self14, i32 0, i32 0
+  %attr16 = load i8*, i8** %attr15, align 8
+  %used17 = load i64, i64* %used, align 8
+  %8 = call i8* @memcpy(i8* %grown13, i8* %attr16, i64 %used17)
+  br label %end5
+
+end5:                                             ; preds = %then9, %end
+  %self18 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr19 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self18, i32 0, i32 0
+  %attr20 = load i8*, i8** %attr19, align 8
+  call void @free(i8* %attr20)
+  %self21 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr22 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self21, i32 0, i32 0
+  %grown23 = load i8*, i8** %grown, align 8
+  store i8* %grown23, i8** %attr22, align 8
+  %self24 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr25 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self24, i32 0, i32 2
+  %room26 = load i32, i32* %room, align 4
+  store i32 %room26, i32* %attr25, align 4
+  ret void
+}
+
+define void @"Array<char>.pop"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  %1 = icmp eq i32 %attr2, 0
+  br i1 %1, label %then, label %end
+
+then:                                             ; preds = %entry
+  ret void
+
+end:                                              ; preds = %entry
+  %self3 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self3, i32 0, i32 1
+  %attr5 = load i32, i32* %attr4, align 4
+  %2 = sub i32 %attr5, 1
+  store i32 %2, i32* %attr4, align 4
+  ret void
+}
+
+define void @"Array<char>.clear"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  br label %loop
+
+loop:                                             ; preds = %then, %entry
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  %1 = icmp sgt i32 %attr2, 0
+  br i1 %1, label %then, label %end
+
+then:                                             ; preds = %loop
+  %self3 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  call void @"Array<char>.pop"(%"Array<char>"* %self3)
+  br label %loop
+
+end:                                              ; preds = %loop
+  ret void
+}
+
+define i8 @"Array<char>.front"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 0
+  %attr2 = load i8*, i8** %attr, align 8
+  %access = getelementptr inbounds i8, i8* %attr2, i32 0
+  %access3 = load i8, i8* %access, align 1
+  ret i8 %access3
+}
+
+define i8 @"Array<char>.back"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 0
+  %attr2 = load i8*, i8** %attr, align 8
+  %self3 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<char>", %"Array<char>"* %self3, i32 0, i32 1
+  %attr5 = load i32, i32* %attr4, align 4
+  %1 = sub i32 %attr5, 1
+  %access = getelementptr inbounds i8, i8* %attr2, i32 %1
+  %access6 = load i8, i8* %access, align 1
+  ret i8 %access6
+}
+
+define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
+entry:
+  %left = alloca %"Array<char>"*, align 8
+  %right = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %left, align 8
+  store %"Array<char>"* %1, %"Array<char>"** %right, align 8
+  %left1 = load %"Array<char>"*, %"Array<char>"** %left, align 8
+  %right2 = load %"Array<char>"*, %"Array<char>"** %right, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %right2, i32 0, i32 1
+  %attr3 = load i32, i32* %attr, align 4
+  call void @"Array<char>.reserve"(%"Array<char>"* %left1, i32 %attr3)
+  br label %loop
+
+loop:                                             ; preds = %then, %entry
+  %left4 = load %"Array<char>"*, %"Array<char>"** %left, align 8
+  %attr5 = getelementptr inbounds %"Array<char>", %"Array<char>"* %left4, i32 0, i32 1
+  %attr6 = load i32, i32* %attr5, align 4
+  %right7 = load %"Array<char>"*, %"Array<char>"** %right, align 8
+  %attr8 = getelementptr inbounds %"Array<char>", %"Array<char>"* %right7, i32 0, i32 1
+  %attr9 = load i32, i32* %attr8, align 4
+  %2 = icmp slt i32 %attr6, %attr9
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %loop
+  %left10 = load %"Array<char>"*, %"Array<char>"** %left, align 8
+  %right11 = load %"Array<char>"*, %"Array<char>"** %right, align 8
+  %attr12 = getelementptr inbounds %"Array<char>", %"Array<char>"* %right11, i32 0, i32 0
+  %attr13 = load i8*, i8** %attr12, align 8
+  %left14 = load %"Array<char>"*, %"Array<char>"** %left, align 8
+  %attr15 = getelementptr inbounds %"Array<char>", %"Array<char>"* %left14, i32 0, i32 1
+  %attr16 = load i32, i32* %attr15, align 4
+  %access = getelementptr inbounds i8, i8* %attr13, i32 %attr16
+  %access17 = load i8, i8* %access, align 1
+  call void @"Array<char>.push"(%"Array<char>"* %left10, i8 %access17)
+  br label %loop
+
+end:                                              ; preds = %loop
+  ret void
+}
+
+define i8* @"operator[]"(%"Array<char>"* %0, i32 %1) {
+entry:
+  %list = alloca %"Array<char>"*, align 8
+  %index = alloca i32, align 4
+  store %"Array<char>"* %0, %"Array<char>"** %list, align 8
+  store i32 %1, i32* %index, align 4
+  %list1 = load %"Array<char>"*, %"Array<char>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %list1, i32 0, i32 0
+  %attr2 = load i8*, i8** %attr, align 8
+  %index3 = load i32, i32* %index, align 4
+  %access = getelementptr inbounds i8, i8* %attr2, i32 %index3
+  ret i8* %access
+}
+
+define i1 @operator.in(%"Array<char>"* %0, i32* %1, i8* %2) {
+entry:
+  %list = alloca %"Array<char>"*, align 8
+  %i = alloca i32*, align 8
+  %item = alloca i8*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %list, align 8
+  store i32* %1, i32** %i, align 8
+  store i8* %2, i8** %item, align 8
+  %i1 = load i32*, i32** %i, align 8
+  %i2 = load i32, i32* %i1, align 4
+  %list3 = load %"Array<char>"*, %"Array<char>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %list3, i32 0, i32 1
+  %attr4 = load i32, i32* %attr, align 4
+  %3 = icmp sge i32 %i2, %attr4
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %entry
+  ret i1 false
+
+end:                                              ; preds = %entry
+  %item5 = load i8*, i8** %item, align 8
+  %list6 = load %"Array<char>"*, %"Array<char>"** %list, align 8
+  %attr7 = getelementptr inbounds %"Array<char>", %"Array<char>"* %list6, i32 0, i32 0
+  %attr8 = load i8*, i8** %attr7, align 8
+  %i9 = load i32*, i32** %i, align 8
+  %i10 = load i32, i32* %i9, align 4
+  %access = getelementptr inbounds i8, i8* %attr8, i32 %i10
+  %access11 = load i8, i8* %access, align 1
+  store i8 %access11, i8* %item5, align 1
+  %i12 = load i32*, i32** %i, align 8
+  %i13 = load i32*, i32** %i, align 8
+  %i14 = load i32, i32* %i13, align 4
+  %4 = add i32 %i14, 1
+  store i32 %4, i32* %i12, align 4
+  ret i1 true
+}
+
+define void @operator.clean(%"Array<char>"* %0) {
+entry:
+  %list = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %list, align 8
+  %list1 = load %"Array<char>"*, %"Array<char>"** %list, align 8
+  call void @"Array<char>.clear"(%"Array<char>"* %list1)
+  %list2 = load %"Array<char>"*, %"Array<char>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %list2, i32 0, i32 0
+  %attr3 = load i8*, i8** %attr, align 8
+  call void @free(i8* %attr3)
+  ret void
+}
+
+declare i32 @snprintf(i8*, i64, i8*, ...)
+```
+
+## 099 — loop: for without a loop variable
+
+```llvm
+```
+
+## 100 — loop: for over a non-iterable
+
+```llvm
 ```
 

@@ -164,3 +164,13 @@ aborting due to 1 error
 4
 ```
 
+## 015 — templates: used outside the scope it is declared in
+
+```stdout
+```
+```stderr
+```
+```status
+0
+```
+

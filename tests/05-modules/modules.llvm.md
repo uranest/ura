@@ -298,8 +298,8 @@ entry:
 
 define i32 @main() {
 entry:
-  store i32 1, i32* @geo.x, align 4
   %p = alloca %Point, align 8
+  store i32 1, i32* @geo.x, align 4
   store %Point zeroinitializer, %Point* %p, align 4
   %attr = getelementptr inbounds %Point, %Point* %p, i32 0, i32 0
   store i32 2, i32* %attr, align 4
@@ -338,11 +338,11 @@ entry:
 
 define i32 @main() {
 entry:
-  call void @where()
   %p = alloca %Point, align 8
+  %n = alloca i32, align 4
+  call void @where()
   store %Point zeroinitializer, %Point* %p, align 4
   call void @Point.show(%Point* %p)
-  %n = alloca i32, align 4
   store i32 20, i32* %n, align 4
   %n1 = load i32, i32* %n, align 4
   %0 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.5, i32 0, i32 0), i32 %n1)

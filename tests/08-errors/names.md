@@ -1,0 +1,614 @@
+# 08-errors
+
+## index
+
+- 042 — method: a method reads self
+- 043 — method: a method mutates through self, and the caller sees it
+- 044 — method: a method with a return value
+- 045 — method: a method calling a sibling method declared below it
+- 046 — method: two structs may declare the same method name
+- 047 — method: a method on a nested struct field
+- 048 — method: chaining a field access onto a call
+- 049 — struct: declare a struct and a local: named type, alloca, zero-init
+- 050 — struct: a field whose type is another struct
+- 051 — struct: forward reference: a field type declared later in the file
+- 052 — struct: a struct declared inside a function body
+- 053 — struct: a struct declared inside an if block
+- 054 — struct: an array-of-struct field is a fat pointer to the named type
+- 055 — struct: a struct nested inside another struct's body
+- 056 — struct: self reference through an array stays finite
+- 057 — struct: an unused struct emits no type: LLVM drops unreferenced named types
+- 058 — struct: the same struct name in three nested scopes: innermost wins
+- 059 — struct: read and write a field
+- 060 — struct: nested field access through a struct field
+- 061 — struct: 'stack' and 'heap' are ordinary identifiers
+- 062 — struct: a 'ref?' field may refer to its own struct
+- 063 — struct: struct assignment copies by value
+- 064 — struct: a struct as a by-value parameter
+- 065 — struct: a 'ref' struct parameter mutates the caller's struct
+- 066 — struct: returning a struct: the create() constructor convention
+
+---
+
+## 042 — method: a method reads self
+
+```ura
+// stdout: room hall on floor 2
+// expect: 0
+use "@/core"
+
+struct Room:
+    name  char[]
+    floor i32
+
+    fn describe():
+        io::out($"room {self.name} on floor {self.floor}\n")
+
+fn main() i32:
+    r Room
+    r.name  = "hall"
+    r.floor = 2
+    r.describe()
+    return 0
+```
+
+---
+
+## 043 — method: a method mutates through self, and the caller sees it
+
+```ura
+// stdout: floor = 5
+// expect: 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+    fn climb(n i32):
+        self.floor = self.floor + n
+
+fn main() i32:
+    r Room
+    r.floor = 2
+    r.climb(3)
+    io::out($"floor = {r.floor}\n")
+    return 0
+```
+
+---
+
+## 044 — method: a method with a return value
+
+```ura
+// stdout: depth = 40
+// expect: 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+    fn depth() i32:
+        return self.floor * 10
+
+fn main() i32:
+    r Room
+    r.floor = 4
+    io::out($"depth = {r.depth()}\n")
+    return 0
+```
+
+---
+
+## 045 — method: a method calling a sibling method declared below it
+
+```ura
+// stdout: floor 10
+// expect: 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+    fn show():
+        io::out($"floor {self.twice()}\n")
+
+    fn twice() i32:
+        return self.floor * 2
+
+fn main() i32:
+    r Room
+    r.floor = 5
+    r.show()
+    return 0
+```
+
+---
+
+## 046 — method: two structs may declare the same method name
+
+```ura
+// stdout: room on floor 1
+// stdout: tower of height 9
+// expect: 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+    fn describe():
+        io::out($"room on floor {self.floor}\n")
+
+struct Tower:
+    height i32
+
+    fn describe():
+        io::out($"tower of height {self.height}\n")
+
+fn main() i32:
+    r Room
+    r.floor = 1
+    t Tower
+    t.height = 9
+    r.describe()
+    t.describe()
+    return 0
+```
+
+---
+
+## 047 — method: a method on a nested struct field
+
+```ura
+// stdout: entry depth 3
+// expect: 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+    fn depth() i32:
+        return self.floor
+
+struct Dungeon:
+    entry Room
+
+fn main() i32:
+    d Dungeon
+    d.entry.floor = 3
+    io::out($"entry depth {d.entry.depth()}\n")
+    return 0
+```
+
+---
+
+## 048 — method: chaining a field access onto a call
+
+```ura
+// stdout: static 7
+// stdout: plain  3
+// expect: 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+    pub fn create(f i32) Room:
+        r Room
+        r.floor = f
+        return r
+
+fn make(f i32) Room:
+    r Room
+    r.floor = f
+    return r
+
+fn main() i32:
+    io::out($"static {Room::create(7).floor}\n")
+    io::out($"plain  {make(3).floor}\n")
+    return 0
+```
+
+---
+
+## 049 — struct: declare a struct and a local: named type, alloca, zero-init
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+struct Player:
+    name char[]
+    hp   i32
+    mp   i32
+
+fn main() i32:
+    p Player
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 050 — struct: a field whose type is another struct
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+struct Room:
+    name  char[]
+    floor i32
+
+struct Dungeon:
+    name  char[]
+    entry Room
+
+fn main() i32:
+    d Dungeon
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 051 — struct: forward reference: a field type declared later in the file
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+struct Dungeon:
+    name  char[]
+    entry Room
+
+struct Room:
+    name  char[]
+    floor i32
+
+fn main() i32:
+    d Dungeon
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 052 — struct: a struct declared inside a function body
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    struct Local:
+        x i32
+        y i32
+
+    l Local
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 053 — struct: a struct declared inside an if block
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    n i32 = 1
+    if n == 1:
+        struct Inner:
+            x i32
+
+        i Inner
+        io::out("ok\n")
+    return 0
+```
+
+---
+
+## 054 — struct: an array-of-struct field is a fat pointer to the named type
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+struct Room:
+    floor i32
+
+struct Tree:
+    label char[]
+    kids  Room[]
+
+fn main() i32:
+    t Tree
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 055 — struct: a struct nested inside another struct's body
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+struct Outer:
+    name char[]
+    struct Config:
+        debug bool
+
+    hp i32
+
+fn main() i32:
+    o Outer
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 056 — struct: self reference through an array stays finite
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+struct Tree:
+    label char[]
+    kids  Tree[]
+
+fn main() i32:
+    t Tree
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 057 — struct: an unused struct emits no type: LLVM drops unreferenced named types
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+struct Unused:
+    x i32
+    y i32
+
+fn main() i32:
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 058 — struct: the same struct name in three nested scopes: innermost wins
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+struct Local:
+    a char
+    b char
+
+fn main() i32:
+    l0 Local
+
+    struct Local:
+        x i32
+        y i32
+
+    n i32 = 1
+    if n == 1:
+        struct Local:
+            z char[]
+
+        l3 Local
+
+    l Local
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 059 — struct: read and write a field
+
+```ura
+// stdout: armory on floor 3
+// stdout: floor now 13
+// expect: 0
+use "@/core"
+
+struct Room:
+    name  char[]
+    floor i32
+
+fn main() i32:
+    p Room
+    p.name  = "armory"
+    p.floor = 3
+    io::out($"{p.name} on floor {p.floor}\n")
+    p.floor = p.floor + 10
+    io::out($"floor now {p.floor}\n")
+    return 0
+```
+
+---
+
+## 060 — struct: nested field access through a struct field
+
+```ura
+// stdout: keep entry gate floor 1
+// expect: 0
+use "@/core"
+
+struct Room:
+    name  char[]
+    floor i32
+
+struct Dungeon:
+    name  char[]
+    entry Room
+
+fn main() i32:
+    d Dungeon
+    d.name = "keep"
+    d.entry.name  = "gate"
+    d.entry.floor = 1
+    io::out($"{d.name} entry {d.entry.name} floor {d.entry.floor}\n")
+    return 0
+```
+
+---
+
+## 061 — struct: 'stack' and 'heap' are ordinary identifiers
+
+```ura
+// stdout: 5 7
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    stack i32 = 5
+    heap  i32 = 7
+    io::out($"{stack} {heap}\n")
+    return 0
+```
+
+---
+
+## 062 — struct: a 'ref?' field may refer to its own struct
+
+```ura
+// stdout: 1
+// expect: 0
+use "@/core"
+
+struct Node:
+    value i32
+    next &Node
+
+fn main() i32:
+    a Node
+    a.value = 1
+    io::out($"{a.value}\n")
+    return 0
+```
+
+---
+
+## 063 — struct: struct assignment copies by value
+
+```ura
+// stdout: hall 9 / hall 2
+// expect: 0
+use "@/core"
+
+struct Room:
+    name  char[]
+    floor i32
+
+fn main() i32:
+    a Room
+    a.name  = "hall"
+    a.floor = 2
+    b Room
+    b = a
+    b.floor = 9
+    io::out($"{b.name} {b.floor} / {a.name} {a.floor}\n")
+    return 0
+```
+
+---
+
+## 064 — struct: a struct as a by-value parameter
+
+```ura
+// stdout: room hall@2
+// expect: 0
+use "@/core"
+
+struct Room:
+    name  char[]
+    floor i32
+
+fn show(r Room):
+    io::out($"room {r.name}@{r.floor}\n")
+
+fn main() i32:
+    a Room
+    a.name  = "hall"
+    a.floor = 2
+    show(a)
+    return 0
+```
+
+---
+
+## 065 — struct: a 'ref' struct parameter mutates the caller's struct
+
+```ura
+// stdout: after 3
+// expect: 0
+use "@/core"
+
+struct Room:
+    name  char[]
+    floor i32
+
+fn bump(r &Room):
+    r.floor = r.floor + 1
+
+fn main() i32:
+    a Room
+    a.floor = 2
+    bump(&a)
+    io::out($"after {a.floor}\n")
+    return 0
+```
+
+---
+
+## 066 — struct: returning a struct: the create() constructor convention
+
+```ura
+// stdout: made 4
+// expect: 0
+use "@/core"
+
+struct Room:
+    name  char[]
+    floor i32
+
+fn create(f i32) Room:
+    r Room
+    r.name  = "made"
+    r.floor = f
+    return r
+
+fn describe(r Room) char[]:
+    return r.name
+
+fn main() i32:
+    a Room = create(4)
+    io::out($"{describe(a)} {a.floor}\n")
+    return 0
+```
+
