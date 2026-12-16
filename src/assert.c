@@ -121,11 +121,11 @@ void assert_clean(Node *node) {
 }
 
 bool assert_loop(Node *node, Node *in) {
-    Node *type = node->right->value_type;
+    Node *type = node->left->value_type;
     bool cond0 = in || type == NULL;
     if (cond0)
         return in != NULL;
-    Token *token = node->right->token;
+    Token *token = node->left->token;
     char *fix = "add it, like: operator in (value &%T, i &i32, x &i32) bool:";
     return assert_error(token, fmt("can't loop over '%T'", type), fmt(fix, type));
 }

@@ -223,8 +223,8 @@ end
 ## 023 — mod: a struct attribute with the name of a module global
 
 ```ucg
-global geo.x i32
 struct Point(x i32)
+global geo.x i32
 proto printf(fmt i8[], ...) i32
 fn Point.show(self &Point) void:
     t0 = array "%d %d\n"

@@ -36,14 +36,22 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
   before analyze.
 - `[]` is no array; reassigning drops the old value; `a & b` is bit and.
 - The language word `drop` is now `clean` (`operator clean`, `clean(x)`); C names too
-  (`needs_clean`, `ucg_clean`, token `CLEAN`). Pending tests still say `drop`.
+  (`needs_clean`, `codegen_clean`, token `CLEAN`). Pending tests still say `drop`.
 - New pass `ura_normalize` (analyze -> normalize -> codegen), step n1: it appends a `CLEAN`
   node (with `declared` = the variable) at every way out of a scope: end of body, `return`,
   `break`, `continue` (as children of those nodes). Codegen only emits them. Still in
   codegen: the clean of the old value on reassign. n2 is done: `new_hold` wraps a value
   that is not a variable (`&make()`, `make().id`, a call statement) in a `HOLD` node, and
   `new_clean` adds a `CLEAN` after the statement (`ura.holds`, shared values are held
-  once). Plan n3 and n4: `for` / `match` / `+=`, scope order and module names.
+  once). n3 (`for` / `match` / `+=` into normalize) is skipped: same code size, ucg output
+  changes. n4 is done: normalize flattens each `mod` into the top-level list and names its
+  members `mod.member`, so codegen has no `case MODULE` and no `ucg_module`.
+- Node slot 2 now holds `right`, `next` and `declared` (a link, not a child); `fnode`
+  prints no slot 2 for link kinds. `for x in it`: iterable in `left`, `in` fn in `declared`.
+  Global variables are analyzed once; struct attributes still twice (a struct inside a
+  function needs the second call, a "done" flag would fix it).
+- `ucg_inst` numbers the registers (`ucg.numbers`, reset at each `FN_DEC`); `ucg_text`
+  only prints.
 - LLVM features report: `LLVM_RAPPORT.md`.
 - Compiler crashes from the pending tests are fixed.
 - All suites pass except one nested-function test in `01-basics` (expected until M11).
@@ -81,7 +89,7 @@ Now: `from` step 3. A child passes where a parent `&Parent` is wanted (first par
 only, only behind `&`, exact match wins). Design agreed, waiting for "go":
 - 3a: `parse_from` saves the first parent name in a new Token field `parent`;
   `is_parent(type, found)` walks that chain; `fits_types` accepts it after no exact match;
-  `fix_args` adds `new_cast` (pointer bitcast).
+  `convert_args` adds `new_cast` (pointer bitcast).
 - 3b: dropping a child also calls the parent's `operator clean` (child first, then parent).
 - Why: operators are declared outside the struct, so `struct Text from Array<char>` today
   gets fields and methods but no `[]`, `=`, `in` or `clean` (leaks 4 bytes in valgrind).
