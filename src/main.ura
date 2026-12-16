@@ -1,38 +1,11 @@
 use "@/core"
+// use "@/posix"
 
-struct Error:
-    code i32
-    message String
-
-spec Age:
-    ok(value i32)
-    error(e Error)
-
-fn parse_age(text i8[]) Age:
-    if text[0] == '\0':
-        return Age::error({code: 1, message: "empty"})
-    value i32 = 0
-    i i32 = 0
-    while text[i] != '\0':
-        c char = text[i]
-        if c < '0' or c > '9':
-            return Age::error({code: 2, message: "not a number"})
-        value = value * 10 + (c - '0') as i32
-        i += 1
-    if value > 150:
-        return Age::error({code: 3, message: "too old"})
-    return Age::ok(value)
-
-fn show(text i8[]):
-    match parse_age(text):
-        case ok(value):
-            io::out($"'{text}' -> age {value}\n")
-        case error(e):
-            io::out($"'{text}' -> error {e.code}: {e.message}\n")
+struct Point:
+    x i32
+    y i32
 
 fn main() i32:
-    show("42")
-    show("")
-    show("4x")
-    show("200")
+    p Point
+    p.
     return 0
