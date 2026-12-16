@@ -270,7 +270,7 @@ enum Flag {
     NAME(STRING_VALUE) \
     NAME(REF) NAME(ADDR) NAME(POINT_TO) NAME(ZERO) \
     /*  structs and enums  */ \
-    NAME(STRUCT) NAME(STRUCT_CALL) NAME(STRUCT_VALUE) NAME(DOT) NAME(ATTR) \
+    NAME(STRUCT) NAME(STRUCT_CALL) NAME(STRUCT_VALUE) NAME(SPEC) NAME(SPEC_VALUE) NAME(DOT) NAME(ATTR) \
     NAME(ENUM) NAME(OWN) \
     /*  punctuation  */ \
     NAME(LPARENT) NAME(RPARENT) NAME(DOTS) NAME(DOUBLE_DOTS) NAME(COMA) \
@@ -578,6 +578,7 @@ Node *parse_macro_error(Node *node);
 Node *parse_operator(Node *node);
 Node *parse_prime(void);
 Node *parse_scope(Node *node, char *kind);
+Node *parse_spec(Node *node);
 Node *parse_struct(Node *node);
 Node *parse_struct_value(Node *node);
 Node *parse_type(void);
@@ -589,6 +590,7 @@ Token *peek(int pos);
 TypeRef llvm_type(Ucg *type);
 Ucg *codegen_decl(Node *node);
 Ucg *codegen_dest(Node *left);
+Ucg *codegen_spec(Node *node);
 Ucg *codegen_struct(Node *node);
 Ucg *codegen_type_of(Node *type);
 Ucg *codegen_value(Node *type, char *text);
@@ -661,13 +663,16 @@ void analyze_call(Node *node, Node *scope);
 void analyze_fn(Node *fn);
 void analyze_format(Node *node);
 void analyze_format_value(Node *node, Node *value);
+void analyze_match_spec(Node *branch, Node *spec);
 void analyze_operator(Node *node);
 void analyze_scope(Node *node);
+void analyze_spec_value(Node *node, Node *spec);
 void analyze_type(Node *type);
 void arena_free();
 void arena_reserve(size_t size);
 void codegen_body(Node *node, int start);
 void codegen_clean(Ucg *target, Node *type);
+void codegen_clean_spec(Ucg *target, Node *spec);
 void convert_args(Node *node);
 void enter_scope(Node *node);
 void exit_scope(void);
@@ -724,6 +729,7 @@ bool assert_access(Node *node);
 bool assert_address(Node *node);
 bool assert_attr(Node *decl, Token *name, Node *attr);
 bool assert_call(Node *node, Node *scope);
+bool assert_case(Node *node, Node *spec, bool is_match);
 bool assert_error(Token *token, char *msg, char *fix);
 bool assert_error_at(ucgFile *file, int s, int e, char *msg, char *fix);
 bool assert_found(Token *token, void *found, char *kind, char *fix);
@@ -743,6 +749,7 @@ bool assert_value(Node *value, Token *after);
 bool assert_value_if(Node *node);
 bool holds_struct(Node *seen, Node *outer, Node *inner);
 void assert_attrs(Node *node);
+void assert_cases(Node *node, Node *spec);
 void assert_copy(Node *value, Node *type);
 void assert_fit(Node *literal, Node *type);
 void assert_operation(Node *node);

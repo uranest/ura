@@ -57,6 +57,7 @@ Keyword keywords[] = {
 
     // declarations
     { "struct",   { .type = STRUCT } }, { "enum",     { .type = ENUM } },
+    { "spec",     { .type = SPEC } },
     { "fn",       { .type = FN_DEC } },
     { "proto",    { .type = PROTO } },
     { "operator", { .type = OPERATOR } },
@@ -1067,7 +1068,7 @@ bool expect(Type type, char *msg, char *fix) {
 void find_types(void) {
     Token **tokens = ura.tokens;
     for (int i = 0; i + 1 < ura.tokens_count; i++) {
-        bool is_decl = includes(tokens[i]->type, STRUCT, ENUM, NULL);
+        bool is_decl = includes(tokens[i]->type, STRUCT, ENUM, SPEC, NULL);
         bool cond0 = is_decl && tokens[i + 1]->type == ID;
         if (!cond0)
             continue;
@@ -1331,6 +1332,39 @@ Node *parse_enum(Node *node) {
     return node;
 }
 
+// One value that holds one of its cases, each case with its own data:
+//
+//     spec Shape:                      SPEC Shape
+//         circle(radius f32)    ->     ├── CASE circle   params: radius f32
+//         rect(w f32, h f32)           ├── CASE rect     params: w f32, h f32
+//         empty                        └── CASE empty
+//
+// The cases are numbered in order (0, 1, 2), like enum names: that number is
+// the tag a value keeps to say which case it holds.
+Node *parse_spec(Node *node) {
+    Token *token = node->token;
+    if (peek(0)->type == ID)
+        token->name = next()->name;
+    expect(DOTS, "expected ':' after the spec name", ":");
+    int tag = 0;
+    while (true) {
+        Token *name = peek(0);
+        bool cond0 = name->type != ID || !inside(token->space);
+        if (cond0)
+            break;
+        Node *one = new_node(next());
+        name->type = CASE;
+        name->index = tag++;
+        if (peek(0)->type == LPARENT) {
+            next();
+            parse_params(one);
+            expect(RPARENT, "expected ')' after the case data", ")");
+        }
+        append(node->children, one);
+    }
+    return node;
+}
+
 // After the body is parsed, each method gets a hidden first param, self:
 //
 //     struct Point:                       fn move(self &Point, dx i32)
@@ -1450,6 +1484,7 @@ Node *parse_prime(void) {
     }
     case STRUCT: return parse_struct(node);
     case ENUM: return parse_enum(node);
+    case SPEC: return parse_spec(node);
     case MODULE: return parse_scope(node, "mod");
     case IF: {
         // an if in the middle of a line is a value:  x = if a: 1 else: 2
@@ -2143,7 +2178,7 @@ void ura_parse(void) {
         int first = ura.exe_pos;
         Node *child = parse_expr(0);
         Type type = child->token->type;
-        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, ENUM, MODULE, NULL);
+        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, ENUM, SPEC, MODULE, NULL);
         Node *decl = child;
         if (type == ASSIGN)
             decl = child->left;
@@ -2206,7 +2241,7 @@ bool same_type(Node *left, Node *right) {
     Token *second = right->token;
     bool is_array = first->type == ARRAY && second->type == ARRAY;
     bool is_ref = first->type == REF && second->type == REF;
-    bool is_decl = includes(first->type, STRUCT, ENUM, NULL);
+    bool is_decl = includes(first->type, STRUCT, ENUM, SPEC, NULL);
     bool is_named = is_decl && first->type == second->type;
     bool cond1 = is_array || is_ref;
     if (cond1)
@@ -2513,14 +2548,19 @@ void analyze_type(Node *type) {
     if (token->type != STRUCT)
         return;
     type->declared = find_named(STRUCT, token->name);
-    Node *en = NULL;
+    // not a struct: maybe an enum or a spec of that name
+    Node *named = NULL;
     bool cond0 = type->declared == NULL && type->children_count == 0;
     if (cond0)
-        en = find_named(ENUM, token->name);
-    if (en) {
-        token->type = ENUM;
-        token->bits = 32;
-        type->declared = en;
+        named = find_named(ENUM, token->name);
+    bool cond1 = cond0 && named == NULL;
+    if (cond1)
+        named = find_named(SPEC, token->name);
+    if (named) {
+        token->type = named->token->type;
+        if (token->type == ENUM)
+            token->bits = 32;
+        type->declared = named;
         return;
     }
     if (type->children_count) {
@@ -2706,7 +2746,8 @@ void convert_args(Node *node) {
 // variables would hold the same memory and free it twice.
 Node *analyze_copy(Node *value, Node *type, bool is_return) {
     Node *from = value->value_type;
-    bool is_struct = type && from && type->token->type == STRUCT;
+    bool is_named = type && includes(type->token->type, STRUCT, SPEC, NULL);
+    bool is_struct = is_named && from;
     if (!is_struct)
         return value;
     bool is_same = same_type(type, from);
@@ -2946,6 +2987,78 @@ void analyze_format(Node *node) {
     node->value_type->data_type = new_type(INT, 8, false);
 }
 
+// Shape::circle(2.0) builds a Shape that holds the circle case. The values
+// become ATTR nodes, so the rest goes the way of a struct value {...}:
+//
+//     DOUBLE_DOTS                 SPEC_VALUE circle   declared: CASE circle
+//     ├── ID Shape          ->    └── ATTR 0          declared: PARAM radius
+//     └── FN_CALL circle              └── FLOAT 2.0
+void analyze_spec_value(Node *node, Node *spec) {
+    Node *member = node->right;
+    for (int i = 0; i < member->children_count; i++)
+        ura_analyze(member->children[i]);
+    member->declared = find_child(spec, CASE, member->token->name);
+    if (!assert_case(member, spec, false))
+        return;
+    convert_args(member);
+    Node *found = member->declared;
+    for (int i = 0; i < member->children_count; i++) {
+        Node *value = member->children[i];
+        Node *attr = new_node(copy_token(value->token, ATTR));
+        attr->token->index = i;
+        attr->left = value;
+        attr->declared = found->params[i];
+        member->children[i] = attr;
+    }
+    member->token->type = SPEC_VALUE;
+    member->value_type = new_type(SPEC, 0, false);
+    member->value_type->token->name = spec->token->name;
+    member->value_type->declared = spec;
+    node[0] = member[0];
+}
+
+// case rect(w, h): the names point into the matched value, they copy nothing.
+// They go first in the branch body, so the body finds them like any variable:
+//
+//     CASE                         CASE
+//     └── FN_CALL rect       ->    ├── DECLARE w &f32
+//         ├── ID w                 ├── DECLARE h &f32
+//         └── ID h                 └── ...the body
+void analyze_match_spec(Node *branch, Node *spec) {
+    int at = 0;
+    for (int i = 0; i < branch->params_count; i++) {
+        Node *value = branch->params[i];
+        value->declared = find_child(spec, CASE, value->token->name);
+        if (!assert_case(value, spec, true))
+            continue;
+        Node *found = value->declared;
+        // case a(x), b(y): only one of them is stored, so one set of names
+        // would point at the wrong data
+        bool is_alone = branch->params_count == 1 || value->children_count == 0;
+        char *split = fmt("give it its own branch: case %s(...):", value->token->name);
+        char *many = "a case with names must be alone in its branch";
+        if (!assert_true(is_alone, value->token, many, split))
+            continue;
+        for (int j = 0; j < value->children_count; j++) {
+            Token *name = value->children[j]->token;
+            char *fix = fmt("like: case %s(x):", value->token->name);
+            bool ok = name->type == ID;
+            if (!assert_true(ok, name, "expected a name for the value", fix))
+                continue;
+            Node *decl = new_node(copy_token(name, DECLARE));
+            decl->data_type = new_type(REF, 0, false);
+            decl->data_type->data_type = found->params[j]->data_type;
+            decl->value_type = decl->data_type;
+            value->children[j] = decl;
+            // put it at the front of the body, after the names already there
+            append(branch->children, decl);
+            for (int k = branch->children_count - 1; k > at; k--)
+                branch->children[k] = branch->children[k - 1];
+            branch->children[at++] = decl;
+        }
+    }
+}
+
 void analyze_call(Node *node, Node *scope) {
     for (int i = 0; i < node->children_count; i++)
         ura_analyze(node->children[i]);
@@ -2992,9 +3105,12 @@ void ura_analyze(Node *node) {
                 analyze_scope(child);
             if (includes(child->token->type, FN_DEC, PROTO, NULL))
                 analyze_fn(child);
+            if (child->token->type == SPEC)
+                ura_analyze(child);
         }
         for (int i = 0; i < node->children_count; i++) {
-            if (node->children[i]->token->type != DECLARE)
+            Type kind = node->children[i]->token->type;
+            if (!includes(kind, DECLARE, SPEC, NULL))
                 ura_analyze(node->children[i]);
         }
         break;
@@ -3093,6 +3209,13 @@ void ura_analyze(Node *node) {
                 literal->value_type = type;
                 node[0] = literal[0];
             }
+            break;
+        }
+        Node *spec = NULL;
+        if (left->type == ID)
+            spec = find_named(SPEC, left->name);
+        if (spec) {
+            analyze_spec_value(node, spec);
             break;
         }
         Node *member = node->right;
@@ -3205,6 +3328,11 @@ void ura_analyze(Node *node) {
         if (node->children_count)
             array->data_type = node->children[0]->value_type;
         node->value_type = array;
+        break;
+    }
+    case SPEC: {
+        for (int i = 0; i < node->children_count; i++)
+            analyze_fn(node->children[i]);
         break;
     }
     case STRUCT_VALUE: {
@@ -3351,10 +3479,13 @@ void ura_analyze(Node *node) {
         ura_analyze(node->left);
         Node *subject = node->left->value_type;
         bool ok = assert_match(node);
+        bool is_spec = ok && subject && subject->token->type == SPEC;
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++) {
             Node *branch = node->children[i];
-            for (int j = 0; j < branch->params_count; j++) {
+            if (is_spec)
+                analyze_match_spec(branch, subject->declared);
+            for (int j = 0; !is_spec && j < branch->params_count; j++) {
                 Node *value = branch->params[j];
                 ura_analyze(value);
                 if (!ok)
@@ -3530,7 +3661,7 @@ void ura_normalize(Node *node) {
         break;
     }
     case FN_CALL: case FORMAT: case ARRAY_VALUE: case STRUCT_VALUE:
-    case COPY: case CLEAN: {
+    case SPEC_VALUE: case COPY: case CLEAN: {
         for (int i = 0; i < node->children_count; i++)
             ura_normalize(node->children[i]);
         if (kind == FORMAT)
@@ -3557,6 +3688,13 @@ void ura_normalize(Node *node) {
     }
     case MATCH: {
         ura_normalize(node->left);
+        // match make(): the value needs memory, the case names point into it
+        Node *subject = node->left->value_type;
+        bool is_spec = subject && subject->token->type == SPEC;
+        Type left = node->left->token->type;
+        bool cond0 = is_spec && !includes(left, ID, DOT, ACCESS, HOLD, NULL);
+        if (cond0)
+            node->left = new_hold(node->left);
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++)
             ura_normalize(node->children[i]);
@@ -3754,6 +3892,12 @@ Ucg *codegen_type_of(Node *type) {
             codegen_struct(decl);
         return decl->token->ucg;
     }
+    if (type->token->type == SPEC) {
+        Node *decl = type->declared;
+        if (decl->token->ucg == NULL)
+            codegen_spec(decl);
+        return decl->token->ucg;
+    }
     if (type->token->type == ARRAY) {
         Ucg *array = ucg_new(ARRAY);
         array->item_type = codegen_type_of(type->data_type);
@@ -3796,6 +3940,36 @@ Ucg *codegen_struct(Node *node) {
             child->token->ucg = codegen_decl(child);
             child->token->ucg->name = fmt("%s.%s", new->name, child->token->name);
         }
+    }
+    append(ucg.insts, new);
+    return new;
+}
+
+// One struct per case, then the spec that lists them:
+//
+//     spec Shape:                    struct Shape.circle(radius f32)
+//         circle(radius f32)   ->    struct Shape.rect(w f32, h f32)
+//         rect(w f32, h f32)         struct Shape.empty()
+//         empty                      spec Shape(Shape.circle, Shape.rect, Shape.empty)
+//
+// LLVM makes Shape { tag, room }, the room as big as the biggest case.
+Ucg *codegen_spec(Node *node) {
+    Ucg *new = ucg_new(SPEC);
+    new->name = node->token->name;
+    node->token->ucg = new;
+    for (int i = 0; i < node->children_count; i++) {
+        Node *one = node->children[i];
+        Ucg *data = ucg_new(STRUCT);
+        data->name = fmt("%s.%s", new->name, one->token->name);
+        for (int j = 0; j < one->params_count; j++) {
+            Ucg *attr = ucg_new(VAR);
+            attr->name = one->params[j]->token->name;
+            attr->data_type = codegen_type_of(one->params[j]->data_type);
+            append(data->attrs, attr);
+        }
+        one->token->ucg = data;
+        append(ucg.insts, data);
+        append(new->attrs, data);
     }
     append(ucg.insts, new);
     return new;
@@ -3897,7 +4071,19 @@ Node *find_clean(Node *owner) {
 //     struct Text: data String       Text has no clean, but String does,
 //                                    so Text needs one too
 bool needs_clean(Node *type) {
+    // a spec: when one of its cases holds something to clean
+    bool is_spec = type->token->type == SPEC && type->declared;
+    for (int i = 0; is_spec && i < type->declared->children_count; i++) {
+        Node *one = type->declared->children[i];
+        for (int j = 0; j < one->params_count; j++) {
+            if (needs_clean(one->params[j]->data_type))
+                return true;
+        }
+    }
     if (type->token->type != STRUCT)
+        return false;
+    // a type that was not found: its error is already in the list
+    if (type->declared == NULL)
         return false;
     for (Node *up = type->declared; up; up = find_parent(up)) {
         if (find_clean(up))
@@ -3926,6 +4112,10 @@ void codegen_clean(Ucg *target, Node *type) {
         ucg_inst(FREE, NULL, target, NULL);
         return;
     }
+    if (type->token->type == SPEC) {
+        codegen_clean_spec(target, type->declared);
+        return;
+    }
     for (Node *up = type->declared; up; up = find_parent(up)) {
         Node *clean = find_clean(up);
         if (clean == NULL)
@@ -3948,6 +4138,52 @@ void codegen_clean(Ucg *target, Node *type) {
         Ucg *index = codegen_value(i32, fmt("%d", attr->token->index));
         codegen_clean(ucg_inst(DOT, "attr", target, index), attr->data_type);
     }
+}
+
+// A spec cleans only the case it holds, picked by the tag:
+//
+//     t1 = load (attr e, 0)               the tag
+//     if:
+//     then t1 == 1:                       only the cases that hold a clean
+//         t3 = cast (attr e, 1) to &Age.error
+//         clean the attributes of t3, last one first
+//     end
+void codegen_clean_spec(Ucg *target, Node *spec) {
+    Node *i32 = new_type(INT, 32, false);
+    Ucg *tag = ucg_inst(DOT, "attr", target, codegen_value(i32, "0"));
+    Ucg *stored = ucg_inst(DREF, NULL, tag, NULL);
+    Ucg *head = NULL;
+    Ucg *then = NULL;
+    for (int i = 0; i < spec->children_count; i++) {
+        Node *one = spec->children[i];
+        bool has_clean = false;
+        for (int j = 0; j < one->params_count; j++)
+            has_clean = has_clean || needs_clean(one->params[j]->data_type);
+        if (!has_clean)
+            continue;
+        if (head == NULL)
+            head = ucg_bloc(IF, NULL);
+        else
+            then->next = ucg_bloc(ELIF, head);
+        // the test goes before the then, like in match
+        char *number = fmt("%d", one->token->index);
+        Ucg *same = ucg_inst(EQ, NULL, stored, codegen_value(i32, number));
+        then = ucg_bloc(THEN, head);
+        then->cond = same;
+        Ucg *room = ucg_inst(DOT, "attr", target, codegen_value(i32, "1"));
+        Ucg *ref = ucg_new(REF);
+        ref->to_ref = one->token->ucg;
+        Ucg *data = ucg_inst(CAST, NULL, room, ref);
+        for (int j = one->params_count - 1; j >= 0; j--) {
+            Node *type = one->params[j]->data_type;
+            if (!needs_clean(type))
+                continue;
+            Ucg *at = ucg_inst(DOT, "attr", data, codegen_value(i32, fmt("%d", j)));
+            codegen_clean(at, type);
+        }
+    }
+    if (head)
+        ucg_bloc(ENDIF, head);
 }
 
 void codegen_body(Node *node, int start) {
@@ -4110,20 +4346,33 @@ void ura_codegen(Node *node) {
         node->token->ucg = array;
         break;
     }
-    case STRUCT_VALUE: {
+    case STRUCT_VALUE: case SPEC_VALUE: {
         // {x: 10, y: 11} is a hidden variable, filled one attribute at a time:
         //
         //     declare attr Point       starts at 0: a missing attribute is 0
         //     attr.x = 10
         //     attr.y = 11
         //     load attr                the value
+        //
+        // Shape::rect(3.0, 4.0) first writes the tag, then fills the room
+        // read as the case:  attr.tag = 1;  t0 = cast attr.room to &Shape.rect
         Ucg *var = ucg_inst(VAR, "attr", codegen_type_of(node->value_type), NULL);
         Node *i32 = new_type(INT, 32, false);
+        Ucg *base = var;
+        if (node->token->type == SPEC_VALUE) {
+            Ucg *tag = ucg_inst(DOT, "attr", var, codegen_value(i32, "0"));
+            char *number = fmt("%d", node->declared->token->index);
+            ucg_inst(ASSIGN, NULL, tag, codegen_value(i32, number));
+            Ucg *room = ucg_inst(DOT, "attr", var, codegen_value(i32, "1"));
+            Ucg *ref = ucg_new(REF);
+            ref->to_ref = node->declared->token->ucg;
+            base = ucg_inst(CAST, NULL, room, ref);
+        }
         for (int i = 0; i < node->children_count; i++) {
             Node *attr = node->children[i];
             ura_codegen(attr->left);
             Ucg *index = codegen_value(i32, fmt("%d", attr->token->index));
-            Ucg *dest = ucg_inst(DOT, "attr", var, index);
+            Ucg *dest = ucg_inst(DOT, "attr", base, index);
             ucg_inst(ASSIGN, NULL, dest, attr->left->token->ucg);
         }
         node->token->ucg = ucg_inst(DREF, NULL, var, NULL);
@@ -4268,8 +4517,21 @@ void ura_codegen(Node *node) {
         // match is an if chain:
         //     case 1, 2:  ->  if x == 1 or x == 2
         //     default:    ->  else
-        ura_codegen(node->left);
-        Ucg *subject = node->left->token->ucg;
+        // On a spec it tests the tag, and the names point into the room:
+        //     case rect(w, h):  ->  if s.tag == 1:  w = &(s.room as Shape.rect).w
+        Node *type = node->left->value_type;
+        bool is_spec = type && type->token->type == SPEC;
+        Node *i32 = new_type(INT, 32, false);
+        Ucg *base = NULL;
+        Ucg *subject = NULL;
+        if (is_spec) {
+            base = codegen_dest(node->left);
+            Ucg *tag = ucg_inst(DOT, "attr", base, codegen_value(i32, "0"));
+            subject = ucg_inst(DREF, NULL, tag, NULL);
+        } else {
+            ura_codegen(node->left);
+            subject = node->left->token->ucg;
+        }
         enter_scope(node);
         Ucg *head = ucg_bloc(IF, NULL);
         node->token->ucg = head;
@@ -4285,8 +4547,15 @@ void ura_codegen(Node *node) {
             }
             Ucg *cond = NULL;
             for (int j = 0; j < branch->params_count; j++) {
-                ura_codegen(branch->params[j]);
-                Ucg *value = branch->params[j]->token->ucg;
+                Node *param = branch->params[j];
+                Ucg *value = NULL;
+                if (is_spec) {
+                    char *number = fmt("%d", param->declared->token->index);
+                    value = codegen_value(i32, number);
+                } else {
+                    ura_codegen(param);
+                    value = param->token->ucg;
+                }
                 Ucg *same = ucg_inst(EQ, NULL, subject, value);
                 if (cond == NULL)
                     cond = same;
@@ -4296,6 +4565,22 @@ void ura_codegen(Node *node) {
             if (is_case) {
                 then = ucg_bloc(THEN, head);
                 then->cond = cond;
+            }
+            for (int j = 0; is_spec && j < branch->params_count; j++) {
+                Node *param = branch->params[j];
+                if (param->children_count == 0)
+                    continue;
+                Ucg *room = ucg_inst(DOT, "attr", base, codegen_value(i32, "1"));
+                Ucg *ref = ucg_new(REF);
+                ref->to_ref = param->declared->token->ucg;
+                Ucg *data = ucg_inst(CAST, NULL, room, ref);
+                for (int k = 0; k < param->children_count; k++) {
+                    Node *decl = param->children[k];
+                    ura_codegen(decl);
+                    Ucg *index = codegen_value(i32, fmt("%d", k));
+                    Ucg *at = ucg_inst(DOT, "attr", data, index);
+                    ucg_inst(ASSIGN, NULL, decl->token->ucg, at);
+                }
             }
             codegen_body(branch, 0);
         }
@@ -4368,7 +4653,7 @@ TypeRef llvm_type(Ucg *type) {
     case VOID:  return LLVMVoidTypeInContext(ctx);
     case ARRAY: return LLVMPointerType(llvm_type(type->item_type), 0);
     case REF:   return LLVMPointerType(llvm_type(type->to_ref), 0);
-    case STRUCT: {
+    case STRUCT: case SPEC: {
         if (type->lltype == NULL)
             type->lltype = LLVMStructCreateNamed(ctx, type->name);
         return type->lltype;
@@ -4687,6 +4972,29 @@ void llvm_compile(void) {
             for (int j = 0; j < count; j++)
                 types[j] = llvm_type(inst->attrs[j]->data_type);
             LLVMStructSetBody(llvm_type(inst), types, count, 0);
+            break;
+        }
+        case SPEC: {
+            // { i32 tag, [n x word] room }: the room fits the biggest case, and
+            // its word is the strictest alignment of the cases, so any case
+            // read from it sits on a good address
+            //     circle(f32) 4 bytes, rect(f32, f32) 8 bytes  ->  [2 x i32]
+            TargetData data = LLVMGetModuleDataLayout(mod);
+            unsigned long long size = 0;
+            unsigned align = 1;
+            for (int j = 0; j < inst->attrs_count; j++) {
+                TypeRef one = llvm_type(inst->attrs[j]);
+                unsigned long long bytes = LLVMABISizeOfType(data, one);
+                unsigned need = LLVMABIAlignmentOfType(data, one);
+                if (bytes > size)
+                    size = bytes;
+                if (need > align)
+                    align = need;
+            }
+            TypeRef word = LLVMIntTypeInContext(ctx, align * 8);
+            TypeRef room = LLVMArrayType(word, (size + align - 1) / align);
+            TypeRef types[] = { LLVMInt32TypeInContext(ctx), room };
+            LLVMStructSetBody(llvm_type(inst), types, 2, 0);
             break;
         }
         case FN_DEC: {
@@ -5564,6 +5872,15 @@ char *ucg_text(void) {
             fprintf(out, "struct %s(%s)\n", inst->name, attrs);
             break;
         }
+        case SPEC: {
+            char *cases = "";
+            for (int j = 0; j < inst->attrs_count; j++) {
+                char *sep = j ? ", " : "";
+                cases = fmt("%s%s%s", cases, sep, inst->attrs[j]->name);
+            }
+            fprintf(out, "spec %s(%s)\n", inst->name, cases);
+            break;
+        }
         case FN_DEC: case PROTO: {
             char *params = "";
             for (int j = 0; j < inst->params_count; j++) {
@@ -5765,7 +6082,7 @@ void fucg(ioFile out, Ucg *ucg) {
     switch (ucg->type) { // clang-format off
     case VOID:   fputs("void", out); return;
     case FLOAT:  fprintf(out, "f%d", ucg->bits); return;
-    case STRUCT: fputs(ucg->name, out); return;
+    case STRUCT: case SPEC: fputs(ucg->name, out); return;
     case REF:    fputc('&', out); fucg(out, ucg->to_ref); return;
     case INT:    fprintf(out, "%c%d", ucg->is_uint ? 'u' : 'i', ucg->bits); return;
     // clang-format on

@@ -338,7 +338,7 @@ at test.ura:5:11
   |
 5 |     match a:
   |           ^
-help: match works on integers and enums
+help: match works on integers, enums and specs
 aborting due to 1 error
 ```
 ```status
@@ -1416,6 +1416,257 @@ at test.ura:5:14
 5 |     for i in x:
   |              ^
 help: add it, like: operator in (value &i32, i &i32, x &i32) bool:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 101 — spec: build each case, pass and return one, sizeof is tag + room
+
+```stdout
+```
+```stderr
+```
+```status
+12
+```
+
+## 102 — spec: a spec inside a spec, room sized and aligned by the biggest case
+
+```stdout
+```
+```stderr
+```
+```status
+32
+```
+
+## 103 — spec: a case with data built without its values
+
+```stdout
+```
+```stderr
+error: 'circle' holds 1 value, found 0
+at test.ura:7:22
+  |
+7 |     a Shape = Shape::circle
+  |                      ^^^^^^
+help: write them all, like: Shape::circle(...)
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 104 — spec: a case that does not exist
+
+```stdout
+```
+```stderr
+error: 'Shape' has no case 'square'
+at test.ura:7:22
+  |
+7 |     a Shape = Shape::square(1.0)
+  |                      ^^^^^^
+help: add it: spec Shape: square
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 105 — spec: a case built with too few values
+
+```stdout
+```
+```stderr
+error: 'rect' holds 2 values, found 1
+at test.ura:7:22
+  |
+7 |     a Shape = Shape::rect(1.0)
+  |                      ^^^^
+help: write them all, like: Shape::rect(...)
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 106 — spec: match names the data of each case, area of three shapes
+
+```stdout
+12.560000 12.000000 0.000000
+```
+```stderr
+```
+```status
+0
+```
+
+## 107 — spec: a name writes into the value, match on a call, default, cases with no names
+
+```stdout
+grown 3.000000
+rect 3.000000 2.000000
+```
+```stderr
+```
+```status
+13
+```
+
+## 108 — spec: a match that leaves a case out
+
+```stdout
+```
+```stderr
+error: 'empty' of 'Shape' is not handled
+at test.ura:8:5
+  |
+8 |     match s:
+  |     ^^^^^
+help: add case empty: or default:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 109 — spec: a match on a case that does not exist
+
+```stdout
+```
+```stderr
+error: 'Shape' has no case 'square'
+at test.ura:9:14
+  |
+9 |         case square:
+  |              ^^^^^^
+help: add it: spec Shape: square
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 110 — spec: a match case with too few names
+
+```stdout
+```
+```stderr
+error: 'rect' holds 2 values, found 1
+at test.ura:9:14
+  |
+9 |         case rect(w):
+  |              ^^^^
+help: write them all, like: Shape::rect(...)
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 111 — spec: a match case with a value where a name goes
+
+```stdout
+```
+```stderr
+error: expected a name for the value
+at test.ura:9:21
+  |
+9 |         case circle(5):
+  |                     ^
+help: like: case circle(x):
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 112 — spec: a find that returns some(at) or none instead of a null
+
+```stdout
+found 30 at 2
+99 is not there
+```
+```stderr
+```
+```status
+0
+```
+
+## 113 — spec: a parse that returns ok(value) or error(text), the error passed up by hand
+
+```stdout
+42 + 8 = 50
+error: '4x' is not a number
+total 50
+```
+```stderr
+```
+```status
+0
+```
+
+## 114 — spec: two cases with names in one branch
+
+```stdout
+```
+```stderr
+error: a case with names must be alone in its branch
+at test.ura:9:14
+  |
+9 |         case circle(r), rect(w, h):
+  |              ^^^^^^
+help: give it its own branch: case circle(...):
+error: a case with names must be alone in its branch
+at test.ura:9:25
+  |
+9 |         case circle(r), rect(w, h):
+  |                         ^^^^
+help: give it its own branch: case rect(...):
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 115 — spec: an Error with a String message in a case, cleaned when the value goes
+
+```stdout
+'42' -> age 42
+'' -> error 1: empty
+'4x' -> error 2: not a number
+'200' -> error 3: too old
+```
+```stderr
+```
+```status
+0
+```
+
+## 116 — spec: reassign cleans the old case, a spec inside a spec, temporaries in a match
+
+```stdout
+```
+```stderr
+```
+```status
+107
+```
+
+## 117 — spec: copying a spec whose case needs a clean
+
+```stdout
+```
+```stderr
+error: 'Age' can't be copied: a case holds something that needs a clean
+at test.ura:12:13
+   |
+12 |     b Age = a
+   |             ^
+help: move it (return it, or pass it straight on), or take it as &Age
 aborting due to 1 error
 ```
 ```status

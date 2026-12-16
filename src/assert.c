@@ -133,6 +133,10 @@ void assert_copy(Node *value, Node *type) {
     Token *token = value->token;
     char *msg = "'%T' can't be copied: it has operator clean and no operator =";
     char *fix = "define operator = (left &%T, right &%T), or take it as &%T";
+    if (type->token->type == SPEC) {
+        msg = "'%T' can't be copied: a case holds something that needs a clean";
+        fix = "move it (return it, or pass it straight on), or take it as &%T";
+    }
     assert_error(token, fmt(msg, type), fmt(fix, type, type, type));
 }
 
@@ -399,6 +403,57 @@ bool assert_struct(Node *node) {
     return assert_error(token, fmt("'%T' has no attributes", type), NULL);
 }
 
+// Shape::nope, or Shape::circle with the wrong number of values. In a match
+// the names can be left out: case rect: takes a rect and reads nothing
+bool assert_case(Node *node, Node *spec, bool is_match) {
+    Token *token = node->token;
+    char *owner = spec->token->name;
+    Node *found = node->declared;
+    if (found == NULL) {
+        char *msg = fmt("'%s' has no case '%s'", owner, token->name);
+        char *fix = fmt("add it: spec %s: %s", owner, token->name);
+        return assert_error(token, msg, fix);
+    }
+    int want = found->params_count;
+    int got = node->children_count;
+    bool is_skipped = is_match && got == 0;
+    bool ok = got == want || is_skipped;
+    if (ok)
+        return true;
+    char *plural = "s";
+    if (want == 1)
+        plural = "";
+    char *form = "'%s' holds %d value%s, found %d";
+    char *msg = fmt(form, token->name, want, plural, got);
+    char *fix = fmt("write them all, like: %s::%s(...)", owner, token->name);
+    return assert_error(token, msg, fix);
+}
+
+// A match on a spec takes every case, or has a default:
+//
+//     match s:                         error: 'empty' of 'Shape' is not handled
+//         case circle(r): ...          help: add case empty: or default:
+//         case rect(w, h): ...
+void assert_cases(Node *node, Node *spec) {
+    int count = node->children_count;
+    bool has_default = count && node->children[count - 1]->token->type == DEFAULT;
+    if (has_default)
+        return;
+    for (int i = 0; i < spec->children_count; i++) {
+        Node *one = spec->children[i];
+        bool is_taken = false;
+        for (int j = 0; j < node->children_count; j++) {
+            Node *branch = node->children[j];
+            for (int k = 0; k < branch->params_count; k++)
+                is_taken = is_taken || branch->params[k]->declared == one;
+        }
+        char *name = one->token->name;
+        char *msg = fmt("'%s' of '%s' is not handled", name, spec->token->name);
+        char *fix = fmt("add case %s: or default:", name);
+        assert_true(is_taken, node->token, msg, fix);
+    }
+}
+
 // p.z or {z: 1} on a struct with no z
 bool assert_attr(Node *decl, Token *name, Node *attr) {
     char *owner = decl->token->name;
@@ -521,11 +576,11 @@ bool assert_address(Node *node) {
 
 bool assert_match(Node *node) {
     Node *subject = node->left->value_type;
-    bool is_known = subject && includes(subject->token->type, INT, ENUM, NULL);
+    bool is_known = subject && includes(subject->token->type, INT, ENUM, SPEC, NULL);
     bool ok = is_known || subject == NULL;
     if (!ok) {
         Token *token = node->left->token;
-        char *fix = "match works on integers and enums";
+        char *fix = "match works on integers, enums and specs";
         assert_error(token, fmt("can't match on '%T'", subject), fix);
     }
     return ok;
@@ -703,7 +758,7 @@ void ura_assert(Node *node) {
         }
         break;
     }
-    case STRUCT_VALUE: {
+    case STRUCT_VALUE: case SPEC_VALUE: {
         // no struct type came from the place:  n i32 = {x: 1}
         if (node->value_type == NULL) {
             char *msg = "a struct value needs a type here";
@@ -762,6 +817,9 @@ void ura_assert(Node *node) {
         ura_assert(node->left);
         Node *subject = node->left->value_type;
         bool is_known = subject && includes(subject->token->type, INT, ENUM, NULL);
+        bool is_spec = subject && subject->token->type == SPEC;
+        if (is_spec)
+            assert_cases(node, subject->declared);
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++) {
             Node *branch = node->children[i];
@@ -770,7 +828,7 @@ void ura_assert(Node *node) {
             char *fix = "move it below the cases";
             char *msg = "'default' must be the last branch";
             assert_true(ok, branch->token, msg, fix);
-            for (int j = 0; j < branch->params_count; j++) {
+            for (int j = 0; !is_spec && j < branch->params_count; j++) {
                 ura_assert(branch->params[j]);
                 if (is_known)
                     assert_type(branch->params[j], subject);

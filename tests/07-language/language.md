@@ -102,6 +102,23 @@
 - 098 — enum: match over an enum inside a function
 - 099 — loop: for without a loop variable
 - 100 — loop: for over a non-iterable
+- 101 — spec: build each case, pass and return one, sizeof is tag + room
+- 102 — spec: a spec inside a spec, room sized and aligned by the biggest case
+- 103 — spec: a case with data built without its values
+- 104 — spec: a case that does not exist
+- 105 — spec: a case built with too few values
+- 106 — spec: match names the data of each case, area of three shapes
+- 107 — spec: a name writes into the value, match on a call, default, cases with no names
+- 108 — spec: a match that leaves a case out
+- 109 — spec: a match on a case that does not exist
+- 110 — spec: a match case with too few names
+- 111 — spec: a match case with a value where a name goes
+- 112 — spec: a find that returns some(at) or none instead of a null
+- 113 — spec: a parse that returns ok(value) or error(text), the error passed up by hand
+- 114 — spec: two cases with names in one branch
+- 115 — spec: an Error with a String message in a case, cleaned when the value goes
+- 116 — spec: reassign cleans the old case, a spec inside a spec, temporaries in a match
+- 117 — spec: copying a spec whose case needs a clean
 
 ---
 
@@ -2555,6 +2572,472 @@ fn main() i32:
     x i32 = 5
     for i in x:
         io::out($"{i}")
+    return 0
+```
+
+---
+
+## 101 — spec: build each case, pass and return one, sizeof is tag + room
+
+```ura
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn keep(s Shape) Shape:
+    return s
+
+fn main() i32:
+    a Shape = Shape::circle(2.0)
+    b Shape = keep(Shape::rect(3.0, 4.0))
+    c Shape = Shape::empty
+    return sizeof(Shape) as i32
+```
+
+---
+
+## 102 — spec: a spec inside a spec, room sized and aligned by the biggest case
+
+```ura
+spec Inner:
+    num(n i64)
+    none
+
+spec Outer:
+    wrap(i Inner, tag i8)
+    other(x f64)
+
+fn main() i32:
+    o Outer = Outer::wrap(Inner::num(5), 3)
+    return sizeof(Outer) as i32
+```
+
+---
+
+## 103 — spec: a case with data built without its values
+
+```ura
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn main() i32:
+    a Shape = Shape::circle
+    return 0
+```
+
+---
+
+## 104 — spec: a case that does not exist
+
+```ura
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn main() i32:
+    a Shape = Shape::square(1.0)
+    return 0
+```
+
+---
+
+## 105 — spec: a case built with too few values
+
+```ura
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn main() i32:
+    a Shape = Shape::rect(1.0)
+    return 0
+```
+
+---
+
+## 106 — spec: match names the data of each case, area of three shapes
+
+```ura
+use "@/core"
+
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn area(s Shape) f32:
+    match s:
+        case circle(r):
+            return 3.14 * r * r
+        case rect(w, h):
+            return w * h
+        case empty:
+            return 0.0
+
+fn main() i32:
+    a Shape = Shape::circle(2.0)
+    b Shape = Shape::rect(3.0, 4.0)
+    c Shape = Shape::empty
+    io::out($"{area(a)} {area(b)} {area(c)}\n")
+    return 0
+```
+
+---
+
+## 107 — spec: a name writes into the value, match on a call, default, cases with no names
+
+```ura
+proto printf(fmt i8[], ...) i32
+
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn make(n i32) Shape:
+    if n == 0:
+        return Shape::empty
+    return Shape::rect(n as f32, 2.0)
+
+fn grow(s &Shape):
+    match s:
+        case circle(r):
+            r = r * 2.0
+        default:
+            printf("not a circle\n")
+
+fn main() i32:
+    a Shape = Shape::circle(1.5)
+    grow(&a)
+    match a:
+        case circle(r):
+            printf("grown %f\n", r as f64)
+        case rect, empty:
+            printf("other\n")
+    match make(3):
+        case rect(w, h):
+            printf("rect %f %f\n", w as f64, h as f64)
+        case circle, empty:
+            printf("no\n")
+    count i32 = 0
+    i i32 = 0
+    while i < 4:
+        match make(i):
+            case empty:
+                count += 10
+            default:
+                count += 1
+        i += 1
+    return count
+```
+
+---
+
+## 108 — spec: a match that leaves a case out
+
+```ura
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn main() i32:
+    s Shape = Shape::empty
+    match s:
+        case circle(r):
+            return 1
+        case rect(w, h):
+            return 2
+    return 0
+```
+
+---
+
+## 109 — spec: a match on a case that does not exist
+
+```ura
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn main() i32:
+    s Shape = Shape::empty
+    match s:
+        case square:
+            return 1
+        default:
+            return 2
+    return 0
+```
+
+---
+
+## 110 — spec: a match case with too few names
+
+```ura
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn main() i32:
+    s Shape = Shape::empty
+    match s:
+        case rect(w):
+            return 1
+        default:
+            return 2
+    return 0
+```
+
+---
+
+## 111 — spec: a match case with a value where a name goes
+
+```ura
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn main() i32:
+    s Shape = Shape::empty
+    match s:
+        case circle(5):
+            return 1
+        default:
+            return 2
+    return 0
+```
+
+---
+
+## 112 — spec: a find that returns some(at) or none instead of a null
+
+```ura
+// stdout: found 30 at 2
+// stdout: 99 is not there
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+// no null: "maybe a number" is a spec
+spec MaybeIndex:
+    some(at i32)
+    none
+
+fn find(list i32[], size i32, wanted i32) MaybeIndex:
+    i i32 = 0
+    while i < size:
+        if list[i] == wanted:
+            return MaybeIndex::some(i)
+        i += 1
+    return MaybeIndex::none
+
+fn main() i32:
+    list i32[] = [10, 20, 30, 40]
+    match find(list, 4, 30):
+        case some(at):
+            printf("found %d at %d\n", list[at], at)
+        case none:
+            printf("not there\n")
+    match find(list, 4, 99):
+        case some(at):
+            printf("found at %d\n", at)
+        case none:
+            printf("99 is not there\n")
+    return 0
+```
+
+---
+
+## 113 — spec: a parse that returns ok(value) or error(text), the error passed up by hand
+
+```ura
+// stdout: 42 + 8 = 50
+// stdout: error: '4x' is not a number
+// stdout: total 50
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+// an error is a value: the caller must match it to reach the number
+spec Parsed:
+    ok(value i32)
+    error(text i8[])
+
+fn parse(text i8[]) Parsed:
+    value i32 = 0
+    i i32 = 0
+    while text[i] != '\0':
+        c char = text[i]
+        if c < '0' or c > '9':
+            return Parsed::error(text)
+        value = value * 10 + (c - '0') as i32
+        i += 1
+    return Parsed::ok(value)
+
+// passes an error up by hand (later: ? does it in one character)
+fn add(a i8[], b i8[]) Parsed:
+    left i32 = 0
+    match parse(a):
+        case ok(value):
+            left = value
+        case error(text):
+            return Parsed::error(text)
+    match parse(b):
+        case ok(value):
+            return Parsed::ok(left + value)
+        case error(text):
+            return Parsed::error(text)
+
+fn main() i32:
+    total i32 = 0
+    match add("42", "8"):
+        case ok(value):
+            printf("42 + 8 = %d\n", value)
+            total += value
+        case error(text):
+            printf("error: '%s' is not a number\n", text)
+    match add("1", "4x"):
+        case ok(value):
+            total += value
+        case error(text):
+            printf("error: '%s' is not a number\n", text)
+    printf("total %d\n", total)
+    return 0
+```
+
+---
+
+## 114 — spec: two cases with names in one branch
+
+```ura
+spec Shape:
+    circle(radius f32)
+    rect(w f32, h f32)
+    empty
+
+fn main() i32:
+    s Shape = Shape::empty
+    match s:
+        case circle(r), rect(w, h):
+            return 1
+        default:
+            return 2
+    return 0
+```
+
+---
+
+## 115 — spec: an Error with a String message in a case, cleaned when the value goes
+
+```ura
+use "@/core"
+
+struct Error:
+    code i32
+    message String
+
+spec Age:
+    ok(value i32)
+    error(e Error)
+
+fn parse_age(text i8[]) Age:
+    if text[0] == '\0':
+        return Age::error({code: 1, message: "empty"})
+    value i32 = 0
+    i i32 = 0
+    while text[i] != '\0':
+        c char = text[i]
+        if c < '0' or c > '9':
+            return Age::error({code: 2, message: "not a number"})
+        value = value * 10 + (c - '0') as i32
+        i += 1
+    if value > 150:
+        return Age::error({code: 3, message: "too old"})
+    return Age::ok(value)
+
+fn show(text i8[]):
+    match parse_age(text):
+        case ok(value):
+            io::out($"'{text}' -> age {value}\n")
+        case error(e):
+            io::out($"'{text}' -> error {e.code}: {e.message}\n")
+
+fn main() i32:
+    show("42")
+    show("")
+    show("4x")
+    show("200")
+    return 0
+```
+
+---
+
+## 116 — spec: reassign cleans the old case, a spec inside a spec, temporaries in a match
+
+```ura
+use "@/core"
+
+struct Error:
+    code i32
+    message String
+
+spec Age:
+    ok(value i32)
+    error(e Error)
+
+spec Twice:
+    one(a Age)
+    two(a Age, b Age)
+    nothing
+
+fn bad(text i8[]) Age:
+    return Age::error({code: 7, message: text})
+
+fn keep(a Age) i32:
+    match a:
+        case ok(v):
+            return v
+        case error(e):
+            return e.code
+
+fn main() i32:
+    a Age = bad("first")
+    a = bad("second")
+    a = Age::ok(3)
+    total i32 = keep(bad("third"))
+    t Twice = Twice::two(bad("x"), Age::ok(5))
+    match t:
+        case two(x, y):
+            total += keep(Age::ok(100))
+        default:
+            total += 0
+    return total
+```
+
+---
+
+## 117 — spec: copying a spec whose case needs a clean
+
+```ura
+use "@/core"
+
+struct Error:
+    message String
+
+spec Age:
+    ok(value i32)
+    error(e Error)
+
+fn main() i32:
+    a Age = Age::ok(1)
+    b Age = a
     return 0
 ```
 
