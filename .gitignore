@@ -22,3 +22,7 @@ _extension/out/
 *.vsix
 # Claude Code's machine-local settings (permissions, paths)
 .claude/settings.local.json
+
+# scratch output of src/main.ura and leftovers from package tests
+src/main.ast
+/ura.lock
