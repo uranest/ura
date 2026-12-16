@@ -6,26 +6,36 @@ proto free(ptr i8[])
 proto strlen(s i8[]) u64
 proto memcpy(dest i8[], source i8[], size u64) i8[]
 
-struct String:
-    data i8[]
-    size u64
+struct String from Array<char>:
+    fn push(letter char):
+        if self.size + 2 > self.room:
+            self.reserve(self.room * 2 + 2)
+        self.data[self.size] = letter
+        self.size += 1
 
-// text to String
+    fn pop():
+        if self.size == 0:
+            return
+        self.size -= 1
+        self.data[self.size] = 0 as char
+
 operator = (left &String, right i8[]):
-    left.size = strlen(right)
-    left.data = calloc(left.size + 1, 1)
-    memcpy(left.data, right, left.size + 1)
+    left.clear()
+    count i32 = strlen(right) as i32
+    i i32 = 0
+    while i < count:
+        left.push(right[i] as char)
+        i += 1
 
-// copy of a String
 operator = (left &String, right &String):
-    left = right.data
+    left.clear()
+    i i32 = 0
+    while i < right.size:
+        left.push(right.data[i])
+        i += 1
 
-operator clean (value &String):
-    free(value.data)
-
-// String to text
 operator $ (value &String) i8[]:
-    return value.data
+    return value.data as i8[]
 
 mod io:
     fn out(text i8[]):
@@ -66,7 +76,6 @@ operator $ (value &i128) String:
         if rest == 0: break
     return reversed(digits, count, value < 0)
 
-// LLVM 12 can't divide 256 bits, so the number is cut into 8 pieces of 32 bits
 fn pieces(words u32[], negative bool) String:
     digits i8[] = malloc(80)
     count i32 = 0

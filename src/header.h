@@ -304,7 +304,8 @@ enum Flag {
     NAME(MACRO_DEPENDENCY) \
     NAME(MACRO_URL) NAME(MACRO_PATH) NAME(MACRO_CMD) \
     /*  built-ins  */ \
-    NAME(SIZEOF) NAME(TYPEOF) NAME(CLEAN) NAME(HOLD) NAME(COPY) NAME(IS_ZERO) \
+    NAME(SIZEOF) NAME(TYPEOF) NAME(CLEAN) NAME(HOLD) NAME(CAPTURE) NAME(COPY) \
+    NAME(IS_ZERO) \
     NAME(STACK_ALLOC) NAME(HEAP_ALLOC) NAME(MEMCPY) NAME(FREE) \
     /*  keywords and program info  */ \
 	NAME(CAST) NAME(FROM) NAME(AND_LIT) NAME(OR_LIT) NAME(SELF) NAME(FOR) \
@@ -485,7 +486,6 @@ struct Node {
     expand(Node *, children);
     expand(Node *, params);
     expand(Node *, cleans);
-    expand(Node *, captures);
 };
 
 struct GlobalUra {
@@ -499,6 +499,8 @@ struct GlobalUra {
 
     expand(Node *, scopes);
     expand(Node *, holds);
+    expand(Node *, captures);
+    expand(char *, locks);
     Node *scope;
     expand(Node *, templates);
     expand(char *, instances);
@@ -622,18 +624,22 @@ bool ura_use_path(char *name);
 char *ast_text(void);
 char *dirname2(char *path);
 char *file_stem(char *path);
+char *find_lock(char *name);
 char *fmt(char *pattern, ...);
 char *format_of(Node *type);
 char *getcwd2(void);
 char *home2(void);
 char *llvm_text(void);
 char *macro_text(Node *node);
+char *newest_tag(char *dir, char *version);
 char *realpath2(char *path);
 char *relative_path(ucgFile *file);
+char *shell_line(char *cmd);
 char *to_string(Type type);
 char *ucg_text(void);
 char **readdir2(char *path);
 char type_char(Token *token);
+int capture_from(Node **list, Node *fn);
 int find_dots(int at);
 int find_struct(char *name);
 int find_type_at(void);
@@ -691,8 +697,10 @@ void parse_macro(int at);
 void parse_params(Node *node);
 void parse_template(int at);
 void pcode(char *text);
+void phelp(char *text);
 void ptitle(char *title);
 void pword(char *word, int size);
+void read_lock(char *path);
 void remove2(char *path);
 void replace_tokens(int at, int end, Token **items, int count);
 void save(char *ext, char *text);
@@ -703,10 +711,13 @@ void ucg_end(Ucg *fn);
 void ucg_report_errors(void);
 void ura_analyze(Node *node);
 void ura_codegen(Node *node);
+void ura_deps(char *cmd, char **args, int count);
+void ura_install(char *name, char *url, char *version);
 void ura_normalize(Node *node);
 void ura_output(int flag, char *title, char *(* make)(void), bool is_code);
 void ura_parse(void);
 void write_file(char *path, char *text);
+void write_lock(char *name, char *line);
 bool assert_access(Node *node);
 bool assert_address(Node *node);
 bool assert_attr(Node *node, Node *attr);

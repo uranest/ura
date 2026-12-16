@@ -4,6 +4,7 @@
 
 - 001 — lexer: an index with nothing in it
 - 002 — struct: destructor must return void
+- 003 — call: a & param needs &x
 
 ---
 
@@ -36,5 +37,19 @@ fn main() i32:
     b Box
     b.value = 1
     return 0
+```
+
+---
+
+## 003 — call: a & param needs &x
+
+```ura
+fn foo(v &i32):
+    v = 1
+
+fn main() i32:
+    a i32 = 0
+    foo(a)
+    return a
 ```
 

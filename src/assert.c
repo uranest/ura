@@ -1,6 +1,18 @@
 #include "./header.h"
 
 // ASSERTS
+// Every error of the compiler is made in this file. Two kinds of code:
+//
+//     assert_*      small checks, called from analyze and from ura_assert
+//     ura_assert    one walk over the tree after analyze (bottom of file)
+//
+// An error never stops the compiler: it goes on a list and we keep going,
+// so one run shows every error. main prints the list after the pass.
+//
+// Every assert_* returns false on an error, so a caller can write:
+//
+//     if (bad)
+//         return assert_error(token, "can't do that", "do this instead");
 bool assert_error_at(ucgFile *file, int s, int e, char *msg, char *fix) {
     ucg_add(file, s, e, msg);
     if (fix)
@@ -42,6 +54,17 @@ void assert_unexpected(Token *token) {
     assert_error_at(file, s, e, fmt("unexpected '%.*s'", e - s, file->buff + s), NULL);
 }
 
+// Does a number written in the code fit in its type?
+//
+//     x u8 = 300      error: 300 doesn't fit in u8
+//                     help: u8 goes from 0 to 255
+//     x i8 = -128     ok: a minus side goes one further than the plus side
+//
+//     type   bits used   max      min
+//     u8     8           255      0
+//     i8     7 (sign)    127      -128
+//
+// Types over 64 bits are not checked: the number would not fit in C.
 void assert_fit(Node *literal, Node *type) {
     Token *token = literal->token;
     Token *kind = type->token;
@@ -72,8 +95,18 @@ void assert_type(Node *value, Node *expected) {
     bool is_void = expected && is_call && value->declared->ret_type == NULL;
     if (is_void)
         assert_error(token, fmt("expected '%T', found 'void'", expected), NULL);
-    else if (!same_type(found, expected))
-        assert_error(token, fmt("expected '%T', found '%T'", expected, found), NULL);
+    else if (!same_type(found, expected)) {
+        // fn foo(v &i32) called as foo(a): the types are one & apart,
+        // so tell the user to write foo(&a)
+        char *fix = NULL;
+        bool is_ref = expected && expected->token->type == REF;
+        bool is_id = value->token->type == ID;
+        bool cond0 = is_ref && is_id && same_type(found, expected->data_type);
+        if (cond0)
+            fix = fmt("pass its address: &%s", token->name);
+        char *msg = fmt("expected '%T', found '%T'", expected, found);
+        assert_error(token, msg, fix);
+    }
 }
 
 void assert_operation(Node *node) {
@@ -213,6 +246,20 @@ bool assert_unary(Node *node) {
     return ok || assert_error(token, msg, NULL);
 }
 
+// Is this name already declared in the same scope, above it?
+//
+//     fn add(a i32, b i32) i32:
+//         a i32 = 5         error: 'a' is already declared (a param)
+//                           help: use a = 5
+//
+// We walk the params first, then the children, and stop at the node
+// itself: only the names above it can clash.
+//
+// Functions are different: two "add" are fine when the params differ.
+//
+//     fn add(a i32) i32       ok
+//     fn add(a f32) f32       ok, other params
+//     fn add(a i32) i64       error: same params, only the return differs
 void assert_unique(Node *node) {
     Token *token = node->token;
     Node *scope = ura.tree;
@@ -255,6 +302,7 @@ void assert_unique(Node *node) {
         bool cond3 = cond1 || cond2;
         if (cond3)
             msg = "'%s' can't be overloaded on its return type";
+        // "a i32 = 5": take the "= 5" from the rest of the line for the help
         char *rest = token->file->buff + token->e;
         rest = fmt("%.*s", (int)strcspn(rest, "\n"), rest);
         char *value = strchr(rest, '=');
@@ -267,6 +315,14 @@ void assert_unique(Node *node) {
     }
 }
 
+// struct child from parent: is parent a real struct, and no loop?
+//
+//     struct A from A        error: 'A' can't inherit itself
+//     struct A from B        walk up from B: B -> C -> A
+//     struct B from C        we meet A again, so it is a loop:
+//     struct C from A        error: 'A' can't inherit itself through 'B'
+//
+// head is the token index of the parent struct, -1 when there is none.
 bool assert_parent(Token *parent, Token *child, int head) {
     bool is_self = strcmp2(parent->name, child->name);
     char *name = NULL;
@@ -292,6 +348,14 @@ bool assert_parent(Token *parent, Token *child, int head) {
     return ok || assert_error(parent, msg, NULL);
 }
 
+// Does outer hold inner, by value, at any depth?
+//
+//     struct A:          A holds B, B holds A:
+//         b B            the size of A needs the size of A. No end.
+//     struct B:
+//         a A            a &A or an A[] is fine: a pointer has a fixed size
+//
+// seen keeps the structs we already opened, so A -> B -> B -> ... stops.
 bool holds_struct(Node *seen, Node *outer, Node *inner) {
     for (int i = 0; i < outer->children_count; i++) {
         Node *attr = outer->children[i];
@@ -356,6 +420,17 @@ bool assert_receiver(Node *node) {
     return assert_error(token, fmt("'%T' has no methods", type->data_type), NULL);
 }
 
+// Checks a call after find_fn. scope is the struct or mod named before ::
+//
+//     Vec::push(1)       push is a method, it needs a value: v.push(1)
+//     v.make()           make is 'pub fn' (static): Vec::make()
+//     v.nope()           Vec has no method 'nope'
+//     math::nope()       math has no function 'nope'
+//     nope()             undeclared function 'nope'
+//     add(1)             'add' expects 2 arguments, found 1
+//
+// A method call has the receiver as argument 0: v.push(1) is push(v, 1).
+// self takes it out of the counts, so the user sees the numbers they wrote.
 bool assert_call(Node *node, Node *scope) {
     Token *token = node->token;
     int self = 0;
@@ -425,6 +500,12 @@ bool assert_access(Node *node) {
     return true;
 }
 
+// &x needs something that lives in memory:
+//
+//     &a   &a[0]   &p.x   &v.get()     ok
+//     &5   &(a + b)   &make()          error: no memory to point at
+//
+// A method call is let through, a plain call is not.
 bool assert_address(Node *node) {
     Token *token = node->token;
     Type type = node->left->token->type;
@@ -450,6 +531,12 @@ bool assert_match(Node *node) {
     return ok;
 }
 
+// An if used as a value:
+//
+//     x i32 = if a: 1 elif b: 2 else: 3
+//
+// It needs an else (or x has no value when all tests fail), every branch
+// must give a value, and all values have the type of the first one.
 bool assert_value_if(Node *node) {
     Token *token = node->token;
     Node *last = node;
@@ -475,6 +562,16 @@ bool assert_value_if(Node *node) {
     return ok;
 }
 
+// The checks that need the whole tree analyzed first. One walk, top down:
+//
+//     fn main() i32:            unique name? 'pub' only in a struct?
+//         x u8 = 300            unique? fits in u8?
+//         if x > 2:             cond is a bool?
+//             return x          type is the return type of main?
+//         foo(x)                every arg has the type of its param?
+//
+// The scopes are entered again like in analyze, so assert_unique and
+// find_scope see the same scope stack.
 void ura_assert(Node *node) {
     Token *token = node->token;
     Type kind = token->type;
@@ -599,6 +696,7 @@ void ura_assert(Node *node) {
         bool cond6 = kind == ASSIGN && node->value_type;
         if (cond6) {
             Node *want = node->left->value_type;
+            // r = &b moves the ref r: the right side must be a &T too
             if (token->is_rebind)
                 want = node->left->declared->value_type;
             assert_type(node->right, want);

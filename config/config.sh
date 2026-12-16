@@ -42,6 +42,20 @@ _ura_prompt_path() {
     esac
 }
 
+# make dev: every folder of ura-libs/ is a package, ~/.ura/deps/<name> points at it
+_ura_link_libs() {
+    local lib name link
+    for lib in "$URA_REPO"/ura-libs/*/; do
+        [ -d "$lib" ] || continue
+        name=$(basename "$lib")
+        link="$HOME/.ura/deps/$name"
+        [ -d "$link" ] && [ ! -L "$link" ] && continue
+        mkdir -p "$HOME/.ura/deps"
+        ln -sfn "${lib%/}" "$link"
+    done
+}
+[ -n "$URA_LANG_DEV" ] && _ura_link_libs
+
 # bin/ on PATH, so `ura` is callable by name (once, even when re-sourced)
 URA_BIN_DIR="$(cd "$URA_ROOT/.." && pwd)/bin"
 case ":$PATH:" in

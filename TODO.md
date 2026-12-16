@@ -186,7 +186,7 @@ projects and dependencies (decided 2026-11-28): Cargo's model, in ura syntax
     - ura main.ura [flags]         one file, no project needed: flags on the command line
     - ura build [-release] [flags] the project: the profile's flags, plus the ones given
     - ura init <name>              creates ura.conf and main.ura
-    - ura install <name> [url]     no url: github.com/ura-computing/ura-<name>, newest tag; writes the @dep line
+    - ura install <name> [url]     no url: github.com/uranest/<name>, newest tag; writes the @dep line
     - ura update [name]            newest compatible tag; ura why <name>: prints the chain (main -> http 0.2 -> core 0.2)
     rules
     - compatible versions (same major; for 0.x the same minor) share one copy, the highest:
@@ -308,7 +308,7 @@ projects
   4. force push + tags, everyone re-clones (confirm in full sentences right before)
   before that: bin/ and src/main in .gitignore + git rm --cached (each build adds ~2 MB to history)
 - versions 0.x.y until production, then 1.0.0; license: MIT (or change it?)
-- ura-computing -> ura-ecosystem
+- ura-computing -> uranest (done: github.com/uranest/ura)
 - ura grammar in github-linguist (colours .ura on GitHub)
 - VS Code extension in the Marketplace (vsce publish)
 - handle empty file

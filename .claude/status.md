@@ -1,4 +1,4 @@
-# Status (2026-12-15)
+# Status (2026-12-16)
 
 ## Goal
 
@@ -20,13 +20,13 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - All `assert_*` functions are in `src/assert.c`.
 - `$"..."` format strings: built-in types by the compiler, others through `operator $`.
   `char` prints as a letter. `String`, `io::out` / `io::err` and wide integers are in
-  `src/utils.ura`.
+  `ura-libs/core/core.ura`.
 - A struct with no `operator $` prints its attributes; a `&` attribute prints as `&T`.
 - String literals are program data (writable, shared between runs of the same line).
 - `operator []` returns `&T`, so `b[i]` reads and writes.
 - Templates can hold operators that name `Array<T>`; `as` takes any type, arrays too.
 - `clean(x)` cleans one value and clears it. A `for` variable is dropped.
-- `src/utils.ura` has `Array<T>` like `std::vector`: `data`, `size`, `room` (2, 4, 8, ...),
+- `ura-libs/core/core.ura` (`use "@/core"`) has `Array<T>` like `std::vector`: `data`, `size`, `room` (2, 4, 8, ...),
   `push`, `pop`, `clear`, `reserve`, `front`, `back`, `[]`, `for x in`, copy, drops its items.
 - `struct B from A and C:` (steps 1 and 2): `parse_from` is a token pass before parsing.
   It copies each parent body into the child (grandparents first, parent name becomes the
@@ -38,7 +38,8 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - The language word `drop` is now `clean` (`operator clean`, `clean(x)`); C names too
   (`needs_clean`, `codegen_clean`, token `CLEAN`). Pending tests still say `drop`.
 - Local functions (`fn` inside a fn): a call finds them in the enclosing scopes. Parent
-  variables work: `find_declare` records them in `fn->captures` (`capture`); normalize adds
+  variables work: `find_declare` saves a `CAPTURE` node (fn + variable) in `ura.captures`
+  (`capture`, read by `capture_from`); normalize adds
   one hidden `&` PARAM per capture, points the IDs at it, adds `&var` to every call, then moves
   the fn to the top level as `outer.name`. No closures or function values. The user owns the
   risk when the parent cleans or moves a captured value. Tests 057, 186, 187.
@@ -63,10 +64,20 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
   function needs the second call, a "done" flag would fix it).
 - `ucg_inst` numbers the registers (`ucg.numbers`, reset at each `FN_DEC`); `ucg_text`
   only prints.
+- Cleanup (steps 7 and 7b): renames (`set_literal_type`, `convert_args`, `analyze_copy`,
+  `codegen_*`, `has_ref_type`); `Type` and `to_string` come from `TYPE_LIST(NAME)`;
+  `ucg_text` uses the `ucg_words` table; `main` loops the `stages` table for the flags and
+  calls `ura_output` (`ast_text`, `ucg_text`, `llvm_text`); `parse_items` is shared by
+  calls and array literals; `fmt` conversions are switches; `ura_parse` is one pass.
+  Step 8: comments with a small example on the hard functions.
 - LLVM features report: `LLVM_RAPPORT.md`.
 - Compiler crashes from the pending tests are fixed.
 - All suites pass.
 - M7 (core lib: Array, String, io, memory) is parked.
+
+- Libs: `ura-libs/<name>/` holds real files (only `core` for now). `make dev` links each one
+  to `~/.ura/deps/<name>` (`_ura_link_libs` in `config/config.sh`), so `use "@/core"` reads
+  them. Later each folder moves to its own repo with its history. Next: `ura.lock`.
 
 ## Open problems
 
@@ -93,20 +104,12 @@ Deep error checks are for later (features come first).
 
 ## Next
 
-Features first. Most pending tests use `use "@/core"`; the core library symlinks in
-`ura-libs/` point to `~/.ura/deps`, which does not exist here.
+Features first. Most pending tests use `use "@/core"`; `ura-libs/core` now holds the
+first part of it (`Array`, `String`, `io`). `math`, `posix`, `graphics` are still empty.
 
-Now: `from` step 3. A child passes where a parent `&Parent` is wanted (first parent
-only, only behind `&`, exact match wins). Design agreed, waiting for "go":
-- 3a: `parse_from` saves the first parent name in a new Token field `parent`;
-  `is_parent(type, found)` walks that chain; `fits_types` accepts it after no exact match;
-  `convert_args` adds `new_cast` (pointer bitcast).
-- 3b done: dropping a child also calls each parent's `operator clean` (child first, then
-  parent, then grandparent; `find_parent`). Test 097. `from Array<char>` (with `<>`) is not
-  parsed yet: `parse_from` reads only plain names.
-- Why: operators are declared outside the struct, so `struct Text from Array<char>` today
-  gets fields and methods but no `[]`, `=`, `in` or `clean` (leaks 4 bytes in valgrind).
-- Pending 036 (`from` with core `Array`) waits for step 3 and the `core` package.
+Now: `from` steps 1 to 3b are done (parent passes behind `&`, child clean calls the parent
+clean). `from Array<char>` (with `<>`) parses with `use "@/core"`.
+`String` is now `struct String from Array<char>` (own `push`, `pop`, `=`).
 
 Later: `String` inherits from `Array<char>` (`struct String from Array<char>`; needs its
 own push that keeps the trailing 0 for C), then struct literals `{ x: 1 }`.

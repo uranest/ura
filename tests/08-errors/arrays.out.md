@@ -39,3 +39,20 @@ aborting due to 1 error
 1
 ```
 
+## 003 — call: a & param needs &x
+
+```stdout
+```
+```stderr
+error: expected '&i32', found 'i32'
+at test.ura:6:9
+  |
+6 |     foo(a)
+  |         ^
+help: pass its address: &a
+aborting due to 1 error
+```
+```status
+1
+```
+

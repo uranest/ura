@@ -504,6 +504,7 @@ at test.ura:6:7
   |
 6 |     f(a)
   |       ^
+help: pass its address: &a
 aborting due to 1 error
 ```
 ```status
