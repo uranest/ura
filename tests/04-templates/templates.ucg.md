@@ -293,6 +293,12 @@ fn String.back(self &String) i8:
     t8 = load t7
     return t8
 end
+fn String.size(self &String) i32:
+    t0 = load self
+    t1 = attr t0, 1 i32
+    t2 = load t1
+    return t2
+end
 fn String.push(self &String, letter i8) void:
     if:
         t0 = load self
@@ -838,6 +844,12 @@ fn Array<char>.back(self &Array<char>) i8:
     t7 = access t2, t6
     t8 = load t7
     return t8
+end
+fn Array<char>.size(self &Array<char>) i32:
+    t0 = load self
+    t1 = attr t0, 1 i32
+    t2 = load t1
+    return t2
 end
 fn operator=(left &Array<char>, right &Array<char>) void:
     t0 = load left

@@ -10,12 +10,7 @@
 - 021 — heap: operator drop frees the nodes a tree owns
 - 022 — heap: a function fills a heap struct and returns a ref to it
 - 026 — lexer: :: must be followed by a name
-- 027 — operator: operator drop declares a destructor named Vec.drop
 - 029 — operator: calling .drop() yourself is rejected
-- 030 — operator: operator drop beside operator = does not warn
-- 031 — operator: a destructor fires on break and on continue
-- 032 — operator: drop on fall-through: an if block, each iteration, reverse order
-- 033 — operator: a struct drops the structs it owns, at any depth, but not what it borrows
 - 034 — operator: a heap-owning struct: create, deep-copy operator = and drop
 - 035 — operator: a growable string struct: nullable buffer, grow, join and drop
 - 036 — operator: a struct owning heap buffers: deep-copy operator = and drop
@@ -28,8 +23,6 @@
 - 043 — struct: a heap array of structs: new<Room>(N), then free
 - 045 — struct: an unknown type as a parameter, a return type, or an array element
 - 046 — struct: destructor must take no parameters
-- 049 — variable: a global struct is initialised and dropped like a local
-- 050 — variable: a global is dropped on an early return too
 
 ---
 
@@ -154,7 +147,7 @@ struct Tree:
         t.nodes = new<Node>(3)
         return t
 
-operator drop(value &Tree):
+operator clean(value &Tree):
     free<Node>(value.nodes)
     io::out("freed\n")
 
@@ -209,218 +202,21 @@ fn main() i32:
 
 ---
 
-## 027 — operator: operator drop declares a destructor named Vec.drop
-
-```ura
-// stdout: done
-// stdout: dropping 7
-// expect: 0
-use "@/core"
-
-struct Vec:
-    x i32
-
-operator drop(value &Vec):
-    io::out($"dropping {value.x}\n")
-
-fn main() i32:
-    v Vec
-    v.x = 7
-    io::out("done\n")
-    return 0
-```
-
----
-
 ## 029 — operator: calling .drop() yourself is rejected
 
 ```ura
-// error: operator drop runs by itself; write drop(v) to drop early
+// error: operator clean runs by itself; write drop(v) to drop early
 use "@/core"
 
 struct Vec:
     x i32
 
-operator drop(value &Vec):
+operator clean(value &Vec):
     io::out("dropping\n")
 
 fn main() i32:
     v Vec
-    v.drop()
-    return 0
-```
-
----
-
-## 030 — operator: operator drop beside operator = does not warn
-
-```ura
-// stdout: done
-// stdout: drop 5
-// expect: 0
-use "@/core"
-
-struct Vec:
-    x i32
-
-operator =(left &Vec, other &Vec) void:
-    left.x = other.x
-
-operator drop(value &Vec):
-    io::out($"drop {value.x}\n")
-
-fn main() i32:
-    a Vec
-    a.x = 5
-    io::out("done\n")
-    return 0
-```
-
----
-
-## 031 — operator: a destructor fires on break and on continue
-
-```ura
-// stdout: drop 100
-// stdout: drop 101
-// stdout: after break
-// stdout: drop 200
-// stdout: drop 201
-// stdout: after continue
-// expect: 0
-use "@/core"
-
-struct Tag:
-    id i32
-
-    pub fn create(n i32) Tag:
-        t Tag
-        t.id = n
-        return t
-
-operator =(left &Tag, other &Tag) void:
-    left.id = other.id
-
-operator drop(value &Tag):
-    io::out($"drop {value.id}\n")
-
-fn main() i32:
-    i i32 = 0
-    while i < 3:
-        b Tag = Tag::create(100 + i)
-        if i == 1:
-            break
-        i = i + 1
-    io::out("after break\n")
-
-    k i32 = 0
-    while k < 2:
-        c Tag = Tag::create(200 + k)
-        k = k + 1
-        continue
-    io::out("after continue\n")
-    return 0
-```
-
----
-
-## 032 — operator: drop on fall-through: an if block, each iteration, reverse order
-
-```ura
-// stdout: inside
-// stdout: drop 1
-// stdout: after if
-// stdout: drop 10
-// stdout: drop 11
-// stdout: drop 12
-// stdout: after loop
-// stdout: end of main
-// stdout: drop 8
-// stdout: drop 7
-// expect: 0
-use "@/core"
-
-struct Tag:
-    id i32
-
-    pub fn create(n i32) Tag:
-        t Tag
-        t.id = n
-        return t
-
-operator =(left &Tag, other &Tag) void:
-    left.id = other.id
-
-operator drop(value &Tag):
-    io::out($"drop {value.id}\n")
-
-fn main() i32:
-    if 1 < 2:
-        x Tag = Tag::create(1)
-        io::out("inside\n")
-    io::out("after if\n")
-
-    i i32 = 0
-    while i < 3:
-        y Tag = Tag::create(10 + i)
-        i += 1
-    io::out("after loop\n")
-
-    p Tag = Tag::create(7)
-    q Tag = Tag::create(8)
-    io::out("end of main\n")
-    return 0
-```
-
----
-
-## 033 — operator: a struct drops the structs it owns, at any depth, but not what it borrows
-
-```ura
-// stdout: built
-// stdout: drop 1
-// stdout: drop 3
-// stdout: drop 9
-// expect: 0
-use "@/core"
-
-struct Res:
-    id i32
-
-    pub fn create(n i32) Res:
-        r Res
-        r.id = n
-        return r
-
-operator =(left &Res, other &Res) void:
-    left.id = other.id
-
-operator drop(value &Res):
-    if value.id != 0:
-        io::out($"drop {value.id}\n")
-
-struct L3:
-    res Res
-struct L2:
-    inner L3
-
-// Owner declares no destructor of its own — everything below still drops
-struct Owner:
-    mid  L2
-    also Res
-    borrowed &Res
-
-    pub fn create() Owner:
-        o Owner
-        o.mid.inner.res = Res::create(3)
-        o.also          = Res::create(1)
-        return o
-
-fn main() i32:
-    lent Res = Res::create(9)
-    o Owner = Owner::create()
-    o.borrowed = &lent
-    io::out("built\n")
+    v.clean()
     return 0
 ```
 
@@ -444,7 +240,7 @@ struct Buffer:
         b.value = new<char>(64)
         return b
 
-operator drop(value &Buffer):
+operator clean(value &Buffer):
     free<char>(value.value)
 
 operator = (left &Buffer, s char[]) void:
@@ -516,7 +312,7 @@ struct String2:
         cstd::strcat(self.value, str)
         self.count += len
 
-operator drop(value &String2):
+operator clean(value &String2):
     free<char>(value.value)
 
 operator = (left &String2, str char[]) void:
@@ -585,7 +381,7 @@ operator = (left &Hero, other &Hero) void:
     cstd::strcpy(left.name,  other.name)
     cstd::strcpy(left.title, other.title)
 
-operator drop(value &Hero):
+operator clean(value &Hero):
     free<char>(value.name)
     free<char>(value.title)
 
@@ -798,14 +594,14 @@ fn main() i32:
 ## 046 — struct: destructor must take no parameters
 
 ```ura
-// error: Destructor 'drop' takes no parameters; write 'operator drop():'
+// error: Destructor 'drop' takes no parameters; write 'operator clean():'
 use "@/core"
 use "@/posix"
 
 struct Box:
     value i32
 
-operator drop(value &Box, extra i32) void:
+operator clean(value &Box, extra i32) void:
     return
 
 fn main() i32:
@@ -814,81 +610,3 @@ fn main() i32:
     return 0
 ```
 
----
-
-## 049 — variable: a global struct is initialised and dropped like a local
-
-```ura
-// stdout: start 10
-// stdout: after 12
-// stdout: DROP at 12
-// expect: 0
-use "@/core"
-
-struct Counter:
-    hits i32
-
-    pub fn create(n i32) Counter:
-        c Counter
-        c.hits = n
-        return c
-
-    fn bump():
-        self.hits += 1
-
-operator =(left &Counter, other &Counter) void:
-    left.hits = other.hits
-
-operator drop(value &Counter):
-    io::out($"DROP at {value.hits}\n")
-
-tally Counter = Counter::create(10)
-
-fn touch():
-    tally.bump()
-
-fn main() i32:
-    io::out($"start {tally.hits}\n")
-    touch()
-    touch()
-    io::out($"after {tally.hits}\n")
-    return 0
-```
-
----
-
-## 050 — variable: a global is dropped on an early return too
-
-```ura
-// stdout: body
-// stdout: early
-// stdout: DROP 2
-// stdout: DROP 1
-// expect: 0
-use "@/core"
-
-struct Res:
-    id i32
-
-    pub fn create(n i32) Res:
-        r Res
-        r.id = n
-        return r
-
-operator =(left &Res, other &Res) void:
-    left.id = other.id
-
-operator drop(value &Res):
-    io::out($"DROP {value.id}\n")
-
-a Res = Res::create(1)
-b Res = Res::create(2)
-
-fn main() i32:
-    io::out("body\n")
-    if 1 < 2:
-        io::out("early\n")
-        return 0
-    io::out("unreachable\n")
-    return 0
-```

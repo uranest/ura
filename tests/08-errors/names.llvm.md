@@ -139,6 +139,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @String.push(%String* %0, i8 %1) {
 entry:
   %self = alloca %String*, align 8
@@ -897,6 +907,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -1139,6 +1159,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -1903,6 +1933,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -2145,6 +2185,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -2901,6 +2951,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -3143,6 +3203,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -3908,6 +3978,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -4154,6 +4234,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -4931,6 +5021,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -5174,6 +5274,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -5931,6 +6041,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -6176,6 +6296,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -6961,6 +7091,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -7201,6 +7341,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -7937,6 +8087,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -8176,6 +8336,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -8910,6 +9080,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
@@ -9153,6 +9333,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @String.push(%String* %0, i8 %1) {
 entry:
   %self = alloca %String*, align 8
@@ -9887,6 +10077,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -10125,6 +10325,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -10861,6 +11071,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -11099,6 +11319,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -11845,6 +12075,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -12084,6 +12324,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -12820,6 +13070,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -13058,6 +13318,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -13794,6 +14064,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -14032,6 +14312,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -14768,6 +15058,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -15005,6 +15305,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -15739,6 +16049,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -15978,6 +16298,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -16728,6 +17058,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -16973,6 +17313,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -17737,6 +18087,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -17984,6 +18344,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -18742,6 +19112,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -18984,6 +19364,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -19730,6 +20120,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -19972,6 +20372,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -20718,6 +21128,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -20964,6 +21384,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -21724,6 +22154,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -21968,6 +22408,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -22727,6 +23177,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -22969,6 +23429,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -23730,6 +24200,16 @@ entry:
   ret i8 %access6
 }
 
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
+}
+
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {
 entry:
   %left = alloca %"Array<char>"*, align 8
@@ -23974,6 +24454,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @String.size(%String* %0) {
+entry:
+  %self = alloca %String*, align 8
+  store %String* %0, %String** %self, align 8
+  %self1 = load %String*, %String** %self, align 8
+  %attr = getelementptr inbounds %String, %String* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @String.push(%String* %0, i8 %1) {
@@ -24743,6 +25233,16 @@ entry:
   %access = getelementptr inbounds i8, i8* %attr2, i32 %1
   %access6 = load i8, i8* %access, align 1
   ret i8 %access6
+}
+
+define i32 @"Array<char>.size"(%"Array<char>"* %0) {
+entry:
+  %self = alloca %"Array<char>"*, align 8
+  store %"Array<char>"* %0, %"Array<char>"** %self, align 8
+  %self1 = load %"Array<char>"*, %"Array<char>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<char>", %"Array<char>"* %self1, i32 0, i32 1
+  %attr2 = load i32, i32* %attr, align 4
+  ret i32 %attr2
 }
 
 define void @"operator=.5"(%"Array<char>"* %0, %"Array<char>"* %1) {

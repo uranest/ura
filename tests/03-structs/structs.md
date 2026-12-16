@@ -100,6 +100,21 @@
 - 096 — operator: every operator on one struct, and = from an i32 overload
 - 097 — operator: every overloadable operator on one struct
 - 098 — operator: compound bitwise assignment overloads
+- 099 — operator: operator drop declares a destructor named Vec.drop
+- 100 — operator: operator drop beside operator = does not warn
+- 101 — operator: a destructor fires on break and on continue
+- 102 — operator: drop on fall-through: an if block, each iteration, reverse order
+- 103 — operator: a struct drops the structs it owns, at any depth, but not what it borrows
+- 104 — variable: a global struct is initialised and dropped like a local
+- 105 — variable: a global is dropped on an early return too
+- 106 — operator: return unwinds every scope, and keeps the returned local
+- 107 — operator: a temporary is destroyed at the end of its statement
+- 108 — operator: copying a struct with drop needs operator =
+- 109 — operator: passing a struct with drop by value
+- 110 — struct: a plain fn drop() is a normal method, only operator drop runs by itself
+- 111 — operator: drop runs at the end of blocks, on continue, and not on a returned local
+- 112 — struct: from takes attributes and methods of a template, a struct and a grandparent; overrides win
+- 113 — ownership: nested arrays, an Array attribute, reassignment, drop(x), returning an attribute copies
 
 ---
 
@@ -2544,6 +2559,633 @@ fn main() i32:
     io::out($"{f.bits} ")
     f >>= 1
     io::out($"{f.bits}\n")
+    return 0
+```
+
+---
+
+## 099 — operator: operator drop declares a destructor named Vec.drop
+
+```ura
+// stdout: done
+// stdout: dropping 7
+// expect: 0
+use "@/core"
+
+struct Vec:
+    x i32
+
+operator clean(value &Vec):
+    io::out($"dropping {value.x}\n")
+
+fn main() i32:
+    v Vec
+    v.x = 7
+    io::out("done\n")
+    return 0
+```
+
+---
+
+## 100 — operator: operator drop beside operator = does not warn
+
+```ura
+// stdout: done
+// stdout: drop 5
+// expect: 0
+use "@/core"
+
+struct Vec:
+    x i32
+
+operator =(left &Vec, other &Vec) void:
+    left.x = other.x
+
+operator clean(value &Vec):
+    io::out($"drop {value.x}\n")
+
+fn main() i32:
+    a Vec
+    a.x = 5
+    io::out("done\n")
+    return 0
+```
+
+---
+
+## 101 — operator: a destructor fires on break and on continue
+
+```ura
+// stdout: drop 100
+// stdout: drop 101
+// stdout: after break
+// stdout: drop 200
+// stdout: drop 201
+// stdout: after continue
+// expect: 0
+use "@/core"
+
+struct Tag:
+    id i32
+
+    pub fn create(n i32) Tag:
+        t Tag
+        t.id = n
+        return t
+
+operator =(left &Tag, other &Tag) void:
+    left.id = other.id
+
+operator clean(value &Tag):
+    io::out($"drop {value.id}\n")
+
+fn main() i32:
+    i i32 = 0
+    while i < 3:
+        b Tag = Tag::create(100 + i)
+        if i == 1:
+            break
+        i = i + 1
+    io::out("after break\n")
+
+    k i32 = 0
+    while k < 2:
+        c Tag = Tag::create(200 + k)
+        k = k + 1
+        continue
+    io::out("after continue\n")
+    return 0
+```
+
+---
+
+## 102 — operator: drop on fall-through: an if block, each iteration, reverse order
+
+```ura
+// stdout: inside
+// stdout: drop 1
+// stdout: after if
+// stdout: drop 10
+// stdout: drop 11
+// stdout: drop 12
+// stdout: after loop
+// stdout: end of main
+// stdout: drop 8
+// stdout: drop 7
+// expect: 0
+use "@/core"
+
+struct Tag:
+    id i32
+
+    pub fn create(n i32) Tag:
+        t Tag
+        t.id = n
+        return t
+
+operator =(left &Tag, other &Tag) void:
+    left.id = other.id
+
+operator clean(value &Tag):
+    io::out($"drop {value.id}\n")
+
+fn main() i32:
+    if 1 < 2:
+        x Tag = Tag::create(1)
+        io::out("inside\n")
+    io::out("after if\n")
+
+    i i32 = 0
+    while i < 3:
+        y Tag = Tag::create(10 + i)
+        i += 1
+    io::out("after loop\n")
+
+    p Tag = Tag::create(7)
+    q Tag = Tag::create(8)
+    io::out("end of main\n")
+    return 0
+```
+
+---
+
+## 103 — operator: a struct drops the structs it owns, at any depth, but not what it borrows
+
+```ura
+// stdout: built
+// stdout: drop 1
+// stdout: drop 3
+// stdout: drop 9
+// expect: 0
+use "@/core"
+
+struct Res:
+    id i32
+
+    pub fn create(n i32) Res:
+        r Res
+        r.id = n
+        return r
+
+operator =(left &Res, other &Res) void:
+    left.id = other.id
+
+operator clean(value &Res):
+    if value.id != 0:
+        io::out($"drop {value.id}\n")
+
+struct L3:
+    res Res
+struct L2:
+    inner L3
+
+// Owner declares no destructor of its own — everything below still drops
+struct Owner:
+    mid  L2
+    also Res
+    borrowed &Res
+
+    pub fn create() Owner:
+        o Owner
+        o.mid.inner.res = Res::create(3)
+        o.also          = Res::create(1)
+        return o
+
+fn main() i32:
+    lent Res = Res::create(9)
+    o Owner = Owner::create()
+    o.borrowed = &lent
+    io::out("built\n")
+    return 0
+```
+
+---
+
+## 104 — variable: a global struct is initialised and dropped like a local
+
+```ura
+// stdout: start 10
+// stdout: after 12
+// stdout: DROP at 12
+// expect: 0
+use "@/core"
+
+struct Counter:
+    hits i32
+
+    pub fn create(n i32) Counter:
+        c Counter
+        c.hits = n
+        return c
+
+    fn bump():
+        self.hits += 1
+
+operator =(left &Counter, other &Counter) void:
+    left.hits = other.hits
+
+operator clean(value &Counter):
+    io::out($"DROP at {value.hits}\n")
+
+tally Counter = Counter::create(10)
+
+fn touch():
+    tally.bump()
+
+fn main() i32:
+    io::out($"start {tally.hits}\n")
+    touch()
+    touch()
+    io::out($"after {tally.hits}\n")
+    return 0
+```
+
+---
+
+## 105 — variable: a global is dropped on an early return too
+
+```ura
+// stdout: body
+// stdout: early
+// stdout: DROP 2
+// stdout: DROP 1
+// expect: 0
+use "@/core"
+
+struct Res:
+    id i32
+
+    pub fn create(n i32) Res:
+        r Res
+        r.id = n
+        return r
+
+operator =(left &Res, other &Res) void:
+    left.id = other.id
+
+operator clean(value &Res):
+    io::out($"DROP {value.id}\n")
+
+a Res = Res::create(1)
+b Res = Res::create(2)
+
+fn main() i32:
+    io::out("body\n")
+    if 1 < 2:
+        io::out("early\n")
+        return 0
+    io::out("unreachable\n")
+    return 0
+```
+
+---
+
+## 106 — operator: return unwinds every scope, and keeps the returned local
+
+```ura
+// stdout: drop 10
+// stdout: drop 1
+// stdout: early 7
+// stdout: g.id 99
+// stdout: drop 99
+// expect: 0
+use "@/core"
+
+struct Tag:
+    id i32
+
+    pub fn create(n i32) Tag:
+        t Tag
+        t.id = n
+        return t
+
+operator =(left &Tag, other &Tag) void:
+    left.id = other.id
+
+operator clean(value &Tag):
+    io::out($"drop {value.id}\n")
+
+fn early() i32:
+    a Tag = Tag::create(1)
+    if 1 < 2:
+        b Tag = Tag::create(10)
+        return 7
+    return 0
+
+fn giveback() Tag:
+    t Tag = Tag::create(99)
+    return t
+
+fn main() i32:
+    r i32 = early()
+    io::out($"early {r}\n")
+    g Tag = giveback()
+    io::out($"g.id {g.id}\n")
+    return 0
+```
+
+---
+
+## 107 — operator: a temporary is destroyed at the end of its statement
+
+```ura
+// stdout: DROP 2
+// stdout: show 3
+// stdout: DROP 3
+// stdout: --
+// stdout: DROP 2
+// stdout: 3
+// stdout: DROP 3
+// stdout: --
+// stdout: DROP 2
+// stdout: DROP 1
+// stdout: show 4
+// stdout: DROP 4
+// stdout: DROP 3
+// stdout: --
+// stdout: DROP 2
+// stdout: show 3
+// stdout: DROP 3
+// stdout: DROP 2
+// stdout: show 3
+// stdout: DROP 3
+// stdout: --
+// stdout: DROP 2
+// stdout: DROP 3
+// stdout: DROP 2
+// stdout: DROP 1
+// stdout: 3
+// stdout: --
+// stdout: 9
+// stdout: DROP 9
+// stdout: --
+// stdout: 7
+// stdout: end
+// stdout: DROP 2
+// stdout: DROP 1
+// expect: 0
+use "@/core"
+
+struct Plain:
+    x i32
+
+    pub fn create(n i32) Plain:
+        p Plain
+        p.x = n
+        return p
+
+struct R:
+    id i32
+
+    pub fn create(n i32) R:
+        r R
+        r.id = n
+        return r
+
+    fn show():
+        io::out($"show {self.id}\n")
+
+operator =(left &R, other &R) void:
+    left.id = other.id
+
+operator +(left &R, other R) R:
+    return R::create(left.id + other.id)
+
+operator clean(value &R):
+    io::out($"DROP {value.id}\n")
+
+fn via_return(a R, b R) i32:
+    return (a + b).id
+
+fn main() i32:
+    a R = R::create(1)
+    b R = R::create(2)
+    (a + b).show()
+    io::out("--\n")
+    io::out($"{(a + b).id}\n")
+    io::out("--\n")
+    // a chain makes two temporaries; both die, in reverse
+    (a + b + a).show()
+    io::out("--\n")
+    i i32 = 0
+    while i < 2:
+        (a + b).show()
+        i += 1
+    io::out("--\n")
+    // dropped before the ret, not after it
+    io::out($"{via_return(a, b)}\n")
+    io::out("--\n")
+    io::out($"{R::create(9).id}\n")
+    io::out("--\n")
+    // a struct with no destructor is never recorded as a temporary
+    io::out($"{Plain::create(7).x}\n")
+    io::out("end\n")
+    return 0
+```
+
+---
+
+## 108 — operator: copying a struct with drop needs operator =
+
+```ura
+use "@/core"
+struct Buffer:
+    size i32
+
+operator clean(value &Buffer):
+    io::out("drop\n")
+
+fn main() i32:
+    a Buffer
+    b Buffer = a
+    return 0
+```
+
+---
+
+## 109 — operator: passing a struct with drop by value
+
+```ura
+use "@/core"
+struct Buffer:
+    size i32
+
+operator clean(value &Buffer):
+    io::out("drop\n")
+
+fn take(b Buffer) i32:
+    return b.size
+
+fn main() i32:
+    a Buffer
+    return take(a)
+```
+
+---
+
+## 110 — struct: a plain fn drop() is a normal method, only operator drop runs by itself
+
+```ura
+use "@/core"
+struct Plain:
+    id i32
+
+    fn clean():
+        io::out($"plain drop {self.id}\n")
+
+struct Owned:
+    id i32
+
+operator clean(value &Owned):
+    io::out($"owned drop {value.id}\n")
+
+fn main() i32:
+    p Plain
+    p.id = 1
+    o Owned
+    o.id = 2
+    p.clean()
+    return 0
+```
+
+---
+
+## 111 — operator: drop runs at the end of blocks, on continue, and not on a returned local
+
+```ura
+use "@/core"
+struct Noisy:
+    id i32
+
+operator clean(value &Noisy):
+    io::out($"drop {value.id}\n")
+
+fn make(id i32) Noisy:
+    n Noisy
+    n.id = id
+    return n
+
+fn main() i32:
+    a Noisy = make(1)
+    i i32 = 0
+    while i < 3:
+        b Noisy
+        b.id = 10 + i
+        i += 1
+        if i == 2:
+            continue
+        io::out($"loop {i}\n")
+    if a.id == 1:
+        c Noisy
+        c.id = 5
+    x Array<i32>
+    x.push(4)
+    y Array<i32> = x
+    y.push(5)
+    io::out($"{x.size} {y.size} {y[1]}\n")
+    return 0
+```
+
+---
+
+## 112 — struct: from takes attributes and methods of a template, a struct and a grandparent; overrides win
+
+```ura
+use "@/core"
+struct Named:
+    label i8[]
+
+    fn name() i8[]:
+        return self.label
+
+struct Text from Array<char> and Named:
+    words i32
+
+    fn push_back(c char):
+        if self.size == self.room:
+            self.reserve(self.room * 2 + 4)
+        self.data[self.size] = c
+        self.size += 1
+        if c == ' ':
+            self.words += 1
+
+    fn shout() Text:
+        res Text
+        i i32 = 0
+        while i < self.size:
+            c char = self[i]
+            if c >= 'a' and c <= 'z':
+                c = (c as i32 - 32) as char
+            res.push(c)
+            i += 1
+        return res
+
+struct Title from Text:
+    fn first() char:
+        return self[0]
+
+fn main() i32:
+    t Text
+    t.label = "greeting"
+    t.push('h')
+    t.push('i')
+    t.push(' ')
+    t.push('u')
+    loud Text = t.shout()
+    title Title
+    title.push('z')
+    io::out($"{t.size} {t.words} {loud[0]}{loud[1]}{loud[3]} {t.name()} {title.first()} {typeof(loud)}\n")
+    return 0
+```
+
+---
+
+## 113 — ownership: nested arrays, an Array attribute, reassignment, drop(x), returning an attribute copies
+
+```ura
+use "@/core"
+struct Bag:
+    items Array<i32>
+    label i32
+
+    fn first_items() Array<i32>:
+        return self.items
+
+fn make(n i32) Array<i32>:
+    a Array<i32>
+    i i32 = 0
+    while i < n:
+        a.push(i)
+        i += 1
+    return a
+
+fn total(a Array<i32>) i32:
+    sum i32 = 0
+    i i32 = 0
+    while i < a.size:
+        sum += a[i]
+        i += 1
+    return sum
+
+fn main() i32:
+    grid Array<Array<i32>>
+    row Array<i32> = make(3)
+    grid.push(row)
+    grid.push(make(2))
+    grid[0].push(9)
+    copy Array<i32> = grid[0]
+    copy.push(5)
+    io::out($"{grid.size} {grid[0].size} {grid[1].size} {copy.size} {row.size}\n")
+    bag Bag
+    bag.items = make(4)
+    bag.items = make(2)
+    items Array<i32> = bag.first_items()
+    items.push(7)
+    io::out($"{bag.items.size} {items.size} {total(items)} {total(grid[0])}\n")
+    popped Array<i32> = grid.back()
+    grid.pop()
+    clean(row)
+    io::out($"{popped.size} {row.size} {grid.size}\n")
     return 0
 ```
 

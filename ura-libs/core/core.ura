@@ -160,6 +160,10 @@ template<T>:
         fn back() T:
             return self.data[self.size - 1]
 
+        // a.size and a.size() are the same number
+        fn size() i32:
+            return self.size
+
     operator = (left &Array<T>, right &Array<T>):
         left.reserve(right.size)
         while left.size < right.size:

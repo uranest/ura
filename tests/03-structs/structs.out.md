@@ -1173,3 +1173,251 @@ steps to pass a: 4
 0
 ```
 
+## 099 — operator: operator drop declares a destructor named Vec.drop
+
+```stdout
+done
+dropping 7
+```
+```stderr
+```
+```status
+0
+```
+
+## 100 — operator: operator drop beside operator = does not warn
+
+```stdout
+done
+drop 5
+```
+```stderr
+```
+```status
+0
+```
+
+## 101 — operator: a destructor fires on break and on continue
+
+```stdout
+drop 100
+drop 101
+after break
+drop 200
+drop 201
+after continue
+```
+```stderr
+```
+```status
+0
+```
+
+## 102 — operator: drop on fall-through: an if block, each iteration, reverse order
+
+```stdout
+inside
+drop 1
+after if
+drop 10
+drop 11
+drop 12
+after loop
+end of main
+drop 8
+drop 7
+```
+```stderr
+```
+```status
+0
+```
+
+## 103 — operator: a struct drops the structs it owns, at any depth, but not what it borrows
+
+```stdout
+built
+drop 1
+drop 3
+drop 9
+```
+```stderr
+```
+```status
+0
+```
+
+## 104 — variable: a global struct is initialised and dropped like a local
+
+```stdout
+start 10
+after 12
+DROP at 12
+```
+```stderr
+```
+```status
+0
+```
+
+## 105 — variable: a global is dropped on an early return too
+
+```stdout
+body
+early
+DROP 2
+DROP 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 106 — operator: return unwinds every scope, and keeps the returned local
+
+```stdout
+drop 10
+drop 1
+early 7
+g.id 99
+drop 99
+```
+```stderr
+```
+```status
+0
+```
+
+## 107 — operator: a temporary is destroyed at the end of its statement
+
+```stdout
+DROP 2
+show 3
+DROP 3
+--
+DROP 2
+3
+DROP 3
+--
+DROP 2
+DROP 1
+show 4
+DROP 4
+DROP 3
+--
+DROP 2
+show 3
+DROP 3
+DROP 2
+show 3
+DROP 3
+--
+DROP 2
+DROP 3
+DROP 2
+DROP 1
+3
+--
+9
+DROP 9
+--
+7
+end
+DROP 2
+DROP 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 108 — operator: copying a struct with drop needs operator =
+
+```stdout
+```
+```stderr
+error: 'Buffer' can't be copied: it has operator clean and no operator =
+at test.ura:10:16
+   |
+10 |     b Buffer = a
+   |                ^
+help: define operator = (left &Buffer, right &Buffer), or take it as &Buffer
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 109 — operator: passing a struct with drop by value
+
+```stdout
+```
+```stderr
+error: 'Buffer' can't be copied: it has operator clean and no operator =
+at test.ura:13:17
+   |
+13 |     return take(a)
+   |                 ^
+help: define operator = (left &Buffer, right &Buffer), or take it as &Buffer
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 110 — struct: a plain fn drop() is a normal method, only operator drop runs by itself
+
+```stdout
+plain drop 1
+owned drop 2
+```
+```stderr
+```
+```status
+0
+```
+
+## 111 — operator: drop runs at the end of blocks, on continue, and not on a returned local
+
+```stdout
+loop 1
+drop 10
+drop 11
+loop 3
+drop 12
+drop 5
+1 2 5
+drop 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 112 — struct: from takes attributes and methods of a template, a struct and a grandparent; overrides win
+
+```stdout
+4 0 HIU greeting z Text
+```
+```stderr
+```
+```status
+0
+```
+
+## 113 — ownership: nested arrays, an Array attribute, reassignment, drop(x), returning an attribute copies
+
+```stdout
+2 4 2 5 3
+2 3 8 12
+2 0 1
+```
+```stderr
+```
+```status
+0
+```
+
