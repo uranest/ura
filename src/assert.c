@@ -103,23 +103,6 @@ void assert_copy(Node *value, Node *type) {
     assert_error(token, fmt(msg, type), fmt(fix, type, type, type));
 }
 
-void assert_clean(Node *node) {
-    Token *token = node->token;
-    if (token->op != CLEAN)
-        return;
-    bool has_one = node->params_count == 1;
-    Node *type = NULL;
-    if (has_one)
-        type = node->params[0]->data_type;
-    bool is_ref = type && type->token->type == REF;
-    bool is_struct = is_ref && type->data_type->token->type == STRUCT;
-    bool cond0 = is_struct && node->ret_type == NULL;
-    if (cond0)
-        return;
-    char *msg = "'operator clean' takes one &Struct and returns nothing";
-    assert_error(token, fmt(msg), "write it like: operator clean (value &Vec):");
-}
-
 bool assert_loop(Node *node, Node *in) {
     Node *type = node->left->value_type;
     bool cond0 = in || type == NULL;
@@ -175,28 +158,6 @@ bool assert_name(Node *node) {
     }
     char *fix = fmt("%s i32 = 0", token->name);
     return assert_found(token, NULL, "undeclared variable", fix);
-}
-
-void assert_enum(Node *node) {
-    Token *token = node->token;
-    if (node->children_count == 0) {
-        char *fix = fmt("add some: enum %s: A, B", token->name);
-        assert_error(token, fmt("enum '%s' has no variants", token->name), fix);
-    }
-    for (int i = 0; i < node->children_count; i++) {
-        Token *name = node->children[i]->token;
-        Node *value = node->children[i]->left;
-        bool cond0 = value && value->token->type == INT && !value->token->is_type;
-        char *msg = "the value of '%s' must be an integer";
-        bool cond1 = value && !cond0;
-        if (cond1)
-            assert_error(value->token, fmt(msg, name->name), NULL);
-        for (int j = 0; j < i; j++) {
-            bool is_same = strcmp2(node->children[j]->token->name, name->name);
-            if (is_same)
-                assert_error(name, fmt("'%s' is already declared", name->name), NULL);
-        }
-    }
 }
 
 void assert_attrs(Node *node) {
@@ -395,20 +356,6 @@ bool assert_receiver(Node *node) {
     return assert_error(token, fmt("'%T' has no methods", type->data_type), NULL);
 }
 
-void assert_pub(Node *node) {
-    Token *token = node->token;
-    Node *scope = NULL;
-    if (ura.scopes_count)
-        scope = ura.scopes[ura.scopes_count - 1];
-    bool is_inside = scope && scope->token->type == STRUCT;
-    bool cond0 = !token->is_pub || is_inside;
-    if (cond0)
-        return;
-    char *fix = "move it into a struct, or remove 'pub'";
-    char *msg = "'pub' marks a static method; it may only be used inside a struct";
-    assert_error(token, msg, fix);
-}
-
 bool assert_call(Node *node, Node *scope) {
     Token *token = node->token;
     int self = 0;
@@ -461,18 +408,6 @@ bool assert_call(Node *node, Node *scope) {
     return assert_error(token, fmt(msg, token->name, expected - self, found), NULL);
 }
 
-void assert_return(Node *node, Node *fn) {
-    Token *token = node->token;
-    bool has_value = node->left != NULL;
-    bool has_type = fn->ret_type != NULL;
-    bool cond0 = has_value && !has_type;
-    if (cond0)
-        assert_error(token, "this function returns nothing", NULL);
-    bool cond1 = !has_value && has_type;
-    if (cond1)
-        assert_error(token, "expected a value after 'return'", NULL);
-}
-
 bool assert_access(Node *node) {
     Token *token = node->token;
     Node *array = node->left->value_type;
@@ -512,28 +447,7 @@ bool assert_match(Node *node) {
         char *fix = "match works on integers and enums";
         assert_error(token, fmt("can't match on '%T'", subject), fix);
     }
-    for (int i = 0; i + 1 < node->children_count; i++) {
-        Token *token = node->children[i]->token;
-        if (token->type != DEFAULT)
-            continue;
-        char *fix = "move it below the cases";
-        assert_error(token, "'default' must be the last branch", fix);
-        ok = false;
-    }
     return ok;
-}
-
-void assert_jump(Node *node) {
-    Token *token = node->token;
-    if (node->declared)
-        return;
-    if (token->type == BRK) {
-        char *fix = "break only works inside a while or a match";
-        assert_error(token, "break outside a loop or match", fix);
-    } else {
-        char *fix = "continue only works inside a while";
-        assert_error(token, "continue outside a loop", fix);
-    }
 }
 
 bool assert_value_if(Node *node) {
@@ -559,4 +473,199 @@ bool assert_value_if(Node *node) {
             assert_type(value, branch_value(node)->value_type);
     }
     return ok;
+}
+
+void ura_assert(Node *node) {
+    Token *token = node->token;
+    Type kind = token->type;
+    Node *fn = find_scope(FN_DEC);
+    bool is_fn = includes(kind, FN_DEC, PROTO, NULL);
+    // clang-format off
+    switch (kind) {
+    case SCOPE: case STRUCT: case MODULE: case FN_DEC: case PROTO: {
+        bool is_struct = kind == STRUCT;
+        bool cond0 = is_struct || is_fn;
+        if (cond0)
+            assert_unique(node);
+        bool cond1 = is_fn && token->is_pub;
+        if (cond1) {
+            Node *scope = NULL;
+            if (ura.scopes_count)
+                scope = ura.scopes[ura.scopes_count - 1];
+            bool is_inside = scope && scope->token->type == STRUCT;
+            char *fix = "move it into a struct, or remove 'pub'";
+            char *msg = "'pub' is only for methods inside a struct";
+            assert_true(is_inside, token, msg, fix);
+        }
+        bool cond2 = is_fn && token->op == CLEAN;
+        if (cond2) {
+            bool has_one = node->params_count == 1;
+            Node *type = NULL;
+            if (has_one)
+                type = node->params[0]->data_type;
+            bool is_ref = type && type->token->type == REF;
+            bool is_value = is_ref && type->data_type->token->type == STRUCT;
+            bool ok = is_value && node->ret_type == NULL;
+            char *msg = "'operator clean' takes one &Struct and returns nothing";
+            char *fix = "write it like: operator clean (value &Vec):";
+            assert_true(ok, token, msg, fix);
+        }
+        if (kind != SCOPE)
+            enter_scope(node);
+        if (is_fn) {
+            for (int i = 0; i < node->params_count; i++)
+                assert_unique(node->params[i]);
+        }
+        for (int i = 0; i < node->children_count; i++)
+            ura_assert(node->children[i]);
+        if (kind != SCOPE)
+            exit_scope();
+        if (is_struct)
+            assert_size(node);
+        break;
+    }
+    case ENUM: {
+        if (node->children_count == 0) {
+            char *fix = fmt("add some: enum %s: A, B", token->name);
+            assert_error(token, fmt("enum '%s' has no variants", token->name), fix);
+        }
+        for (int i = 0; i < node->children_count; i++) {
+            Token *name = node->children[i]->token;
+            Node *value = node->children[i]->left;
+            bool is_int = value && value->token->type == INT;
+            is_int = is_int && !value->token->is_type;
+            Token *at = name;
+            if (value)
+                at = value->token;
+            char *msg = fmt("the value of '%s' must be an integer", name->name);
+            bool ok = value == NULL || is_int;
+            assert_true(ok, at, msg, NULL);
+            for (int j = 0; j < i; j++) {
+                bool is_same = strcmp2(node->children[j]->token->name, name->name);
+                char *twice = fmt("'%s' is already declared", name->name);
+                assert_true(!is_same, name, twice, NULL);
+            }
+        }
+        break;
+    }
+    case DECLARE: assert_unique(node); break;
+    case INT: {
+        bool cond8 = node->value_type && token->num;
+        if (cond8)
+            assert_fit(node, node->value_type);
+        break;
+    }
+    case RETURN: {
+        bool has_value = node->left != NULL;
+        bool has_type = fn->ret_type != NULL;
+        if (has_value) {
+            ura_assert(node->left);
+            assert_type(node->left, fn->ret_type);
+        }
+        bool ok = !has_value || has_type;
+        assert_true(ok, token, "this function returns nothing", NULL);
+        ok = has_value || !has_type;
+        assert_true(ok, token, "expected a value after 'return'", NULL);
+        break;
+    }
+    case BRK: case CNT: {
+        bool is_break = kind == BRK;
+        char *msg = "continue outside a loop";
+        char *fix = "continue only works inside a while";
+        if (is_break) {
+            msg = "break outside a loop or match";
+            fix = "break only works inside a while or a match";
+        }
+        assert_true(node->declared != NULL, token, msg, fix);
+        break;
+    }
+    case ASSIGN: case ADD_ASSIGN: case SUB_ASSIGN: case MUL_ASSIGN: case DIV_ASSIGN:
+    case MOD_ASSIGN: case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
+    case LSHIFT_ASSIGN: case RSHIFT_ASSIGN:
+    case ADD: case SUB: case MUL: case DIV: case MOD: case BAND: case BOR: case BXOR:
+    case LSHIFT: case RSHIFT: case EQ: case NQ: case GT: case LT: case GE: case LE:
+    case AND_LIT: case OR_LIT: case ACCESS: {
+        ura_assert(node->left);
+        if (node->right)
+            ura_assert(node->right);
+        if (includes(kind, AND_LIT, OR_LIT, NULL)) {
+            assert_type(node->left, bool_type());
+            assert_type(node->right, bool_type());
+        }
+        bool is_math = !includes(kind, AND_LIT, OR_LIT, ACCESS, ASSIGN, NULL);
+        bool cond5 = is_math && node->value_type;
+        if (cond5)
+            assert_operation(node);
+        bool cond6 = kind == ASSIGN && node->value_type;
+        if (cond6) {
+            Node *want = node->left->value_type;
+            if (token->is_rebind)
+                want = node->left->declared->value_type;
+            assert_type(node->right, want);
+        }
+        break;
+    }
+    case NOT: case NEG: case BNOT: case CAST: case ADDR: case DOT: {
+        ura_assert(node->left);
+        if (kind == NOT)
+            assert_type(node->left, bool_type());
+        break;
+    }
+    case FN_CALL: case FORMAT: case ARRAY_VALUE: case COPY: case CLEAN: {
+        for (int i = 0; i < node->children_count; i++) {
+            ura_assert(node->children[i]);
+            bool cond3 = kind == ARRAY_VALUE && i > 0;
+            if (cond3)
+                assert_type(node->children[i], node->children[0]->value_type);
+            bool cond7 = kind == FN_CALL && node->declared;
+            cond7 = cond7 && i < node->declared->params_count;
+            if (cond7)
+                assert_type(node->children[i], node->declared->params[i]->data_type);
+        }
+        break;
+    }
+    case IF: case ELIF: case ELSE: case LOOP: case FOR: {
+        if (kind == FOR)
+            ura_assert(node->left);
+        bool cond4 = kind != FOR && node->cond;
+        if (cond4) {
+            ura_assert(node->cond);
+            assert_type(node->cond, bool_type());
+        }
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++)
+            ura_assert(node->children[i]);
+        exit_scope();
+        if (kind != FOR && node->next)
+            ura_assert(node->next);
+        break;
+    }
+    case MATCH: {
+        ura_assert(node->left);
+        Node *subject = node->left->value_type;
+        bool is_known = subject && includes(subject->token->type, INT, ENUM, NULL);
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++) {
+            Node *branch = node->children[i];
+            bool is_last = i + 1 == node->children_count;
+            bool ok = branch->token->type != DEFAULT || is_last;
+            char *fix = "move it below the cases";
+            char *msg = "'default' must be the last branch";
+            assert_true(ok, branch->token, msg, fix);
+            for (int j = 0; j < branch->params_count; j++) {
+                ura_assert(branch->params[j]);
+                if (is_known)
+                    assert_type(branch->params[j], subject);
+            }
+            enter_scope(branch);
+            for (int j = 0; j < branch->children_count; j++)
+                ura_assert(branch->children[j]);
+            exit_scope();
+        }
+        exit_scope();
+        break;
+    }
+    default: break;
+    }
+    // clang-format on
 }

@@ -1076,7 +1076,7 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: 'pub' marks a static method; it may only be used inside a struct
+error: 'pub' is only for methods inside a struct
 at test.ura:3:5
   |
 3 | pub fn helper():

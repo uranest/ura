@@ -37,6 +37,10 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - `[]` is no array; reassigning drops the old value; `a & b` is bit and.
 - The language word `drop` is now `clean` (`operator clean`, `clean(x)`); C names too
   (`needs_clean`, `codegen_clean`, token `CLEAN`). Pending tests still say `drop`.
+- New pass `ura_assert` (analyze -> assert -> normalize), in `assert.c`: one switch over the
+  finished tree. It holds the checks that only read the tree: enum, unique, struct size,
+  `pub`, `operator clean`, return, break/continue, `default` last, bool conditions, array
+  items. Checks that gate analyze (`assert_found`, `assert_call`, ...) stay inline.
 - New pass `ura_normalize` (analyze -> normalize -> codegen), step n1: it appends a `CLEAN`
   node (with `declared` = the variable) at every way out of a scope: end of body, `return`,
   `break`, `continue` (as children of those nodes). Codegen only emits them. Still in

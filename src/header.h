@@ -732,16 +732,12 @@ bool assert_value(Node *value, Token *after);
 bool assert_value_if(Node *node);
 bool holds_struct(Node *seen, Node *outer, Node *inner);
 void assert_attrs(Node *node);
-void assert_clean(Node *node);
 void assert_copy(Node *value, Node *type);
-void assert_enum(Node *node);
 void assert_fit(Node *literal, Node *type);
-void assert_jump(Node *node);
 void assert_operation(Node *node);
-void assert_pub(Node *node);
-void assert_return(Node *node, Node *fn);
 void assert_size(Node *node);
 void assert_type(Node *value, Node *expected);
 void assert_unexpected(Token *token);
 void assert_unique(Node *node);
+void ura_assert(Node *node);
 // prototype end

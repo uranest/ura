@@ -1323,17 +1323,12 @@ char *macro_text(Node *node) {
 
 bool macro_cond(Node *cond) {
     Token *token = cond->token;
-    switch (token->type) {
-    case AND_LIT:
-        return macro_cond(cond->left) && macro_cond(cond->right);
-    case OR_LIT:
-        return macro_cond(cond->left) || macro_cond(cond->right);
-    case NOT:
-        return !macro_cond(cond->left);
-    case INT:
-        return !strcmp2(token->num, "0");
-    case EQ:
-    case NQ: {
+    switch (token->type) { // clang-format off
+    case AND_LIT: return macro_cond(cond->left) && macro_cond(cond->right);
+    case OR_LIT: return macro_cond(cond->left) || macro_cond(cond->right);
+    case NOT: return !macro_cond(cond->left);
+    case INT: return !strcmp2(token->num, "0");
+    case EQ: case NQ: {
         char *left = macro_text(cond->left);
         char *right = macro_text(cond->right);
         bool cond0 = left && right;
@@ -1351,9 +1346,8 @@ bool macro_cond(Node *cond) {
             return false;
         break;
     }
-    default:
-        break;
-    }
+    default: break;
+    } // clang-format on
     char *fix = "use @if os == \"linux\" and has(\"SDL2\"):";
     return assert_error(token, "@if checks os, arch and has(\"lib\")", fix);
 }
@@ -2075,11 +2069,8 @@ void set_literal_type(Node *literal, Node *type) {
         literal->value_type = type;
         return;
     }
-    if (fits_literal(literal, type)) {
-        if (type->token->type == INT)
-            assert_fit(literal, type);
+    if (fits_literal(literal, type))
         literal->value_type = type;
-    }
 }
 
 bool can_widen(Node *from, Node *to) {
@@ -2133,7 +2124,6 @@ bool analyze_operands(Node *node) {
     set_literal_type(node->left, node->right->value_type);
     node->left = widen(node->left, node->right->value_type);
     node->right = widen(node->right, node->left->value_type);
-    assert_operation(node);
     return true;
 }
 
@@ -2151,7 +2141,6 @@ void convert_args(Node *node) {
         if (fits_child(type, arg->value_type, false))
             arg = new_cast(arg, type);
         node->children[i] = arg;
-        assert_type(arg, type);
     }
 }
 
@@ -2418,13 +2407,8 @@ void ura_analyze(Node *node) {
         }
         break;
     }
-    case ENUM: assert_enum(node); break;
     case STRUCT: case MODULE: {
-        if (node->token->type == STRUCT)
-            assert_unique(node);
         analyze_scope(node);
-        if (node->token->type == STRUCT)
-            assert_size(node);
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
@@ -2435,14 +2419,9 @@ void ura_analyze(Node *node) {
         break;
     }
     case FN_DEC: case PROTO: {
-        assert_unique(node);
-        assert_pub(node);
-        assert_clean(node);
         enter_scope(node);
-        for (int i = 0; i < node->params_count; i++) {
+        for (int i = 0; i < node->params_count; i++)
             node->params[i]->value_type = node->params[i]->data_type;
-            assert_unique(node->params[i]);
-        }
         for (int i = 0; i < node->children_count; i++)
             ura_analyze(node->children[i]);
         exit_scope();
@@ -2456,13 +2435,10 @@ void ura_analyze(Node *node) {
             node->left = analyze_copy(node->left, fn->ret_type, true);
             set_literal_type(node->left, fn->ret_type);
             node->left = widen(node->left, fn->ret_type);
-            assert_type(node->left, fn->ret_type);
         }
-        assert_return(node, fn);
         break;
     }
     case DECLARE: {
-        assert_unique(node);
         analyze_type(node->data_type);
         node->value_type = node->data_type;
         break;
@@ -2621,8 +2597,6 @@ void ura_analyze(Node *node) {
         Node *array = new_type(ARRAY, 0, false);
         if (node->children_count)
             array->data_type = node->children[0]->value_type;
-        for (int i = 1; i < node->children_count; i++)
-            assert_type(node->children[i], array->data_type);
         node->value_type = array;
         break;
     }
@@ -2640,8 +2614,6 @@ void ura_analyze(Node *node) {
     case AND_LIT: case OR_LIT: {
         ura_analyze(node->left);
         ura_analyze(node->right);
-        assert_type(node->left, bool_type());
-        assert_type(node->right, bool_type());
         node->value_type = bool_type();
         break;
     }
@@ -2653,7 +2625,6 @@ void ura_analyze(Node *node) {
     }
     case NOT: {
         ura_analyze(node->left);
-        assert_type(node->left, bool_type());
         if (same_type(node->left->value_type, bool_type()))
             node->value_type = bool_type();
         break;
@@ -2717,17 +2688,12 @@ void ura_analyze(Node *node) {
         }
         set_literal_type(node->right, want);
         node->right = widen(node->right, want);
-        if (base_op[node->token->type])
-            assert_operation(node);
-        else
-            assert_type(node->right, want);
         node->value_type = node->left->value_type;
         break;
     }
     case IF: case ELIF: case ELSE: case LOOP: {
         if (node->cond) {
             ura_analyze(node->cond);
-            assert_type(node->cond, bool_type());
         }
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++)
@@ -2772,8 +2738,7 @@ void ura_analyze(Node *node) {
                 if (!ok)
                     continue;
                 set_literal_type(value, subject);
-                branch->params[j] = value = widen(value, subject);
-                assert_type(value, subject);
+                branch->params[j] = widen(value, subject);
             }
             enter_scope(branch);
             for (int j = 0; j < branch->children_count; j++)
@@ -2802,7 +2767,6 @@ void ura_analyze(Node *node) {
             if (cond12)
                 node->declared = ura.scopes[i];
         }
-        assert_jump(node);
         break;
     }
     default: break;
@@ -2927,8 +2891,9 @@ void ura_normalize(Node *node) {
                 ura_normalize(node->left);
             for (int i = ura.holds_count - 1; i >= 0; i--) {
                 Node *clean = new_clean(ura.holds[i]);
-                if (clean)
-                    append(node->children, clean);
+                if (clean == NULL)
+					continue;
+				append(node->children, clean);
             }
         }
         bool cond2 = kind == RETURN && node->left && node->left->token->type == ID;
@@ -4228,6 +4193,10 @@ int main(int ac, char **av) {
         save("ast", fmt("%n\n", ura.tree));
         ura.colors = colors;
     }
+
+    // ASSERT
+    ura_assert(ura.tree);
+    ucg_report_errors();
 
     // NORMALIZE
     ura_normalize(ura.tree);
