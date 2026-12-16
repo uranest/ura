@@ -1,32 +1,38 @@
-proto printf(fmt i8[], ...) i32
+use "@/core"
 
-enum Signal: LOW, HIGH, FLOAT
+struct Error:
+    code i32
+    message String
 
-fn describe(s Signal) i32:
-    match s:
-        case Signal::LOW:
-            return 0
-        case Signal::HIGH:
-            return 1
-        default:
-            return -1
-    return -2
+spec Age:
+    ok(value i32)
+    error(e Error)
+
+fn parse_age(text i8[]) Age:
+    if text[0] == '\0':
+        return Age::error({code: 1, message: "empty"})
+    value i32 = 0
+    i i32 = 0
+    while text[i] != '\0':
+        c char = text[i]
+        if c < '0' or c > '9':
+            return Age::error({code: 2, message: "not a number"})
+        value = value * 10 + (c - '0') as i32
+        i += 1
+    if value > 150:
+        return Age::error({code: 3, message: "too old"})
+    return Age::ok(value)
+
+fn show(text i8[]):
+    match parse_age(text):
+        case ok(value):
+            io::out($"'{text}' -> age {value}\n")
+        case error(e):
+            io::out($"'{text}' -> error {e.code}: {e.message}\n")
 
 fn main() i32:
-    a i32 = 3
-    match a:
-        case 1, 2, 3:
-            printf("small\n")
-        default:
-            printf("big\n")
-    i i32 = 0
-    while i < 4:
-        i = i + 1
-        match i:
-            case 2:
-                continue
-            case 3:
-                break
-        printf("%d\n", i)
-    printf("%d %d %d\n", describe(Signal::LOW), describe(Signal::HIGH), describe(Signal::FLOAT))
+    show("42")
+    show("")
+    show("4x")
+    show("200")
     return 0
