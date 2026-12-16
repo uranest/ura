@@ -1469,7 +1469,7 @@ at test.ura:7:22
   |
 7 |     a Shape = Shape::square(1.0)
   |                      ^^^^^^
-help: add it: spec Shape: square
+help: add it: spec Shape: square()
 aborting due to 1 error
 ```
 ```status
@@ -1534,9 +1534,9 @@ rect 3.000000 2.000000
 error: 'Shape' has no case 'square'
 at test.ura:9:14
   |
-9 |         case square:
+9 |         case square():
   |              ^^^^^^
-help: add it: spec Shape: square
+help: add it: spec Shape: square()
 aborting due to 1 error
 ```
 ```status
@@ -1688,12 +1688,104 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: 'empty' is a case, build it like a call
+error: 'empty' is a case, write it with ()
 at test.ura:6:22
   |
 6 |     a Shape = Shape::empty
   |                      ^^^^^
-help: write: Shape::empty()
+help: Shape::empty()
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 120 — spec: a return inside a match case leaves the function
+
+```stdout
+ret = 5
+```
+```stderr
+```
+```status
+0
+```
+
+## 121 — spec: a return inside a match inside a loop stops the loop
+
+```stdout
+1
+2
+stop at 3
+```
+```stderr
+```
+```status
+0
+```
+
+## 122 — spec: an error that reaches main is printed and main returns 1
+
+```stdout
+```
+```stderr
+no file
+```
+```status
+1
+```
+
+## 123 — spec: one spec holds several kinds of error, match takes the one stored
+
+```stdout
+code 42
+after
+```
+```stderr
+```
+```status
+0
+```
+
+## 124 — spec: a case without a matching match is an error
+
+```stdout
+```
+```stderr
+error: 'case' without a matching 'match'
+at test.ura:4:5
+  |
+4 |     case ok(value):
+  |     ^^^^
+help: put it inside a match, like: match a:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 125 — spec: code after a return does not run, the caller matches the error
+
+```stdout
+caught: x
+```
+```stderr
+```
+```status
+0
+```
+
+## 126 — spec: a case in a match written without ()
+
+```stdout
+```
+```stderr
+error: 'ok' is a case, write it with ()
+at test.ura:8:14
+  |
+8 |         case ok:
+  |              ^^
+help: case ok():
 aborting due to 1 error
 ```
 ```status

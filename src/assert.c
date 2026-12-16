@@ -403,22 +403,23 @@ bool assert_struct(Node *node) {
     return assert_error(token, fmt("'%T' has no attributes", type), NULL);
 }
 
-// Shape::nope, or Shape::circle with the wrong number of values. In a match
-// the names can be left out: case rect: takes a rect and reads nothing
+// Shape::nope, or Shape::circle with the wrong number of values. A case is
+// always written with (), and in a match the names can be left out:
+// case rect(): takes a rect and reads nothing
 bool assert_case(Node *node, Node *spec, bool is_match) {
     Token *token = node->token;
     char *owner = spec->token->name;
     Node *found = node->declared;
-    // Shape::empty is built like a call: Shape::empty()
-    bool is_call = is_match || token->type == FN_CALL;
-    if (!is_call) {
-        char *msg = fmt("'%s' is a case, build it like a call", token->name);
-        char *fix = fmt("write: %s::%s()", owner, token->name);
+    if (token->type != FN_CALL) {
+        char *msg = fmt("'%s' is a case, write it with ()", token->name);
+        char *fix = fmt("%s::%s()", owner, token->name);
+        if (is_match)
+            fix = fmt("case %s():", token->name);
         return assert_error(token, msg, fix);
     }
     if (found == NULL) {
         char *msg = fmt("'%s' has no case '%s'", owner, token->name);
-        char *fix = fmt("add it: spec %s: %s", owner, token->name);
+        char *fix = fmt("add it: spec %s: %s()", owner, token->name);
         return assert_error(token, msg, fix);
     }
     int want = found->params_count;

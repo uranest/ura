@@ -121,6 +121,13 @@
 - 117 — spec: copying a spec whose case needs a clean
 - 118 — spec: a case written without ()
 - 119 — spec: a case built without ()
+- 120 — spec: a return inside a match case leaves the function
+- 121 — spec: a return inside a match inside a loop stops the loop
+- 122 — spec: an error that reaches main is printed and main returns 1
+- 123 — spec: one spec holds several kinds of error, match takes the one stored
+- 124 — spec: a case without a matching match is an error
+- 125 — spec: code after a return does not run, the caller matches the error
+- 126 — spec: a case in a match written without ()
 
 ---
 
@@ -2678,7 +2685,7 @@ fn area(s Shape) f32:
             return 3.14 * r * r
         case rect(w, h):
             return w * h
-        case empty:
+        case empty():
             return 0.0
 
 fn main() i32:
@@ -2719,18 +2726,18 @@ fn main() i32:
     match a:
         case circle(r):
             printf("grown %f\n", r as f64)
-        case rect, empty:
+        case rect(), empty():
             printf("other\n")
     match make(3):
         case rect(w, h):
             printf("rect %f %f\n", w as f64, h as f64)
-        case circle, empty:
+        case circle(), empty():
             printf("no\n")
     count i32 = 0
     i i32 = 0
     while i < 4:
         match make(i):
-            case empty:
+            case empty():
                 count += 10
             default:
                 count += 1
@@ -2771,7 +2778,7 @@ spec Shape:
 fn main() i32:
     s Shape = Shape::empty()
     match s:
-        case square:
+        case square():
             return 1
         default:
             return 2
@@ -2846,12 +2853,12 @@ fn main() i32:
     match find(list, 4, 30):
         case some(at):
             printf("found %d at %d\n", list[at], at)
-        case none:
+        case none():
             printf("not there\n")
     match find(list, 4, 99):
         case some(at):
             printf("found at %d\n", at)
-        case none:
+        case none():
             printf("99 is not there\n")
     return 0
 ```
@@ -3067,6 +3074,184 @@ spec Shape:
 
 fn main() i32:
     a Shape = Shape::empty
+    return 0
+```
+
+---
+
+## 120 — spec: a return inside a match case leaves the function
+
+```ura
+// stdout: ret = 5
+// expect: 0
+use "@/core"
+
+spec Pick:
+    ok(value i32)
+    error(message i8[])
+
+fn get() Pick:
+    return Pick::ok(5)
+
+fn pick() i32:
+    match get():
+        case ok(value):
+            return value
+        case error(message):
+            return 0
+    return -1
+
+fn main() i32:
+    io::out($"ret = {pick()}\n")
+    return 0
+```
+
+---
+
+## 121 — spec: a return inside a match inside a loop stops the loop
+
+```ura
+// stdout: 1
+// stdout: 2
+// stdout: stop at 3
+// expect: 0
+use "@/core"
+
+spec Step:
+    go(value i32)
+    stop(at i32)
+
+fn step(i i32) Step:
+    if i == 3:
+        return Step::stop(i)
+    return Step::go(i)
+
+fn run() i32:
+    i i32 = 1
+    while i < 10:
+        match step(i):
+            case go(value):
+                io::out($"{value}\n")
+            case stop(at):
+                io::out($"stop at {at}\n")
+                return at
+        i += 1
+    return 0
+
+fn main() i32:
+    run()
+    return 0
+```
+
+---
+
+## 122 — spec: an error that reaches main is printed and main returns 1
+
+```ura
+// stderr: no file
+// expect: 1
+use "@/core"
+
+spec Opened:
+    ok(fd i32)
+    error(message i8[])
+
+fn open(path i8[]) Opened:
+    return Opened::error("no file\n")
+
+fn main() i32:
+    match open("a.txt"):
+        case ok(fd):
+            io::out("opened\n")
+        case error(message):
+            io::err(message)
+            return 1
+    return 0
+```
+
+---
+
+## 123 — spec: one spec holds several kinds of error, match takes the one stored
+
+```ura
+// stdout: code 42
+// stdout: after
+// expect: 0
+use "@/core"
+
+spec Failed:
+    ok()
+    message(text i8[])
+    code(number i32)
+
+fn fail() Failed:
+    return Failed::code(42)
+
+fn main() i32:
+    match fail():
+        case ok():
+            io::out("ok\n")
+        case message(text):
+            io::out($"error {text}\n")
+        case code(number):
+            io::out($"code {number}\n")
+    io::out("after\n")
+    return 0
+```
+
+---
+
+## 124 — spec: a case without a matching match is an error
+
+```ura
+// error: 'case' without a matching 'match'
+use "@/core"
+fn main() i32:
+    case ok(value):
+        io::out("x\n")
+    return 0
+```
+
+---
+
+## 125 — spec: code after a return does not run, the caller matches the error
+
+```ura
+// stdout: caught: x
+// expect: 0
+use "@/core"
+
+spec Done:
+    ok()
+    error(text i8[])
+
+fn boom() Done:
+    return Done::error("x")
+    io::out("dead\n")
+
+fn main() i32:
+    match boom():
+        case ok():
+            io::out("fine\n")
+        case error(text):
+            io::out($"caught: {text}\n")
+    return 0
+```
+
+---
+
+## 126 — spec: a case in a match written without ()
+
+```ura
+spec Done:
+    ok()
+    error(text i8[])
+
+fn main() i32:
+    d Done = Done::ok()
+    match d:
+        case ok:
+            return 1
     return 0
 ```
 
