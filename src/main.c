@@ -2876,6 +2876,34 @@ void set_literal_type(Node *literal, Node *type) {
         literal->value_type = type;
         return;
     }
+    // nums Array<i32> = [10, 20, 30]
+    // [10, 20, 30] is an i32[], and an i32[] has no length to copy.
+    // A struct that has push(T) is filled one item at a time, so the
+    // buffer is the one push allocated (operator clean can free it).
+    bool is_struct = is_array && type && type->token->type == STRUCT;
+    bool has_decl = is_struct && type->declared;
+    Node *push = NULL;
+    if (has_decl)
+        push = find_fn(type->declared, NONE, "push", NULL, 0);
+    bool has_item = push && push->params_count >= 2;
+    Node *item = NULL;
+    if (has_item)
+        item = push->params[1]->data_type;
+    bool takes_value = item && item->token->type != REF;
+    bool fits = takes_value;
+    for (int i = 0; fits && i < literal->children_count; i++) {
+        Node *child = literal->children[i];
+        set_literal_type(child, item);
+        child = widen(child, item);
+        literal->children[i] = child;
+        bool has_type = child->value_type != NULL;
+        fits = has_type && same_type(child->value_type, item);
+    }
+    if (fits) {
+        literal->declared = push;
+        literal->value_type = type;
+        return;
+    }
     // p Point = {x: 1}: each attribute value takes its attribute's type.
     // data_type keeps the type the place wanted, for the error when it is
     // no struct (n i32 = {x: 1})
@@ -4623,6 +4651,24 @@ void ura_codegen(Node *node) {
         break;
     }
     case ARRAY_VALUE: {
+        // Array<i32> = [10, 20, 30]  ->  list; list.push(10); list.push(20); ...
+        bool is_list = node->declared && node->value_type;
+        is_list = is_list && node->value_type->token->type == STRUCT;
+        if (is_list) {
+            for (int i = 0; i < node->children_count; i++)
+                ura_codegen(node->children[i]);
+            Ucg *type = codegen_type_of(node->value_type);
+            Ucg *var = ucg_inst(VAR, "list", type, NULL);
+            for (int i = 0; i < node->children_count; i++) {
+                Ucg *self = ucg_inst(ADDR, NULL, var, NULL);
+                Ucg *fn = node->declared->token->ucg;
+                Ucg *call = ucg_inst(FN_CALL, NULL, fn, NULL);
+                append(call->args, self);
+                append(call->args, node->children[i]->token->ucg);
+            }
+            node->token->ucg = ucg_inst(DREF, NULL, var, NULL);
+            break;
+        }
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         Ucg *item = codegen_type_of(node->value_type->data_type);
