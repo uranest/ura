@@ -22,7 +22,14 @@ _extension/out/
 *.vsix
 # Claude Code's machine-local settings (permissions, paths)
 .claude/settings.local.json
+# full chat dumps live outside the repo (see /goinfre/mhrima/ura-history/chat-dumps)
+.cursor/chat-dumps/
+.vscode/
+.codegraph/
+.clangd
+compile_flags.txt
 
 # scratch output of src/main.ura and leftovers from package tests
 src/main.ast
 /ura.lock
+

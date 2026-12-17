@@ -127,7 +127,7 @@ typedef LLVMOpcode OpCode;
 #    define false 0
 #endif
 
-#define FILE        __FILE__
+#define HERE        __FILE__
 #define LINE        __LINE__
 #define FUNC        __func__
 #define TAB         4
