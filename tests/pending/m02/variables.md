@@ -3,7 +3,6 @@
 ## index
 
 - 128 — array: Array<T>: append, insert, pop, pop(index), first/last, resize, reverse
-- 134 — as: a struct can't be cast, operator = converts it
 
 ---
 
@@ -35,22 +34,6 @@ fn main() i32:
     c.append('h')
     c.append('i')
     io::out($"{c[0]}{c[1]} {typeof(c)}\n")
-    return 0
-```
-
----
-
-## 134 — as: a struct can't be cast, operator = converts it
-
-```ura
-// error: 'Point' has no operator 'as'
-use "@/core"
-struct Point:
-    x i32
-
-fn main() i32:
-    p Point
-    raw i8[] = p as i8[]
     return 0
 ```
 

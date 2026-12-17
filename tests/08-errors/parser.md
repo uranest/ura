@@ -30,6 +30,7 @@
 - 083 — array: unknown member
 - 104 — expressions: compound assign on chars
 - 105 — expressions: negate a string
+- 106 — refs: ref to a ref
 
 ---
 
@@ -565,6 +566,18 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     s i8[] = -"a"
+    return 0
+```
+
+---
+
+## 106 — refs: ref to a ref
+
+```ura
+use "@/core"
+fn main() i32:
+    a i32 = 1
+    p &&i32 = &a
     return 0
 ```
 

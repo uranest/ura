@@ -368,3 +368,20 @@ aborting due to 1 error
 1
 ```
 
+## 106 — refs: ref to a ref
+
+```stdout
+```
+```stderr
+error: a ref can't point to a ref
+at test.ura:4:7
+  |
+4 |     p &&i32 = &a
+  |       ^^
+help: write one &: &i32
+aborting due to 1 error
+```
+```status
+1
+```
+

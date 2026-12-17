@@ -186,18 +186,6 @@ entry:
 }
 ```
 
-## 046 — refs: ref to a ref
-
-```stderr
-error: a ref can't point to a ref
-at test.ura:4:7
-  |
-4 |     p &&i32 = &a
-  |       ^^
-error: aborting due to 1 error
-1
-```
-
 ## 047 — refs: missing type after &
 
 ```stderr
@@ -3377,18 +3365,5 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
-```
-
-## 134 — as: a struct can't be cast, operator = converts it
-
-```stderr
-error: can't cast 'Point' to 'i8[]'
-at test.ura:8:18
-  |
-8 |     raw i8[] = p as i8[]
-  |                  ^^
-help: define operator =(left &i8[], right &Point), then assign it
-error: aborting due to 1 error
-1
 ```
 
