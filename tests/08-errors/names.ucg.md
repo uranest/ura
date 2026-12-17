@@ -32060,3 +32060,8 @@ end
 ```ucg
 ```
 
+## 129 — as: a struct can't be cast, operator = converts it
+
+```ucg
+```
+

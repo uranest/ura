@@ -36377,3 +36377,8 @@ declare i32 @snprintf(i8*, i64, i8*, ...)
 ```llvm
 ```
 
+## 106 — refs: ref to a ref
+
+```llvm
+```
+
