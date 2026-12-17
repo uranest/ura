@@ -385,3 +385,154 @@ aborting due to 1 error
 1
 ```
 
+## 107 — refs: missing type after &
+
+```stdout
+```
+```stderr
+error: unexpected '='
+at test.ura:4:9
+  |
+4 |     p & = &a
+  |         ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 108 — refs: initialized with a value
+
+```stdout
+```
+```stderr
+error: expected '&i32', found 'i32'
+at test.ura:4:14
+  |
+4 |     p &i32 = a
+  |              ^
+help: pass its address: &a
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 109 — refs: address of an address
+
+```stdout
+```
+```stderr
+error: unexpected '&&'
+at test.ura:4:14
+  |
+4 |     p &i32 = &&a
+  |              ^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 110 — null: assigned to a value
+
+```stdout
+```
+```stderr
+error: unexpected 'null'
+at test.ura:3:13
+  |
+3 |     x i32 = null
+  |             ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 111 — null: compared with a value
+
+```stdout
+```
+```stderr
+error: unexpected 'null'
+at test.ura:4:19
+  |
+4 |     b bool = a == null
+  |                   ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 112 — null: address of null
+
+```stdout
+```
+```stderr
+error: unexpected 'null'
+at test.ura:3:15
+  |
+3 |     p &i32 = &null
+  |               ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 113 — arrays: missing comma between elements
+
+```stdout
+```
+```stderr
+error: expected ']' after the items
+at test.ura:3:18
+  |
+3 |     x i32[] = [1 2]
+  |                  ^
+help: use x i32[] = [1] 2]
+error: unexpected ']'
+at test.ura:3:19
+  |
+3 |     x i32[] = [1 2]
+  |                   ^
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 114 — ref: a ref declaration cannot be bound to a plain value
+
+```stdout
+```
+```stderr
+error: expected '&i32', found 'i32'
+at test.ura:4:14
+  |
+4 |     m &i32 = 5
+  |              ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 115 — ref: a non-nullable value cannot be compared to null
+
+```stdout
+```
+```stderr
+error: unexpected 'null'
+at test.ura:5:21
+  |
+5 |     io::out($"{x == null}\n")
+  |                     ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+

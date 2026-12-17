@@ -585,3 +585,95 @@ aborting due to 1 error
 1
 ```
 
+## 130 — ref: a value function cannot return a reference
+
+```stdout
+```
+```stderr
+error: expected 'i32', found '&i32'
+at test.ura:5:12
+  |
+5 |     return &x
+  |            ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 131 — cast: a struct cannot be cast to or from a scalar
+
+```stdout
+```
+```stderr
+error: can't cast 'Point' to 'i32'
+at test.ura:10:15
+   |
+10 |     n i32 = p as i32
+   |               ^^
+help: define operator =(left &i32, right &Point), then assign it
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 132 — cast: casting a scalar to a struct
+
+```stdout
+```
+```stderr
+error: can't cast 'i32' to 'Point'
+at test.ura:9:17
+  |
+9 |     p Point = 5 as Point
+  |                 ^^
+help: define operator =(left &Point, right &i32), then assign it
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 133 — nullable: comparing a never-null value to null is rejected
+
+```stdout
+```
+```stderr
+error: unexpected 'null'
+at test.ura:6:14
+  |
+6 |     if s1 != null:
+  |              ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 134 — nullable: a char[] (C string) can be null, an i32 can't
+
+```stdout
+```
+```stderr
+error: unexpected 'null'
+at test.ura:5:16
+  |
+5 |     x char[] = null
+  |                ^^^^
+error: unexpected 'null'
+at test.ura:6:13
+  |
+6 |     if x == null:
+  |             ^^^^
+error: unexpected 'null'
+at test.ura:8:13
+  |
+8 |     n i32 = null
+  |             ^^^^
+aborting due to 3 errors
+```
+```status
+1
+```
+

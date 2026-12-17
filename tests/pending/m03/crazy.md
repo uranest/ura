@@ -7,7 +7,6 @@
 - 040 — crazy: a linked list over array elements
 - 041 — crazy: search a linked list, -1 when missing
 - 044 — crazy: compound assignment through a ref attribute
-- 046 — crazy: builder: a method returns a ref to self, chained
 - 048 — crazy: tree walk with a ref out-parameter
 - 052 — crazy: print a linked list backwards with recursion
 - 059 — crazy: binary search tree: recursive methods through ref attributes
@@ -163,26 +162,6 @@ fn main() i32:
 
 ---
 
-## 046 — crazy: builder: a method returns a ref to self, chained
-
-```ura
-// expect: 6
-use "@/core"
-struct Builder:
-    total i32
-
-    fn add(v i32) &Builder:
-        self.total += v
-        return &self
-
-fn main() i32:
-    b Builder
-    b.add(1).add(2).add(3)
-    return b.total
-```
-
----
-
 ## 048 — crazy: tree walk with a ref out-parameter
 
 ```ura
@@ -295,4 +274,3 @@ a.insert(&d)
 a.insert(&e)
 return a.sum() + a.depth()
 ```
-
