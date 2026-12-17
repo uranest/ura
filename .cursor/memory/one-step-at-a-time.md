@@ -24,4 +24,6 @@ Repeated angrily on 2026-11-20 ("i said million time stop spamming me with too m
 
 Repeated on 2026-11-23 ("i said million time to avoid long text responses") after a finish report with per-file bullets for the @script change. A finish report is: what changed in 1-2 lines, plus the command block. No per-file list.
 
+Repeated on 2026-12-17: show one change and wait for yes before the next. He called this project the work of his life.
+
 **How to apply:** Prefer a small diagram/ASCII picture or a code block over paragraphs. For a bug: name the one cause + the one fix (code block), nothing else. For a feature: list steps as a short numbered outline only if asked; otherwise give step 1 only. No trade-off tables, no "what I checked" lists unless asked.

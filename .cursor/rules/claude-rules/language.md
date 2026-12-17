@@ -1,6 +1,8 @@
 # Language decisions
 
 - Only lossless integer widening is implicit. Everything else is written with `as`.
+  `as` is a compiler cast, not an overloadable operator. A struct converts with `operator =`.
+- One `&` only. `&&T` and `& &T` are an error. No stack of pointers.
 - No virtual methods, vtables or interfaces. Inheritance is compile time only.
 - No `.len` on `T[]`, ever. Containers hold the length.
 - No try/catch, no `null` for ura values. Errors and "no value" are plain `spec`s that

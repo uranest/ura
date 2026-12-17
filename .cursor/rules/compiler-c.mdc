@@ -13,6 +13,7 @@ Pipeline: `tokenize → use → parse → analyze → assert → normalize → c
 - Names: short; prefixes `ura_`/`ucg_`/`llvm_`/`parse_`/`find_`/`new_`/`assert_`.
 - Banned name bits: `place`, `mark`, vague `tmp`, `probe`, `unwind`, `defer`.
 - `bool condN` for `&&`/`||` from `cond0`; pass/fail = `ok`.
+- Error case then good case: two followed `if`s, not a nest.
 - ≤87 cols; no multiline calls; `p[0]` not `*p`; multiline case `{ }`.
 - Guard: `do { if (!ok) break; ... } while (0)`.
 - No `exit()`; no hardcode; no code for later; less reusable code.

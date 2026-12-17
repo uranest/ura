@@ -69,3 +69,5 @@
 - [uranest org](uranest-org.md) — GitHub org is uranest (uranest/ura, libs uranest/<name>), replaces ura-computing
 - [Tree picture comments](tree-picture-comments.md) — real ura line beside its tree with value_type/declared: the comment style the user loves
 - [spec, not try/catch](spec-instead-of-try-catch.md) — 2026-12-16: errors/null are plain `spec`s per fn; no Result/Option/`?`; cases take (); try/catch removed
+- [One ref, flat ifs](one-ref-flat-ifs.md) — `as` is not an operator; one `&` only; two followed `if`s, not nested; one change then wait
+- [One main_found](one-main-found.md) — no `is_top` on each return; one `ura.main_found`, checked before the script is pasted into main
