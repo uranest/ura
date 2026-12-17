@@ -140,6 +140,8 @@
 - 136 — loop: array-for iterates elements by value
 - 137 — loop: change array elements through an index
 - 138 — loop: for over struct fields: an Array of rows and an Array of structs
+- 139 — mod: an enum inside a module, read as mod::Enum::VARIANT
+- 140 — mod: a pub static method on a struct inside a module
 
 ---
 
@@ -3598,6 +3600,45 @@ fn main() i32:
     w World = World::create()
     w.show_grid()
     w.bump()
+    return 0
+```
+
+---
+
+## 139 — mod: an enum inside a module, read as mod::Enum::VARIANT
+
+```ura
+// stdout: 0 2
+// expect: 0
+use "@/core"
+mod col:
+    enum Color:
+        RED, GREEN, BLUE
+
+fn main() i32:
+    io::out($"{col::Color::RED} {col::Color::BLUE}\n")
+    return 0
+```
+
+---
+
+## 140 — mod: a pub static method on a struct inside a module
+
+```ura
+// stdout: 3
+// expect: 0
+use "@/core"
+mod g:
+    struct Point:
+        x i32
+        pub fn create(v i32) Point:
+            p Point
+            p.x = v
+            return p
+
+fn main() i32:
+    p g::Point = g::Point::create(3)
+    io::out($"{p.x}\n")
     return 0
 ```
 

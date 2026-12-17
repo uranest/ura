@@ -3485,19 +3485,40 @@ void ura_analyze(Node *node) {
         break;
     }
     case DOUBLE_DOTS: {
-        // three meanings for a::b
-        //     Color::red        enum variant  ->  its number
-        //     Point::create()   a pub fn of a struct
-        //     math::add()       a member of a mod
+        // three meanings for a::b, and the same three inside a mod
+        //     Color::red           enum variant  ->  its number
+        //     Point::create()      a pub fn of a struct
+        //     math::add()          a member of a mod
+        //     col::Color::RED      Color is an enum in mod col
+        //     g::Point::create()   Point is a struct in mod g
         Token *left = node->left->token;
+        bool is_path = left->type == DOUBLE_DOTS;
+        Node *module = NULL;
+        if (is_path)
+            module = find_module(node->left->left);
+        Token *step = NULL;
+        if (is_path && node->left->right)
+            step = node->left->right->token;
+        Node *inside = NULL;
+        if (module && step)
+            inside = find_child(module, ENUM, step->name);
+        bool missed = module && step && inside == NULL;
+        if (missed)
+            inside = find_child(module, SPEC, step->name);
+        missed = module && step && inside == NULL;
+        if (missed)
+            inside = find_child(module, STRUCT, step->name);
         Node *en = NULL;
         if (left->type == ID)
             en = find_named(ENUM, left->name);
+        bool is_enum = inside && inside->token->type == ENUM;
+        if (en == NULL && is_enum)
+            en = inside;
         if (en) {
             Token *name = node->right->token;
             Node *variant = find_child(en, ID, name->name);
-            char *kind = fmt("enum '%s' has no variant", left->name);
-            char *fix = fmt("enum %s: %s", left->name, name->name);
+            char *kind = fmt("enum '%s' has no variant", en->token->name);
+            char *fix = fmt("enum %s: %s", en->token->name, name->name);
             if (assert_found(name, variant, kind, fix)) {
                 Token *value = copy_token(name, INT);
                 value->name = NULL;
@@ -3505,7 +3526,7 @@ void ura_analyze(Node *node) {
                 value->bits = 32;
                 value->num = fmt("%d", variant->token->index);
                 Node *type = new_type(ENUM, 32, false);
-                type->token->name = left->name;
+                type->token->name = en->token->name;
                 type->declared = en;
                 Node *literal = new_node(value);
                 literal->value_type = type;
@@ -3516,6 +3537,9 @@ void ura_analyze(Node *node) {
         Node *spec = NULL;
         if (left->type == ID)
             spec = find_named(SPEC, left->name);
+        bool is_spec = inside && inside->token->type == SPEC;
+        if (spec == NULL && is_spec)
+            spec = inside;
         if (spec) {
             analyze_spec_value(node, spec);
             break;
@@ -3524,13 +3548,17 @@ void ura_analyze(Node *node) {
         Node *owner = NULL;
         if (left->type == ID)
             owner = find_named(STRUCT, left->name);
+        bool is_struct = inside && inside->token->type == STRUCT;
+        if (owner == NULL && is_struct)
+            owner = inside;
         bool cond1 = owner && member->token->type != FN_CALL;
         if (cond1) {
-            assert_pub(member->token, left->name);
+            assert_pub(member->token, owner->token->name);
             break;
         }
         Node *scope = owner;
-        if (owner == NULL)
+        bool prefix_missing = is_path && module == NULL;
+        if (owner == NULL && !prefix_missing)
             scope = find_module(node->left);
         bool cond2 = scope && member->token->type == FN_CALL;
         if (cond2)
