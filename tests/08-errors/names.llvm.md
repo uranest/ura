@@ -42762,3 +42762,8 @@ declare i32 @snprintf(i8*, i64, i8*, ...)
 ```llvm
 ```
 
+## 129 — as: a struct can't be cast, operator = converts it
+
+```llvm
+```
+

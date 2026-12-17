@@ -2,7 +2,6 @@
 
 ## index
 
-- 046 — refs: ref to a ref
 - 047 — refs: missing type after &
 - 048 — refs: initialized with a value
 - 052 — refs: address of an address
@@ -21,18 +20,6 @@
 - 124 — ref: a value function cannot return a reference
 - 125 — ref: a ref declaration cannot be bound to a plain value
 - 126 — ref: a non-nullable value cannot be compared to null
-
----
-
-## 046 — refs: ref to a ref
-
-```ura
-use "@/core"
-fn main() i32:
-    a i32 = 1
-    p &&i32 = &a
-    return 0
-```
 
 ---
 

@@ -358,12 +358,13 @@ closed:
             continue;
         }
         char *escape = escaped[(unsigned char)buff[i + 1]];
-        if (escape == NULL) {
+        bool is_error = escape == NULL;
+        if (is_error) {
             char *msg = fmt("unknown escape '\\%c'", buff[i + 1]);
             assert_error_at(ura.file, i, i + 2, msg, NULL);
-        } else {
-            text[count++] = escape[0];
         }
+        if (!is_error)
+            text[count++] = escape[0];
         i += 2;
     }
 
@@ -583,11 +584,11 @@ int tokenize_number(char *buff, int s, int e) {
     return e1;
 }
 
-// The path after use or link:
+// The path after use or link. Both stay as two tokens (the word, then the
+// string). ura_paste opens a use later. link stays for the linker.
 //
-//     use "./math"      the tokens of math.ura are pasted right here, in
-//                       place of the use line (the USE token is removed)
-//     link "SDL2"       stays a STRING_VALUE, the linker gets it later
+//     use "./math"      USE  "./math"
+//     link "SDL2"       LINK "SDL2"
 int tokenize_path(char *buff, Token *keyword, int e) {
     int s = keyword->e;
     char *word = fmt("%.*s", keyword->e - keyword->s, buff + keyword->s);
@@ -613,18 +614,7 @@ int tokenize_path(char *buff, Token *keyword, int e) {
         return close;
     }
     char *text = fmt("%.*s", close - s - 1, buff + s + 1);
-    if (keyword->type == LINK) {
-        new_token(STRING_VALUE, s, close + 1)->string = text;
-        return close + 1;
-    }
-    ura.tokens_count--;
-    ura.file->tokens_count--;
-    if (!ura_use_path(text)) {
-        char *fix = NULL;
-        if (strncmp2(text, "@/", 2))
-            fix = fmt("install it first, like: ura install %s", text + 2);
-        assert_error_at(ura.file, s, close + 1, fmt("can't find '%s'", text), fix);
-    }
+    new_token(STRING_VALUE, s, close + 1)->string = text;
     return close + 1;
 }
 
@@ -1014,6 +1004,47 @@ bool ura_use_path(char *name) {
     return ok;
 }
 
+// use "./math" is two tokens after the lexer. Paste math.ura in their place:
+//
+//     USE "./math"   fn add(): ...     ->     fn add(): ...
+//
+// A use inside the pasted file is pasted too. A missing file is an error
+// and the use line is dropped.
+void ura_paste(void) {
+    int i = 0;
+    while (i < ura.tokens_count) {
+        bool is_use = ura.tokens[i]->type == USE;
+        bool has_next = i + 1 < ura.tokens_count;
+        bool is_path = is_use && has_next && ura.tokens[i + 1]->type == STRING_VALUE;
+        if (!is_path) {
+            i++;
+            continue;
+        }
+        Token *token = ura.tokens[i];
+        Token *path = ura.tokens[i + 1];
+        int first = ura.tokens_count;
+        ura.file = token->file;
+        ura.line = token->line;
+        ura.space = token->space;
+        bool ok = ura_use_path(path->string);
+        if (!ok) {
+            char *text = path->string;
+            char *fix = NULL;
+            if (strncmp2(text, "@/", 2))
+                fix = fmt("install it first, like: ura install %s", text + 2);
+            assert_error(path, fmt("can't find '%s'", text), fix);
+        }
+        int count = ura.tokens_count - first;
+        Token **items = NULL;
+        if (count)
+            items = arena_alloc(count, sizeof(Token *));
+        for (int k = 0; k < count; k++)
+            items[k] = ura.tokens[first + k];
+        ura.tokens_count = first;
+        replace_tokens(i, i + 2, items, count);
+    }
+}
+
 // PARSER
 Node *new_node(Token *token) {
     Node *new = arena_alloc(1, sizeof(Node));
@@ -1112,10 +1143,29 @@ Node *parse_decl_type(void) {
 }
 
 Node *parse_type(void) {
-    bool is_ref = peek(0)->type == REF && peek(1)->is_type;
-    if (is_ref) {
+    // one & only: &i32. &&i32 and & &i32 are a ref to a ref.
+    bool is_and = peek(0)->type == AND && peek(1)->is_type;
+    bool is_one = peek(0)->type == REF && peek(1)->is_type;
+    bool is_two = peek(0)->type == REF && peek(1)->type == REF;
+    bool is_error = is_and || is_two;
+    if (is_error) {
+        Token *bad = next();
+        Token *end = bad;
+        if (is_two)
+            end = next();
         Node *ref = new_type(REF, 0, false);
-        ref->token->s = next()->s;
+        ref->token->file = bad->file;
+        ref->token->s = bad->s;
+        ref->token->e = end->e;
+        assert_error(ref->token, "a ref can't point to a ref", "write one &: &i32");
+        ref->data_type = parse_type();
+        return ref;
+    }
+    if (is_one) {
+        Node *ref = new_type(REF, 0, false);
+        Token *amp = next();
+        ref->token->s = amp->s;
+        ref->token->e = amp->e;
         ref->data_type = parse_type();
         return ref;
     }
@@ -1216,11 +1266,11 @@ Node *parse_struct_value(Node *node) {
         Node *attr = new_node(next());
         attr->token->type = ATTR;
         Token *sep = peek(0);
-        bool ok = includes(sep->type, DOTS, ASSIGN, NULL);
-        if (ok)
-            next();
-        else
+        bool is_sep = includes(sep->type, DOTS, ASSIGN, NULL);
+        if (!is_sep)
             expect(DOTS, "expected ':' or '=' after the attribute name", ":");
+        if (is_sep)
+            next();
         attr->left = parse_expr(0);
         append(node->children, attr);
         if (peek(0)->type != COMA)
@@ -1267,11 +1317,12 @@ Node *parse_for(Node *node) {
     Token *token = node->token;
     Token *name = copy_token(token, DECLARE);
     name->name = "x";
-    if (peek(0)->type == ID) {
+    bool is_name = peek(0)->type == ID;
+    if (!is_name)
+        expect(ID, "expected a name after 'for'", " x");
+    if (is_name) {
         name = next();
         name->type = DECLARE;
-    } else {
-        expect(ID, "expected a name after 'for'", " x");
     }
     append(node->children, new_node(name));
     expect(IN, "expected 'in' after the loop name", " in");
@@ -1310,7 +1361,6 @@ Node *parse_operator(Node *node) {
     Token *last = next();
     if (is_index)
         last = next();
-    token->op = type;
     char *buff = symbol->file->buff;
     char *dot = "";
     if (is_word)
@@ -1395,48 +1445,103 @@ Node *parse_spec(Node *node) {
     return node;
 }
 
-// After the body is parsed, each method gets a hidden first param, self:
-//
-//     struct Point:                       fn move(self &Point, dx i32)
-//         fn move(dx i32): ...      ->
-//
-// and p.move(1) is turned into move(&p, 1) by parse_expr. A pub fn gets no
-// self, it is called as Point::name().
+bool is_operator(Token *token) {
+    char *name = token->name;
+    bool has_name = name != NULL;
+    bool has_head = has_name && strncmp2(name, "operator", 8);
+    bool has_mark = has_head && name[8] && !isalnum((unsigned char)name[8]);
+    return has_mark;
+}
+
 Node *parse_struct(Node *node) {
     Token *token = node->token;
     parse_scope(node, "struct");
-    int count = 0;
-    for (int i = 0; i < node->children_count; i++) {
-        if (!is_overridden(node, i))
-            node->children[count++] = node->children[i];
-    }
-    node->children_count = count;
     assert_attrs(node);
     for (int i = 0; i < node->children_count; i++) {
         Node *method = node->children[i];
-        if (method->token->type != FN_DEC)
+        bool is_op = method->token->type == FN_DEC && is_operator(method->token);
+        if (!is_op)
             continue;
-        if (method->token->op) {
-            char *self = token->name;
-            char *msg = "'operator' must be declared outside the struct";
-            char *fix = "move it out, like: operator + (left &%s, right &%s) %s:";
-            assert_error(method->token, msg, fmt(fix, self, self, self));
-            continue;
-        }
-        if (method->token->is_pub)
-            continue;
-        Token *name = copy_token(method->token, PARAM);
-        name->name = "self";
-        Node *type = new_type(STRUCT, 0, false);
-        type->token->name = token->name;
-        Node *self = new_node(name);
-        self->data_type = new_type(REF, 0, false);
-        self->data_type->data_type = type;
-        append(method->params, self);
-        for (int j = method->params_count - 1; j > 0; j--)
-            method->params[j] = method->params[j - 1];
-        method->params[0] = self;
+        char *name = token->name;
+        char *msg = "'operator' must be declared outside the struct";
+        char *fix = "move it out, like: operator + (left &%s, right &%s) %s:";
+        assert_error(method->token, msg, fmt(fix, name, name, name));
     }
+    return node;
+}
+
+void drop_overridden(Node *node) {
+    bool is_struct = node->token->type == STRUCT;
+    if (is_struct) {
+        int count = 0;
+        for (int i = 0; i < node->children_count; i++) {
+            if (!is_overridden(node, i))
+                node->children[count++] = node->children[i];
+        }
+        node->children_count = count;
+    }
+    for (int i = 0; i < node->children_count; i++)
+        drop_overridden(node->children[i]);
+}
+
+// Each method gets a hidden first param, self. A pub fn gets none:
+// it is called as Point::name().
+//
+//     struct Point:                       fn move(self &Point, dx i32)
+//         fn move(dx i32): ...      ->
+void add_self(Node *node) {
+    bool is_struct = node->token->type == STRUCT;
+    if (is_struct) {
+        for (int i = 0; i < node->children_count; i++) {
+            Node *method = node->children[i];
+            bool is_fn = method->token->type == FN_DEC;
+            bool is_op = is_fn && is_operator(method->token);
+            bool is_pub = is_fn && method->token->is_pub;
+            bool skip = !is_fn || is_op || is_pub;
+            if (skip)
+                continue;
+            Token *name = copy_token(method->token, PARAM);
+            name->name = "self";
+            Node *type = new_type(STRUCT, 0, false);
+            type->token->name = node->token->name;
+            Node *self = new_node(name);
+            self->data_type = new_type(REF, 0, false);
+            self->data_type->data_type = type;
+            append(method->params, self);
+            for (int j = method->params_count - 1; j > 0; j--)
+                method->params[j] = method->params[j - 1];
+            method->params[0] = self;
+        }
+    }
+    for (int i = 0; i < node->children_count; i++)
+        add_self(node->children[i]);
+}
+
+// p.move(1) -> move(&p, 1). The receiver goes first, as self.
+Node *add_receiver(Node *node) {
+    if (node == NULL)
+        return NULL;
+    bool is_dot = node->token->type == DOT;
+    bool is_call = is_dot && node->right && node->right->token->type == FN_CALL;
+    if (is_call) {
+        Node *call = node->right;
+        call->token->is_method = true;
+        Node *receiver = new_node(copy_token(node->token, ADDR));
+        receiver->left = add_receiver(node->left);
+        receiver->token->is_method = true;
+        append(call->children, receiver);
+        for (int i = call->children_count - 1; i > 0; i--)
+            call->children[i] = call->children[i - 1];
+        call->children[0] = receiver;
+        node = call;
+    }
+    if (!is_call)
+        node->left = add_receiver(node->left);
+    node->right = add_receiver(node->right);
+    for (int i = 0; i < node->children_count; i++)
+        node->children[i] = add_receiver(node->children[i]);
+    for (int i = 0; i < node->params_count; i++)
+        node->params[i] = add_receiver(node->params[i]);
     return node;
 }
 
@@ -1670,7 +1775,10 @@ Node *parse_prime(void) {
         if (is_call)
             return parse_call(node);
         // a name followed by a type is a declaration:  x i32,  p &Point
-        bool is_ref = peek(0)->type == REF && peek(1)->is_type;
+        bool is_one = peek(0)->type == REF && peek(1)->is_type;
+        bool is_two = peek(0)->type == REF && peek(1)->type == REF;
+        bool is_and = peek(0)->type == AND && peek(1)->is_type;
+        bool is_ref = is_one || is_two || is_and;
         // a second name is a type too, known or not:  x Foo  ->  unknown type 'Foo'
         bool is_type = find_type_at() >= 0 || peek(0)->type == ID;
         bool cond3 = (is_type || is_ref) && peek(0)->line == token->line;
@@ -1716,38 +1824,28 @@ Node *parse_expr(int min_op) {
         Node *node = new_node(next());
         node->left = left;
         bool is_index = node->token->type == LBRACK;
+        bool is_cast = node->token->type == CAST;
         if (is_index) {
             node->token->type = ACCESS;
             node->right = parse_expr(0);
             expect(RBRACK, "expected ']' after the index", "]");
-        } else if (node->token->type == CAST) {
+        }
+        if (is_cast)
             node->right = parse_type();
-            if (node->right == NULL)
-                assert_error(node->token, "expected a type after 'as'", "x as i32");
-        } else {
+        bool is_missing = is_cast && node->right == NULL;
+        if (is_missing)
+            assert_error(node->token, "expected a type after 'as'", "x as i32");
+        bool is_value = !is_index && !is_cast;
+        if (is_value)
             node->right = parse_expr(precedence[node->token->type]);
-        }
-        bool is_dot = node->token->type == DOT;
-        bool is_method = is_dot && node->right->token->type == FN_CALL;
         left = node;
-        // p.move(1)  ->  move(&p, 1): the receiver goes first, as self
-        if (is_method) {
-            left = node->right;
-            left->token->is_method = true;
-            Node *receiver = new_node(copy_token(node->token, ADDR));
-            receiver->left = node->left;
-            receiver->token->is_method = true;
-            append(left->children, receiver);
-            for (int i = left->children_count - 1; i > 0; i--)
-                left->children[i] = left->children[i - 1];
-            left->children[0] = receiver;
-        }
     }
     return left;
 }
 
 // A global with a value inside a mod: the declaration stays in the mod,
-// the value is set at the start of main:
+// the value is set at the start of main. The parse leaves the mod itself
+// in main as a mark; this pulls the values out once the file is a tree:
 //
 //     mod config:                 mod config:
 //         width i32 = 80    ->        width i32
@@ -2127,6 +2225,9 @@ void new_instance(Node *template, Node *args, char *suffix) {
 //     x Box<Array<char>> = ...
 //            ^^^^^^^^^^^ the inner one is made first (recursion)
 //
+// Each call reads its '<' and expects its '>'. The tokenizer reads ">>"
+// as one shift, so that token is split into two '>' and each call takes one.
+//
 // The first time a name is seen, its copy is made (new_instance). The next
 // Box<i32> just becomes the same name.
 void parse_instance(int at) {
@@ -2134,7 +2235,8 @@ void parse_instance(int at) {
     Node *template = find_template(name->name);
     Node *args = new_node(name);
     Node *arg = new_node(name);
-    ura.exe_pos = at + 2;
+    ura.exe_pos = at + 1;
+    expect(LT, fmt("expected '<' after '%s'", name->name), "<T>");
     while (!includes(peek(0)->type, GT, RSHIFT, LAST, NULL)) {
         int pos = ura.exe_pos;
         bool is_use = peek(0)->type == ID && peek(1)->type == LT;
@@ -2152,13 +2254,17 @@ void parse_instance(int at) {
     }
     if (arg->children_count)
         append(args->children, arg);
-    // Box<Array<char>>: the tokenizer read ">>" as one shift, take only one >
-    if (peek(0)->type == RSHIFT) {
-        peek(0)->type = GT;
-        peek(0)->s++;
-    } else {
-        expect(GT, fmt("expected '>' after the types of '%s'", name->name), ">");
+    bool is_shift = peek(0)->type == RSHIFT;
+    if (is_shift) {
+        Token *shift = peek(0);
+        Token *second = copy_token(shift, GT);
+        second->s = shift->s + 1;
+        shift->type = GT;
+        shift->e = shift->s + 1;
+        Token *halves[] = { shift, second };
+        replace_tokens(ura.exe_pos, ura.exe_pos + 1, halves, 2);
     }
+    expect(GT, fmt("expected '>' after the types of '%s'", name->name), ">");
     int end = ura.exe_pos;
     assert_targs(template, args);
     char *suffix = "<";
@@ -2239,7 +2345,8 @@ void ura_parse(void) {
     main_token->line = 1;
     Node *init = new_node(main_token);
     init->ret_type = new_type(INT, 32, false);
-    Token *top_return = NULL;
+    expand(Token *, tops);
+    zero_init(tops);
     while (peek(0)->type != LAST) {
         if (peek(0)->type == LINK) {
             next();
@@ -2257,8 +2364,9 @@ void ura_parse(void) {
         if (is_def)
             target = ura.tree;
         append(target->children, child);
-        if (type == MODULE)
-            move_inits(child, init);
+        bool is_mod = type == MODULE;
+        if (is_mod)
+            append(init->children, child);
         bool cond0 = !is_def && decl->token->type == DECLARE;
         if (cond0)
             append(ura.tree->children, decl);
@@ -2266,14 +2374,32 @@ void ura_parse(void) {
             bool cond1 = !is_def && i < ura.exe_pos;
             if (!cond1) break;
             if (ura.tokens[i]->type == RETURN)
-                top_return = ura.tokens[i];
+                append(tops, ura.tokens[i]);
         }
     }
 
+    // A mod sitting in init is a mark of where its values go.
+    Node **marks = init->children;
+    long mark_count = init->children_count;
+    zero_init(init->children);
+    for (long i = 0; i < mark_count; i++) {
+        bool is_mod = marks[i]->token->type == MODULE;
+        if (is_mod)
+            move_inits(marks[i], init);
+        if (!is_mod)
+            append(init->children, marks[i]);
+    }
+
     Node *entry = find_child(ura.tree, FN_DEC, "main");
-    bool ok = entry == NULL || top_return == NULL || ucg.errors_count;
-    char *fix = "top-level code returns only in a file without main";
-    assert_true(ok, top_return, "'return' outside of a function", fix);
+    ura.main_found = entry != NULL;
+    bool has_return = tops_count > 0;
+    bool is_clean = ucg.errors_count == 0;
+    bool is_error = ura.main_found && has_return && is_clean;
+    if (is_error) {
+        char *fix = "top-level code returns only in a file without main";
+        for (int i = 0; i < tops_count; i++)
+            assert_error(tops[i], "'return' outside of a function", fix);
+    }
     bool cond2 = entry == NULL && init->children_count;
     if (cond2) {
         append(ura.tree->children, init);
@@ -2535,15 +2661,45 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op) {
 
 // Finds the fn a call means, from the inside scope out to the top:
 //
-//     find_fn(NULL, 0, "add", args, 2)     a call by name: add(1, 2)
-//     find_fn(NULL, ADD, NULL, args, 2)    an operator:    a + b
-//     find_fn(point, 0, "make", ...)       only inside one struct / mod
+// The spelling of an operator, the same string parse_operator stored:
+//
+//     +     operator+        in     operator.in
+//     []    operator[]       clean  operator.clean
+char *op_name(Type type) {
+    char *word = NULL;
+    if (type == BAND)
+        word = "&";
+    if (type == LBRACK)
+        word = "[]";
+    if (type == CLEAN)
+        word = "clean";
+    for (int i = 0; word == NULL && specials[i].value; i++) {
+        if (specials[i].token.type == type)
+            word = specials[i].value;
+    }
+    for (int i = 0; word == NULL && keywords[i].value; i++) {
+        if (keywords[i].token.type == type)
+            word = keywords[i].value;
+    }
+    if (word == NULL)
+        return NULL;
+    char *dot = "";
+    if (type == IN || type == CLEAN)
+        dot = ".";
+    return fmt("operator%s%s", dot, word);
+}
+
+//     find_fn(NULL, 0, "add", args, 2)       a call by name: add(1, 2)
+//     find_fn(NULL, ADD, NULL, args, 2)      an operator:    a + b  ->  "operator+"
+//     find_fn(point, 0, "make", ...)         only inside one struct / mod
 //
 // With overloads, the first one whose params fit wins. A named call that
 // fits none still returns the first fn with that name, so the error can
 // say what it wanted. For loops: operator in always takes 3 params.
 Node *find_fn(Node *scope, Type symbol, char *name, Node **args, int count) {
     bool is_op = name == NULL;
+    if (is_op)
+        name = op_name(symbol);
     int size = count;
     if (symbol == IN)
         size = 3;
@@ -2561,11 +2717,11 @@ Node *find_fn(Node *scope, Type symbol, char *name, Node **args, int count) {
             Node *fn = at->children[j];
             Type kind = fn->token->type;
             bool is_fn = includes(kind, FN_DEC, PROTO, NULL);
-            bool cond0 = is_fn && !is_op;
-            bool cond1 = cond0 && strcmp2(fn->token->name, name);
-            bool cond2 = kind == FN_DEC && fn->token->op == symbol;
-            bool cond3 = cond2 && fn->params_count == size;
-            bool cond4 = cond1 || (is_op && cond3);
+            bool has_name = is_fn && fn->token->name && name;
+            bool same = has_name && strcmp2(fn->token->name, name);
+            bool is_body = kind == FN_DEC;
+            bool right_size = is_body && fn->params_count == size;
+            bool cond4 = same && (!is_op || right_size);
             if (!cond4)
                 continue;
             if (named == NULL)
@@ -3342,9 +3498,7 @@ void ura_analyze(Node *node) {
             owner = find_named(STRUCT, left->name);
         bool cond1 = owner && member->token->type != FN_CALL;
         if (cond1) {
-            char *fix = fmt("call a pub fn, like: %s::create()", left->name);
-            char *msg = fmt("expected a call after '%s::'", left->name);
-            assert_error(member->token, msg, fix);
+            assert_pub(member->token, left->name);
             break;
         }
         Node *scope = owner;
@@ -3622,15 +3776,6 @@ void ura_analyze(Node *node) {
             exit_scope();
         }
         exit_scope();
-        break;
-    }
-    case CASE: case DEFAULT: {
-        Token *token = node->token;
-        char *word = "case";
-        if (token->type == DEFAULT)
-            word = "default";
-        char *fix = "put it inside a match, like: match a:";
-        assert_error(token, fmt("'%s' without a matching 'match'", word), fix);
         break;
     }
     case BRK: case CNT: {
@@ -4192,7 +4337,8 @@ Ucg *codegen_dest(Node *left) {
 Node *find_clean(Node *owner) {
     for (int i = 0; i < ura.tree->children_count; i++) {
         Node *fn = ura.tree->children[i];
-        bool is_clean = fn->token->type == FN_DEC && fn->token->op == CLEAN;
+        bool is_fn = fn->token->type == FN_DEC && fn->token->name;
+        bool is_clean = is_fn && strcmp2(fn->token->name, "operator.clean");
         bool cond0 = !is_clean || fn->params_count != 1;
         if (cond0)
             continue;
@@ -5552,6 +5698,12 @@ int main(int ac, char **av) {
             assert_error_at(NULL, 0, 0, fmt("can't open %s", path), "check the path");
         }
     }
+    // PASTE
+    ucgFile *prev = ura.file;
+    int line = ura.line;
+    ura_paste();
+    ura.file = prev;
+    ura.line = line;
     ucg_report_errors();
     ura.space = -1;
     new_token(LAST, ura.file->len, ura.file->len);
@@ -5579,6 +5731,9 @@ int main(int ac, char **av) {
     // PARSE
     ura_parse();
     ucg_report_errors();
+    drop_overridden(ura.tree);
+    add_self(ura.tree);
+    ura.tree = add_receiver(ura.tree);
 
     // ANALYZE
     ura_analyze(ura.tree);

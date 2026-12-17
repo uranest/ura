@@ -95,7 +95,9 @@ void assert_type(Node *value, Node *expected) {
     bool is_void = expected && is_call && value->declared->ret_type == NULL;
     if (is_void)
         assert_error(token, fmt("expected '%T', found 'void'", expected), NULL);
-    else if (!same_type(found, expected)) {
+    bool is_same = same_type(found, expected);
+    bool is_wrong = !is_void && !is_same;
+    if (is_wrong) {
         // fn foo(v &i32) called as foo(a): the types are one & apart,
         // so tell the user to write foo(&a)
         char *fix = NULL;
@@ -478,6 +480,13 @@ bool assert_receiver(Node *node) {
     return assert_error(token, fmt("'%T' has no methods", type->data_type), NULL);
 }
 
+// Point::x is not a call. A struct name before :: names a pub fn.
+bool assert_pub(Token *token, char *owner) {
+    char *fix = fmt("call a pub fn, like: %s::create()", owner);
+    char *msg = fmt("expected a call after '%s::'", owner);
+    return assert_error(token, msg, fix);
+}
+
 // Checks a call after find_fn. scope is the struct or mod named before ::
 //
 //     Vec::push(1)       push is a method, it needs a value: v.push(1)
@@ -630,6 +639,23 @@ bool assert_value_if(Node *node) {
 //
 // The scopes are entered again like in analyze, so assert_unique and
 // find_scope see the same scope stack.
+// as is a compiler cast (i32 as i8, &T as T[]). A struct is not bits:
+//
+//     p as i8[]                         error
+//     raw = p                           operator =(left &i8[], right &Point)
+void assert_cast(Node *node) {
+    Node *from = node->left->value_type;
+    Node *to = node->value_type;
+    if (from == NULL || to == NULL || same_type(from, to))
+        return;
+    bool has_struct = from->token->type == STRUCT || to->token->type == STRUCT;
+    if (!has_struct)
+        return;
+    char *msg = fmt("can't cast '%T' to '%T'", from, to);
+    char *fix = fmt("define operator =(left &%T, right &%T), then assign it", to, from);
+    assert_error(node->token, msg, fix);
+}
+
 void ura_assert(Node *node) {
     Token *token = node->token;
     Type kind = token->type;
@@ -652,7 +678,7 @@ void ura_assert(Node *node) {
             char *msg = "'pub' is only for methods inside a struct";
             assert_true(is_inside, token, msg, fix);
         }
-        bool cond2 = is_fn && token->op == CLEAN;
+        bool cond2 = is_fn && token->name && strcmp2(token->name, "operator.clean");
         if (cond2) {
             bool has_one = node->params_count == 1;
             Node *type = NULL;
@@ -785,6 +811,8 @@ void ura_assert(Node *node) {
         ura_assert(node->left);
         if (kind == NOT)
             assert_type(node->left, bool_type());
+        if (kind == CAST)
+            assert_cast(node);
         break;
     }
     case FN_CALL: case FORMAT: case ARRAY_VALUE: case COPY: case CLEAN: {
@@ -840,6 +868,16 @@ void ura_assert(Node *node) {
             exit_scope();
         }
         exit_scope();
+        break;
+    }
+    case CASE: case DEFAULT: {
+        Token *at = node->token;
+        char *word = "case";
+        bool is_default = at->type == DEFAULT;
+        if (is_default)
+            word = "default";
+        char *fix = "put it inside a match, like: match a:";
+        assert_error(at, fmt("'%s' without a matching 'match'", word), fix);
         break;
     }
     default: break;

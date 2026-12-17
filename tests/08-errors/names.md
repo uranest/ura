@@ -44,6 +44,7 @@
 - 115 — structs: attribute declared twice
 - 117 — struct: struct redefinition
 - 128 — ref: &T where T[] goes, or T[] where &T goes, needs as
+- 129 — as: a struct can't be cast, operator = converts it
 
 ---
 
@@ -916,6 +917,22 @@ fn main() i32:
     io::out($"{line}\n")
     numbers i32[] = [7, 8]
     io::out($"{first(numbers)}\n")
+    return 0
+```
+
+---
+
+## 129 — as: a struct can't be cast, operator = converts it
+
+```ura
+// error: can't cast 'Point' to 'i8[]'
+use "@/core"
+struct Point:
+    x i32
+
+fn main() i32:
+    p Point
+    raw i8[] = p as i8[]
     return 0
 ```
 

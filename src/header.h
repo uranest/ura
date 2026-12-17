@@ -364,7 +364,6 @@ struct Token {
     bool is_pub;
     bool is_inherited;
     char *parent;
-    Type op;
 
     Ucg *ucg;
 
@@ -514,7 +513,8 @@ struct GlobalUra {
     int flags;  
 
     int line_width; 
-    bool colors;    
+    bool colors;
+    bool main_found;
 };
 
 struct GlobalUcg {
@@ -546,6 +546,7 @@ extern GlobalUcg ucg;
 extern Type base_op[];
 
 // prototype start
+Node *add_receiver(Node *node);
 Node *analyze_copy(Node *value, Node *type, bool is_return);
 Node *analyze_operator_text(Token *token, Node *first);
 Node *bool_type(void);
@@ -618,6 +619,7 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op);
 bool has_ref_type(Node *id);
 bool includes(Type to_find, ...);
 bool inside(int space);
+bool is_operator(Token *token);
 bool is_overridden(Node *scope, int at);
 bool is_parent(Node *type, Node *found);
 bool llvm_is_float(Value value);
@@ -642,6 +644,7 @@ char *home2(void);
 char *llvm_text(void);
 char *macro_text(Node *node);
 char *newest_tag(char *dir, char *version);
+char *op_name(Type type);
 char *realpath2(char *path);
 char *relative_path(ucgFile *file);
 char *shell_line(char *cmd);
@@ -665,6 +668,7 @@ int tokenize_special(char *buff, int s, int e);
 size_t arena_size();
 ucgFile *open_file(char *path);
 void *arena_alloc(size_t asked_count, size_t asked_size);
+void add_self(Node *node);
 void analyze_call(Node *node, Node *scope);
 void analyze_fn(Node *fn);
 void analyze_format(Node *node);
@@ -680,6 +684,7 @@ void codegen_body(Node *node, int start);
 void codegen_clean(Ucg *target, Node *type);
 void codegen_clean_spec(Ucg *target, Node *spec);
 void convert_args(Node *node);
+void drop_overridden(Node *node);
 void enter_scope(Node *node);
 void exit_scope(void);
 void find_instances(void);
@@ -729,6 +734,7 @@ void ura_install(char *name, char *url, char *version);
 void ura_normalize(Node *node);
 void ura_output(int flag, char *title, char *(* make)(void), bool is_code);
 void ura_parse(void);
+void ura_paste(void);
 void write_file(char *path, char *text);
 void write_lock(char *name, char *line);
 bool assert_access(Node *node);
@@ -745,6 +751,7 @@ bool assert_member(Node *node);
 bool assert_name(Node *node);
 bool assert_operator(Node *node, Node *fn);
 bool assert_parent(Token *parent, Token *child, int head);
+bool assert_pub(Token *token, char *owner);
 bool assert_receiver(Node *node);
 bool assert_struct(Node *node);
 bool assert_target(Node *node);
@@ -755,6 +762,7 @@ bool assert_value(Node *value, Token *after);
 bool assert_value_if(Node *node);
 bool holds_struct(Node *seen, Node *outer, Node *inner);
 void assert_attrs(Node *node);
+void assert_cast(Node *node);
 void assert_copy(Node *value, Node *type);
 void assert_fit(Node *literal, Node *type);
 void assert_operation(Node *node);

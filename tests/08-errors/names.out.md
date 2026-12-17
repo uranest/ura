@@ -568,3 +568,20 @@ aborting due to 2 errors
 1
 ```
 
+## 129 — as: a struct can't be cast, operator = converts it
+
+```stdout
+```
+```stderr
+error: can't cast 'Point' to 'i8[]'
+at test.ura:8:18
+  |
+8 |     raw i8[] = p as i8[]
+  |                  ^^
+help: define operator =(left &i8[], right &Point), then assign it
+aborting due to 1 error
+```
+```status
+1
+```
+
