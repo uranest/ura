@@ -5617,12 +5617,12 @@ size_t heap_size;
 void new_arena(size_t size) {
     Arena *new = calloc(1, sizeof(Arena));
     if (new == NULL) {
-        eprint("%s:%d calloc failed\n", FILE, LINE);
+        eprint("%s:%d calloc failed\n", HERE, LINE);
         exit(1);
     }
     new->buff = calloc(size, 1);
     if (new->buff == NULL) {
-        eprint("%s:%d calloc failed\n", FILE, LINE);
+        eprint("%s:%d calloc failed\n", HERE, LINE);
         exit(1);
     }
     new->size = size;
@@ -5724,7 +5724,7 @@ void save(char *ext, char *text) {
 char *getcwd2(void) {
     char *path = getcwd(NULL, 0);
     if (path == NULL) {
-        eprint("%s:%d getcwd failed\n", FILE, LINE);
+        eprint("%s:%d getcwd failed\n", HERE, LINE);
         exit(1);
     }
     char *copy = fmt("%s", path);
@@ -5768,7 +5768,7 @@ char *realpath2(char *path) {
 void write_file(char *path, char *text) {
     ioFile fp = fopen(path, "w");
     if (fp == NULL) {
-        eprint("%s:%d can't write %s\n", FILE, LINE, path);
+        eprint("%s:%d can't write %s\n", HERE, LINE, path);
         exit(1);
     }
     fputs(text, fp);
@@ -5778,7 +5778,7 @@ void write_file(char *path, char *text) {
 void mkdir2(char *path) {
     bool cond0 = mkdir(path, 0755) != 0 && errno != EEXIST;
     if (cond0) {
-        eprint("%s:%d mkdir failed\n", FILE, LINE);
+        eprint("%s:%d mkdir failed\n", HERE, LINE);
         exit(1);
     }
 }
@@ -5794,7 +5794,7 @@ void symlink2(char *src, char *dest) {
     bool is_linked = symlink(src, dest) == 0;
 #endif
     if (!is_linked) {
-        eprint("%s:%d can't link %s to %s\n", FILE, LINE, dest, src);
+        eprint("%s:%d can't link %s to %s\n", HERE, LINE, dest, src);
         exit(1);
     }
 }

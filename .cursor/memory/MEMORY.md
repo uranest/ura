@@ -1,0 +1,71 @@
+- [No implicit conversions](no-implicit-conversions.md) — only lossless int widening is implicit (Zig rule); everything else written with `as`
+- [Types, not names](types-not-names.md) — find operators/keywords by token type (symbol->token->type == AS), never strcmp2 on names
+- [No Anthropic co-author](no-anthropic-coauthor.md) — never add Claude/Anthropic trailers or emails to this user's commits
+- [Token saving rules](token-saving-rules.md) — never run commands, minimal reads, no subagents, sketch first, caveman, new chat per feature
+- [unic design](unic-design.md) — unic done (m5 025); ucg shift now holds bits, not log2; user hates bit shifting
+- [One step at a time](one-step-at-a-time.md) — short replies, one fix per reply, never a multi-part dump
+- [No virtual methods](no-virtual-methods.md) — ura inheritance stays compile time; never propose vtables/interfaces
+- [Struct literal style](ura-struct-literal-style.md) — `{ x: 1, y: 2 }` inline in arg lists, multi-line only for small returns
+- [Helpers in header.h](helpers-in-header.md) — file/dir helpers go in src/lib/header.h (xxx2 family); no forward decls, proto.h exists
+- [No version bumps in dev](no-version-bumps-in-dev.md) — every version is 0.0.1 until production; move the 0.0.1 tag in place
+- [Push to main except ura-lang](push-main-except-ura-lang.md) — library/other repos: commit straight to main; ura-lang keeps its branches
+- [String and Array, not raw](ura-string-array-not-raw.md) — never char[]/i8[]/T[] buffers with new/free in ura code; size a String/Array, pass .data
+- [Use containers](ura-use-containers.md) — ura code leans on String/Array methods (contains, find, trim...) read into named bools
+- [Blank lines in ura](ura-blank-lines.md) — a blank line between related groups of statements inside ura functions
+- [Constants in a mod](ura-constants-in-mod.md) — global constants go in a mod (net::POLLIN, config::WIDTH), never bare globals
+- [Struct folder style](ura-struct-folder-style.md) — x.ura = attributes + `use "./x/operators"`, `use "./x/methods"`; the standard for every ura struct
+- [GitHub via node](github-via-node.md) — never ask for gh; API work with node fetch, push over SSH
+- [LinkedIn post notes](linkedin-post-notes.md) — mention the symlinked global package cache in the release post
+- [Full commands](full-commands.md) — every command block starts with an absolute cd, ready to paste
+- [No comments in commands](no-comments-in-commands.md) — no `# ...` in command blocks (zsh breaks); no unquoted word-split in config.sh
+- [CLI video style](cli-video-style.md) — README GIFs: DejaVu Sans Mono 16px, 22px lines, near native width; tmux capture-pane + Pillow
+- [Libs restructure state](libs-restructure-state.md) — 2026-11-25: cstd + wrapper mods; what's committed, uncommitted (math, core io), next (graphics, port callers)
+- [User writes code](user-writes-code.md) — default: Claude gives cause + snippet; edits only when the user says "apply"/"go", each through the permission prompt
+- [Refactor lessons](refactor-lessons.md) — keep short-circuit guards when splitting bools, no recursion via format, long fn = orchestrator of bool assert_x steps
+- [Same paradigm](same-paradigm.md) — new code matches existing patterns; reread own diff for one-off styles before reporting
+- [bool ok naming](bool-ok-naming.md) — pass/fail bools are `ok` (assert_true(bool ok, ...)), never cond / vague names
+- [Small edits, then wait](small-edits-wait.md) — one small edit per step and wait; ask names first; ucg.c uses `mod`/`ctx`/`lmb` locals
+- [Rewrite plan](rewrite-plan.md) — main.c rewrite: compile first (tokenize → use/paste → parse → codegen), ura.conf/init/deps after; file/use once-rule; CLI + deps design
+- [Build workflow](build-workflow.md) — Makefile + lua now (`make dev`, then `build`); never `source src/config.sh`
+- [Compiler C style (rewrite)](compiler-c-style-2026-11.md) — old.c was messy: fewer bigger functions, ucg/ura split, ura_/ucg_ names, no exit (ucg_error), print/eprint, no out-params
+- [No emojis in README](no-emojis-readme.md) — badges/tables/diagrams for visuals, never emoji characters
+- [NULL default then if](null-default-then-if.md) — `T *x = NULL; if (cond) x = ...;` instead of a `: NULL` ternary
+- [Collector param first](collector-param-first.md) — a function that fills a list takes it first: sizes_of(sizes, node)
+- [Analyze before codegen](analyze-before-codegen.md) — analyze resolves names/types/errors; codegen only emits ucg, no lookups or checks
+- [Consistent names](consistent-names.md) — one name per concept; token0/token1/tmp fine if readable; scan + rename table first
+- [Recursion OK](recursion-ok.md) — prefer a check done inside the existing recursion over a loop that walks a chain
+- [Errors in assert.c](errors-in-assert-c.md) — rewrite error checks go in src/assert.c as assert_*, never inline in main.c; keep assert.c
+- [Deps design](deps-design.md) — 2026-11-28: Cargo's model in ura syntax: small ura.conf (profiles, @dep), ura.lock by ura, compatible versions shared, others one copy each
+- [Commit message voice](commit-message-voice.md) — short plain lines in the user's old English; merges as local "Merge branch '<branch>'", no numbers or username, standard branch names
+- [Language names](language-names.md) — wolf-c before ura (.hr, .w, .ura); old-history titles name only what is in that diff
+- [Batch tests](batch-tests.md) — finish the whole change, then run tests once; never after each small edit
+- [History rebuild](history-rebuild.md) — 2026-12-04: clean history now on branch `dev` (refactor, random deleted; main old), report/backups in /goinfre/mhrima/ura-history
+- [No array .len](no-array-len.md) — no `.len` on `T[]`, ever; containers hold the length
+- [No code for later](no-code-for-later.md) — port steps hold only what the current step runs; rewrite later, no params/helpers added for future milestones
+- [Index, not star](index-not-star.md) — C: read through a pointer with p[0], never *p
+- [No multi-line calls](no-multiline-calls.md) — a call/declaration fits one line (87 cols); long args go in named locals first
+- [Short names, few comments](short-names-few-comments.md) — fmt/fnode/pir/cmd style, no underscore for helpers; only comments the code cannot say
+- [Braces in multi-line case](braces-multiline-case.md) — case/default bodies over one line get { }
+- [ucg text is parsable](ucg-text-parsable.md) — keyword-first lines, readable, so ucg can become its own language
+- [Nested fns stay simple](nested-fns-keep-simple.md) — M11 local fns/closures: redesign small, never port old.c parent-variable access
+- [Numbered cond bools](cond-numbered-bools.md) — if with &&/|| becomes bool condN = ...; if (condN), from cond0 per function; long `a && b` lines (return too) always split into 2 bools
+- [Never commit unasked](never-commit-unasked.md) — ask before every git add/commit/push, even under "go until we finish"
+- [Test in main.ura](test-in-main-ura.md) — after each step write a test program into src/main.ura for the user to run
+- [Review scripted edits](review-scripted-edits.md) — after python/sed edits: collapse blank-line runs, read every changed function before reporting
+- [Update VS Code extension](update-vscode-extension.md) — every new keyword/syntax also goes into _extension/ (grammar, parser, imports)
+- [Guard-break do-while](guard-break-do-while.md) — guarded block = named bool + do { if (!ok) break; ... } while (0); user's liked style
+- [Memory builtins parked](memory-builtins-parked.md) — memory_alloc/copy/free wait for a redesign with throwing errors (after M10)
+- [Never name "place"](never-name-place.md) — no is_place/same_place; use is_addressable, is_aligned
+- [Test file layout](test-file-layout.md) — x.md + x.ucg/llvm/out.md, few themed files per mNN, move from pending by running them
+- [Errors via assert](errors-via-assert.md) — all errors through assert_error/assert_error_at/assert_true, reuse to shrink
+- [C types unsigned](c-types-unsigned.md) — strlen/malloc/write sizes are u64; check protos against C
+- [Backend op tables](backend-op-tables.md) — one table-driven llvm op like old.c; use header.h typedefs, follow old.c; show design first
+- [Project rules folder](project-rules-folder.md) — .claude/rules/ + .claude/status.md hold the rules and progress; update status after each commit
+- [Less code, reusable](less-code-reusable.md) — smaller, reusable, nothing hardcoded; refactor welcome if it shrinks
+- [String from Array](string-from-array.md) — later: struct String from Array<char>; needs from + Array<T> first
+- [Never hardcode](never-hardcode.md) — no magic limits or names; derive from data, warn first if you cannot
+- [Visual short docs](visual-short-docs.md) — docs/reports: diagrams, tables, code; almost no prose
+- [Cleanup style 2026-12](cleanup-style-2026-12.md) — big switch fns ok, merge copies, no layer structs/macros, short plain comments, design edge cases first
+- [uranest org](uranest-org.md) — GitHub org is uranest (uranest/ura, libs uranest/<name>), replaces ura-computing
+- [Tree picture comments](tree-picture-comments.md) — real ura line beside its tree with value_type/declared: the comment style the user loves
+- [spec, not try/catch](spec-instead-of-try-catch.md) — 2026-12-16: errors/null are plain `spec`s per fn; no Result/Option/`?`; cases take (); try/catch removed

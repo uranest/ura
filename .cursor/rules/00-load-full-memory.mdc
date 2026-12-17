@@ -1,0 +1,12 @@
+---
+description: Ura — load FULL micro-memory (not only short digests)
+alwaysApply: true
+---
+
+# Full memory (required)
+
+1. Read `.cursor/status.md` (done / open / next)
+2. Read `.cursor/memory/MEMORY.md` then every note that applies
+3. Also: `.cursor/rules/claude-rules/` (working, compiler-c, language, tests)
+
+Short `.mdc` digests are a cheat sheet; `.cursor/memory/` is the full micro-rule set from Claude.

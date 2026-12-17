@@ -1,0 +1,12 @@
+---
+description: Ura — tests and build
+alwaysApply: true
+---
+
+# Tests / build
+
+- Layout: `tests/NN-name/` themed `.md` + `.ucg.md` / `.llvm.md` / `.out.md`.
+- Batch: finish change → one `lua config/main.lua tests <folder>`.
+- Move pending only after run. Valgrind on malloc tests; `// leaks: ok` if intentional.
+- Core lib change → re-record ucg/LLVM for core-using tests.
+- Build: `make dev` then `lua config/main.lua build` — never `source src/config.sh` alone.

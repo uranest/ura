@@ -1,0 +1,19 @@
+---
+description: Ura — compiler C style (main.c / assert.c / header.h)
+globs: src/**/*.c,src/**/*.h
+alwaysApply: false
+---
+
+# Compiler C
+
+Pipeline: `tokenize → use → parse → analyze → assert → normalize → codegen → ucg → LLVM → link`
+
+- Analyze resolves; codegen only emits. Errors only in `assert.c` via `assert_*`.
+- Backend: one `llvm_op` + 4 tables; header.h LLVM typedefs. Match `old.c`.
+- Names: short; prefixes `ura_`/`ucg_`/`llvm_`/`parse_`/`find_`/`new_`/`assert_`.
+- Banned name bits: `place`, `mark`, vague `tmp`, `probe`, `unwind`, `defer`.
+- `bool condN` for `&&`/`||` from `cond0`; pass/fail = `ok`.
+- ≤87 cols; no multiline calls; `p[0]` not `*p`; multiline case `{ }`.
+- Guard: `do { if (!ok) break; ... } while (0)`.
+- No `exit()`; no hardcode; no code for later; less reusable code.
+- Hard fns: tree-picture comment (ura + AST). Build: `make dev` then `lua config/main.lua build`.
