@@ -623,6 +623,7 @@ bool is_parent(Node *type, Node *found);
 bool llvm_is_float(Value value);
 bool macro_cond(Node *cond);
 bool needs_clean(Node *type);
+bool returns_ref(Node *call);
 bool same_params(Node *left, Node *right);
 bool same_type(Node *left, Node *right);
 bool strchr2(char *str, int to_find);

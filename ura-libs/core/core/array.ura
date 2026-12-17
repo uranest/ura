@@ -1,0 +1,9 @@
+template<T>:
+    struct Array:
+        data T[]
+        size i32
+        capacity i32
+
+        use "./array/methods"
+
+    use "./array/operators"

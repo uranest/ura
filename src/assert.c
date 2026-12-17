@@ -252,6 +252,7 @@ bool assert_value(Node *value, Token *after) {
 bool assert_target(Node *node) {
     Token *token = node->left->token;
     bool is_target = includes(token->type, ID, DECLARE, DOT, ACCESS, NULL);
+    is_target = is_target || returns_ref(node->left);
     char *fix = "assign to a variable, an attribute or an item";
     return is_target || assert_error(token, "can't assign to a value", fix);
 }

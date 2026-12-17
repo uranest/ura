@@ -2863,6 +2863,8 @@ Node *analyze_copy(Node *value, Node *type, bool is_return) {
     bool is_same = same_type(type, from);
     bool is_local = value->token->type == ID && !has_ref_type(value);
     bool is_variable = includes(value->token->type, ID, DOT, ACCESS, NULL);
+    // a.first() gives an item that still lives in a: copy it like a[0]
+    is_variable = is_variable || returns_ref(value);
     bool is_move = is_same && (!is_variable || (is_return && is_local));
     if (is_move)
         return value;
@@ -3184,6 +3186,12 @@ void analyze_call(Node *node, Node *scope) {
         convert_args(node);
     if (ok)
         node->value_type = node->declared->ret_type;
+    // a.last() returns &i32 but is used like the i32 it points to, the same
+    // as list[i]
+    bool cond0 = ok && node->value_type;
+    bool is_ref = cond0 && returns_ref(node);
+    if (is_ref)
+        node->value_type = node->value_type->data_type;
 }
 
 // Gives every node its type (value_type) and finds what every name points
@@ -3521,22 +3529,27 @@ void ura_analyze(Node *node) {
         if (cond5)
             break;
         Node *want = node->left->value_type;
+        // q &i32 = same(&a): the call reads as i32, q binds to its address
+        bool is_ref = want && want->token->type == REF;
+        bool cond6 = is_ref && returns_ref(node->right);
+        if (cond6)
+            node->right = new_addr(node->right);
         bool is_struct = want && want->token->type == STRUCT;
         // a += b on structs is the + operator: a = +(&a, &b)
-        bool cond6 = is_struct && base_op[node->token->type];
-        if (cond6) {
+        bool cond7 = is_struct && base_op[node->token->type];
+        if (cond7) {
             analyze_operator(node);
             break;
         }
         if (node->token->type == ASSIGN)
             node->right = analyze_copy(node->right, want, false);
         bool is_id = node->left->token->type == ID && node->left->declared;
-        bool cond7 = is_id && node->token->type == ASSIGN && node->right->value_type;
-        bool cond8 = cond7 && node->right->value_type->token->type == REF;
-        bool cond9 = cond8 && node->left->declared->value_type->token->type == REF;
+        bool cond8 = is_id && node->token->type == ASSIGN && node->right->value_type;
+        bool cond9 = cond8 && node->right->value_type->token->type == REF;
+        bool cond10 = cond9 && node->left->declared->value_type->token->type == REF;
         // r &i32 = &x;  r = &y      both sides are &: r now points to y
         // (without this, r = 5 writes 5 into x)
-        if (cond9) {
+        if (cond10) {
             node->token->is_rebind = true;
             want = node->left->declared->value_type;
         }
@@ -3555,8 +3568,8 @@ void ura_analyze(Node *node) {
         exit_scope();
         if (node->next)
             ura_analyze(node->next);
-        bool cond10 = node->token->is_value && assert_value_if(node);
-        if (cond10)
+        bool cond11 = node->token->is_value && assert_value_if(node);
+        if (cond11)
             node->value_type = branch_value(node)->value_type;
         break;
     }
@@ -3623,12 +3636,12 @@ void ura_analyze(Node *node) {
     case BRK: case CNT: {
         // remember which loop we leave (break also leaves a match)
         for (int i = ura.scopes_count - 1; ; i--) {
-            bool cond11 = i >= 0 && !node->declared;
-            if (!cond11) break;
+            bool cond12 = i >= 0 && !node->declared;
+            if (!cond12) break;
             Type type = ura.scopes[i]->token->type;
             bool is_match = type == MATCH && node->token->type == BRK;
-            bool cond12 = includes(type, LOOP, FOR, NULL) || is_match;
-            if (cond12)
+            bool cond13 = includes(type, LOOP, FOR, NULL) || is_match;
+            if (cond13)
                 node->declared = ura.scopes[i];
         }
         break;
@@ -3752,6 +3765,7 @@ void ura_normalize(Node *node) {
         ura_normalize(node->left);
         Type left = node->left->token->type;
         bool is_addr = includes(left, ID, DOT, ACCESS, HOLD, NULL);
+        is_addr = is_addr || returns_ref(node->left);
         if (!is_addr)
             node->left = new_hold(node->left);
         break;
@@ -3893,6 +3907,7 @@ void ura_normalize(Node *node) {
             }
             ura_normalize(child);
             bool is_call = child->token->type == FN_CALL && child->value_type;
+            is_call = is_call && !returns_ref(child);
             bool cond6 = is_call && needs_clean(child->value_type);
             // make() alone on a line: its result is held, then cleaned below
             if (cond6)
@@ -4130,6 +4145,13 @@ bool has_ref_type(Node *id) {
     return id->declared->value_type->token->type == REF;
 }
 
+// declared is the fn only on a call; on an ID it is a DECLARE
+bool returns_ref(Node *call) {
+    Node *fn = call->declared;
+    bool cond0 = call->token->type == FN_CALL && fn && fn->ret_type;
+    return cond0 && fn->ret_type->token->type == REF;
+}
+
 Ucg *codegen_dest(Node *left) {
     // clang-format off
     switch (left->token->type) {
@@ -4146,12 +4168,18 @@ Ucg *codegen_dest(Node *left) {
         return ucg_inst(DOT, "attr", base, index);
     }
     case ACCESS: {
-        ura_codegen(left->left);
+        // list[i] on a struct: left is the call to operator []
         if (left->right == NULL)
-            return left->left->token->ucg;
+            return codegen_dest(left->left);
+        ura_codegen(left->left);
         ura_codegen(left->right);
         Ucg *array = left->left->token->ucg;
         return ucg_inst(ACCESS, "access", array, left->right->token->ucg);
+    }
+    case FN_CALL: {
+        // a.last() = 9 and &a.last() take the address, not the loaded value
+        ura_codegen(left);
+        return left->token->ucg->left;
     }
     default: {
         ura_codegen(left);
@@ -4394,6 +4422,8 @@ void ura_codegen(Node *node) {
         for (int i = 0; i < node->children_count; i++)
             append(call->args, node->children[i]->token->ucg);
         node->token->ucg = call;
+        if (returns_ref(node))
+            node->token->ucg = ucg_inst(DREF, NULL, call, NULL);
         break;
     }
     case RETURN: {

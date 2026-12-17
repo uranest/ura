@@ -1,0 +1,9 @@
+mod io:
+    fn out(text i8[]):
+        dprintf(1, "%s", text)
+
+    fn err(text i8[]):
+        dprintf(2, "%s", text)
+
+    fn write(fd i32, data i8[], size i32):
+        dprintf(fd, "%.*s", size, data)

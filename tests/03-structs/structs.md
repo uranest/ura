@@ -3111,8 +3111,8 @@ struct Text from Array<char> and Named:
     words i32
 
     fn push_back(c char):
-        if self.size == self.room:
-            self.reserve(self.room * 2 + 4)
+        if self.size == self.capacity:
+            self.reserve(self.capacity * 2 + 4)
         self.data[self.size] = c
         self.size += 1
         if c == ' ':

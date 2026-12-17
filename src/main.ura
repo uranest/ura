@@ -1,11 +1,40 @@
 use "@/core"
-// use "@/posix"
-
-struct Point:
-    x i32
-    y i32
 
 fn main() i32:
-    p Point
-    p.
+    a Array<i32>
+    a.push(1)
+    a.push(2)
+    a.push(3)
+    a.insert(0, 0)
+    a.insert(2, 7)
+    a[0] = 10
+    io::out($"{a[0]} {a[1]} {a[2]} {a[3]} {a[4]} size {a.size()}\n")
+
+    x i32 = a.pop()
+    y i32 = a.pop(0)
+    z i32 = a.pop(1)
+    a.last() = 9
+    io::out($"{x} {y} {z} {a.first()} {a.last()} {a.size} {a.is_empty()}\n")
+
+    a.resize(4)
+    a.reverse()
+    io::out($"{a[0]} {a[1]} {a[2]} {a[3]} at {a.at(1)} {a.at(99)}\n")
+
+    a.clear()
+    io::out($"{a.size()} {a.is_empty()}\n")
+
+    names Array<String>
+    one String = "bob"
+    two String = "amy"
+    three String = "joe"
+    names.push(one)
+    names.push(two)
+    names.insert(0, three)
+    names.reverse()
+    names.remove(1)
+    last String = names.pop()
+    copy String = names.first()
+    names.first()
+    names.first() = two
+    io::out($"{names.size} {names[0]} {last} {copy}\n")
     return 0

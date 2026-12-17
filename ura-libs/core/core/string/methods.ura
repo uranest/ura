@@ -1,0 +1,11 @@
+fn push(letter char):
+    if self.size + 2 > self.capacity:
+        self.reserve(self.capacity * 2 + 2)
+    self.data[self.size] = letter
+    self.size += 1
+
+fn pop():
+    if self.size == 0:
+        return
+    self.size -= 1
+    self.data[self.size] = 0 as char

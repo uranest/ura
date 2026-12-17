@@ -1,0 +1,19 @@
+operator = (left &String, right i8[]):
+    left.clear()
+    count i32 = strlen(right) as i32
+    i i32 = 0
+    while i < count:
+        left.push(right[i] as char)
+        i += 1
+
+operator = (left &String, right &String):
+    left.clear()
+    i i32 = 0
+    while i < right.size:
+        left.push(right.data[i])
+        i += 1
+
+operator $ (value &String) i8[]:
+    if value.size == 0:
+        return ""
+    return value.data as i8[]
