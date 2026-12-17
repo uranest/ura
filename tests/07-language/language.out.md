@@ -1849,3 +1849,88 @@ Open tiles: 6
 0
 ```
 
+## 132 — loop: loop (infinite) with break + continue
+
+```stdout
+1 2 4 5 
+```
+```stderr
+```
+```status
+0
+```
+
+## 133 — loop: for over Range::create in both directions
+
+```stdout
+0 1 2 3 4 | 5 4 3 2 1 
+```
+```stderr
+```
+```status
+0
+```
+
+## 134 — loop: Range::create with a step
+
+```stdout
+0 3 6 9 
+10 7 4 1 
+0 4 8 12 16 
+0 
+```
+```stderr
+```
+```status
+0
+```
+
+## 135 — loop: break and continue inside a for
+
+```stdout
+break:    0 1 2 3 
+continue: 1 3 5 7 
+nested:   00 01 10 11 20 21 
+```
+```stderr
+```
+```status
+0
+```
+
+## 136 — loop: array-for iterates elements by value
+
+```stdout
+sum = 60
+```
+```stderr
+```
+```status
+0
+```
+
+## 137 — loop: change array elements through an index
+
+```stdout
+2 4 6 8 
+```
+```stderr
+```
+```status
+0
+```
+
+## 138 — loop: for over struct fields: an Array of rows and an Array of structs
+
+```stdout
+0 0 0 
+0 0 9 
+0 1 2 
+0 10 20 
+```
+```stderr
+```
+```status
+0
+```
+
