@@ -1566,3 +1566,13 @@ aborting due to 1 error
 1
 ```
 
+## 123 — crazy: builder: a method returns a ref to self, chained
+
+```stdout
+```
+```stderr
+```
+```status
+6
+```
+

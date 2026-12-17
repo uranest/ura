@@ -47,6 +47,8 @@
 - 043 — builtin: sizeof folds to a constant
 - 044 — literal: f32 and f64 math, casts and printf
 - 045 — builtin: default argument promotion in a user variadic call
+- 046 — builtins: typeof without an argument
+- 047 — builtins: sizeof with two arguments
 
 ---
 
@@ -1024,5 +1026,29 @@ fn main() i32:
     printf("%d %d\n", 1 < 2, 3 == 4)
     printf("none\n")
     return 0
+```
+
+---
+
+## 046 — builtins: typeof without an argument
+
+```ura
+// error: 'typeof' takes one argument, got 0
+use "@/core"
+fn main() i32:
+   x i32 = 1
+   return typeof()
+```
+
+---
+
+## 047 — builtins: sizeof with two arguments
+
+```ura
+// error: 'sizeof' takes one argument, got 2
+use "@/core"
+fn main() i32:
+   x i32 = 1
+   return sizeof(x, x)
 ```
 

@@ -1,5 +1,7 @@
 # m02 llvm ir
 
+---
+
 ## 033 — crazy: isNullable on array elements and chars
 
 ```llvm
@@ -104,6 +106,8 @@ endif1:                                           ; preds = %if3.then, %if3
 }
 ```
 
+---
+
 ## 044 — crazy: filter with as bool, not and isNullable
 
 ```llvm
@@ -186,91 +190,7 @@ entry:
 }
 ```
 
-## 047 — refs: missing type after &
-
-```stderr
-error: expected a type after '&'
-at test.ura:4:7
-  |
-4 |     p & = &a
-  |       ^
-error: aborting due to 1 error
-1
-```
-
-## 048 — refs: initialized with a value
-
-```stderr
-error: 'p' is a ref, initialize it with an address
-at test.ura:4:14
-  |
-4 |     p &i32 = a
-  |              ^
-help: write 'p &i32 = &a'
-error: aborting due to 1 error
-1
-```
-
-## 052 — refs: address of an address
-
-```stderr
-error: can't take the address of an address
-at test.ura:4:14
-  |
-4 |     p &i32 = &&a
-  |              ^^
-error: aborting due to 1 error
-1
-```
-
-## 054 — null: assigned to a value
-
-```stderr
-error: 'i32' can't be null
-at test.ura:3:13
-  |
-3 |     x i32 = null
-  |             ^^^^
-help: null fits a ref (&T) or an array (T[])
-error: aborting due to 1 error
-1
-```
-
-## 055 — null: compared with a value
-
-```stderr
-error: 'a' is never null, so this comparison is always the same
-at test.ura:4:14
-  |
-4 |     b bool = a == null
-  |              ^
-error: aborting due to 1 error
-1
-```
-
-## 056 — null: address of null
-
-```stderr
-error: '&' expects a variable or a struct attribute
-at test.ura:3:15
-  |
-3 |     p &i32 = &null
-  |               ^^^^
-error: aborting due to 1 error
-1
-```
-
-## 067 — arrays: missing comma between elements
-
-```stderr
-error: expected ',' between elements
-at test.ura:3:18
-  |
-3 |     x i32[] = [1 2]
-  |                  ^
-error: aborting due to 1 error
-1
-```
+---
 
 ## 079 — program: null compared to null
 
@@ -290,6 +210,8 @@ endif:                                            ; preds = %if0
 }
 ```
 
+---
+
 ## 089 — array: array size is not an integer
 
 ```stderr
@@ -301,6 +223,8 @@ at test.ura:4:19
 error: aborting due to 1 error
 1
 ```
+
+---
 
 ## 111 — ref: a ref declared without a value starts as null
 
@@ -631,6 +555,8 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
+---
+
 ## 117 — ref: a nested function may not capture an enclosing local
 
 ```stderr
@@ -643,6 +569,8 @@ help: pass it as a parameter
 error: aborting due to 1 error
 1
 ```
+
+---
 
 ## 118 — ref: linked list: build with ref, walk it with cur = ref cur.next
 
@@ -968,6 +896,8 @@ declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
+
+---
 
 ## 119 — ref: a ref parameter rebinds a struct's ref field in place (add-front)
 
@@ -1307,6 +1237,8 @@ declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
+
+---
 
 ## 120 — ref: ref? compared to null with == and !=, bound and unbound
 
@@ -1668,6 +1600,8 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
+---
+
 ## 121 — ref: chained rebind removes the head: lst.head = ref lst.head.next
 
 ```llvm
@@ -1975,41 +1909,7 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 124 — ref: a value function cannot return a reference
-
-```stderr
-error: expected 'i32', found '&i32'
-at test.ura:5:12
-  |
-5 |     return &x
-  |            ^
-error: aborting due to 1 error
-1
-```
-
-## 125 — ref: a ref declaration cannot be bound to a plain value
-
-```stderr
-error: 'm' is a ref, initialize it with an address
-at test.ura:4:14
-  |
-4 |     m &i32 = 5
-  |              ^
-error: aborting due to 1 error
-1
-```
-
-## 126 — ref: a non-nullable value cannot be compared to null
-
-```stderr
-error: 'x' is never null, so this comparison is always the same
-at test.ura:5:16
-  |
-5 |     io::out($"{x == null}\n")
-  |                ^
-error: aborting due to 1 error
-1
-```
+---
 
 ## 128 — array: Array<T>: append, insert, pop, pop(index), first/last, resize, reverse
 
@@ -3366,4 +3266,3 @@ declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
-
