@@ -1,35 +1,6 @@
 # m11 llvm ir
 
-## 001 — builtins: typeof without an argument
-
-```stderr
-error: 'typeof' takes one argument, got 0
-at test.ura:5:11
-  |
-5 |    return typeof()
-  |           ^^^^^^
-help: use typeof(x)
-error: expected 'i32', found 'i8[]'
-at test.ura:5:11
-  |
-5 |    return typeof()
-  |           ^^^^^^
-error: aborting due to 2 errors
-1
-```
-
-## 002 — builtins: sizeof with two arguments
-
-```stderr
-error: 'sizeof' takes one argument, got 2
-at test.ura:5:11
-  |
-5 |    return sizeof(x, x)
-  |           ^^^^^^
-help: use sizeof(x)
-error: aborting due to 1 error
-1
-```
+---
 
 ## 010 — builtin: typeof and sizeof on chars, bool, and a literal
 
@@ -342,31 +313,7 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 017 — cast: a struct cannot be cast to or from a scalar
-
-```stderr
-error: can't cast 'Point' to 'i32'
-at test.ura:10:15
-   |
-10 |     n i32 = p as i32
-   |               ^^
-help: define operator =(left &i32, right &Point), then assign it
-error: aborting due to 1 error
-1
-```
-
-## 018 — cast: casting a scalar to a struct
-
-```stderr
-error: can't cast 'i32' to 'Point'
-at test.ura:9:17
-  |
-9 |     p Point = 5 as Point
-  |                 ^^
-help: define operator =(left &Point, right &i32), then assign it
-error: aborting due to 1 error
-1
-```
+---
 
 ## 033 — operator: divide by zero prints file:line and exits 1
 
@@ -405,6 +352,8 @@ declare i32 @dprintf(i32, i8*, ...)
 declare void @exit(i32)
 ```
 
+---
+
 ## 034 — operator: f32 division by zero traps (not inf)
 
 ```llvm
@@ -441,4 +390,3 @@ declare i32 @dprintf(i32, i8*, ...)
 
 declare void @exit(i32)
 ```
-

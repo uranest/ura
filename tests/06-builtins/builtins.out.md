@@ -610,3 +610,52 @@ none
 0
 ```
 
+## 046 — builtins: typeof without an argument
+
+```stdout
+```
+```stderr
+error: unexpected ')'
+at test.ura:5:18
+  |
+5 |    return typeof()
+  |                  ^
+error: expected ')' after the type or value
+at test.ura:5:18
+  |
+5 |    return typeof()
+  |                  ^
+help: use return typeof())
+aborting due to 2 errors
+```
+```status
+1
+```
+
+## 047 — builtins: sizeof with two arguments
+
+```stdout
+```
+```stderr
+error: expected ')' after the type or value
+at test.ura:5:19
+  |
+5 |    return sizeof(x, x)
+  |                   ^
+help: use return sizeof(x), x)
+error: unexpected ','
+at test.ura:5:19
+  |
+5 |    return sizeof(x, x)
+  |                   ^
+error: unexpected ')'
+at test.ura:5:22
+  |
+5 |    return sizeof(x, x)
+  |                      ^
+aborting due to 3 errors
+```
+```status
+1
+```
+

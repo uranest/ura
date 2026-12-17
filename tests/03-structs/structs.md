@@ -124,6 +124,7 @@
 - 120 — struct: pub inside struct must be followed by fn
 - 121 — struct: instance method called via :: instead of .
 - 122 — operator: adding two structs without an operator + overload
+- 123 — crazy: builder: a method returns a ref to self, chained
 
 ---
 
@@ -3455,5 +3456,25 @@ fn main() i32:
     c Vec = a + b
     io::out($"{c.x}\n")
     return 0
+```
+
+---
+
+## 123 — crazy: builder: a method returns a ref to self, chained
+
+```ura
+// expect: 6
+use "@/core"
+struct Builder:
+    total i32
+
+    fn add(v i32) &Builder:
+        self.total += v
+        return &self
+
+fn main() i32:
+    b Builder
+    b.add(1).add(2).add(3)
+    return b.total
 ```
 

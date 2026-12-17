@@ -31,6 +31,15 @@
 - 104 — expressions: compound assign on chars
 - 105 — expressions: negate a string
 - 106 — refs: ref to a ref
+- 107 — refs: missing type after &
+- 108 — refs: initialized with a value
+- 109 — refs: address of an address
+- 110 — null: assigned to a value
+- 111 — null: compared with a value
+- 112 — null: address of null
+- 113 — arrays: missing comma between elements
+- 114 — ref: a ref declaration cannot be bound to a plain value
+- 115 — ref: a non-nullable value cannot be compared to null
 
 ---
 
@@ -578,6 +587,113 @@ use "@/core"
 fn main() i32:
     a i32 = 1
     p &&i32 = &a
+    return 0
+```
+
+---
+
+## 107 — refs: missing type after &
+
+```ura
+use "@/core"
+fn main() i32:
+    a i32 = 1
+    p & = &a
+    return 0
+```
+
+---
+
+## 108 — refs: initialized with a value
+
+```ura
+use "@/core"
+fn main() i32:
+    a i32 = 1
+    p &i32 = a
+    return 0
+```
+
+---
+
+## 109 — refs: address of an address
+
+```ura
+use "@/core"
+fn main() i32:
+    a i32 = 1
+    p &i32 = &&a
+    return 0
+```
+
+---
+
+## 110 — null: assigned to a value
+
+```ura
+use "@/core"
+fn main() i32:
+    x i32 = null
+    return x
+```
+
+---
+
+## 111 — null: compared with a value
+
+```ura
+use "@/core"
+fn main() i32:
+    a i32 = 1
+    b bool = a == null
+    return 0
+```
+
+---
+
+## 112 — null: address of null
+
+```ura
+use "@/core"
+fn main() i32:
+    p &i32 = &null
+    return 0
+```
+
+---
+
+## 113 — arrays: missing comma between elements
+
+```ura
+use "@/core"
+fn main() i32:
+    x i32[] = [1 2]
+    return 0
+```
+
+---
+
+## 114 — ref: a ref declaration cannot be bound to a plain value
+
+```ura
+// error: A reference must be bound to a variable (ref x)
+use "@/core"
+fn main() i32:
+    m &i32 = 5
+    io::out($"{m}\n")
+    return 0
+```
+
+---
+
+## 115 — ref: a non-nullable value cannot be compared to null
+
+```ura
+// error: Only arrays and pointers can be null, not i32
+use "@/core"
+fn main() i32:
+    x i32 = 5
+    io::out($"{x == null}\n")
     return 0
 ```
 

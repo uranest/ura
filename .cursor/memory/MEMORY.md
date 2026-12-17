@@ -71,3 +71,4 @@
 - [spec, not try/catch](spec-instead-of-try-catch.md) — 2026-12-16: errors/null are plain `spec`s per fn; no Result/Option/`?`; cases take (); try/catch removed
 - [One ref, flat ifs](one-ref-flat-ifs.md) — `as` is not an operator; one `&` only; two followed `if`s, not nested; one change then wait
 - [One main_found](one-main-found.md) — no `is_top` on each return; one `ura.main_found`, checked before the script is pasted into main
+- [Explain the use case](explain-the-use-case.md) — never propose a change without the Ura program it helps; same program and same IR means no change

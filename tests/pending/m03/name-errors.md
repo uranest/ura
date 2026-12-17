@@ -7,8 +7,6 @@
 - 087 — program: linked list walked through ref attributes
 - 104 — struct: a struct declared inside a loop body
 - 117 — struct: bind, read and write through a 'ref?' field
-- 123 — struct: a field whose type does not exist
-- 126 — struct: a variable of a type that was never declared
 - 132 — struct: a method and a field chain called on a ref? field
 
 ---
@@ -134,35 +132,6 @@ fn main() i32:
 
 ---
 
-## 123 — struct: a field whose type does not exist
-
-```ura
-// error: Unknown type 'Room'
-use "@/core"
-
-struct Dungeon:
-    entry Room
-
-fn main() i32:
-    d Dungeon
-    return 0
-```
-
----
-
-## 126 — struct: a variable of a type that was never declared
-
-```ura
-// error: Unknown type 'Player'
-use "@/core"
-
-fn main() i32:
-    p Player
-    return 0
-```
-
----
-
 ## 132 — struct: a method and a field chain called on a ref? field
 
 ```ura
@@ -197,4 +166,3 @@ fn main() i32:
     io::out($"chained field {head.next.next.worth}\n")
     return 0
 ```
-

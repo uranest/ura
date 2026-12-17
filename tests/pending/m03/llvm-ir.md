@@ -1,5 +1,7 @@
 # m03 llvm ir
 
+---
+
 ## 034 — crazy: linked list: ref attributes, isNullable, rebinding a ref in a loop
 
 ```llvm
@@ -62,6 +64,8 @@ endloop:                                          ; preds = %while0
   ret i32 %ADD5
 }
 ```
+
+---
 
 ## 039 — crazy: binary tree: recursion through ref attributes
 
@@ -179,6 +183,8 @@ entry:
 }
 ```
 
+---
+
 ## 040 — crazy: a linked list over array elements
 
 ```llvm
@@ -287,6 +293,8 @@ endloop:                                          ; preds = %while1
 }
 ```
 
+---
+
 ## 041 — crazy: search a linked list, -1 when missing
 
 ```llvm
@@ -384,6 +392,8 @@ endif:                                            ; preds = %if2.then, %if2
 }
 ```
 
+---
+
 ## 044 — crazy: compound assignment through a ref attribute
 
 ```llvm
@@ -419,48 +429,7 @@ entry:
 }
 ```
 
-## 046 — crazy: builder: a method returns a ref to self, chained
-
-```llvm
-%Builder = type { i32 }
-
-define %Builder* @Builder.add(%Builder* %0, i32 %1) {
-entry:
-  %self = alloca %Builder*, align 8
-  %v = alloca i32, align 4
-  store %Builder* %0, %Builder** %self, align 8
-  store i32 %1, i32* %v, align 4
-  %"*self" = load %Builder*, %Builder** %self, align 8
-  %"*self.total" = getelementptr inbounds %Builder, %Builder* %"*self", i32 0, i32 0
-  %"$v" = load i32, i32* %v, align 4
-  %"$*self.total" = load i32, i32* %"*self.total", align 4
-  %ADD = add i32 %"$*self.total", %"$v"
-  store i32 %ADD, i32* %"*self.total", align 4
-  %"*self1" = load %Builder*, %Builder** %self, align 8
-  ret %Builder* %"*self1"
-}
-
-define i32 @main() {
-entry:
-  %b = alloca %Builder, align 8
-  %ref = alloca %Builder*, align 8
-  %ref2 = alloca %Builder*, align 8
-  %ref5 = alloca %Builder*, align 8
-  store %Builder zeroinitializer, %Builder* %b, align 4
-  %call.Builder.add = call %Builder* @Builder.add(%Builder* %b, i32 1)
-  store %Builder* %call.Builder.add, %Builder** %ref, align 8
-  %"*ref" = load %Builder*, %Builder** %ref, align 8
-  %call.Builder.add1 = call %Builder* @Builder.add(%Builder* %"*ref", i32 2)
-  store %Builder* %call.Builder.add1, %Builder** %ref2, align 8
-  %"*ref3" = load %Builder*, %Builder** %ref2, align 8
-  %call.Builder.add4 = call %Builder* @Builder.add(%Builder* %"*ref3", i32 3)
-  store %Builder* %call.Builder.add4, %Builder** %ref5, align 8
-  %"*ref6" = load %Builder*, %Builder** %ref5, align 8
-  %b.total = getelementptr inbounds %Builder, %Builder* %b, i32 0, i32 0
-  %"$b.total" = load i32, i32* %b.total, align 4
-  ret i32 %"$b.total"
-}
-```
+---
 
 ## 048 — crazy: tree walk with a ref out-parameter
 
@@ -538,6 +507,8 @@ entry:
 }
 ```
 
+---
+
 ## 052 — crazy: print a linked list backwards with recursion
 
 ```llvm
@@ -606,6 +577,8 @@ entry:
   ret i32 %ADD4
 }
 ```
+
+---
 
 ## 059 — crazy: binary search tree: recursive methods through ref attributes
 
@@ -834,6 +807,8 @@ entry:
 }
 ```
 
+---
+
 ## 077 — structs: method called on the type
 
 ```stderr
@@ -845,6 +820,8 @@ at test.ura:9:12
 error: aborting due to 1 error
 1
 ```
+
+---
 
 ## 086 — struct: linked list
 
@@ -904,6 +881,8 @@ endloop:                                          ; preds = %while0
   ret i32 0
 }
 ```
+
+---
 
 ## 087 — program: linked list walked through ref attributes
 
@@ -967,6 +946,8 @@ endloop:                                          ; preds = %while0
   ret i32 %ADD5
 }
 ```
+
+---
 
 ## 104 — struct: a struct declared inside a loop body
 
@@ -1343,6 +1324,8 @@ declare i8* @memcpy(i8*, i8*, i64)
 declare void @free(i8*)
 ```
 
+---
+
 ## 117 — struct: bind, read and write through a 'ref?' field
 
 ```llvm
@@ -1657,29 +1640,7 @@ declare void @free(i8*)
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
 
-## 123 — struct: a field whose type does not exist
-
-```stderr
-error: unknown symbol 'Room'
-at test.ura:5:11
-  |
-5 |     entry Room
-  |           ^^^^
-error: aborting due to 1 error
-1
-```
-
-## 126 — struct: a variable of a type that was never declared
-
-```stderr
-error: unknown symbol 'Player'
-at test.ura:5:7
-  |
-5 |     p Player
-  |       ^^^^^^
-error: aborting due to 1 error
-1
-```
+---
 
 ## 132 — struct: a method and a field chain called on a ref? field
 
@@ -2033,4 +1994,3 @@ declare void @free(i8*)
 
 declare i32 @snprintf(i8*, i64, i8*, ...)
 ```
-

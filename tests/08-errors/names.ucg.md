@@ -4,6 +4,7 @@
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -779,6 +780,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn Room.describe(self &Room) void:
     t0 = array "room "
     t1 = load self
@@ -1290,6 +1382,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -2064,6 +2157,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn Room.climb(self &Room, n i32) void:
     t0 = load self
@@ -2576,6 +2760,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -3350,6 +3535,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn Room.depth(self &Room) i32:
     t0 = load self
@@ -3856,6 +4132,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -4630,6 +4907,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn Room.show(self &Room) void:
     t0 = array "floor "
@@ -5142,6 +5510,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(floor i32)
 struct Tower(height i32)
 struct Array<char>(data i8[], size i32, capacity i32)
@@ -5918,6 +6287,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn Room.describe(self &Room) void:
     t0 = array "room on floor "
     t1 = load self
@@ -6438,6 +6898,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(floor i32)
 struct Dungeon(entry Room)
 struct Array<char>(data i8[], size i32, capacity i32)
@@ -7214,6 +7675,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn Room.depth(self &Room) i32:
     t0 = load self
     t1 = attr t0, 0 i32
@@ -7720,6 +8272,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -8495,6 +9048,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn Room.create(f i32) Room:
     declare r Room
     t0 = attr r, 0 i32
@@ -9019,6 +9663,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Player(name i8[], hp i32, mp i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -9794,6 +10439,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     declare p Player
     t0 = array "ok\n"
@@ -10285,6 +11021,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(name i8[], floor i32)
 struct Dungeon(name i8[], entry Room)
 struct Array<char>(data i8[], size i32, capacity i32)
@@ -11060,6 +11797,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn main() i32:
     declare d Dungeon
@@ -11552,6 +12380,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(name i8[], floor i32)
 struct Dungeon(name i8[], entry Room)
 struct Array<char>(data i8[], size i32, capacity i32)
@@ -12328,6 +13157,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     declare d Dungeon
     t0 = array "ok\n"
@@ -12819,6 +13739,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
 proto dprintf(fd i32, fmt i8[], ...) i32
@@ -13592,6 +14513,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn main() i32:
     struct Local(x i32, y i32)
@@ -14085,6 +15097,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
 proto dprintf(fd i32, fmt i8[], ...) i32
@@ -14858,6 +15871,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn main() i32:
     declare n i32
@@ -15358,6 +16462,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(floor i32)
 struct Tree(label i8[], kids Room[])
 struct Array<char>(data i8[], size i32, capacity i32)
@@ -16134,6 +17239,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     declare t Tree
     t0 = array "ok\n"
@@ -16625,6 +17821,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Outer(name i8[], hp i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -17400,6 +18597,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 struct Config(debug u1)
 fn main() i32:
     declare o Outer
@@ -17892,6 +19180,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Tree(label i8[], kids Tree[])
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -18667,6 +19956,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     declare t Tree
     t0 = array "ok\n"
@@ -19158,6 +20538,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Unused(x i32, y i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -19933,6 +21314,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     t0 = array "ok\n"
     call io.out(t0)
@@ -20423,6 +21895,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Local(a i8, b i8)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -21198,6 +22671,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     struct Local(x i32, y i32)
     declare l0 Local
@@ -21700,6 +23264,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -22475,6 +24040,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     declare p Room
     t0 = attr p, 0 i32
@@ -22991,6 +24647,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(name i8[], floor i32)
 struct Dungeon(name i8[], entry Room)
 struct Array<char>(data i8[], size i32, capacity i32)
@@ -23767,6 +25424,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     declare d Dungeon
     t0 = attr d, 0 i32
@@ -24281,6 +26029,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
 proto dprintf(fd i32, fmt i8[], ...) i32
@@ -25055,6 +26804,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     declare stack i32
     stack = 5 i32
@@ -25555,6 +27395,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Node(value i32, next &Node)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -26330,6 +28171,97 @@ fn operator$(value &i256) String:
     t22 = call pieces(t18, t21)
     return t22
 end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
 fn main() i32:
     declare a Node
     t0 = attr a, 0 i32
@@ -26828,6 +28760,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -27602,6 +29535,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn main() i32:
     declare a Room
@@ -28118,6 +30142,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -28892,6 +30917,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn show(r Room) void:
     t0 = array "room "
@@ -29402,6 +31518,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -30176,6 +32293,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn bump(r &Room) void:
     t0 = load r
@@ -30687,6 +32895,7 @@ end
 
 ```ucg
 struct String(data i8[], size i32, capacity i32)
+struct Range(start i32, stop i32, step i32)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32)
 proto printf(fmt i8[], ...) i32
@@ -31461,6 +33670,97 @@ fn operator$(value &i256) String:
     t21 = lt t20, 0 i256
     t22 = call pieces(t18, t21)
     return t22
+end
+fn Range.create(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn Range.create(start i32, stop i32, step i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = load step
+    t5 = attr attr, 2 i32
+    t5 = t4
+    t6 = load attr
+    r = t6
+    t7 = load r
+    return t7
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
 end
 fn create(f i32) Room:
     declare r Room
@@ -32061,6 +34361,31 @@ end
 ```
 
 ## 129 — as: a struct can't be cast, operator = converts it
+
+```ucg
+```
+
+## 130 — ref: a value function cannot return a reference
+
+```ucg
+```
+
+## 131 — cast: a struct cannot be cast to or from a scalar
+
+```ucg
+```
+
+## 132 — cast: casting a scalar to a struct
+
+```ucg
+```
+
+## 133 — nullable: comparing a never-null value to null is rejected
+
+```ucg
+```
+
+## 134 — nullable: a char[] (C string) can be null, an i32 can't
 
 ```ucg
 ```

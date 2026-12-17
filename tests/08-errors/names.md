@@ -45,6 +45,11 @@
 - 117 — struct: struct redefinition
 - 128 — ref: &T where T[] goes, or T[] where &T goes, needs as
 - 129 — as: a struct can't be cast, operator = converts it
+- 130 — ref: a value function cannot return a reference
+- 131 — cast: a struct cannot be cast to or from a scalar
+- 132 — cast: casting a scalar to a struct
+- 133 — nullable: comparing a never-null value to null is rejected
+- 134 — nullable: a char[] (C string) can be null, an i32 can't
 
 ---
 
@@ -933,6 +938,90 @@ struct Point:
 fn main() i32:
     p Point
     raw i8[] = p as i8[]
+    return 0
+```
+
+---
+
+## 130 — ref: a value function cannot return a reference
+
+```ura
+// error: 'f' returns a value, not a reference; drop the `ref`
+use "@/core"
+fn f() i32:
+    x i32 = 5
+    return &x
+
+fn main() i32:
+    io::out($"{f()}\n")
+    return 0
+```
+
+---
+
+## 131 — cast: a struct cannot be cast to or from a scalar
+
+```ura
+// error: Cannot cast Point to i32
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+
+fn main() i32:
+    p Point
+    n i32 = p as i32
+    io::out($"{n}\n")
+    return 0
+```
+
+---
+
+## 132 — cast: casting a scalar to a struct
+
+```ura
+// error: Cannot cast i32 to Point
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+
+fn main() i32:
+    p Point = 5 as Point
+    io::out($"{p.x}\n")
+    return 0
+```
+
+---
+
+## 133 — nullable: comparing a never-null value to null is rejected
+
+```ura
+// error: 's1' is never null, so this comparison is always the same
+use "@/core"
+
+fn main() i32:
+    s1 String = String::create("hello")
+    if s1 != null:
+        io::out("never\n")
+    return 0
+```
+
+---
+
+## 134 — nullable: a char[] (C string) can be null, an i32 can't
+
+```ura
+// error: 'i32' can't be null
+use "@/core"
+
+fn main() i32:
+    x char[] = null
+    if x == null:
+        io::out("x is null\n")
+    n i32 = null
     return 0
 ```
 
