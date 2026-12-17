@@ -1934,3 +1934,25 @@ sum = 60
 0
 ```
 
+## 139 — mod: an enum inside a module, read as mod::Enum::VARIANT
+
+```stdout
+0 2
+```
+```stderr
+```
+```status
+0
+```
+
+## 140 — mod: a pub static method on a struct inside a module
+
+```stdout
+3
+```
+```stderr
+```
+```status
+0
+```
+
