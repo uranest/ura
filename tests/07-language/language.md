@@ -4897,7 +4897,7 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    a Arena = Arena::create(64)
+    a Heap = Heap::arena(64)
     p i8[] = a.alloc(3)
     p[0] = ('A' as i8)
     p[1] = ('B' as i8)

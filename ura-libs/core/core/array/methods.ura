@@ -5,22 +5,37 @@ fn push(value T):
     self.size += 1
 
 // the items are moved byte by byte, so none is copied or cleaned
+fn grow(h &Heap, capacity i32):
+    bytes i32 = (capacity as u64 * sizeof(T)) as i32
+    grown T[] = h.alloc(bytes) as T[]
+    if grown == []:
+        return
+    if self.size > 0:
+        memcpy(grown as i8[], self.data as i8[], self.size as u64 * sizeof(T))
+    h.free(self.data as i8[])
+    self.data = grown
+    self.capacity = capacity
+
 fn reserve(capacity i32):
     if capacity <= self.capacity:
         return
-    match Heap<T>::alloc(capacity):
-        case ok(grown):
-            if self.size > 0:
-                match Heap<T>::copy(grown, self.data, self.size):
-                    case ok(p):
-                    case err():
-                        Heap<T>::release(grown)
-                        return
-            Heap<T>::release(self.data)
-            self.data = grown
-            self.capacity = capacity
-        case err():
-            return
+    match self.heap:
+        case some(h):
+            self.grow(h, capacity)
+        case none():
+            match Raw<T>::alloc(capacity):
+                case ok(grown):
+                    if self.size > 0:
+                        match Raw<T>::copy(grown, self.data, self.size):
+                            case ok(p):
+                            case err():
+                                Raw<T>::release(grown)
+                                return
+                    Raw<T>::release(self.data)
+                    self.data = grown
+                    self.capacity = capacity
+                case err():
+                    return
 
 fn insert(index i32, value T):
     if self.size == self.capacity:

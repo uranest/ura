@@ -423,6 +423,17 @@ void assert_size(Node *node) {
     assert_error(token, fmt("struct '%s' can't contain itself", token->name), fix);
 }
 
+bool assert_allocator(Node *expr) {
+    Node *type = expr->value_type;
+    if (type && type->token->type == REF)
+        type = type->data_type;
+    bool is_heap = type && type->token->type == STRUCT;
+    is_heap = is_heap && type->token->name && strcmp2(type->token->name, "Heap");
+    if (is_heap)
+        return true;
+    return assert_error(expr->token, "@heap takes a Heap", "a Heap = Heap::arena()");
+}
+
 bool assert_struct(Node *node) {
     Token *token = node->token;
     Node *type = node->left->value_type;

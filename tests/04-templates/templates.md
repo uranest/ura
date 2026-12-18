@@ -19,8 +19,8 @@
 - 016 — template: Maybe<T> is some(value) or none()
 - 017 — template: Promise<T> is pending, ok(value) or fail(text)
 - 018 — template: Vec of T filled with Array push
-- 019 — heap: Heap alloc copy release returns Mem ok or err
-- 020 — template: Heap of i8[] rows, sizeof through T
+- 019 — heap: Raw alloc copy release returns Mem ok or err
+- 020 — template: Raw of i8[] rows, sizeof through T
 
 ---
 
@@ -325,7 +325,7 @@ fn main() i32:
 
 ---
 
-## 019 — heap: Heap alloc copy release returns Mem ok or err
+## 019 — heap: Raw alloc copy release returns Mem ok or err
 
 ```ura
 // stdout: 10 20 30
@@ -338,34 +338,34 @@ struct P:
     y i32
 
 fn main() i32:
-    a Mem<i32> = Heap<i32>::alloc(3)
+    a Mem<i32> = Raw<i32>::alloc(3)
     match a:
         case ok(ptr):
             ptr[0] = 10
             ptr[1] = 20
             ptr[2] = 30
-            b Mem<i32> = Heap<i32>::alloc(3)
+            b Mem<i32> = Raw<i32>::alloc(3)
             match b:
                 case ok(dst):
-                    c Mem<i32> = Heap<i32>::copy(dst, ptr, 3)
+                    c Mem<i32> = Raw<i32>::copy(dst, ptr, 3)
                     match c:
                         case ok(out):
                             io::out($"{out[0]} {out[1]} {out[2]}\n")
                         case err():
                             io::out("copy err\n")
-                    Heap<i32>::release(dst)
+                    Raw<i32>::release(dst)
                 case err():
                     io::out("b err\n")
-            Heap<i32>::release(ptr)
+            Raw<i32>::release(ptr)
         case err():
             io::out("a err\n")
 
-    ps Mem<P> = Heap<P>::alloc(2)
+    ps Mem<P> = Raw<P>::alloc(2)
     match ps:
         case ok(rows):
             rows[1].y = 7
             io::out($"{rows[0].x} {rows[1].y}\n")
-            Heap<P>::release(rows)
+            Raw<P>::release(rows)
         case err():
             io::out("p err\n")
     return 0
@@ -373,7 +373,7 @@ fn main() i32:
 
 ---
 
-## 020 — template: Heap of i8[] rows, sizeof through T
+## 020 — template: Raw of i8[] rows, sizeof through T
 
 ```ura
 // stdout: a b
@@ -381,12 +381,12 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    match Heap<i8[]>::alloc(2):
+    match Raw<i8[]>::alloc(2):
         case ok(rows):
             rows[0] = "a"
             rows[1] = "b"
             io::out($"{rows[0]} {rows[1]}\n")
-            Heap<i8[]>::release(rows)
+            Raw<i8[]>::release(rows)
         case err():
             io::out("err\n")
     return 0

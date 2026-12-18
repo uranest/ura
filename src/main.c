@@ -90,11 +90,11 @@ Keyword keywords[] = {
     { "return",   { .type = RETURN } },
 
     // other keywords
-    { "null",     { .type = ZERO } },
     { "from",     { .type = FROM } },
 
     // macros
     { "@if",      { .type = MACRO_IF } },      { "@elif",    { .type = MACRO_ELIF } },
+    { "@heap", { .type = ALLOCATOR } },
     { "@else",    { .type = MACRO_ELSE } },
     { "@error",   { .type = MACRO_ERROR } },
     { "@name",    { .type = MACRO_NAME } },
@@ -1793,6 +1793,10 @@ Node *parse_prime(void) {
     case RETURN: {
         if (peek(0)->line == token->line)
             node->left = parse_expr(0);
+        break;
+    }
+    case ALLOCATOR: {
+        node->left = parse_expr(0);
         break;
     }
     default: {
@@ -3607,6 +3611,17 @@ void ura_analyze(Node *node) {
         break;
     }
     case FN_CALL: analyze_call(node, NULL); break;
+    case ALLOCATOR: {
+        ura_analyze(node->left);
+        if (!assert_allocator(node->left))
+            break;
+        Node *type = node->left->value_type;
+        if (type->token->type == REF)
+            type = type->data_type;
+        ura.needs_alloc = true;
+        ura.alloc_type = type;
+        break;
+    }
     case RETURN: {
         Node *fn = find_scope(FN_DEC);
         if (node->left) {
@@ -4169,7 +4184,7 @@ void ura_normalize(Node *node) {
         ura_normalize(node->right);
         break;
     }
-    case NOT: case NEG: case BNOT: case CAST: case ATTR: {
+    case NOT: case NEG: case BNOT: case CAST: case ATTR: case ALLOCATOR: {
         ura_normalize(node->left);
         break;
     }
@@ -4825,6 +4840,65 @@ Ucg *codegen_unic(Ucg *code) {
     return text;
 }
 
+// Array<T> and String (from Array) borrow alloc.current when it is set.
+// A zero Maybe is none(), so Heap.chunks keeps using Raw.
+bool name_is_array(char *name) {
+    char *head = "Array";
+    if (name == NULL)
+        return false;
+    for (int i = 0; head[i]; i++) {
+        if (name[i] != head[i])
+            return false;
+    }
+    return name[5] == '\0' || name[5] == '<';
+}
+
+bool type_is_array(Node *type) {
+    if (type == NULL || type->token->type != STRUCT)
+        return false;
+    for (Node *up = type->declared; up; up = find_parent(up)) {
+        if (name_is_array(up->token->name))
+            return true;
+    }
+    return false;
+}
+
+void stamp_array(Node *decl) {
+    if (!ura.needs_alloc || ucg.alloc_g == NULL)
+        return;
+    if (!type_is_array(decl->data_type))
+        return;
+    Node *owner = decl->data_type->declared;
+    Node *heap = find_child(owner, DECLARE, "heap");
+    bool is_spec = heap && heap->data_type && heap->data_type->token->type == SPEC;
+    if (!is_spec)
+        return;
+    codegen_type_of(heap->data_type);
+    Node *some = find_child(heap->data_type->declared, CASE, "some");
+    if (some == NULL || some->token->ucg == NULL)
+        return;
+    Node *i32 = new_type(INT, 32, false);
+    Ucg *cur = ucg_inst(DREF, NULL, ucg.alloc_g, NULL);
+    Ucg *nullp = ucg_inst(ARRAY_VALUE, NULL, codegen_type_of(ura.alloc_type), NULL);
+    Ucg *live = ucg_inst(NQ, NULL, cur, nullp);
+    Ucg *head = ucg_bloc(IF, NULL);
+    Ucg *then = ucg_bloc(THEN, head);
+    then->cond = live;
+    // heap = Maybe<&Heap>::some(alloc.current): tag, then the pointer in the room
+    Ucg *at = codegen_value(i32, fmt("%d", heap->token->index));
+    Ucg *slot = ucg_inst(DOT, "heap", decl->token->ucg, at);
+    Ucg *tag = ucg_inst(DOT, "attr", slot, codegen_value(i32, "0"));
+    char *number = fmt("%d", some->token->index);
+    ucg_inst(ASSIGN, NULL, tag, codegen_value(i32, number));
+    Ucg *room = ucg_inst(DOT, "attr", slot, codegen_value(i32, "1"));
+    Ucg *ref = ucg_new(REF);
+    ref->to_ref = some->token->ucg;
+    Ucg *data = ucg_inst(CAST, NULL, room, ref);
+    Ucg *value = ucg_inst(DOT, "attr", data, codegen_value(i32, "0"));
+    ucg_inst(ASSIGN, NULL, value, cur);
+    ucg_bloc(ENDIF, head);
+}
+
 // Turns the checked tree into ucg instructions. No lookups and no checks
 // here: analyze and normalize already wrote everything into the tree, each
 // node puts its result in node->token->ucg.
@@ -4923,6 +4997,7 @@ void ura_codegen(Node *node) {
             break;
         Ucg *type = codegen_type_of(node->data_type);
         node->token->ucg = ucg_inst(VAR, node->token->name, type, NULL);
+        stamp_array(node);
         break;
     }
     case ID: {
@@ -5073,6 +5148,30 @@ void ura_codegen(Node *node) {
         Ucg *cast = ucg_inst(CAST, NULL, node->left->token->ucg, to);
         cast->is_uint = node->left->value_type->token->is_uint;
         node->token->ucg = cast;
+        break;
+    }
+    case ALLOCATOR: {
+        // @heap a stores &a. A call result is kept in a slot for the
+        // rest of the function so the pointer stays valid.
+        Node *expr = node->left;
+        bool is_ref = expr->value_type->token->type == REF;
+        Ucg *addr = NULL;
+        if (is_ref) {
+            ura_codegen(expr);
+            addr = expr->token->ucg;
+        } else {
+            bool place = includes(expr->token->type, ID, DOT, ACCESS, NULL);
+            if (place) {
+                addr = ucg_inst(ADDR, NULL, codegen_dest(expr), NULL);
+            } else {
+                ura_codegen(expr);
+                Ucg *type = codegen_type_of(expr->value_type);
+                Ucg *slot = ucg_inst(VAR, "alloc", type, NULL);
+                ucg_inst(ASSIGN, NULL, slot, expr->token->ucg);
+                addr = ucg_inst(ADDR, NULL, slot, NULL);
+            }
+        }
+        ucg_inst(ASSIGN, NULL, ucg.alloc_g, addr);
         break;
     }
     case ASSIGN: {
@@ -6297,6 +6396,14 @@ int main(int ac, char **av) {
         ucg.argv_g->name = "ura.argv";
         ucg.argv_g->data_type = list;
         append(ucg.insts, ucg.argv_g);
+    }
+    if (ura.needs_alloc) {
+        Ucg *ref = ucg_new(REF);
+        ref->to_ref = codegen_type_of(ura.alloc_type);
+        ucg.alloc_g = ucg_new(GLOBAL);
+        ucg.alloc_g->name = "alloc.current";
+        ucg.alloc_g->data_type = ref;
+        append(ucg.insts, ucg.alloc_g);
     }
     ura_codegen(ura.tree);
     ucg_optimize();

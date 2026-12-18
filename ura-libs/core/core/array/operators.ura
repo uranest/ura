@@ -15,4 +15,8 @@ operator in (list &Array<T>, i &i32, item &T) bool:
 
 operator clean (list &Array<T>):
     list.clear()
-    free(list.data as i8[])
+    match list.heap:
+        case some(h):
+            h.free(list.data as i8[])
+        case none():
+            free(list.data as i8[])
