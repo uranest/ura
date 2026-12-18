@@ -143,3 +143,10 @@ Features first. Options the user listed:
 Later: M11 builtins and function values (`FN_TYPE`), sized arrays `i32[5]`
 (`STACK_ALLOC`), `argc` / `argv`, `ura run` / `ura init`, M12 CLI and optimize,
 M14 remove `old.c`.
+
+Later (after pending sweep):
+5. `ura -live`: watch the `.ura` tree, recompile on change (nodemon-style).
+6. Shorter specs: aliases / `define` so `Maybe<i32>::none()` is not typed every
+   time (e.g. `define none = Maybe<i32>::none`, or a shorter call form).
+7. Template type inference from context: `a Maybe = ...` when the place already
+   fixes `T` (same idea as struct / spec literal inference; overlaps Next item 2).

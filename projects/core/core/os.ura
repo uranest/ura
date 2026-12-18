@@ -1,0 +1,21 @@
+/* *********************************************************** */
+/*                                                             */
+/*    _   _ ____      _        os.ura                          */
+/*   | | | |  _ \    / \                                       */
+/*   | | | | |_) |  / _ \      Mohammed Hrima                  */
+/*   | |_| |  _ <  / ___ \     mohammedxhrima@gmail.com        */
+/*    \___/|_| \_\/_/   \_\    created: 2026/11/23 15:42:20    */
+/*                                                             */
+/*   updated: 2026/11/24 21:55:12                              */
+/*                                                             */
+/* *********************************************************** */
+
+mod os:
+    argc i32 = ura::argc
+    argv Array<String> = args()
+
+    fn args() Array<String>:
+        res Array<String>
+        for i in Range::create(0, ura::argc):
+            res.append(String::create(ura::argv[i]))
+        return res

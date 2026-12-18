@@ -1,0 +1,2 @@
+operator drop(server &Server):
+    server.listener.close()

@@ -1,0 +1,7 @@
+struct Cone from Shape:
+    base Vec3
+    axis Vec3
+    radius f64
+    height f64
+
+    use "./cone/methods"

@@ -1,0 +1,5 @@
+template<T>:
+    spec Promise:
+        pending()
+        ok(value T)
+        fail(text i8[])

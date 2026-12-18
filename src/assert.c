@@ -140,7 +140,10 @@ void assert_operation(Node *node) {
     if (cond0) {
         char *msg = fmt("can't apply '%s' to '%T'", op, ltype);
         assert_error(token, msg, "bitwise operators work on integers");
-    } else if (!same_type(ltype, rtype)) {
+    }
+    bool is_same = same_type(ltype, rtype);
+    bool is_wrong = !cond0 && !is_same;
+    if (is_wrong) {
         char *msg = fmt("can't apply '%s' to '%T' and '%T'", op, ltype, rtype);
         assert_error(token, msg, NULL);
     }
@@ -227,10 +230,12 @@ void assert_attrs(Node *node) {
     for (int i = 0; i < node->children_count; i++) {
         Token *child = node->children[i]->token;
         bool is_known = includes(child->type, DECLARE, FN_DEC, STRUCT, PUB, NULL);
+        bool is_id = child->type == ID;
         char *msg = "a struct holds only attributes and methods";
-        if (child->type == ID)
+        if (is_id)
             assert_error(child, fmt("attribute '%s' needs a type", child->name), NULL);
-        else if (!is_known)
+        bool is_other = !is_id && !is_known;
+        if (is_other)
             assert_error(child, msg, NULL);
     }
 }

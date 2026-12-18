@@ -1,0 +1,15 @@
+struct Camera:
+    width i32
+    height i32
+    fov f64
+    position Vec3
+    yaw f64
+    pitch f64
+    right Vec3
+    up Vec3
+    back Vec3
+    first_pixel Vec3
+    pixel_right Vec3
+    pixel_down Vec3
+
+    use "./camera/methods"

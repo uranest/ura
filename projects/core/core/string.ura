@@ -1,0 +1,4 @@
+struct String from Array<char>:
+    use "./string/methods"
+
+use "./string/operators"

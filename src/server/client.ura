@@ -1,0 +1,59 @@
+use "@/core"
+use "./utils"
+
+fn main() i32:
+    bad Address = Address::loopback(1)
+    made Promise<i32> = net::open()
+    match made:
+        case ok(fd):
+            sock Socket = net::make(fd)
+            net::show("connect", net::connect(&sock, &bad))
+        case pending():
+            io::out("pending open\n")
+            return 1
+        case fail(text):
+            io::out($"fail open {text}\n")
+            return 1
+
+    good Address = Address::loopback(net::PORT)
+    made = net::open()
+    match made:
+        case ok(fd):
+            sock Socket = net::make(fd)
+            io::out($"ok open {sock.fd} {sock}\n")
+            net::show("connect", net::connect(&sock, &good))
+
+            net::blocking(&sock, False)
+            early String
+            peeked Promise<i32> = net::recv(&sock, &early)
+            match peeked:
+                case pending():
+                    io::out("pending recv\n")
+                case ok(n):
+                    io::out($"ok recv {early}")
+                case fail(text):
+                    io::out($"fail recv {text}\n")
+
+            net::blocking(&sock, True)
+            outbox Array<String>
+            outbox.push("ping\n")
+            note String = outbox.front()
+            net::show("send", net::send(&sock, &note))
+
+            reply String
+            got Promise<i32> = net::recv(&sock, &reply)
+            match got:
+                case ok(n):
+                    io::out($"ok recv {reply}")
+                case pending():
+                    io::out("pending recv\n")
+                case fail(text):
+                    io::out($"fail recv {text}\n")
+        case pending():
+            io::out("pending open\n")
+            return 1
+        case fail(text):
+            io::out($"fail open {text}\n")
+            return 1
+
+    return 0

@@ -1,0 +1,5 @@
+struct Plane from Shape:
+    point Vec3
+    normal Vec3
+
+    use "./plane/methods"

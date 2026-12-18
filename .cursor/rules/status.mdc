@@ -18,3 +18,5 @@ alwaysApply: true
 4. Memory builtins → spec
 
 Later: M11 fn values / sized arrays; `ura run`/`init`; M12 CLI; M14 delete `old.c`.
+
+Later (after pending sweep): `-live` watch/recompile; shorter `Maybe`/`Promise` via define/alias; template `T` inferred from context (`a Maybe = ...`).
