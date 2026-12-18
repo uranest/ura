@@ -9657,10 +9657,10 @@ entry:
 define i32 @main() {
 entry:
   %p = alloca %Point, align 8
-  %if.1086 = alloca %Point, align 8
+  %if.1893 = alloca %Point, align 8
   %attr = alloca %Point, align 8
   %attr4 = alloca %Point, align 8
-  store %Point zeroinitializer, %Point* %if.1086, align 4
+  store %Point zeroinitializer, %Point* %if.1893, align 4
   br i1 true, label %then, label %else
 
 then:                                             ; preds = %entry
@@ -9670,7 +9670,7 @@ then:                                             ; preds = %entry
   %attr2 = getelementptr inbounds %Point, %Point* %attr, i32 0, i32 1
   store i32 4, i32* %attr2, align 4
   %attr3 = load %Point, %Point* %attr, align 4
-  store %Point %attr3, %Point* %if.1086, align 4
+  store %Point %attr3, %Point* %if.1893, align 4
   br label %end
 
 else:                                             ; preds = %entry
@@ -9680,12 +9680,12 @@ else:                                             ; preds = %entry
   %attr6 = getelementptr inbounds %Point, %Point* %attr4, i32 0, i32 1
   store i32 6, i32* %attr6, align 4
   %attr7 = load %Point, %Point* %attr4, align 4
-  store %Point %attr7, %Point* %if.1086, align 4
+  store %Point %attr7, %Point* %if.1893, align 4
   br label %end
 
 end:                                              ; preds = %else, %then
-  %if.10868 = load %Point, %Point* %if.1086, align 4
-  store %Point %if.10868, %Point* %p, align 4
+  %if.18938 = load %Point, %Point* %if.1893, align 4
+  store %Point %if.18938, %Point* %p, align 4
   %attr9 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 0
   %attr10 = load i32, i32* %attr9, align 4
   %attr11 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 1
@@ -9733,19 +9733,19 @@ entry:
 define i32 @main() {
 entry:
   %p = alloca %Point, align 8
-  %if.1086 = alloca %Point, align 8
-  %if.1089 = alloca %Point, align 8
+  %if.1893 = alloca %Point, align 8
+  %if.1896 = alloca %Point, align 8
   %attr = alloca %Point, align 8
   %attr7 = alloca %Point, align 8
   %attr12 = alloca %Point, align 8
   %n = alloca i32, align 4
-  %if.1122 = alloca i32, align 4
-  %if.1125 = alloca i32, align 4
-  store %Point zeroinitializer, %Point* %if.1086, align 4
+  %if.1929 = alloca i32, align 4
+  %if.1932 = alloca i32, align 4
+  store %Point zeroinitializer, %Point* %if.1893, align 4
   br i1 true, label %then, label %else
 
 then:                                             ; preds = %entry
-  store %Point zeroinitializer, %Point* %if.1089, align 4
+  store %Point zeroinitializer, %Point* %if.1896, align 4
   br i1 false, label %then2, label %else3
 
 else:                                             ; preds = %entry
@@ -9755,13 +9755,13 @@ else:                                             ; preds = %entry
   %attr14 = getelementptr inbounds %Point, %Point* %attr12, i32 0, i32 1
   store i32 6, i32* %attr14, align 4
   %attr15 = load %Point, %Point* %attr12, align 4
-  store %Point %attr15, %Point* %if.1086, align 4
+  store %Point %attr15, %Point* %if.1893, align 4
   br label %end
 
 end:                                              ; preds = %else, %end1
-  %if.108616 = load %Point, %Point* %if.1086, align 4
-  store %Point %if.108616, %Point* %p, align 4
-  store i32 0, i32* %if.1122, align 4
+  %if.189316 = load %Point, %Point* %if.1893, align 4
+  store %Point %if.189316, %Point* %p, align 4
+  store i32 0, i32* %if.1929, align 4
   br i1 true, label %then18, label %else19
 
 then2:                                            ; preds = %then
@@ -9771,7 +9771,7 @@ then2:                                            ; preds = %then
   %attr5 = getelementptr inbounds %Point, %Point* %attr, i32 0, i32 1
   store i32 2, i32* %attr5, align 4
   %attr6 = load %Point, %Point* %attr, align 4
-  store %Point %attr6, %Point* %if.1089, align 4
+  store %Point %attr6, %Point* %if.1896, align 4
   br label %end1
 
 else3:                                            ; preds = %then
@@ -9781,25 +9781,25 @@ else3:                                            ; preds = %then
   %attr9 = getelementptr inbounds %Point, %Point* %attr7, i32 0, i32 1
   store i32 4, i32* %attr9, align 4
   %attr10 = load %Point, %Point* %attr7, align 4
-  store %Point %attr10, %Point* %if.1089, align 4
+  store %Point %attr10, %Point* %if.1896, align 4
   br label %end1
 
 end1:                                             ; preds = %else3, %then2
-  %if.108911 = load %Point, %Point* %if.1089, align 4
-  store %Point %if.108911, %Point* %if.1086, align 4
+  %if.189611 = load %Point, %Point* %if.1896, align 4
+  store %Point %if.189611, %Point* %if.1893, align 4
   br label %end
 
 then18:                                           ; preds = %end
-  store i32 0, i32* %if.1125, align 4
+  store i32 0, i32* %if.1932, align 4
   br i1 false, label %then21, label %else22
 
 else19:                                           ; preds = %end
-  store i32 3, i32* %if.1122, align 4
+  store i32 3, i32* %if.1929, align 4
   br label %end17
 
 end17:                                            ; preds = %else19, %end20
-  %if.112224 = load i32, i32* %if.1122, align 4
-  store i32 %if.112224, i32* %n, align 4
+  %if.192924 = load i32, i32* %if.1929, align 4
+  store i32 %if.192924, i32* %n, align 4
   %attr25 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 0
   %attr26 = load i32, i32* %attr25, align 4
   %attr27 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 1
@@ -9815,16 +9815,16 @@ end17:                                            ; preds = %else19, %end20
   ret i32 0
 
 then21:                                           ; preds = %then18
-  store i32 1, i32* %if.1125, align 4
+  store i32 1, i32* %if.1932, align 4
   br label %end20
 
 else22:                                           ; preds = %then18
-  store i32 2, i32* %if.1125, align 4
+  store i32 2, i32* %if.1932, align 4
   br label %end20
 
 end20:                                            ; preds = %else22, %then21
-  %if.112523 = load i32, i32* %if.1125, align 4
-  store i32 %if.112523, i32* %if.1122, align 4
+  %if.193223 = load i32, i32* %if.1932, align 4
+  store i32 %if.193223, i32* %if.1929, align 4
   br label %end17
 }
 

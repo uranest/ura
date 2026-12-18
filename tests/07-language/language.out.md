@@ -2223,3 +2223,76 @@ True
 0
 ```
 
+## 163 — string: transforms: upper, lower, substr, trim, replace, repeat, reverse
+
+```stdout
+HELLO WORLD
+hello world
+World
+Hello
+Hello World
+0
+hello
+hello
+0
+qux bar qux baz
+foo bar foo baz
+foo bar foo baz
+ababab
+0
+edcba
+a
+```
+```stderr
+```
+```status
+0
+```
+
+## 164 — string: operators: + += == != < > against String and against a literal
+
+```stdout
+hello world
+hello there
+hello world
+testing
+True
+False
+True
+False
+True
+False
+True
+False
+True
+False
+True
+False
+abc True
+```
+```stderr
+```
+```status
+0
+```
+
+## 165 — string: to_int, compare and chained transformations
+
+```stdout
+12345
+-99
+0
+-1
+1
+0
+DLROW OLLEH
+24
+1000000
+-2000000
+```
+```stderr
+```
+```status
+0
+```
+
