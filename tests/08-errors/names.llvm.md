@@ -1375,3 +1375,18 @@ declare void @free(i8*)
 ```llvm
 ```
 
+## 135 — struct: a program struct can't reuse a core name
+
+```llvm
+```
+
+## 136 — name: a spec can't reuse a core struct name
+
+```llvm
+```
+
+## 137 — name: an enum can't reuse a core struct name
+
+```llvm
+```
+
