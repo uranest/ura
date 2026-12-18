@@ -434,6 +434,18 @@ bool assert_allocator(Node *expr) {
     return assert_error(expr->token, "@heap takes a Heap", "a Heap = Heap::arena()");
 }
 
+bool assert_thread_pool(Node *expr) {
+    Node *type = expr->value_type;
+    if (type && type->token->type == REF)
+        type = type->data_type;
+    bool is_pool = type && type->token->type == STRUCT;
+    is_pool = is_pool && type->token->name && strcmp2(type->token->name, "ThreadPool");
+    if (is_pool)
+        return true;
+    return assert_error(expr->token, "@thread takes a ThreadPool",
+        "p ThreadPool = ThreadPool::new(4)");
+}
+
 bool assert_struct(Node *node) {
     Token *token = node->token;
     Node *type = node->left->value_type;
