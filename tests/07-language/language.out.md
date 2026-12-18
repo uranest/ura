@@ -1956,3 +1956,15 @@ sum = 60
 0
 ```
 
+## 141 — unic: utf-8 char literals, printed as utf-8
+
+```stdout
+a é 浦 🌊 🐚 🐙
+233 28006 127754
+```
+```stderr
+```
+```status
+0
+```
+

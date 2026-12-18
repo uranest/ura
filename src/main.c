@@ -3149,6 +3149,9 @@ char *format_of(Node *type) {
         return "%s";
     if (token->is_char)
         return "%c";
+    // unic is the code point. $"..." prints the letter, so the arg is text.
+    if (token->bits == 21)
+        return "%s";
     if (token->bits > 32)
         return token->is_uint ? "%llu" : "%lld";
     return token->is_uint ? "%u" : "%d";
@@ -3269,7 +3272,9 @@ void analyze_format(Node *node) {
         if (conv == NULL)
             return;
         format = fmt("%s%s", format, conv);
-        if (value->value_type->token->bits != 1)
+        // unic stays i21: the letter is built from the code point, not from an i32
+        bool is_letter = value->value_type->token->bits == 21;
+        if (value->value_type->token->bits != 1 && !is_letter)
             node->children[i] = cast_vararg(value);
     }
     Node *only = node->children_count == 1 ? node->children[0] : NULL;
@@ -4546,6 +4551,56 @@ Ucg *ucg_bloc(Type type, Ucg *base) {
     return new;
 }
 
+// $" {wave} " with wave unic: the code point becomes the UTF-8 letter.
+// The bytes are base 64, the same split the literal used to read the letter.
+//
+//     code < 128      'a'   [97]
+//     code < 2048     'é'   [192 + 233 / 64, 128 + 233 % 64] = [195, 169]
+//     code < 65536    '浦'  three bytes
+//     code < 1114112  '🌊'  four bytes
+//
+// A 5-byte buffer starts at 0, so the byte after the letter is already 0.
+Ucg *codegen_unic(Ucg *code) {
+    Node *i32 = new_type(INT, 32, false);
+    Node *i8 = new_type(INT, 8, false);
+    Ucg *wide = codegen_type_of(i32);
+    Ucg *n = ucg_inst(CAST, NULL, code, wide);
+    Ucg *item = codegen_type_of(i8);
+    Ucg *text = ucg_inst(ARRAY_VALUE, NULL, item, NULL);
+    Ucg *zero = codegen_value(i8, "0");
+    for (int i = 0; i < 5; i++)
+        append(text->items, zero);
+    int below[] = { 128, 2048, 65536, 1114112 };
+    int marker[] = { 0, 192, 224, 240 };
+    Ucg *head = ucg_bloc(IF, NULL);
+    Ucg *then = NULL;
+    for (int count = 1; count <= 4; count++) {
+        if (count > 1)
+            then->next = ucg_bloc(ELIF, head);
+        Ucg *limit = codegen_value(i32, fmt("%d", below[count - 1]));
+        Ucg *cond = ucg_op(LT, n, limit, false);
+        then = ucg_bloc(THEN, head);
+        then->cond = cond;
+        int place = 1;
+        for (int i = count - 1; i >= 0; i--) {
+            Ucg *digit = ucg_op(DIV, n, codegen_value(i32, fmt("%d", place)), false);
+            Ucg *byte = digit;
+            if (i == 0)
+                byte = ucg_op(ADD, digit, codegen_value(i32, fmt("%d", marker[count - 1])), false);
+            if (i != 0) {
+                byte = ucg_op(MOD, digit, codegen_value(i32, "64"), false);
+                byte = ucg_op(ADD, byte, codegen_value(i32, "128"), false);
+            }
+            Ucg *at = ucg_inst(ACCESS, "letter", text, codegen_value(i32, fmt("%d", i)));
+            Ucg *narrow = ucg_inst(CAST, NULL, byte, item);
+            ucg_inst(ASSIGN, NULL, at, narrow);
+            place *= 64;
+        }
+    }
+    ucg_bloc(ENDIF, head);
+    return text;
+}
+
 // Turns the checked tree into ucg instructions. No lookups and no checks
 // here: analyze and normalize already wrote everything into the tree, each
 // node puts its result in node->token->ucg.
@@ -4764,10 +4819,19 @@ void ura_codegen(Node *node) {
     case FORMAT: {
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
+        Ucg **args = arena_alloc(node->children_count, sizeof(Ucg *));
+        for (int i = 0; i < node->children_count; i++) {
+            Node *value = node->children[i];
+            Ucg *arg = value->token->ucg;
+            bool is_letter = value->value_type && value->value_type->token->bits == 21;
+            if (is_letter)
+                arg = codegen_unic(arg);
+            args[i] = arg;
+        }
         Ucg *text = ucg_inst(FORMAT, NULL, NULL, NULL);
         text->value = node->token->string;
         for (int i = 0; i < node->children_count; i++)
-            append(text->args, node->children[i]->token->ucg);
+            append(text->args, args[i]);
         node->token->ucg = text;
         break;
     }
@@ -5662,6 +5726,135 @@ char *ast_text(void) {
     return fmt("%n\n", ura.tree);
 }
 
+// A struct or a spec stays when some kept code names it. A ref or an
+// array stays when the thing it points at stays.
+void keep_type(Ucg *type) {
+    if (type == NULL)
+        return;
+    Type kind = type->type;
+    bool is_agg = includes(kind, STRUCT, SPEC, NULL);
+    bool is_wrap = includes(kind, ARRAY, REF, NULL);
+    if (!is_agg && !is_wrap)
+        return;
+    if (is_agg && type->used)
+        return;
+    if (is_agg)
+        type->used = 1;
+    if (kind == REF)
+        keep_type(type->to_ref);
+    if (kind == ARRAY)
+        keep_type(type->item_type);
+    for (int i = 0; i < type->attrs_count; i++) {
+        Ucg *attr = type->attrs[i];
+        if (attr->type == VAR)
+            keep_type(attr->data_type);
+        if (attr->type != VAR)
+            keep_type(attr);
+    }
+}
+
+// main is the root. A function stays when main can reach a call to it.
+// Then a struct stays when one of those functions still names it.
+//
+//     fn unused():          gone, and the struct only it used
+//     fn main():
+//         live()            live stays
+void ucg_optimize(void) {
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_fn = includes(inst->type, FN_DEC, PROTO, NULL);
+        if (is_fn)
+            inst->used = 0;
+    }
+    Ucg *entry = NULL;
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_main = inst->type == FN_DEC && inst->name;
+        is_main = is_main && strcmp2(inst->name, "main");
+        if (is_main)
+            entry = inst;
+    }
+    if (entry == NULL)
+        return;
+    expand(Ucg *, seen);
+    zero_init(seen);
+    append(seen, entry);
+    entry->used = 1;
+    while (seen_count) {
+        Ucg *fn = seen[--seen_count];
+        bool is_proto = fn->type == PROTO;
+        if (is_proto)
+            continue;
+        bool inside = false;
+        for (int i = 0; i < ucg.insts_count; i++) {
+            Ucg *inst = ucg.insts[i];
+            if (inst == fn) {
+                inside = true;
+                continue;
+            }
+            if (!inside)
+                continue;
+            if (inst->type == END)
+                break;
+            bool is_call = inst->type == FN_CALL && inst->to_call;
+            bool is_new = is_call && inst->to_call->used == 0;
+            if (!is_new)
+                continue;
+            inst->to_call->used = 1;
+            append(seen, inst->to_call);
+        }
+    }
+    int count = 0;
+    bool skip = false;
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_dead = inst->type == FN_DEC && inst->used == 0;
+        if (is_dead)
+            skip = true;
+        bool is_end = skip && inst->type == END;
+        if (is_end)
+            skip = false;
+        bool is_proto = inst->type == PROTO && inst->used == 0;
+        bool drop = skip || is_dead || is_end || is_proto;
+        if (!drop)
+            ucg.insts[count++] = inst;
+    }
+    ucg.insts_count = count;
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_agg = includes(inst->type, STRUCT, SPEC, NULL);
+        if (is_agg)
+            inst->used = 0;
+    }
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_fn = includes(inst->type, FN_DEC, PROTO, NULL);
+        if (is_fn) {
+            keep_type(inst->ret);
+            for (int j = 0; j < inst->params_count; j++)
+                keep_type(inst->params[j]->data_type);
+        }
+        bool is_value = includes(inst->type, GLOBAL, VAR, VAL_CREATE, NULL);
+        if (is_value)
+            keep_type(inst->data_type);
+        if (inst->type == CAST)
+            keep_type(inst->to_type);
+        if (inst->type == ARRAY_VALUE)
+            keep_type(inst->item_type);
+        if (inst->type == SIZEOF)
+            keep_type(inst->left);
+    }
+    count = 0;
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_agg = includes(inst->type, STRUCT, SPEC, NULL);
+        bool drop = is_agg && inst->used == 0;
+        if (!drop)
+            ucg.insts[count++] = inst;
+    }
+    ucg.insts_count = count;
+}
+
 int main(int ac, char **av) {
     atexit(arena_free);
     atexit(llvm_finish);
@@ -5823,6 +6016,7 @@ int main(int ac, char **av) {
 
     // CODEGEN
     ura_codegen(ura.tree);
+    ucg_optimize();
     ura_output(PRINT_UCG, "UCG", ucg_text, true);
 
     // LLVM

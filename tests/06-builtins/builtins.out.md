@@ -659,3 +659,15 @@ aborting due to 3 errors
 1
 ```
 
+## 048 — builtin: typeof and sizeof on chars, bool, and a literal
+
+```stdout
+i8[] bool
+8 8 1
+```
+```stderr
+```
+```status
+0
+```
+
