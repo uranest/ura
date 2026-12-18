@@ -304,8 +304,8 @@ enum Flag {
     NAME(FN_ENTRY) \
     /*  directives (link, use, #macros)  */ \
     NAME(LINK) NAME(USE) \
-    NAME(MACRO_IF) NAME(MACRO_ELIF) NAME(MACRO_ELSE) NAME(MACRO_ERROR) \
-    NAME(ALLOCATOR) NAME(THREAD_POOL) \
+    NAME(MACRO_IF) NAME(MACRO_ELIF) NAME(MACRO_ELSE) NAME(MACRO_END) NAME(MACRO_ERROR) \
+    NAME(ALLOCATOR) NAME(RUN) \
     NAME(MACRO_NAME) NAME(MACRO_VERSION) NAME(MACRO_ENTRY) NAME(MACRO_SCRIPT) \
     NAME(MACRO_DEPENDENCY) \
     NAME(MACRO_URL) NAME(MACRO_PATH) NAME(MACRO_CMD) \
@@ -409,6 +409,10 @@ struct Ucg {
         + i32, i64, i128...
     */
     char *value;
+
+    // FN_CALL through a fn value: loaded pointer (outside the union so
+    // it does not clash with args / IF base)
+    Ucg *fn_val;
 
     union {
         struct { 
@@ -583,6 +587,7 @@ Node *find_owner(Node *call);
 Node *find_parent(Node *owner);
 Node *find_scope(Type type);
 Node *find_template(char *name);
+Node *fn_type_of(Node *fn);
 Node *new_addr(Node *arg);
 Node *new_call(Token *token, Node *fn);
 Node *new_cast(Node *value, Node *type);
@@ -597,6 +602,7 @@ Node *parse_decl_type(void);
 Node *parse_enum(Node *node);
 Node *parse_expr(int min_op);
 Node *parse_fn(Node *node);
+Node *parse_fn_type(Token *token);
 Node *parse_for(Node *node);
 Node *parse_items(Node *node, Type close, char *msg, char *fix);
 Node *parse_macro_error(Node *node);
@@ -613,6 +619,7 @@ Token *copy_token(Token *from, Type type);
 Token *new_token(Type type, int s, int e);
 Token *next(void);
 Token *peek(int pos);
+TypeRef llvm_fn_type(Ucg *ir);
 TypeRef llvm_type(Ucg *type);
 Ucg *codegen_decl(Node *node);
 Ucg *codegen_dest(Node *left);
@@ -686,6 +693,7 @@ int find_struct(char *name);
 int find_type_at(void);
 int line_width(int last_line);
 int pline(char *line, int width, int number);
+int region_body_end(int s);
 int run_cmd(char **argv, char *out_path);
 int tokenize_format(char *buff, int s, int e);
 int tokenize_id(char *buff, int s, int e);
@@ -800,12 +808,12 @@ bool assert_member(Node *node);
 bool assert_name(Node *node);
 bool assert_operator(Node *node, Node *fn);
 bool assert_parent(Token *parent, Token *child, int head);
+bool assert_pool(Node *expr);
 bool assert_pub(Token *token, char *owner);
 bool assert_receiver(Node *node);
 bool assert_struct(Node *node);
 bool assert_target(Node *node);
 bool assert_targs(Node *template, Node *args);
-bool assert_thread_pool(Node *expr);
 bool assert_true(bool ok, Token *token, char *msg, char *fix);
 bool assert_unary(Node *node);
 bool assert_value(Node *value, Token *after);
