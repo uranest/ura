@@ -42,23 +42,21 @@ _ura_prompt_path() {
     esac
 }
 
-# make dev: local packages point at ~/.ura/deps/<name> (no @version; lock wins when present)
-_ura_link_one() {
-    local src="$1" name link
-    [ -d "$src" ] || return 0
-    name=$(basename "$src")
-    link="$HOME/.ura/deps/$name"
-    [ -d "$link" ] && [ ! -L "$link" ] && return 0
-    mkdir -p "$HOME/.ura/deps"
-    ln -sfn "$src" "$link"
-}
+# make dev: @/name -> ~/.ura/deps/<name>@0.0.1 (published uranest packages)
+# libs no longer live under ura-lang (ura-libs/ / projects/{math,posix,graphics})
 _ura_link_libs() {
-    local lib
-    for lib in "$URA_REPO"/ura-libs/*/; do
-        _ura_link_one "${lib%/}"
-    done
-    for lib in math posix; do
-        _ura_link_one "$URA_REPO/projects/$lib"
+    local name ver src link
+    ver=0.0.1
+    mkdir -p "$HOME/.ura/deps"
+    for name in core math posix graphics; do
+        src="$HOME/.ura/deps/${name}@${ver}"
+        link="$HOME/.ura/deps/$name"
+        if [ ! -d "$src" ]; then
+            git clone -q "git@github.com:uranest/${name}.git" "$src" 2>/dev/null || true
+        fi
+        [ -d "$src" ] || continue
+        [ -d "$link" ] && [ ! -L "$link" ] && continue
+        ln -sfn "$src" "$link"
     done
 }
 [ -n "$URA_LANG_DEV" ] && _ura_link_libs
