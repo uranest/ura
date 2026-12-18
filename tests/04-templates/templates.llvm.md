@@ -1258,3 +1258,160 @@ declare i32 @snprintf(i8*, i64, i8*, ...)
 declare i8* @malloc(i64)
 ```
 
+## 020 — template: Heap of i8[] rows, sizeof through T
+
+```llvm
+%"Mem<i8[]>" = type { i32, [1 x i64] }
+%"Mem<i8[]>.ok" = type { i8** }
+%"Mem<i8[]>.err" = type {}
+
+@str = private global [3 x i8] c"%s\00"
+@str.1 = private global [2 x i8] c"a\00"
+@str.2 = private global [2 x i8] c"b\00"
+@str.3 = private global [1 x i8] zeroinitializer
+@str.4 = private global [2 x i8] c" \00"
+@str.5 = private global [2 x i8] c"\0A\00"
+@0 = private unnamed_addr constant [11 x i8] c"%s%s%s%s%s\00", align 1
+@str.6 = private global [5 x i8] c"err\0A\00"
+
+declare i32 @dprintf(i32, i8*, ...)
+
+declare i8* @calloc(i64, i64)
+
+declare void @free(i8*)
+
+define void @io.out(i8* %0) {
+entry:
+  %text = alloca i8*, align 8
+  store i8* %0, i8** %text, align 8
+  %text1 = load i8*, i8** %text, align 8
+  %1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %text1)
+  ret void
+}
+
+define i32 @main() {
+entry:
+  %alloc.value = alloca %"Mem<i8[]>", align 8
+  %rows = alloca i8***, align 8
+  %0 = call %"Mem<i8[]>" @"Heap<i8[]>.alloc"(i32 2)
+  store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
+  store %"Mem<i8[]>" %0, %"Mem<i8[]>"* %alloc.value, align 8
+  %attr = getelementptr inbounds %"Mem<i8[]>", %"Mem<i8[]>"* %alloc.value, i32 0, i32 0
+  %attr1 = load i32, i32* %attr, align 4
+  %1 = icmp eq i32 %attr1, 0
+  br i1 %1, label %then, label %elif
+
+then:                                             ; preds = %entry
+  %attr2 = getelementptr inbounds %"Mem<i8[]>", %"Mem<i8[]>"* %alloc.value, i32 0, i32 1
+  %2 = bitcast [1 x i64]* %attr2 to %"Mem<i8[]>.ok"*
+  store i8*** null, i8**** %rows, align 8
+  %attr3 = getelementptr inbounds %"Mem<i8[]>.ok", %"Mem<i8[]>.ok"* %2, i32 0, i32 0
+  store i8*** %attr3, i8**** %rows, align 8
+  %rows4 = load i8***, i8**** %rows, align 8
+  %rows5 = load i8**, i8*** %rows4, align 8
+  %access = getelementptr inbounds i8*, i8** %rows5, i32 0
+  store i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.1, i32 0, i32 0), i8** %access, align 8
+  %rows6 = load i8***, i8**** %rows, align 8
+  %rows7 = load i8**, i8*** %rows6, align 8
+  %access8 = getelementptr inbounds i8*, i8** %rows7, i32 1
+  store i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.2, i32 0, i32 0), i8** %access8, align 8
+  %rows9 = load i8***, i8**** %rows, align 8
+  %rows10 = load i8**, i8*** %rows9, align 8
+  %access11 = getelementptr inbounds i8*, i8** %rows10, i32 0
+  %access12 = load i8*, i8** %access11, align 8
+  %rows13 = load i8***, i8**** %rows, align 8
+  %rows14 = load i8**, i8*** %rows13, align 8
+  %access15 = getelementptr inbounds i8*, i8** %rows14, i32 1
+  %access16 = load i8*, i8** %access15, align 8
+  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i8* %access12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i8* %access16, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0))
+  %4 = add i32 %3, 1
+  %5 = sext i32 %4 to i64
+  %6 = call i8* @malloc(i64 %5)
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i8* %access12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i8* %access16, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0))
+  call void @io.out(i8* %6)
+  call void @free(i8* %6)
+  %rows17 = load i8***, i8**** %rows, align 8
+  %rows18 = load i8**, i8*** %rows17, align 8
+  call void @"Heap<i8[]>.release"(i8** %rows18)
+  br label %end
+
+elif:                                             ; preds = %entry
+  %8 = icmp eq i32 %attr1, 1
+  br i1 %8, label %then19, label %end
+
+then19:                                           ; preds = %elif
+  call void @io.out(i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0))
+  br label %end
+
+end:                                              ; preds = %then19, %elif, %then
+  ret i32 0
+}
+
+define %"Mem<i8[]>" @"Heap<i8[]>.alloc"(i32 %0) {
+entry:
+  %count = alloca i32, align 4
+  %attr = alloca %"Mem<i8[]>", align 8
+  %raw = alloca i8*, align 8
+  %attr9 = alloca %"Mem<i8[]>", align 8
+  %attr13 = alloca %"Mem<i8[]>", align 8
+  store i32 %0, i32* %count, align 4
+  %count1 = load i32, i32* %count, align 4
+  %1 = icmp slt i32 %count1, 0
+  br i1 %1, label %then, label %end
+
+then:                                             ; preds = %entry
+  store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %attr, align 8
+  %attr2 = getelementptr inbounds %"Mem<i8[]>", %"Mem<i8[]>"* %attr, i32 0, i32 0
+  store i32 1, i32* %attr2, align 4
+  %attr3 = getelementptr inbounds %"Mem<i8[]>", %"Mem<i8[]>"* %attr, i32 0, i32 1
+  %2 = bitcast [1 x i64]* %attr3 to %"Mem<i8[]>.err"*
+  %attr4 = load %"Mem<i8[]>", %"Mem<i8[]>"* %attr, align 8
+  ret %"Mem<i8[]>" %attr4
+
+end:                                              ; preds = %entry
+  %count5 = load i32, i32* %count, align 4
+  %3 = sext i32 %count5 to i64
+  %4 = call i8* @calloc(i64 %3, i64 ptrtoint (i1** getelementptr (i1*, i1** null, i32 1) to i64))
+  store i8* %4, i8** %raw, align 8
+  %raw7 = load i8*, i8** %raw, align 8
+  %5 = icmp eq i8* %raw7, null
+  br i1 %5, label %then8, label %end6
+
+then8:                                            ; preds = %end
+  store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %attr9, align 8
+  %attr10 = getelementptr inbounds %"Mem<i8[]>", %"Mem<i8[]>"* %attr9, i32 0, i32 0
+  store i32 1, i32* %attr10, align 4
+  %attr11 = getelementptr inbounds %"Mem<i8[]>", %"Mem<i8[]>"* %attr9, i32 0, i32 1
+  %6 = bitcast [1 x i64]* %attr11 to %"Mem<i8[]>.err"*
+  %attr12 = load %"Mem<i8[]>", %"Mem<i8[]>"* %attr9, align 8
+  ret %"Mem<i8[]>" %attr12
+
+end6:                                             ; preds = %end
+  store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %attr13, align 8
+  %attr14 = getelementptr inbounds %"Mem<i8[]>", %"Mem<i8[]>"* %attr13, i32 0, i32 0
+  store i32 0, i32* %attr14, align 4
+  %attr15 = getelementptr inbounds %"Mem<i8[]>", %"Mem<i8[]>"* %attr13, i32 0, i32 1
+  %7 = bitcast [1 x i64]* %attr15 to %"Mem<i8[]>.ok"*
+  %raw16 = load i8*, i8** %raw, align 8
+  %8 = bitcast i8* %raw16 to i8**
+  %attr17 = getelementptr inbounds %"Mem<i8[]>.ok", %"Mem<i8[]>.ok"* %7, i32 0, i32 0
+  store i8** %8, i8*** %attr17, align 8
+  %attr18 = load %"Mem<i8[]>", %"Mem<i8[]>"* %attr13, align 8
+  ret %"Mem<i8[]>" %attr18
+}
+
+define void @"Heap<i8[]>.release"(i8** %0) {
+entry:
+  %data = alloca i8**, align 8
+  store i8** %0, i8*** %data, align 8
+  %data1 = load i8**, i8*** %data, align 8
+  %1 = bitcast i8** %data1 to i8*
+  call void @free(i8* %1)
+  ret void
+}
+
+declare i32 @snprintf(i8*, i64, i8*, ...)
+
+declare i8* @malloc(i64)
+```
+

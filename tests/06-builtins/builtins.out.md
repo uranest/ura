@@ -671,3 +671,28 @@ i8[] bool
 0
 ```
 
+## 049 — input: read two lines from stdin
+
+```stdout
+name? hello Aldric
+age? you said 30
+```
+```stderr
+```
+```status
+0
+```
+
+## 050 — io: io::out, io::err and io::input from ura-core
+
+```stdout
+name? hello Aldric
+3 letters? no, 6
+```
+```stderr
+this goes to stderr
+```
+```status
+0
+```
+

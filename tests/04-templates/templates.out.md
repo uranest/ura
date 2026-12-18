@@ -216,3 +216,14 @@ aborting due to 1 error
 0
 ```
 
+## 020 — template: Heap of i8[] rows, sizeof through T
+
+```stdout
+a b
+```
+```stderr
+```
+```status
+0
+```
+

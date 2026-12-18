@@ -20,6 +20,7 @@
 - 017 — template: Promise<T> is pending, ok(value) or fail(text)
 - 018 — template: Vec of T filled with Array push
 - 019 — heap: Heap alloc copy release returns Mem ok or err
+- 020 — template: Heap of i8[] rows, sizeof through T
 
 ---
 
@@ -367,6 +368,27 @@ fn main() i32:
             Heap<P>::release(rows)
         case err():
             io::out("p err\n")
+    return 0
+```
+
+---
+
+## 020 — template: Heap of i8[] rows, sizeof through T
+
+```ura
+// stdout: a b
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    match Heap<i8[]>::alloc(2):
+        case ok(rows):
+            rows[0] = "a"
+            rows[1] = "b"
+            io::out($"{rows[0]} {rows[1]}\n")
+            Heap<i8[]>::release(rows)
+        case err():
+            io::out("err\n")
     return 0
 ```
 

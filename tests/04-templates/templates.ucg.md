@@ -960,3 +960,119 @@ fn Heap<P>.release(data P[]) void:
 end
 ```
 
+## 020 — template: Heap of i8[] rows, sizeof through T
+
+```ucg
+struct Mem<i8[]>.ok(ptr i8[][])
+struct Mem<i8[]>.err()
+spec Mem<i8[]>(Mem<i8[]>.ok, Mem<i8[]>.err)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn main() i32:
+    t0 = call Heap<i8[]>.alloc(2 i32)
+    declare alloc.value Mem<i8[]>
+    alloc.value = t0
+    t1 = attr alloc.value, 0 i32
+    t2 = load t1
+    if:
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = attr alloc.value, 1 i32
+        t5 = cast t4 to &Mem<i8[]>.ok
+        declare rows &i8[][]
+        t6 = attr t5, 0 i32
+        rows = t6
+        t7 = load rows
+        t8 = load t7
+        t9 = access t8, 0 i32
+        t10 = array "a"
+        t9 = t10
+        t11 = load rows
+        t12 = load t11
+        t13 = access t12, 1 i32
+        t14 = array "b"
+        t13 = t14
+        t15 = array ""
+        t16 = load rows
+        t17 = load t16
+        t18 = access t17, 0 i32
+        t19 = load t18
+        t20 = array " "
+        t21 = load rows
+        t22 = load t21
+        t23 = access t22, 1 i32
+        t24 = load t23
+        t25 = array "\n"
+        t26 = format "%s%s%s%s%s", t15, t19, t20, t24, t25
+        call io.out(t26)
+        free t26
+        t27 = load rows
+        t28 = load t27
+        call Heap<i8[]>.release(t28)
+    elif:
+        t29 = eq t2, 1 i32
+    then t29:
+        t30 = array "err\n"
+        call io.out(t30)
+    end
+    return 0 i32
+end
+fn Heap<i8[]>.alloc(count i32) Mem<i8[]>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<i8[]>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<i8[]>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof i8[]
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<i8[]>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<i8[]>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<i8[]>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<i8[]>.ok
+    t20 = load raw
+    t21 = cast t20 to i8[][]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Heap<i8[]>.release(data i8[][]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+```
+

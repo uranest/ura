@@ -2296,3 +2296,37 @@ DLROW OLLEH
 0
 ```
 
+## 166 — string: String::create empty literal int and at
+
+```stdout
+0 True
+hello 5 False
+0 True
+42
+-123
+0
+h o 0 0
+hello
+```
+```stderr
+```
+```status
+0
+```
+
+## 167 — string: trim find ops transforms to_int typeof
+
+```stdout
+[Hello World] 11
+HELLO WORLD hello world dlroW olleH
+6 True True True -1
+Hello ura ell Hello uraHello ura
+abc-abd! True True True 8
+43 String
+```
+```stderr
+```
+```status
+0
+```
+
