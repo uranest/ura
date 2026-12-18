@@ -59,6 +59,7 @@
 - 127 — lexer: a newline inside a string is an error, join two strings instead
 - 128 — operator: calling .clean() yourself is rejected
 - 129 — structs: method called on the type
+- 130 — struct: from a struct that doesn't exist
 
 ---
 
@@ -969,5 +970,18 @@ struct User:
         return self.a
 fn main() i32:
     return User.get()
+```
+
+---
+
+## 130 — struct: from a struct that doesn't exist
+
+```ura
+// error: no struct named 'Missing' to take from
+use "@/core"
+struct Child from Missing:
+    x i32
+fn main() i32:
+    return 0
 ```
 

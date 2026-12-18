@@ -7559,3 +7559,301 @@ fn main() i32:
 end
 ```
 
+## 127 — ownership: a method called before its definition still copies a by-value String
+
+```ucg
+struct String(data i8[], size i32, capacity i32)
+struct Greeter(count i32)
+struct Array<char>(data i8[], size i32, capacity i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load capacity
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load capacity
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn Greeter.run(self &Greeter, name String) void:
+    t0 = load self
+    t1 = ref t0
+    t2 = ref name
+    declare copy String
+    t3 = ref copy
+    call operator=(t3, t2)
+    t4 = load copy
+    call Greeter.greet(t1, t4)
+    declare two String
+    t5 = array "two"
+    declare copy String
+    t6 = ref copy
+    call operator=(t6, t5)
+    t7 = load copy
+    two = t7
+    t8 = load self
+    t9 = ref t8
+    t10 = ref two
+    declare copy String
+    t11 = ref copy
+    call operator=(t11, t10)
+    t12 = load copy
+    call Greeter.greet(t9, t12)
+    t13 = array "kept "
+    t14 = ref name
+    t15 = call operator$(t14)
+    t16 = array "\n"
+    t17 = format "%s%s%s", t13, t15, t16
+    call io.out(t17)
+    free t17
+    t18 = ref two
+    t19 = cast t18 to &Array<char>
+    call operator.clean(t19)
+    t20 = ref name
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    return
+end
+fn Greeter.greet(self &Greeter, name String) void:
+    t0 = array "hi "
+    t1 = ref name
+    t2 = call operator$(t1)
+    t3 = array "\n"
+    t4 = format "%s%s%s", t0, t2, t3
+    call io.out(t4)
+    free t4
+    t5 = ref name
+    t6 = cast t5 to &Array<char>
+    call operator.clean(t6)
+    return
+end
+fn main() i32:
+    declare g Greeter
+    declare one String
+    t0 = array "one"
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    one = t2
+    t3 = ref g
+    t4 = ref one
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    call Greeter.run(t3, t6)
+    t7 = ref one
+    t8 = cast t7 to &Array<char>
+    call operator.clean(t8)
+    return 0 i32
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+

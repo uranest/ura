@@ -2,12 +2,11 @@
 
 ## index
 
-- 037 — struct: from a struct that doesn't exist
-- 038 — struct: String from Array<char> in "@/posix/string", temporaries are dropped
+- 038 — struct: String methods (trim, find, +) wait for a fuller String
 
 ---
 
-## 038 — struct: String from Array<char> in "@/posix/string", temporaries are dropped
+## 038 — struct: String methods (trim, find, +) wait for a fuller String
 
 ```ura
 use "@/core"
@@ -20,7 +19,7 @@ fn main() i32:
     io::out($"{t.find("World")} {t.contains("lo W")} {t.starts_with("Hell")} {t.ends_with("ld")} {t.find("xyz")}\n")
     r String = t.replace("World", "ura")
     io::out($"{r.chars()} {r.substr(1, 3).chars()} {r.repeat(2).chars()}\n")
-    a String = String::create("abc")
+    a String = "abc"
     b String = "abd"
     c String = a + "-" + b
     c += "!"
@@ -29,4 +28,3 @@ fn main() i32:
     io::out($"{n.to_int() + 1} {typeof(n)}\n")
     return 0
 ```
-

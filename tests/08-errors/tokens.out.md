@@ -888,3 +888,19 @@ aborting due to 1 error
 1
 ```
 
+## 130 — struct: from a struct that doesn't exist
+
+```stdout
+```
+```stderr
+error: no struct named 'Missing' to take from
+at test.ura:3:19
+  |
+3 | struct Child from Missing:
+  |                   ^^^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+

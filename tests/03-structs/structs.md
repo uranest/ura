@@ -128,6 +128,7 @@
 - 124 — struct: a value if picks a struct literal from the place type
 - 125 — struct: a nested value if picks a struct literal from the place type
 - 126 — struct: a struct declared inside a loop body
+- 127 — ownership: a method called before its definition still copies a by-value String
 
 ---
 
@@ -3536,6 +3537,35 @@ fn main() i32:
 
         t Tick
     io::out("ok\n")
+    return 0
+```
+
+---
+
+## 127 — ownership: a method called before its definition still copies a by-value String
+
+```ura
+// stdout: hi one
+// stdout: hi two
+// stdout: kept one
+// expect: 0
+use "@/core"
+struct Greeter:
+    count i32
+
+    fn run(name String):
+        self.greet(name)
+        two String = "two"
+        self.greet(two)
+        io::out($"kept {name}\n")
+
+    fn greet(name String):
+        io::out($"hi {name}\n")
+
+fn main() i32:
+    g Greeter
+    one String = "one"
+    g.run(one)
     return 0
 ```
 

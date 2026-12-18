@@ -160,6 +160,8 @@
 - 156 — crazy: print a linked list backwards with recursion
 - 157 — crazy: binary search tree with i32 child links
 - 158 — crazy: a linked list built in an Array loop
+- 159 — string: empty, assign, size and at
+- 160 — string: reverse mutates in place
 
 ---
 
@@ -4175,5 +4177,39 @@ fn main() i32:
         i += 1
     third i32 = nodes[nodes[nodes[0].next].next].value
     return length(&nodes, 0) + third
+```
+
+---
+
+## 159 — string: empty, assign, size and at
+
+```ura
+// stdout: 0 True
+// stdout: hello 5 False
+// stdout: h o 0 0
+// expect: 0
+use "@/core"
+fn main() i32:
+    s1 String
+    io::out($"{s1.size()} {s1.is_empty()}\n")
+    s2 String = "hello"
+    io::out($"{s2} {s2.size()} {s2.is_empty()}\n")
+    io::out($"{s2.at(0)} {s2.at(4)} {s2.at(-1) as i32} {s2.at(99) as i32}\n")
+    return 0
+```
+
+---
+
+## 160 — string: reverse mutates in place
+
+```ura
+// stdout: olleh
+// expect: 0
+use "@/core"
+fn main() i32:
+    s String = "hello"
+    s.reverse()
+    io::out($"{s}\n")
+    return 0
 ```
 
