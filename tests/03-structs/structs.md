@@ -129,6 +129,12 @@
 - 125 — struct: a nested value if picks a struct literal from the place type
 - 126 — struct: a struct declared inside a loop body
 - 127 — ownership: a method called before its definition still copies a by-value String
+- 128 — heap: calloc gives one zeroed struct, a ref points at it
+- 129 — heap: a function fills a heap struct and returns a ref to it
+- 130 — ref: a field read chained directly on a ref-returning call
+- 131 — struct: an Array of structs with name and floor
+- 132 — heap: operator clean frees the nodes a tree owns
+- 133 — ref: ref return create a node on the heap
 
 ---
 
@@ -3566,6 +3572,142 @@ fn main() i32:
     g Greeter
     one String = "one"
     g.run(one)
+    return 0
+```
+
+---
+
+## 128 — heap: calloc gives one zeroed struct, a ref points at it
+
+```ura
+// stdout: 0 0
+// stdout: 7
+// expect: 0
+use "@/core"
+struct P:
+    a i32
+    b i32
+fn main() i32:
+    ps P[] = calloc(1 as u64, sizeof(P)) as P[]
+    p &P = &ps[0]
+    io::out($"{p.a} {p.b}\n")
+    p.a = 7
+    io::out($"{p.a}\n")
+    free(ps as i8[])
+    return 0
+```
+
+---
+
+## 129 — heap: a function fills a heap struct and returns a ref to it
+
+```ura
+// stdout: 9
+// expect: 0
+use "@/core"
+struct P:
+    v i32
+fn make(x i32, ps P[]) &P:
+    ps[0].v = x
+    return &ps[0]
+fn main() i32:
+    ps P[] = calloc(1 as u64, sizeof(P)) as P[]
+    q &P = make(9, ps)
+    io::out($"{q.v}\n")
+    free(ps as i8[])
+    return 0
+```
+
+---
+
+## 130 — ref: a field read chained directly on a ref-returning call
+
+```ura
+// stdout: 42
+// expect: 0
+use "@/core"
+struct Node:
+    value i32
+fn make(v i32, heap Node[]) &Node:
+    heap[0].value = v
+    return &heap[0]
+fn main() i32:
+    h Node[] = calloc(1 as u64, sizeof(Node)) as Node[]
+    io::out($"{make(42, h).value}\n")
+    free(h as i8[])
+    return 0
+```
+
+---
+
+## 131 — struct: an Array of structs with name and floor
+
+```ura
+// stdout: attic@9 2
+// expect: 0
+use "@/core"
+struct Room:
+    name i8[]
+    floor i32
+fn main() i32:
+    h Array<Room>
+    h.push({name: "attic", floor: 9})
+    h.push({name: "", floor: 2})
+    io::out($"{h[0].name}@{h[0].floor} {h[1].floor}\n")
+    return 0
+```
+
+---
+
+## 132 — heap: operator clean frees the nodes a tree owns
+
+```ura
+// stdout: 1 2 3
+// stdout: freed
+// expect: 0
+use "@/core"
+struct Node:
+    value i32
+    left i32
+    right i32
+struct Tree:
+    nodes Node[]
+    pub fn create() Tree:
+        t Tree
+        t.nodes = calloc(3 as u64, sizeof(Node)) as Node[]
+        return t
+operator clean(value &Tree):
+    free(value.nodes as i8[])
+    io::out("freed\n")
+fn main() i32:
+    tree Tree = Tree::create()
+    tree.nodes[0].value = 1
+    tree.nodes[1].value = 2
+    tree.nodes[2].value = 3
+    tree.nodes[0].left = 1
+    tree.nodes[0].right = 2
+    io::out($"{tree.nodes[0].value} {tree.nodes[1].value} {tree.nodes[2].value}\n")
+    return 0
+```
+
+---
+
+## 133 — ref: ref return create a node on the heap
+
+```ura
+// stdout: 42
+// expect: 0
+use "@/core"
+struct Node:
+    value i32
+fn make(v i32, heap Node[]) &Node:
+    heap[0].value = v
+    return &heap[0]
+fn main() i32:
+    h Node[] = calloc(1 as u64, sizeof(Node)) as Node[]
+    a &Node = make(42, h)
+    io::out($"{a.value}\n")
+    free(h as i8[])
     return 0
 ```
 

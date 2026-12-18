@@ -18,6 +18,7 @@
 - 015 — templates: used outside the scope it is declared in
 - 016 — template: Maybe<T> is some(value) or none()
 - 017 — template: Promise<T> is pending, ok(value) or fail(text)
+- 018 — template: Vec of T filled with Array push
 
 ---
 
@@ -295,5 +296,28 @@ fn main() i32:
         case pending():
         case ok(value):
     return r
+```
+
+---
+
+## 018 — template: Vec of T filled with Array push
+
+```ura
+// expect: 7
+use "@/core"
+template<T>:
+    struct Vec:
+        arr Array<T>
+        fn init():
+            i i32 = 0
+            while i < 10:
+                v T
+                self.arr.push(v)
+                i += 1
+fn main() i32:
+    x Vec<i32>
+    x.init()
+    x.arr[3] = 7
+    return x.arr[3]
 ```
 

@@ -194,3 +194,13 @@ aborting due to 1 error
 42
 ```
 
+## 018 — template: Vec of T filled with Array push
+
+```stdout
+```
+```stderr
+```
+```status
+7
+```
+

@@ -1622,3 +1622,71 @@ kept one
 0
 ```
 
+## 128 — heap: calloc gives one zeroed struct, a ref points at it
+
+```stdout
+0 0
+7
+```
+```stderr
+```
+```status
+0
+```
+
+## 129 — heap: a function fills a heap struct and returns a ref to it
+
+```stdout
+9
+```
+```stderr
+```
+```status
+0
+```
+
+## 130 — ref: a field read chained directly on a ref-returning call
+
+```stdout
+42
+```
+```stderr
+```
+```status
+0
+```
+
+## 131 — struct: an Array of structs with name and floor
+
+```stdout
+attic@9 2
+```
+```stderr
+```
+```status
+0
+```
+
+## 132 — heap: operator clean frees the nodes a tree owns
+
+```stdout
+1 2 3
+freed
+```
+```stderr
+```
+```status
+0
+```
+
+## 133 — ref: ref return create a node on the heap
+
+```stdout
+42
+```
+```stderr
+```
+```status
+0
+```
+

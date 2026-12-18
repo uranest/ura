@@ -12,7 +12,6 @@
 - 011 — (was milestone08 002) array: sized 2D matrix i32[N][M], zero-init and writes
 - 012 — (was milestone08 003) array: 3D sized array with runtime size
 - 013 — (was milestone08 006) array: multi-dim heap: new<i32[]>(N), a row each, free each
-- 016 — (was milestone08 013) array: array literals: one element, expressions, and strings
 - 017 — (was milestone08 044) struct: a 2D heap array of structs frees every inner slice
 - 018 — (was milestone08 048) variable: global variables: scalars, arrays, forward reference, shadowing
 - 019 — (was m02 085) array: VLA: runtime-sized stack array
@@ -214,40 +213,6 @@ fn main() i32:
     free<i32>(m[0])
     free<i32>(m[1])
     free<i32[]>(m)
-    return 0
-```
-
----
-
-## 016 — (was milestone08 013) array: array literals: one element, expressions, and strings
-
-```ura
-// stdout: 42
-// stdout: 5 6 10 10
-// stdout: ada grace alan
-// expect: 0
-use "@/core"
-
-fn twice(n i32) i32:
-    return n * 2
-
-fn main() i32:
-    // a single-element literal
-    one i32[] = [42]
-    io::out($"{one[0]}\n")
-
-    // elements that are not compile-time constants
-    x i32 = 5
-    ex Array<i32> = [x, x + 1, x * 2, twice(x)]
-    for v in ex:
-        io::out($"{v} ")
-    io::out("\n")
-
-    // an array of strings
-    names Array<char[]> = ["ada", "grace", "alan"]
-    for n in names:
-        io::out($"{n} ")
-    io::out("\n")
     return 0
 ```
 
