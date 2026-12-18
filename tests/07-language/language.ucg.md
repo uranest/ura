@@ -2363,8 +2363,9 @@ fn operator=(left &String, right &String) void:
     t4 = ref copy
     call operator=(t4, t3)
     t5 = load copy
-    t6 = ref t0
-    call operator.clean(t6)
+    t6 = load left
+    t7 = ref t6
+    call operator.clean(t7)
     t0 = t5
     return
 end
@@ -3641,18 +3642,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -4474,18 +4472,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -5881,18 +5876,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -6771,18 +6763,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -7466,18 +7455,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -8181,18 +8167,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -8864,18 +8847,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -9553,18 +9533,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -10230,18 +10207,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -10907,18 +10881,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -11610,18 +11581,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -12317,18 +12285,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -13000,18 +12965,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -13687,18 +13649,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -14346,18 +14305,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -15094,18 +15050,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -15880,18 +15833,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -16685,18 +16635,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -17354,18 +17301,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -18381,18 +18325,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -19550,18 +19491,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -19910,16 +19848,14 @@ fn Array<Array<i32>>.push(self &Array<Array<i32>>, value Array<i32>) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    call operator.clean(t24)
     t20 = t23
-    t25 = load self
-    t26 = attr t25, 1 i32
-    t27 = load t26
-    t28 = add t27, 1 i32
-    t26 = t28
-    t29 = ref value
-    call operator.clean(t29)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    call operator.clean(t28)
     return
 end
 fn Array<Array<i32>>.reserve(self &Array<Array<i32>>, capacity i32) void:
@@ -20050,14 +19986,15 @@ fn operator.in(list &Array<Array<i32>>, i &i32, item &Array<i32>) u1:
     t14 = ref copy
     call operator=(t14, t13)
     t15 = load copy
-    t16 = ref t6
-    call operator.clean(t16)
+    t16 = load item
+    t17 = ref t16
+    call operator.clean(t17)
     t6 = t15
-    t17 = load i
     t18 = load i
-    t19 = load t18
-    t20 = add t19, 1 i32
-    t17 = t20
+    t19 = load i
+    t20 = load t19
+    t21 = add t20, 1 i32
+    t18 = t21
     return 1 u1
 end
 fn operator.clean(list &Array<Array<i32>>) void:
@@ -21033,18 +20970,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -21683,18 +21617,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -22781,18 +22712,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -23839,18 +23767,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -24608,18 +24533,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -25302,18 +25224,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -26215,18 +26134,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -27212,18 +27128,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -28165,18 +28078,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -29090,18 +29000,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -30040,18 +29947,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -30976,18 +30880,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -31906,18 +31807,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -32863,18 +32761,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -33825,18 +33720,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -34781,18 +34673,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -35883,18 +35772,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -36829,18 +36715,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -37810,18 +37693,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -38526,18 +38406,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -39407,18 +39284,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -40371,18 +40245,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -41818,18 +41689,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -43002,18 +42870,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -44118,18 +43983,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -44936,18 +44798,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -46789,18 +46648,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -47576,18 +47432,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -48298,18 +48151,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -49178,18 +49028,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -49932,18 +49779,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -50679,18 +50523,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -51344,18 +51185,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -51561,6 +51399,1248 @@ fn Heap<char>.copy(dst i8[], src i8[], count i32) Mem<char>:
     return t28
 end
 fn Heap<char>.release(data i8[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Heap<String>.alloc(count i32) Mem<String>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<String>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<String>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof String
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<String>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<String>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<String>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<String>.ok
+    t20 = load raw
+    t21 = cast t20 to String[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Heap<String>.copy(dst String[], src String[], count i32) Mem<String>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<String>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<String>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof String
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<String>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<String>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Heap<String>.release(data String[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+```
+
+## 174 — arena: bump alloc keeps old pointers
+
+```ucg
+global ura.argc i32
+global ura.argv i8[][]
+struct String(data i8[], size i32, capacity i32)
+struct ArenaChunk(data i8[], capacity i32, used i32)
+struct Array<ArenaChunk>(data ArenaChunk[], size i32, capacity i32)
+struct Arena(chunks Array<ArenaChunk>, chunk_bytes i32)
+struct Array<char>(data i8[], size i32, capacity i32)
+struct Array<String>(data String[], size i32, capacity i32)
+global os.argc i32
+global os.argv Array<String>
+struct Mem<i8>.ok(ptr i8[])
+struct Mem<i8>.err()
+spec Mem<i8>(Mem<i8>.ok, Mem<i8>.err)
+struct Mem<char>.ok(ptr i8[])
+struct Mem<char>.err()
+spec Mem<char>(Mem<char>.ok, Mem<char>.err)
+struct Mem<ArenaChunk>.ok(ptr ArenaChunk[])
+struct Mem<ArenaChunk>.err()
+spec Mem<ArenaChunk>(Mem<ArenaChunk>.ok, Mem<ArenaChunk>.err)
+struct Mem<String>.ok(ptr String[])
+struct Mem<String>.err()
+spec Mem<String>(Mem<String>.ok, Mem<String>.err)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    t5 = load capacity
+    t6 = call Heap<char>.alloc(t5)
+    declare alloc.value Mem<char>
+    alloc.value = t6
+    t7 = attr alloc.value, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 0 i32
+    then t9:
+        t10 = attr alloc.value, 1 i32
+        t11 = cast t10 to &Mem<char>.ok
+        declare grown &i8[]
+        t12 = attr t11, 0 i32
+        grown = t12
+        if:
+            t13 = load self
+            t14 = attr t13, 1 i32
+            t15 = load t14
+            t16 = gt t15, 0 i32
+        then t16:
+            t17 = load grown
+            t18 = load t17
+            t19 = load self
+            t20 = attr t19, 0 i32
+            t21 = load t20
+            t22 = load self
+            t23 = attr t22, 1 i32
+            t24 = load t23
+            t25 = call Heap<char>.copy(t18, t21, t24)
+            declare copy.value Mem<char>
+            copy.value = t25
+            t26 = attr copy.value, 0 i32
+            t27 = load t26
+            if:
+                t28 = eq t27, 0 i32
+            then t28:
+                t29 = attr copy.value, 1 i32
+                t30 = cast t29 to &Mem<char>.ok
+                declare p &i8[]
+                t31 = attr t30, 0 i32
+                p = t31
+            elif:
+                t32 = eq t27, 1 i32
+            then t32:
+                t33 = load grown
+                t34 = load t33
+                call Heap<char>.release(t34)
+                return
+            end
+        end
+        t35 = load self
+        t36 = attr t35, 0 i32
+        t37 = load t36
+        call Heap<char>.release(t37)
+        t38 = load self
+        t39 = attr t38, 0 i32
+        t40 = load grown
+        t41 = load t40
+        t39 = t41
+        t42 = load self
+        t43 = attr t42, 2 i32
+        t44 = load capacity
+        t43 = t44
+    elif:
+        t45 = eq t8, 1 i32
+    then t45:
+        return
+    end
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn String.create(text i8[]) String:
+    declare result String
+    t0 = load text
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    result = t2
+    t3 = load result
+    return t3
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator=(left &String, right &String) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare i i32
+    i = 0 i32
+    while:
+        t2 = load i
+        t3 = load right
+        t4 = attr t3, 1 i32
+        t5 = load t4
+        t6 = lt t2, t5
+    then t6:
+        t7 = load left
+        t8 = ref t7
+        t9 = load right
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = load i
+        t13 = access t11, t12
+        t14 = load t13
+        call String.push(t8, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn Arena.create(chunk_bytes i32) Arena:
+    declare a Arena
+    if:
+        t0 = load chunk_bytes
+        t1 = lt t0, 64 i32
+    then t1:
+        chunk_bytes = 64 i32
+    end
+    t2 = attr a, 1 i32
+    t3 = load chunk_bytes
+    t2 = t3
+    t4 = load a
+    return t4
+end
+fn Arena.add_chunk(self &Arena, need i32) void:
+    declare cap i32
+    t0 = load self
+    t1 = attr t0, 1 i32
+    t2 = load t1
+    cap = t2
+    if:
+        t3 = load need
+        t4 = load cap
+        t5 = gt t3, t4
+    then t5:
+        t6 = load need
+        cap = t6
+    end
+    t7 = load cap
+    t8 = call Heap<i8>.alloc(t7)
+    declare alloc.value Mem<i8>
+    alloc.value = t8
+    t9 = attr alloc.value, 0 i32
+    t10 = load t9
+    if:
+        t11 = eq t10, 0 i32
+    then t11:
+        t12 = attr alloc.value, 1 i32
+        t13 = cast t12 to &Mem<i8>.ok
+        declare p &i8[]
+        t14 = attr t13, 0 i32
+        p = t14
+        declare c ArenaChunk
+        t15 = attr c, 0 i32
+        t16 = load p
+        t17 = load t16
+        t15 = t17
+        t18 = attr c, 1 i32
+        t19 = load cap
+        t18 = t19
+        t20 = attr c, 2 i32
+        t20 = 0 i32
+        t21 = load self
+        t22 = attr t21, 0 i32
+        t23 = ref t22
+        t24 = load c
+        call Array<ArenaChunk>.push(t23, t24)
+    elif:
+        t25 = eq t10, 1 i32
+    then t25:
+        return
+    end
+    return
+end
+fn Arena.alloc(self &Arena, bytes i32) i8[]:
+    if:
+        t0 = load bytes
+        t1 = le t0, 0 i32
+    then t1:
+        t2 = array []
+        return t2
+    end
+    if:
+        t3 = load self
+        t4 = attr t3, 0 i32
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = eq t6, 0 i32
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load bytes
+        call Arena.add_chunk(t9, t10)
+    end
+    if:
+        t11 = load self
+        t12 = attr t11, 0 i32
+        t13 = attr t12, 1 i32
+        t14 = load t13
+        t15 = eq t14, 0 i32
+    then t15:
+        t16 = array []
+        return t16
+    end
+    declare i i32
+    t17 = load self
+    t18 = attr t17, 0 i32
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = sub t20, 1 i32
+    i = t21
+    declare pad i32
+    t22 = load self
+    t23 = attr t22, 0 i32
+    t24 = ref t23
+    t25 = load i
+    t26 = call operator[](t24, t25)
+    t27 = load t26
+    t28 = attr t26, 2 i32
+    t29 = load t28
+    t30 = mod t29, 8 i32
+    t31 = sub 8 i32, t30
+    t32 = mod t31, 8 i32
+    pad = t32
+    if:
+        t33 = load self
+        t34 = attr t33, 0 i32
+        t35 = ref t34
+        t36 = load i
+        t37 = call operator[](t35, t36)
+        t38 = load t37
+        t39 = attr t37, 2 i32
+        t40 = load t39
+        t41 = load pad
+        t42 = add t40, t41
+        t43 = load bytes
+        t44 = add t42, t43
+        t45 = load self
+        t46 = attr t45, 0 i32
+        t47 = ref t46
+        t48 = load i
+        t49 = call operator[](t47, t48)
+        t50 = load t49
+        t51 = attr t49, 1 i32
+        t52 = load t51
+        t53 = gt t44, t52
+    then t53:
+        t54 = load self
+        t55 = ref t54
+        t56 = load bytes
+        call Arena.add_chunk(t55, t56)
+        t57 = load self
+        t58 = attr t57, 0 i32
+        t59 = attr t58, 1 i32
+        t60 = load t59
+        t61 = sub t60, 1 i32
+        i = t61
+        pad = 0 i32
+        if:
+            t62 = load self
+            t63 = attr t62, 0 i32
+            t64 = attr t63, 1 i32
+            t65 = load t64
+            t66 = eq t65, 0 i32
+        then t66:
+            t67 = array []
+            return t67
+        end
+    end
+    t68 = load self
+    t69 = attr t68, 0 i32
+    t70 = ref t69
+    t71 = load i
+    t72 = call operator[](t70, t71)
+    t73 = load t72
+    t74 = attr t72, 2 i32
+    t75 = load pad
+    t76 = load t74
+    t77 = add t76, t75
+    t74 = t77
+    declare start i32
+    t78 = load self
+    t79 = attr t78, 0 i32
+    t80 = ref t79
+    t81 = load i
+    t82 = call operator[](t80, t81)
+    t83 = load t82
+    t84 = attr t82, 2 i32
+    t85 = load t84
+    start = t85
+    t86 = load self
+    t87 = attr t86, 0 i32
+    t88 = ref t87
+    t89 = load i
+    t90 = call operator[](t88, t89)
+    t91 = load t90
+    t92 = attr t90, 2 i32
+    t93 = load bytes
+    t94 = load t92
+    t95 = add t94, t93
+    t92 = t95
+    t96 = load self
+    t97 = attr t96, 0 i32
+    t98 = ref t97
+    t99 = load i
+    t100 = call operator[](t98, t99)
+    t101 = load t100
+    t102 = attr t100, 0 i32
+    t103 = load t102
+    t104 = load start
+    t105 = access t103, t104
+    t106 = ref t105
+    t107 = cast t106 to i8[]
+    return t107
+end
+fn Arena.release(self &Arena) void:
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = load self
+        t2 = attr t1, 0 i32
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = lt t0, t4
+    then t5:
+        t6 = load self
+        t7 = attr t6, 0 i32
+        t8 = ref t7
+        t9 = load i
+        t10 = call operator[](t8, t9)
+        t11 = load t10
+        t12 = attr t10, 0 i32
+        t13 = load t12
+        call Heap<i8>.release(t13)
+        t14 = load self
+        t15 = attr t14, 0 i32
+        t16 = ref t15
+        t17 = load i
+        t18 = call operator[](t16, t17)
+        t19 = load t18
+        t20 = attr t18, 0 i32
+        t21 = array []
+        t20 = t21
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = ref t23
+        t25 = load i
+        t26 = call operator[](t24, t25)
+        t27 = load t26
+        t28 = attr t26, 1 i32
+        t28 = 0 i32
+        t29 = load self
+        t30 = attr t29, 0 i32
+        t31 = ref t30
+        t32 = load i
+        t33 = call operator[](t31, t32)
+        t34 = load t33
+        t35 = attr t33, 2 i32
+        t35 = 0 i32
+        t36 = load i
+        t37 = add t36, 1 i32
+        i = t37
+    end
+    t38 = load self
+    t39 = attr t38, 0 i32
+    t40 = ref t39
+    call Array<ArenaChunk>.clear(t40)
+    return
+end
+fn operator.clean(a &Arena) void:
+    t0 = load a
+    t1 = ref t0
+    call Arena.release(t1)
+    return
+end
+fn os.args() Array<String>:
+    declare res Array<String>
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = load ura.argc
+        t2 = lt t0, t1
+    then t2:
+        t3 = ref res
+        t4 = load ura.argv
+        t5 = load i
+        t6 = access t4, t5
+        t7 = load t6
+        t8 = call String.create(t7)
+        call Array<String>.push(t3, t8)
+        t9 = load i
+        t10 = add t9, 1 i32
+        i = t10
+    end
+    t11 = load res
+    return t11
+end
+fn main() i32:
+    t0 = load ura.argc
+    os.argc = t0
+    t1 = call os.args()
+    os.argv = t1
+    declare a Arena
+    t2 = call Arena.create(64 i32)
+    a = t2
+    declare p i8[]
+    t3 = ref a
+    t4 = call Arena.alloc(t3, 3 i32)
+    p = t4
+    t5 = load p
+    t6 = access t5, 0 i32
+    t7 = cast 65 i8 to i8
+    t6 = t7
+    t8 = load p
+    t9 = access t8, 1 i32
+    t10 = cast 66 i8 to i8
+    t9 = t10
+    t11 = load p
+    t12 = access t11, 2 i32
+    t13 = cast 0 i32 to i8
+    t12 = t13
+    declare q i8[]
+    t14 = ref a
+    t15 = call Arena.alloc(t14, 2 i32)
+    q = t15
+    t16 = load q
+    t17 = access t16, 0 i32
+    t18 = cast 67 i8 to i8
+    t17 = t18
+    t19 = load q
+    t20 = access t19, 1 i32
+    t21 = cast 0 i32 to i8
+    t20 = t21
+    t22 = array ""
+    t23 = load p
+    t24 = array "\n"
+    t25 = format "%s%s%s", t22, t23, t24
+    call io.out(t25)
+    free t25
+    t26 = array ""
+    t27 = load q
+    t28 = array "\n"
+    t29 = format "%s%s%s", t26, t27, t28
+    call io.out(t29)
+    free t29
+    t30 = ref a
+    call operator.clean(t30)
+    t31 = attr a, 0 i32
+    t32 = ref t31
+    call operator.clean(t32)
+    t33 = ref os.argv
+    call operator.clean(t33)
+    return 0 i32
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+fn Array<ArenaChunk>.push(self &Array<ArenaChunk>, value ArenaChunk) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        t7 = load self
+        t8 = ref t7
+        t9 = load self
+        t10 = attr t9, 1 i32
+        t11 = load t10
+        t12 = mul t11, 2 i32
+        t13 = add t12, 2 i32
+        call Array<ArenaChunk>.reserve(t8, t13)
+    end
+    t14 = load self
+    t15 = attr t14, 0 i32
+    t16 = load t15
+    t17 = load self
+    t18 = attr t17, 1 i32
+    t19 = load t18
+    t20 = access t16, t19
+    t21 = load value
+    t20 = t21
+    t22 = load self
+    t23 = attr t22, 1 i32
+    t24 = load t23
+    t25 = add t24, 1 i32
+    t23 = t25
+    return
+end
+fn Array<ArenaChunk>.reserve(self &Array<ArenaChunk>, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    t5 = load capacity
+    t6 = call Heap<ArenaChunk>.alloc(t5)
+    declare alloc.value Mem<ArenaChunk>
+    alloc.value = t6
+    t7 = attr alloc.value, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 0 i32
+    then t9:
+        t10 = attr alloc.value, 1 i32
+        t11 = cast t10 to &Mem<ArenaChunk>.ok
+        declare grown &ArenaChunk[]
+        t12 = attr t11, 0 i32
+        grown = t12
+        if:
+            t13 = load self
+            t14 = attr t13, 1 i32
+            t15 = load t14
+            t16 = gt t15, 0 i32
+        then t16:
+            t17 = load grown
+            t18 = load t17
+            t19 = load self
+            t20 = attr t19, 0 i32
+            t21 = load t20
+            t22 = load self
+            t23 = attr t22, 1 i32
+            t24 = load t23
+            t25 = call Heap<ArenaChunk>.copy(t18, t21, t24)
+            declare copy.value Mem<ArenaChunk>
+            copy.value = t25
+            t26 = attr copy.value, 0 i32
+            t27 = load t26
+            if:
+                t28 = eq t27, 0 i32
+            then t28:
+                t29 = attr copy.value, 1 i32
+                t30 = cast t29 to &Mem<ArenaChunk>.ok
+                declare p &ArenaChunk[]
+                t31 = attr t30, 0 i32
+                p = t31
+            elif:
+                t32 = eq t27, 1 i32
+            then t32:
+                t33 = load grown
+                t34 = load t33
+                call Heap<ArenaChunk>.release(t34)
+                return
+            end
+        end
+        t35 = load self
+        t36 = attr t35, 0 i32
+        t37 = load t36
+        call Heap<ArenaChunk>.release(t37)
+        t38 = load self
+        t39 = attr t38, 0 i32
+        t40 = load grown
+        t41 = load t40
+        t39 = t41
+        t42 = load self
+        t43 = attr t42, 2 i32
+        t44 = load capacity
+        t43 = t44
+    elif:
+        t45 = eq t8, 1 i32
+    then t45:
+        return
+    end
+    return
+end
+fn Array<ArenaChunk>.clear(self &Array<ArenaChunk>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator[](list &Array<ArenaChunk>, index i32) &ArenaChunk:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.clean(list &Array<ArenaChunk>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<ArenaChunk>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+fn Heap<i8>.alloc(count i32) Mem<i8>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<i8>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<i8>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof i8
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<i8>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<i8>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<i8>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<i8>.ok
+    t20 = load raw
+    t21 = cast t20 to i8[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Heap<i8>.release(data i8[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Array<String>.push(self &Array<String>, value String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        t7 = load self
+        t8 = ref t7
+        t9 = load self
+        t10 = attr t9, 1 i32
+        t11 = load t10
+        t12 = mul t11, 2 i32
+        t13 = add t12, 2 i32
+        call Array<String>.reserve(t8, t13)
+    end
+    t14 = load self
+    t15 = attr t14, 0 i32
+    t16 = load t15
+    t17 = load self
+    t18 = attr t17, 1 i32
+    t19 = load t18
+    t20 = access t16, t19
+    t21 = ref value
+    declare copy String
+    t22 = ref copy
+    call operator=(t22, t21)
+    t23 = load copy
+    t20 = t23
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
+    return
+end
+fn Array<String>.reserve(self &Array<String>, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    t5 = load capacity
+    t6 = call Heap<String>.alloc(t5)
+    declare alloc.value Mem<String>
+    alloc.value = t6
+    t7 = attr alloc.value, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 0 i32
+    then t9:
+        t10 = attr alloc.value, 1 i32
+        t11 = cast t10 to &Mem<String>.ok
+        declare grown &String[]
+        t12 = attr t11, 0 i32
+        grown = t12
+        if:
+            t13 = load self
+            t14 = attr t13, 1 i32
+            t15 = load t14
+            t16 = gt t15, 0 i32
+        then t16:
+            t17 = load grown
+            t18 = load t17
+            t19 = load self
+            t20 = attr t19, 0 i32
+            t21 = load t20
+            t22 = load self
+            t23 = attr t22, 1 i32
+            t24 = load t23
+            t25 = call Heap<String>.copy(t18, t21, t24)
+            declare copy.value Mem<String>
+            copy.value = t25
+            t26 = attr copy.value, 0 i32
+            t27 = load t26
+            if:
+                t28 = eq t27, 0 i32
+            then t28:
+                t29 = attr copy.value, 1 i32
+                t30 = cast t29 to &Mem<String>.ok
+                declare p &String[]
+                t31 = attr t30, 0 i32
+                p = t31
+            elif:
+                t32 = eq t27, 1 i32
+            then t32:
+                t33 = load grown
+                t34 = load t33
+                call Heap<String>.release(t34)
+                return
+            end
+        end
+        t35 = load self
+        t36 = attr t35, 0 i32
+        t37 = load t36
+        call Heap<String>.release(t37)
+        t38 = load self
+        t39 = attr t38, 0 i32
+        t40 = load grown
+        t41 = load t40
+        t39 = t41
+        t42 = load self
+        t43 = attr t42, 2 i32
+        t44 = load capacity
+        t43 = t44
+    elif:
+        t45 = eq t8, 1 i32
+    then t45:
+        return
+    end
+    return
+end
+fn Array<String>.clear(self &Array<String>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+        t8 = load self
+        t9 = attr t8, 0 i32
+        t10 = load t9
+        t11 = load self
+        t12 = attr t11, 1 i32
+        t13 = load t12
+        t14 = access t10, t13
+        t15 = ref t14
+        t16 = cast t15 to &Array<char>
+        call operator.clean(t16)
+        t14 = 0 String
+    end
+    return
+end
+fn operator.clean(list &Array<String>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<String>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+fn Heap<char>.alloc(count i32) Mem<char>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<char>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<char>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof i8
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<char>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<char>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<char>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<char>.ok
+    t20 = load raw
+    t21 = cast t20 to i8[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Heap<char>.copy(dst i8[], src i8[], count i32) Mem<char>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<char>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<char>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof i8
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<char>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<char>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Heap<char>.release(data i8[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Heap<ArenaChunk>.alloc(count i32) Mem<ArenaChunk>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<ArenaChunk>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<ArenaChunk>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof ArenaChunk
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<ArenaChunk>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<ArenaChunk>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<ArenaChunk>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<ArenaChunk>.ok
+    t20 = load raw
+    t21 = cast t20 to ArenaChunk[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Heap<ArenaChunk>.copy(dst ArenaChunk[], src ArenaChunk[], count i32) Mem<ArenaChunk>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<ArenaChunk>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<ArenaChunk>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof ArenaChunk
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<ArenaChunk>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<ArenaChunk>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Heap<ArenaChunk>.release(data ArenaChunk[]) void:
     t0 = load data
     t1 = cast t0 to i8[]
     call free(t1)

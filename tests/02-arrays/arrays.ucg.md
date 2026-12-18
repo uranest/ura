@@ -2493,18 +2493,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -2830,6 +2827,9 @@ struct Array<i32>(data i32[], size i32, capacity i32)
 struct Array<i8>(data i8[], size i32, capacity i32)
 global os.argc i32
 global os.argv Array<String>
+struct Mem<i8>.ok(ptr i8[])
+struct Mem<i8>.err()
+spec Mem<i8>(Mem<i8>.ok, Mem<i8>.err)
 struct Mem<char>.ok(ptr i8[])
 struct Mem<char>.err()
 spec Mem<char>(Mem<char>.ok, Mem<char>.err)
@@ -2839,9 +2839,6 @@ spec Mem<String>(Mem<String>.ok, Mem<String>.err)
 struct Mem<i32>.ok(ptr i32[])
 struct Mem<i32>.err()
 spec Mem<i32>(Mem<i32>.ok, Mem<i32>.err)
-struct Mem<i8>.ok(ptr i8[])
-struct Mem<i8>.err()
-spec Mem<i8>(Mem<i8>.ok, Mem<i8>.err)
 proto dprintf(fd i32, fmt i8[], ...) i32
 proto calloc(size u64, count u64) i8[]
 proto free(ptr i8[]) void
@@ -3268,6 +3265,97 @@ fn operator.clean(list &Array<char>) void:
     call free(t5)
     return
 end
+fn Heap<i8>.alloc(count i32) Mem<i8>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<i8>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<i8>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof i8
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<i8>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<i8>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<i8>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<i8>.ok
+    t20 = load raw
+    t21 = cast t20 to i8[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Heap<i8>.copy(dst i8[], src i8[], count i32) Mem<i8>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<i8>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<i8>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof i8
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<i8>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<i8>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Heap<i8>.release(data i8[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
 fn Array<String>.push(self &Array<String>, value String) void:
     if:
         t0 = load self
@@ -3299,18 +3387,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -4257,97 +4342,6 @@ fn Heap<i32>.release(data i32[]) void:
     call free(t1)
     return
 end
-fn Heap<i8>.alloc(count i32) Mem<i8>:
-    if:
-        t0 = load count
-        t1 = lt t0, 0 i32
-    then t1:
-        declare attr Mem<i8>
-        t2 = attr attr, 0 i32
-        t2 = 1 i32
-        t3 = attr attr, 1 i32
-        t4 = cast t3 to &Mem<i8>.err
-        t5 = load attr
-        return t5
-    end
-    declare raw i8[]
-    t6 = load count
-    t7 = cast t6 to u64
-    t8 = sizeof i8
-    t9 = call calloc(t7, t8)
-    raw = t9
-    if:
-        t10 = load raw
-        t11 = array []
-        t12 = eq t10, t11
-    then t12:
-        declare attr Mem<i8>
-        t13 = attr attr, 0 i32
-        t13 = 1 i32
-        t14 = attr attr, 1 i32
-        t15 = cast t14 to &Mem<i8>.err
-        t16 = load attr
-        return t16
-    end
-    declare attr Mem<i8>
-    t17 = attr attr, 0 i32
-    t17 = 0 i32
-    t18 = attr attr, 1 i32
-    t19 = cast t18 to &Mem<i8>.ok
-    t20 = load raw
-    t21 = cast t20 to i8[]
-    t22 = attr t19, 0 i32
-    t22 = t21
-    t23 = load attr
-    return t23
-end
-fn Heap<i8>.copy(dst i8[], src i8[], count i32) Mem<i8>:
-    if:
-        t0 = load count
-        t1 = lt t0, 0 i32
-        t2 = load dst
-        t3 = array []
-        t4 = eq t2, t3
-        t5 = or t1, t4
-        t6 = load src
-        t7 = array []
-        t8 = eq t6, t7
-        t9 = or t5, t8
-    then t9:
-        declare attr Mem<i8>
-        t10 = attr attr, 0 i32
-        t10 = 1 i32
-        t11 = attr attr, 1 i32
-        t12 = cast t11 to &Mem<i8>.err
-        t13 = load attr
-        return t13
-    end
-    t14 = load dst
-    t15 = cast t14 to i8[]
-    t16 = load src
-    t17 = cast t16 to i8[]
-    t18 = load count
-    t19 = cast t18 to u64
-    t20 = sizeof i8
-    t21 = mul t19, t20
-    t22 = call memcpy(t15, t17, t21)
-    declare attr Mem<i8>
-    t23 = attr attr, 0 i32
-    t23 = 0 i32
-    t24 = attr attr, 1 i32
-    t25 = cast t24 to &Mem<i8>.ok
-    t26 = load dst
-    t27 = attr t25, 0 i32
-    t27 = t26
-    t28 = load attr
-    return t28
-end
-fn Heap<i8>.release(data i8[]) void:
-    t0 = load data
-    t1 = cast t0 to i8[]
-    call free(t1)
-    return
-end
 ```
 
 ## 082 — array: heap array with calloc, zero-init, write, free
@@ -4690,18 +4684,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -5349,18 +5340,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -6020,18 +6008,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -6774,18 +6759,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:

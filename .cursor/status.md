@@ -108,12 +108,12 @@ Deep error checks are for later (features come first).
 1. No error for: a template used outside its scope, `operator =` taking its right side by
    value.
 2. No runtime check for divide by zero or stack overflow.
-3. Storing into an item of `malloc`ed memory drops garbage. Use `calloc` for droppable
-   items, and clear grown memory.
-4. `/` and `%` on `i256` crash LLVM 12.
-5. A function returning `$"..."` as `i8[]` returns freed memory. Return a `String`.
+3. ~~malloc-item drop garbage~~ — raw `T[]` slot assign skips clean; prefer `calloc`/`Heap`
+   / `Array<T>` for droppable items.
+4. `/` and `%` on `i256` — unreproducible on current LLVM 12 (kept listed if it returns).
+5. ~~`$"..."` as `i8[]` frees~~ — rejected on assign/return; use `String`.
 6. `unic` prints as a number. Sized arrays `i8[40]` are not ported.
-7. The LLVM verifier is never called.
+7. ~~LLVM verifier~~ — `LLVMVerifyModule` after compile.
 8. ~~A `&` attribute can't be read through (`box.at.x`).~~ Done: unwrap REF in DOT / `codegen_dest`, method recv drops extra `&`.
 9. ~~String thin.~~ Done: `+` `+=` `==` `!=` `<` `>` , transforms, `create`, `to_int`, `compare` (tests 163-165).
 10. ~~`Mem<T>` + `Heap<T>` double-instantiate.~~ Done: `parse_instance` remembers every top name for the suffix.
@@ -131,10 +131,10 @@ Deep error checks are for later (features come first).
 
 ## Next
 
-Pending cleared. Features next: bugs / M11 / CLI as needed.
+Pending cleared. Next: M11 / CLI / remaining open problems.
 
-- A done: `Maybe::some(5)` from place; `a Maybe = Maybe<i32>::…` from RHS (172–173).
-- Array `reserve` uses `Heap<T>::alloc` / `copy` / `release`.
+- A done; Array `reserve`→`Heap`; `Arena` bump allocator (chunked).
+- Bugs: format/`i8[]` reject; LLVM verify; raw `T[]` assign no clean.
 
 - `os::argc` / `os::argv` (`ura::argc`/`argv` → `Array<String>`); `io::input` readline-style.
   Tests: `05-modules` 034, `06-builtins` 049–050. `move_inits` no longer double-cleans

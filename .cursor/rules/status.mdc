@@ -9,13 +9,13 @@ alwaysApply: true
 
 **Parked:** M7 depth.
 
-**Open bugs:** i256 `/``%` LLVM12 crash; malloc-item drop garbage; LLVM verifier unused; `$"..."` as `i8[]` frees.
+**Open bugs:** i256 `/``%` LLVM12 — unrepro on current 12; unic prints as number.
 
 **Pending:** cleared (suites enough).
 
 **Next (features):** bugs / M11 / CLI — pick as needed.
 
-**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os`/`io::input`; m07/m08; pending cut; A inference; Array `reserve`→`Heap`.
+**Done this slice:** …; A inference; Array `reserve`→`Heap`; format/`i8[]` reject; LLVM verify; raw `T[]` assign skip-clean; `Arena`.
 
 **Parked/cut:** match on String; ref-return straight into `&T` param.
 
