@@ -1,3 +1,3 @@
 dep core 0.0.1 https://github.com/uranest/core b0eb202
-dep math 0.0.1 https://github.com/uranest/math a5e1088
-dep posix 0.0.1 https://github.com/uranest/posix 0cf92b6
+dep math 0.0.1 https://github.com/uranest/math a02740f
+dep posix 0.0.1 https://github.com/uranest/posix 3f28619
