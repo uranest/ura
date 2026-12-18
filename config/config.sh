@@ -42,16 +42,23 @@ _ura_prompt_path() {
     esac
 }
 
-# make dev: every folder of ura-libs/ is a package, ~/.ura/deps/<name> points at it
+# make dev: local packages point at ~/.ura/deps/<name> (no @version; lock wins when present)
+_ura_link_one() {
+    local src="$1" name link
+    [ -d "$src" ] || return 0
+    name=$(basename "$src")
+    link="$HOME/.ura/deps/$name"
+    [ -d "$link" ] && [ ! -L "$link" ] && return 0
+    mkdir -p "$HOME/.ura/deps"
+    ln -sfn "$src" "$link"
+}
 _ura_link_libs() {
-    local lib name link
+    local lib
     for lib in "$URA_REPO"/ura-libs/*/; do
-        [ -d "$lib" ] || continue
-        name=$(basename "$lib")
-        link="$HOME/.ura/deps/$name"
-        [ -d "$link" ] && [ ! -L "$link" ] && continue
-        mkdir -p "$HOME/.ura/deps"
-        ln -sfn "${lib%/}" "$link"
+        _ura_link_one "${lib%/}"
+    done
+    for lib in math posix; do
+        _ura_link_one "$URA_REPO/projects/$lib"
     done
 }
 [ -n "$URA_LANG_DEV" ] && _ura_link_libs
