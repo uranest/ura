@@ -3191,7 +3191,7 @@ fn Raw<String>.release(data String[]) void:
 end
 ```
 
-## 017 — template: Promise<T> is pending, ok(value) or fail(text)
+## 017 — template: Promise<T> is pending, ok(value) or fail(String)
 
 ```ucg
 global ura.argc i32
@@ -3773,7 +3773,7 @@ fn main() i32:
     r = 0 i32
     struct Promise<i32>.pending()
     struct Promise<i32>.ok(value i32)
-    struct Promise<i32>.fail(text i8[])
+    struct Promise<i32>.fail(text String)
     spec Promise<i32>(Promise<i32>.pending, Promise<i32>.ok, Promise<i32>.fail)
     declare pending Promise<i32>
     declare attr Promise<i32>
@@ -3800,91 +3800,131 @@ fn main() i32:
     t12 = attr attr, 1 i32
     t13 = cast t12 to &Promise<i32>.fail
     t14 = array "down"
-    t15 = attr t13, 0 i32
-    t15 = t14
-    t16 = load attr
-    down = t16
-    t17 = attr pending, 0 i32
-    t18 = load t17
+    declare copy String
+    t15 = ref copy
+    call operator=(t15, t14)
+    t16 = load copy
+    t17 = attr t13, 0 i32
+    t17 = t16
+    t18 = load attr
+    down = t18
+    t19 = attr pending, 0 i32
+    t20 = load t19
     if:
-        t19 = eq t18, 0 i32
-    then t19:
-        t20 = load r
-        t21 = add t20, 1 i32
-        r = t21
+        t21 = eq t20, 0 i32
+    then t21:
+        t22 = load r
+        t23 = add t22, 1 i32
+        r = t23
     elif:
-        t22 = eq t18, 1 i32
-    then t22:
-        t23 = attr pending, 1 i32
-        t24 = cast t23 to &Promise<i32>.ok
+        t24 = eq t20, 1 i32
+    then t24:
+        t25 = attr pending, 1 i32
+        t26 = cast t25 to &Promise<i32>.ok
         declare value &i32
-        t25 = attr t24, 0 i32
-        value = t25
+        t27 = attr t26, 0 i32
+        value = t27
     elif:
-        t26 = eq t18, 2 i32
-    then t26:
-        t27 = attr pending, 1 i32
-        t28 = cast t27 to &Promise<i32>.fail
-        declare text &i8[]
-        t29 = attr t28, 0 i32
-        text = t29
+        t28 = eq t20, 2 i32
+    then t28:
+        t29 = attr pending, 1 i32
+        t30 = cast t29 to &Promise<i32>.fail
+        declare text &String
+        t31 = attr t30, 0 i32
+        text = t31
     end
-    t30 = attr ready, 0 i32
-    t31 = load t30
+    t32 = attr ready, 0 i32
+    t33 = load t32
     if:
-        t32 = eq t31, 1 i32
-    then t32:
-        t33 = attr ready, 1 i32
-        t34 = cast t33 to &Promise<i32>.ok
+        t34 = eq t33, 1 i32
+    then t34:
+        t35 = attr ready, 1 i32
+        t36 = cast t35 to &Promise<i32>.ok
         declare value &i32
-        t35 = attr t34, 0 i32
-        value = t35
-        t36 = load value
-        t37 = load t36
-        t38 = load r
-        t39 = add t38, t37
-        r = t39
+        t37 = attr t36, 0 i32
+        value = t37
+        t38 = load value
+        t39 = load t38
+        t40 = load r
+        t41 = add t40, t39
+        r = t41
     elif:
-        t40 = eq t31, 0 i32
-    then t40:
+        t42 = eq t33, 0 i32
+    then t42:
     elif:
-        t41 = eq t31, 2 i32
-    then t41:
-        t42 = attr ready, 1 i32
-        t43 = cast t42 to &Promise<i32>.fail
-        declare text &i8[]
-        t44 = attr t43, 0 i32
-        text = t44
+        t43 = eq t33, 2 i32
+    then t43:
+        t44 = attr ready, 1 i32
+        t45 = cast t44 to &Promise<i32>.fail
+        declare text &String
+        t46 = attr t45, 0 i32
+        text = t46
     end
-    t45 = attr down, 0 i32
-    t46 = load t45
+    t47 = attr down, 0 i32
+    t48 = load t47
     if:
-        t47 = eq t46, 2 i32
-    then t47:
-        t48 = attr down, 1 i32
-        t49 = cast t48 to &Promise<i32>.fail
-        declare text &i8[]
-        t50 = attr t49, 0 i32
-        text = t50
-        t51 = load r
-        t52 = add t51, 1 i32
-        r = t52
+        t49 = eq t48, 2 i32
+    then t49:
+        t50 = attr down, 1 i32
+        t51 = cast t50 to &Promise<i32>.fail
+        declare text &String
+        t52 = attr t51, 0 i32
+        text = t52
+        t53 = load r
+        t54 = add t53, 1 i32
+        r = t54
     elif:
-        t53 = eq t46, 0 i32
-    then t53:
+        t55 = eq t48, 0 i32
+    then t55:
     elif:
-        t54 = eq t46, 1 i32
-    then t54:
-        t55 = attr down, 1 i32
-        t56 = cast t55 to &Promise<i32>.ok
+        t56 = eq t48, 1 i32
+    then t56:
+        t57 = attr down, 1 i32
+        t58 = cast t57 to &Promise<i32>.ok
         declare value &i32
-        t57 = attr t56, 0 i32
-        value = t57
+        t59 = attr t58, 0 i32
+        value = t59
     end
-    t58 = load r
-    t59 = ref os.argv
-    call operator.clean(t59)
-    return t58
+    t60 = load r
+    t61 = attr down, 0 i32
+    t62 = load t61
+    if:
+        t63 = eq t62, 2 i32
+    then t63:
+        t64 = attr down, 1 i32
+        t65 = cast t64 to &Promise<i32>.fail
+        t66 = attr t65, 0 i32
+        t67 = ref t66
+        t68 = cast t67 to &Array<char>
+        call operator.clean(t68)
+    end
+    t69 = attr ready, 0 i32
+    t70 = load t69
+    if:
+        t71 = eq t70, 2 i32
+    then t71:
+        t72 = attr ready, 1 i32
+        t73 = cast t72 to &Promise<i32>.fail
+        t74 = attr t73, 0 i32
+        t75 = ref t74
+        t76 = cast t75 to &Array<char>
+        call operator.clean(t76)
+    end
+    t77 = attr pending, 0 i32
+    t78 = load t77
+    if:
+        t79 = eq t78, 2 i32
+    then t79:
+        t80 = attr pending, 1 i32
+        t81 = cast t80 to &Promise<i32>.fail
+        t82 = attr t81, 0 i32
+        t83 = ref t82
+        t84 = cast t83 to &Array<char>
+        call operator.clean(t84)
+    end
+    t85 = ref os.argv
+    call operator.clean(t85)
+    return t60
 end
 fn Array<char>.clear(self &Array<char>) void:
     while:

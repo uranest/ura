@@ -17,7 +17,7 @@
 - 014 — template: declared inside a function
 - 015 — templates: used outside the scope it is declared in
 - 016 — template: Maybe<T> is some(value) or none()
-- 017 — template: Promise<T> is pending, ok(value) or fail(text)
+- 017 — template: Promise<T> is pending, ok(value) or fail(String)
 - 018 — template: Vec of T filled with Array push
 - 019 — heap: Raw alloc copy release returns Mem ok or err
 - 020 — template: Raw of i8[] rows, sizeof through T
@@ -274,7 +274,7 @@ fn main() i32:
 
 ---
 
-## 017 — template: Promise<T> is pending, ok(value) or fail(text)
+## 017 — template: Promise<T> is pending, ok(value) or fail(String)
 
 ```ura
 // expect: 42

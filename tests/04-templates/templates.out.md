@@ -184,7 +184,7 @@ aborting due to 1 error
 33
 ```
 
-## 017 — template: Promise<T> is pending, ok(value) or fail(text)
+## 017 — template: Promise<T> is pending, ok(value) or fail(String)
 
 ```stdout
 ```

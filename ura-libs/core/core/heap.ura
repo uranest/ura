@@ -16,12 +16,12 @@ struct Heap:
         return Heap::arena(4096)
 
     pub fn arena(chunk_bytes i32) Heap:
-        h Heap
         if chunk_bytes < 64:
             chunk_bytes = 64
-        h.chunk_bytes = chunk_bytes
-        h.is_arena = True
-        return h
+        return {
+            chunk_bytes: chunk_bytes,
+            is_arena: True
+        }
 
     fn add_chunk(need i32):
         cap i32 = self.chunk_bytes
@@ -29,11 +29,7 @@ struct Heap:
             cap = need
         match Raw<i8>::alloc(cap):
             case ok(p):
-                c HeapChunk
-                c.data = p
-                c.capacity = cap
-                c.used = 0
-                self.chunks.push(c)
+                self.chunks.push({data: p, capacity: cap, used: 0})
             case err():
                 return
 
