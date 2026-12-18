@@ -2476,3 +2476,27 @@ a=4 s=2
 0
 ```
 
+## 180 — type alias: Opt = Maybe<i32>, Strings from core
+
+```stdout
+a=5
+b=none
+hi
+```
+```stderr
+```
+```status
+0
+```
+
+## 181 — handler: trailing app.get(path, req &Req) Res:
+
+```stdout
+200 hello
+```
+```stderr
+```
+```status
+0
+```
+
