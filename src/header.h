@@ -512,7 +512,12 @@ struct GlobalUra {
     int exe_pos;
 
     expand(char *, paths);
-    int flags;  
+    int flags;
+
+    // -san / -O0..-O3 / -Os / -Oz  (link + LLVM codegen)
+    // opt: 0 = unset, else '0'..'3' / 's' / 'z'
+    bool san;
+    char opt;
 
     int line_width; 
     bool colors;
@@ -723,6 +728,7 @@ void llvm_free(Ucg *inst);
 void llvm_leave(Bloc to);
 void llvm_link(char *name);
 void llvm_op(Ucg *inst);
+void llvm_optimize(void);
 void llvm_start(void);
 void llvm_verify(void);
 void lock_words(char *line, char *words[4]);

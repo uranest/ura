@@ -5857,6 +5857,14 @@ void llvm_start(void) {
     ucg.module = LLVMModuleCreateWithNameInContext("ura", ucg.ctx);
     ucg.builder = LLVMCreateBuilderInContext(ucg.ctx);
     CodeGenOptLevel level = LLVMCodeGenLevelDefault;
+    if (ura.opt == '0')
+        level = LLVMCodeGenLevelNone;
+    else if (ura.opt == '1')
+        level = LLVMCodeGenLevelLess;
+    else if (ura.opt == '3')
+        level = LLVMCodeGenLevelAggressive;
+    else if (strchr2("2sz", ura.opt))
+        level = LLVMCodeGenLevelDefault;
     RelocMode reloc = LLVMRelocPIC;
     CodeModel model = LLVMCodeModelDefault;
     ucg.machine = LLVMCreateTargetMachine(target, triple, "", "", level, reloc, model);
@@ -5875,6 +5883,63 @@ void llvm_finish(void) {
     LLVMDisposeModule(ucg.module);
     LLVMDisposeTargetMachine(ucg.machine);
     LLVMContextDispose(ucg.ctx);
+}
+
+// -O*: run LLVM passes on the module so -ll / link see optimized IR.
+// LLVM 13+: PassBuilder "default<On>". LLVM 12: PassManagerBuilder.
+void llvm_optimize(void) {
+    if (!ura.opt || ura.opt == '0')
+        return;
+#if LLVM_VERSION_MAJOR >= 13
+    char *pipeline = "default<O2>";
+    if (ura.opt == '1')
+        pipeline = "default<O1>";
+    else if (ura.opt == '3')
+        pipeline = "default<O3>";
+    else if (ura.opt == 's')
+        pipeline = "default<Os>";
+    else if (ura.opt == 'z')
+        pipeline = "default<Oz>";
+    PassBuilderOptions options = LLVMCreatePassBuilderOptions();
+    ErrorRef err = LLVMRunPasses(ucg.module, pipeline, ucg.machine, options);
+    if (err) {
+        char *msg = LLVMGetErrorMessage(err);
+        assert_error_at(NULL, 0, 0, fmt("LLVM passes failed: %s", msg), NULL);
+        LLVMDisposeErrorMessage(msg);
+    }
+    LLVMDisposePassBuilderOptions(options);
+#else
+    unsigned level = 2;
+    unsigned size = 0;
+    if (ura.opt == '1')
+        level = 1;
+    else if (ura.opt == '3')
+        level = 3;
+    else if (ura.opt == 's')
+        size = 1;
+    else if (ura.opt == 'z')
+        size = 2;
+
+    LLVMPassManagerRef fpm = LLVMCreateFunctionPassManagerForModule(ucg.module);
+    LLVMPassManagerRef mpm = LLVMCreatePassManager();
+    LLVMPassManagerBuilderRef pmb = LLVMPassManagerBuilderCreate();
+    LLVMPassManagerBuilderSetOptLevel(pmb, level);
+    LLVMPassManagerBuilderSetSizeLevel(pmb, size);
+    LLVMPassManagerBuilderPopulateFunctionPassManager(pmb, fpm);
+    LLVMPassManagerBuilderPopulateModulePassManager(pmb, mpm);
+    LLVMPassManagerBuilderDispose(pmb);
+
+    LLVMInitializeFunctionPassManager(fpm);
+    Value fn = LLVMGetFirstFunction(ucg.module);
+    if (fn)
+        do
+            LLVMRunFunctionPassManager(fpm, fn);
+        while ((fn = LLVMGetNextFunction(fn)));
+    LLVMFinalizeFunctionPassManager(fpm);
+    LLVMRunPassManager(mpm, ucg.module);
+    LLVMDisposePassManager(fpm);
+    LLVMDisposePassManager(mpm);
+#endif
 }
 
 // LLVM wants every block to end with one jump or return, never two.
@@ -6313,20 +6378,46 @@ void ucg_link(char *path) {
 
 void llvm_link(char *name) {
     char *object = fmt("%s.o", name);
+    char *ir = fmt("%s.ll", name);
+    char *input = object;
     char *error = NULL;
     Module mod = ucg.module;
     TargetMachine machine = ucg.machine;
-    CodeGenFileType kind = LLVMObjectFile;
-    bool failed = LLVMTargetMachineEmitToFile(machine, mod, object, kind, &error);
-    if (failed) {
-        assert_error_at(NULL, 0, 0, fmt("can't write %s: %s", object, error), NULL);
-        return;
+
+    // -san: emit .ll and let clang instrument (ASan/UBSan need its frontend)
+    if (ura.san) {
+        bool failed = LLVMPrintModuleToFile(mod, ir, &error);
+        if (failed) {
+            assert_error_at(NULL, 0, 0, fmt("can't write %s: %s", ir, error), NULL);
+            return;
+        }
+        input = ir;
+    } else {
+        CodeGenFileType kind = LLVMObjectFile;
+        bool failed = LLVMTargetMachineEmitToFile(machine, mod, object, kind, &error);
+        if (failed) {
+            assert_error_at(NULL, 0, 0, fmt("can't write %s: %s", object, error), NULL);
+            return;
+        }
     }
 
-    char **argv = arena_alloc(ucg.libs_count + 5, sizeof(char *));
+    char **argv = arena_alloc(ucg.libs_count + 16, sizeof(char *));
     int argc = 0;
     argv[argc++] = "clang";
-    argv[argc++] = object;
+    if (ura.san) {
+        argv[argc++] = "-g";
+        argv[argc++] = "-fsanitize=address,undefined";
+        argv[argc++] = "-fno-omit-frame-pointer";
+    }
+    if (ura.opt) {
+        if (ura.opt == 's')
+            argv[argc++] = "-Os";
+        else if (ura.opt == 'z')
+            argv[argc++] = "-Oz";
+        else
+            argv[argc++] = fmt("-O%c", ura.opt);
+    }
+    argv[argc++] = input;
     argv[argc++] = "-o";
     argv[argc++] = name;
     for (int i = 0; i < ucg.libs_count; i++)
@@ -6341,6 +6432,8 @@ void llvm_link(char *name) {
     int status;
     waitpid(pid, &status, 0);
     remove(object);
+    if (ura.san)
+        remove(ir);
 
     bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 0;
     if (!ok)
@@ -6600,6 +6693,30 @@ int main(int ac, char **av) {
         av = none;
         ac = 2;
     }
+
+    // help text + unknown-flag list (stages + build flags), built once
+    char *flags = "";
+    char *all = "";
+    char *others = "";
+    int last = -1;
+    int stage_count = sizeof(stages) / sizeof(stages[0]);
+    for (int j = 0; j < stage_count; j++) {
+        char *print = fmt("-%s", stages[j][0]);
+        char *line = fmt("  ura main.ura %-16s print %s\n", print, stages[j][1]);
+        flags = fmt("%s%s", flags, line);
+        all = fmt("%s %s", all, print);
+        if (stages[j][2] == NULL)
+            continue;
+        all = fmt("%s -o%s", all, stages[j][0]);
+        if (last >= 0)
+            others = fmt("%s -o%s", others, stages[last][0]);
+        last = j;
+    }
+    char *save = fmt("-o%s", stages[last][0]);
+    char *to = fmt("save it to main.%s (same for%s)", stages[last][2], others);
+    flags = fmt("%s  ura main.ura %-16s %s\n", flags, save, to);
+    all = fmt("%s -san -O -O0 -O1 -O2 -O3 -Os -Oz -help -version", all);
+
     for (int i = 1; i < ac; i++) {
         char *arg = av[i];
         if (arg[0] != '-') {
@@ -6608,40 +6725,36 @@ int main(int ac, char **av) {
         }
         bool is_help = strcmp2(arg, "-help") || strcmp2(arg, "-h");
         bool is_version = strcmp2(arg, "-version") || strcmp2(arg, "-v");
-        char *flags = "";
-        char *all = "";
-        char *others = "";
-        int last = -1;
-        bool is_flag = false;
-        int count = sizeof(stages) / sizeof(stages[0]);
-        for (int j = 0; j < count; j++) {
+        bool is_san = strcmp2(arg, "-san");
+        bool is_opt = false;
+        if (arg[1] == 'O' && arg[2] == 0) {
+            is_opt = true;
+            ura.opt = '2';
+        } else if (arg[1] == 'O' && arg[3] == 0 && strchr2("0123sz", arg[2])) {
+            is_opt = true;
+            ura.opt = arg[2];
+        }
+        bool is_flag = is_help || is_version || is_san || is_opt;
+        for (int j = 0; j < stage_count; j++) {
             char *print = fmt("-%s", stages[j][0]);
-            char *save = fmt("-o%s", stages[j][0]);
-            char *line = fmt("  ura main.ura %-16s print %s\n", print, stages[j][1]);
-            flags = fmt("%s%s", flags, line);
-            all = fmt("%s %s", all, print);
+            char *osave = stages[j][2] ? fmt("-o%s", stages[j][0]) : NULL;
             bool is_print = strcmp2(arg, print);
-            bool is_save = stages[j][2] && strcmp2(arg, save);
-            if (stages[j][2]) {
-                all = fmt("%s %s", all, save);
-                if (last >= 0)
-                    others = fmt("%s -o%s", others, stages[last][0]);
-                last = j;
-            }
+            bool is_save = osave && strcmp2(arg, osave);
             if (is_print)
                 ura.flags |= 1 << j;
             if (is_save)
-                ura.flags |= 1 << (j + count);
+                ura.flags |= 1 << (j + stage_count);
             is_flag = is_flag || is_print || is_save;
         }
-        char *save = fmt("-o%s", stages[last][0]);
-        char *to = fmt("save it to main.%s (same for%s)", stages[last][2], others);
-        flags = fmt("%s  ura main.ura %-16s %s\n", flags, save, to);
+        if (is_san)
+            ura.san = true;
         if (is_help) {
             phelp(fmt(
                 "build a program\n"
                 "  ura main.ura                  makes ./main from main.ura\n"
                 "  ura main.ura math.ura         more files, one program\n"
+                "  ura main.ura -O2              optimize (also -O0..-O3 -Os -Oz)\n"
+                "  ura main.ura -san             Address + Undefined sanitizers\n"
                 "  ./main                        run it\n"
                 "\n"
                 "look inside\n"
@@ -6669,12 +6782,13 @@ int main(int ac, char **av) {
         }
         if (is_version)
             help("ura %s (LLVM %s)\n", URA_VERSION, LLVM_VERSION_STRING);
-        bool cond0 = is_help || is_version;
-        if (cond0)
+        if (is_help || is_version)
             exit(0);
         if (is_flag)
             continue;
         char *fix = fmt("ura main.ura%s", all);
+        if (arg[1] == 'O')
+            fix = "use -O -O0 -O1 -O2 -O3 -Os -Oz";
         assert_error_at(NULL, 0, 0, fmt("unknown flag %s", arg), fix);
     }
     if (ura.paths_count == 0) {
@@ -6777,6 +6891,7 @@ int main(int ac, char **av) {
     // LLVM
     llvm_start();
     llvm_compile();
+    llvm_optimize();
     llvm_verify();
     ucg_report_errors();
     ura_output(PRINT_LL, "LLVM", llvm_text, true);
