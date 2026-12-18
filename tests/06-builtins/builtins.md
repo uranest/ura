@@ -710,6 +710,7 @@ use "@/core"
     proto getpid() i32
 @else:
     proto GetCurrentProcessId() u32
+@end
 
 fn main() i32:
     io::out($"{getpid() > 0}\n")
@@ -987,13 +988,13 @@ fn half() f32:
 fn main() i32:
     a f32 = 3.0
     b f32 = 2.0
-    printf("%f %f %f %f\n", a + b, a - b, a * b, a / b)
+    cstd::printf("%f %f %f %f\n", a + b, a - b, a * b, a / b)
     a += 1.5
     c f64 = 4.5
     c *= 2.0
-    printf("%f %f %f\n", a, c, -c)
+    cstd::printf("%f %f %f\n", a, c, -c)
     d f64 = 3.75
-    printf("%f %d %f %f\n", d, d as i32, 7 as f64, True as f64)
+    cstd::printf("%f %d %f %f\n", d, d as i32, 7 as f64, True as f64)
     if a > b and half() == 0.5:
         return 7
     return 0
@@ -1022,12 +1023,12 @@ fn main() i32:
     l i64  = 123456789 as i64
     i i32   = 42
 
-    printf("%.2f %c %d %d %d\n", f, c, s, b, i)
-    printf("%ld\n", l)
-    printf("%.2f %c %d\n", 2.5, 'Z', 9)
-    printf("%.2f %d\n", f + f, i + 1)
-    printf("%d %d\n", 1 < 2, 3 == 4)
-    printf("none\n")
+    cstd::printf("%.2f %c %d %d %d\n", f, c, s, b, i)
+    cstd::printf("%ld\n", l)
+    cstd::printf("%.2f %c %d\n", 2.5, 'Z', 9)
+    cstd::printf("%.2f %d\n", f + f, i + 1)
+    cstd::printf("%d %d\n", 1 < 2, 3 == 4)
+    cstd::printf("none\n")
     return 0
 ```
 

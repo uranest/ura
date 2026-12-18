@@ -176,6 +176,11 @@
 - 172 — infer: Maybe::case from place type
 - 173 — infer: a Maybe from RHS instance
 - 174 — arena: bump alloc keeps old pointers
+- 175 — @heap: region closed by @end uses the arena
+- 176 — @run: Pool::sync blocks until each job finishes
+- 177 — @run: Pool::async job with a capture, then wait
+- 178 — Pool: async and sync report worker size
+- 179 — fn value: pass and call through fn(i32) i32
 
 ---
 
@@ -4653,27 +4658,26 @@ fn main() i32:
 // stdout: b2: world
 // expect: 0
 use "@/core"
-proto strcpy(dst i8[], src i8[]) i8[]
 
 struct Buffer:
     value i8[]
 
     pub fn create() Buffer:
         b Buffer
-        b.value = calloc(64, 1)
+        b.value = cstd::calloc(64, 1)
         return b
 
 operator clean(value &Buffer):
-    free(value.value)
+    cstd::free(value.value)
     value.value = []
 
 operator = (left &Buffer, s i8[]):
-    left.value = calloc(64, 1)
-    strcpy(left.value, s)
+    left.value = cstd::calloc(64, 1)
+    cstd::strcpy(left.value, s)
 
 operator = (left &Buffer, b &Buffer):
-    left.value = calloc(64, 1)
-    strcpy(left.value, b.value)
+    left.value = cstd::calloc(64, 1)
+    cstd::strcpy(left.value, b.value)
 
 fn main() i32:
     b1 Buffer = Buffer::create()
@@ -4682,7 +4686,7 @@ fn main() i32:
     b2 Buffer = Buffer::create()
     b2 = b1
 
-    strcpy(b2.value, "world")
+    cstd::strcpy(b2.value, "world")
 
     io::out($"b1: {b1.value}\n")
     io::out($"b2: {b2.value}\n")
@@ -4699,9 +4703,6 @@ fn main() i32:
 // stdout: s0+s1: 1x23456x789 (11)
 // expect: 0
 use "@/core"
-proto strcpy(dst i8[], src i8[]) i8[]
-proto strcat(dst i8[], src i8[]) i8[]
-proto bzero(s i8[], n i64)
 
 struct String2:
     value i8[]
@@ -4711,7 +4712,7 @@ struct String2:
     pub fn create() String2:
         s String2
         s.size  = 10
-        s.value = calloc(10, 1)
+        s.value = cstd::calloc(10, 1)
         return s
 
     fn grow(want i32):
@@ -4721,27 +4722,27 @@ struct String2:
             self.size = 10
         while self.size < want:
             self.size *= 2
-        bigger i8[] = calloc(self.size as u64, 1)
+        bigger i8[] = cstd::calloc(self.size as u64, 1)
         if self.count > 0:
-            strcpy(bigger, self.value)
-        free(self.value)
+            cstd::strcpy(bigger, self.value)
+        cstd::free(self.value)
         self.value = bigger
 
     fn assign(str i8[]):
-        len i32 = strlen(str) as i32
+        len i32 = cstd::strlen(str) as i32
         self.grow(len + 1)
-        bzero(self.value, self.size as i64)
-        strcpy(self.value, str)
+        cstd::bzero(self.value, self.size as u64)
+        cstd::strcpy(self.value, str)
         self.count = len
 
     fn join(str i8[]):
-        len i32 = strlen(str) as i32
+        len i32 = cstd::strlen(str) as i32
         self.grow(self.count + len + 1)
-        strcat(self.value, str)
+        cstd::strcat(self.value, str)
         self.count += len
 
 operator clean(value &String2):
-    free(value.value)
+    cstd::free(value.value)
     value.value = []
 
 operator = (left &String2, str i8[]):
@@ -4783,7 +4784,6 @@ fn main() i32:
 // stdout: The Quick Cass enters!
 // expect: 0
 use "@/core"
-proto strcpy(dst i8[], src i8[]) i8[]
 
 struct Hero:
     name  i8[]
@@ -4791,26 +4791,26 @@ struct Hero:
 
     pub fn create() Hero:
         h Hero
-        h.name  = calloc(32, 1)
-        h.title = calloc(32, 1)
+        h.name  = cstd::calloc(32, 1)
+        h.title = cstd::calloc(32, 1)
         return h
 
     fn setup(name i8[], title i8[]):
-        strcpy(self.name,  name)
-        strcpy(self.title, title)
+        cstd::strcpy(self.name,  name)
+        cstd::strcpy(self.title, title)
 
     fn announce():
         io::out($"{self.title} {self.name} enters!\n")
 
 operator = (left &Hero, other &Hero):
-    left.name  = calloc(32, 1)
-    left.title = calloc(32, 1)
-    strcpy(left.name,  other.name)
-    strcpy(left.title, other.title)
+    left.name  = cstd::calloc(32, 1)
+    left.title = cstd::calloc(32, 1)
+    cstd::strcpy(left.name,  other.name)
+    cstd::strcpy(left.title, other.title)
 
 operator clean(value &Hero):
-    free(value.name)
-    free(value.title)
+    cstd::free(value.name)
+    cstd::free(value.title)
     value.name = []
     value.title = []
 
@@ -4907,6 +4907,104 @@ fn main() i32:
     q[1] = 0 as i8
     io::out($"{p}\n")
     io::out($"{q}\n")
+    return 0
+```
+
+---
+
+## 175 — @heap: region closed by @end uses the arena
+
+```ura
+// stdout: 1
+// expect: 0
+use "@/core"
+fn main() i32:
+    a Heap = Heap::arena()
+    @heap a:
+    xs Array<i32>
+    xs.push(7)
+    io::out($"{xs.len()}\n")
+    @end
+    return 0
+```
+
+---
+
+## 176 — @run: Pool::sync blocks until each job finishes
+
+```ura
+// stdout: one
+// stdout: two
+// stdout: three
+// stdout: four
+// expect: 0
+use "@/core"
+fn main() i32:
+    pool Pool = Pool::sync(2)
+    @run pool:
+    io::out("one\n")
+    @end
+    io::out("two\n")
+    @run pool:
+    io::out("three\n")
+    @end
+    io::out("four\n")
+    return 0
+```
+
+---
+
+## 177 — @run: Pool::async job with a capture, then wait
+
+```ura
+// stdout: 1
+// expect: 0
+use "@/core"
+fn main() i32:
+    n i32 = 0
+    pool Pool = Pool::async(2)
+    @run pool:
+    n += 1
+    @end
+    pool.wait()
+    io::out($"{n}\n")
+    return 0
+```
+
+---
+
+## 178 — Pool: async and sync report worker size
+
+```ura
+// stdout: a=4 s=2
+// expect: 0
+use "@/core"
+fn main() i32:
+    a Pool = Pool::async(4)
+    s Pool = Pool::sync(2)
+    io::out($"a={a.size()} s={s.size()}\n")
+    return 0
+```
+
+---
+
+## 179 — fn value: pass and call through fn(i32) i32
+
+```ura
+// stdout: 9
+// stdout: 16
+// expect: 0
+use "@/core"
+fn square(x i32) i32:
+    return x * x
+
+fn apply(f fn(i32) i32, x i32) i32:
+    return f(x)
+
+fn main() i32:
+    g fn(i32) i32 = square
+    io::out($"{apply(square, 3)}\n")
+    io::out($"{g(4)}\n")
     return 0
 ```
 
