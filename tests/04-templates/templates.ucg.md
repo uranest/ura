@@ -480,3 +480,176 @@ fn main() i32:
 end
 ```
 
+## 018 — template: Vec of T filled with Array push
+
+```ucg
+struct Array<i32>(data i32[], size i32, capacity i32)
+struct Vec<i32>(arr Array<i32>)
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn main() i32:
+    declare x Vec<i32>
+    t0 = ref x
+    call Vec<i32>.init(t0)
+    t1 = attr x, 0 i32
+    t2 = ref t1
+    t3 = call operator[](t2, 3 i32)
+    t4 = load t3
+    t3 = 7 i32
+    t5 = attr x, 0 i32
+    t6 = ref t5
+    t7 = call operator[](t6, 3 i32)
+    t8 = load t7
+    t9 = load t7
+    t10 = attr x, 0 i32
+    t11 = ref t10
+    call operator.clean(t11)
+    return t9
+end
+fn Vec<i32>.init(self &Vec<i32>) void:
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = lt t0, 10 i32
+    then t1:
+        declare v i32
+        t2 = load self
+        t3 = attr t2, 0 i32
+        t4 = ref t3
+        t5 = load v
+        call Array<i32>.push(t4, t5)
+        t6 = load i
+        t7 = add t6, 1 i32
+        i = t7
+    end
+    return
+end
+fn Array<i32>.push(self &Array<i32>, value i32) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        t7 = load self
+        t8 = ref t7
+        t9 = load self
+        t10 = attr t9, 1 i32
+        t11 = load t10
+        t12 = mul t11, 2 i32
+        t13 = add t12, 2 i32
+        call Array<i32>.reserve(t8, t13)
+    end
+    t14 = load self
+    t15 = attr t14, 0 i32
+    t16 = load t15
+    t17 = load self
+    t18 = attr t17, 1 i32
+    t19 = load t18
+    t20 = access t16, t19
+    t21 = load value
+    t20 = t21
+    t22 = load self
+    t23 = attr t22, 1 i32
+    t24 = load t23
+    t25 = add t24, 1 i32
+    t23 = t25
+    return
+end
+fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i32[]
+    t5 = load capacity
+    t6 = cast t5 to u64
+    t7 = sizeof i32
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i32[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i32
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load capacity
+    t36 = t37
+    return
+end
+fn Array<i32>.clear(self &Array<i32>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator[](list &Array<i32>, index i32) &i32:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.clean(list &Array<i32>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<i32>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+

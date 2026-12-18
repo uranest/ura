@@ -904,3 +904,37 @@ aborting due to 1 error
 1
 ```
 
+## 131 — ref: a reference function must return a reference, not a bare value
+
+```stdout
+```
+```stderr
+error: expected '&N', found 'N'
+at test.ura:7:12
+  |
+7 |     return n
+  |            ^
+help: pass its address: &n
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 132 — struct: an unknown type as a parameter
+
+```stdout
+```
+```stderr
+error: unknown type 'Widget'
+at test.ura:3:14
+  |
+3 | fn process(p Widget):
+  |              ^^^^^^
+help: declare it first, like: struct Widget:
+aborting due to 1 error
+```
+```status
+1
+```
+
