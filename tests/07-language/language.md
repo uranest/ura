@@ -145,6 +145,21 @@
 - 141 — unic: utf-8 char literals, printed as utf-8
 - 142 — spec: none() is the empty slot in a list of numbers and letters
 - 143 — spec: skip none(), count some() odds and evens
+- 144 — format: values inside {} and ura::filename ura::line
+- 145 — string: assign, size, push, pop and clear
+- 146 — crazy: linked list over Array with i32 next links
+- 147 — enum: a variant as an array index and in arithmetic
+- 148 — crazy: binary tree recursion through i32 child links
+- 149 — crazy: search a linked list, -1 when missing
+- 150 — crazy: compound assignment through an i32 next link
+- 151 — crazy: method and field chain on Array items
+- 152 — crazy: bind, read and write through an i32 next link
+- 153 — crazy: linked list walk returns sum plus last*10
+- 154 — crazy: push-front list with Array and i32 head
+- 155 — crazy: tree walk with a ref out-parameter
+- 156 — crazy: print a linked list backwards with recursion
+- 157 — crazy: binary search tree with i32 child links
+- 158 — crazy: a linked list built in an Array loop
 
 ---
 
@@ -3728,5 +3743,437 @@ fn count_if(a Num[], n i32, odd bool) i32:
 fn main() i32:
     a Num[] = [Num::none(), Num::some(1), Num::some(2), Num::some(3), Num::some(4), Num::some(5), Num::some(-3), Num::none()]
     return count_if(a, 8, True) * 10 + count_if(a, 8, False)
+```
+
+---
+
+## 144 — format: values inside {} and ura::filename ura::line
+
+```ura
+// stdout: test.ura:8 hp 10 2.500000 True c
+// stdout: name: ura, 浦
+// expect: 0
+use "@/core"
+fn main() i32:
+    hp i32 = 10
+    name String = "ura"
+    s String = $"{ura::filename}:{ura::line} hp {hp} {2.5f} {hp == 10} {'c'}"
+    io::out($"{s}\n")
+    bay unic = '浦'
+    io::out($"name: {name}, {bay}\n")
+    return 0
+```
+
+---
+
+## 145 — string: assign, size, push, pop and clear
+
+```ura
+// stdout: 0 True
+// stdout: hello 5 False
+// stdout: hello! 6
+// stdout: hello 5
+// stdout: 0 True
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    s String
+    io::out($"{s.size()} {s.is_empty()}\n")
+
+    s = "hello"
+    io::out($"{s} {s.size()} {s.is_empty()}\n")
+
+    s.push('!')
+    io::out($"{s} {s.size()}\n")
+
+    s.pop()
+    io::out($"{s} {s.size()}\n")
+
+    s.clear()
+    io::out($"{s.size()} {s.is_empty()}\n")
+    return 0
+```
+
+---
+
+## 146 — crazy: linked list over Array with i32 next links
+
+```ura
+// stdout: sum=60
+// expect: 0
+use "@/core"
+
+struct Node:
+    value i32
+    next i32
+
+fn main() i32:
+    nodes Array<Node>
+    nodes.push({value: 10, next: 1})
+    nodes.push({value: 20, next: 2})
+    nodes.push({value: 30, next: -1})
+    cur i32 = 0
+    sum i32 = 0
+    while cur >= 0:
+        sum += nodes[cur].value
+        cur = nodes[cur].next
+    io::out($"sum={sum}\n")
+    return 0
+```
+
+---
+
+## 147 — enum: a variant as an array index and in arithmetic
+
+```ura
+// stdout: 14 2
+// expect: 0
+use "@/core"
+enum Slot: HEAD, BODY, LEGS
+
+fn main() i32:
+    gear Array<i32>
+    gear.push(0)
+    gear.push(0)
+    gear.push(0)
+    gear[Slot::HEAD as i32] = 5
+    gear[Slot::LEGS as i32] = 9
+    io::out($"{gear[Slot::HEAD as i32] + gear[Slot::LEGS as i32]} {Slot::LEGS - Slot::HEAD}\n")
+    return 0
+```
+
+---
+
+## 148 — crazy: binary tree recursion through i32 child links
+
+```ura
+// expect: 103
+use "@/core"
+
+struct Tree:
+    value i32
+    left i32
+    right i32
+
+fn sum(nodes &Array<Tree>, at i32) i32:
+    if at < 0: return 0
+    t &Tree = &nodes[at]
+    return t.value + sum(&nodes, t.left) + sum(&nodes, t.right)
+
+fn depth(nodes &Array<Tree>, at i32) i32:
+    if at < 0: return 0
+    t &Tree = &nodes[at]
+    l i32 = depth(&nodes, t.left)
+    r i32 = depth(&nodes, t.right)
+    if l > r: return l + 1
+    return r + 1
+
+fn main() i32:
+    nodes Array<Tree>
+    nodes.push({value: 1, left: 1, right: 2})
+    nodes.push({value: 2, left: 3, right: -1})
+    nodes.push({value: 3, left: -1, right: -1})
+    nodes.push({value: 4, left: -1, right: -1})
+    return sum(&nodes, 0) * 10 + depth(&nodes, 0)
+```
+
+---
+
+## 149 — crazy: search a linked list, -1 when missing
+
+```ura
+// expect: 121
+use "@/core"
+
+struct Node:
+    value i32
+    next i32
+
+fn find(nodes &Array<Node>, head i32, v i32) i32:
+    i i32 = 0
+    cur i32 = head
+    while cur >= 0:
+        if nodes[cur].value == v: return i
+        cur = nodes[cur].next
+        i += 1
+    return -1
+
+fn main() i32:
+    nodes Array<Node>
+    nodes.push({value: 5, next: 1})
+    nodes.push({value: 8, next: 2})
+    nodes.push({value: 13, next: -1})
+    r i32 = find(&nodes, 0, 13) * 10 + find(&nodes, 0, 8)
+    if find(&nodes, 0, 99) == -1: r += 100
+    return r
+```
+
+---
+
+## 150 — crazy: compound assignment through an i32 next link
+
+```ura
+// expect: 14
+use "@/core"
+
+struct Node:
+    value i32
+    next i32
+
+fn main() i32:
+    nodes Array<Node>
+    nodes.push({value: 0, next: 1})
+    nodes.push({value: 0, next: -1})
+    nodes[nodes[0].next].value += 5
+    nodes[nodes[0].next].value *= 3
+    nodes[1].value -= 1
+    return nodes[1].value
+```
+
+---
+
+## 151 — crazy: method and field chain on Array items
+
+```ura
+// stdout: worth 5
+// stdout: worth 7
+// stdout: worth 9
+// stdout: chained field 9
+// expect: 0
+use "@/core"
+
+struct Item:
+    worth i32
+    next i32
+
+    fn show():
+        io::out($"worth {self.worth}\n")
+
+fn main() i32:
+    items Array<Item>
+    items.push({worth: 5, next: 1})
+    items.push({worth: 7, next: 2})
+    items.push({worth: 9, next: -1})
+    items[0].show()
+    items[items[0].next].show()
+    items[items[1].next].show()
+    io::out($"chained field {items[2].worth}\n")
+    return 0
+```
+
+---
+
+## 152 — crazy: bind, read and write through an i32 next link
+
+```ura
+// stdout: 20 3 20
+// expect: 0
+use "@/core"
+
+struct Node:
+    value i32
+    next i32
+
+fn main() i32:
+    nodes Array<Node>
+    nodes.push({value: 1, next: 1})
+    nodes.push({value: 2, next: 2})
+    nodes.push({value: 3, next: -1})
+    nodes[nodes[0].next].value = 20
+    io::out($"{nodes[1].value} {nodes[2].value} {nodes[1].value}\n")
+    return 0
+```
+
+---
+
+## 153 — crazy: linked list walk returns sum plus last*10
+
+```ura
+// expect: 36
+use "@/core"
+
+struct Node:
+    value i32
+    next i32
+
+fn main() i32:
+    nodes Array<Node>
+    nodes.push({value: 1, next: 1})
+    nodes.push({value: 2, next: 2})
+    nodes.push({value: 3, next: -1})
+    cur i32 = 0
+    sum i32 = 0
+    while cur >= 0:
+        sum += nodes[cur].value
+        cur = nodes[cur].next
+    return sum + nodes[2].value * 10
+```
+
+---
+
+## 154 — crazy: push-front list with Array and i32 head
+
+```ura
+// stdout: 2 1
+// expect: 0
+use "@/core"
+
+struct Node:
+    content i32
+    next i32
+
+struct Lst:
+    nodes Array<Node>
+    head i32
+
+fn push(lst &Lst, content i32):
+    node Node = {content: content, next: lst.head}
+    lst.nodes.push(node)
+    lst.head = lst.nodes.size() - 1
+
+fn main() i32:
+    lst Lst
+    lst.head = -1
+    push(&lst, 1)
+    push(&lst, 2)
+    cur i32 = lst.head
+    first bool = True
+    while cur >= 0:
+        if not first:
+            io::out(" ")
+        first = False
+        io::out($"{lst.nodes[cur].content}")
+        cur = lst.nodes[cur].next
+    io::out("\n")
+    return 0
+```
+
+---
+
+## 155 — crazy: tree walk with a ref out-parameter
+
+```ura
+// expect: 183
+use "@/core"
+
+struct Tree:
+    value i32
+    left i32
+    right i32
+
+fn walk(nodes &Array<Tree>, at i32, count &i32) i32:
+    if at < 0: return 0
+    count += 1
+    t &Tree = &nodes[at]
+    return t.value + walk(&nodes, t.left, &count) + walk(&nodes, t.right, &count)
+
+fn main() i32:
+    nodes Array<Tree>
+    nodes.push({value: 5, left: 1, right: -1})
+    nodes.push({value: 6, left: -1, right: 2})
+    nodes.push({value: 7, left: -1, right: -1})
+    n i32 = 0
+    s i32 = walk(&nodes, 0, &n)
+    return s * 10 + n
+```
+
+---
+
+## 156 — crazy: print a linked list backwards with recursion
+
+```ura
+// stdout: 321
+// expect: 6
+use "@/core"
+
+struct Node:
+    value i32
+    next i32
+
+fn print_rev(nodes &Array<Node>, at i32):
+    if at < 0: return
+    print_rev(&nodes, nodes[at].next)
+    io::out($"{nodes[at].value}")
+
+fn main() i32:
+    nodes Array<Node>
+    nodes.push({value: 1, next: 1})
+    nodes.push({value: 2, next: 2})
+    nodes.push({value: 3, next: -1})
+    print_rev(&nodes, 0)
+    io::out("\n")
+    return nodes[0].value + nodes[1].value + nodes[2].value
+```
+
+---
+
+## 157 — crazy: binary search tree with i32 child links
+
+```ura
+// expect: 213
+use "@/core"
+
+struct Tree:
+    value i32
+    left i32
+    right i32
+
+fn insert(nodes &Array<Tree>, root i32, t i32):
+    if nodes[t].value < nodes[root].value:
+        if nodes[root].left < 0: nodes[root].left = t
+        else: insert(&nodes, nodes[root].left, t)
+    else:
+        if nodes[root].right < 0: nodes[root].right = t
+        else: insert(&nodes, nodes[root].right, t)
+
+fn sum(nodes &Array<Tree>, at i32) i32:
+    if at < 0: return 0
+    return nodes[at].value + sum(&nodes, nodes[at].left) + sum(&nodes, nodes[at].right)
+
+fn depth(nodes &Array<Tree>, at i32) i32:
+    if at < 0: return 0
+    l i32 = depth(&nodes, nodes[at].left)
+    r i32 = depth(&nodes, nodes[at].right)
+    if l > r: return l + 1
+    return r + 1
+
+fn main() i32:
+    nodes Array<Tree>
+    nodes.push({value: 50, left: -1, right: -1})
+    nodes.push({value: 30, left: -1, right: -1})
+    nodes.push({value: 70, left: -1, right: -1})
+    nodes.push({value: 20, left: -1, right: -1})
+    nodes.push({value: 40, left: -1, right: -1})
+    insert(&nodes, 0, 1)
+    insert(&nodes, 0, 2)
+    insert(&nodes, 0, 3)
+    insert(&nodes, 0, 4)
+    return sum(&nodes, 0) + depth(&nodes, 0)
+```
+
+---
+
+## 158 — crazy: a linked list built in an Array loop
+
+```ura
+// expect: 33
+use "@/core"
+struct Node:
+    value i32
+    next i32
+fn length(nodes &Array<Node>, at i32) i32:
+    if at < 0: return 0
+    return 1 + length(&nodes, nodes[at].next)
+fn main() i32:
+    nodes Array<Node>
+    i i32 = 0
+    while i < 3:
+        nxt i32 = -1
+        if i < 2: nxt = i + 1
+        nodes.push({value: (i + 1) * 10, next: nxt})
+        i += 1
+    third i32 = nodes[nodes[nodes[0].next].next].value
+    return length(&nodes, 0) + third
 ```
 

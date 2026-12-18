@@ -5,6 +5,7 @@
 - 001 — lexer: an index with nothing in it
 - 002 — struct: destructor must return void
 - 003 — call: a & param needs &x
+- 004 — array: array size is not an integer
 
 ---
 
@@ -51,5 +52,17 @@ fn main() i32:
     a i32 = 0
     foo(a)
     return a
+```
+
+---
+
+## 004 — array: array size is not an integer
+
+```ura
+// error: can't index 'i32'
+use "@/core"
+fn main() i32:
+    a i32[] = i32[1.5]
+    return 0
 ```
 

@@ -1598,3 +1598,14 @@ aborting due to 1 error
 0
 ```
 
+## 126 — struct: a struct declared inside a loop body
+
+```stdout
+ok
+```
+```stderr
+```
+```status
+0
+```
+

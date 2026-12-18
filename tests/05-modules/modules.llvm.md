@@ -374,3 +374,30 @@ entry:
 ```llvm
 ```
 
+## 033 — macros: @if / @elif / @else on os and has()
+
+```llvm
+@name = global i8* null
+@str = private global [3 x i8] c"%s\00"
+@str.1 = private global [5 x i8] c"unix\00"
+@str.2 = private global [7 x i8] c"other\0A\00"
+
+declare i32 @dprintf(i32, i8*, ...)
+
+define void @io.out(i8* %0) {
+entry:
+  %text = alloca i8*, align 8
+  store i8* %0, i8** %text, align 8
+  %text1 = load i8*, i8** %text, align 8
+  %1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %text1)
+  ret void
+}
+
+define i32 @main() {
+entry:
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.1, i32 0, i32 0), i8** @name, align 8
+  call void @io.out(i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.2, i32 0, i32 0))
+  ret i32 0
+}
+```
+

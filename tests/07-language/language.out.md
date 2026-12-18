@@ -1988,3 +1988,169 @@ a é 浦 🌊 🐚 🐙
 42
 ```
 
+## 144 — format: values inside {} and ura::filename ura::line
+
+```stdout
+test.ura:8 hp 10 2.500000 True c
+name: ura, 浦
+```
+```stderr
+```
+```status
+0
+```
+
+## 145 — string: assign, size, push, pop and clear
+
+```stdout
+0 True
+hello 5 False
+hello! 6
+hello 5
+0 True
+```
+```stderr
+```
+```status
+0
+```
+
+## 146 — crazy: linked list over Array with i32 next links
+
+```stdout
+sum=60
+```
+```stderr
+```
+```status
+0
+```
+
+## 147 — enum: a variant as an array index and in arithmetic
+
+```stdout
+14 2
+```
+```stderr
+```
+```status
+0
+```
+
+## 148 — crazy: binary tree recursion through i32 child links
+
+```stdout
+```
+```stderr
+```
+```status
+103
+```
+
+## 149 — crazy: search a linked list, -1 when missing
+
+```stdout
+```
+```stderr
+```
+```status
+121
+```
+
+## 150 — crazy: compound assignment through an i32 next link
+
+```stdout
+```
+```stderr
+```
+```status
+14
+```
+
+## 151 — crazy: method and field chain on Array items
+
+```stdout
+worth 5
+worth 7
+worth 9
+chained field 9
+```
+```stderr
+```
+```status
+0
+```
+
+## 152 — crazy: bind, read and write through an i32 next link
+
+```stdout
+20 3 20
+```
+```stderr
+```
+```status
+0
+```
+
+## 153 — crazy: linked list walk returns sum plus last*10
+
+```stdout
+```
+```stderr
+```
+```status
+36
+```
+
+## 154 — crazy: push-front list with Array and i32 head
+
+```stdout
+2 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 155 — crazy: tree walk with a ref out-parameter
+
+```stdout
+```
+```stderr
+```
+```status
+183
+```
+
+## 156 — crazy: print a linked list backwards with recursion
+
+```stdout
+321
+```
+```stderr
+```
+```status
+6
+```
+
+## 157 — crazy: binary search tree with i32 child links
+
+```stdout
+```
+```stderr
+```
+```status
+213
+```
+
+## 158 — crazy: a linked list built in an Array loop
+
+```stdout
+```
+```stderr
+```
+```status
+33
+```
+

@@ -300,3 +300,23 @@ end
 ```ucg
 ```
 
+## 033 — macros: @if / @elif / @else on os and has()
+
+```ucg
+global name i8[]
+proto dprintf(fd i32, fmt i8[], ...) i32
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn main() i32:
+    t0 = array "unix"
+    name = t0
+    t1 = array "other\n"
+    call io.out(t1)
+    return 0 i32
+end
+```
+

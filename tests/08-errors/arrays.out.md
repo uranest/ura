@@ -56,3 +56,19 @@ aborting due to 1 error
 1
 ```
 
+## 004 — array: array size is not an integer
+
+```stdout
+```
+```stderr
+error: can't index 'i32'
+at test.ura:4:18
+  |
+4 |     a i32[] = i32[1.5]
+  |                  ^
+aborting due to 1 error
+```
+```status
+1
+```
+
