@@ -5,6 +5,7 @@ proto calloc(size u64, count u64) i8[]
 proto free(ptr i8[])
 proto strlen(s i8[]) u64
 proto memcpy(dest i8[], source i8[], size u64) i8[]
+proto read(fd i32, buf i8[], count u64) i64
 
 use "./core/string"
 use "./core/io"
@@ -14,3 +15,4 @@ use "./core/range"
 use "./core/maybe"
 use "./core/promise"
 use "./core/memory"
+use "./core/os"

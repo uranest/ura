@@ -167,6 +167,8 @@
 - 163 — string: transforms: upper, lower, substr, trim, replace, repeat, reverse
 - 164 — string: operators: + += == != < > against String and against a literal
 - 165 — string: to_int, compare and chained transformations
+- 166 — string: String::create empty literal int and at
+- 167 — string: trim find ops transforms to_int typeof
 
 ---
 
@@ -4525,6 +4527,82 @@ fn main() i32:
 
     n2 String = String::create(-2000000)
     io::out($"{n2}\n")
+    return 0
+```
+
+---
+
+## 166 — string: String::create empty literal int and at
+
+```ura
+// stdout: 0 True
+// stdout: hello 5 False
+// stdout: 0 True
+// stdout: 42
+// stdout: -123
+// stdout: 0
+// stdout: h o 0 0
+// stdout: hello
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    s1 String = String::create("")
+    io::out($"{s1.size()} {s1.is_empty()}\n")
+
+    s2 String = String::create("hello")
+    io::out($"{s2} {s2.size()} {s2.is_empty()}\n")
+
+    s3 String = String::create("")
+    io::out($"{s3.size()} {s3.is_empty()}\n")
+
+    s4 String = String::create(42)
+    io::out($"{s4}\n")
+
+    s5 String = String::create(-123)
+    io::out($"{s5}\n")
+
+    s6 String = String::create(0)
+    io::out($"{s6}\n")
+
+    io::out($"{s2.at(0)} {s2.at(4)} {s2.at(-1) as i32} {s2.at(99) as i32}\n")
+    io::out($"{s2}\n")
+    return 0
+```
+
+---
+
+## 167 — string: trim find ops transforms to_int typeof
+
+```ura
+// stdout: [Hello World] 11
+// stdout: HELLO WORLD hello world dlroW olleH
+// stdout: 6 True True True -1
+// stdout: Hello ura ell Hello uraHello ura
+// stdout: abc-abd! True True True 8
+// stdout: 43 String
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    s String = "  Hello World  "
+    t String = s.trim()
+    io::out($"[{t}] {t.size()}\n")
+    u String = t.upper()
+    l String = t.lower()
+    rev String = t
+    rev.reverse()
+    io::out($"{u} {l} {rev}\n")
+    io::out($"{t.find("World")} {t.contains("lo W")} {t.starts_with("Hell")} {t.ends_with("ld")} {t.find("xyz")}\n")
+    r String = t.replace("World", "ura")
+    io::out($"{r} {r.substr(1, 3)} {r.repeat(2)}\n")
+    a String = "abc"
+    b String = "abd"
+    c String = a + "-" + b
+    c += "!"
+    io::out($"{c} {a < b} {a == "abc"} {a != b} {c.size()}\n")
+    n String = "42"
+    io::out($"{n.to_int() + 1} {typeof(n)}\n")
     return 0
 ```
 

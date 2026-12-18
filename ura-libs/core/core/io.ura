@@ -7,3 +7,15 @@ mod io:
 
     fn write(fd i32, data i8[], size i32):
         dprintf(fd, "%.*s", size, data)
+
+    fn input() String:
+        line String
+        slot i8
+        while True:
+            n i64 = read(0, &slot as i8[], 1)
+            if n != 1:
+                break
+            if slot == ('\n' as i8):
+                break
+            line.push(slot as char)
+        return line

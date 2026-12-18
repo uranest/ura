@@ -1,0 +1,11 @@
+mod os:
+    fn args() Array<String>:
+        res Array<String>
+        i i32 = 0
+        while i < ura::argc:
+            res.push(String::create(ura::argv[i]))
+            i += 1
+        return res
+
+    argc i32 = ura::argc
+    argv Array<String> = os::args()

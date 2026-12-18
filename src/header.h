@@ -516,6 +516,7 @@ struct GlobalUra {
     int line_width; 
     bool colors;
     bool main_found;
+    bool needs_args;
 };
 
 struct GlobalUcg {
@@ -535,6 +536,8 @@ struct GlobalUcg {
     int fn_depth;
     int numbers;
     expand(UcgError, errors);
+    Ucg *argc_g;
+    Ucg *argv_g;
 };
 
 /* ============================================================ */
