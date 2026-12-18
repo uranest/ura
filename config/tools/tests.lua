@@ -9,7 +9,21 @@ local read_file, write_file = base.read_file, base.write_file
 local lines, command_lines, append = base.lines, base.command_lines, base.append
 local trim, starts_with = base.trim, base.starts_with
 local green, red, die = base.green, base.red, base.die
-local BIN, TESTS_DIR, have_timeout = base.BIN, base.TESTS_DIR, base.have_timeout
+local BIN, TESTS_DIR, REPO, have_timeout = base.BIN, base.TESTS_DIR, base.REPO, base.have_timeout
+
+-- failures from `tests` go here so you can share the file (also printed live)
+local FAIL_LOG = REPO .. "/failed.log"
+local fail_fp = nil
+
+local function fail_write(text)
+    if fail_fp == nil then return end
+    fail_fp:write((text:gsub("\27%[[0-9;]*m", "")) .. "\n")
+end
+
+local function fail_red(text)
+    red(text)
+    fail_write(text)
+end
 
 -- ---------------------------------------------------------------------------
 -- compiling one test
@@ -120,17 +134,28 @@ local function print_failure(stderr)
             if i <= 8 then shown[#shown + 1] = line end
         end
     end
-    for _, line in ipairs(shown) do print("      " .. (line:gsub("^ +", ""))) end
+    for _, line in ipairs(shown) do
+        local out = "      " .. (line:gsub("^ +", ""))
+        print(out)
+        fail_write(out)
+    end
 end
 
 local function show_diff(expected, actual)
     local a, b = os.tmpname(), os.tmpname()
     write_file(a, expected .. "\n")
     write_file(b, actual .. "\n")
-    local output = capture("diff " .. a .. " " .. b .. " | head -6")
+    -- more lines in the log than the terminal; terminal stays short
+    local output = capture("diff " .. a .. " " .. b)
     os.remove(a)
     os.remove(b)
-    for _, line in ipairs(lines(output)) do print("      " .. line) end
+    local n = 0
+    for _, line in ipairs(lines(output)) do
+        local out = "      " .. line
+        n = n + 1
+        if n <= 6 then print(out) end
+        fail_write(out)
+    end
 end
 
 -- ---------------------------------------------------------------------------
@@ -340,7 +365,7 @@ end
 -- prints a failure and returns false when the texts differ
 local function compare(recorded, fresh, what, name, link)
     if normalize(recorded) == normalize(fresh) then return true end
-    red(link .. " " .. name .. " (" .. what .. " differs)")
+    fail_red(link .. " " .. name .. " (" .. what .. " differs)")
     show_diff(normalize(recorded), normalize(fresh))
     return false
 end
@@ -361,7 +386,7 @@ local function check_run(code, result, name, link)
         return false
     end
     if exit_code and exit_code ~= tostring(result.status) then
-        red(link .. " " .. name .. " (exit " .. tostring(result.status) .. ", expected " .. exit_code .. ")")
+        fail_red(link .. " " .. name .. " (exit " .. tostring(result.status) .. ", expected " .. exit_code .. ")")
         return false
     end
     return true
@@ -373,7 +398,7 @@ local function test_entry(md_path, section, all)
     local code = entry_code(section)
     local name, link = section.description, entry_link(md_path, section)
     if not find_section(all.output, section.number) then
-        red(link .. " " .. name .. " (not recorded: run record)")
+        fail_red(link .. " " .. name .. " (not recorded: run record)")
         return false
     end
 
@@ -391,7 +416,7 @@ local function test_entry(md_path, section, all)
     -- "// leaks: ok" lets a test that leaks on purpose pass
     local allowed = code:match("\n// leaks: ok") ~= nil
     if result.leaks ~= "" and not allowed then
-        red(link .. " " .. name .. " (leaks)")
+        fail_red(link .. " " .. name .. " (leaks)")
         print_failure(result.leaks)
         passed = false
     end
@@ -404,6 +429,14 @@ local function tests(args)
     build.build_if_changed() -- always test the current sources, never a stale bin/ura
     require_compiler()
     print()
+
+    fail_fp = assert(io.open(FAIL_LOG, "w"))
+    fail_fp:write("# failed tests\n")
+    fail_fp:write("# " .. os.date("!%Y-%m-%d %H:%M:%S UTC") .. "\n")
+    fail_fp:write("# cmd: lua config/main.lua tests")
+    if args[1] then fail_fp:write(" " .. args[1]) end
+    if args[2] then fail_fp:write(" " .. args[2]) end
+    fail_fp:write("\n\n")
 
     local files, number = select_tests(args[1], args[2])
     local passed, failed = 0, 0
@@ -418,9 +451,18 @@ local function tests(args)
         end
     end
 
+    fail_write("")
+    fail_write(passed .. " passed, " .. failed .. " failed")
+    fail_fp:close()
+    fail_fp = nil
+
     print()
     print(passed .. " passed, " .. failed .. " failed")
-    if failed > 0 then os.exit(1) end
+    if failed > 0 then
+        print("failures → " .. FAIL_LOG)
+        os.exit(1)
+    end
+    os.remove(FAIL_LOG)
 end
 
 -- ---------------------------------------------------------------------------

@@ -11,6 +11,6 @@
 | `.cursor/rules/claude-rules/` | working · compiler-c · language · tests |
 | `.cursor/rules/*.mdc` | Digests + `00-load-full-memory.mdc` |
 
-**Before coding:** `HANDOFF.md` (if new machine/chat) → `status.md` → `MEMORY.md` → matching notes. Never edit `old.c`.
+**Before coding:** `HANDOFF.md` (if new machine/chat) → `status.md` → `MEMORY.md` → matching notes.
 
 Work on `dev`; merge to `main` when refactor finishes.

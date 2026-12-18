@@ -226,48 +226,12 @@ keep entry gate floor 1
 ## 062 — struct: a 'ref?' field may refer to its own struct
 
 ```stdout
+1
 ```
 ```stderr
-error: unknown type 'Strings'
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:2:15
-  |
-2 |     fn args() Strings:
-  |               ^^^^^^^
-help: declare it first, like: struct Strings:
-error: unknown type 'Strings'
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:11:10
-   |
-11 |     argv Strings = os::args()
-   |          ^^^^^^^
-help: declare it first, like: struct Strings:
-error: unknown type 'Strings'
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:2:15
-  |
-2 |     fn args() Strings:
-  |               ^^^^^^^
-help: declare it first, like: struct Strings:
-error: unknown type 'Strings'
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:11:10
-   |
-11 |     argv Strings = os::args()
-   |          ^^^^^^^
-help: declare it first, like: struct Strings:
-error: unknown type 'Strings'
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:3:13
-  |
-3 |         res Strings
-  |             ^^^^^^^
-help: declare it first, like: struct Strings:
-error: unknown type 'Strings'
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:11:10
-   |
-11 |     argv Strings = os::args()
-   |          ^^^^^^^
-help: declare it first, like: struct Strings:
-aborting due to 6 errors
 ```
 ```status
-1
+0
 ```
 
 ## 063 — struct: struct assignment copies by value
