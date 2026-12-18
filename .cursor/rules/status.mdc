@@ -12,11 +12,11 @@ alwaysApply: true
 
 **Parked:** M7 depth.
 
-**Open bugs:** i256 `/``%` LLVM12 — unrepro on current 12; unic prints as number.
+**Open bugs:** i256 `/``%` LLVM12 — unrepro on current 12. `unic` print OK (141).
 
 **Pending:** cleared (suites enough).
 
-**Next (features):** bugs / M11 / CLI — pick as needed.
+**Next:** 42libft rewrite. M11 FN_TYPE + `T[n]` parked.
 
 **Done this slice:** …; A inference; Array `reserve`→`Heap`; format/`i8[]` reject; LLVM verify; raw `T[]` assign skip-clean; `Arena`.
 

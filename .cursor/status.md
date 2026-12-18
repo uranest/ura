@@ -112,7 +112,7 @@ Deep error checks are for later (features come first).
    / `Array<T>` for droppable items.
 4. `/` and `%` on `i256` — unreproducible on current LLVM 12 (kept listed if it returns).
 5. ~~`$"..."` as `i8[]` frees~~ — rejected on assign/return; use `String`.
-6. `unic` prints as a number. Sized arrays `i8[40]` are not ported.
+6. ~~`unic` prints as a number~~ — done (141). Sized arrays `i8[40]` still not ported.
 7. ~~LLVM verifier~~ — `LLVMVerifyModule` after compile.
 8. ~~A `&` attribute can't be read through (`box.at.x`).~~ Done: unwrap REF in DOT / `codegen_dest`, method recv drops extra `&`.
 9. ~~String thin.~~ Done: `+` `+=` `==` `!=` `<` `>` , transforms, `create`, `to_int`, `compare` (tests 163-165).
@@ -131,7 +131,7 @@ Deep error checks are for later (features come first).
 
 ## Next
 
-Pending cleared. Next: M11 / CLI / remaining open problems.
+Pending cleared. M11 FN_TYPE + sized arrays parked. Next: 42libft rewrite / CLI.
 
 - A done; Array `reserve`→`Heap`; `Arena` bump allocator (chunked).
 - Bugs: format/`i8[]` reject; LLVM verify; raw `T[]` assign no clean.

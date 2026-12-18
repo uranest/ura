@@ -80,17 +80,28 @@ Highlights: sketch-first; `spec` not try/catch; String/Array not raw buffers; co
 
 ## Later (plan)
 
-1. M11 — fn values + sized arrays
-2. Shell completion (zsh/bash) for prod + hook in `make dev`
-3. `ura run` / richer CLI; `-live`
-4. Push/sync **core** (cstd + `io::` colors) to uranest if still local-only
-5. M14 — delete `old.c`
-6. Other laptop: clone `dev`, open in Cursor, read this file
+1. ~~Push cstd~~ done (`uranest/cstd` @ `0.0.1`)
+2. ~~Push core → cstd~~ done (`depend on cstd for libc protos`)
+3. ~~Fill agent~~ done (`uranest/agent`)
+4. ~~Drop posix~~ done (init → core+cstd; user removed GH repo)
+5. ~~Arena stack~~ done (`@heap` push/pop; soft free on arena)
+6. ~~agent/core notes pushed~~ done
+7. ~~M11 FN_TYPE + sized arrays~~ **parked** (user skip both). Callbacks later as
+   `app.get("/x", req Req) Res:` for a FastAPI-style framework — not raw fn pointers.
+8. ~~42libft rewrite~~ pushed (`rewrite for cstd and core`, tag `0.0.1`)
+9. **Queue:**
+   1. ~~Shell completion (prod)~~ done (`config/completion` + build install)
+   2. ~~`ura run`~~ done
+   3. ~~`ura -live`~~ done (poll sources, re-exec)
+   4. M14 delete `old.c` — **wait** until handler / last ports settled (still reference)
+   5. ~~Invent handler concept~~ design: `.cursor/concepts/handler.md`
+   6. **`@thread`** — thread pool attr, same push/pop as `@heap` (`.cursor/concepts/thread.md`)
+   7. Commit + push `dev` (ask) — do **before** implementing `@thread` unless you say otherwise
 
 ## Open bugs
 
-- `unic` prints as a number
 - i256 `/` `%` on LLVM 12 — unreproducible on current 12
+- ~~`unic` prints as a number~~ — fixed (test 141 + smoke; `$"..."` → UTF-8 via `codegen_unic`)
 
 ## Git
 
