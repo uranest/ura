@@ -6,7 +6,8 @@
 -- commands:
 --   build [-D DEBUG=true]      rebuild <repo>/bin/ura, plus the prototypes at the bottom of src/header.h
 --   tests [target] [number]    rebuild, compile and run the tests, compare their ucg, LLVM IR and
---                              output with <name>.ucg.md, <name>.llvm.md and <name>.out.md (and "// stdout:", "// expect:")
+--                              output with <name>.ucg.md, <name>.llvm.md and <name>.out.md (and "// stdout:", "// expect:");
+--                              failures also land in <repo>/failed.log (full diffs) for sharing
 --   record [target] [number]   rebuild, then (re)write <name>.ucg.md, <name>.llvm.md and <name>.out.md for the tests
 --   copy <ura_file> <file> <description>
 --                              add <ura_file> to tests/<file>/ as a new entry

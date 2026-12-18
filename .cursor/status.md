@@ -131,7 +131,8 @@ Deep error checks are for later (features come first).
 
 ## Next
 
-Pending cleared. M11 FN_TYPE + sized arrays parked. Next: 42libft rewrite / CLI.
+Pending cleared. M11 `FN_TYPE` done; `T[n]` skipped. M14: `src/old-code/` removed.
+Next: merge `dev` → `main` when ready; handler sugar later.
 
 - A done; Array `reserve`→`Heap`; `Arena` bump allocator (chunked).
 - Bugs: format/`i8[]` reject; LLVM verify; raw `T[]` assign no clean.
@@ -141,8 +142,7 @@ Pending cleared. M11 FN_TYPE + sized arrays parked. Next: 42libft rewrite / CLI.
   assigned mod globals.
 - Pending m07/m08 adapted → `07-language` 168–171; rest of pending deleted.
 
-Later: M11 builtins and function values (`FN_TYPE`), sized arrays `i32[5]`
-(`STACK_ALLOC`), `ura run`, shell completion (prod), M14 remove `old.c`.
+Later: handler sugar; `T[n]` only if someone needs fixed stack arrays.
 
 **Handoff (other laptop):** full state + feedback in `.cursor/HANDOFF.md`.
 

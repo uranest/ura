@@ -15,12 +15,12 @@ build
 
 - Branch: **`dev`** only. Merge → `main` when the refactor is finished (user does it).
 - Org: **uranest**. Libs/apps live in `uranest/{core,math,posix,graphics,calc,chatroom,donut,raytracer}`.
-- Never edit `src/old-code/old.c` (reference only). Version stays **0.0.1** until release.
+- Version stays **0.0.1** until release.
 - Remote may still say `mohammedhrima/ura-lang` moved → `uranest/ura`.
 
 ## What’s done (compiler)
 
-M0–M6, M8–M9, M13, `spec`, floats, `from`, captures, normalize, all suites + valgrind.
+M0–M6, M8–M9, M11 `FN_TYPE`, M13–M14, `spec`, floats, `from`, captures, normalize, all suites + valgrind.
 
 This slice (2026-12-18):
 
@@ -29,15 +29,13 @@ This slice (2026-12-18):
 - package-local dep links (`core@ver/posix` → `../posix`) created by `ura install`
 - `-san` (ASan/UBSan via clang on `.ll`) + `-O` / `-O0`…`-O3` / `-Os` / `-Oz` + LLVM passes
 - Dreaming hello sample; colors via `io::cyan` … `io::reset` in core `io`
-
-Not a full port of `old.c` yet:
+- **M14:** removed `src/old-code/` (`old.c` / `jit.c`); history keeps them
 
 | still open | note |
 |---|---|
-| M11 | fn values (`FN_TYPE`), sized arrays `i32[5]` (`STACK_ALLOC`) |
-| CLI | `ura run`, shebang, shell completion (prod), `-live` |
-| M14 | delete `old.c` when nothing left to port |
+| `T[n]` / `STACK_ALLOC` | skipped — `Array` enough |
 | M7 depth | parked on purpose |
+| handler sugar | design in `.cursor/concepts/handler.md` |
 
 ## Packages / UX (user feedback)
 
@@ -64,7 +62,6 @@ Not a full port of `old.c` yet:
 - Build: **`make dev`** then **`lua config/main.lua build`** — never `source src/config.sh` alone.
 - New syntax → also `_extension/`.
 - Prefer `strchr2`, tables, fewer flags (`opt == 0` = unset; no `has_opt`).
-- Never edit `old.c`.
 
 ## Memory (already in repo)
 
@@ -86,17 +83,17 @@ Highlights: sketch-first; `spec` not try/catch; String/Array not raw buffers; co
 4. ~~Drop posix~~ done (init → core+cstd; user removed GH repo)
 5. ~~Arena stack~~ done (`@heap` push/pop; soft free on arena)
 6. ~~agent/core notes pushed~~ done
-7. ~~M11 FN_TYPE + sized arrays~~ **parked** (user skip both). Callbacks later as
-   `app.get("/x", req Req) Res:` for a FastAPI-style framework — not raw fn pointers.
+7. ~~M11 FN_TYPE~~ done (suite 179). ~~`T[n]`~~ skipped. Handler sugar later:
+   `app.get("/x", req Req) Res:` — not bare fn-pointer API.
 8. ~~42libft rewrite~~ pushed (`rewrite for cstd and core`, tag `0.0.1`)
 9. **Queue:**
    1. ~~Shell completion (prod)~~ done (`config/completion` + build install)
    2. ~~`ura run`~~ done
    3. ~~`ura -live`~~ done (poll sources, re-exec)
-   4. M14 delete `old.c` — **wait** until handler / last ports settled (still reference)
+   4. ~~M14 delete `old-code`~~ done (2026-12-18)
    5. ~~Invent handler concept~~ design: `.cursor/concepts/handler.md`
    6. ~~`@thread` v1~~ done (`THREAD_POOL` + `thread.current`; core `ThreadPool`)
-   7. Commit ura-lang `dev` + push core (ask) — spawn later with fn values
+   7. Commit ura-lang `dev` + push core (ask)
 
 ## Open bugs
 

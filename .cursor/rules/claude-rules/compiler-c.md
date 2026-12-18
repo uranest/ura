@@ -16,7 +16,7 @@
 
 - One function handles all binary ops with four tables indexed by ura `Type`: int
   opcodes, int predicates, float opcodes, float predicates. `is_uint` swaps the signed
-  entries. See `llvm_op` in `old.c`.
+  entries. See `llvm_op` in `main.c` / `header.h`.
 - Use the LLVM typedefs in `header.h` (`OpCode`, `IntPredicate`, `TypeKind`, ...), not
   the raw `LLVM...` type names. Add a typedef if one is missing.
 
@@ -26,7 +26,7 @@
   `assert_error_at`, `assert_true`. Never call `ucg_error` or `ucg_help` elsewhere.
 - Reuse the assert functions to keep the code small: `return assert_error(...)`.
 - Pass or fail bools are named `ok`.
-- Keep the error text of `old.c`, with its help line.
+- Keep existing error text and help lines; do not invent a second wording.
 - Never `exit()` in compiler code.
 
 ## Names

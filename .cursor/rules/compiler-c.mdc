@@ -9,7 +9,7 @@ alwaysApply: false
 Pipeline: `tokenize → use → parse → analyze → assert → normalize → codegen → ucg → LLVM → link`
 
 - Analyze resolves; codegen only emits. Errors only in `assert.c` via `assert_*`.
-- Backend: one `llvm_op` + 4 tables; header.h LLVM typedefs. Match `old.c`.
+- Backend: one `llvm_op` + 4 tables; header.h LLVM typedefs.
 - Names: short; prefixes `ura_`/`ucg_`/`llvm_`/`parse_`/`find_`/`new_`/`assert_`.
 - Banned name bits: `place`, `mark`, vague `tmp`, `probe`, `unwind`, `defer`.
 - `bool condN` for `&&`/`||` from `cond0`; pass/fail = `ok`.

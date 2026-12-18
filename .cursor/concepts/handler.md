@@ -83,8 +83,8 @@ Handlers may read outer locals (path constants, config). Reuse the existing
 ## When to implement
 
 After CLI (`run`, `-live`, completion). Before or with a real `uranest/http`
-(or similar) package. M14 (`old.c` delete) waits until this + any last
-ports from old.c are decided.
+(or similar) package. M14 done (`old-code` removed); do not revive old closure
+machinery — reuse the capture pass.
 
 ## Acceptance smoke
 

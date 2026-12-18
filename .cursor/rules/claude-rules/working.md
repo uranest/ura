@@ -4,9 +4,8 @@ Read `.claude/status.md` first: what is done, what is open, what is next.
 
 ## Before changing code
 
-- `src/old-code/old.c` is the reference. Before you port or fix a feature, read how
-  `old.c` does it. Keep its way and improve the quality. Do not invent a second way.
-- Never edit `old.c`.
+- Old compiler (`src/old-code/`) is gone (M14). Design from current `main.c` / tests;
+  git history if you need the old file.
 - Show a small design (a few lines of code), then wait for "go".
 - One small step per reply: one or two new functions at most. Then stop.
 - Ask for the name of every new function before you write it.

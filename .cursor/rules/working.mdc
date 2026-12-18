@@ -10,7 +10,6 @@ alwaysApply: true
 - Default: snippets only; `"go"`/`apply` unlocks edits.
 - Caveman + ASCII/tables. Absolute `cd` in cmd blocks; no `#` comments in cmds.
 - After step: smoke program in `src/main.ura`; new syntax → `_extension/`.
-- Never edit `src/old-code/old.c` (reference only).
 
 ## Git
 
