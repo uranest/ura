@@ -319,7 +319,7 @@ aborting due to 1 error
 ## 033 — macros: @if / @elif / @else on os and has()
 
 ```stdout
-unix sdl only
+other
 ```
 ```stderr
 ```

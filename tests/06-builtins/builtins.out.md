@@ -584,77 +584,30 @@ hello world 12
 ## 044 — literal: f32 and f64 math, casts and printf
 
 ```stdout
+5.000000 1.000000 6.000000 1.500000
+4.500000 9.000000 -9.000000
+3.750000 3 7.000000 1.000000
 ```
 ```stderr
-error: undeclared function 'printf'
-at test.ura:13:5
-   |
-13 |     printf("%f %f %f %f\n", a + b, a - b, a * b, a / b)
-   |     ^^^^^^
-help: declare it first, like: fn printf() i32:
-error: undeclared function 'printf'
-at test.ura:17:5
-   |
-17 |     printf("%f %f %f\n", a, c, -c)
-   |     ^^^^^^
-help: declare it first, like: fn printf() i32:
-error: undeclared function 'printf'
-at test.ura:19:5
-   |
-19 |     printf("%f %d %f %f\n", d, d as i32, 7 as f64, True as f64)
-   |     ^^^^^^
-help: declare it first, like: fn printf() i32:
-aborting due to 3 errors
 ```
 ```status
-1
+7
 ```
 
 ## 045 — builtin: default argument promotion in a user variadic call
 
 ```stdout
+3.50 A 7 1 42
+123456789
+2.50 Z 9
+7.00 43
+1 0
+none
 ```
 ```stderr
-error: undeclared function 'printf'
-at test.ura:19:5
-   |
-19 |     printf("%.2f %c %d %d %d\n", f, c, s, b, i)
-   |     ^^^^^^
-help: declare it first, like: fn printf() i32:
-error: undeclared function 'printf'
-at test.ura:20:5
-   |
-20 |     printf("%ld\n", l)
-   |     ^^^^^^
-help: declare it first, like: fn printf() i32:
-error: undeclared function 'printf'
-at test.ura:21:5
-   |
-21 |     printf("%.2f %c %d\n", 2.5, 'Z', 9)
-   |     ^^^^^^
-help: declare it first, like: fn printf() i32:
-error: undeclared function 'printf'
-at test.ura:22:5
-   |
-22 |     printf("%.2f %d\n", f + f, i + 1)
-   |     ^^^^^^
-help: declare it first, like: fn printf() i32:
-error: undeclared function 'printf'
-at test.ura:23:5
-   |
-23 |     printf("%d %d\n", 1 < 2, 3 == 4)
-   |     ^^^^^^
-help: declare it first, like: fn printf() i32:
-error: undeclared function 'printf'
-at test.ura:24:5
-   |
-24 |     printf("none\n")
-   |     ^^^^^^
-help: declare it first, like: fn printf() i32:
-aborting due to 6 errors
 ```
 ```status
-1
+0
 ```
 
 ## 046 — builtins: typeof without an argument

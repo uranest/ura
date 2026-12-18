@@ -95,8 +95,9 @@ Keyword keywords[] = {
     // macros
     { "@if",      { .type = MACRO_IF } },      { "@elif",    { .type = MACRO_ELIF } },
     { "@heap", { .type = ALLOCATOR } },
-    { "@thread", { .type = THREAD_POOL } },
+    { "@run", { .type = RUN } },
     { "@else",    { .type = MACRO_ELSE } },
+    { "@end",     { .type = MACRO_END } },
     { "@error",   { .type = MACRO_ERROR } },
     { "@name",    { .type = MACRO_NAME } },
     { "@version", { .type = MACRO_VERSION } },
@@ -1085,6 +1086,7 @@ void ura_init(char *name) {
         "        who = env_name(\"USERNAME\")\n"
         "    @else:\n"
         "        who = env_name(\"USER\")\n"
+        "    @end\n"
         "    if who.size == 0:\n"
         "        return \"stranger\"\n"
         "    return who\n"
@@ -1418,7 +1420,33 @@ Node *parse_decl_type(void) {
     return type;
 }
 
+// fn(i32, i32) i32 — children are param types, data_type is the result
+Node *parse_fn_type(Token *token) {
+    token->type = FN_TYPE;
+    token->is_type = true;
+    token->name = "fn";
+    Node *node = new_node(token);
+    next(); // (
+    while (!includes(peek(0)->type, RPARENT, LAST, NULL)) {
+        Node *param = parse_type();
+        if (param == NULL)
+            break;
+        append(node->children, param);
+        if (peek(0)->type != COMA)
+            break;
+        next();
+    }
+    expect(RPARENT, "expected ')' after fn parameter types", ")");
+    node->data_type = parse_type();
+    if (node->data_type == NULL)
+        node->data_type = new_type(VOID, 0, false);
+    return node;
+}
+
 Node *parse_type(void) {
+    // fn(i32) i32 as a type (not a fn declaration)
+    if (peek(0)->type == FN_DEC && peek(1)->type == LPARENT)
+        return parse_fn_type(next());
     // one & only: &i32. &&i32 and & &i32 are a ref to a ref.
     bool is_and = peek(0)->type == AND && peek(1)->is_type;
     bool is_one = peek(0)->type == REF && peek(1)->is_type;
@@ -2070,8 +2098,10 @@ Node *parse_prime(void) {
         bool is_two = peek(0)->type == REF && peek(1)->type == REF;
         bool is_and = peek(0)->type == AND && peek(1)->is_type;
         bool is_ref = is_one || is_two || is_and;
+        // fn(i32) i32 is a type here, not a nested fn declaration
+        bool is_fn_type = peek(0)->type == FN_DEC && peek(1)->type == LPARENT;
         // a second name is a type too, known or not:  x Foo  ->  unknown type 'Foo'
-        bool is_type = find_type_at() >= 0 || peek(0)->type == ID;
+        bool is_type = find_type_at() >= 0 || peek(0)->type == ID || is_fn_type;
         bool cond3 = (is_type || is_ref) && peek(0)->line == token->line;
         if (cond3) {
             token->type = DECLARE;
@@ -2084,8 +2114,22 @@ Node *parse_prime(void) {
             node->left = parse_expr(0);
         break;
     }
-    case ALLOCATOR: case THREAD_POOL: {
+    case ALLOCATOR: case RUN: {
+        // @heap a: / @run p: ... @end  (indent ignored; @end is the close)
+        char *word = token->type == RUN ? "@run" : "@heap";
         node->left = parse_expr(0);
+        expect(DOTS, fmt("expected ':' after %s", word), ":");
+        while (true) {
+            Type next = peek(0)->type;
+            if (includes(next, MACRO_END, LAST, NULL))
+                break;
+            append(node->children, parse_expr(0));
+        }
+        expect(MACRO_END, fmt("expected @end after %s", word), "@end");
+        break;
+    }
+    case MACRO_END: {
+        assert_error(token, "orphan @end", "remove it, or open with @if / @heap / @run");
         break;
     }
     default: {
@@ -2260,18 +2304,35 @@ void find_tokens(Type type, void (*parse)(int)) {
     ura.exe_pos = 0;
 }
 
-// @if picks one branch at compile time and throws the others away. It
-// works on tokens, so the parser never sees the branches that lost:
+// From body start `s`, stop at depth-0 @elif/@else/@end (or LAST).
+int region_body_end(int s) {
+    Token **tokens = ura.tokens;
+    int e = s;
+    int depth = 0;
+    while (tokens[e]->type != LAST) {
+        Type t = tokens[e]->type;
+        if (depth == 0 && includes(t, MACRO_ELIF, MACRO_ELSE, MACRO_END, NULL))
+            break;
+        if (t == MACRO_IF)
+            depth++;
+        else if (t == MACRO_END)
+            depth--;
+        e++;
+    }
+    return e;
+}
+
+// @if picks one branch at compile time and throws the others away.
+// Chain ends at @end. Indent does not matter.
 //
-//     @if os == "linux":             (we are on linux)
-//         print("a")       ->     print("a")       <- kept, one level less indent
+//     @if os == "linux":
+//     print("a")
 //     @else:
-//         print("b")                               <- gone
-//
-// A branch body is every token indented deeper than its @if line.
+//     print("b")
+//     @end
 void parse_macro(int at) {
     Token **tokens = ura.tokens;
-    Token *head = tokens[at];
+    int head_space = tokens[at]->space;
     int body_s = 0;
     int body_e = 0;
     bool is_done = false;
@@ -2284,27 +2345,37 @@ void parse_macro(int at) {
             is_chosen = macro_cond(parse_expr(0)) && !is_done;
         expect(DOTS, "expected ':' after the macro condition", ":");
         int s = ura.exe_pos;
-        int e = s;
-        while (true) {
-            bool cond0 = tokens[e]->type != LAST && tokens[e]->space > head->space;
-            if (!cond0) break;
-            e++;
-        }
+        int e = region_body_end(s);
         if (is_chosen) {
             body_s = s;
             body_e = e;
         }
-        // only the first true branch wins, a later true one is skipped
         is_done = is_done || is_chosen;
         i = e;
-        bool is_branch = includes(tokens[i]->type, MACRO_ELIF, MACRO_ELSE, NULL);
-        bool cond1 = !is_branch || tokens[i]->space != head->space;
-        if (cond1)
+        if (tokens[i]->type == MACRO_END) {
+            i++;
             break;
+        }
+        if (includes(tokens[i]->type, MACRO_ELIF, MACRO_ELSE, NULL))
+            continue;
+        assert_error(branch, "expected @end after @if", "close with @end");
+        break;
     }
     int size = body_e - body_s;
-    for (int k = 0; k < size; k++)
-        tokens[body_s + k]->space--;
+    // Body may be indented for looks; demote so it sits at @if's space
+    // (else a space-1 proto is eaten by the previous top-level struct).
+    if (size > 0) {
+        int min_space = tokens[body_s]->space;
+        for (int k = 1; k < size; k++) {
+            if (tokens[body_s + k]->space < min_space)
+                min_space = tokens[body_s + k]->space;
+        }
+        int delta = min_space - head_space;
+        if (delta > 0) {
+            for (int k = 0; k < size; k++)
+                tokens[body_s + k]->space -= delta;
+        }
+    }
     replace_tokens(at, i, tokens + body_s, size);
 }
 
@@ -2766,6 +2837,15 @@ bool same_type(Node *left, Node *right) {
     bool cond1 = is_array || is_ref;
     if (cond1)
         return same_type(left->data_type, right->data_type);
+    if (first->type == FN_TYPE && second->type == FN_TYPE) {
+        if (left->children_count != right->children_count)
+            return false;
+        for (int i = 0; i < left->children_count; i++) {
+            if (!same_type(left->children[i], right->children[i]))
+                return false;
+        }
+        return same_type(left->data_type, right->data_type);
+    }
     if (is_named) {
         bool same_node = left->declared == right->declared;
         bool same_name = strcmp2(first->name, second->name);
@@ -2775,6 +2855,19 @@ bool same_type(Node *left, Node *right) {
     bool is_bits = first->bits == second->bits;
     bool is_sign = first->is_uint == second->is_uint;
     return is_same && is_bits && is_sign;
+}
+
+// Type of a fn/proto when used as a value: fn(i32) i32
+Node *fn_type_of(Node *fn) {
+    Node *type = new_type(FN_TYPE, 0, false);
+    type->token->name = "fn";
+    type->token->is_type = true;
+    type->data_type = fn->ret_type;
+    if (type->data_type == NULL)
+        type->data_type = new_type(VOID, 0, false);
+    for (int i = 0; i < fn->params_count; i++)
+        append(type->children, fn->params[i]->data_type);
+    return type;
 }
 
 bool same_params(Node *left, Node *right) {
@@ -3114,6 +3207,12 @@ void analyze_type(Node *type) {
     Token *token = type->token;
     if (includes(token->type, ARRAY, REF, NULL))
         analyze_type(type->data_type);
+    if (token->type == FN_TYPE) {
+        for (int i = 0; i < type->children_count; i++)
+            analyze_type(type->children[i]);
+        analyze_type(type->data_type);
+        return;
+    }
     if (token->type != STRUCT)
         return;
     type->declared = find_named(STRUCT, token->name);
@@ -3803,7 +3902,34 @@ void analyze_call(Node *node, Node *scope) {
     char *name = node->token->name;
     Node **args = node->children;
     Node *fn = NULL;
-    if (owner)
+    // f(x) where f is a fn-typed variable: prefer that over a same-name fn
+    Node *fn_var = NULL;
+    if (!is_method) {
+        Node *var = find_declare(name);
+        Node *vt = var ? var->value_type : NULL;
+        if (vt && vt->token->type == REF)
+            vt = vt->data_type;
+        if (var && vt && vt->token->type == FN_TYPE)
+            fn_var = var;
+    }
+    if (fn_var) {
+        Node *vt = fn_var->value_type;
+        if (vt->token->type == REF)
+            vt = vt->data_type;
+        Node *sig = new_node(copy_token(fn_var->token, FN_DEC));
+        sig->ret_type = vt->data_type;
+        for (int i = 0; i < vt->children_count; i++) {
+            Node *param = new_node(copy_token(fn_var->token, PARAM));
+            param->token->name = fmt("arg%d", i);
+            param->data_type = vt->children[i];
+            param->value_type = param->data_type;
+            append(sig->params, param);
+        }
+        node->left = fn_var;
+        node->declared = sig;
+        fn = sig;
+    }
+    if (owner && !fn)
         fn = find_fn(owner, NONE, name, args, node->children_count);
     // take(Maybe::some(5)): fill Maybe from the param before analyzing the arg
     for (int i = start; fn && i < node->children_count; i++) {
@@ -3813,8 +3939,9 @@ void analyze_call(Node *node, Node *scope) {
     }
     for (int i = start; !fn && i < node->children_count; i++)
         ura_analyze(node->children[i]);
-    if (owner)
+    if (owner && !fn_var)
         node->declared = find_fn(owner, NONE, name, args, node->children_count);
+    // always assert: undeclared / bad call must report (even when declared is null)
     bool ok = owner && assert_call(node, scope);
     if (ok)
         convert_args(node);
@@ -3903,16 +4030,32 @@ void ura_analyze(Node *node) {
         if (type->token->type == REF)
             type = type->data_type;
         ura.alloc_type = type;
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        exit_scope();
         break;
     }
-    case THREAD_POOL: {
+    case RUN: {
+        // @run pool: body @end  ->  local void fn job(); call job
         ura_analyze(node->left);
-        if (!assert_thread_pool(node->left))
+        if (!assert_pool(node->left))
             break;
         Node *type = node->left->value_type;
         if (type->token->type == REF)
             type = type->data_type;
         ura.thread_type = type;
+        Token *tok = copy_token(node->token, FN_DEC);
+        tok->name = "job";
+        Node *job = new_node(tok);
+        for (int i = 0; i < node->children_count; i++)
+            append(job->children, node->children[i]);
+        zero_init(node->children);
+        append(node->children, job);
+        enter_scope(node);
+        analyze_fn(job);
+        ura_analyze(job);
+        exit_scope();
         break;
     }
     case LINK: {
@@ -3952,7 +4095,18 @@ void ura_analyze(Node *node) {
     }
     case ID: {
         // a & variable reads as its value: x &i32 -> x has the type i32
+        // a bare fn name is a fn value: f fn(i32) i32 = square
         node->declared = find_declare(node->token->name);
+        if (node->declared == NULL) {
+            Node *found = find_named(FN_DEC, node->token->name);
+            if (found == NULL)
+                found = find_named(PROTO, node->token->name);
+            if (found) {
+                node->declared = found;
+                node->value_type = fn_type_of(found);
+                break;
+            }
+        }
         if (!assert_name(node))
             break;
         Node *type = node->declared->value_type;
@@ -4489,9 +4643,35 @@ void ura_normalize(Node *node) {
         ura_normalize(node->right);
         break;
     }
-    case NOT: case NEG: case BNOT: case CAST: case ATTR: case ALLOCATOR:
-    case THREAD_POOL: {
+    case NOT: case NEG: case BNOT: case CAST: case ATTR: {
         ura_normalize(node->left);
+        break;
+    }
+    case ALLOCATOR: {
+        ura_normalize(node->left);
+        for (int i = 0; i < node->children_count; i++)
+            ura_normalize(node->children[i]);
+        break;
+    }
+    case RUN: {
+        // lift job to outer.N.job, replace body with a call (captures follow)
+        ura_normalize(node->left);
+        Node *job = NULL;
+        if (node->children_count == 1)
+            job = node->children[0];
+        bool is_job = job && job->token->type == FN_DEC;
+        if (!is_job)
+            break;
+        Node *outer = find_scope(FN_DEC);
+        char *base = outer ? outer->token->name : "job";
+        job->token->name = fmt("%s.%d.job", base, node->token->line);
+        append(ura.tree->children, job);
+        Node *call = new_node(copy_token(job->token, FN_CALL));
+        call->token->name = job->token->name;
+        call->declared = job;
+        zero_init(node->children);
+        append(node->children, call);
+        ura_normalize(call);
         break;
     }
     case ACCESS: {
@@ -4730,7 +4910,7 @@ Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right) {
     new->name = name;
     new->left = left;
     new->right = right;
-    bool is_call = type == FN_CALL && left->ret->type != VOID;
+    bool is_call = type == FN_CALL && left && left->ret && left->ret->type != VOID;
     bool has_word = ucg_words[type] != NULL;
     bool is_other = includes(type, ARRAY_VALUE, FORMAT, CAST, NULL);
     bool cond0 = is_call || has_word || is_other;
@@ -4758,6 +4938,8 @@ Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint) {
 Ucg *codegen_type_of(Node *type) {
     if (type == NULL)
         return ucg_new(VOID);
+    if (type->token->type == VOID)
+        return ucg_new(VOID);
     if (type->token->type == STRUCT) {
         Node *decl = type->declared;
         if (decl->token->ucg == NULL)
@@ -4779,6 +4961,16 @@ Ucg *codegen_type_of(Node *type) {
         Ucg *ref = ucg_new(REF);
         ref->to_ref = codegen_type_of(type->data_type);
         return ref;
+    }
+    if (type->token->type == FN_TYPE) {
+        Ucg *fn = ucg_new(FN_TYPE);
+        fn->ret = codegen_type_of(type->data_type);
+        for (int i = 0; i < type->children_count; i++) {
+            Ucg *param = ucg_new(PARAM);
+            param->data_type = codegen_type_of(type->children[i]);
+            append(fn->params, param);
+        }
+        return fn;
     }
     Type kind = INT;
     if (type->token->type == FLOAT)
@@ -5076,7 +5268,7 @@ void codegen_clean_spec(Ucg *target, Node *spec) {
         ucg_bloc(ENDIF, head);
 }
 
-// @heap / @thread: push saves old *.current in a local ("prev" link); pop restores LIFO.
+// @heap / @run: push saves old *.current in a local ("prev" link); pop restores LIFO.
 void codegen_current_push(Ucg *gb, Node *node, Ucg *addr, char *save_name) {
     Ucg *save = ucg_inst(VAR, save_name, gb->data_type, NULL);
     save->is_set = true;
@@ -5108,7 +5300,7 @@ void codegen_current_unwind(Node *exit_node) {
             Type t = scope->children[j]->token->type;
             if (t == ALLOCATOR)
                 codegen_current_pop(ucg.alloc_gb, scope->children[j]);
-            if (t == THREAD_POOL)
+            if (t == RUN)
                 codegen_current_pop(ucg.thread_gb, scope->children[j]);
         }
         bool stop_ret = leave == RETURN && scope->token->type == FN_DEC;
@@ -5133,7 +5325,7 @@ void codegen_body(Node *node, int start) {
             Type t = node->children[i]->token->type;
             if (t == ALLOCATOR)
                 codegen_current_pop(ucg.alloc_gb, node->children[i]);
-            if (t == THREAD_POOL)
+            if (t == RUN)
                 codegen_current_pop(ucg.thread_gb, node->children[i]);
         }
     }
@@ -5335,7 +5527,19 @@ void ura_codegen(Node *node) {
     case FN_CALL: {
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
-        Ucg *call = ucg_inst(FN_CALL, NULL, node->declared->token->ucg, NULL);
+        Ucg *call = NULL;
+        // f(x) where f is a fn-typed variable/param: load then indirect call
+        Node *fn_var = node->left;
+        bool is_val = fn_var && includes(fn_var->token->type, DECLARE, PARAM, NULL);
+        is_val = is_val && fn_var->data_type && fn_var->data_type->token->type == FN_TYPE;
+        if (is_val) {
+            Ucg *sig = codegen_type_of(fn_var->data_type);
+            Ucg *ptr = ucg_inst(DREF, NULL, fn_var->token->ucg, NULL);
+            call = ucg_inst(FN_CALL, NULL, sig, NULL);
+            call->fn_val = ptr;
+        } else {
+            call = ucg_inst(FN_CALL, NULL, node->declared->token->ucg, NULL);
+        }
         for (int i = 0; i < node->children_count; i++)
             append(call->args, node->children[i]->token->ucg);
         node->token->ucg = call;
@@ -5364,6 +5568,11 @@ void ura_codegen(Node *node) {
         break;
     }
     case ID: {
+        // bare fn/proto name: the function itself as a value (pointer)
+        if (includes(node->declared->token->type, FN_DEC, PROTO, NULL)) {
+            node->token->ucg = node->declared->token->ucg;
+            break;
+        }
         // x &i32 holds an address: one load gets the address, one more the i32
         Ucg *value = ucg_inst(DREF, NULL, node->declared->token->ucg, NULL);
         if (has_ref_type(node))
@@ -5513,9 +5722,8 @@ void ura_codegen(Node *node) {
         node->token->ucg = cast;
         break;
     }
-    case ALLOCATOR: case THREAD_POOL: {
-        // @heap / @thread: push &value onto alloc.current / thread.current
-        // (save old → local). Scope end / return / break pops.
+    case ALLOCATOR: {
+        // @heap: push, run body, pop (return/break unwind also pops).
         Node *expr = node->left;
         bool is_ref = expr->value_type->token->type == REF;
         Ucg *addr = NULL;
@@ -5529,16 +5737,75 @@ void ura_codegen(Node *node) {
             } else {
                 ura_codegen(expr);
                 Ucg *type = codegen_type_of(expr->value_type);
-                char *slot_name = node->token->type == THREAD_POOL ? "thread" : "alloc";
-                Ucg *slot = ucg_inst(VAR, slot_name, type, NULL);
+                Ucg *slot = ucg_inst(VAR, "alloc", type, NULL);
                 ucg_inst(ASSIGN, NULL, slot, expr->token->ucg);
                 addr = ucg_inst(ADDR, NULL, slot, NULL);
             }
         }
-        if (node->token->type == THREAD_POOL)
-            codegen_current_push(ucg.thread_gb, node, addr, "thread_save");
-        else
-            codegen_current_push(ucg.alloc_gb, node, addr, "alloc_save");
+        codegen_current_push(ucg.alloc_gb, node, addr, "alloc_save");
+        enter_scope(node);
+        bool left = false;
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            ura_codegen(child);
+            left = includes(child->token->type, RETURN, BRK, CNT, NULL);
+            if (left)
+                break;
+        }
+        exit_scope();
+        if (!left)
+            codegen_current_pop(ucg.alloc_gb, node);
+        node->token->ucg = NULL;
+        break;
+    }
+    case RUN: {
+        // @run: push current; submit job (or call if it has captures).
+        Node *expr = node->left;
+        bool is_ref = expr->value_type->token->type == REF;
+        Ucg *addr = NULL;
+        if (is_ref) {
+            ura_codegen(expr);
+            addr = expr->token->ucg;
+        } else {
+            bool place = includes(expr->token->type, ID, DOT, ACCESS, NULL);
+            if (place) {
+                addr = ucg_inst(ADDR, NULL, codegen_dest(expr), NULL);
+            } else {
+                ura_codegen(expr);
+                Ucg *type = codegen_type_of(expr->value_type);
+                Ucg *slot = ucg_inst(VAR, "thread", type, NULL);
+                ucg_inst(ASSIGN, NULL, slot, expr->token->ucg);
+                addr = ucg_inst(ADDR, NULL, slot, NULL);
+            }
+        }
+        codegen_current_push(ucg.thread_gb, node, addr, "thread_save");
+        enter_scope(node);
+        Node *call = NULL;
+        Node *job = NULL;
+        if (node->children_count == 1)
+            call = node->children[0];
+        if (call && call->token->type == FN_CALL)
+            job = call->declared;
+        // Pool.submit(job fn() void) — zero-capture jobs only
+        Node *pool_ty = expr->value_type;
+        if (pool_ty && pool_ty->token->type == REF)
+            pool_ty = pool_ty->data_type;
+        Node *sub = NULL;
+        if (pool_ty && pool_ty->declared)
+            sub = find_child(pool_ty->declared, FN_DEC, "submit");
+        bool can_submit = job && sub && job->params_count == 0;
+        can_submit = can_submit && job->token->ucg && sub->token->ucg;
+        if (can_submit) {
+            Ucg *run = ucg_inst(FN_CALL, NULL, sub->token->ucg, NULL);
+            append(run->args, addr);
+            append(run->args, job->token->ucg);
+        } else {
+            for (int i = 0; i < node->children_count; i++)
+                ura_codegen(node->children[i]);
+        }
+        exit_scope();
+        codegen_current_pop(ucg.thread_gb, node);
+        node->token->ucg = NULL;
         break;
     }
     case ASSIGN: {
@@ -5772,6 +6039,15 @@ void ura_codegen(Node *node) {
 }
 
 // LLVM
+// FunctionType behind a fn value / indirect call (not the pointer itself)
+TypeRef llvm_fn_type(Ucg *ir) {
+    int count = ir->params_count;
+    TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
+    for (int i = 0; i < count; i++)
+        types[i] = llvm_type(ir->params[i]->data_type);
+    return LLVMFunctionType(llvm_type(ir->ret), types, count, 0);
+}
+
 TypeRef llvm_type(Ucg *type) {
     Context ctx = ucg.ctx;
     // clang-format off
@@ -5779,6 +6055,7 @@ TypeRef llvm_type(Ucg *type) {
     case VOID:  return LLVMVoidTypeInContext(ctx);
     case ARRAY: return LLVMPointerType(llvm_type(type->item_type), 0);
     case REF:   return LLVMPointerType(llvm_type(type->to_ref), 0);
+    case FN_TYPE: return LLVMPointerType(llvm_fn_type(type), 0);
     case STRUCT: case SPEC: {
         if (type->lltype == NULL)
             type->lltype = LLVMStructCreateNamed(ctx, type->name);
@@ -6234,7 +6511,14 @@ void llvm_compile(void) {
             Value *args = arena_alloc(count + 1, sizeof(Value));
             for (int j = 0; j < count; j++)
                 args[j] = llvm_value(inst->args[j]);
-            inst->elem = LLVMBuildCall2(lmb, fn->lltype, fn->elem, args, count, "");
+            TypeRef fty = fn->lltype;
+            Value callee = fn->elem;
+            // indirect: to_call is FN_TYPE signature, fn_val is the pointer
+            if (fn->type == FN_TYPE) {
+                fty = llvm_fn_type(fn);
+                callee = inst->fn_val->elem;
+            }
+            inst->elem = LLVMBuildCall2(lmb, fty, callee, args, count, "");
             break;
         }
         case RETURN: {
@@ -6482,7 +6766,7 @@ void llvm_link(char *name) {
         }
     }
 
-    char **argv = arena_alloc(ucg.libs_count + 16, sizeof(char *));
+    char **argv = arena_alloc(ucg.libs_count + 20, sizeof(char *));
     int argc = 0;
     argv[argc++] = "clang";
     if (ura.san) {
@@ -6683,11 +6967,36 @@ void ucg_optimize(void) {
             if (inst->type == END)
                 break;
             bool is_call = inst->type == FN_CALL && inst->to_call;
-            bool is_new = is_call && inst->to_call->used == 0;
-            if (!is_new)
-                continue;
-            inst->to_call->used = 1;
-            append(seen, inst->to_call);
+            bool is_direct = is_call && includes(inst->to_call->type, FN_DEC, PROTO, NULL);
+            bool is_new = is_direct && inst->to_call->used == 0;
+            if (is_new) {
+                inst->to_call->used = 1;
+                append(seen, inst->to_call);
+            }
+            // fn values passed as args: apply(square, 3)
+            for (int j = 0; is_call && j < inst->args_count; j++) {
+                Ucg *arg = inst->args[j];
+                bool is_fn = arg && includes(arg->type, FN_DEC, PROTO, NULL);
+                if (is_fn && arg->used == 0) {
+                    arg->used = 1;
+                    append(seen, arg);
+                }
+            }
+            // g = square
+            bool is_assign = inst->type == ASSIGN && inst->right;
+            is_assign = is_assign && includes(inst->right->type, FN_DEC, PROTO, NULL);
+            if (is_assign && inst->right->used == 0) {
+                inst->right->used = 1;
+                append(seen, inst->right);
+            }
+            // @run submit: job kept alive by CAST to i8[], not by a call
+            bool is_cast = inst->type == CAST && inst->left;
+            is_cast = is_cast && includes(inst->left->type, FN_DEC, PROTO, NULL);
+            bool is_cast_new = is_cast && inst->left->used == 0;
+            if (is_cast_new) {
+                inst->left->used = 1;
+                append(seen, inst->left);
+            }
         }
     }
     int count = 0;
@@ -6994,7 +7303,7 @@ int main(int ac, char **av) {
         Ucg *ref = ucg_new(REF);
         ref->to_ref = codegen_type_of(ura.thread_type);
         ucg.thread_gb = ucg_new(GLOBAL);
-        ucg.thread_gb->name = "thread.current";
+        ucg.thread_gb->name = "pool.current";
         ucg.thread_gb->data_type = ref;
         append(ucg.insts, ucg.thread_gb);
     }
@@ -7785,6 +8094,20 @@ void ftype(ioFile out, Node *type) {
     if (token->type == ARRAY) {
         ftype(out, type->data_type);
         fputs("[]", out);
+        return;
+    }
+    if (token->type == FN_TYPE) {
+        fputs("fn(", out);
+        for (int i = 0; i < type->children_count; i++) {
+            if (i)
+                fputs(", ", out);
+            ftype(out, type->children[i]);
+        }
+        fputc(')', out);
+        if (type->data_type && type->data_type->token->type != VOID) {
+            fputc(' ', out);
+            ftype(out, type->data_type);
+        }
         return;
     }
     if (token->name) {

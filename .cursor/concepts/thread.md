@@ -1,51 +1,48 @@
-# Concept: `@thread` (thread pool, same shape as `@heap`)
+# Concept: `@run` (Pool — same shape as `@heap`)
 
-Status: **v1 done** — compiler `@thread` + `thread.current` stack; core `ThreadPool::new`.
-Spawn / real workers wait on fn values (handler / FN_TYPE).
-Mirror `@heap` / `alloc.current`: a scoped attribute that pushes a pool onto a
-global stack for the duration of the block.
+Status: **Pool + `@run`** — `Pool::async` / `Pool::sync`; body→job; `ura_pool_*` workers.
+`pool.wait()` drains. Captures → same-thread call. `@fork` queued.
 
 ## Goal syntax
 
 ```ura
-pool ThreadPool = ThreadPool::new(8)
+a Pool = Pool::async(8)
+s Pool = Pool::sync(8)
 
-@thread pool
-fn work() i32:
-    // jobs here use `thread.current` (this pool)
-    return 0
+@run a:
+work()
+@end
+a.wait()
 
-fn main() i32:
-    @thread pool
-        // nested push/pop same as @heap
-        spawn(fn ():
-            io::out("hi\n")
-        )
-    return 0
+@run s:
+work()
+@end
 ```
 
-## Parallel with `@heap`
+## Parallel with `@heap` / `@if`
 
-| `@heap a` | `@thread p` |
-|---|---|
-| `ALLOCATOR` token | new `THREAD_POOL` (or reuse ATTR table) |
-| `alloc.current` global `&Heap` | `thread.current` global `&ThreadPool` |
-| push on enter / pop on exit | same save-prev local stack |
-| Array/String borrow allocator | `spawn` / `join` / `parallel` borrow pool |
-| soft free on Arena | soft shutdown? or join-all on pop |
+| `@heap a:` … `@end` | `@run p:` … `@end` | `@if cond:` … `@end` |
+|---|---|---|
+| `ALLOCATOR` | `RUN` | `MACRO_IF` (+ elif/else) |
+| `alloc.current` | `pool.current` | erase at token pass |
+| push / body / pop | submit job (+ sync block) | keep one branch |
 
-## Implementation sketch (same as alloc)
+## Later: `@fork` (same shape)
 
-1. Lexer table: `{ "@thread", { .type = THREAD_POOL } }` next to `@heap`
-2. Analyze: mark `ura.needs_thread`, resolve binding type `ThreadPool`
-3. Codegen: `codegen_thread_push` / `pop` / `unwind` (copy of alloc stack helpers)
-4. Lib: `uranest/core` or `uranest/thread` — `ThreadPool` + `spawn` using `cstd::` pthread/Win32
+```ura
+@fork procs:
+work()
+@end
+```
+
+Same wrap-body→job; process workers instead of pthread.
 
 ## Out of scope v1
 
 - Work-stealing / affinity
 - Async / green threads
-- `@thread` without an explicit pool (global default later)
+- Decorator-on-`fn` form
+- `@fork` (queued above)
 
 ## Acceptance smoke
 
@@ -53,8 +50,10 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    pool ThreadPool = ThreadPool::new(4)
-    @thread pool
-        // N jobs; wait until block ends
+    pool Pool = Pool::async(4)
+    @run pool:
+    io::out($"w={pool.size()}\n")
+    @end
+    pool.wait()
     return 0
 ```

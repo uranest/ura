@@ -2345,130 +2345,40 @@ test
 ## 169 — operator: heap Buffer deep-copy = and clean
 
 ```stdout
+b1: hello
+b2: world
 ```
 ```stderr
-error: undeclared function 'calloc'
-at test.ura:12:19
-   |
-12 |         b.value = calloc(64, 1)
-   |                   ^^^^^^
-help: declare it first, like: fn calloc() i32:
-error: undeclared function 'free'
-at test.ura:16:5
-   |
-16 |     free(value.value)
-   |     ^^^^
-help: declare it first, like: fn free() i32:
-error: undeclared function 'calloc'
-at test.ura:20:18
-   |
-20 |     left.value = calloc(64, 1)
-   |                  ^^^^^^
-help: declare it first, like: fn calloc() i32:
-error: undeclared function 'calloc'
-at test.ura:24:18
-   |
-24 |     left.value = calloc(64, 1)
-   |                  ^^^^^^
-help: declare it first, like: fn calloc() i32:
-aborting due to 4 errors
 ```
 ```status
-1
+0
 ```
 
 ## 170 — operator: growable String2 join and clean
 
 ```stdout
+s0:    1x2345 (6)
+s1:    6x789 (5)
+s0+s1: 1x23456x789 (11)
 ```
 ```stderr
-error: undeclared function 'calloc'
-at test.ura:18:19
-   |
-18 |         s.value = calloc(10, 1)
-   |                   ^^^^^^
-help: declare it first, like: fn calloc() i32:
-error: undeclared function 'calloc'
-at test.ura:28:23
-   |
-28 |         bigger i8[] = calloc(self.size as u64, 1)
-   |                       ^^^^^^
-help: declare it first, like: fn calloc() i32:
-error: undeclared function 'free'
-at test.ura:31:9
-   |
-31 |         free(self.value)
-   |         ^^^^
-help: declare it first, like: fn free() i32:
-error: undeclared function 'strlen'
-at test.ura:35:19
-   |
-35 |         len i32 = strlen(str) as i32
-   |                   ^^^^^^
-help: declare it first, like: fn strlen() i32:
-error: undeclared function 'strlen'
-at test.ura:42:19
-   |
-42 |         len i32 = strlen(str) as i32
-   |                   ^^^^^^
-help: declare it first, like: fn strlen() i32:
-error: undeclared function 'free'
-at test.ura:48:5
-   |
-48 |     free(value.value)
-   |     ^^^^
-help: declare it first, like: fn free() i32:
-aborting due to 6 errors
 ```
 ```status
-1
+0
 ```
 
 ## 171 — operator: Hero deep-copy = and clean
 
 ```stdout
+The Bold Aldric enters!
+The Grim Borin enters!
+The Grim Borin enters!
+The Quick Cass enters!
 ```
 ```stderr
-error: undeclared function 'calloc'
-at test.ura:15:19
-   |
-15 |         h.name  = calloc(32, 1)
-   |                   ^^^^^^
-help: declare it first, like: fn calloc() i32:
-error: undeclared function 'calloc'
-at test.ura:16:19
-   |
-16 |         h.title = calloc(32, 1)
-   |                   ^^^^^^
-help: declare it first, like: fn calloc() i32:
-error: undeclared function 'calloc'
-at test.ura:27:18
-   |
-27 |     left.name  = calloc(32, 1)
-   |                  ^^^^^^
-help: declare it first, like: fn calloc() i32:
-error: undeclared function 'calloc'
-at test.ura:28:18
-   |
-28 |     left.title = calloc(32, 1)
-   |                  ^^^^^^
-help: declare it first, like: fn calloc() i32:
-error: undeclared function 'free'
-at test.ura:33:5
-   |
-33 |     free(value.name)
-   |     ^^^^
-help: declare it first, like: fn free() i32:
-error: undeclared function 'free'
-at test.ura:34:5
-   |
-34 |     free(value.title)
-   |     ^^^^
-help: declare it first, like: fn free() i32:
-aborting due to 6 errors
 ```
 ```status
-1
+0
 ```
 
 ## 172 — infer: Maybe::case from place type
@@ -2500,6 +2410,65 @@ b=none
 ```stdout
 AB
 C
+```
+```stderr
+```
+```status
+0
+```
+
+## 175 — @heap: region closed by @end uses the arena
+
+```stdout
+1
+```
+```stderr
+```
+```status
+0
+```
+
+## 176 — @run: Pool::sync blocks until each job finishes
+
+```stdout
+one
+two
+three
+four
+```
+```stderr
+```
+```status
+0
+```
+
+## 177 — @run: Pool::async job with a capture, then wait
+
+```stdout
+1
+```
+```stderr
+```
+```status
+0
+```
+
+## 178 — Pool: async and sync report worker size
+
+```stdout
+a=4 s=2
+```
+```stderr
+```
+```status
+0
+```
+
+## 179 — fn value: pass and call through fn(i32) i32
+
+```stdout
+9
+16
 ```
 ```stderr
 ```

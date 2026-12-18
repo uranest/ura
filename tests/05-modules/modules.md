@@ -44,6 +44,7 @@ fn main() i32:
         printf("unix\n")
     @else:
         printf("other\n")
+    @end
     return 0
 ```
 
@@ -60,6 +61,7 @@ fn main() i32:
         printf("posix\n")
     @else:
         printf("windows\n")
+    @end
     return 0
 ```
 
@@ -76,6 +78,7 @@ fn main() i32:
         undefined_that_would_error()
     @else:
         printf("kept\n")
+    @end
     return 0
 ```
 
@@ -91,6 +94,7 @@ proto printf(fmt i8[], ...) i32
     n i32 = 7
 @else:
     n i32 = 8
+@end
 
 fn main() i32:
     printf("%d\n", n)
@@ -112,6 +116,7 @@ fn tag() i32:
         return 1
     @else:
         return 0
+    @end
 
 fn main() i32:
     printf("%d\n", tag())
@@ -131,6 +136,7 @@ struct Box:
         w i32
     @else:
         w i64
+    @end
 
 fn main() i32:
     b Box
@@ -414,6 +420,7 @@ fn main() i32:
         printf("has nothing\n")
     @else:
         printf("no nothing\n")
+    @end
     return 0
 ```
 
@@ -425,6 +432,7 @@ fn main() i32:
 // error: nothing_like_this is not installed
 @if not has("nothing_like_this"):
     @error "nothing_like_this is not installed" "linux: sudo apt install libnothing-dev"
+@end
 
 fn main() i32:
     return 0
@@ -438,6 +446,7 @@ fn main() i32:
 // error: @if checks os, arch and has("lib")
 @if version == 2:
     x i32 = 1
+@end
 
 fn main() i32:
     return 0
@@ -457,12 +466,14 @@ use "@/core"
     name i8[] = "windows"
 @else:
     @error "unsupported platform"
+@end
 
 fn main() i32:
-    @if has("SDL2") and not has("raylib"):
-        io::out($"{name} sdl only\n")
+    @if has("nothing_like_this"):
+        io::out($"{name} weird\n")
     @else:
         io::out("other\n")
+    @end
     return 0
 ```
 

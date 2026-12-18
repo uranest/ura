@@ -26,27 +26,263 @@
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [6 x i8] c"a[0]=\00"
-@str.4 = private global [7 x i8] c" a[1]=\00"
-@str.5 = private global [7 x i8] c" a[2]=\00"
-@str.6 = private global [2 x i8] c"\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [6 x i8] c"a[0]=\00"
+@str.14 = private global [7 x i8] c" a[1]=\00"
+@str.15 = private global [7 x i8] c" a[2]=\00"
+@str.16 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [15 x i8] c"%s%d%s%d%s%d%s\00", align 1
-@str.7 = private global [16 x i8] c"after a[1]=99: \00"
-@str.8 = private global [2 x i8] c"\0A\00"
+@str.17 = private global [16 x i8] c"after a[1]=99: \00"
+@str.18 = private global [2 x i8] c"\0A\00"
 @1 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -728,6 +964,232 @@ entry:
   %2 = alloca [3 x i32], align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %3 = call %"Array<String>" @os.args()
@@ -749,11 +1211,11 @@ entry:
   %a6 = load i32*, i32** %a, align 8
   %access7 = getelementptr inbounds i32, i32* %a6, i32 2
   %access8 = load i32, i32* %access7, align 4
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.3, i32 0, i32 0), i32 %access2, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.4, i32 0, i32 0), i32 %access5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.5, i32 0, i32 0), i32 %access8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.13, i32 0, i32 0), i32 %access2, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.14, i32 0, i32 0), i32 %access5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.15, i32 0, i32 0), i32 %access8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   %9 = add i32 %8, 1
   %10 = sext i32 %9 to i64
   %11 = call i8* @malloc(i64 %10)
-  %12 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %11, i64 %10, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.3, i32 0, i32 0), i32 %access2, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.4, i32 0, i32 0), i32 %access5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.5, i32 0, i32 0), i32 %access8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %12 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %11, i64 %10, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.13, i32 0, i32 0), i32 %access2, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.14, i32 0, i32 0), i32 %access5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.15, i32 0, i32 0), i32 %access8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   call void @io.out(i8* %11)
   call void @free(i8* %11)
   %a9 = load i32*, i32** %a, align 8
@@ -762,11 +1224,11 @@ entry:
   %a11 = load i32*, i32** %a, align 8
   %access12 = getelementptr inbounds i32, i32* %a11, i32 1
   %access13 = load i32, i32* %access12, align 4
-  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.7, i32 0, i32 0), i32 %access13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
+  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.17, i32 0, i32 0), i32 %access13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
   %14 = add i32 %13, 1
   %15 = sext i32 %14 to i64
   %16 = call i8* @malloc(i64 %15)
-  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %16, i64 %15, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.7, i32 0, i32 0), i32 %access13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
+  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %16, i64 %15, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.17, i32 0, i32 0), i32 %access13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
   call void @io.out(i8* %16)
   call void @free(i8* %16)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -1859,26 +2321,262 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [6 x i8] c"a[i]=\00"
-@str.4 = private global [9 x i8] c" a[i-1]=\00"
-@str.5 = private global [2 x i8] c"\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [6 x i8] c"a[i]=\00"
+@str.14 = private global [9 x i8] c" a[i-1]=\00"
+@str.15 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [11 x i8] c"%s%d%s%d%s\00", align 1
-@str.6 = private global [11 x i8] c"a[0]+a[3]=\00"
-@str.7 = private global [2 x i8] c"\0A\00"
+@str.16 = private global [11 x i8] c"a[0]+a[3]=\00"
+@str.17 = private global [2 x i8] c"\0A\00"
 @1 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -2561,6 +3259,232 @@ entry:
   %i = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %3 = call %"Array<String>" @os.args()
@@ -2585,11 +3509,11 @@ entry:
   %9 = sub i32 %i5, 1
   %access6 = getelementptr inbounds i32, i32* %a4, i32 %9
   %access7 = load i32, i32* %access6, align 4
-  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.3, i32 0, i32 0), i32 %access3, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.4, i32 0, i32 0), i32 %access7, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0))
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.13, i32 0, i32 0), i32 %access3, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.14, i32 0, i32 0), i32 %access7, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.15, i32 0, i32 0))
   %11 = add i32 %10, 1
   %12 = sext i32 %11 to i64
   %13 = call i8* @malloc(i64 %12)
-  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.3, i32 0, i32 0), i32 %access3, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.4, i32 0, i32 0), i32 %access7, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0))
+  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.13, i32 0, i32 0), i32 %access3, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.14, i32 0, i32 0), i32 %access7, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.15, i32 0, i32 0))
   call void @io.out(i8* %13)
   call void @free(i8* %13)
   %a8 = load i32*, i32** %a, align 8
@@ -2599,11 +3523,11 @@ entry:
   %access12 = getelementptr inbounds i32, i32* %a11, i32 3
   %access13 = load i32, i32* %access12, align 4
   %15 = add i32 %access10, %access13
-  %16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.6, i32 0, i32 0), i32 %15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.7, i32 0, i32 0))
+  %16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.16, i32 0, i32 0), i32 %15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.17, i32 0, i32 0))
   %17 = add i32 %16, 1
   %18 = sext i32 %17 to i64
   %19 = call i8* @malloc(i64 %18)
-  %20 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %19, i64 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.6, i32 0, i32 0), i32 %15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.7, i32 0, i32 0))
+  %20 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %19, i64 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.16, i32 0, i32 0), i32 %15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.17, i32 0, i32 0))
   call void @io.out(i8* %19)
   call void @free(i8* %19)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -3696,26 +4620,262 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [6 x i8] c"b[0]=\00"
-@str.4 = private global [7 x i8] c" c[1]=\00"
-@str.5 = private global [7 x i8] c" f[2]=\00"
-@str.6 = private global [2 x i8] c"\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [6 x i8] c"b[0]=\00"
+@str.14 = private global [7 x i8] c" c[1]=\00"
+@str.15 = private global [7 x i8] c" f[2]=\00"
+@str.16 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [15 x i8] c"%s%s%s%c%s%f%s\00", align 1
 @1 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @2 = private unnamed_addr constant [6 x i8] c"False\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -4401,6 +5561,232 @@ entry:
   %4 = alloca [3 x float], align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %5 = call %"Array<String>" @os.args()
@@ -4441,11 +5827,11 @@ entry:
   %access8 = load float, float* %access7, align 4
   %19 = fpext float %access8 to double
   %20 = select i1 %access2, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @2, i32 0, i32 0)
-  %21 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.3, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.4, i32 0, i32 0), i32 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.5, i32 0, i32 0), double %19, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %21 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.13, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.14, i32 0, i32 0), i32 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.15, i32 0, i32 0), double %19, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   %22 = add i32 %21, 1
   %23 = sext i32 %22 to i64
   %24 = call i8* @malloc(i64 %23)
-  %25 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %24, i64 %23, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.3, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.4, i32 0, i32 0), i32 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.5, i32 0, i32 0), double %19, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %25 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %24, i64 %23, i8* getelementptr inbounds ([15 x i8], [15 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.13, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.14, i32 0, i32 0), i32 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.15, i32 0, i32 0), double %19, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   call void @io.out(i8* %24)
   call void @free(i8* %24)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -5538,22 +6924,258 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [2 x i8] c"<\00"
-@str.4 = private global [3 x i8] c">\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [2 x i8] c"<\00"
+@str.14 = private global [3 x i8] c">\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -6246,6 +7868,232 @@ entry:
   %hero_hp = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -6253,11 +8101,11 @@ entry:
   store i32 80, i32* %hero_hp, align 4
   call void @buff(i32* %hero_hp)
   %hero_hp1 = load i32, i32* %hero_hp, align 4
-  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %hero_hp1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %hero_hp1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   %4 = add i32 %3, 1
   %5 = sext i32 %4 to i64
   %6 = call i8* @malloc(i64 %5)
-  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %hero_hp1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %hero_hp1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %6)
   call void @free(i8* %6)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -7350,23 +9198,259 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [2 x i8] c"<\00"
-@str.4 = private global [2 x i8] c" \00"
-@str.5 = private global [3 x i8] c">\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [2 x i8] c"<\00"
+@str.14 = private global [2 x i8] c" \00"
+@str.15 = private global [3 x i8] c">\0A\00"
 @0 = private unnamed_addr constant [11 x i8] c"%s%d%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -8068,6 +10152,232 @@ entry:
   %dagger = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -8077,11 +10387,11 @@ entry:
   call void @swap_weapons(i32* %sword, i32* %dagger)
   %sword1 = load i32, i32* %sword, align 4
   %dagger2 = load i32, i32* %dagger, align 4
-  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %sword1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i32 %dagger2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.5, i32 0, i32 0))
+  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %sword1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0), i32 %dagger2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.15, i32 0, i32 0))
   %4 = add i32 %3, 1
   %5 = sext i32 %4 to i64
   %6 = call i8* @malloc(i64 %5)
-  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %sword1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i32 %dagger2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.5, i32 0, i32 0))
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %sword1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0), i32 %dagger2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.15, i32 0, i32 0))
   call void @io.out(i8* %6)
   call void @free(i8* %6)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -9174,22 +11484,258 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [2 x i8] c"<\00"
-@str.4 = private global [3 x i8] c">\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [2 x i8] c"<\00"
+@str.14 = private global [3 x i8] c">\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -9889,6 +12435,232 @@ entry:
   %z = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -9899,11 +12671,11 @@ entry:
   %3 = call i32 @add_xp(i32* %kill_xp, i32* %bonus_xp)
   store i32 %3, i32* %z, align 4
   %z1 = load i32, i32* %z, align 4
-  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %z1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %z1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   %5 = add i32 %4, 1
   %6 = sext i32 %5 to i64
   %7 = call i8* @malloc(i64 %6)
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %z1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %z1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %7)
   call void @free(i8* %7)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -10996,22 +13768,258 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [2 x i8] c"<\00"
-@str.4 = private global [3 x i8] c">\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [2 x i8] c"<\00"
+@str.14 = private global [3 x i8] c">\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -11704,6 +14712,232 @@ entry:
   %i = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -11726,11 +14960,11 @@ then:                                             ; preds = %loop
 
 end:                                              ; preds = %loop
   %kills3 = load i32, i32* %kills, align 4
-  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %kills3, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %kills3, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   %6 = add i32 %5, 1
   %7 = sext i32 %6 to i64
   %8 = call i8* @malloc(i64 %7)
-  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %kills3, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %kills3, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %8)
   call void @free(i8* %8)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -12823,22 +16057,258 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
 @str.3 = private global [5 x i8] c"HP: \00"
 @str.4 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
+@str.5 = private global [5 x i8] c"\1B[0m\00"
+@str.6 = private global [5 x i8] c"\1B[1m\00"
+@str.7 = private global [5 x i8] c"\1B[2m\00"
+@str.8 = private global [6 x i8] c"\1B[31m\00"
+@str.9 = private global [6 x i8] c"\1B[32m\00"
+@str.10 = private global [6 x i8] c"\1B[33m\00"
+@str.11 = private global [6 x i8] c"\1B[34m\00"
+@str.12 = private global [6 x i8] c"\1B[35m\00"
+@str.13 = private global [6 x i8] c"\1B[36m\00"
+@str.14 = private global [6 x i8] c"\1B[37m\00"
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -13535,6 +17005,232 @@ entry:
   %r = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.13, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.14, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -14634,22 +18330,258 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [2 x i8] c"<\00"
-@str.4 = private global [3 x i8] c">\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [2 x i8] c"<\00"
+@str.14 = private global [3 x i8] c">\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -15331,6 +19263,232 @@ entry:
   %r = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -15340,11 +19498,11 @@ entry:
   %r1 = load i32*, i32** %r, align 8
   store i32 0, i32* %r1, align 4
   %hp2 = load i32, i32* %hp, align 4
-  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %hp2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %hp2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   %4 = add i32 %3, 1
   %5 = sext i32 %4 to i64
   %6 = call i8* @malloc(i64 %5)
-  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %hp2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %hp2, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %6)
   call void @free(i8* %6)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -16437,22 +20595,258 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [2 x i8] c"<\00"
-@str.4 = private global [3 x i8] c">\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [2 x i8] c"<\00"
+@str.14 = private global [3 x i8] c">\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -17135,6 +21529,232 @@ entry:
   %b = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -17150,11 +21770,11 @@ entry:
   %3 = sub i32 %b4, 10
   store i32 %3, i32* %b2, align 4
   %hp5 = load i32, i32* %hp, align 4
-  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %hp5, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %hp5, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   %5 = add i32 %4, 1
   %6 = sext i32 %5 to i64
   %7 = call i8* @malloc(i64 %6)
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %hp5, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %hp5, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %7)
   call void @free(i8* %7)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -18247,22 +22867,258 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [2 x i8] c"<\00"
-@str.4 = private global [3 x i8] c">\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [2 x i8] c"<\00"
+@str.14 = private global [3 x i8] c">\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -18946,6 +23802,232 @@ entry:
   %i = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -18974,11 +24056,11 @@ then:                                             ; preds = %loop
 
 end:                                              ; preds = %loop
   %xp6 = load i32, i32* %xp, align 4
-  %6 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %xp6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %6 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %xp6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   %7 = add i32 %6, 1
   %8 = sext i32 %7 to i64
   %9 = call i8* @malloc(i64 %8)
-  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %9, i64 %8, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %xp6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %9, i64 %8, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %xp6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %9)
   call void @free(i8* %9)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -20071,25 +25153,261 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [17 x i8] c"HP after hit:   \00"
-@str.4 = private global [2 x i8] c"\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [17 x i8] c"HP after hit:   \00"
+@str.14 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.5 = private global [17 x i8] c"MP after spell: \00"
-@str.6 = private global [2 x i8] c"\0A\00"
+@str.15 = private global [17 x i8] c"MP after spell: \00"
+@str.16 = private global [2 x i8] c"\0A\00"
 @1 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -20773,6 +26091,232 @@ entry:
   %mana = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -20786,11 +26330,11 @@ entry:
   %3 = sub i32 %shield3, 30
   store i32 %3, i32* %shield1, align 4
   %hp4 = load i32, i32* %hp, align 4
-  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.3, i32 0, i32 0), i32 %hp4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.13, i32 0, i32 0), i32 %hp4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   %5 = add i32 %4, 1
   %6 = sext i32 %5 to i64
   %7 = call i8* @malloc(i64 %6)
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.3, i32 0, i32 0), i32 %hp4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.13, i32 0, i32 0), i32 %hp4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %7)
   call void @free(i8* %7)
   store i32* %mp, i32** %mana, align 8
@@ -20800,11 +26344,11 @@ entry:
   %9 = sub i32 %mana7, 20
   store i32 %9, i32* %mana5, align 4
   %mp8 = load i32, i32* %mp, align 4
-  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.5, i32 0, i32 0), i32 %mp8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.15, i32 0, i32 0), i32 %mp8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   %11 = add i32 %10, 1
   %12 = sext i32 %11 to i64
   %13 = call i8* @malloc(i64 %12)
-  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.5, i32 0, i32 0), i32 %mp8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.15, i32 0, i32 0), i32 %mp8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   call void @io.out(i8* %13)
   call void @free(i8* %13)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -21897,23 +27441,259 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [2 x i8] c"<\00"
-@str.4 = private global [2 x i8] c" \00"
-@str.5 = private global [3 x i8] c">\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [2 x i8] c"<\00"
+@str.14 = private global [2 x i8] c" \00"
+@str.15 = private global [3 x i8] c">\0A\00"
 @0 = private unnamed_addr constant [11 x i8] c"%s%d%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -22597,6 +28377,232 @@ entry:
   %m = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -22615,11 +28621,11 @@ entry:
   store i32 %4, i32* %m3, align 4
   %shield5 = load i32, i32* %shield, align 4
   %mp6 = load i32, i32* %mp, align 4
-  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %shield5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i32 %mp6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.5, i32 0, i32 0))
+  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %shield5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0), i32 %mp6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.15, i32 0, i32 0))
   %6 = add i32 %5, 1
   %7 = sext i32 %6 to i64
   %8 = call i8* @malloc(i64 %7)
-  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %shield5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i32 %mp6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.5, i32 0, i32 0))
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %shield5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0), i32 %mp6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.15, i32 0, i32 0))
   call void @io.out(i8* %8)
   call void @free(i8* %8)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -23712,22 +29718,258 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [2 x i8] c"<\00"
-@str.4 = private global [3 x i8] c">\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [2 x i8] c"<\00"
+@str.14 = private global [3 x i8] c">\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -24409,6 +30651,232 @@ entry:
   %r = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -24432,11 +30900,11 @@ entry:
   %6 = sub i32 %r8, 30
   store i32 %6, i32* %r7, align 4
   %score9 = load i32, i32* %score, align 4
-  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %score9, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %score9, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   %8 = add i32 %7, 1
   %9 = sext i32 %8 to i64
   %10 = call i8* @malloc(i64 %9)
-  %11 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %10, i64 %9, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.3, i32 0, i32 0), i32 %score9, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.4, i32 0, i32 0))
+  %11 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %10, i64 %9, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.13, i32 0, i32 0), i32 %score9, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %10)
   call void @free(i8* %10)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -25529,21 +31997,257 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [9 x i8] c"healthy\0A\00"
-@str.4 = private global [10 x i8] c"critical\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [9 x i8] c"healthy\0A\00"
+@str.14 = private global [10 x i8] c"critical\0A\00"
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -26225,6 +32929,232 @@ entry:
   %r = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -26237,11 +33167,11 @@ entry:
   br i1 %3, label %then, label %else
 
 then:                                             ; preds = %entry
-  call void @io.out(i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.3, i32 0, i32 0))
+  call void @io.out(i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.13, i32 0, i32 0))
   br label %end
 
 else:                                             ; preds = %entry
-  call void @io.out(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.4, i32 0, i32 0))
+  call void @io.out(i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.14, i32 0, i32 0))
   br label %end
 
 end:                                              ; preds = %else, %then
@@ -27331,53 +34261,289 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [1 x i8] zeroinitializer
-@str.4 = private global [2 x i8] c"\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [1 x i8] zeroinitializer
+@str.14 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.5 = private global [1 x i8] zeroinitializer
-@str.6 = private global [2 x i8] c"\0A\00"
+@str.15 = private global [1 x i8] zeroinitializer
+@str.16 = private global [2 x i8] c"\0A\00"
 @1 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.7 = private global [1 x i8] zeroinitializer
-@str.8 = private global [2 x i8] c"\0A\00"
+@str.17 = private global [1 x i8] zeroinitializer
+@str.18 = private global [2 x i8] c"\0A\00"
 @2 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.9 = private global [1 x i8] zeroinitializer
-@str.10 = private global [2 x i8] c"\0A\00"
+@str.19 = private global [1 x i8] zeroinitializer
+@str.20 = private global [2 x i8] c"\0A\00"
 @3 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
 @4 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @5 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.11 = private global [1 x i8] zeroinitializer
-@str.12 = private global [2 x i8] c"\0A\00"
+@str.21 = private global [1 x i8] zeroinitializer
+@str.22 = private global [2 x i8] c"\0A\00"
 @6 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
 @7 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @8 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.13 = private global [1 x i8] zeroinitializer
-@str.14 = private global [2 x i8] c"\0A\00"
+@str.23 = private global [1 x i8] zeroinitializer
+@str.24 = private global [2 x i8] c"\0A\00"
 @9 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.15 = private global [1 x i8] zeroinitializer
-@str.16 = private global [2 x i8] c"\0A\00"
+@str.25 = private global [1 x i8] zeroinitializer
+@str.26 = private global [2 x i8] c"\0A\00"
 @10 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.17 = private global [1 x i8] zeroinitializer
-@str.18 = private global [2 x i8] c"\0A\00"
+@str.27 = private global [1 x i8] zeroinitializer
+@str.28 = private global [2 x i8] c"\0A\00"
 @11 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.19 = private global [1 x i8] zeroinitializer
-@str.20 = private global [2 x i8] c"\0A\00"
+@str.29 = private global [1 x i8] zeroinitializer
+@str.30 = private global [2 x i8] c"\0A\00"
 @12 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.21 = private global [1 x i8] zeroinitializer
-@str.22 = private global [2 x i8] c"\0A\00"
+@str.31 = private global [1 x i8] zeroinitializer
+@str.32 = private global [2 x i8] c"\0A\00"
 @13 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -28068,6 +35234,232 @@ entry:
   %r = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -28077,103 +35469,103 @@ entry:
   %r1 = load i32*, i32** %r, align 8
   %r2 = load i32, i32* %r1, align 4
   %3 = add i32 %r2, 3
-  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %3, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %3, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   %5 = add i32 %4, 1
   %6 = sext i32 %5 to i64
   %7 = call i8* @malloc(i64 %6)
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %3, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %3, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %7)
   call void @free(i8* %7)
   %r3 = load i32*, i32** %r, align 8
   %r4 = load i32, i32* %r3, align 4
   %9 = sub i32 %r4, 5
-  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.5, i32 0, i32 0), i32 %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   %11 = add i32 %10, 1
   %12 = sext i32 %11 to i64
   %13 = call i8* @malloc(i64 %12)
-  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.5, i32 0, i32 0), i32 %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   call void @io.out(i8* %13)
   call void @free(i8* %13)
   %r5 = load i32*, i32** %r, align 8
   %r6 = load i32, i32* %r5, align 4
   %15 = mul i32 %r6, 2
-  %16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.7, i32 0, i32 0), i32 %15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
+  %16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.17, i32 0, i32 0), i32 %15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
   %17 = add i32 %16, 1
   %18 = sext i32 %17 to i64
   %19 = call i8* @malloc(i64 %18)
-  %20 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %19, i64 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.7, i32 0, i32 0), i32 %15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
+  %20 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %19, i64 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.17, i32 0, i32 0), i32 %15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
   call void @io.out(i8* %19)
   call void @free(i8* %19)
   %r7 = load i32*, i32** %r, align 8
   %r8 = load i32, i32* %r7, align 4
   %21 = icmp sgt i32 %r8, 10
   %22 = select i1 %21, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @5, i32 0, i32 0)
-  %23 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.9, i32 0, i32 0), i8* %22, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.10, i32 0, i32 0))
+  %23 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.19, i32 0, i32 0), i8* %22, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
   %24 = add i32 %23, 1
   %25 = sext i32 %24 to i64
   %26 = call i8* @malloc(i64 %25)
-  %27 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %26, i64 %25, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.9, i32 0, i32 0), i8* %22, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.10, i32 0, i32 0))
+  %27 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %26, i64 %25, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.19, i32 0, i32 0), i8* %22, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
   call void @io.out(i8* %26)
   call void @free(i8* %26)
   %r9 = load i32*, i32** %r, align 8
   %r10 = load i32, i32* %r9, align 4
   %28 = icmp eq i32 %r10, 12
   %29 = select i1 %28, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @8, i32 0, i32 0)
-  %30 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.11, i32 0, i32 0), i8* %29, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.12, i32 0, i32 0))
+  %30 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.21, i32 0, i32 0), i8* %29, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.22, i32 0, i32 0))
   %31 = add i32 %30, 1
   %32 = sext i32 %31 to i64
   %33 = call i8* @malloc(i64 %32)
-  %34 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %33, i64 %32, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.11, i32 0, i32 0), i8* %29, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.12, i32 0, i32 0))
+  %34 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %33, i64 %32, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.21, i32 0, i32 0), i8* %29, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.22, i32 0, i32 0))
   call void @io.out(i8* %33)
   call void @free(i8* %33)
   %r11 = load i32*, i32** %r, align 8
   %r12 = load i32, i32* %r11, align 4
   %35 = and i32 %r12, 10
-  %36 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @9, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %35, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
+  %36 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @9, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0), i32 %35, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.24, i32 0, i32 0))
   %37 = add i32 %36, 1
   %38 = sext i32 %37 to i64
   %39 = call i8* @malloc(i64 %38)
-  %40 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %39, i64 %38, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @9, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %35, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
+  %40 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %39, i64 %38, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @9, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0), i32 %35, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.24, i32 0, i32 0))
   call void @io.out(i8* %39)
   call void @free(i8* %39)
   %r13 = load i32*, i32** %r, align 8
   %r14 = load i32, i32* %r13, align 4
   %41 = shl i32 %r14, 1
-  %42 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @10, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %41, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
+  %42 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @10, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.25, i32 0, i32 0), i32 %41, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.26, i32 0, i32 0))
   %43 = add i32 %42, 1
   %44 = sext i32 %43 to i64
   %45 = call i8* @malloc(i64 %44)
-  %46 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %45, i64 %44, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @10, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %41, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
+  %46 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %45, i64 %44, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @10, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.25, i32 0, i32 0), i32 %41, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.26, i32 0, i32 0))
   call void @io.out(i8* %45)
   call void @free(i8* %45)
   %r15 = load i32*, i32** %r, align 8
   %r16 = load i32, i32* %r15, align 4
   %47 = sub i32 0, %r16
-  %48 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.17, i32 0, i32 0), i32 %47, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
+  %48 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.27, i32 0, i32 0), i32 %47, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.28, i32 0, i32 0))
   %49 = add i32 %48, 1
   %50 = sext i32 %49 to i64
   %51 = call i8* @malloc(i64 %50)
-  %52 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %51, i64 %50, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.17, i32 0, i32 0), i32 %47, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
+  %52 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %51, i64 %50, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.27, i32 0, i32 0), i32 %47, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.28, i32 0, i32 0))
   call void @io.out(i8* %51)
   call void @free(i8* %51)
   %r17 = load i32*, i32** %r, align 8
   %r18 = load i32, i32* %r17, align 4
   %53 = xor i32 %r18, -1
-  %54 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @12, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.19, i32 0, i32 0), i32 %53, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
+  %54 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @12, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.29, i32 0, i32 0), i32 %53, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.30, i32 0, i32 0))
   %55 = add i32 %54, 1
   %56 = sext i32 %55 to i64
   %57 = call i8* @malloc(i64 %56)
-  %58 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %57, i64 %56, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @12, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.19, i32 0, i32 0), i32 %53, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
+  %58 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %57, i64 %56, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @12, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.29, i32 0, i32 0), i32 %53, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.30, i32 0, i32 0))
   call void @io.out(i8* %57)
   call void @free(i8* %57)
   %r19 = load i32*, i32** %r, align 8
   %r20 = load i32, i32* %r19, align 4
   %59 = call i32 @twice(i32 %r20)
-  %60 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @13, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.21, i32 0, i32 0), i32 %59, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.22, i32 0, i32 0))
+  %60 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @13, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.31, i32 0, i32 0), i32 %59, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.32, i32 0, i32 0))
   %61 = add i32 %60, 1
   %62 = sext i32 %61 to i64
   %63 = call i8* @malloc(i64 %62)
-  %64 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %63, i64 %62, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @13, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.21, i32 0, i32 0), i32 %59, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.22, i32 0, i32 0))
+  %64 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %63, i64 %62, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @13, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.31, i32 0, i32 0), i32 %59, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.32, i32 0, i32 0))
   call void @io.out(i8* %63)
   call void @free(i8* %63)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -29266,25 +36658,261 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [1 x i8] zeroinitializer
-@str.4 = private global [2 x i8] c"\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [1 x i8] zeroinitializer
+@str.14 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.5 = private global [1 x i8] zeroinitializer
-@str.6 = private global [2 x i8] c"\0A\00"
+@str.15 = private global [1 x i8] zeroinitializer
+@str.16 = private global [2 x i8] c"\0A\00"
 @1 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -29966,6 +37594,232 @@ entry:
   %m = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -29974,21 +37828,21 @@ entry:
   store i32* %x, i32** %m, align 8
   %m1 = load i32*, i32** %m, align 8
   %m2 = load i32, i32* %m1, align 4
-  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %m2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %m2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   %4 = add i32 %3, 1
   %5 = sext i32 %4 to i64
   %6 = call i8* @malloc(i64 %5)
-  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %m2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %m2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %6)
   call void @free(i8* %6)
   %m3 = load i32*, i32** %m, align 8
   store i32 7, i32* %m3, align 4
   %x4 = load i32, i32* %x, align 4
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.5, i32 0, i32 0), i32 %x4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %x4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   %9 = add i32 %8, 1
   %10 = sext i32 %9 to i64
   %11 = call i8* @malloc(i64 %10)
-  %12 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %11, i64 %10, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.5, i32 0, i32 0), i32 %x4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %12 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %11, i64 %10, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %x4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   call void @io.out(i8* %11)
   call void @free(i8* %11)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -31081,22 +38935,258 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [1 x i8] zeroinitializer
-@str.4 = private global [2 x i8] c"\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [1 x i8] zeroinitializer
+@str.14 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -31777,6 +39867,232 @@ entry:
   %x = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -31784,11 +40100,11 @@ entry:
   store i32 5, i32* %x, align 4
   call void @main.bump(i32* %x)
   %x1 = load i32, i32* %x, align 4
-  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %x1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %x1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   %4 = add i32 %3, 1
   %5 = sext i32 %4 to i64
   %6 = call i8* @malloc(i64 %5)
-  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %x1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %x1, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %6)
   call void @free(i8* %6)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -32893,72 +41209,308 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [1 x i8] zeroinitializer
-@str.4 = private global [2 x i8] c"\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [1 x i8] zeroinitializer
+@str.14 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.5 = private global [1 x i8] zeroinitializer
-@str.6 = private global [2 x i8] c"\0A\00"
+@str.15 = private global [1 x i8] zeroinitializer
+@str.16 = private global [2 x i8] c"\0A\00"
 @1 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.7 = private global [1 x i8] zeroinitializer
-@str.8 = private global [2 x i8] c"\0A\00"
+@str.17 = private global [1 x i8] zeroinitializer
+@str.18 = private global [2 x i8] c"\0A\00"
 @2 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
 @3 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @4 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.9 = private global [1 x i8] zeroinitializer
-@str.10 = private global [2 x i8] c"\0A\00"
+@str.19 = private global [1 x i8] zeroinitializer
+@str.20 = private global [2 x i8] c"\0A\00"
 @5 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
 @6 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @7 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.11 = private global [1 x i8] zeroinitializer
-@str.12 = private global [2 x i8] c"\0A\00"
+@str.21 = private global [1 x i8] zeroinitializer
+@str.22 = private global [2 x i8] c"\0A\00"
 @8 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
 @9 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @10 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.13 = private global [1 x i8] zeroinitializer
-@str.14 = private global [2 x i8] c"\0A\00"
+@str.23 = private global [1 x i8] zeroinitializer
+@str.24 = private global [2 x i8] c"\0A\00"
 @11 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
 @12 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @13 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.15 = private global [1 x i8] zeroinitializer
-@str.16 = private global [2 x i8] c"\0A\00"
+@str.25 = private global [1 x i8] zeroinitializer
+@str.26 = private global [2 x i8] c"\0A\00"
 @14 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.17 = private global [1 x i8] zeroinitializer
-@str.18 = private global [2 x i8] c"\0A\00"
+@str.27 = private global [1 x i8] zeroinitializer
+@str.28 = private global [2 x i8] c"\0A\00"
 @15 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.19 = private global [1 x i8] zeroinitializer
-@str.20 = private global [2 x i8] c"\0A\00"
+@str.29 = private global [1 x i8] zeroinitializer
+@str.30 = private global [2 x i8] c"\0A\00"
 @16 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.21 = private global [1 x i8] zeroinitializer
-@str.22 = private global [2 x i8] c"\0A\00"
+@str.31 = private global [1 x i8] zeroinitializer
+@str.32 = private global [2 x i8] c"\0A\00"
 @17 = private unnamed_addr constant [9 x i8] c"%s%lld%s\00", align 1
-@str.23 = private global [1 x i8] zeroinitializer
-@str.24 = private global [2 x i8] c"\0A\00"
+@str.33 = private global [1 x i8] zeroinitializer
+@str.34 = private global [2 x i8] c"\0A\00"
 @18 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
 @19 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @20 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.25 = private global [1 x i8] zeroinitializer
-@str.26 = private global [2 x i8] c"\0A\00"
+@str.35 = private global [1 x i8] zeroinitializer
+@str.36 = private global [2 x i8] c"\0A\00"
 @21 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
 @22 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @23 = private unnamed_addr constant [6 x i8] c"False\00", align 1
-@str.27 = private global [1 x i8] zeroinitializer
-@str.28 = private global [2 x i8] c"\0A\00"
+@str.37 = private global [1 x i8] zeroinitializer
+@str.38 = private global [2 x i8] c"\0A\00"
 @24 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
 @25 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @26 = private unnamed_addr constant [6 x i8] c"False\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -33642,6 +42194,232 @@ entry:
   %b = alloca i1*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -33651,105 +42429,105 @@ entry:
   %r1 = load i32*, i32** %r, align 8
   %r2 = load i32, i32* %r1, align 4
   %3 = sdiv i32 %r2, 6
-  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %3, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %3, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   %5 = add i32 %4, 1
   %6 = sext i32 %5 to i64
   %7 = call i8* @malloc(i64 %6)
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %3, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %3, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %7)
   call void @free(i8* %7)
   %r3 = load i32*, i32** %r, align 8
   %r4 = load i32, i32* %r3, align 4
   %9 = srem i32 %r4, 6
-  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.5, i32 0, i32 0), i32 %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   %11 = add i32 %10, 1
   %12 = sext i32 %11 to i64
   %13 = call i8* @malloc(i64 %12)
-  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.5, i32 0, i32 0), i32 %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0))
+  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   call void @io.out(i8* %13)
   call void @free(i8* %13)
   %r5 = load i32*, i32** %r, align 8
   %r6 = load i32, i32* %r5, align 4
   %15 = icmp ne i32 %r6, 20
   %16 = select i1 %15, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @4, i32 0, i32 0)
-  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.7, i32 0, i32 0), i8* %16, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
+  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.17, i32 0, i32 0), i8* %16, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
   %18 = add i32 %17, 1
   %19 = sext i32 %18 to i64
   %20 = call i8* @malloc(i64 %19)
-  %21 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %20, i64 %19, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.7, i32 0, i32 0), i8* %16, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.8, i32 0, i32 0))
+  %21 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %20, i64 %19, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.17, i32 0, i32 0), i8* %16, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
   call void @io.out(i8* %20)
   call void @free(i8* %20)
   %r7 = load i32*, i32** %r, align 8
   %r8 = load i32, i32* %r7, align 4
   %22 = icmp slt i32 %r8, 25
   %23 = select i1 %22, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @7, i32 0, i32 0)
-  %24 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.9, i32 0, i32 0), i8* %23, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.10, i32 0, i32 0))
+  %24 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.19, i32 0, i32 0), i8* %23, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
   %25 = add i32 %24, 1
   %26 = sext i32 %25 to i64
   %27 = call i8* @malloc(i64 %26)
-  %28 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %27, i64 %26, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.9, i32 0, i32 0), i8* %23, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.10, i32 0, i32 0))
+  %28 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %27, i64 %26, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.19, i32 0, i32 0), i8* %23, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
   call void @io.out(i8* %27)
   call void @free(i8* %27)
   %r9 = load i32*, i32** %r, align 8
   %r10 = load i32, i32* %r9, align 4
   %29 = icmp sle i32 %r10, 20
   %30 = select i1 %29, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @9, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @10, i32 0, i32 0)
-  %31 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.11, i32 0, i32 0), i8* %30, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.12, i32 0, i32 0))
+  %31 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.21, i32 0, i32 0), i8* %30, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.22, i32 0, i32 0))
   %32 = add i32 %31, 1
   %33 = sext i32 %32 to i64
   %34 = call i8* @malloc(i64 %33)
-  %35 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %34, i64 %33, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.11, i32 0, i32 0), i8* %30, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.12, i32 0, i32 0))
+  %35 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %34, i64 %33, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.21, i32 0, i32 0), i8* %30, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.22, i32 0, i32 0))
   call void @io.out(i8* %34)
   call void @free(i8* %34)
   %r11 = load i32*, i32** %r, align 8
   %r12 = load i32, i32* %r11, align 4
   %36 = icmp sge i32 %r12, 21
   %37 = select i1 %36, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @12, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @13, i32 0, i32 0)
-  %38 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i8* %37, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
+  %38 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0), i8* %37, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.24, i32 0, i32 0))
   %39 = add i32 %38, 1
   %40 = sext i32 %39 to i64
   %41 = call i8* @malloc(i64 %40)
-  %42 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %41, i64 %40, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i8* %37, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
+  %42 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %41, i64 %40, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0), i8* %37, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.24, i32 0, i32 0))
   call void @io.out(i8* %41)
   call void @free(i8* %41)
   %r13 = load i32*, i32** %r, align 8
   %r14 = load i32, i32* %r13, align 4
   %43 = or i32 %r14, 3
-  %44 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @14, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %43, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
+  %44 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @14, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.25, i32 0, i32 0), i32 %43, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.26, i32 0, i32 0))
   %45 = add i32 %44, 1
   %46 = sext i32 %45 to i64
   %47 = call i8* @malloc(i64 %46)
-  %48 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %47, i64 %46, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @14, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %43, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
+  %48 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %47, i64 %46, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @14, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.25, i32 0, i32 0), i32 %43, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.26, i32 0, i32 0))
   call void @io.out(i8* %47)
   call void @free(i8* %47)
   %r15 = load i32*, i32** %r, align 8
   %r16 = load i32, i32* %r15, align 4
   %49 = xor i32 %r16, 4
-  %50 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @15, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.17, i32 0, i32 0), i32 %49, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
+  %50 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @15, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.27, i32 0, i32 0), i32 %49, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.28, i32 0, i32 0))
   %51 = add i32 %50, 1
   %52 = sext i32 %51 to i64
   %53 = call i8* @malloc(i64 %52)
-  %54 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %53, i64 %52, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @15, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.17, i32 0, i32 0), i32 %49, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
+  %54 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %53, i64 %52, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @15, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.27, i32 0, i32 0), i32 %49, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.28, i32 0, i32 0))
   call void @io.out(i8* %53)
   call void @free(i8* %53)
   %r17 = load i32*, i32** %r, align 8
   %r18 = load i32, i32* %r17, align 4
   %55 = ashr i32 %r18, 2
-  %56 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @16, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.19, i32 0, i32 0), i32 %55, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
+  %56 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @16, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.29, i32 0, i32 0), i32 %55, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.30, i32 0, i32 0))
   %57 = add i32 %56, 1
   %58 = sext i32 %57 to i64
   %59 = call i8* @malloc(i64 %58)
-  %60 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %59, i64 %58, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @16, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.19, i32 0, i32 0), i32 %55, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
+  %60 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %59, i64 %58, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @16, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.29, i32 0, i32 0), i32 %55, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.30, i32 0, i32 0))
   call void @io.out(i8* %59)
   call void @free(i8* %59)
   %r19 = load i32*, i32** %r, align 8
   %r20 = load i32, i32* %r19, align 4
   %61 = sext i32 %r20 to i64
-  %62 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @17, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.21, i32 0, i32 0), i64 %61, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.22, i32 0, i32 0))
+  %62 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @17, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.31, i32 0, i32 0), i64 %61, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.32, i32 0, i32 0))
   %63 = add i32 %62, 1
   %64 = sext i32 %63 to i64
   %65 = call i8* @malloc(i64 %64)
-  %66 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %65, i64 %64, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @17, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.21, i32 0, i32 0), i64 %61, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.22, i32 0, i32 0))
+  %66 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %65, i64 %64, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @17, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.31, i32 0, i32 0), i64 %61, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.32, i32 0, i32 0))
   call void @io.out(i8* %65)
   call void @free(i8* %65)
   store i1 true, i1* %flag, align 1
@@ -33758,33 +42536,33 @@ entry:
   %b22 = load i1, i1* %b21, align 1
   %67 = and i1 %b22, false
   %68 = select i1 %67, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @19, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @20, i32 0, i32 0)
-  %69 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @18, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0), i8* %68, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.24, i32 0, i32 0))
+  %69 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @18, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.33, i32 0, i32 0), i8* %68, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.34, i32 0, i32 0))
   %70 = add i32 %69, 1
   %71 = sext i32 %70 to i64
   %72 = call i8* @malloc(i64 %71)
-  %73 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %72, i64 %71, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @18, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0), i8* %68, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.24, i32 0, i32 0))
+  %73 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %72, i64 %71, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @18, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.33, i32 0, i32 0), i8* %68, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.34, i32 0, i32 0))
   call void @io.out(i8* %72)
   call void @free(i8* %72)
   %b23 = load i1*, i1** %b, align 8
   %b24 = load i1, i1* %b23, align 1
   %74 = or i1 %b24, false
   %75 = select i1 %74, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @22, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @23, i32 0, i32 0)
-  %76 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @21, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.25, i32 0, i32 0), i8* %75, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.26, i32 0, i32 0))
+  %76 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @21, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.35, i32 0, i32 0), i8* %75, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.36, i32 0, i32 0))
   %77 = add i32 %76, 1
   %78 = sext i32 %77 to i64
   %79 = call i8* @malloc(i64 %78)
-  %80 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %79, i64 %78, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @21, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.25, i32 0, i32 0), i8* %75, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.26, i32 0, i32 0))
+  %80 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %79, i64 %78, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @21, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.35, i32 0, i32 0), i8* %75, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.36, i32 0, i32 0))
   call void @io.out(i8* %79)
   call void @free(i8* %79)
   %b25 = load i1*, i1** %b, align 8
   %b26 = load i1, i1* %b25, align 1
   %81 = xor i1 %b26, true
   %82 = select i1 %81, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @25, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @26, i32 0, i32 0)
-  %83 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @24, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.27, i32 0, i32 0), i8* %82, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.28, i32 0, i32 0))
+  %83 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @24, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.37, i32 0, i32 0), i8* %82, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.38, i32 0, i32 0))
   %84 = add i32 %83, 1
   %85 = sext i32 %84 to i64
   %86 = call i8* @malloc(i64 %85)
-  %87 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %86, i64 %85, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @24, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.27, i32 0, i32 0), i8* %82, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.28, i32 0, i32 0))
+  %87 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %86, i64 %85, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @24, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.37, i32 0, i32 0), i8* %82, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.38, i32 0, i32 0))
   call void @io.out(i8* %86)
   call void @free(i8* %86)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -34877,26 +43655,262 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [1 x i8] zeroinitializer
-@str.4 = private global [2 x i8] c" \00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [1 x i8] zeroinitializer
+@str.14 = private global [2 x i8] c" \00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
-@str.5 = private global [1 x i8] zeroinitializer
-@str.6 = private global [2 x i8] c" \00"
-@str.7 = private global [2 x i8] c"\0A\00"
+@str.15 = private global [1 x i8] zeroinitializer
+@str.16 = private global [2 x i8] c" \00"
+@str.17 = private global [2 x i8] c"\0A\00"
 @1 = private unnamed_addr constant [11 x i8] c"%s%d%s%d%s\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -35579,6 +44593,232 @@ entry:
   %cur = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -35589,11 +44829,11 @@ entry:
   %cur1 = load i32*, i32** %cur, align 8
   store i32 99, i32* %cur1, align 4
   %x2 = load i32, i32* %x, align 4
-  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %x2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %3 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %x2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   %4 = add i32 %3, 1
   %5 = sext i32 %4 to i64
   %6 = call i8* @malloc(i64 %5)
-  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %x2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0))
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %6, i64 %5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i32 %x2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0))
   call void @io.out(i8* %6)
   call void @free(i8* %6)
   store i32* %y, i32** %cur, align 8
@@ -35601,11 +44841,11 @@ entry:
   store i32 88, i32* %cur3, align 4
   %x4 = load i32, i32* %x, align 4
   %y5 = load i32, i32* %y, align 4
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.5, i32 0, i32 0), i32 %x4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0), i32 %y5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.7, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %x4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0), i32 %y5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.17, i32 0, i32 0))
   %9 = add i32 %8, 1
   %10 = sext i32 %9 to i64
   %11 = call i8* @malloc(i64 %10)
-  %12 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %11, i64 %10, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.5, i32 0, i32 0), i32 %x4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.6, i32 0, i32 0), i32 %y5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.7, i32 0, i32 0))
+  %12 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %11, i64 %10, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %x4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0), i32 %y5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.17, i32 0, i32 0))
   call void @io.out(i8* %11)
   call void @free(i8* %11)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
@@ -36699,27 +45939,263 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.CHAR_BIT = global i32 0
+@cstd.SCHAR_MIN = global i32 0
+@cstd.SCHAR_MAX = global i32 0
+@cstd.UCHAR_MAX = global i32 0
+@cstd.CHAR_MIN = global i32 0
+@cstd.CHAR_MAX = global i32 0
+@cstd.SHRT_MIN = global i32 0
+@cstd.SHRT_MAX = global i32 0
+@cstd.USHRT_MAX = global i32 0
+@cstd.INT_MIN = global i32 0
+@cstd.INT_MAX = global i32 0
+@cstd.UINT_MAX = global i32 0
+@cstd.LONG_MIN = global i64 0
+@cstd.LONG_MAX = global i64 0
+@cstd.ULONG_MAX = global i64 0
+@cstd.LLONG_MIN = global i64 0
+@cstd.LLONG_MAX = global i64 0
+@cstd.ULLONG_MAX = global i64 0
+@cstd.PATH_MAX = global i32 0
+@cstd.FLT_RADIX = global i32 0
+@cstd.FLT_MANT_DIG = global i32 0
+@cstd.DBL_MANT_DIG = global i32 0
+@cstd.FLT_DIG = global i32 0
+@cstd.DBL_DIG = global i32 0
+@cstd.FLT_MIN_EXP = global i32 0
+@cstd.DBL_MIN_EXP = global i32 0
+@cstd.FLT_MAX_EXP = global i32 0
+@cstd.DBL_MAX_EXP = global i32 0
+@cstd.FLT_EPSILON = global float 0.000000e+00
+@cstd.DBL_EPSILON = global double 0.000000e+00
+@cstd.FLT_MIN = global float 0.000000e+00
+@cstd.DBL_MIN = global double 0.000000e+00
+@cstd.FLT_MAX = global float 0.000000e+00
+@cstd.DBL_MAX = global double 0.000000e+00
+@cstd.EPERM = global i32 0
+@cstd.ENOENT = global i32 0
+@cstd.ESRCH = global i32 0
+@cstd.EINTR = global i32 0
+@cstd.EIO = global i32 0
+@cstd.ENXIO = global i32 0
+@cstd.E2BIG = global i32 0
+@cstd.ENOEXEC = global i32 0
+@cstd.EBADF = global i32 0
+@cstd.ECHILD = global i32 0
+@cstd.ENOMEM = global i32 0
+@cstd.EACCES = global i32 0
+@cstd.EFAULT = global i32 0
+@cstd.EBUSY = global i32 0
+@cstd.EEXIST = global i32 0
+@cstd.EXDEV = global i32 0
+@cstd.ENODEV = global i32 0
+@cstd.ENOTDIR = global i32 0
+@cstd.EISDIR = global i32 0
+@cstd.EINVAL = global i32 0
+@cstd.ENFILE = global i32 0
+@cstd.EMFILE = global i32 0
+@cstd.ENOTTY = global i32 0
+@cstd.EFBIG = global i32 0
+@cstd.ENOSPC = global i32 0
+@cstd.ESPIPE = global i32 0
+@cstd.EROFS = global i32 0
+@cstd.EMLINK = global i32 0
+@cstd.EPIPE = global i32 0
+@cstd.EDOM = global i32 0
+@cstd.ERANGE = global i32 0
+@cstd.EAGAIN = global i32 0
+@cstd.EDEADLK = global i32 0
+@cstd.ENAMETOOLONG = global i32 0
+@cstd.ENOSYS = global i32 0
+@cstd.ENOTEMPTY = global i32 0
+@cstd.ELOOP = global i32 0
+@cstd.EADDRINUSE = global i32 0
+@cstd.EADDRNOTAVAIL = global i32 0
+@cstd.ENETUNREACH = global i32 0
+@cstd.ECONNRESET = global i32 0
+@cstd.ETIMEDOUT = global i32 0
+@cstd.ECONNREFUSED = global i32 0
+@cstd.EHOSTUNREACH = global i32 0
+@cstd.EXIT_SUCCESS = global i32 0
+@cstd.EXIT_FAILURE = global i32 0
+@cstd.RAND_MAX = global i32 0
+@cstd.SEEK_SET = global i32 0
+@cstd.SEEK_CUR = global i32 0
+@cstd.SEEK_END = global i32 0
+@cstd.EOF = global i32 0
+@cstd.BUFSIZ = global i32 0
+@cstd.PI = global double 0.000000e+00
+@cstd.E = global double 0.000000e+00
+@cstd.CLOCK_REALTIME = global i32 0
+@cstd.CLOCK_MONOTONIC = global i32 0
+@cstd.LC_ALL = global i32 0
+@cstd.LC_COLLATE = global i32 0
+@cstd.LC_CTYPE = global i32 0
+@cstd.LC_MONETARY = global i32 0
+@cstd.LC_NUMERIC = global i32 0
+@cstd.LC_TIME = global i32 0
+@cstd.SIGINT = global i32 0
+@cstd.SIGILL = global i32 0
+@cstd.SIGABRT = global i32 0
+@cstd.SIGFPE = global i32 0
+@cstd.SIGSEGV = global i32 0
+@cstd.SIGTERM = global i32 0
+@cstd.SIGHUP = global i32 0
+@cstd.SIGQUIT = global i32 0
+@cstd.SIGTRAP = global i32 0
+@cstd.SIGKILL = global i32 0
+@cstd.SIGPIPE = global i32 0
+@cstd.SIGALRM = global i32 0
+@cstd.SIGBUS = global i32 0
+@cstd.SIGUSR1 = global i32 0
+@cstd.SIGUSR2 = global i32 0
+@cstd.SIGCHLD = global i32 0
+@cstd.SIGCONT = global i32 0
+@cstd.SIGSTOP = global i32 0
+@cstd.SIGTSTP = global i32 0
+@cstd.SIGWINCH = global i32 0
+@cstd.WEOF = global i32 0
+@cstd.F_OK = global i32 0
+@cstd.X_OK = global i32 0
+@cstd.W_OK = global i32 0
+@cstd.R_OK = global i32 0
+@cstd.STDIN_FILENO = global i32 0
+@cstd.STDOUT_FILENO = global i32 0
+@cstd.STDERR_FILENO = global i32 0
+@cstd.O_RDONLY = global i32 0
+@cstd.O_WRONLY = global i32 0
+@cstd.O_RDWR = global i32 0
+@cstd.O_CREAT = global i32 0
+@cstd.O_EXCL = global i32 0
+@cstd.O_TRUNC = global i32 0
+@cstd.O_APPEND = global i32 0
+@cstd.O_NONBLOCK = global i32 0
+@cstd.O_DIRECTORY = global i32 0
+@cstd.O_CLOEXEC = global i32 0
+@cstd.AT_FDCWD = global i32 0
+@cstd.F_DUPFD = global i32 0
+@cstd.F_GETFD = global i32 0
+@cstd.F_SETFD = global i32 0
+@cstd.F_GETFL = global i32 0
+@cstd.F_SETFL = global i32 0
+@cstd.FD_CLOEXEC = global i32 0
+@cstd.S_IFMT = global i32 0
+@cstd.S_IFSOCK = global i32 0
+@cstd.S_IFLNK = global i32 0
+@cstd.S_IFREG = global i32 0
+@cstd.S_IFBLK = global i32 0
+@cstd.S_IFDIR = global i32 0
+@cstd.S_IFCHR = global i32 0
+@cstd.S_IFIFO = global i32 0
+@cstd.S_IRWXU = global i32 0
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
+@cstd.S_IXUSR = global i32 0
+@cstd.S_IRWXG = global i32 0
+@cstd.S_IRWXO = global i32 0
+@cstd.DT_UNKNOWN = global i8 0
+@cstd.DT_FIFO = global i8 0
+@cstd.DT_CHR = global i8 0
+@cstd.DT_DIR = global i8 0
+@cstd.DT_BLK = global i8 0
+@cstd.DT_REG = global i8 0
+@cstd.DT_LNK = global i8 0
+@cstd.DT_SOCK = global i8 0
+@cstd.AF_UNSPEC = global i32 0
+@cstd.AF_UNIX = global i32 0
+@cstd.AF_INET = global i32 0
+@cstd.AF_INET6 = global i32 0
+@cstd.SOCK_STREAM = global i32 0
+@cstd.SOCK_DGRAM = global i32 0
+@cstd.SOCK_RAW = global i32 0
+@cstd.SOL_SOCKET = global i32 0
+@cstd.SO_REUSEADDR = global i32 0
+@cstd.SO_KEEPALIVE = global i32 0
+@cstd.SO_RCVTIMEO = global i32 0
+@cstd.SO_SNDTIMEO = global i32 0
+@cstd.IPPROTO_TCP = global i32 0
+@cstd.IPPROTO_UDP = global i32 0
+@cstd.SHUT_RD = global i32 0
+@cstd.SHUT_WR = global i32 0
+@cstd.SHUT_RDWR = global i32 0
+@cstd.POLLIN = global i16 0
+@cstd.POLLOUT = global i16 0
+@cstd.POLLERR = global i16 0
+@cstd.POLLHUP = global i16 0
+@cstd.POLLNVAL = global i16 0
+@cstd.INADDR_ANY = global i32 0
+@cstd.INADDR_LOOPBACK = global i32 0
+@cstd.AI_PASSIVE = global i32 0
+@cstd.AI_CANONNAME = global i32 0
+@cstd.AI_NUMERICHOST = global i32 0
+@cstd.AI_NUMERICSERV = global i32 0
+@cstd.NI_NUMERICHOST = global i32 0
+@cstd.NI_NUMERICSERV = global i32 0
+@cstd.PTHREAD_CREATE_JOINABLE = global i32 0
+@cstd.PTHREAD_CREATE_DETACHED = global i32 0
+@cstd.PTHREAD_MUTEX_NORMAL = global i32 0
+@cstd.PTHREAD_MUTEX_RECURSIVE = global i32 0
+@cstd.RTLD_LAZY = global i32 0
+@cstd.RTLD_NOW = global i32 0
+@cstd.RTLD_GLOBAL = global i32 0
+@cstd.RTLD_LOCAL = global i32 0
+@cstd.PROT_NONE = global i32 0
+@cstd.PROT_READ = global i32 0
+@cstd.PROT_WRITE = global i32 0
+@cstd.PROT_EXEC = global i32 0
+@cstd.MAP_SHARED = global i32 0
+@cstd.MAP_PRIVATE = global i32 0
+@cstd.MAP_FIXED = global i32 0
+@cstd.MAP_ANON = global i32 0
+@cstd.MAP_ANONYMOUS = global i32 0
+@cstd.WNOHANG = global i32 0
+@cstd.WUNTRACED = global i32 0
+@cstd.WCONTINUED = global i32 0
+@io.reset = global i8* null
+@io.bold = global i8* null
+@io.dim = global i8* null
+@io.red = global i8* null
+@io.green = global i8* null
+@io.yellow = global i8* null
+@io.blue = global i8* null
+@io.mag = global i8* null
+@io.cyan = global i8* null
+@io.white = global i8* null
+@PTHREAD_T_BYTES = global i32 0
+@PTHREAD_MUTEX_BYTES = global i32 0
+@PTHREAD_COND_BYTES = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
-@str.3 = private global [1 x i8] zeroinitializer
-@str.4 = private global [2 x i8] c" \00"
-@str.5 = private global [2 x i8] c"\0A\00"
+@str.3 = private global [5 x i8] c"\1B[0m\00"
+@str.4 = private global [5 x i8] c"\1B[1m\00"
+@str.5 = private global [5 x i8] c"\1B[2m\00"
+@str.6 = private global [6 x i8] c"\1B[31m\00"
+@str.7 = private global [6 x i8] c"\1B[32m\00"
+@str.8 = private global [6 x i8] c"\1B[33m\00"
+@str.9 = private global [6 x i8] c"\1B[34m\00"
+@str.10 = private global [6 x i8] c"\1B[35m\00"
+@str.11 = private global [6 x i8] c"\1B[36m\00"
+@str.12 = private global [6 x i8] c"\1B[37m\00"
+@str.13 = private global [1 x i8] zeroinitializer
+@str.14 = private global [2 x i8] c" \00"
+@str.15 = private global [2 x i8] c"\0A\00"
 @0 = private unnamed_addr constant [11 x i8] c"%s%s%s%s%s\00", align 1
 @1 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @2 = private unnamed_addr constant [6 x i8] c"False\00", align 1
 @3 = private unnamed_addr constant [5 x i8] c"True\00", align 1
 @4 = private unnamed_addr constant [6 x i8] c"False\00", align 1
 
-declare i32 @dprintf(i32, i8*, ...)
+declare i64 @strlen(i8*)
+
+declare i8* @memcpy(i8*, i8*, i64)
 
 declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
-declare i64 @strlen(i8*)
-
-declare i8* @memcpy(i8*, i8*, i64)
+declare i32 @dprintf(i32, i8*, ...)
 
 define void @String.grow(%String* %0, %Heap* %1, i32 %2) {
 entry:
@@ -37401,6 +46877,232 @@ entry:
   %b = alloca %N, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 8, i32* @cstd.CHAR_BIT, align 4
+  store i32 -128, i32* @cstd.SCHAR_MIN, align 4
+  store i32 127, i32* @cstd.SCHAR_MAX, align 4
+  store i32 255, i32* @cstd.UCHAR_MAX, align 4
+  store i32 -128, i32* @cstd.CHAR_MIN, align 4
+  store i32 127, i32* @cstd.CHAR_MAX, align 4
+  store i32 -32768, i32* @cstd.SHRT_MIN, align 4
+  store i32 32767, i32* @cstd.SHRT_MAX, align 4
+  store i32 65535, i32* @cstd.USHRT_MAX, align 4
+  store i32 -2147483648, i32* @cstd.INT_MIN, align 4
+  store i32 2147483647, i32* @cstd.INT_MAX, align 4
+  store i32 -1, i32* @cstd.UINT_MAX, align 4
+  store i64 -9223372036854775807, i64* @cstd.LONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULONG_MAX, align 8
+  store i64 -9223372036854775807, i64* @cstd.LLONG_MIN, align 8
+  store i64 9223372036854775807, i64* @cstd.LLONG_MAX, align 8
+  store i64 -1, i64* @cstd.ULLONG_MAX, align 8
+  store i32 4096, i32* @cstd.PATH_MAX, align 4
+  store i32 2, i32* @cstd.FLT_RADIX, align 4
+  store i32 24, i32* @cstd.FLT_MANT_DIG, align 4
+  store i32 53, i32* @cstd.DBL_MANT_DIG, align 4
+  store i32 6, i32* @cstd.FLT_DIG, align 4
+  store i32 15, i32* @cstd.DBL_DIG, align 4
+  store i32 -125, i32* @cstd.FLT_MIN_EXP, align 4
+  store i32 -1021, i32* @cstd.DBL_MIN_EXP, align 4
+  store i32 128, i32* @cstd.FLT_MAX_EXP, align 4
+  store i32 1024, i32* @cstd.DBL_MAX_EXP, align 4
+  store float 0x3E80000000000000, float* @cstd.FLT_EPSILON, align 4
+  store double 0x3CB0000000000000, double* @cstd.DBL_EPSILON, align 8
+  store float 0x3810000000000000, float* @cstd.FLT_MIN, align 4
+  store double 0x10000000000000, double* @cstd.DBL_MIN, align 8
+  store float 0x47EFFFFFE0000000, float* @cstd.FLT_MAX, align 4
+  store double 0x7FEFFFFFFFFFFFFF, double* @cstd.DBL_MAX, align 8
+  store i32 1, i32* @cstd.EPERM, align 4
+  store i32 2, i32* @cstd.ENOENT, align 4
+  store i32 3, i32* @cstd.ESRCH, align 4
+  store i32 4, i32* @cstd.EINTR, align 4
+  store i32 5, i32* @cstd.EIO, align 4
+  store i32 6, i32* @cstd.ENXIO, align 4
+  store i32 7, i32* @cstd.E2BIG, align 4
+  store i32 8, i32* @cstd.ENOEXEC, align 4
+  store i32 9, i32* @cstd.EBADF, align 4
+  store i32 10, i32* @cstd.ECHILD, align 4
+  store i32 12, i32* @cstd.ENOMEM, align 4
+  store i32 13, i32* @cstd.EACCES, align 4
+  store i32 14, i32* @cstd.EFAULT, align 4
+  store i32 16, i32* @cstd.EBUSY, align 4
+  store i32 17, i32* @cstd.EEXIST, align 4
+  store i32 18, i32* @cstd.EXDEV, align 4
+  store i32 19, i32* @cstd.ENODEV, align 4
+  store i32 20, i32* @cstd.ENOTDIR, align 4
+  store i32 21, i32* @cstd.EISDIR, align 4
+  store i32 22, i32* @cstd.EINVAL, align 4
+  store i32 23, i32* @cstd.ENFILE, align 4
+  store i32 24, i32* @cstd.EMFILE, align 4
+  store i32 25, i32* @cstd.ENOTTY, align 4
+  store i32 27, i32* @cstd.EFBIG, align 4
+  store i32 28, i32* @cstd.ENOSPC, align 4
+  store i32 29, i32* @cstd.ESPIPE, align 4
+  store i32 30, i32* @cstd.EROFS, align 4
+  store i32 31, i32* @cstd.EMLINK, align 4
+  store i32 32, i32* @cstd.EPIPE, align 4
+  store i32 33, i32* @cstd.EDOM, align 4
+  store i32 34, i32* @cstd.ERANGE, align 4
+  store i32 11, i32* @cstd.EAGAIN, align 4
+  store i32 35, i32* @cstd.EDEADLK, align 4
+  store i32 36, i32* @cstd.ENAMETOOLONG, align 4
+  store i32 38, i32* @cstd.ENOSYS, align 4
+  store i32 39, i32* @cstd.ENOTEMPTY, align 4
+  store i32 40, i32* @cstd.ELOOP, align 4
+  store i32 98, i32* @cstd.EADDRINUSE, align 4
+  store i32 99, i32* @cstd.EADDRNOTAVAIL, align 4
+  store i32 101, i32* @cstd.ENETUNREACH, align 4
+  store i32 104, i32* @cstd.ECONNRESET, align 4
+  store i32 110, i32* @cstd.ETIMEDOUT, align 4
+  store i32 111, i32* @cstd.ECONNREFUSED, align 4
+  store i32 113, i32* @cstd.EHOSTUNREACH, align 4
+  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
+  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
+  store i32 2147483647, i32* @cstd.RAND_MAX, align 4
+  store i32 0, i32* @cstd.SEEK_SET, align 4
+  store i32 1, i32* @cstd.SEEK_CUR, align 4
+  store i32 2, i32* @cstd.SEEK_END, align 4
+  store i32 -1, i32* @cstd.EOF, align 4
+  store i32 8192, i32* @cstd.BUFSIZ, align 4
+  store double 0x400921FB54442D18, double* @cstd.PI, align 8
+  store double 0x4005BF0A8B145769, double* @cstd.E, align 8
+  store i32 0, i32* @cstd.CLOCK_REALTIME, align 4
+  store i32 1, i32* @cstd.CLOCK_MONOTONIC, align 4
+  store i32 0, i32* @cstd.LC_ALL, align 4
+  store i32 1, i32* @cstd.LC_COLLATE, align 4
+  store i32 2, i32* @cstd.LC_CTYPE, align 4
+  store i32 3, i32* @cstd.LC_MONETARY, align 4
+  store i32 4, i32* @cstd.LC_NUMERIC, align 4
+  store i32 5, i32* @cstd.LC_TIME, align 4
+  store i32 2, i32* @cstd.SIGINT, align 4
+  store i32 4, i32* @cstd.SIGILL, align 4
+  store i32 6, i32* @cstd.SIGABRT, align 4
+  store i32 8, i32* @cstd.SIGFPE, align 4
+  store i32 11, i32* @cstd.SIGSEGV, align 4
+  store i32 15, i32* @cstd.SIGTERM, align 4
+  store i32 1, i32* @cstd.SIGHUP, align 4
+  store i32 3, i32* @cstd.SIGQUIT, align 4
+  store i32 5, i32* @cstd.SIGTRAP, align 4
+  store i32 9, i32* @cstd.SIGKILL, align 4
+  store i32 13, i32* @cstd.SIGPIPE, align 4
+  store i32 14, i32* @cstd.SIGALRM, align 4
+  store i32 7, i32* @cstd.SIGBUS, align 4
+  store i32 10, i32* @cstd.SIGUSR1, align 4
+  store i32 12, i32* @cstd.SIGUSR2, align 4
+  store i32 17, i32* @cstd.SIGCHLD, align 4
+  store i32 18, i32* @cstd.SIGCONT, align 4
+  store i32 19, i32* @cstd.SIGSTOP, align 4
+  store i32 20, i32* @cstd.SIGTSTP, align 4
+  store i32 28, i32* @cstd.SIGWINCH, align 4
+  store i32 -1, i32* @cstd.WEOF, align 4
+  store i32 0, i32* @cstd.F_OK, align 4
+  store i32 1, i32* @cstd.X_OK, align 4
+  store i32 2, i32* @cstd.W_OK, align 4
+  store i32 4, i32* @cstd.R_OK, align 4
+  store i32 0, i32* @cstd.STDIN_FILENO, align 4
+  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
+  store i32 2, i32* @cstd.STDERR_FILENO, align 4
+  store i32 0, i32* @cstd.O_RDONLY, align 4
+  store i32 1, i32* @cstd.O_WRONLY, align 4
+  store i32 2, i32* @cstd.O_RDWR, align 4
+  store i32 64, i32* @cstd.O_CREAT, align 4
+  store i32 128, i32* @cstd.O_EXCL, align 4
+  store i32 512, i32* @cstd.O_TRUNC, align 4
+  store i32 1024, i32* @cstd.O_APPEND, align 4
+  store i32 2048, i32* @cstd.O_NONBLOCK, align 4
+  store i32 65536, i32* @cstd.O_DIRECTORY, align 4
+  store i32 524288, i32* @cstd.O_CLOEXEC, align 4
+  store i32 -100, i32* @cstd.AT_FDCWD, align 4
+  store i32 0, i32* @cstd.F_DUPFD, align 4
+  store i32 1, i32* @cstd.F_GETFD, align 4
+  store i32 2, i32* @cstd.F_SETFD, align 4
+  store i32 3, i32* @cstd.F_GETFL, align 4
+  store i32 4, i32* @cstd.F_SETFL, align 4
+  store i32 1, i32* @cstd.FD_CLOEXEC, align 4
+  store i32 61440, i32* @cstd.S_IFMT, align 4
+  store i32 49152, i32* @cstd.S_IFSOCK, align 4
+  store i32 40960, i32* @cstd.S_IFLNK, align 4
+  store i32 32768, i32* @cstd.S_IFREG, align 4
+  store i32 24576, i32* @cstd.S_IFBLK, align 4
+  store i32 16384, i32* @cstd.S_IFDIR, align 4
+  store i32 8192, i32* @cstd.S_IFCHR, align 4
+  store i32 4096, i32* @cstd.S_IFIFO, align 4
+  store i32 448, i32* @cstd.S_IRWXU, align 4
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
+  store i32 64, i32* @cstd.S_IXUSR, align 4
+  store i32 56, i32* @cstd.S_IRWXG, align 4
+  store i32 7, i32* @cstd.S_IRWXO, align 4
+  store i8 0, i8* @cstd.DT_UNKNOWN, align 1
+  store i8 1, i8* @cstd.DT_FIFO, align 1
+  store i8 2, i8* @cstd.DT_CHR, align 1
+  store i8 4, i8* @cstd.DT_DIR, align 1
+  store i8 6, i8* @cstd.DT_BLK, align 1
+  store i8 8, i8* @cstd.DT_REG, align 1
+  store i8 10, i8* @cstd.DT_LNK, align 1
+  store i8 12, i8* @cstd.DT_SOCK, align 1
+  store i32 0, i32* @cstd.AF_UNSPEC, align 4
+  store i32 1, i32* @cstd.AF_UNIX, align 4
+  store i32 2, i32* @cstd.AF_INET, align 4
+  store i32 10, i32* @cstd.AF_INET6, align 4
+  store i32 1, i32* @cstd.SOCK_STREAM, align 4
+  store i32 2, i32* @cstd.SOCK_DGRAM, align 4
+  store i32 3, i32* @cstd.SOCK_RAW, align 4
+  store i32 1, i32* @cstd.SOL_SOCKET, align 4
+  store i32 2, i32* @cstd.SO_REUSEADDR, align 4
+  store i32 9, i32* @cstd.SO_KEEPALIVE, align 4
+  store i32 20, i32* @cstd.SO_RCVTIMEO, align 4
+  store i32 21, i32* @cstd.SO_SNDTIMEO, align 4
+  store i32 6, i32* @cstd.IPPROTO_TCP, align 4
+  store i32 17, i32* @cstd.IPPROTO_UDP, align 4
+  store i32 0, i32* @cstd.SHUT_RD, align 4
+  store i32 1, i32* @cstd.SHUT_WR, align 4
+  store i32 2, i32* @cstd.SHUT_RDWR, align 4
+  store i16 1, i16* @cstd.POLLIN, align 2
+  store i16 4, i16* @cstd.POLLOUT, align 2
+  store i16 8, i16* @cstd.POLLERR, align 2
+  store i16 16, i16* @cstd.POLLHUP, align 2
+  store i16 32, i16* @cstd.POLLNVAL, align 2
+  store i32 0, i32* @cstd.INADDR_ANY, align 4
+  store i32 2130706433, i32* @cstd.INADDR_LOOPBACK, align 4
+  store i32 1, i32* @cstd.AI_PASSIVE, align 4
+  store i32 2, i32* @cstd.AI_CANONNAME, align 4
+  store i32 4, i32* @cstd.AI_NUMERICHOST, align 4
+  store i32 1024, i32* @cstd.AI_NUMERICSERV, align 4
+  store i32 1, i32* @cstd.NI_NUMERICHOST, align 4
+  store i32 2, i32* @cstd.NI_NUMERICSERV, align 4
+  store i32 0, i32* @cstd.PTHREAD_CREATE_JOINABLE, align 4
+  store i32 1, i32* @cstd.PTHREAD_CREATE_DETACHED, align 4
+  store i32 0, i32* @cstd.PTHREAD_MUTEX_NORMAL, align 4
+  store i32 1, i32* @cstd.PTHREAD_MUTEX_RECURSIVE, align 4
+  store i32 1, i32* @cstd.RTLD_LAZY, align 4
+  store i32 2, i32* @cstd.RTLD_NOW, align 4
+  store i32 256, i32* @cstd.RTLD_GLOBAL, align 4
+  store i32 0, i32* @cstd.RTLD_LOCAL, align 4
+  store i32 0, i32* @cstd.PROT_NONE, align 4
+  store i32 1, i32* @cstd.PROT_READ, align 4
+  store i32 2, i32* @cstd.PROT_WRITE, align 4
+  store i32 4, i32* @cstd.PROT_EXEC, align 4
+  store i32 1, i32* @cstd.MAP_SHARED, align 4
+  store i32 2, i32* @cstd.MAP_PRIVATE, align 4
+  store i32 16, i32* @cstd.MAP_FIXED, align 4
+  store i32 32, i32* @cstd.MAP_ANON, align 4
+  store i32 32, i32* @cstd.MAP_ANONYMOUS, align 4
+  store i32 1, i32* @cstd.WNOHANG, align 4
+  store i32 2, i32* @cstd.WUNTRACED, align 4
+  store i32 8, i32* @cstd.WCONTINUED, align 4
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.6, i32 0, i32 0), i8** @io.red, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.7, i32 0, i32 0), i8** @io.green, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.8, i32 0, i32 0), i8** @io.yellow, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.9, i32 0, i32 0), i8** @io.blue, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
+  store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
+  store i32 8, i32* @PTHREAD_T_BYTES, align 4
+  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
+  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -37411,11 +47113,11 @@ entry:
   %4 = icmp eq %N* %a, %b
   %5 = select i1 %3, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @2, i32 0, i32 0)
   %6 = select i1 %4, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([6 x i8], [6 x i8]* @4, i32 0, i32 0)
-  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i8* %6, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0))
+  %7 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0), i8* %6, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.15, i32 0, i32 0))
   %8 = add i32 %7, 1
   %9 = sext i32 %8 to i64
   %10 = call i8* @malloc(i64 %9)
-  %11 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %10, i64 %9, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i8* %6, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0))
+  %11 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %10, i64 %9, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.14, i32 0, i32 0), i8* %6, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.15, i32 0, i32 0))
   call void @io.out(i8* %10)
   call void @free(i8* %10)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
