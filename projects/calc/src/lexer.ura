@@ -26,7 +26,7 @@ fn lex(src String) Array<Token>:
             while i < src.len() and is_digit(src[i]):
                 t.value = t.value * 10 + ((src[i] as i32) - 48)
                 i += 1
-            toks.append(t)
+            toks.push(t)
             continue
         match c:
             case '+': t.kind = Kind::ADD
@@ -35,7 +35,7 @@ fn lex(src String) Array<Token>:
             case '/': t.kind = Kind::DIV
             case '(': t.kind = Kind::LPAREN
             case ')': t.kind = Kind::RPAREN
-        toks.append(t)
+        toks.push(t)
         i += 1
     return toks
 

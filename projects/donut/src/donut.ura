@@ -26,7 +26,9 @@ fn donut():
             default: return Color::YELLOW
         return Color::YELLOW
 
-    title("a spinning donut, ctrl+c to stop")
+    title("a torus turns in the dark — ctrl+c ends the reel")
+    pool Heap = Heap::arena(65536)
+    @heap pool
     screen Grid<char>
     depth Grid<f64>
     light Grid<i32>

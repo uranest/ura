@@ -2,10 +2,8 @@
     link "opengl32"
 @elif os == "macos":
     link "OpenGL"
-@elif installed("GL"):
-    link "GL"
 @else:
-    @error "OpenGL is not installed" "sudo apt install libgl-dev"
+    link "GL"
 
 mod OpenGL:
     // ── clearing and viewport ──

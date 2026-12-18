@@ -1,7 +1,7 @@
 template<T>:
     fn closest_in(shapes &Array<T>, r &Ray, t_min f64, closest &f64, h &Hit):
         for i in Range::create(0, shapes.size()):
-            if shapes[i].intersect(r, t_min, closest, h):
+            if shapes[i].intersect(&r, t_min, closest, &h):
                 closest = h.t
 
 struct Scene:

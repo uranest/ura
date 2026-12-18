@@ -1,40 +1,45 @@
-# ura-calc
+<h1 align="center">ura calc</h1>
 
-A small calculator written in [ura](https://github.com/ura-computing/ura-lang): it reads one expression per line, prints its syntax tree and evaluates it. An empty line ends it.
+<p align="center">
+  expressions in the dark · empty line closes the page
+</p>
 
-```
-ura-calc: type an expression, an empty line quits
-> 2 * (3 + 4) - 10 / 5
-calculate expr:  2 * (3 + 4) - 10 / 5
-ast:
-op: -
-├─ op: *
-│  ├─ 2
-│  └─ op: +
-│     ├─ 3
-│     └─ 4
-└─ op: /
-   ├─ 10
-   └─ 5
-result: 12
-========================================
->
-```
-
-## Run it
+<p align="center">
+  <img src="https://img.shields.io/badge/ura-0.0.1-2F74E8" alt="ura 0.0.1">
+  <img src="https://img.shields.io/badge/deps-core-555" alt="deps">
+  <img src="https://img.shields.io/badge/specs-Promise-2F74E8" alt="Promise">
+</p>
 
 ```
-git clone https://github.com/ura-computing/ura-calc
-cd ura-calc
-ura deps install
-ura run                                    # then type an expression
-echo "2 * (3 + 4) - 10 / 5" | ura run      # or pipe it in
+┌─────────────────────────────┐
+│  ura calc                   │
+│  type an expression.        │
+│  empty line closes the page │
+└─────────────────────────────┘
+> 1+2*3
+┌ calculate  1+2*3
+│ ast
+│ op: +
+│ ├─ 1
+│ └─ op: *
+│    ├─ 2
+│    └─ 3
+└ result: 7
 ```
 
-## Files
+## Run
 
-| file | what it does |
+```
+ura install
+ura main.ura
+./main
+```
+
+## Inside
+
+| piece | what |
 |---|---|
-| `src/lexer.ura` | turns the text into tokens: numbers, `+ - * /` and parentheses |
-| `src/parser.ura` | builds the tree with `*` and `/` before `+` and `-`, prints it and evaluates it |
-| `main.ura` | reads the lines with `io::input()`; a division by zero is thrown and caught in `main` |
+| `@heap` | arena for parser nodes |
+| `Array.reserve` | room for the AST |
+| `Promise` | eval ok / fail |
+| comic panel | night-page I/O |

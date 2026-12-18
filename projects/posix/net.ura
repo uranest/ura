@@ -81,10 +81,19 @@ struct Socket:
         return Promise::ok(entries[0].revents)
 
     fn close():
-        if self.fd < 0:
+        // never close stdin/stdout/stderr; zero-init Socket is fd 0
+        if self.fd <= 2:
+            self.fd = -1
             return
         cstd::close(self.fd)
         self.fd = -1
+
+operator = (left &Socket, right &Socket):
+    // zero-init leaves fd 0 (= stdin); only close a real owned socket
+    if left.fd > 2 and left.fd != right.fd:
+        left.close()
+    left.fd = right.fd
+    right.fd = -1
 
 struct Server:
     socket Socket
@@ -123,3 +132,7 @@ struct Server:
 
     fn close():
         self.socket.close()
+
+operator = (left &Server, right &Server):
+    left.socket = right.socket
+    left.address = right.address

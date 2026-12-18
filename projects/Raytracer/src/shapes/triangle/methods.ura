@@ -26,5 +26,5 @@ fn intersect(r &Ray, t_min f64, t_max f64, h &Hit) bool:
     t f64 = edge2.dot(q) * inv_det
     if t <= t_min or t >= t_max:
         return False
-    self.set_hit(h, r, t, self.normal)
+    self.set_hit(&h, &r, t, self.normal)
     return True

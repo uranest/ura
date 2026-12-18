@@ -43,7 +43,7 @@ fn main() i32:
     header += "\n255\n"
 
     for frame in Range::create(first, FRAMES, step):
-        angle f64 = 0.6 * math::sin((frame as f64) * 2.0 * PI / (FRAMES as f64))
+        angle f64 = 0.6 * math::sin((frame as f64) * 2.0 * math::PI / (FRAMES as f64))
         camera.position = { 
             x: RADIUS * math::sin(angle), 
             y: 1.35, 
@@ -59,9 +59,9 @@ fn main() i32:
                 for s in Range::create(0, SAMPLES):
                     color += trace(&scene, camera.ray_for(x, y))
                 color = color / (SAMPLES as f64)
-                pixels.append(byte(color.x))
-                pixels.append(byte(color.y))
-                pixels.append(byte(color.z))
+                pixels.push(byte(color.x))
+                pixels.push(byte(color.y))
+                pixels.push(byte(color.z))
 
         file fs::File = fs::File::create(frame_name(frame), "w")
         file.write(header)

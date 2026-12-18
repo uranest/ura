@@ -1,34 +1,35 @@
-# ura-donut
-
-A spinning ASCII donut written in [ura](https://github.com/ura-computing/ura-lang).
+<h1 align="center">ura donut</h1>
 
 <p align="center">
-  <img src="assets/ura-donut.gif" width="760" alt="ura install, then ura run: a spinning ASCII donut in colour">
+  a torus turns in the dark · ctrl+c ends the reel
 </p>
 
-<p align="center"><a href="assets/ura-donut.mp4">video (mp4)</a></p>
+<p align="center">
+  <img src="https://img.shields.io/badge/ura-0.0.1-2F74E8" alt="ura 0.0.1">
+  <img src="https://img.shields.io/badge/deps-core%20%7C%20math%20%7C%20posix-555" alt="deps">
+</p>
 
-## Run it
+<p align="center">
+  <img src="assets/ura-donut.gif" width="560" alt="ascii torus spinning in the terminal">
+</p>
 
 ```
-git clone https://github.com/ura-computing/ura-donut
-cd ura-donut
-ura deps install
-ura run
+┌──────────────────────────────────────┐
+│  shades = ".,-~:;=!*#$@"             │
+│  @heap arena · Grid<T> · Range       │
+└──────────────────────────────────────┘
 ```
 
-## Files
+## Run
 
-| file | what it shows |
-|---|---|
-| main.ura | runs the donut, it spins until ctrl+c |
-| src/donut.ura | `template<T>: struct Grid` over `Array<T>`, `operator []`, a nested fn with `match`, `for ... in Range`, a `String` of shades, `sin` / `cos` from ura-math |
-| src/colors.ura | `enum Color` + `match` for terminal colours, `String.repeat` |
+```
+ura install
+ura main.ura
+./main
+```
 
-## Requirements
+<details>
+<summary>demo as mp4</summary>
 
-| | |
-|---|---|
-| ura | [ura-lang](https://github.com/ura-computing/ura-lang) |
-| OS | Linux, macOS |
-| dependencies | [ura-core](https://github.com/ura-computing/ura-core), [ura-math](https://github.com/ura-computing/ura-math), [ura-posix](https://github.com/ura-computing/ura-posix) 0.0.1, cloned by `ura deps install` |
+open `assets/ura-donut.mp4`
+</details>
