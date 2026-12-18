@@ -3,6 +3,7 @@ template<T>:
         data T[]
         size i32
         capacity i32
+        heap Maybe<&Heap>
 
         use "./array/methods"
 

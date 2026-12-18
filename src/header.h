@@ -273,7 +273,7 @@ enum Flag {
     NAME(ANY) NAME(VOID) NAME(FN_TYPE) \
     NAME(INT) NAME(FLOAT) \
     NAME(STRING_VALUE) \
-    NAME(REF) NAME(ADDR) NAME(POINT_TO) NAME(ZERO) \
+    NAME(REF) NAME(ADDR) NAME(POINT_TO) \
     /*  structs and enums  */ \
     NAME(STRUCT) NAME(STRUCT_CALL) NAME(STRUCT_VALUE) NAME(SPEC) NAME(SPEC_VALUE) NAME(DOT) NAME(ATTR) \
     NAME(ENUM) NAME(OWN) \
@@ -305,6 +305,7 @@ enum Flag {
     /*  directives (link, use, #macros)  */ \
     NAME(LINK) NAME(USE) \
     NAME(MACRO_IF) NAME(MACRO_ELIF) NAME(MACRO_ELSE) NAME(MACRO_ERROR) \
+    NAME(ALLOCATOR) \
     NAME(MACRO_NAME) NAME(MACRO_VERSION) NAME(MACRO_ENTRY) NAME(MACRO_SCRIPT) \
     NAME(MACRO_DEPENDENCY) \
     NAME(MACRO_URL) NAME(MACRO_PATH) NAME(MACRO_CMD) \
@@ -517,6 +518,8 @@ struct GlobalUra {
     bool colors;
     bool main_found;
     bool needs_args;
+    bool needs_alloc;
+    Node *alloc_type;
 };
 
 struct GlobalUcg {
@@ -538,6 +541,7 @@ struct GlobalUcg {
     expand(UcgError, errors);
     Ucg *argc_g;
     Ucg *argv_g;
+    Ucg *alloc_g;
 };
 
 /* ============================================================ */
@@ -632,6 +636,7 @@ bool is_overridden(Node *scope, int at);
 bool is_parent(Node *type, Node *found);
 bool llvm_is_float(Value value);
 bool macro_cond(Node *cond);
+bool name_is_array(char *name);
 bool needs_clean(Node *type);
 bool returns_ref(Node *call);
 bool same_params(Node *left, Node *right);
@@ -639,6 +644,7 @@ bool same_type(Node *left, Node *right);
 bool strchr2(char *str, int to_find);
 bool strcmp2(char *left, char *right);
 bool strncmp2(char *left, char *right, size_t count);
+bool type_is_array(Node *type);
 bool ura_use_file(char *path);
 bool ura_use_path(char *name);
 char *ast_text(void);
@@ -734,6 +740,7 @@ void remove2(char *path);
 void replace_tokens(int at, int end, Token **items, int count);
 void save(char *ext, char *text);
 void set_literal_type(Node *literal, Node *type);
+void stamp_array(Node *decl);
 void symlink2(char *src, char *dest);
 void tokenize_range(int s, int e);
 void ucg_end(Ucg *fn);
@@ -751,6 +758,7 @@ void write_file(char *path, char *text);
 void write_lock(char *name, char *line);
 bool assert_access(Node *node);
 bool assert_address(Node *node);
+bool assert_allocator(Node *expr);
 bool assert_attr(Node *decl, Token *name, Node *attr);
 bool assert_call(Node *node, Node *scope);
 bool assert_case(Node *node, Node *spec, bool is_match);
