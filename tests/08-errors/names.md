@@ -50,6 +50,9 @@
 - 132 — cast: casting a scalar to a struct
 - 133 — nullable: comparing a never-null value to null is rejected
 - 134 — nullable: a char[] (C string) can be null, an i32 can't
+- 135 — struct: a program struct can't reuse a core name
+- 136 — name: a spec can't reuse a core struct name
+- 137 — name: an enum can't reuse a core struct name
 
 ---
 
@@ -1022,6 +1025,48 @@ fn main() i32:
     if x == null:
         io::out("x is null\n")
     n i32 = null
+    return 0
+```
+
+---
+
+## 135 — struct: a program struct can't reuse a core name
+
+```ura
+// error: struct 'String' is already declared, on line 2
+use "@/core"
+struct String:
+    n i32
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 136 — name: a spec can't reuse a core struct name
+
+```ura
+// error: 'String' is already declared, on line 2
+use "@/core"
+spec String:
+    empty()
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 137 — name: an enum can't reuse a core struct name
+
+```ura
+// error: 'String' is already declared, on line 2
+use "@/core"
+enum String:
+    A, B
+
+fn main() i32:
     return 0
 ```
 

@@ -677,3 +677,51 @@ aborting due to 3 errors
 1
 ```
 
+## 135 — struct: a program struct can't reuse a core name
+
+```stdout
+```
+```stderr
+error: struct 'String' is already declared, on line 2
+at test.ura:3:1
+  |
+3 | struct String:
+  | ^^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 136 — name: a spec can't reuse a core struct name
+
+```stdout
+```
+```stderr
+error: 'String' is already declared, on line 2
+at test.ura:3:1
+  |
+3 | spec String:
+  | ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 137 — name: an enum can't reuse a core struct name
+
+```stdout
+```
+```stderr
+error: 'String' is already declared, on line 2
+at test.ura:3:1
+  |
+3 | enum String:
+  | ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
