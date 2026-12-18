@@ -942,3 +942,13 @@ entry:
 ```llvm
 ```
 
+## 128 — operator: calling .clean() yourself is rejected
+
+```llvm
+```
+
+## 129 — structs: method called on the type
+
+```llvm
+```
+

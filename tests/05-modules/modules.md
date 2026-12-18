@@ -26,6 +26,7 @@
 - 030 — macro: has() is false for a library that is not there
 - 031 — macro: @error stops the build with a message
 - 032 — macro: @if on something it can't check
+- 033 — macros: @if / @elif / @else on os and has()
 
 ---
 
@@ -438,6 +439,29 @@ fn main() i32:
     x i32 = 1
 
 fn main() i32:
+    return 0
+```
+
+---
+
+## 033 — macros: @if / @elif / @else on os and has()
+
+```ura
+// stdout: other
+// expect: 0
+use "@/core"
+@if os == "linux" or os == "macos":
+    name i8[] = "unix"
+@elif os == "windows":
+    name i8[] = "windows"
+@else:
+    @error "unsupported platform"
+
+fn main() i32:
+    @if has("SDL2") and not has("raylib"):
+        io::out($"{name} sdl only\n")
+    @else:
+        io::out("other\n")
     return 0
 ```
 

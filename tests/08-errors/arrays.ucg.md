@@ -15,3 +15,8 @@
 ```ucg
 ```
 
+## 004 — array: array size is not an integer
+
+```ucg
+```
+

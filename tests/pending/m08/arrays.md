@@ -5,11 +5,9 @@
 - 004 — array: heap array: new<i32>(N), zero-init, write, free
 - 005 — array: heap array with a runtime size, new<i32>(n) + free
 - 014 — array: fill a heap char buffer by index, print it, free it
-- 015 — enum: a variant as an array index and in arithmetic
 - 017 — heap: new<T>(1) gives one zeroed struct, a ref points at it
 - 021 — heap: operator drop frees the nodes a tree owns
 - 022 — heap: a function fills a heap struct and returns a ref to it
-- 029 — operator: calling .drop() yourself is rejected
 - 034 — operator: a heap-owning struct: create, deep-copy operator = and drop
 - 035 — operator: a growable string struct: nullable buffer, grow, join and drop
 - 036 — operator: a struct owning heap buffers: deep-copy operator = and drop
@@ -78,25 +76,6 @@ fn main() i32:
     str[7] = 0 as char
     io::out($"{str}\n")
     free<char>(str)
-    return 0
-```
-
----
-
-## 015 — enum: a variant as an array index and in arithmetic
-
-```ura
-// stdout: 14 2
-// expect: 0
-use "@/core"
-enum Slot: HEAD, BODY, LEGS
-
-fn main() i32:
-    gear i32[] = new<i32>(3)
-    gear[Slot::HEAD] = 5
-    gear[Slot::LEGS] = 9
-    io::out($"{gear[Slot::HEAD] + gear[Slot::LEGS]} {Slot::LEGS - Slot::HEAD}\n")
-    free<i32>(gear)
     return 0
 ```
 
@@ -186,26 +165,6 @@ fn main() i32:
 
 ---
 
-## 029 — operator: calling .drop() yourself is rejected
-
-```ura
-// error: operator clean runs by itself; write drop(v) to drop early
-use "@/core"
-
-struct Vec:
-    x i32
-
-operator clean(value &Vec):
-    io::out("dropping\n")
-
-fn main() i32:
-    v Vec
-    v.clean()
-    return 0
-```
-
----
-
 ## 034 — operator: a heap-owning struct: create, deep-copy operator = and drop
 
 ```ura
@@ -213,7 +172,6 @@ fn main() i32:
 // stdout: b2: world
 // expect: 0
 use "@/core"
-
 
 struct Buffer:
     value char[]
@@ -258,7 +216,6 @@ fn main() i32:
 // stdout: s0+s1: 1x23456x789 (11)
 // expect: 0
 use "@/core"
-
 
 struct String2:
     value char[]

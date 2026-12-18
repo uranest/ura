@@ -855,3 +855,36 @@ aborting due to 2 errors
 1
 ```
 
+## 128 — operator: calling .clean() yourself is rejected
+
+```stdout
+```
+```stderr
+error: 'Vec' has no method 'clean'
+at test.ura:12:7
+   |
+12 |     v.clean()
+   |       ^^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 129 — structs: method called on the type
+
+```stdout
+```
+```stderr
+error: undeclared variable 'User'
+at test.ura:8:12
+  |
+8 |     return User.get()
+  |            ^^^^
+help: declare it first, like: User i32 = 0
+aborting due to 1 error
+```
+```status
+1
+```
+

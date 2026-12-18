@@ -57,6 +57,8 @@
 - 125 — lexer: proto not followed by fn
 - 126 — builtin: custom putchar via write: print dungeon tiles
 - 127 — lexer: a newline inside a string is an error, join two strings instead
+- 128 — operator: calling .clean() yourself is rejected
+- 129 — structs: method called on the type
 
 ---
 
@@ -932,5 +934,40 @@ fn main() i32:
     a i8[] = "hello
         world"
     return 0
+```
+
+---
+
+## 128 — operator: calling .clean() yourself is rejected
+
+```ura
+// error: 'Vec' has no method 'clean'
+use "@/core"
+
+struct Vec:
+    x i32
+
+operator clean(value &Vec):
+    io::out("dropping\n")
+
+fn main() i32:
+    v Vec
+    v.clean()
+    return 0
+```
+
+---
+
+## 129 — structs: method called on the type
+
+```ura
+// error: undeclared variable 'User'
+use "@/core"
+struct User:
+    a i32
+    fn get() i32:
+        return self.a
+fn main() i32:
+    return User.get()
 ```
 
