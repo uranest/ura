@@ -13,10 +13,9 @@ alwaysApply: true
 
 **Pending:** cleared (suites enough).
 
-**Next (features):**
-1. Array `reserve` → `Heap` (optional)
+**Next (features):** bugs / M11 / CLI — pick as needed.
 
-**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os`/`io::input`; m07/m08; pending cut; A inference (`Maybe::` + `a Maybe =`).
+**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os`/`io::input`; m07/m08; pending cut; A inference; Array `reserve`→`Heap`.
 
 **Parked/cut:** match on String; ref-return straight into `&T` param.
 

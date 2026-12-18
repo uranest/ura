@@ -131,12 +131,10 @@ Deep error checks are for later (features come first).
 
 ## Next
 
-Pending cleared. Features next:
+Pending cleared. Features next: bugs / M11 / CLI as needed.
 
-1. Optional: Array `reserve` via `Heap`.
-
-- A done: `Maybe::some(5)` from place (`inject_instance`); `a Maybe = Maybe<i32>::…`
-  from RHS (`fill_template_decl`). Tests 172–173.
+- A done: `Maybe::some(5)` from place; `a Maybe = Maybe<i32>::…` from RHS (172–173).
+- Array `reserve` uses `Heap<T>::alloc` / `copy` / `release`.
 
 - `os::argc` / `os::argv` (`ura::argc`/`argv` → `Array<String>`); `io::input` readline-style.
   Tests: `05-modules` 034, `06-builtins` 049–050. `move_inits` no longer double-cleans
