@@ -7,16 +7,16 @@ alwaysApply: true
 
 **Done (`dev`):** M0–M6, M8–M9, M13, `spec`, floats, Array/String/io, `from`, captures, normalize, all suites + valgrind clean.
 
-**Parked:** M7 depth; memory builtins → spec.
+**Parked:** M7 depth.
 
 **Open bugs:** i256 `/``%` LLVM12 crash; malloc-item drop garbage; LLVM verifier unused; `$"..."` as `i8[]` frees.
 
 **Next (features first):**
 1. More literal/spec type inference (A)
-2. Memory builtins → spec (B)
-3. Pending sweep (~35; rewrite/delete try.md; fix `drop`/old Array names)
+2. Pending sweep (~35; rewrite/delete try.md; fix `drop`/old Array names)
+3. Array reserve → `Heap` (optional)
 
-**Done this slice:** String `+` `+=` `==` `!=` `<` `>` / transforms / `create` / `to_int` / `compare` (D).
+**Done this slice:** `Heap<T>::alloc/copy/release` → `Mem` ok/err (B); String ops (D).
 
 Later: M11 fn values / sized arrays; `ura run`/`init`; M12 CLI; M14 delete `old.c`.
 
