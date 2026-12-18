@@ -95,6 +95,7 @@ Keyword keywords[] = {
     // macros
     { "@if",      { .type = MACRO_IF } },      { "@elif",    { .type = MACRO_ELIF } },
     { "@heap", { .type = ALLOCATOR } },
+    { "@thread", { .type = THREAD_POOL } },
     { "@else",    { .type = MACRO_ELSE } },
     { "@error",   { .type = MACRO_ERROR } },
     { "@name",    { .type = MACRO_NAME } },
@@ -2022,7 +2023,7 @@ Node *parse_prime(void) {
         return group;
     }
     case ID: {
-        // ura::line, ura::filename, ura::function: known at compile time
+        // ura::line/filename/function public; argc/argv only in core/os.ura
         bool is_source = peek(0)->type == DOUBLE_DOTS && peek(1)->type == ID;
         bool cond2 = is_source && strcmp2(token->name, "ura");
         if (cond2) {
@@ -2033,8 +2034,16 @@ Node *parse_prime(void) {
                 if (strcmp2(sources[i].value, member->name))
                     kind = sources[i].token.type;
             }
-            if (kind == ERR) {
-                char *fix = "use ura::line, ura::filename, ura::function, ura::argc or ura::argv";
+            bool is_args = kind == ARGC || kind == ARGV;
+            bool in_os = token->file && ends_with(token->file->path, "/core/os.ura");
+            if (is_args && !in_os) {
+                char *fix = "use os::argc or os::argv";
+                assert_error(member, fmt("'ura::%s' is private", member->name), fix);
+                token->num = "0";
+                token->bits = 32;
+                kind = INT;
+            } else if (kind == ERR) {
+                char *fix = "use ura::line, ura::filename or ura::function";
                 assert_error(member, fmt("unknown 'ura::%s'", member->name), fix);
                 token->num = "0";
                 token->bits = 32;
@@ -2075,7 +2084,7 @@ Node *parse_prime(void) {
             node->left = parse_expr(0);
         break;
     }
-    case ALLOCATOR: {
+    case ALLOCATOR: case THREAD_POOL: {
         node->left = parse_expr(0);
         break;
     }
@@ -3893,8 +3902,17 @@ void ura_analyze(Node *node) {
         Node *type = node->left->value_type;
         if (type->token->type == REF)
             type = type->data_type;
-        ura.needs_alloc = true;
         ura.alloc_type = type;
+        break;
+    }
+    case THREAD_POOL: {
+        ura_analyze(node->left);
+        if (!assert_thread_pool(node->left))
+            break;
+        Node *type = node->left->value_type;
+        if (type->token->type == REF)
+            type = type->data_type;
+        ura.thread_type = type;
         break;
     }
     case LINK: {
@@ -4471,7 +4489,8 @@ void ura_normalize(Node *node) {
         ura_normalize(node->right);
         break;
     }
-    case NOT: case NEG: case BNOT: case CAST: case ATTR: case ALLOCATOR: {
+    case NOT: case NEG: case BNOT: case CAST: case ATTR: case ALLOCATOR:
+    case THREAD_POOL: {
         ura_normalize(node->left);
         break;
     }
@@ -5057,25 +5076,24 @@ void codegen_clean_spec(Ucg *target, Node *spec) {
         ucg_bloc(ENDIF, head);
 }
 
-// @heap stack: each push saves the old alloc.current in a local.
-// Those saves are the "prev" links. Pop restores them (LIFO).
-void codegen_alloc_push(Node *node, Ucg *addr) {
-    Ucg *save = ucg_inst(VAR, "alloc_save", ucg.alloc_g->data_type, NULL);
+// @heap / @thread: push saves old *.current in a local ("prev" link); pop restores LIFO.
+void codegen_current_push(Ucg *gb, Node *node, Ucg *addr, char *save_name) {
+    Ucg *save = ucg_inst(VAR, save_name, gb->data_type, NULL);
     save->is_set = true;
-    Ucg *old = ucg_inst(DREF, NULL, ucg.alloc_g, NULL);
+    Ucg *old = ucg_inst(DREF, NULL, gb, NULL);
     ucg_inst(ASSIGN, NULL, save, old);
-    ucg_inst(ASSIGN, NULL, ucg.alloc_g, addr);
+    ucg_inst(ASSIGN, NULL, gb, addr);
     node->token->ucg = save;
 }
 
-void codegen_alloc_pop(Node *node) {
-    if (node == NULL || node->token->ucg == NULL)
+void codegen_current_pop(Ucg *gb, Node *node) {
+    if (node == NULL || node->token->ucg == NULL || gb == NULL)
         return;
     Ucg *prev = ucg_inst(DREF, NULL, node->token->ucg, NULL);
-    ucg_inst(ASSIGN, NULL, ucg.alloc_g, prev);
+    ucg_inst(ASSIGN, NULL, gb, prev);
 }
 
-void codegen_alloc_unwind(Node *exit_node) {
+void codegen_current_unwind(Node *exit_node) {
     Type leave = exit_node->token->type;
     for (int s = ura.scopes_count - 1; s >= 0; s--) {
         Node *scope = ura.scopes[s];
@@ -5087,8 +5105,11 @@ void codegen_alloc_unwind(Node *exit_node) {
             }
         }
         for (int j = end - 1; j >= 0; j--) {
-            if (scope->children[j]->token->type == ALLOCATOR)
-                codegen_alloc_pop(scope->children[j]);
+            Type t = scope->children[j]->token->type;
+            if (t == ALLOCATOR)
+                codegen_current_pop(ucg.alloc_gb, scope->children[j]);
+            if (t == THREAD_POOL)
+                codegen_current_pop(ucg.thread_gb, scope->children[j]);
         }
         bool stop_ret = leave == RETURN && scope->token->type == FN_DEC;
         bool stop_brk = leave != RETURN && scope == exit_node->declared;
@@ -5109,8 +5130,11 @@ void codegen_body(Node *node, int start) {
     }
     if (!is_done) {
         for (int i = node->children_count - 1; i >= start; i--) {
-            if (node->children[i]->token->type == ALLOCATOR)
-                codegen_alloc_pop(node->children[i]);
+            Type t = node->children[i]->token->type;
+            if (t == ALLOCATOR)
+                codegen_current_pop(ucg.alloc_gb, node->children[i]);
+            if (t == THREAD_POOL)
+                codegen_current_pop(ucg.thread_gb, node->children[i]);
         }
     }
     exit_scope();
@@ -5197,7 +5221,7 @@ bool type_is_array(Node *type) {
 }
 
 void stamp_array(Node *decl) {
-    if (!ura.needs_alloc || ucg.alloc_g == NULL)
+    if (!ura.alloc_type || ucg.alloc_gb == NULL)
         return;
     if (!type_is_array(decl->data_type))
         return;
@@ -5211,7 +5235,7 @@ void stamp_array(Node *decl) {
     if (some == NULL || some->token->ucg == NULL)
         return;
     Node *i32 = new_type(INT, 32, false);
-    Ucg *cur = ucg_inst(DREF, NULL, ucg.alloc_g, NULL);
+    Ucg *cur = ucg_inst(DREF, NULL, ucg.alloc_gb, NULL);
     Ucg *nullp = ucg_inst(ARRAY_VALUE, NULL, codegen_type_of(ura.alloc_type), NULL);
     Ucg *live = ucg_inst(NQ, NULL, cur, nullp);
     Ucg *head = ucg_bloc(IF, NULL);
@@ -5327,7 +5351,7 @@ void ura_codegen(Node *node) {
         }
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
-        codegen_alloc_unwind(node);
+        codegen_current_unwind(node);
         ucg_inst(RETURN, NULL, value, NULL);
         break;
     }
@@ -5455,11 +5479,11 @@ void ura_codegen(Node *node) {
         break;
     }
     case ARGC: {
-        node->token->ucg = ucg_inst(DREF, NULL, ucg.argc_g, NULL);
+        node->token->ucg = ucg_inst(DREF, NULL, ucg.argc_gb, NULL);
         break;
     }
     case ARGV: {
-        node->token->ucg = ucg_inst(DREF, NULL, ucg.argv_g, NULL);
+        node->token->ucg = ucg_inst(DREF, NULL, ucg.argv_gb, NULL);
         break;
     }
     case FORMAT: {
@@ -5489,9 +5513,9 @@ void ura_codegen(Node *node) {
         node->token->ucg = cast;
         break;
     }
-    case ALLOCATOR: {
-        // @heap a pushes &a onto alloc.current (save old → local "prev").
-        // Scope end / return / break pops. Nested calls keep their own saves.
+    case ALLOCATOR: case THREAD_POOL: {
+        // @heap / @thread: push &value onto alloc.current / thread.current
+        // (save old → local). Scope end / return / break pops.
         Node *expr = node->left;
         bool is_ref = expr->value_type->token->type == REF;
         Ucg *addr = NULL;
@@ -5505,12 +5529,16 @@ void ura_codegen(Node *node) {
             } else {
                 ura_codegen(expr);
                 Ucg *type = codegen_type_of(expr->value_type);
-                Ucg *slot = ucg_inst(VAR, "alloc", type, NULL);
+                char *slot_name = node->token->type == THREAD_POOL ? "thread" : "alloc";
+                Ucg *slot = ucg_inst(VAR, slot_name, type, NULL);
                 ucg_inst(ASSIGN, NULL, slot, expr->token->ucg);
                 addr = ucg_inst(ADDR, NULL, slot, NULL);
             }
         }
-        codegen_alloc_push(node, addr);
+        if (node->token->type == THREAD_POOL)
+            codegen_current_push(ucg.thread_gb, node, addr, "thread_save");
+        else
+            codegen_current_push(ucg.alloc_gb, node, addr, "alloc_save");
         break;
     }
     case ASSIGN: {
@@ -5734,7 +5762,7 @@ void ura_codegen(Node *node) {
     case BRK: case CNT: {
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
-        codegen_alloc_unwind(node);
+        codegen_current_unwind(node);
         ucg_bloc(node->token->type, node->declared->token->ucg);
         break;
     }
@@ -6195,8 +6223,8 @@ void llvm_compile(void) {
             bool is_main = inst->name && strcmp2(inst->name, "main");
             bool wants_args = is_main && ura.needs_args && inst->params_count == 0;
             if (wants_args) {
-                LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 0), ucg.argc_g->elem);
-                LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 1), ucg.argv_g->elem);
+                LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 0), ucg.argc_gb->elem);
+                LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 1), ucg.argv_gb->elem);
             }
             break;
         }
@@ -6937,10 +6965,10 @@ int main(int ac, char **av) {
         // ura.argc / ura.argv sit before the rest so LLVM builds them first
         Ucg *i32t = ucg_new(INT);
         i32t->bits = 32;
-        ucg.argc_g = ucg_new(GLOBAL);
-        ucg.argc_g->name = "ura.argc";
-        ucg.argc_g->data_type = i32t;
-        append(ucg.insts, ucg.argc_g);
+        ucg.argc_gb = ucg_new(GLOBAL);
+        ucg.argc_gb->name = "ura.argc";
+        ucg.argc_gb->data_type = i32t;
+        append(ucg.insts, ucg.argc_gb);
 
         Ucg *i8t = ucg_new(INT);
         i8t->bits = 8;
@@ -6948,19 +6976,27 @@ int main(int ac, char **av) {
         one->item_type = i8t;
         Ucg *list = ucg_new(ARRAY);
         list->item_type = one;
-        ucg.argv_g = ucg_new(GLOBAL);
-        ucg.argv_g->name = "ura.argv";
-        ucg.argv_g->data_type = list;
-        append(ucg.insts, ucg.argv_g);
+        ucg.argv_gb = ucg_new(GLOBAL);
+        ucg.argv_gb->name = "ura.argv";
+        ucg.argv_gb->data_type = list;
+        append(ucg.insts, ucg.argv_gb);
     }
-    if (ura.needs_alloc) {
+    if (ura.alloc_type) {
         Ucg *ref = ucg_new(REF);
         ref->to_ref = codegen_type_of(ura.alloc_type);
         // top of the @heap stack; each push keeps the old top in a local
-        ucg.alloc_g = ucg_new(GLOBAL);
-        ucg.alloc_g->name = "alloc.current";
-        ucg.alloc_g->data_type = ref;
-        append(ucg.insts, ucg.alloc_g);
+        ucg.alloc_gb = ucg_new(GLOBAL);
+        ucg.alloc_gb->name = "alloc.current";
+        ucg.alloc_gb->data_type = ref;
+        append(ucg.insts, ucg.alloc_gb);
+    }
+    if (ura.thread_type) {
+        Ucg *ref = ucg_new(REF);
+        ref->to_ref = codegen_type_of(ura.thread_type);
+        ucg.thread_gb = ucg_new(GLOBAL);
+        ucg.thread_gb->name = "thread.current";
+        ucg.thread_gb->data_type = ref;
+        append(ucg.insts, ucg.thread_gb);
     }
     ura_codegen(ura.tree);
     ucg_optimize();
