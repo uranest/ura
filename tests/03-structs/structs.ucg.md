@@ -7335,7 +7335,7 @@ fn io.out(text i8[]) void:
 end
 fn main() i32:
     declare p Point
-    declare if.1086 Point
+    declare if.1893 Point
     if:
     then 1 u1:
         declare attr Point
@@ -7344,7 +7344,7 @@ fn main() i32:
         t1 = attr attr, 1 i32
         t1 = 4 i32
         t2 = load attr
-        if.1086 = t2
+        if.1893 = t2
     else:
         declare attr Point
         t3 = attr attr, 0 i32
@@ -7352,9 +7352,9 @@ fn main() i32:
         t4 = attr attr, 1 i32
         t4 = 6 i32
         t5 = load attr
-        if.1086 = t5
+        if.1893 = t5
     end
-    t6 = load if.1086
+    t6 = load if.1893
     p = t6
     t7 = array ""
     t8 = attr p, 0 i32
@@ -7383,10 +7383,10 @@ fn io.out(text i8[]) void:
 end
 fn main() i32:
     declare p Point
-    declare if.1086 Point
+    declare if.1893 Point
     if:
     then 1 u1:
-        declare if.1089 Point
+        declare if.1896 Point
         if:
         then 0 u1:
             declare attr Point
@@ -7395,7 +7395,7 @@ fn main() i32:
             t1 = attr attr, 1 i32
             t1 = 2 i32
             t2 = load attr
-            if.1089 = t2
+            if.1896 = t2
         else:
             declare attr Point
             t3 = attr attr, 0 i32
@@ -7403,10 +7403,10 @@ fn main() i32:
             t4 = attr attr, 1 i32
             t4 = 4 i32
             t5 = load attr
-            if.1089 = t5
+            if.1896 = t5
         end
-        t6 = load if.1089
-        if.1086 = t6
+        t6 = load if.1896
+        if.1893 = t6
     else:
         declare attr Point
         t7 = attr attr, 0 i32
@@ -7414,27 +7414,27 @@ fn main() i32:
         t8 = attr attr, 1 i32
         t8 = 6 i32
         t9 = load attr
-        if.1086 = t9
+        if.1893 = t9
     end
-    t10 = load if.1086
+    t10 = load if.1893
     p = t10
     declare n i32
-    declare if.1122 i32
+    declare if.1929 i32
     if:
     then 1 u1:
-        declare if.1125 i32
+        declare if.1932 i32
         if:
         then 0 u1:
-            if.1125 = 1 i32
+            if.1932 = 1 i32
         else:
-            if.1125 = 2 i32
+            if.1932 = 2 i32
         end
-        t11 = load if.1125
-        if.1122 = t11
+        t11 = load if.1932
+        if.1929 = t11
     else:
-        if.1122 = 3 i32
+        if.1929 = 3 i32
     end
-    t12 = load if.1122
+    t12 = load if.1929
     n = t12
     t13 = array ""
     t14 = attr p, 0 i32

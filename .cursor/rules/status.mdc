@@ -12,9 +12,11 @@ alwaysApply: true
 **Open bugs:** i256 `/``%` LLVM12 crash; malloc-item drop garbage; LLVM verifier unused; `$"..."` as `i8[]` frees.
 
 **Next (features first):**
-1. More literal/spec type inference
-2. Pending sweep (~248; rewrite/delete try.md; fix `drop`/old Array names)
-3. Memory builtins → spec
+1. More literal/spec type inference (A)
+2. Memory builtins → spec (B)
+3. Pending sweep (~35; rewrite/delete try.md; fix `drop`/old Array names)
+
+**Done this slice:** String `+` `+=` `==` `!=` `<` `>` / transforms / `create` / `to_int` / `compare` (D).
 
 Later: M11 fn values / sized arrays; `ura run`/`init`; M12 CLI; M14 delete `old.c`.
 

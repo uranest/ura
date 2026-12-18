@@ -115,6 +115,7 @@ Deep error checks are for later (features come first).
 6. `unic` prints as a number. Sized arrays `i8[40]` are not ported.
 7. The LLVM verifier is never called.
 8. ~~A `&` attribute can't be read through (`box.at.x`).~~ Done: unwrap REF in DOT / `codegen_dest`, method recv drops extra `&`.
+9. ~~String thin.~~ Done: `+` `+=` `==` `!=` `<` `>` , transforms, `create`, `to_int`, `compare` (tests 163-165).
 
 ## Watch out
 
@@ -129,13 +130,13 @@ Deep error checks are for later (features come first).
 
 ## Next
 
-Features first. Options the user listed:
+Features first (order C→D→B→A; C done, D done):
 
-1. Infer the type of struct literals and spec cases in more places.
-2. Pending sweep again (248 left; `m12/try.md` uses try/catch: rewrite with `spec` or
+1. Infer the type of struct literals and spec cases in more places (A).
+2. Memory builtins redesign: they return a spec (B).
+3. Pending sweep (~35 left; `m12/try.md` uses try/catch: rewrite with `spec` or
    delete). The pending files still say `drop` in places; struct tests use the old Array
    names (`count`, `cap`, `append`).
-3. Memory builtins redesign: they return a spec.
 
 Later: M11 builtins and function values (`FN_TYPE`), sized arrays `i32[5]`
 (`STACK_ALLOC`), `argc` / `argv`, `ura run` / `ura init`, M12 CLI and optimize,
