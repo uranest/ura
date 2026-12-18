@@ -276,7 +276,7 @@ enum Flag {
     NAME(REF) NAME(ADDR) NAME(POINT_TO) \
     /*  structs and enums  */ \
     NAME(STRUCT) NAME(STRUCT_CALL) NAME(STRUCT_VALUE) NAME(SPEC) NAME(SPEC_VALUE) NAME(DOT) NAME(ATTR) \
-    NAME(ENUM) NAME(OWN) \
+    NAME(ENUM) NAME(OWN) NAME(TYPE_ALIAS) \
     /*  punctuation  */ \
     NAME(LPARENT) NAME(RPARENT) NAME(DOTS) NAME(DOUBLE_DOTS) NAME(COMA) \
     NAME(OPERATOR) NAME(PUB) \
@@ -613,6 +613,7 @@ Node *parse_spec(Node *node);
 Node *parse_struct(Node *node);
 Node *parse_struct_value(Node *node);
 Node *parse_type(void);
+Node *parse_type_alias(Node *node);
 Node *parse_type_first(void);
 Node *widen(Node *value, Node *type);
 Token *copy_token(Token *from, Type type);

@@ -249,9 +249,9 @@
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -1187,9 +1187,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %3 = call %"Array<String>" @os.args()
@@ -2544,9 +2544,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -3482,9 +3482,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %3 = call %"Array<String>" @os.args()
@@ -4843,9 +4843,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -5784,9 +5784,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %5 = call %"Array<String>" @os.args()
@@ -7147,9 +7147,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -8091,9 +8091,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -9421,9 +9421,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -10375,9 +10375,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -11707,9 +11707,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -12658,9 +12658,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -13991,9 +13991,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -14935,9 +14935,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -16280,9 +16280,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -17228,9 +17228,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.13, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.14, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -18553,9 +18553,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -19486,9 +19486,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -20818,9 +20818,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -21752,9 +21752,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -23090,9 +23090,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -24025,9 +24025,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -25376,9 +25376,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -26314,9 +26314,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -27664,9 +27664,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -28600,9 +28600,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -29941,9 +29941,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -30874,9 +30874,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -32220,9 +32220,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -33152,9 +33152,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -34484,9 +34484,9 @@ entry:
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -35457,9 +35457,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -36881,9 +36881,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -37817,9 +37817,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -39158,9 +39158,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -40090,9 +40090,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -41432,9 +41432,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -42417,9 +42417,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -43878,9 +43878,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -44816,9 +44816,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
@@ -46162,9 +46162,9 @@ declare i8* @malloc(i64)
 @io.mag = global i8* null
 @io.cyan = global i8* null
 @io.white = global i8* null
-@PTHREAD_T_BYTES = global i32 0
-@PTHREAD_MUTEX_BYTES = global i32 0
-@PTHREAD_COND_BYTES = global i32 0
+@THREAD_SIZE = global i32 0
+@LOCK_SIZE = global i32 0
+@WAKE_SIZE = global i32 0
 @os.argc = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
@@ -47100,9 +47100,9 @@ entry:
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.10, i32 0, i32 0), i8** @io.mag, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.11, i32 0, i32 0), i8** @io.cyan, align 8
   store i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.12, i32 0, i32 0), i8** @io.white, align 8
-  store i32 8, i32* @PTHREAD_T_BYTES, align 4
-  store i32 40, i32* @PTHREAD_MUTEX_BYTES, align 4
-  store i32 48, i32* @PTHREAD_COND_BYTES, align 4
+  store i32 8, i32* @THREAD_SIZE, align 4
+  store i32 40, i32* @LOCK_SIZE, align 4
+  store i32 48, i32* @WAKE_SIZE, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   store i32 %ura.argc, i32* @os.argc, align 4
   %2 = call %"Array<String>" @os.args()
