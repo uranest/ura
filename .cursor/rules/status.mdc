@@ -22,6 +22,6 @@ alwaysApply: true
 
 **Parked/cut:** match on String; ref-return straight into `&T` param.
 
-Later: M11 fn values / sized arrays; `ura run`/`init`; M12 CLI; M14 delete `old.c`.
+Later: M11 fn values / sized arrays; `ura run`; shell completion (prod); M14 delete `old.c`; `-live`.
 
-Later: `-live`; shorter `Maybe`/`Promise`; `-san` + `-O` link flags.
+Done this slice: `-san`/`-O*`; init/install + `deps/`; Dreaming hello; `io::` colors; see `.cursor/HANDOFF.md`.

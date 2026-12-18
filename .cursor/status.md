@@ -142,8 +142,13 @@ Pending cleared. Next: M11 / CLI / remaining open problems.
 - Pending m07/m08 adapted → `07-language` 168–171; rest of pending deleted.
 
 Later: M11 builtins and function values (`FN_TYPE`), sized arrays `i32[5]`
-(`STACK_ALLOC`), `ura run` / `ura init`, M12 CLI and optimize,
-M14 remove `old.c`.
+(`STACK_ALLOC`), `ura run`, shell completion (prod), M14 remove `old.c`.
+
+**Handoff (other laptop):** full state + feedback in `.cursor/HANDOFF.md`.
+
+Done this slice (2026-12-18): `-san` / `-O*` + LLVM passes; `ura init` /
+`ura install` + project `deps/`; package-local dep symlinks; Dreaming hello;
+`io::` ANSI colors in core; unknown-flag help lists build flags.
 
 Later:
 5. `ura -live`: watch the `.ura` tree, recompile on change (nodemon-style).
@@ -151,7 +156,6 @@ Later:
    time (e.g. `define none = Maybe<i32>::none`, or a shorter call form).
 7. Template type inference from context: `a Maybe = ...` when the place already
    fixes `T` (same idea as struct / spec literal inference; overlaps Next item 1).
-8. `-san` (ASan/UBSan via clang) and `-O` / optimize flags on the link step —
-   would have caught the Promise room truncate (Window `open` cut off).
-9. Spec room: STRUCT bodies before SPEC sizing (fixed 2026-12-18) — keep in
+8. Spec room: STRUCT bodies before SPEC sizing (fixed 2026-12-18) — keep in
    mind if LLVM layout bugs return.
+9. Shell completion (zsh/bash) shipped with install + hooked in `make dev`.
