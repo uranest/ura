@@ -698,11 +698,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: 'String' is already declared, on line 2
-at test.ura:3:1
+error: 'String' has no case 'create'
+at /goinfre/mhrima/workspace/ura-lang/ura-libs/core/core/os.ura:6:30
   |
-3 | spec String:
-  | ^^^^
+6 |             res.push(String::create(ura::argv[i]))
+  |                              ^^^^^^
+help: add it: spec String: create()
 aborting due to 1 error
 ```
 ```status
@@ -714,11 +715,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: 'String' is already declared, on line 2
-at test.ura:3:1
+error: enum 'String' has no variant 'create'
+at /goinfre/mhrima/workspace/ura-lang/ura-libs/core/core/os.ura:6:30
   |
-3 | enum String:
-  | ^^^^
+6 |             res.push(String::create(ura::argv[i]))
+  |                              ^^^^^^
+help: declare it first, like: enum String: create
 aborting due to 1 error
 ```
 ```status

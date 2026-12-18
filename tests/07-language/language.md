@@ -175,6 +175,7 @@
 - 171 — operator: Hero deep-copy = and clean
 - 172 — infer: Maybe::case from place type
 - 173 — infer: a Maybe from RHS instance
+- 174 — arena: bump alloc keeps old pointers
 
 ---
 
@@ -4883,6 +4884,29 @@ fn main() i32:
         case some(n):
             io::out($"{n}\n")
         case none():
+    return 0
+```
+
+---
+
+## 174 — arena: bump alloc keeps old pointers
+
+```ura
+// stdout: AB
+// stdout: C
+// expect: 0
+use "@/core"
+fn main() i32:
+    a Arena = Arena::create(64)
+    p i8[] = a.alloc(3)
+    p[0] = ('A' as i8)
+    p[1] = ('B' as i8)
+    p[2] = 0 as i8
+    q i8[] = a.alloc(2)
+    q[0] = ('C' as i8)
+    q[1] = 0 as i8
+    io::out($"{p}\n")
+    io::out($"{q}\n")
     return 0
 ```
 

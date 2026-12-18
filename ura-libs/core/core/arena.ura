@@ -1,0 +1,72 @@
+// bump allocator: old pointers stay valid when the arena grows (new chunks)
+struct ArenaChunk:
+    data i8[]
+    capacity i32
+    used i32
+
+struct Arena:
+    chunks Array<ArenaChunk>
+    chunk_bytes i32
+
+    pub fn create() Arena:
+        return Arena::create(4096)
+
+    pub fn create(chunk_bytes i32) Arena:
+        a Arena
+        if chunk_bytes < 64:
+            chunk_bytes = 64
+        a.chunk_bytes = chunk_bytes
+        return a
+
+    fn add_chunk(need i32):
+        cap i32 = self.chunk_bytes
+        if need > cap:
+            cap = need
+        match Heap<i8>::alloc(cap):
+            case ok(p):
+                c ArenaChunk
+                c.data = p
+                c.capacity = cap
+                c.used = 0
+                self.chunks.push(c)
+            case err():
+                return
+
+    fn alloc(bytes i32) i8[]:
+        if bytes <= 0:
+            return []
+        if self.chunks.size == 0:
+            self.add_chunk(bytes)
+        if self.chunks.size == 0:
+            return []
+        i i32 = self.chunks.size - 1
+        pad i32 = (8 - (self.chunks[i].used % 8)) % 8
+        if self.chunks[i].used + pad + bytes > self.chunks[i].capacity:
+            self.add_chunk(bytes)
+            i = self.chunks.size - 1
+            pad = 0
+            if self.chunks.size == 0:
+                return []
+        self.chunks[i].used += pad
+        start i32 = self.chunks[i].used
+        self.chunks[i].used += bytes
+        return &self.chunks[i].data[start] as i8[]
+
+    fn reset():
+        i i32 = 0
+        while i < self.chunks.size:
+            self.chunks[i].used = 0
+            i += 1
+
+    fn release():
+        i i32 = 0
+        while i < self.chunks.size:
+            Heap<i8>::release(self.chunks[i].data)
+            self.chunks[i].data = []
+            self.chunks[i].capacity = 0
+            self.chunks[i].used = 0
+            i += 1
+        self.chunks.clear()
+
+operator clean(a &Arena):
+    a.release()

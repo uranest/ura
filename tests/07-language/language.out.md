@@ -2405,3 +2405,15 @@ b=none
 0
 ```
 
+## 174 — arena: bump alloc keeps old pointers
+
+```stdout
+AB
+C
+```
+```stderr
+```
+```status
+0
+```
+

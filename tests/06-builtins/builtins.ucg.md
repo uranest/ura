@@ -402,18 +402,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -1045,18 +1042,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -1695,18 +1689,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -2351,18 +2342,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -3025,18 +3013,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -3673,18 +3658,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -4321,18 +4303,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -4965,18 +4944,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -5622,18 +5598,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -6264,18 +6237,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -6927,18 +6897,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -7566,18 +7533,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -8205,18 +8169,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -8875,18 +8836,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -9590,18 +9548,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -10273,18 +10228,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -10936,18 +10888,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -11643,18 +11592,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -12349,18 +12295,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -13017,18 +12960,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -13701,18 +13641,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -14364,18 +14301,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -15019,18 +14953,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -15692,18 +15623,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -16364,18 +16292,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -17062,18 +16987,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -17701,18 +17623,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -18326,18 +18245,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -18962,18 +18878,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -19650,18 +19563,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -20294,18 +20204,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -20958,18 +20865,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -21606,18 +21510,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -22254,18 +22155,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -22942,18 +22840,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -23615,18 +23510,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -24249,18 +24141,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -24935,18 +24824,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -25607,18 +25493,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -26271,18 +26154,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -26980,18 +26860,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:
@@ -27695,18 +27572,15 @@ fn Array<String>.push(self &Array<String>, value String) void:
     t22 = ref copy
     call operator=(t22, t21)
     t23 = load copy
-    t24 = ref t20
-    t25 = cast t24 to &Array<char>
-    call operator.clean(t25)
     t20 = t23
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = add t28, 1 i32
-    t27 = t29
-    t30 = ref value
-    t31 = cast t30 to &Array<char>
-    call operator.clean(t31)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load t25
+    t27 = add t26, 1 i32
+    t25 = t27
+    t28 = ref value
+    t29 = cast t28 to &Array<char>
+    call operator.clean(t29)
     return
 end
 fn Array<String>.reserve(self &Array<String>, capacity i32) void:

@@ -40,6 +40,7 @@
 - 113 — arrays: missing comma between elements
 - 114 — ref: a ref declaration cannot be bound to a plain value
 - 115 — ref: a non-nullable value cannot be compared to null
+- 116 — format: storing $"..." in i8[] is rejected
 
 ---
 
@@ -694,6 +695,18 @@ use "@/core"
 fn main() i32:
     x i32 = 5
     io::out($"{x == null}\n")
+    return 0
+```
+
+---
+
+## 116 — format: storing $"..." in i8[] is rejected
+
+```ura
+// error: storing $"..." in i8[] frees the text
+use "@/core"
+fn main() i32:
+    s i8[] = $"hi {1}"
     return 0
 ```
 
