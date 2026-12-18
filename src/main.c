@@ -916,15 +916,145 @@ void ura_install(char *name, char *url, char *version) {
 
     char *commit = shell_line(fmt("git -C '%s' rev-parse --short HEAD", dir));
     write_lock(name, fmt("dep %s %s %s %s", name, version, url, commit));
-    fprint(stdout, "installed %s %s\n", name, version);
+    // ~/.ura/deps/core -> core@0.0.1  (editor + @/ without a lock)
+    symlink2(fmt("%s@%s", name, version), fmt("%s/%s", deps, name));
+    // node_modules-style links for every installed package (order-safe)
+    ura_link_all_pkg_deps();
+    if (ura.colors)
+        fprint(stdout, "  %s %s %s\n", GREEN("installed"), name, version);
+    else
+        fprint(stdout, "  installed %s %s\n", name, version);
+}
+
+// After install, beside the package link each dep it uses:
+//
+//     ~/.ura/deps/core@0.0.1/posix -> ../posix
+//
+// Real folders inside the package (core/string) stay; only missing
+// names that exist in ~/.ura/deps get a symlink.
+void ura_link_one_dep(char *pkg_dir, char *dep) {
+    char *cached = fmt("%s/.ura/deps/%s", home2(), dep);
+    if (access(cached, F_OK) != 0)
+        return;
+    char *local = fmt("%s/%s", pkg_dir, dep);
+    struct stat st;
+    bool exists = lstat(local, &st) == 0;
+    bool is_dir = exists && S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode);
+    if (is_dir)
+        return;
+    symlink2(fmt("../%s", dep), local);
+}
+
+void ura_link_uses_in(char *pkg_dir, char *text) {
+    char *at = text;
+    while (true) {
+        char *use = strstr(at, "use \"");
+        if (use == NULL)
+            break;
+        char *path = use + 5;
+        char *end = strchr(path, '"');
+        if (end == NULL)
+            break;
+        char *name = NULL;
+        if (strncmp2(path, "@/", 2))
+            name = path + 2;
+        else if (strncmp2(path, "./", 2))
+            name = path + 2;
+        if (name) {
+            int size = strcspn(name, "/\"");
+            if (size)
+                ura_link_one_dep(pkg_dir, fmt("%.*s", size, name));
+        }
+        at = end + 1;
+    }
+}
+
+void ura_link_pkg_scan(char *pkg_root, char *dir) {
+    DIR *d = opendir(dir);
+    if (d == NULL)
+        return;
+    for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
+        if (entry->d_name[0] == '.')
+            continue;
+        char *path = fmt("%s/%s", dir, entry->d_name);
+        struct stat st;
+        if (lstat(path, &st) != 0)
+            continue;
+        if (S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode)) {
+            ura_link_pkg_scan(pkg_root, path);
+            continue;
+        }
+        int len = strlen(entry->d_name);
+        bool is_ura = len > 4 && strcmp2(entry->d_name + len - 4, ".ura");
+        if (!is_ura)
+            continue;
+        ucgFile *file = open_file(path);
+        if (file)
+            ura_link_uses_in(pkg_root, file->buff);
+    }
+    closedir(d);
+}
+
+void ura_link_pkg_deps(char *pkg_dir) {
+    ura_link_pkg_scan(pkg_dir, pkg_dir);
+}
+
+void ura_link_all_pkg_deps(void) {
+    char *deps = fmt("%s/.ura/deps", home2());
+    DIR *d = opendir(deps);
+    if (d == NULL)
+        return;
+    for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
+        if (entry->d_name[0] == '.' || strchr(entry->d_name, '@') == NULL)
+            continue;
+        char *path = fmt("%s/%s", deps, entry->d_name);
+        struct stat st;
+        if (lstat(path, &st) != 0 || !S_ISDIR(st.st_mode))
+            continue;
+        ura_link_pkg_deps(path);
+    }
+    closedir(d);
+}
+
+// Project-local node_modules-style folder (gitignored):
+//
+//     hello/deps/core  ->  ~/.ura/deps/core
+//     hello/deps/posix ->  ~/.ura/deps/posix
+//
+// From ura.lock next to main.ura. Editor sees the sources; cache stays global.
+void ura_link_project_deps(char *root) {
+    char *lock_path = fmt("%s/ura.lock", root);
+    if (access(lock_path, F_OK) != 0)
+        return;
+    ucgFile *lock = open_file(lock_path);
+    if (lock == NULL)
+        return;
+    char *folder = fmt("%s/deps", root);
+    mkdir2(folder);
+    char *cache = fmt("%s/.ura/deps", home2());
+    char *at = lock->buff;
+    while (at[0]) {
+        int size = strcspn(at, "\n");
+        bool is_dep = size > 4 && strncmp2(at, "dep ", 4);
+        if (is_dep) {
+            char *words[4];
+            lock_words(fmt("%.*s", size - 4, at + 4), words);
+            char *src = fmt("%s/%s", cache, words[0]);
+            if (access(src, F_OK) == 0)
+                symlink2(src, fmt("%s/%s", folder, words[0]));
+        }
+        at += size;
+        if (at[0])
+            at++;
+    }
 }
 
 // ura init [name]
 //
 //     mkdir name/   (or "." when name is missing)
-//     main.ura      comic-panel hello, use "@/core"
-//     README.md     short panel
-//     ura.lock      after installing core
+//     main.ura      hello, <user>  (env::get USER / USERNAME)
+//     README.md     install + run
+//     ura.lock      core + posix (lock only; ura install pulls them)
 //
 // Stops if main.ura is already there.
 void ura_init(char *name) {
@@ -937,39 +1067,50 @@ void ura_init(char *name) {
     }
     mkdir2(name);
 
+    // Sandman-flavored hello: String, Array, for-in, Maybe/match, $"...", io:: colors
     char *sample =
         "use \"@/core\"\n"
+        "use \"@/posix\"\n"
+        "\n"
+        "fn dreamer() String:\n"
+        "    match env::get(\"USER\"):\n"
+        "        case some(name):\n"
+        "            return name\n"
+        "        case none():\n"
+        "    match env::get(\"USERNAME\"):\n"
+        "        case some(name):\n"
+        "            return name\n"
+        "        case none():\n"
+        "    return \"stranger\"\n"
         "\n"
         "fn main() i32:\n"
-        "    pool Heap = Heap::arena(1024)\n"
-        "    @heap pool\n"
-        "    names Array<String>\n"
-        "    names.push(\"night\")\n"
-        "    names.push(\"page\")\n"
-        "    names.push(\"listening\")\n"
-        "    io::out(\"┌─────────────────────────────┐\\n\")\n"
-        "    io::out(\"│  night holds still.         │\\n\")\n"
-        "    io::out(\"│  a new page opens.          │\\n\")\n"
-        "    for word in names:\n"
-        "        io::out($\"│  · {word}\\n\")\n"
-        "    match Maybe<i32>::some(names.size()):\n"
+        "    who String = dreamer()\n"
+        "    endless Array<String>\n"
+        "    endless.push(\"Dream\")\n"
+        "    endless.push(\"Death\")\n"
+        "    endless.push(\"Desire\")\n"
+        "    endless.push(\"Despair\")\n"
+        "    endless.push(\"Delirium\")\n"
+        "    endless.push(\"Destruction\")\n"
+        "    endless.push(\"Destiny\")\n"
+        "\n"
+        "    io::out($\"hello, {io::cyan}{who}{io::reset}\\n\")\n"
+        "    io::out($\"{io::dim}you stand at the gates of the Dreaming.{io::reset}\\n\")\n"
+        "    io::out($\"\\n{io::bold}{io::mag}the Endless:{io::reset}\\n\")\n"
+        "    for name in endless:\n"
+        "        io::out($\"  {io::dim}·{io::reset} {io::yellow}{name}{io::reset}\\n\")\n"
+        "\n"
+        "    match Maybe<i32>::some(endless.size):\n"
         "        case some(n):\n"
-        "            io::out($\"│  {n} words on the page.\\n\")\n"
+        "            io::out($\"\\n{io::green}{n}{io::reset} stories wait inside.\\n\")\n"
         "        case none():\n"
-        "    io::out(\"│  ura is listening.          │\\n\")\n"
-        "    io::out(\"└─────────────────────────────┘\\n\")\n"
         "    return 0\n";
     write_file(main_path, sample);
 
     char *readme = fmt(
         "# %s\n"
         "\n"
-        "```\n"
-        "┌─────────────────────────────┐\n"
-        "│  a ura project.             │\n"
-        "│  install, then speak.       │\n"
-        "└─────────────────────────────┘\n"
-        "```\n"
+        "A small door into the Dreaming — `Array`, `for`, `Maybe`, `$\"...\"`, `io::` colors.\n"
         "\n"
         "```\n"
         "ura install\n"
@@ -979,20 +1120,34 @@ void ura_init(char *name) {
         strcmp2(name, ".") ? "ura" : name
     );
     write_file(fmt("%s/README.md", name), readme);
+    write_file(fmt("%s/.gitignore", name), "deps/\nmain\n*.ll\n*.o\n");
 
     char *cwd = getcwd2();
     if (chdir(name) != 0) {
         assert_error_at(NULL, 0, 0, fmt("can't enter '%s'", name), NULL);
         return;
     }
-    ura_install("core", NULL, NULL);
+    // lock only — ura install pulls ~/.ura/deps from this file
+    write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
+    write_lock("posix", "dep posix 0.0.1 https://github.com/uranest/posix");
     chdir(cwd);
 
-    fprint(stdout, "created %s/\n", name);
-    fprint(stdout, "next:\n");
+    char *folder = strcmp2(name, ".") ? "." : name;
+    char *enter = "";
     if (!strcmp2(name, "."))
-        fprint(stdout, "  cd %s\n", name);
-    fprint(stdout, "  ura main.ura\n");
+        enter = fmt("  cd %-26s enter the project\n", name);
+    phelp(fmt(
+        "project ready\n"
+        "  %s/                          main.ura + ura.lock\n"
+        "\n"
+        "next\n"
+        "%s"
+        "  ura install                   get packages, link ./deps/\n"
+        "  ura main.ura                  makes ./main from main.ura\n"
+        "  ./main                        run it\n",
+        folder,
+        enter
+    ));
 }
 
 // Split "core 0.0.1 <url> <commit>" into words[0..3]. Missing fields stay "".
@@ -1031,19 +1186,31 @@ void ura_deps(char *cmd, char **args, int count) {
     bool is_list = strcmp2(cmd, "list");
     bool is_remove = strcmp2(cmd, "remove");
 
-    // ura install  ->  every line of ura.lock (npm-style)
+    // ura install  ->  every line of ura.lock in the current folder
     if (is_install && name == NULL) {
-        read_lock("ura.lock");
-        if (ura.locks_count == 0) {
-            assert_error_at(NULL, 0, 0, "nothing in ura.lock", "ura install core");
+        if (access("ura.lock", F_OK) != 0) {
+            assert_error_at(NULL, 0, 0, "no ura.lock here", "ura init   or   ura install core");
             return;
         }
+        read_lock("ura.lock");
+        if (ura.locks_count == 0) {
+            assert_error_at(NULL, 0, 0, "ura.lock is empty", "ura install core");
+            return;
+        }
+        phelp("packages\n");
         for (int i = 0; i < ura.locks_count; i++) {
             char *line = ura.locks[i] + strlen("dep ");
             char *words[4];
             lock_words(line, words);
-            ura_install(words[0], words[2], words[1]);
+            ura_install(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL);
         }
+        ura_link_project_deps(".");
+        phelp(
+            "\n"
+            "next\n"
+            "  ura main.ura                  makes ./main from main.ura\n"
+            "  ./main                        run it\n"
+        );
         return;
     }
     if (is_remove && name == NULL) {
@@ -1052,6 +1219,7 @@ void ura_deps(char *cmd, char **args, int count) {
     }
     if (is_install) {
         ura_install(name, url, version);
+        ura_link_project_deps(".");
         return;
     }
     if (is_remove) {
@@ -6480,7 +6648,7 @@ int main(int ac, char **av) {
                 "%s"
                 "\n"
                 "packages\n"
-                "  ura init [name]               new project (comic panel hello)\n"
+                "  ura init [name]               new project (hello to the Dreaming)\n"
                 "  ura install                   get every package in ura.lock\n"
                 "  ura install json              get github.com/uranest/json\n"
                 "  ura install json ./my/json 1.2.0\n"
@@ -6491,6 +6659,7 @@ int main(int ac, char **av) {
                 "\n"
                 "  your code:   use \"@/json\"\n"
                 "  ura.lock:    written by ura, keep it in git\n"
+                "  deps/:       symlinks to ~/.ura/deps (gitignored)\n"
                 "\n"
                 "more\n"
                 "  ura -version                  print the ura and LLVM versions\n"
@@ -6512,6 +6681,9 @@ int main(int ac, char **av) {
         assert_error_at(NULL, 0, 0, "expected a .ura file", "ura main.ura");
     }
     ucg_report_errors();
+
+    // ./deps/core -> ~/.ura/deps/core  (beside the .ura, for the editor)
+    ura_link_project_deps(dirname2(ura.paths[0]));
 
     // TOKENIZE
     for (int i = 0; i < ura.paths_count; i++) {

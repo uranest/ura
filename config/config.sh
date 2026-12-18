@@ -42,8 +42,8 @@ _ura_prompt_path() {
     esac
 }
 
-# make dev: @/name -> ~/.ura/deps/<name>@0.0.1 (published uranest packages)
-# libs no longer live under ura-lang (ura-libs/ / projects/{math,posix,graphics})
+# make dev: clone + ~/.ura/deps/<name> -> <name>@0.0.1
+# local dep links (core/posix -> ../posix) are created by `ura install`
 _ura_link_libs() {
     local name ver src link
     ver=0.0.1
