@@ -7322,3 +7322,133 @@ fn main() i32:
 end
 ```
 
+## 124 — struct: a value if picks a struct literal from the place type
+
+```ucg
+struct Point(x i32, y i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn main() i32:
+    declare p Point
+    declare if.870 Point
+    if:
+    then 1 u1:
+        declare attr Point
+        t0 = attr attr, 0 i32
+        t0 = 3 i32
+        t1 = attr attr, 1 i32
+        t1 = 4 i32
+        t2 = load attr
+        if.870 = t2
+    else:
+        declare attr Point
+        t3 = attr attr, 0 i32
+        t3 = 5 i32
+        t4 = attr attr, 1 i32
+        t4 = 6 i32
+        t5 = load attr
+        if.870 = t5
+    end
+    t6 = load if.870
+    p = t6
+    t7 = array ""
+    t8 = attr p, 0 i32
+    t9 = load t8
+    t10 = array " "
+    t11 = attr p, 1 i32
+    t12 = load t11
+    t13 = array "\n"
+    t14 = format "%s%d%s%d%s", t7, t9, t10, t12, t13
+    call io.out(t14)
+    free t14
+    return 0 i32
+end
+```
+
+## 125 — struct: a nested value if picks a struct literal from the place type
+
+```ucg
+struct Point(x i32, y i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn main() i32:
+    declare p Point
+    declare if.870 Point
+    if:
+    then 1 u1:
+        declare if.873 Point
+        if:
+        then 0 u1:
+            declare attr Point
+            t0 = attr attr, 0 i32
+            t0 = 1 i32
+            t1 = attr attr, 1 i32
+            t1 = 2 i32
+            t2 = load attr
+            if.873 = t2
+        else:
+            declare attr Point
+            t3 = attr attr, 0 i32
+            t3 = 3 i32
+            t4 = attr attr, 1 i32
+            t4 = 4 i32
+            t5 = load attr
+            if.873 = t5
+        end
+        t6 = load if.873
+        if.870 = t6
+    else:
+        declare attr Point
+        t7 = attr attr, 0 i32
+        t7 = 5 i32
+        t8 = attr attr, 1 i32
+        t8 = 6 i32
+        t9 = load attr
+        if.870 = t9
+    end
+    t10 = load if.870
+    p = t10
+    declare n i32
+    declare if.906 i32
+    if:
+    then 1 u1:
+        declare if.909 i32
+        if:
+        then 0 u1:
+            if.909 = 1 i32
+        else:
+            if.909 = 2 i32
+        end
+        t11 = load if.909
+        if.906 = t11
+    else:
+        if.906 = 3 i32
+    end
+    t12 = load if.906
+    n = t12
+    t13 = array ""
+    t14 = attr p, 0 i32
+    t15 = load t14
+    t16 = array " "
+    t17 = attr p, 1 i32
+    t18 = load t17
+    t19 = array " "
+    t20 = load n
+    t21 = array "\n"
+    t22 = format "%s%d%s%d%s%d%s", t13, t15, t16, t18, t19, t20, t21
+    call io.out(t22)
+    free t22
+    return 0 i32
+end
+```
+
