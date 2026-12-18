@@ -1,6 +1,50 @@
-mod process:
-    use "./process/utils"
-    use "./process/process"
+struct Process:
+    pid i32
+
+    pub fn create() Promise<Process>:
+        pid i32 = cstd::fork()
+        if pid < 0:
+            return Promise::fail(errno_msg("fork"))
+        return Promise::ok({pid: pid})
+
+    fn is_child() bool:
+        return self.pid == 0
+
+    fn wait() Promise<i32>:
+        status i32 = 0
+        if cstd::waitpid(self.pid, &status, 0) < 0:
+            return Promise::fail(errno_msg("waitpid"))
+        return Promise::ok((status / 256) % 256)
+
+    fn kill(sig i32) Promise<i32>:
+        if cstd::kill(self.pid, sig) < 0:
+            return Promise::fail(errno_msg("kill"))
+        return Promise::ok(0)
+
+fn id() i32:
+    return cstd::getpid()
+
+fn exit(code i32):
+    cstd::exit(code)
+
+fn run(command String) Promise<i32>:
+    status i32 = cstd::system(command.chars())
+    if status < 0:
+        return Promise::fail(errno_msg($"run {command}"))
+    return Promise::ok((status / 256) % 256)
 
 mod env:
-    use "./process/env"
+    fn get(name String) Maybe<String>:
+        value char[] = cstd::getenv(name.chars())
+        if value == []:
+            return Maybe::none()
+        return Maybe::some(String::create(value))
+
+    fn has(name String) bool:
+        return cstd::getenv(name.chars()) != []
+
+    fn set(name String, value String):
+        cstd::setenv(name.chars(), value.chars(), 1)
+
+    fn unset(name String):
+        cstd::unsetenv(name.chars())

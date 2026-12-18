@@ -1,4 +1,0 @@
-template<T>:
-    spec Maybe:
-        none()
-        some(value T)
