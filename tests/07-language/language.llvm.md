@@ -4238,19 +4238,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -4995,19 +4982,6 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -6257,19 +6231,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -7053,19 +7014,6 @@ entry:
   %attr11 = alloca %Shape, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -8973,19 +8921,6 @@ end17:                                            ; preds = %then26, %elif19, %t
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -9957,19 +9892,6 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.14, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.15, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.16, i32 0, i32 0), i8** @io.dim, align 8
@@ -11100,19 +11022,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -11942,19 +11851,6 @@ entry:
   %attr35 = alloca %Age, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.dim, align 8
@@ -13273,19 +13169,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -14057,19 +13940,6 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -15200,19 +15070,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -16043,19 +15900,6 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.9, i32 0, i32 0), i8** @io.dim, align 8
@@ -17179,19 +17023,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -17939,19 +17770,6 @@ entry:
   %message = alloca i8**, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.dim, align 8
@@ -19104,19 +18922,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -19857,19 +19662,6 @@ entry:
   %number = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -21052,19 +20844,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -21801,19 +21580,6 @@ entry:
   %text = alloca i8**, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -22974,19 +22740,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -23723,19 +23476,6 @@ entry:
   %text = alloca i8**, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -24892,19 +24632,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -25683,19 +25410,6 @@ entry:
   %text = alloca i8**, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -26845,19 +26559,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -27646,19 +27347,6 @@ entry:
   %text = alloca i8**, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.9, i32 0, i32 0), i8** @io.dim, align 8
@@ -28806,19 +28494,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -29560,19 +29235,6 @@ entry:
   %text = alloca i8**, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -30735,19 +30397,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -31471,19 +31120,6 @@ entry:
   %i = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -32667,19 +32303,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -33400,19 +33023,6 @@ entry:
   %i = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -34571,19 +34181,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -35409,19 +35006,6 @@ entry:
   %i4 = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -36592,19 +36176,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -37437,19 +37008,6 @@ entry:
   %i19 = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -38672,19 +38230,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -39522,19 +39067,6 @@ entry:
   %j = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -40776,19 +40308,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -41512,19 +41031,6 @@ entry:
   %x = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -43154,19 +42660,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -43989,19 +43482,6 @@ entry:
   %x = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.dim, align 8
@@ -45688,19 +45168,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -46723,19 +46190,6 @@ entry:
   %w = alloca %World, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.20, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.21, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.22, i32 0, i32 0), i8** @io.dim, align 8
@@ -49361,19 +48815,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -50093,19 +49534,6 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -51233,19 +50661,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -51978,19 +51393,6 @@ entry:
   %p = alloca %Point, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -53121,19 +52523,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -53874,19 +53263,6 @@ entry:
   %7 = alloca [5 x i8], align 1
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -56016,19 +55392,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -56791,19 +56154,6 @@ entry:
   %2 = alloca [5 x i8], align 1
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -58060,19 +57410,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -58903,19 +58240,6 @@ entry:
   %copy = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -60101,19 +59425,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -60838,19 +60149,6 @@ entry:
   %sum = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.dim, align 8
@@ -62481,19 +61779,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -63214,19 +62499,6 @@ entry:
   %gear = alloca %"Array<i32>", align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.dim, align 8
@@ -64825,19 +64097,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -65634,19 +64893,6 @@ entry:
   %attr15 = alloca %Tree, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -67258,19 +66504,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -68031,19 +67264,6 @@ entry:
   %r = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -69653,19 +68873,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -70372,19 +69579,6 @@ entry:
   %attr4 = alloca %Node, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -72000,19 +71194,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -72755,19 +71936,6 @@ entry:
   %attr8 = alloca %Item, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.9, i32 0, i32 0), i8** @io.dim, align 8
@@ -74392,19 +73560,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -75129,19 +74284,6 @@ entry:
   %attr8 = alloca %Node, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.dim, align 8
@@ -76765,19 +75907,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -77487,19 +76616,6 @@ entry:
   %sum = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -79127,19 +78243,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -79896,19 +78999,6 @@ entry:
   %first = alloca i1, align 1
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.dim, align 8
@@ -81545,19 +80635,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -82313,19 +81390,6 @@ entry:
   %s = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -83931,19 +82995,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -84705,19 +83756,6 @@ entry:
   %attr8 = alloca %Node, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.9, i32 0, i32 0), i8** @io.dim, align 8
@@ -86330,19 +85368,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -87240,19 +86265,6 @@ entry:
   %attr20 = alloca %Tree, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -88876,19 +87888,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -89623,19 +88622,6 @@ entry:
   %third = alloca i32, align 4
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -91256,19 +90242,6 @@ entry:
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -92082,19 +91055,6 @@ entry:
   %copy = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -93259,19 +92219,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -94074,19 +93021,6 @@ entry:
   %copy = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -95221,19 +94155,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -96124,19 +95045,6 @@ entry:
   %copy12 = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -97378,19 +96286,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -98437,19 +97332,6 @@ entry:
   %copy2 = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -99728,19 +98610,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -101210,19 +100079,6 @@ entry:
   %copy2 = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.dim, align 8
@@ -102572,19 +101428,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -103850,19 +102693,6 @@ entry:
   %copy = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.9, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.10, i32 0, i32 0), i8** @io.dim, align 8
@@ -105180,19 +104010,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -106369,19 +105186,6 @@ entry:
   %n2 = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.9, i32 0, i32 0), i8** @io.dim, align 8
@@ -107644,19 +106448,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -108517,19 +107308,6 @@ entry:
   %s6 = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.9, i32 0, i32 0), i8** @io.dim, align 8
@@ -109751,19 +108529,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -111874,19 +110639,6 @@ entry:
   %copy8 = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.dim, align 8
@@ -113141,19 +111893,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -114001,19 +112740,6 @@ entry:
   %tmp = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.8, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.9, i32 0, i32 0), i8** @io.dim, align 8
@@ -115209,19 +113935,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -116001,19 +114714,6 @@ entry:
   %m = alloca %"Maybe<i32>", align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -117231,19 +115931,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -117965,19 +116652,6 @@ entry:
   %n = alloca i32*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.3, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.4, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.dim, align 8
@@ -119136,19 +117810,6 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
-@cstd.SEEK_SET = global i32 0
-@cstd.SEEK_CUR = global i32 0
-@cstd.SEEK_END = global i32 0
-@cstd.EOF = global i32 0
-@cstd.EXIT_SUCCESS = global i32 0
-@cstd.EXIT_FAILURE = global i32 0
-@cstd.F_OK = global i32 0
-@cstd.X_OK = global i32 0
-@cstd.W_OK = global i32 0
-@cstd.R_OK = global i32 0
-@cstd.STDIN_FILENO = global i32 0
-@cstd.STDOUT_FILENO = global i32 0
-@cstd.STDERR_FILENO = global i32 0
 @io.reset = global i8* null
 @io.bold = global i8* null
 @io.dim = global i8* null
@@ -119974,19 +118635,6 @@ entry:
   %q = alloca i8*, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
-  store i32 0, i32* @cstd.SEEK_SET, align 4
-  store i32 1, i32* @cstd.SEEK_CUR, align 4
-  store i32 2, i32* @cstd.SEEK_END, align 4
-  store i32 -1, i32* @cstd.EOF, align 4
-  store i32 0, i32* @cstd.EXIT_SUCCESS, align 4
-  store i32 1, i32* @cstd.EXIT_FAILURE, align 4
-  store i32 0, i32* @cstd.F_OK, align 4
-  store i32 1, i32* @cstd.X_OK, align 4
-  store i32 2, i32* @cstd.W_OK, align 4
-  store i32 4, i32* @cstd.R_OK, align 4
-  store i32 0, i32* @cstd.STDIN_FILENO, align 4
-  store i32 1, i32* @cstd.STDOUT_FILENO, align 4
-  store i32 2, i32* @cstd.STDERR_FILENO, align 4
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.5, i32 0, i32 0), i8** @io.reset, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.6, i32 0, i32 0), i8** @io.bold, align 8
   store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.7, i32 0, i32 0), i8** @io.dim, align 8

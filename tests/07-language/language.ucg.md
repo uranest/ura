@@ -3317,19 +3317,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -3929,19 +3916,6 @@ fn describe(s i32) i32:
     return -2 i32
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -4968,19 +4942,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -5611,19 +5572,6 @@ fn area(s Shape) f32:
     return 0 f32
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -7144,19 +7092,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Error(code i32, message String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -7943,19 +7878,6 @@ fn show(text i8[]) void:
     return
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -8873,19 +8795,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Error(code i32, message String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -9554,19 +9463,6 @@ fn keep(a Age) i32:
     return 0 i32
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -10662,19 +10558,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -11302,19 +11185,6 @@ fn pick() i32:
     return -1 i32
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -12229,19 +12099,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -12909,19 +12766,6 @@ fn run() i32:
     return 0 i32
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -13831,19 +13675,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -14451,19 +14282,6 @@ fn open(path i8[]) Opened:
     return t5
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -15403,19 +15221,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -16015,19 +15820,6 @@ fn fail() Failed:
     return t4
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -16984,19 +16776,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -17596,19 +17375,6 @@ fn boom() Done:
     return t5
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -18548,19 +18314,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -19160,19 +18913,6 @@ fn boom() Done:
     return t5
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -20107,19 +19847,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -20753,19 +20480,6 @@ fn middle() Done:
     return t17
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -21697,19 +21411,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -22349,19 +22050,6 @@ fn middle() Done:
     return t21
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -23291,19 +22979,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -23903,19 +23578,6 @@ fn fail(text i8[]) Done:
     return t5
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -24861,19 +24523,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -25458,19 +25107,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -26435,19 +26071,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -27032,19 +26655,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -27982,19 +27592,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Range(start i32, stop i32, step i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -28653,19 +28250,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -29617,19 +29201,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Range(start i32, stop i32, step i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -30281,19 +29852,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -31290,19 +30848,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Range(start i32, stop i32, step i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -31961,19 +31506,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -32982,19 +32514,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<i32>(data i32[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -33582,19 +33101,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -34911,19 +34417,6 @@ struct Range(start i32, stop i32, step i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<i32>(data i32[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -35585,19 +35078,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -36957,19 +36437,6 @@ struct Array<Room>(data Room[], size i32, capacity i32, heap Maybe<&Heap>)
 struct World(grid Array<Array<i32>>, rooms Array<Room>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -37799,19 +37266,6 @@ fn World.bump(self &World) void:
     return
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -39917,19 +39371,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -40514,19 +39955,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -41442,19 +40870,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Point(x i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -42047,19 +41462,6 @@ fn Point.create(v i32) Point:
     return t2
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -42978,19 +42380,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -43575,19 +42964,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -45249,19 +44625,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -45862,19 +45225,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -46908,19 +46258,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -47571,19 +46908,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -48566,19 +47890,6 @@ struct Node(value i32, next i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Node>(data Node[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -49166,19 +48477,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -50500,19 +49798,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<i32>(data i32[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -51100,19 +50385,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -52414,19 +51686,6 @@ struct Tree(value i32, left i32, right i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Tree>(data Tree[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -53083,19 +52342,6 @@ fn depth(nodes &Array<Tree>, at i32) i32:
     return t26
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -54409,19 +53655,6 @@ struct Node(value i32, next i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Node>(data Node[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -55038,19 +54271,6 @@ fn find(nodes &Array<Node>, head i32, v i32) i32:
     return -1 i32
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -56360,19 +55580,6 @@ struct Node(value i32, next i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Node>(data Node[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -56951,19 +56158,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -58283,19 +57477,6 @@ struct Item(worth i32, next i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Item>(data Item[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -58894,19 +58075,6 @@ fn Item.show(self &Item) void:
     return
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -60233,19 +59401,6 @@ struct Node(value i32, next i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Node>(data Node[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -60833,19 +59988,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -62169,19 +61311,6 @@ struct Node(value i32, next i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Node>(data Node[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -62760,19 +61889,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -64098,19 +63214,6 @@ struct Array<Node>(data Node[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Lst(nodes Array<Node>, head i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -64726,19 +63829,6 @@ fn push(lst &Lst, content i32) void:
     return
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -66060,19 +65150,6 @@ struct Tree(value i32, left i32, right i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Tree>(data Tree[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -66693,19 +65770,6 @@ fn walk(nodes &Array<Tree>, at i32, count &i32) i32:
     return t31
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -68014,19 +67078,6 @@ struct Node(value i32, next i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Node>(data Node[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -68645,19 +67696,6 @@ fn print_rev(nodes &Array<Node>, at i32) void:
     return
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -69970,19 +69008,6 @@ struct Tree(value i32, left i32, right i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Tree>(data Tree[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -70727,19 +69752,6 @@ fn depth(nodes &Array<Tree>, at i32) i32:
     return t28
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -72070,19 +71082,6 @@ struct Node(value i32, next i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Node>(data Node[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -72681,19 +71680,6 @@ fn length(nodes &Array<Node>, at i32) i32:
     return t12
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -74012,19 +72998,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -74661,19 +73634,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -75639,19 +74599,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -76302,19 +75249,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -77242,19 +76176,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -77933,19 +76854,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -79011,19 +77919,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -79788,19 +78683,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -80865,19 +79747,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -81984,19 +80853,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -83201,19 +82057,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -84131,19 +82974,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -85274,19 +84104,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -86191,19 +85008,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -87278,19 +86082,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -87942,19 +86733,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -88983,19 +87761,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -90601,19 +89366,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -91729,19 +90481,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -92417,19 +91156,6 @@ fn kind(s String) i32:
     return 0 i32
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -93419,19 +92145,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -94051,19 +92764,6 @@ fn make() Maybe<i32>:
     return t4
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -95053,19 +93753,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -95650,19 +94337,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"
@@ -96605,19 +95279,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
 global io.reset i8[]
 global io.bold i8[]
 global io.dim i8[]
@@ -97285,19 +95946,6 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
     t0 = array "[0m"
     io.reset = t0
     t1 = array "[1m"

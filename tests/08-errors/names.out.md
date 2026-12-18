@@ -248,12 +248,150 @@ hall 9 / hall 2
 ## 064 — struct: a struct as a by-value parameter
 
 ```stdout
-room hall@2
 ```
 ```stderr
+error: undeclared function 'memcpy'
+at /home/mhrima/.ura/deps/core@0.0.1/core/array.ura:21:17
+   |
+21 |                 memcpy(grown as i8[], self.data as i8[], self.size as u64 * sizeof(T))
+   |                 ^^^^^^
+help: declare it first, like: fn memcpy() i32:
+error: undeclared function 'dprintf'
+at /home/mhrima/.ura/deps/core@0.0.1/core/io.ura:3:9
+  |
+3 |         dprintf(1, "%s", text)
+  |         ^^^^^^^
+help: declare it first, like: fn dprintf() i32:
+error: undeclared function 'dprintf'
+at /home/mhrima/.ura/deps/core@0.0.1/core/io.ura:6:9
+  |
+6 |         dprintf(2, "%s", text)
+  |         ^^^^^^^
+help: declare it first, like: fn dprintf() i32:
+error: undeclared function 'dprintf'
+at /home/mhrima/.ura/deps/core@0.0.1/core/io.ura:9:9
+  |
+9 |         dprintf(fd, "%.*s", size, data)
+  |         ^^^^^^^
+help: declare it first, like: fn dprintf() i32:
+error: undeclared function 'read'
+at /home/mhrima/.ura/deps/core@0.0.1/core/io.ura:15:21
+   |
+15 |             n i64 = read(0, &slot as i8[], 1)
+   |                     ^^^^
+help: declare it first, like: fn read() i32:
+error: undeclared function 'memcpy'
+at /home/mhrima/.ura/deps/core@0.0.1/core/array.ura:21:17
+   |
+21 |                 memcpy(grown as i8[], self.data as i8[], self.size as u64 * sizeof(T))
+   |                 ^^^^^^
+help: declare it first, like: fn memcpy() i32:
+error: undeclared function 'free'
+at /home/mhrima/.ura/deps/core@0.0.1/core/array.ura:153:17
+    |
+153 |                 free(list.data as i8[])
+    |                 ^^^^
+help: declare it first, like: fn free() i32:
+error: undeclared function 'calloc'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:6:24
+  |
+6 |             raw i8[] = calloc(count as u64, sizeof(T))
+  |                        ^^^^^^
+help: declare it first, like: fn calloc() i32:
+error: undeclared function 'memcpy'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:14:13
+   |
+14 |             memcpy(dst as i8[], src as i8[], count as u64 * sizeof(T))
+   |             ^^^^^^
+help: declare it first, like: fn memcpy() i32:
+error: undeclared function 'free'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:18:13
+   |
+18 |             free(data as i8[])
+   |             ^^^^
+help: declare it first, like: fn free() i32:
+error: undeclared function 'memcpy'
+at /home/mhrima/.ura/deps/core@0.0.1/core/array.ura:21:17
+   |
+21 |                 memcpy(grown as i8[], self.data as i8[], self.size as u64 * sizeof(T))
+   |                 ^^^^^^
+help: declare it first, like: fn memcpy() i32:
+error: undeclared function 'free'
+at /home/mhrima/.ura/deps/core@0.0.1/core/array.ura:153:17
+    |
+153 |                 free(list.data as i8[])
+    |                 ^^^^
+help: declare it first, like: fn free() i32:
+error: undeclared function 'memcpy'
+at /home/mhrima/.ura/deps/core@0.0.1/core/array.ura:21:17
+   |
+21 |                 memcpy(grown as i8[], self.data as i8[], self.size as u64 * sizeof(T))
+   |                 ^^^^^^
+help: declare it first, like: fn memcpy() i32:
+error: undeclared function 'free'
+at /home/mhrima/.ura/deps/core@0.0.1/core/array.ura:153:17
+    |
+153 |                 free(list.data as i8[])
+    |                 ^^^^
+help: declare it first, like: fn free() i32:
+error: undeclared function 'calloc'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:6:24
+  |
+6 |             raw i8[] = calloc(count as u64, sizeof(T))
+  |                        ^^^^^^
+help: declare it first, like: fn calloc() i32:
+error: undeclared function 'memcpy'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:14:13
+   |
+14 |             memcpy(dst as i8[], src as i8[], count as u64 * sizeof(T))
+   |             ^^^^^^
+help: declare it first, like: fn memcpy() i32:
+error: undeclared function 'free'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:18:13
+   |
+18 |             free(data as i8[])
+   |             ^^^^
+help: declare it first, like: fn free() i32:
+error: undeclared function 'calloc'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:6:24
+  |
+6 |             raw i8[] = calloc(count as u64, sizeof(T))
+  |                        ^^^^^^
+help: declare it first, like: fn calloc() i32:
+error: undeclared function 'memcpy'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:14:13
+   |
+14 |             memcpy(dst as i8[], src as i8[], count as u64 * sizeof(T))
+   |             ^^^^^^
+help: declare it first, like: fn memcpy() i32:
+error: undeclared function 'free'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:18:13
+   |
+18 |             free(data as i8[])
+   |             ^^^^
+help: declare it first, like: fn free() i32:
+error: undeclared function 'calloc'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:6:24
+  |
+6 |             raw i8[] = calloc(count as u64, sizeof(T))
+  |                        ^^^^^^
+help: declare it first, like: fn calloc() i32:
+error: undeclared function 'memcpy'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:14:13
+   |
+14 |             memcpy(dst as i8[], src as i8[], count as u64 * sizeof(T))
+   |             ^^^^^^
+help: declare it first, like: fn memcpy() i32:
+error: undeclared function 'free'
+at /home/mhrima/.ura/deps/core@0.0.1/core/memory.ura:18:13
+   |
+18 |             free(data as i8[])
+   |             ^^^^
+help: declare it first, like: fn free() i32:
+aborting due to 23 errors
 ```
 ```status
-0
+1
 ```
 
 ## 065 — struct: a 'ref' struct parameter mutates the caller's struct
