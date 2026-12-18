@@ -2868,6 +2868,20 @@ bool fits_literal(Node *value, Node *type) {
 }
 
 void set_literal_type(Node *literal, Node *type) {
+    // p Point = if ok: {x: 1} else: {x: 2}
+    // nested: if a: if b: {x: 1} else: {x: 2} else: {x: 3}
+    // the inner if sits after ':', so the parser left is_value false
+    bool is_if = literal->token->type == IF;
+    if (is_if) {
+        literal->token->is_value = true;
+        for (Node *branch = literal; branch; branch = branch->next) {
+            Node *value = branch_value(branch);
+            if (value)
+                set_literal_type(value, type);
+        }
+        literal->value_type = type;
+        return;
+    }
     bool is_array = literal->token->type == ARRAY_VALUE;
     bool cond0 = is_array && type && type->token->type == ARRAY;
     if (cond0) {

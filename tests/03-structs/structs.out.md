@@ -1576,3 +1576,25 @@ aborting due to 1 error
 6
 ```
 
+## 124 — struct: a value if picks a struct literal from the place type
+
+```stdout
+3 4
+```
+```stderr
+```
+```status
+0
+```
+
+## 125 — struct: a nested value if picks a struct literal from the place type
+
+```stdout
+3 4 2
+```
+```stderr
+```
+```status
+0
+```
+

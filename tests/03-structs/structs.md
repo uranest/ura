@@ -125,6 +125,8 @@
 - 121 — struct: instance method called via :: instead of .
 - 122 — operator: adding two structs without an operator + overload
 - 123 — crazy: builder: a method returns a ref to self, chained
+- 124 — struct: a value if picks a struct literal from the place type
+- 125 — struct: a nested value if picks a struct literal from the place type
 
 ---
 
@@ -3476,5 +3478,44 @@ fn main() i32:
     b Builder
     b.add(1).add(2).add(3)
     return b.total
+```
+
+---
+
+## 124 — struct: a value if picks a struct literal from the place type
+
+```ura
+// stdout: 3 4
+// expect: 0
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+
+fn main() i32:
+    p Point = if True: {x: 3, y: 4} else: {x: 5, y: 6}
+    io::out($"{p.x} {p.y}\n")
+    return 0
+```
+
+---
+
+## 125 — struct: a nested value if picks a struct literal from the place type
+
+```ura
+// stdout: 3 4 2
+// expect: 0
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+
+fn main() i32:
+    p Point = if True: if False: {x: 1, y: 2} else: {x: 3, y: 4} else: {x: 5, y: 6}
+    n i32 = if True: if False: 1 else: 2 else: 3
+    io::out($"{p.x} {p.y} {n}\n")
+    return 0
 ```
 
