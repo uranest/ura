@@ -1430,10 +1430,10 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    a i32[] = calloc(5 as u64, sizeof(i32)) as i32[]
+    a i32[] = libc::calloc(5 as i64, sizeof(i32) as i64) as i32[]
     a[2] = 42
     io::out($"a[0]={a[0]} a[2]={a[2]}\n")
-    free(a as i8[])
+    libc::free(a as i8[])
     return 0
 ```
 
@@ -1447,10 +1447,10 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     n i32 = 3
-    a i32[] = calloc((n * 2) as u64, sizeof(i32)) as i32[]
+    a i32[] = libc::calloc((n * 2) as i64, sizeof(i32) as i64) as i32[]
     a[5] = 7
     io::out($"a[5]={a[5]} a[0]={a[0]}\n")
-    free(a as i8[])
+    libc::free(a as i8[])
     return 0
 ```
 
@@ -1463,7 +1463,7 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    str char[] = calloc(8 as u64, sizeof(char)) as char[]
+    str char[] = libc::calloc(8 as i64, sizeof(char) as i64) as char[]
     str[0] = 'D'
     str[1] = 'U'
     str[2] = 'N'
@@ -1473,7 +1473,7 @@ fn main() i32:
     str[6] = 'N'
     str[7] = 0 as char
     io::out($"{str}\n")
-    free(str as i8[])
+    libc::free(str as i8[])
     return 0
 ```
 
