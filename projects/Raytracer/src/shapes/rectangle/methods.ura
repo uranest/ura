@@ -20,5 +20,5 @@ fn intersect(r &Ray, t_min f64, t_max f64, h &Hit) bool:
     is_inside_v bool = beta >= 0.0 and beta <= 1.0
     if not is_inside_u or not is_inside_v:
         return False
-    self.set_hit(h, r, t, self.normal)
+    self.set_hit(&h, &r, t, self.normal)
     return True

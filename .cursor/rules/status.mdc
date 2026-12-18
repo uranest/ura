@@ -21,4 +21,4 @@ alwaysApply: true
 
 Later: M11 fn values / sized arrays; `ura run`/`init`; M12 CLI; M14 delete `old.c`.
 
-Later: `-live`; shorter `Maybe`/`Promise`.
+Later: `-live`; shorter `Maybe`/`Promise`; `-san` + `-O` link flags.

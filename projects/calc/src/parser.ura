@@ -9,11 +9,7 @@ struct Parser:
         return Kind::END
 
     fn add(token Token, left i32, right i32) i32:
-        n Node
-        n.token = token
-        n.left = left
-        n.right = right
-        self.nodes.append(n)
+        self.nodes.push({token: token, left: left, right: right})
         return self.nodes.len() - 1
 
     fn factor() i32:
@@ -63,17 +59,46 @@ struct Parser:
         if n.right >= 0:
             self.show(n.right, kid, True)
 
-    fn eval(i i32) i32:
+    fn eval(i i32) Promise<i32>:
         n Node = self.nodes[i]
         match n.token.kind:
-            case Kind::NUMBER: return n.token.value
-            case Kind::ADD: return self.eval(n.left) + self.eval(n.right)
-            case Kind::SUB: return self.eval(n.left) - self.eval(n.right)
-            case Kind::MUL: return self.eval(n.left) * self.eval(n.right)
+            case Kind::NUMBER: return Promise::ok(n.token.value)
+            case Kind::ADD:
+                match self.eval(n.left):
+                    case fail(e): return Promise::fail(e)
+                    case pending(): return Promise::pending()
+                    case ok(a):
+                        match self.eval(n.right):
+                            case fail(e): return Promise::fail(e)
+                            case pending(): return Promise::pending()
+                            case ok(b): return Promise::ok(a + b)
+            case Kind::SUB:
+                match self.eval(n.left):
+                    case fail(e): return Promise::fail(e)
+                    case pending(): return Promise::pending()
+                    case ok(a):
+                        match self.eval(n.right):
+                            case fail(e): return Promise::fail(e)
+                            case pending(): return Promise::pending()
+                            case ok(b): return Promise::ok(a - b)
+            case Kind::MUL:
+                match self.eval(n.left):
+                    case fail(e): return Promise::fail(e)
+                    case pending(): return Promise::pending()
+                    case ok(a):
+                        match self.eval(n.right):
+                            case fail(e): return Promise::fail(e)
+                            case pending(): return Promise::pending()
+                            case ok(b): return Promise::ok(a * b)
             case Kind::DIV:
-                d i32 = self.eval(n.right)
-                if d == 0:
-                    throw Error::create("division by zero")
-                return self.eval(n.left) / d
-        return 0
-
+                match self.eval(n.right):
+                    case fail(e): return Promise::fail(e)
+                    case pending(): return Promise::pending()
+                    case ok(d):
+                        if d == 0:
+                            return Promise::fail("division by zero")
+                        match self.eval(n.left):
+                            case fail(e): return Promise::fail(e)
+                            case pending(): return Promise::pending()
+                            case ok(a): return Promise::ok(a / d)
+        return Promise::ok(0)

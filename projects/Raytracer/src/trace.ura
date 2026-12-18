@@ -25,7 +25,8 @@ fn direct_light(scene &Scene, h &Hit) Vec3:
     cosine f64 = h.normal.dot(light_direction)
     if cosine <= 0.0:
         return dark
-    if scene.occluded(Ray::create(h.point, light_direction), HIT_EPSILON, distance):
+    shadow Ray = Ray::create(h.point, light_direction)
+    if scene.occluded(&shadow, HIT_EPSILON, distance):
         return dark
     return scene.light_color * cosine
 

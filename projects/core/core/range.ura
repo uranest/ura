@@ -1,8 +1,0 @@
-struct Range:
-    start i32
-    stop i32
-    step i32
-
-    use "./range/methods"
-
-use "./range/operators"

@@ -59,21 +59,22 @@ fn main() i32:
 
 - Change one line to change the backend: `use "@/graphics/opengl"` or `use "@/graphics/raylib"`. The rest stays the same.
 - `Color` is 4 bytes, `r g b a` in memory: every backend takes `pixels.data` with no copy and no repacking.
-- `Window::create` throws an `Error` with the backend's own message when it can't open; the window is freed when it goes out of scope.
+- `Window::create` returns `Promise<Window>` (`ok` / `fail` / `pending`); `operator clean` frees the window when it leaves scope.
 
 ## Install
 
 ```
-ura deps add graphics@0.0.1
+ura install graphics
 ```
 
-It adds this block to your project's `ura.conf`. The C library itself comes from your system (`apt install libsdl2-dev`, `brew install sdl2 raylib`).
+Or put it in `ura.lock` and run bare `ura install`. System libs still come from you (`apt install libsdl2-dev`, `brew install sdl2 raylib`).
 
-```ura
-@dep "graphics":
-    @url "https://github.com/ura-computing/ura-graphics"
-    @version "0.0.1"
 ```
+graphics@0.0.1 = uranest/graphics
+```
+
+Then `use "@/graphics"` (or `@/graphics/sdl2`, `@/graphics/raylib`, `@/graphics/opengl`).
+`link "SDL2"` / `link "m"` live in the package and reach clang.
 
 ## Frame pipeline
 

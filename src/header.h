@@ -542,6 +542,7 @@ struct GlobalUcg {
     Ucg *argc_g;
     Ucg *argv_g;
     Ucg *alloc_g;
+    expand(char *, libs);
 };
 
 /* ============================================================ */
@@ -663,6 +664,8 @@ char *realpath2(char *path);
 char *relative_path(ucgFile *file);
 char *shell_line(char *cmd);
 char *to_string(Type type);
+char *ucg_find_lib(char *name);
+char *ucg_find_lib_in(char *dir, char *name);
 char *ucg_text(void);
 char **readdir2(char *path);
 char type_char(Token *token);
@@ -745,11 +748,13 @@ void stamp_array(Node *decl);
 void symlink2(char *src, char *dest);
 void tokenize_range(int s, int e);
 void ucg_end(Ucg *fn);
+void ucg_link(char *path);
 void ucg_optimize(void);
 void ucg_report_errors(void);
 void ura_analyze(Node *node);
 void ura_codegen(Node *node);
 void ura_deps(char *cmd, char **args, int count);
+void ura_init(char *name);
 void ura_install(char *name, char *url, char *version);
 void ura_normalize(Node *node);
 void ura_output(int flag, char *title, char *(* make)(void), bool is_code);

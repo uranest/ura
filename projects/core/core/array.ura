@@ -1,9 +1,0 @@
-template<T>:
-    struct Array:
-        data T[]
-        count i32
-        cap i32
-
-        use "./array/methods"
-
-    use "./array/operators"

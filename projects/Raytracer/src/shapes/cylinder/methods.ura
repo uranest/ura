@@ -41,5 +41,5 @@ fn intersect(r &Ray, t_min f64, t_max f64, h &Hit) bool:
             best_normal = cap_normal
     if best_t >= t_max:
         return False
-    self.set_hit(h, r, best_t, best_normal)
+    self.set_hit(&h, &r, best_t, best_normal)
     return True

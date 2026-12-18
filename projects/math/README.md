@@ -84,16 +84,16 @@ distance from start: 0.000000
 ## Install
 
 ```
-ura deps add math@0.0.1
+ura install math
 ```
 
-It adds this block to your project's `ura.conf`. Then `use "@/math"` in any file:
+Or put it in `ura.lock` and run bare `ura install`. Then `use "@/math"` in any file.
 
-```ura
-@dep "math":
-    @url "https://github.com/ura-computing/ura-math"
-    @version "0.0.1"
 ```
+math@0.0.1 = uranest/math
+```
+
+(`link "m"` is inside the package — clang gets `libm` from the usual folders, or `$URA_LIBC`.)
 
 ## How a call reaches libm
 
