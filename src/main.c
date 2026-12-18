@@ -1380,8 +1380,11 @@ bool expect(Type type, char *msg, char *fix) {
 void find_types(void) {
     Token **tokens = ura.tokens;
     for (int i = 0; i + 1 < ura.tokens_count; i++) {
-        bool is_decl = includes(tokens[i]->type, STRUCT, ENUM, SPEC, NULL);
-        bool cond0 = is_decl && tokens[i + 1]->type == ID;
+        // soft: `type Name =` (not a hard keyword — cstd uses param name `type`)
+        bool is_alias = tokens[i]->type == ID && strcmp2(tokens[i]->name, "type");
+        is_alias = is_alias && i + 2 < ura.tokens_count && tokens[i + 2]->type == ASSIGN;
+        bool is_decl = includes(tokens[i]->type, STRUCT, ENUM, SPEC, TYPE_ALIAS, NULL);
+        bool cond0 = (is_decl || is_alias) && tokens[i + 1]->type == ID;
         if (!cond0)
             continue;
         char *name = tokens[i + 1]->name;
@@ -1585,10 +1588,43 @@ Node *parse_struct_value(Node *node) {
     return node;
 }
 
+// app.get("/x", req Req) Res: body
+// After the call's ')', a return type and ':' make a trailing handler:
+// the last DECLARE arg becomes its param; the fn value is the last arg.
 Node *parse_call(Node *node) {
     node->token->type = FN_CALL;
     next();
-    return parse_items(node, RPARENT, "expected ')' after the arguments", ")");
+    parse_items(node, RPARENT, "expected ')' after the arguments", ")");
+    int save = ura.exe_pos;
+    Node *ret = parse_type();
+    bool is_handler = ret && peek(0)->type == DOTS;
+    if (!is_handler) {
+        ura.exe_pos = save;
+        return node;
+    }
+    next(); // :
+    Node *last = NULL;
+    if (node->children_count)
+        last = node->children[node->children_count - 1];
+    bool is_param = last && last->token->type == DECLARE;
+    if (!is_param) {
+        assert_error(node->token, "expected a parameter before ')' for the handler",
+            "app.get(\"/x\", req Req) Res:");
+        return node;
+    }
+    Token *tok = copy_token(node->token, FN_DEC);
+    tok->name = "handler";
+    tok->space = node->token->space;
+    Node *fn = new_node(tok);
+    if (ret->token->type != VOID)
+        fn->ret_type = ret;
+    last->token->type = PARAM;
+    append(fn->params, last);
+    node->children_count--;
+    while (inside(tok->space))
+        append(fn->children, parse_expr(0));
+    append(node->children, fn);
+    return node;
 }
 
 Node *parse_fn(Node *node) {
@@ -1746,6 +1782,20 @@ Node *parse_spec(Node *node) {
         }
         append(node->children, one);
     }
+    return node;
+}
+
+// type Opt = Maybe<i32>  — transparent name for another type
+Node *parse_type_alias(Node *node) {
+    Token *token = node->token;
+    if (peek(0)->type == ID)
+        token->name = next()->name;
+    else
+        assert_error(token, "expected a name after 'type'", "type Name = T");
+    expect(ASSIGN, "expected '=' after the type name", "=");
+    node->data_type = parse_type();
+    if (node->data_type == NULL)
+        assert_error(peek(0), "expected a type after '='", "type Name = T");
     return node;
 }
 
@@ -1939,6 +1989,13 @@ Node *parse_type_first(void) {
 Node *parse_prime(void) {
     Token *token = next();
     Node *node = new_node(token);
+    // soft keyword: type Name = T  (param names may still be called `type`)
+    bool is_alias = token->type == ID && strcmp2(token->name, "type");
+    is_alias = is_alias && peek(0)->type == ID && peek(1)->type == ASSIGN;
+    if (is_alias) {
+        token->type = TYPE_ALIAS;
+        return parse_type_alias(node);
+    }
     if (token->is_type) {
         Node *declare = parse_type_first();
         if (declare)
@@ -1962,6 +2019,7 @@ Node *parse_prime(void) {
     case STRUCT: return parse_struct(node);
     case ENUM: return parse_enum(node);
     case SPEC: return parse_spec(node);
+    case TYPE_ALIAS: return parse_type_alias(node);
     case MODULE: return parse_scope(node, "mod");
     case LINK: {
         if (peek(0)->type == STRING_VALUE)
@@ -2750,7 +2808,7 @@ void ura_parse(void) {
         int first = ura.exe_pos;
         Node *child = parse_expr(0);
         Type type = child->token->type;
-        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, ENUM, SPEC, MODULE, LINK, NULL);
+        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, ENUM, SPEC, TYPE_ALIAS, MODULE, LINK, NULL);
         Node *decl = child;
         if (type == ASSIGN)
             decl = child->left;
@@ -3215,6 +3273,16 @@ void analyze_type(Node *type) {
     }
     if (token->type != STRUCT)
         return;
+    // type Opt = Maybe<i32>: Opt is the target type
+    bool is_bare = type->children_count == 0 && token->name;
+    Node *alias = NULL;
+    if (is_bare)
+        alias = find_named(TYPE_ALIAS, token->name);
+    if (alias && alias->data_type) {
+        analyze_type(alias->data_type);
+        type[0] = alias->data_type[0];
+        return;
+    }
     type->declared = find_named(STRUCT, token->name);
     // not a struct: maybe an enum or a spec of that name
     Node *named = NULL;
@@ -3902,6 +3970,15 @@ void analyze_call(Node *node, Node *scope) {
     char *name = node->token->name;
     Node **args = node->children;
     Node *fn = NULL;
+    // trailing handler / inline fn arg: analyze first so find_fn sees FN_TYPE
+    for (int i = start; i < node->children_count; i++) {
+        Node *arg = node->children[i];
+        if (arg->token->type != FN_DEC)
+            continue;
+        analyze_fn(arg);
+        ura_analyze(arg);
+        arg->value_type = fn_type_of(arg);
+    }
     // f(x) where f is a fn-typed variable: prefer that over a same-name fn
     Node *fn_var = NULL;
     if (!is_method) {
@@ -3933,12 +4010,17 @@ void analyze_call(Node *node, Node *scope) {
         fn = find_fn(owner, NONE, name, args, node->children_count);
     // take(Maybe::some(5)): fill Maybe from the param before analyzing the arg
     for (int i = start; fn && i < node->children_count; i++) {
+        if (node->children[i]->token->type == FN_DEC)
+            continue;
         if (i < fn->params_count)
             inject_instance(node->children[i], fn->params[i]->data_type);
         ura_analyze(node->children[i]);
     }
-    for (int i = start; !fn && i < node->children_count; i++)
+    for (int i = start; !fn && i < node->children_count; i++) {
+        if (node->children[i]->token->type == FN_DEC)
+            continue;
         ura_analyze(node->children[i]);
+    }
     if (owner && !fn_var)
         node->declared = find_fn(owner, NONE, name, args, node->children_count);
     // always assert: undeclared / bad call must report (even when declared is null)
@@ -3980,16 +4062,17 @@ void ura_analyze(Node *node) {
             Node *child = node->children[i];
             if (child->token->type == DECLARE)
                 ura_analyze(child);
+            // aliases before structs: attributes may name them
+            if (includes(child->token->type, SPEC, TYPE_ALIAS, NULL))
+                ura_analyze(child);
             if (includes(child->token->type, STRUCT, MODULE, NULL))
                 analyze_scope(child);
             if (includes(child->token->type, FN_DEC, PROTO, NULL))
                 analyze_fn(child);
-            if (child->token->type == SPEC)
-                ura_analyze(child);
         }
         for (int i = 0; i < node->children_count; i++) {
             Type kind = node->children[i]->token->type;
-            if (!includes(kind, DECLARE, SPEC, NULL))
+            if (!includes(kind, DECLARE, SPEC, TYPE_ALIAS, NULL))
                 ura_analyze(node->children[i]);
         }
         break;
@@ -4188,6 +4271,16 @@ void ura_analyze(Node *node) {
         bool is_spec = inside && inside->token->type == SPEC;
         if (spec == NULL && is_spec)
             spec = inside;
+        // type Opt = Maybe<i32>: Opt::none() uses the aliased spec
+        if (spec == NULL && left->type == ID) {
+            Node *alias = find_named(TYPE_ALIAS, left->name);
+            if (alias && alias->data_type) {
+                analyze_type(alias->data_type);
+                Node *target = alias->data_type;
+                if (target->token->type == SPEC && target->declared)
+                    spec = target->declared;
+            }
+        }
         if (spec) {
             analyze_spec_value(node, spec);
             break;
@@ -4199,6 +4292,15 @@ void ura_analyze(Node *node) {
         bool is_struct = inside && inside->token->type == STRUCT;
         if (owner == NULL && is_struct)
             owner = inside;
+        if (owner == NULL && left->type == ID) {
+            Node *alias = find_named(TYPE_ALIAS, left->name);
+            if (alias && alias->data_type) {
+                analyze_type(alias->data_type);
+                Node *target = alias->data_type;
+                if (target->token->type == STRUCT && target->declared)
+                    owner = target->declared;
+            }
+        }
         bool cond1 = owner && member->token->type != FN_CALL;
         if (cond1) {
             assert_pub(member->token, owner->token->name);
@@ -4325,6 +4427,10 @@ void ura_analyze(Node *node) {
     case SPEC: {
         for (int i = 0; i < node->children_count; i++)
             analyze_fn(node->children[i]);
+        break;
+    }
+    case TYPE_ALIAS: {
+        analyze_type(node->data_type);
         break;
     }
     case STRUCT_VALUE: {
@@ -4600,7 +4706,7 @@ void ura_normalize(Node *node) {
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
             Type type = child->token->type;
-            bool is_named = includes(type, FN_DEC, DECLARE, MODULE, NULL);
+            bool is_named = includes(type, FN_DEC, DECLARE, MODULE, TYPE_ALIAS, NULL);
             if (is_named)
                 child->token->name = fmt("%s%s", path, child->token->name);
             if (type == MODULE)
@@ -4713,8 +4819,23 @@ void ura_normalize(Node *node) {
     }
     case FN_CALL: case FORMAT: case ARRAY_VALUE: case STRUCT_VALUE:
     case SPEC_VALUE: case COPY: case CLEAN: {
-        for (int i = 0; i < node->children_count; i++)
-            ura_normalize(node->children[i]);
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            // trailing handler: lift like a local fn, pass as a bare name
+            if (kind == FN_CALL && child->token->type == FN_DEC) {
+                Node *outer = find_scope(FN_DEC);
+                char *base = outer ? outer->token->name : "main";
+                child->token->name = fmt("%s.%d.handler", base, child->token->line);
+                append(ura.tree->children, child);
+                Node *id = new_node(copy_token(child->token, ID));
+                id->token->name = child->token->name;
+                id->declared = child;
+                id->value_type = child->value_type;
+                node->children[i] = id;
+                continue;
+            }
+            ura_normalize(child);
+        }
         if (kind == FORMAT)
             append(ura.holds, node);
         Node *callee = NULL;

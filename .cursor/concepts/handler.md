@@ -1,6 +1,6 @@
 # Concept: trailing handler (FastAPI-shaped)
 
-Status: **design only** — invent now, implement when the web framework starts.
+Status: **done** — trailing handler sugar → `fn(Req) Res` value (test 181).
 Not raw `FN_TYPE` / `f fn(i32) i32 = name`. Same spirit as `spec`: one clear language form.
 
 ## Goal syntax
@@ -99,14 +99,16 @@ struct Res:
     status i32
 
 struct App:
-    fn get(self, path String, h fn(Req) Res):
+    fn get(path String, h fn(&Req) Res):
         r Req = {path: path}
-        out Res = h(r)
+        out Res = h(&r)
         io::out($"{out.status} {out.data}\n")
 
 fn main() i32:
     app App
-    app.get("/hello", req Req) Res:
+    app.get("/hello", req &Req) Res:
         return {data: "hello", status: 200}
     return 0
 ```
+
+Req with String needs `&Req` (no copy without `operator =`).

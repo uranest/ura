@@ -181,6 +181,8 @@
 - 177 — @run: Pool::async job with a capture, then wait
 - 178 — Pool: async and sync report worker size
 - 179 — fn value: pass and call through fn(i32) i32
+- 180 — type alias: Opt = Maybe<i32>, Strings from core
+- 181 — handler: trailing app.get(path, req &Req) Res:
 
 ---
 
@@ -5005,6 +5007,66 @@ fn main() i32:
     g fn(i32) i32 = square
     io::out($"{apply(square, 3)}\n")
     io::out($"{g(4)}\n")
+    return 0
+```
+
+---
+
+## 180 — type alias: Opt = Maybe<i32>, Strings from core
+
+```ura
+// stdout: a=5
+// stdout: b=none
+// stdout: hi
+// expect: 0
+use "@/core"
+
+type Opt = Maybe<i32>
+
+fn main() i32:
+    a Opt = Opt::some(5)
+    b Opt = Opt::none()
+    match a:
+        case some(n):
+            io::out($"a={n}\n")
+        case none():
+    match b:
+        case some(n):
+            io::out($"b={n}\n")
+        case none():
+            io::out("b=none\n")
+    s Strings
+    s.push(String::create("hi"))
+    io::out($"{s[0]}\n")
+    return 0
+```
+
+---
+
+## 181 — handler: trailing app.get(path, req &Req) Res:
+
+```ura
+// stdout: 200 hello
+// expect: 0
+use "@/core"
+
+struct Req:
+    path String
+
+struct Res:
+    data String
+    status i32
+
+struct App:
+    fn get(path String, h fn(&Req) Res):
+        r Req = {path: path}
+        out Res = h(&r)
+        io::out($"{out.status} {out.data}\n")
+
+fn main() i32:
+    app App
+    app.get("/hello", req &Req) Res:
+        return {data: "hello", status: 200}
     return 0
 ```
 

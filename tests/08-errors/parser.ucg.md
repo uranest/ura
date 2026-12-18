@@ -237,9 +237,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -1040,9 +1040,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -2160,9 +2160,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -2963,9 +2963,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -4085,9 +4085,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -4888,9 +4888,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -6005,9 +6005,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -6816,9 +6816,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -7916,9 +7916,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -8733,9 +8733,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -9838,9 +9838,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -10652,9 +10652,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -11757,9 +11757,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -12567,9 +12567,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -13677,9 +13677,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -14489,9 +14489,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -15587,9 +15587,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -16390,9 +16390,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -17493,9 +17493,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -18296,9 +18296,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -19407,9 +19407,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -20210,9 +20210,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -21328,9 +21328,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -22131,9 +22131,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -23253,9 +23253,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -24056,9 +24056,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -25172,9 +25172,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -25975,9 +25975,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -27092,9 +27092,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -27895,9 +27895,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -29001,9 +29001,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -29809,9 +29809,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -30984,9 +30984,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -31787,9 +31787,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -32897,9 +32897,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -33700,9 +33700,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -34808,9 +34808,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -35611,9 +35611,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -36815,9 +36815,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -37618,9 +37618,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
@@ -38736,9 +38736,9 @@ global io.blue i8[]
 global io.mag i8[]
 global io.cyan i8[]
 global io.white i8[]
-global PTHREAD_T_BYTES i32
-global PTHREAD_MUTEX_BYTES i32
-global PTHREAD_COND_BYTES i32
+global THREAD_SIZE i32
+global LOCK_SIZE i32
+global WAKE_SIZE i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -39539,9 +39539,9 @@ fn main() i32:
     io.cyan = t8
     t9 = array "[37m"
     io.white = t9
-    PTHREAD_T_BYTES = 8 i32
-    PTHREAD_MUTEX_BYTES = 40 i32
-    PTHREAD_COND_BYTES = 48 i32
+    THREAD_SIZE = 8 i32
+    LOCK_SIZE = 40 i32
+    WAKE_SIZE = 48 i32
     t10 = load ura.argc
     os.argc = t10
     t11 = call os.args()
