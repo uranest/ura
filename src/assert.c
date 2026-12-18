@@ -301,6 +301,7 @@ void assert_unique(Node *node) {
         params = scope->params_count;
     bool is_var = includes(token->type, DECLARE, PARAM, NULL);
     bool is_fn = includes(token->type, FN_DEC, PROTO, NULL);
+    bool is_type = includes(token->type, STRUCT, SPEC, ENUM, NULL);
 
     for (int i = 0; i < params + scope->children_count; i++) {
         Node *other = NULL;
@@ -316,6 +317,8 @@ void assert_unique(Node *node) {
         Type type = other->token->type;
         bool is_kind = type == token->type;
         is_kind = is_kind || (is_var && includes(type, DECLARE, PARAM, NULL));
+        bool is_other_type = includes(type, STRUCT, SPEC, ENUM, NULL);
+        is_kind = is_kind || (is_type && is_other_type);
         bool is_clash = is_kind && strcmp2(other->token->name, token->name);
         bool cond0 = is_clash && is_fn;
         if (cond0)
@@ -324,7 +327,8 @@ void assert_unique(Node *node) {
             continue;
 
         char *msg = "'%s' is already declared, on line %d";
-        if (token->type == STRUCT)
+        bool is_struct = token->type == STRUCT && type == STRUCT;
+        if (is_struct)
             msg = "struct '%s' is already declared, on line %d";
         if (is_fn)
             msg = "'%s' is already defined with these parameters";
@@ -668,9 +672,10 @@ void ura_assert(Node *node) {
     bool is_fn = includes(kind, FN_DEC, PROTO, NULL);
     // clang-format off
     switch (kind) {
-    case SCOPE: case STRUCT: case MODULE: case FN_DEC: case PROTO: {
+    case SCOPE: case STRUCT: case MODULE: case FN_DEC: case PROTO: case SPEC: {
         bool is_struct = kind == STRUCT;
-        bool cond0 = is_struct || is_fn;
+        bool is_spec = kind == SPEC;
+        bool cond0 = is_struct || is_fn || is_spec;
         if (cond0)
             assert_unique(node);
         bool cond1 = is_fn && token->is_pub;
@@ -711,6 +716,7 @@ void ura_assert(Node *node) {
         break;
     }
     case ENUM: {
+        assert_unique(node);
         if (node->children_count == 0) {
             char *fix = fmt("add some: enum %s: A, B", token->name);
             assert_error(token, fmt("enum '%s' has no variants", token->name), fix);
@@ -876,6 +882,8 @@ void ura_assert(Node *node) {
         break;
     }
     case CASE: case DEFAULT: {
+        if (find_scope(SPEC))
+            break;
         Token *at = node->token;
         char *word = "case";
         bool is_default = at->type == DEFAULT;

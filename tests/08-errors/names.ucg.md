@@ -912,3 +912,18 @@ end
 ```ucg
 ```
 
+## 135 — struct: a program struct can't reuse a core name
+
+```ucg
+```
+
+## 136 — name: a spec can't reuse a core struct name
+
+```ucg
+```
+
+## 137 — name: an enum can't reuse a core struct name
+
+```ucg
+```
+

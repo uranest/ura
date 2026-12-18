@@ -9,13 +9,12 @@ alwaysApply: true
 
 **Parked:** M7 depth; memory builtins → spec.
 
-**Open bugs:** duplicate struct names silent; i256 `/``%` LLVM12 crash; malloc-item drop garbage; LLVM verifier unused; `$"..."` as `i8[]` frees; `&` attr not nested-readable.
+**Open bugs:** i256 `/``%` LLVM12 crash; malloc-item drop garbage; LLVM verifier unused; `$"..."` as `i8[]` frees; `&` attr not nested-readable.
 
 **Next (features first):**
-1. Error on duplicate struct name (core vs program)
-2. More literal/spec type inference
-3. Pending sweep (~248; rewrite/delete try.md; fix `drop`/old Array names)
-4. Memory builtins → spec
+1. More literal/spec type inference
+2. Pending sweep (~248; rewrite/delete try.md; fix `drop`/old Array names)
+3. Memory builtins → spec
 
 Later: M11 fn values / sized arrays; `ura run`/`init`; M12 CLI; M14 delete `old.c`.
 

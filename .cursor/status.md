@@ -125,20 +125,17 @@ Deep error checks are for later (features come first).
   after the user agrees. Backup: `/goinfre/mhrima/ura-history/dev-before-header-clean.bundle`.
 - A change in `ura-libs/core` changes the recorded ucg / LLVM of every test that uses core:
   re-record and check that only lines were added.
-- Two structs with the same name (one in core, one in the program) give no error: analyze
-  takes the first one found.
 - `opt-12 -verify -disable-output file.ll` finds bad IR when LLVM crashes in its passes.
 
 ## Next
 
 Features first. Options the user listed:
 
-1. Error for a struct name used twice (core and program).
-2. Infer the type of struct literals and spec cases in more places.
-3. Pending sweep again (248 left; `m12/try.md` uses try/catch: rewrite with `spec` or
+1. Infer the type of struct literals and spec cases in more places.
+2. Pending sweep again (248 left; `m12/try.md` uses try/catch: rewrite with `spec` or
    delete). The pending files still say `drop` in places; struct tests use the old Array
    names (`count`, `cap`, `append`).
-4. Memory builtins redesign: they return a spec.
+3. Memory builtins redesign: they return a spec.
 
 Later: M11 builtins and function values (`FN_TYPE`), sized arrays `i32[5]`
 (`STACK_ALLOC`), `argc` / `argv`, `ura run` / `ura init`, M12 CLI and optimize,
