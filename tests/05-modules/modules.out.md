@@ -316,3 +316,14 @@ aborting due to 1 error
 1
 ```
 
+## 033 — macros: @if / @elif / @else on os and has()
+
+```stdout
+other
+```
+```stderr
+```
+```status
+0
+```
+

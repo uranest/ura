@@ -127,6 +127,7 @@
 - 123 — crazy: builder: a method returns a ref to self, chained
 - 124 — struct: a value if picks a struct literal from the place type
 - 125 — struct: a nested value if picks a struct literal from the place type
+- 126 — struct: a struct declared inside a loop body
 
 ---
 
@@ -3516,6 +3517,25 @@ fn main() i32:
     p Point = if True: if False: {x: 1, y: 2} else: {x: 3, y: 4} else: {x: 5, y: 6}
     n i32 = if True: if False: 1 else: 2 else: 3
     io::out($"{p.x} {p.y} {n}\n")
+    return 0
+```
+
+---
+
+## 126 — struct: a struct declared inside a loop body
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    for i in Range::create(0, 2):
+        struct Tick:
+            n i32
+
+        t Tick
+    io::out("ok\n")
     return 0
 ```
 

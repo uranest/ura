@@ -50,7 +50,7 @@
 - [Nested fns stay simple](nested-fns-keep-simple.md) — M11 local fns/closures: redesign small, never port old.c parent-variable access
 - [Numbered cond bools](cond-numbered-bools.md) — if with &&/|| becomes bool condN = ...; if (condN), from cond0 per function; long `a && b` lines (return too) always split into 2 bools
 - [Never commit unasked](never-commit-unasked.md) — ask before every git add/commit/push, even under "go until we finish"
-- [Test in main.ura](test-in-main-ura.md) — after each step write a test program into src/main.ura for the user to run
+- [Test in main.ura](test-in-main-ura.md) — after each step write a test into src/main.ura; print with io::out
 - [Review scripted edits](review-scripted-edits.md) — after python/sed edits: collapse blank-line runs, read every changed function before reporting
 - [Update VS Code extension](update-vscode-extension.md) — every new keyword/syntax also goes into _extension/ (grammar, parser, imports)
 - [Guard-break do-while](guard-break-do-while.md) — guarded block = named bool + do { if (!ok) break; ... } while (0); user's liked style

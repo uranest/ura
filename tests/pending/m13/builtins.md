@@ -10,7 +10,6 @@
 - 032 — dungeon: boss
 - 041 — link: an SDL2 window drawn from ura
 - 042 — link: a library that is not installed
-- 043 — macros: @if / @elif / @else on os and has()
 
 ---
 
@@ -509,23 +508,4 @@ fn main() i32:
 ```
 
 ---
-
-## 043 — macros: @if / @elif / @else on os and has()
-
-```ura
-use "@/core"
-@if os == "linux" or os == "macos":
-    name i8[] = "unix"
-@elif os == "windows":
-    name i8[] = "windows"
-@else:
-    @error "unsupported platform"
-
-fn main() i32:
-    @if has("SDL2") and not has("raylib"):
-        io::out($"{name} sdl only\n")
-    @else:
-        io::out("other\n")
-    return 0
-```
 
