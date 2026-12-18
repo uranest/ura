@@ -640,11 +640,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: unexpected 'null'
+error: undeclared variable 'null'
 at test.ura:6:14
   |
 6 |     if s1 != null:
   |              ^^^^
+help: declare it first, like: null i32 = 0
 aborting due to 1 error
 ```
 ```status
@@ -656,21 +657,24 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: unexpected 'null'
+error: undeclared variable 'null'
 at test.ura:5:16
   |
 5 |     x char[] = null
   |                ^^^^
-error: unexpected 'null'
+help: declare it first, like: null i32 = 0
+error: undeclared variable 'null'
 at test.ura:6:13
   |
 6 |     if x == null:
   |             ^^^^
-error: unexpected 'null'
+help: declare it first, like: null i32 = 0
+error: undeclared variable 'null'
 at test.ura:8:13
   |
 8 |     n i32 = null
   |             ^^^^
+help: declare it first, like: null i32 = 0
 aborting due to 3 errors
 ```
 ```status
@@ -682,7 +686,7 @@ aborting due to 3 errors
 ```stdout
 ```
 ```stderr
-error: struct 'String' is already declared, on line 2
+error: struct 'String' is already declared, on line 1
 at test.ura:3:1
   |
 3 | struct String:
@@ -699,7 +703,7 @@ aborting due to 1 error
 ```
 ```stderr
 error: 'String' has no case 'create'
-at /goinfre/mhrima/workspace/ura-lang/ura-libs/core/core/os.ura:6:30
+at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:6:30
   |
 6 |             res.push(String::create(ura::argv[i]))
   |                              ^^^^^^
@@ -716,7 +720,7 @@ aborting due to 1 error
 ```
 ```stderr
 error: enum 'String' has no variant 'create'
-at /goinfre/mhrima/workspace/ura-lang/ura-libs/core/core/os.ura:6:30
+at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:6:30
   |
 6 |             res.push(String::create(ura::argv[i]))
   |                              ^^^^^^

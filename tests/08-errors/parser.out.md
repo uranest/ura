@@ -439,11 +439,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: unexpected 'null'
+error: undeclared variable 'null'
 at test.ura:3:13
   |
 3 |     x i32 = null
   |             ^^^^
+help: declare it first, like: null i32 = 0
 aborting due to 1 error
 ```
 ```status
@@ -455,11 +456,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: unexpected 'null'
+error: undeclared variable 'null'
 at test.ura:4:19
   |
 4 |     b bool = a == null
   |                   ^^^^
+help: declare it first, like: null i32 = 0
 aborting due to 1 error
 ```
 ```status
@@ -471,11 +473,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: unexpected 'null'
+error: undeclared variable 'null'
 at test.ura:3:15
   |
 3 |     p &i32 = &null
   |               ^^^^
+help: declare it first, like: null i32 = 0
 aborting due to 1 error
 ```
 ```status
@@ -525,11 +528,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: unexpected 'null'
+error: undeclared variable 'null'
 at test.ura:5:21
   |
 5 |     io::out($"{x == null}\n")
   |                     ^^^^
+help: declare it first, like: null i32 = 0
 aborting due to 1 error
 ```
 ```status

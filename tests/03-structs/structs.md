@@ -3589,12 +3589,12 @@ struct P:
     a i32
     b i32
 fn main() i32:
-    ps P[] = calloc(1 as u64, sizeof(P)) as P[]
+    ps P[] = libc::calloc(1 as i64, sizeof(P) as i64) as P[]
     p &P = &ps[0]
     io::out($"{p.a} {p.b}\n")
     p.a = 7
     io::out($"{p.a}\n")
-    free(ps as i8[])
+    libc::free(ps as i8[])
     return 0
 ```
 
@@ -3612,10 +3612,10 @@ fn make(x i32, ps P[]) &P:
     ps[0].v = x
     return &ps[0]
 fn main() i32:
-    ps P[] = calloc(1 as u64, sizeof(P)) as P[]
+    ps P[] = libc::calloc(1 as i64, sizeof(P) as i64) as P[]
     q &P = make(9, ps)
     io::out($"{q.v}\n")
-    free(ps as i8[])
+    libc::free(ps as i8[])
     return 0
 ```
 
@@ -3633,9 +3633,9 @@ fn make(v i32, heap Node[]) &Node:
     heap[0].value = v
     return &heap[0]
 fn main() i32:
-    h Node[] = calloc(1 as u64, sizeof(Node)) as Node[]
+    h Node[] = libc::calloc(1 as i64, sizeof(Node) as i64) as Node[]
     io::out($"{make(42, h).value}\n")
-    free(h as i8[])
+    libc::free(h as i8[])
     return 0
 ```
 
@@ -3675,10 +3675,10 @@ struct Tree:
     nodes Node[]
     pub fn create() Tree:
         t Tree
-        t.nodes = calloc(3 as u64, sizeof(Node)) as Node[]
+        t.nodes = libc::calloc(3 as i64, sizeof(Node) as i64) as Node[]
         return t
 operator clean(value &Tree):
-    free(value.nodes as i8[])
+    libc::free(value.nodes as i8[])
     io::out("freed\n")
 fn main() i32:
     tree Tree = Tree::create()
@@ -3705,10 +3705,10 @@ fn make(v i32, heap Node[]) &Node:
     heap[0].value = v
     return &heap[0]
 fn main() i32:
-    h Node[] = calloc(1 as u64, sizeof(Node)) as Node[]
+    h Node[] = libc::calloc(1 as i64, sizeof(Node) as i64) as Node[]
     a &Node = make(42, h)
     io::out($"{a.value}\n")
-    free(h as i8[])
+    libc::free(h as i8[])
     return 0
 ```
 
