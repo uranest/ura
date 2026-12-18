@@ -134,10 +134,9 @@ Deep error checks are for later (features come first).
 Pending cleared. Features next:
 
 1. Optional: Array `reserve` via `Heap`.
-2. `a Maybe = …` infer `T` from RHS (rest of A).
 
-- A slice: `Maybe::some(5)` / `Maybe::none()` when place is `Maybe<i32>`
-  (`inject_instance`, `find_instances` allows `Template::`). Test 172.
+- A done: `Maybe::some(5)` from place (`inject_instance`); `a Maybe = Maybe<i32>::…`
+  from RHS (`fill_template_decl`). Tests 172–173.
 
 - `os::argc` / `os::argv` (`ura::argc`/`argv` → `Array<String>`); `io::input` readline-style.
   Tests: `05-modules` 034, `06-builtins` 049–050. `move_inits` no longer double-cleans

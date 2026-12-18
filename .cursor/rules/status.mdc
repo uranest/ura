@@ -15,12 +15,11 @@ alwaysApply: true
 
 **Next (features):**
 1. Array `reserve` → `Heap` (optional)
-2. `a Maybe = …` infer `T` from RHS (rest of A)
 
-**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os`/`io::input`; m07/m08; pending cut; `Maybe::case` from place type.
+**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os`/`io::input`; m07/m08; pending cut; A inference (`Maybe::` + `a Maybe =`).
 
 **Parked/cut:** match on String; ref-return straight into `&T` param.
 
 Later: M11 fn values / sized arrays; `ura run`/`init`; M12 CLI; M14 delete `old.c`.
 
-Later: `-live`; shorter `Maybe`/`Promise`; `a Maybe = ...` infer `T`.
+Later: `-live`; shorter `Maybe`/`Promise`.
