@@ -1690,3 +1690,17 @@ freed
 0
 ```
 
+## 134 — struct: read and write through a & attribute, call a method on it
+
+```stdout
+3 4
+9
+worth 5
+worth 7
+```
+```stderr
+```
+```status
+0
+```
+

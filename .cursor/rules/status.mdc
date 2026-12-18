@@ -9,7 +9,7 @@ alwaysApply: true
 
 **Parked:** M7 depth; memory builtins → spec.
 
-**Open bugs:** i256 `/``%` LLVM12 crash; malloc-item drop garbage; LLVM verifier unused; `$"..."` as `i8[]` frees; `&` attr not nested-readable.
+**Open bugs:** i256 `/``%` LLVM12 crash; malloc-item drop garbage; LLVM verifier unused; `$"..."` as `i8[]` frees.
 
 **Next (features first):**
 1. More literal/spec type inference

@@ -114,7 +114,7 @@ Deep error checks are for later (features come first).
 5. A function returning `$"..."` as `i8[]` returns freed memory. Return a `String`.
 6. `unic` prints as a number. Sized arrays `i8[40]` are not ported.
 7. The LLVM verifier is never called.
-8. A `&` attribute can't be read through (`box.at.x`).
+8. ~~A `&` attribute can't be read through (`box.at.x`).~~ Done: unwrap REF in DOT / `codegen_dest`, method recv drops extra `&`.
 
 ## Watch out
 

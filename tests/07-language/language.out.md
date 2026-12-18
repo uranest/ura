@@ -2178,3 +2178,48 @@ olleh
 0
 ```
 
+## 161 — string: assign, push, pop, join and clear
+
+```stdout
+abc 3
+hello world this is a longer string
+0 True
+XYZ 3
+Z XY 2
+0 0
+hello world
+0 True
+```
+```stderr
+```
+```status
+0
+```
+
+## 162 — string: find, contains, starts_with and ends_with
+
+```stdout
+6
+0
+-1
+0
+10
+True
+False
+True
+False
+True
+True
+False
+True
+-1
+False
+True
+True
+```
+```stderr
+```
+```status
+0
+```
+

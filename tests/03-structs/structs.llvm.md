@@ -9657,10 +9657,10 @@ entry:
 define i32 @main() {
 entry:
   %p = alloca %Point, align 8
-  %if.870 = alloca %Point, align 8
+  %if.1086 = alloca %Point, align 8
   %attr = alloca %Point, align 8
   %attr4 = alloca %Point, align 8
-  store %Point zeroinitializer, %Point* %if.870, align 4
+  store %Point zeroinitializer, %Point* %if.1086, align 4
   br i1 true, label %then, label %else
 
 then:                                             ; preds = %entry
@@ -9670,7 +9670,7 @@ then:                                             ; preds = %entry
   %attr2 = getelementptr inbounds %Point, %Point* %attr, i32 0, i32 1
   store i32 4, i32* %attr2, align 4
   %attr3 = load %Point, %Point* %attr, align 4
-  store %Point %attr3, %Point* %if.870, align 4
+  store %Point %attr3, %Point* %if.1086, align 4
   br label %end
 
 else:                                             ; preds = %entry
@@ -9680,12 +9680,12 @@ else:                                             ; preds = %entry
   %attr6 = getelementptr inbounds %Point, %Point* %attr4, i32 0, i32 1
   store i32 6, i32* %attr6, align 4
   %attr7 = load %Point, %Point* %attr4, align 4
-  store %Point %attr7, %Point* %if.870, align 4
+  store %Point %attr7, %Point* %if.1086, align 4
   br label %end
 
 end:                                              ; preds = %else, %then
-  %if.8708 = load %Point, %Point* %if.870, align 4
-  store %Point %if.8708, %Point* %p, align 4
+  %if.10868 = load %Point, %Point* %if.1086, align 4
+  store %Point %if.10868, %Point* %p, align 4
   %attr9 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 0
   %attr10 = load i32, i32* %attr9, align 4
   %attr11 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 1
@@ -9733,19 +9733,19 @@ entry:
 define i32 @main() {
 entry:
   %p = alloca %Point, align 8
-  %if.870 = alloca %Point, align 8
-  %if.873 = alloca %Point, align 8
+  %if.1086 = alloca %Point, align 8
+  %if.1089 = alloca %Point, align 8
   %attr = alloca %Point, align 8
   %attr7 = alloca %Point, align 8
   %attr12 = alloca %Point, align 8
   %n = alloca i32, align 4
-  %if.906 = alloca i32, align 4
-  %if.909 = alloca i32, align 4
-  store %Point zeroinitializer, %Point* %if.870, align 4
+  %if.1122 = alloca i32, align 4
+  %if.1125 = alloca i32, align 4
+  store %Point zeroinitializer, %Point* %if.1086, align 4
   br i1 true, label %then, label %else
 
 then:                                             ; preds = %entry
-  store %Point zeroinitializer, %Point* %if.873, align 4
+  store %Point zeroinitializer, %Point* %if.1089, align 4
   br i1 false, label %then2, label %else3
 
 else:                                             ; preds = %entry
@@ -9755,13 +9755,13 @@ else:                                             ; preds = %entry
   %attr14 = getelementptr inbounds %Point, %Point* %attr12, i32 0, i32 1
   store i32 6, i32* %attr14, align 4
   %attr15 = load %Point, %Point* %attr12, align 4
-  store %Point %attr15, %Point* %if.870, align 4
+  store %Point %attr15, %Point* %if.1086, align 4
   br label %end
 
 end:                                              ; preds = %else, %end1
-  %if.87016 = load %Point, %Point* %if.870, align 4
-  store %Point %if.87016, %Point* %p, align 4
-  store i32 0, i32* %if.906, align 4
+  %if.108616 = load %Point, %Point* %if.1086, align 4
+  store %Point %if.108616, %Point* %p, align 4
+  store i32 0, i32* %if.1122, align 4
   br i1 true, label %then18, label %else19
 
 then2:                                            ; preds = %then
@@ -9771,7 +9771,7 @@ then2:                                            ; preds = %then
   %attr5 = getelementptr inbounds %Point, %Point* %attr, i32 0, i32 1
   store i32 2, i32* %attr5, align 4
   %attr6 = load %Point, %Point* %attr, align 4
-  store %Point %attr6, %Point* %if.873, align 4
+  store %Point %attr6, %Point* %if.1089, align 4
   br label %end1
 
 else3:                                            ; preds = %then
@@ -9781,25 +9781,25 @@ else3:                                            ; preds = %then
   %attr9 = getelementptr inbounds %Point, %Point* %attr7, i32 0, i32 1
   store i32 4, i32* %attr9, align 4
   %attr10 = load %Point, %Point* %attr7, align 4
-  store %Point %attr10, %Point* %if.873, align 4
+  store %Point %attr10, %Point* %if.1089, align 4
   br label %end1
 
 end1:                                             ; preds = %else3, %then2
-  %if.87311 = load %Point, %Point* %if.873, align 4
-  store %Point %if.87311, %Point* %if.870, align 4
+  %if.108911 = load %Point, %Point* %if.1089, align 4
+  store %Point %if.108911, %Point* %if.1086, align 4
   br label %end
 
 then18:                                           ; preds = %end
-  store i32 0, i32* %if.909, align 4
+  store i32 0, i32* %if.1125, align 4
   br i1 false, label %then21, label %else22
 
 else19:                                           ; preds = %end
-  store i32 3, i32* %if.906, align 4
+  store i32 3, i32* %if.1122, align 4
   br label %end17
 
 end17:                                            ; preds = %else19, %end20
-  %if.90624 = load i32, i32* %if.906, align 4
-  store i32 %if.90624, i32* %n, align 4
+  %if.112224 = load i32, i32* %if.1122, align 4
+  store i32 %if.112224, i32* %n, align 4
   %attr25 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 0
   %attr26 = load i32, i32* %attr25, align 4
   %attr27 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 1
@@ -9815,16 +9815,16 @@ end17:                                            ; preds = %else19, %end20
   ret i32 0
 
 then21:                                           ; preds = %then18
-  store i32 1, i32* %if.909, align 4
+  store i32 1, i32* %if.1125, align 4
   br label %end20
 
 else22:                                           ; preds = %then18
-  store i32 2, i32* %if.909, align 4
+  store i32 2, i32* %if.1125, align 4
   br label %end20
 
 end20:                                            ; preds = %else22, %then21
-  %if.90923 = load i32, i32* %if.909, align 4
-  store i32 %if.90923, i32* %if.906, align 4
+  %if.112523 = load i32, i32* %if.1125, align 4
+  store i32 %if.112523, i32* %if.1122, align 4
   br label %end17
 }
 
@@ -11008,5 +11008,116 @@ entry:
 declare i32 @snprintf(i8*, i64, i8*, ...)
 
 declare i8* @malloc(i64)
+```
+
+## 134 — struct: read and write through a & attribute, call a method on it
+
+```llvm
+%Item = type { i32, %Item* }
+%Point = type { i32, i32 }
+%Box = type { %Point* }
+
+@str = private global [3 x i8] c"%s\00"
+@str.1 = private global [7 x i8] c"worth \00"
+@str.2 = private global [2 x i8] c"\0A\00"
+@0 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
+@str.3 = private global [1 x i8] zeroinitializer
+@str.4 = private global [2 x i8] c" \00"
+@str.5 = private global [2 x i8] c"\0A\00"
+@1 = private unnamed_addr constant [11 x i8] c"%s%d%s%d%s\00", align 1
+@str.6 = private global [1 x i8] zeroinitializer
+@str.7 = private global [2 x i8] c"\0A\00"
+@2 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
+
+declare i32 @dprintf(i32, i8*, ...)
+
+define void @io.out(i8* %0) {
+entry:
+  %text = alloca i8*, align 8
+  store i8* %0, i8** %text, align 8
+  %text1 = load i8*, i8** %text, align 8
+  %1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str, i32 0, i32 0), i8* %text1)
+  ret void
+}
+
+define void @Item.show(%Item* %0) {
+entry:
+  %self = alloca %Item*, align 8
+  store %Item* %0, %Item** %self, align 8
+  %self1 = load %Item*, %Item** %self, align 8
+  %attr = getelementptr inbounds %Item, %Item* %self1, i32 0, i32 0
+  %attr2 = load i32, i32* %attr, align 4
+  %1 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.1, i32 0, i32 0), i32 %attr2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.2, i32 0, i32 0))
+  %2 = add i32 %1, 1
+  %3 = sext i32 %2 to i64
+  %4 = call i8* @malloc(i64 %3)
+  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %4, i64 %3, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.1, i32 0, i32 0), i32 %attr2, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.2, i32 0, i32 0))
+  call void @io.out(i8* %4)
+  call void @free(i8* %4)
+  ret void
+}
+
+define i32 @main() {
+entry:
+  %p = alloca %Point, align 8
+  %b = alloca %Box, align 8
+  %head = alloca %Item, align 8
+  %mid = alloca %Item, align 8
+  store %Point zeroinitializer, %Point* %p, align 4
+  %attr = getelementptr inbounds %Point, %Point* %p, i32 0, i32 0
+  store i32 3, i32* %attr, align 4
+  %attr1 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 1
+  store i32 4, i32* %attr1, align 4
+  store %Box zeroinitializer, %Box* %b, align 8
+  %attr2 = getelementptr inbounds %Box, %Box* %b, i32 0, i32 0
+  store %Point* %p, %Point** %attr2, align 8
+  %attr3 = getelementptr inbounds %Box, %Box* %b, i32 0, i32 0
+  %attr4 = load %Point*, %Point** %attr3, align 8
+  %attr5 = getelementptr inbounds %Point, %Point* %attr4, i32 0, i32 0
+  %attr6 = load i32, i32* %attr5, align 4
+  %attr7 = getelementptr inbounds %Box, %Box* %b, i32 0, i32 0
+  %attr8 = load %Point*, %Point** %attr7, align 8
+  %attr9 = getelementptr inbounds %Point, %Point* %attr8, i32 0, i32 1
+  %attr10 = load i32, i32* %attr9, align 4
+  %0 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %attr6, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i32 %attr10, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0))
+  %1 = add i32 %0, 1
+  %2 = sext i32 %1 to i64
+  %3 = call i8* @malloc(i64 %2)
+  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %3, i64 %2, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.3, i32 0, i32 0), i32 %attr6, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.4, i32 0, i32 0), i32 %attr10, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.5, i32 0, i32 0))
+  call void @io.out(i8* %3)
+  call void @free(i8* %3)
+  %attr11 = getelementptr inbounds %Box, %Box* %b, i32 0, i32 0
+  %attr12 = load %Point*, %Point** %attr11, align 8
+  %attr13 = getelementptr inbounds %Point, %Point* %attr12, i32 0, i32 0
+  store i32 9, i32* %attr13, align 4
+  %attr14 = getelementptr inbounds %Point, %Point* %p, i32 0, i32 0
+  %attr15 = load i32, i32* %attr14, align 4
+  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.6, i32 0, i32 0), i32 %attr15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.7, i32 0, i32 0))
+  %6 = add i32 %5, 1
+  %7 = sext i32 %6 to i64
+  %8 = call i8* @malloc(i64 %7)
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.6, i32 0, i32 0), i32 %attr15, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.7, i32 0, i32 0))
+  call void @io.out(i8* %8)
+  call void @free(i8* %8)
+  store %Item zeroinitializer, %Item* %head, align 8
+  store %Item zeroinitializer, %Item* %mid, align 8
+  %attr16 = getelementptr inbounds %Item, %Item* %head, i32 0, i32 0
+  store i32 5, i32* %attr16, align 4
+  %attr17 = getelementptr inbounds %Item, %Item* %mid, i32 0, i32 0
+  store i32 7, i32* %attr17, align 4
+  %attr18 = getelementptr inbounds %Item, %Item* %head, i32 0, i32 1
+  store %Item* %mid, %Item** %attr18, align 8
+  call void @Item.show(%Item* %head)
+  %attr19 = getelementptr inbounds %Item, %Item* %head, i32 0, i32 1
+  %attr20 = load %Item*, %Item** %attr19, align 8
+  call void @Item.show(%Item* %attr20)
+  ret i32 0
+}
+
+declare i32 @snprintf(i8*, i64, i8*, ...)
+
+declare i8* @malloc(i64)
+
+declare void @free(i8*)
 ```
 
