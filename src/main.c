@@ -157,6 +157,8 @@ Keyword sources[] = {
     { "line", { .type = LINE_NUMBER } },
     { "filename", { .type = FILE_NAME } },
     { "function", { .type = FN_NAME } },
+    { "argc", { .type = ARGC } },
+    { "argv", { .type = ARGV } },
     { NULL },
 };
 
@@ -1752,7 +1754,7 @@ Node *parse_prime(void) {
                     kind = sources[i].token.type;
             }
             if (kind == ERR) {
-                char *fix = "use ura::line, ura::filename or ura::function";
+                char *fix = "use ura::line, ura::filename, ura::function, ura::argc or ura::argv";
                 assert_error(member, fmt("unknown 'ura::%s'", member->name), fix);
                 token->num = "0";
                 token->bits = 32;
@@ -1856,9 +1858,13 @@ void move_inits(Node *module, Node *init) {
         Node *child = module->children[i];
         if (child->token->type == MODULE)
             move_inits(child, init);
+        // ASSIGN → main; its DECLARE is cleaned when normalize sees that
+        // ASSIGN. Putting it on init->cleans too would clean the global twice.
         if (child->token->type == ASSIGN) {
             append(init->children, child);
             child = child->left;
+            module->children[count++] = child;
+            continue;
         }
         if (child->token->type == DECLARE)
             append(init->cleans, child);
@@ -3687,6 +3693,22 @@ void ura_analyze(Node *node) {
         ura_analyze(node);
         break;
     }
+    case ARGC: {
+        // ura::argc: filled from main's first C argument
+        ura.needs_args = true;
+        node->value_type = new_type(INT, 32, false);
+        break;
+    }
+    case ARGV: {
+        // ura::argv: i8[][], filled from main's second C argument
+        ura.needs_args = true;
+        Node *item = new_type(ARRAY, 0, false);
+        item->data_type = new_type(INT, 8, false);
+        Node *list = new_type(ARRAY, 0, false);
+        list->data_type = item;
+        node->value_type = list;
+        break;
+    }
     case INT: {
         Token *token = node->token;
         node->value_type = new_type(INT, token->bits, token->is_uint);
@@ -4867,6 +4889,14 @@ void ura_codegen(Node *node) {
         node->token->ucg = ucg_inst(SIZEOF, NULL, type, NULL);
         break;
     }
+    case ARGC: {
+        node->token->ucg = ucg_inst(DREF, NULL, ucg.argc_g, NULL);
+        break;
+    }
+    case ARGV: {
+        node->token->ucg = ucg_inst(DREF, NULL, ucg.argv_g, NULL);
+        break;
+    }
     case FORMAT: {
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
@@ -5433,6 +5463,16 @@ void llvm_compile(void) {
         TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
         for (int j = 0; j < count; j++)
             types[j] = llvm_type(fn->params[j]->data_type);
+        // C main(argc, argv) when the program reads ura::argc / ura::argv
+        bool is_main = fn->name && strcmp2(fn->name, "main");
+        bool wants_args = is_main && ura.needs_args && count == 0;
+        if (wants_args) {
+            TypeRef i8 = LLVMInt8TypeInContext(ctx);
+            types = arena_alloc(3, sizeof(TypeRef));
+            types[0] = LLVMInt32TypeInContext(ctx);
+            types[1] = LLVMPointerType(LLVMPointerType(i8, 0), 0);
+            count = 2;
+        }
         fn->lltype = LLVMFunctionType(llvm_type(fn->ret), types, count, fn->is_varg);
         fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
     }
@@ -5482,6 +5522,13 @@ void llvm_compile(void) {
                 TypeRef type = llvm_type(param->data_type);
                 param->elem = llvm_alloc(type, param->name);
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, j), param->elem);
+            }
+            // ura::argc / ura::argv: store C main's args into the globals
+            bool is_main = inst->name && strcmp2(inst->name, "main");
+            bool wants_args = is_main && ura.needs_args && inst->params_count == 0;
+            if (wants_args) {
+                LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 0), ucg.argc_g->elem);
+                LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 1), ucg.argv_g->elem);
             }
             break;
         }
@@ -6066,6 +6113,26 @@ int main(int ac, char **av) {
     ura_normalize(ura.tree);
 
     // CODEGEN
+    if (ura.needs_args) {
+        // ura.argc / ura.argv sit before the rest so LLVM builds them first
+        Ucg *i32t = ucg_new(INT);
+        i32t->bits = 32;
+        ucg.argc_g = ucg_new(GLOBAL);
+        ucg.argc_g->name = "ura.argc";
+        ucg.argc_g->data_type = i32t;
+        append(ucg.insts, ucg.argc_g);
+
+        Ucg *i8t = ucg_new(INT);
+        i8t->bits = 8;
+        Ucg *one = ucg_new(ARRAY);
+        one->item_type = i8t;
+        Ucg *list = ucg_new(ARRAY);
+        list->item_type = one;
+        ucg.argv_g = ucg_new(GLOBAL);
+        ucg.argv_g->name = "ura.argv";
+        ucg.argv_g->data_type = list;
+        append(ucg.insts, ucg.argv_g);
+    }
     ura_codegen(ura.tree);
     ucg_optimize();
     ura_output(PRINT_UCG, "UCG", ucg_text, true);

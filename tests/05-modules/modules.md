@@ -27,6 +27,7 @@
 - 031 — macro: @error stops the build with a message
 - 032 — macro: @if on something it can't check
 - 033 — macros: @if / @elif / @else on os and has()
+- 034 — os: argc and argv from mod os
 
 ---
 
@@ -462,6 +463,22 @@ fn main() i32:
         io::out($"{name} sdl only\n")
     @else:
         io::out("other\n")
+    return 0
+```
+
+---
+
+## 034 — os: argc and argv from mod os
+
+```ura
+// stdout: argc: 1
+// stdout: argv: 1
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    io::out($"argc: {os::argc}\n")
+    io::out($"argv: {os::argv.len()}\n")
     return 0
 ```
 

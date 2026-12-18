@@ -96,5 +96,8 @@ fn back() T:
 fn size() i32:
     return self.size
 
+fn len() i32:
+    return self.size
+
 fn is_empty() bool:
     return self.size == 0

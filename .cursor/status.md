@@ -131,16 +131,19 @@ Deep error checks are for later (features come first).
 
 ## Next
 
-Features first (C→D→B done; A next):
+Pending first (~28), then features:
 
-1. Infer the type of struct literals and spec cases in more places (A).
-2. Pending sweep (~35 left; `m12/try.md` uses try/catch: rewrite with `spec` or
-   delete). The pending files still say `drop` in places; struct tests use the old Array
-   names (`count`, `cap`, `append`).
+1. Pending sweep: adapt/move or delete; `drop`→`clean`; old Array names
+   (`count`/`cap`/`append`); cut or park feature-gated (sized arrays, fn values, …).
+2. Infer struct/spec literals in more places (A).
 3. Optional: Array `reserve` via `Heap`.
 
+- `os::argc` / `os::argv` (`ura::argc`/`argv` → `Array<String>`); `io::input` readline-style.
+  Tests: `05-modules` 034, `06-builtins` 049–050. `move_inits` no longer double-cleans
+  assigned mod globals.
+
 Later: M11 builtins and function values (`FN_TYPE`), sized arrays `i32[5]`
-(`STACK_ALLOC`), `argc` / `argv`, `ura run` / `ura init`, M12 CLI and optimize,
+(`STACK_ALLOC`), `ura run` / `ura init`, M12 CLI and optimize,
 M14 remove `old.c`.
 
 Later (after pending sweep):

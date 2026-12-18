@@ -327,3 +327,15 @@ other
 0
 ```
 
+## 034 — os: argc and argv from mod os
+
+```stdout
+argc: 1
+argv: 1
+```
+```stderr
+```
+```status
+0
+```
+

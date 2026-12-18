@@ -11,13 +11,13 @@ alwaysApply: true
 
 **Open bugs:** i256 `/``%` LLVM12 crash; malloc-item drop garbage; LLVM verifier unused; `$"..."` as `i8[]` frees.
 
-**Next (features first):**
-1. More literal/spec type inference (A)
-2. Pending sweep (~35; rewrite/delete try.md; fix `drop`/old Array names)
-3. Array reserve → `Heap` (optional)
+**Next (pending first, then features):**
+1. Pending sweep (~28): adapt/move or delete; `drop`→`clean`; old Array names; feature-gated → stay or cut
+2. More literal/spec type inference (A)
+3. Array `reserve` → `Heap` (optional)
 
-**Done this slice:** `Heap<T>::alloc/copy/release` → `Mem` ok/err (B); String ops (D).
+**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os::argc`/`argv` + `io::input`.
 
 Later: M11 fn values / sized arrays; `ura run`/`init`; M12 CLI; M14 delete `old.c`.
 
-Later (after pending sweep): `-live` watch/recompile; shorter `Maybe`/`Promise` via define/alias; template `T` inferred from context (`a Maybe = ...`).
+Later (after pending): `-live`; shorter `Maybe`/`Promise`; `a Maybe = ...` infer `T`.
