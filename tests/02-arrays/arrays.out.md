@@ -949,3 +949,18 @@ aborting due to 1 error
 1
 ```
 
+## 081 — array: Array push, insert, pop, first, last, resize, reverse
+
+```stdout
+10 1 7 2 3 size 5
+3 10 7 1 9 2 False
+2 2 9 1 cap 6
+0 True
+104105 Array<i8>
+```
+```stderr
+```
+```status
+0
+```
+

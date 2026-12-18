@@ -1968,3 +1968,23 @@ a é 浦 🌊 🐚 🐙
 0
 ```
 
+## 142 — spec: none() is the empty slot in a list of numbers and letters
+
+```stdout
+```
+```stderr
+```
+```status
+33
+```
+
+## 143 — spec: skip none(), count some() odds and evens
+
+```stdout
+```
+```stderr
+```
+```status
+42
+```
+

@@ -10830,3 +10830,405 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 ```
 
+## 142 — spec: none() is the empty slot in a list of numbers and letters
+
+```llvm
+%Num = type { i32, [1 x i32] }
+%Num.some = type { i32 }
+%Letter = type { i32, [1 x i8] }
+%Num.none = type {}
+%Letter.some = type { i8 }
+%Letter.none = type {}
+
+define i32 @count_none(%Num* %0, i32 %1) {
+entry:
+  %a = alloca %Num*, align 8
+  %n = alloca i32, align 4
+  %c = alloca i32, align 4
+  %i = alloca i32, align 4
+  %n11 = alloca i32*, align 8
+  store %Num* %0, %Num** %a, align 8
+  store i32 %1, i32* %n, align 4
+  store i32 0, i32* %c, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end6, %entry
+  %i1 = load i32, i32* %i, align 4
+  %n2 = load i32, i32* %n, align 4
+  %2 = icmp slt i32 %i1, %n2
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %loop
+  %a3 = load %Num*, %Num** %a, align 8
+  %i4 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds %Num, %Num* %a3, i32 %i4
+  %attr = getelementptr inbounds %Num, %Num* %access, i32 0, i32 0
+  %attr5 = load i32, i32* %attr, align 4
+  %3 = icmp eq i32 %attr5, 1
+  br i1 %3, label %then7, label %elif
+
+then7:                                            ; preds = %then
+  %c8 = load i32, i32* %c, align 4
+  %4 = add i32 %c8, 1
+  store i32 %4, i32* %c, align 4
+  br label %end6
+
+elif:                                             ; preds = %then
+  %5 = icmp eq i32 %attr5, 0
+  br i1 %5, label %then9, label %end6
+
+then9:                                            ; preds = %elif
+  %attr10 = getelementptr inbounds %Num, %Num* %access, i32 0, i32 1
+  %6 = bitcast [1 x i32]* %attr10 to %Num.some*
+  store i32* null, i32** %n11, align 8
+  %attr12 = getelementptr inbounds %Num.some, %Num.some* %6, i32 0, i32 0
+  store i32* %attr12, i32** %n11, align 8
+  br label %end6
+
+end6:                                             ; preds = %then9, %elif, %then7
+  %i13 = load i32, i32* %i, align 4
+  %7 = add i32 %i13, 1
+  store i32 %7, i32* %i, align 4
+  br label %loop
+
+end:                                              ; preds = %loop
+  %c14 = load i32, i32* %c, align 4
+  ret i32 %c14
+}
+
+define i32 @main() {
+entry:
+  %a = alloca %Num*, align 8
+  %attr = alloca %Num, align 8
+  %attr4 = alloca %Num, align 8
+  %attr9 = alloca %Num, align 8
+  %attr13 = alloca %Num, align 8
+  %attr17 = alloca %Num, align 8
+  %0 = alloca [5 x %Num], align 8
+  %s = alloca %Letter*, align 8
+  %attr22 = alloca %Letter, align 8
+  %attr27 = alloca %Letter, align 8
+  %attr32 = alloca %Letter, align 8
+  %1 = alloca [3 x %Letter], align 8
+  %r = alloca i32, align 4
+  %c = alloca i8*, align 8
+  %c52 = alloca i8*, align 8
+  store %Num zeroinitializer, %Num* %attr, align 4
+  %attr1 = getelementptr inbounds %Num, %Num* %attr, i32 0, i32 0
+  store i32 1, i32* %attr1, align 4
+  %attr2 = getelementptr inbounds %Num, %Num* %attr, i32 0, i32 1
+  %2 = bitcast [1 x i32]* %attr2 to %Num.none*
+  %attr3 = load %Num, %Num* %attr, align 4
+  store %Num zeroinitializer, %Num* %attr4, align 4
+  %attr5 = getelementptr inbounds %Num, %Num* %attr4, i32 0, i32 0
+  store i32 0, i32* %attr5, align 4
+  %attr6 = getelementptr inbounds %Num, %Num* %attr4, i32 0, i32 1
+  %3 = bitcast [1 x i32]* %attr6 to %Num.some*
+  %attr7 = getelementptr inbounds %Num.some, %Num.some* %3, i32 0, i32 0
+  store i32 5, i32* %attr7, align 4
+  %attr8 = load %Num, %Num* %attr4, align 4
+  store %Num zeroinitializer, %Num* %attr9, align 4
+  %attr10 = getelementptr inbounds %Num, %Num* %attr9, i32 0, i32 0
+  store i32 1, i32* %attr10, align 4
+  %attr11 = getelementptr inbounds %Num, %Num* %attr9, i32 0, i32 1
+  %4 = bitcast [1 x i32]* %attr11 to %Num.none*
+  %attr12 = load %Num, %Num* %attr9, align 4
+  store %Num zeroinitializer, %Num* %attr13, align 4
+  %attr14 = getelementptr inbounds %Num, %Num* %attr13, i32 0, i32 0
+  store i32 1, i32* %attr14, align 4
+  %attr15 = getelementptr inbounds %Num, %Num* %attr13, i32 0, i32 1
+  %5 = bitcast [1 x i32]* %attr15 to %Num.none*
+  %attr16 = load %Num, %Num* %attr13, align 4
+  store %Num zeroinitializer, %Num* %attr17, align 4
+  %attr18 = getelementptr inbounds %Num, %Num* %attr17, i32 0, i32 0
+  store i32 0, i32* %attr18, align 4
+  %attr19 = getelementptr inbounds %Num, %Num* %attr17, i32 0, i32 1
+  %6 = bitcast [1 x i32]* %attr19 to %Num.some*
+  %attr20 = getelementptr inbounds %Num.some, %Num.some* %6, i32 0, i32 0
+  store i32 7, i32* %attr20, align 4
+  %attr21 = load %Num, %Num* %attr17, align 4
+  %7 = getelementptr inbounds [5 x %Num], [5 x %Num]* %0, i32 0, i32 0
+  store %Num %attr3, %Num* %7, align 4
+  %8 = getelementptr inbounds [5 x %Num], [5 x %Num]* %0, i32 0, i32 1
+  store %Num %attr8, %Num* %8, align 4
+  %9 = getelementptr inbounds [5 x %Num], [5 x %Num]* %0, i32 0, i32 2
+  store %Num %attr12, %Num* %9, align 4
+  %10 = getelementptr inbounds [5 x %Num], [5 x %Num]* %0, i32 0, i32 3
+  store %Num %attr16, %Num* %10, align 4
+  %11 = getelementptr inbounds [5 x %Num], [5 x %Num]* %0, i32 0, i32 4
+  store %Num %attr21, %Num* %11, align 4
+  %12 = getelementptr inbounds [5 x %Num], [5 x %Num]* %0, i32 0, i32 0
+  store %Num* %12, %Num** %a, align 8
+  store %Letter zeroinitializer, %Letter* %attr22, align 4
+  %attr23 = getelementptr inbounds %Letter, %Letter* %attr22, i32 0, i32 0
+  store i32 0, i32* %attr23, align 4
+  %attr24 = getelementptr inbounds %Letter, %Letter* %attr22, i32 0, i32 1
+  %13 = bitcast [1 x i8]* %attr24 to %Letter.some*
+  %attr25 = getelementptr inbounds %Letter.some, %Letter.some* %13, i32 0, i32 0
+  store i8 97, i8* %attr25, align 1
+  %attr26 = load %Letter, %Letter* %attr22, align 4
+  store %Letter zeroinitializer, %Letter* %attr27, align 4
+  %attr28 = getelementptr inbounds %Letter, %Letter* %attr27, i32 0, i32 0
+  store i32 0, i32* %attr28, align 4
+  %attr29 = getelementptr inbounds %Letter, %Letter* %attr27, i32 0, i32 1
+  %14 = bitcast [1 x i8]* %attr29 to %Letter.some*
+  %attr30 = getelementptr inbounds %Letter.some, %Letter.some* %14, i32 0, i32 0
+  store i8 98, i8* %attr30, align 1
+  %attr31 = load %Letter, %Letter* %attr27, align 4
+  store %Letter zeroinitializer, %Letter* %attr32, align 4
+  %attr33 = getelementptr inbounds %Letter, %Letter* %attr32, i32 0, i32 0
+  store i32 1, i32* %attr33, align 4
+  %attr34 = getelementptr inbounds %Letter, %Letter* %attr32, i32 0, i32 1
+  %15 = bitcast [1 x i8]* %attr34 to %Letter.none*
+  %attr35 = load %Letter, %Letter* %attr32, align 4
+  %16 = getelementptr inbounds [3 x %Letter], [3 x %Letter]* %1, i32 0, i32 0
+  store %Letter %attr26, %Letter* %16, align 4
+  %17 = getelementptr inbounds [3 x %Letter], [3 x %Letter]* %1, i32 0, i32 1
+  store %Letter %attr31, %Letter* %17, align 4
+  %18 = getelementptr inbounds [3 x %Letter], [3 x %Letter]* %1, i32 0, i32 2
+  store %Letter %attr35, %Letter* %18, align 4
+  %19 = getelementptr inbounds [3 x %Letter], [3 x %Letter]* %1, i32 0, i32 0
+  store %Letter* %19, %Letter** %s, align 8
+  %a36 = load %Num*, %Num** %a, align 8
+  %20 = call i32 @count_none(%Num* %a36, i32 5)
+  %21 = mul i32 %20, 10
+  store i32 %21, i32* %r, align 4
+  %s37 = load %Letter*, %Letter** %s, align 8
+  %access = getelementptr inbounds %Letter, %Letter* %s37, i32 2
+  %attr38 = getelementptr inbounds %Letter, %Letter* %access, i32 0, i32 0
+  %attr39 = load i32, i32* %attr38, align 4
+  %22 = icmp eq i32 %attr39, 1
+  br i1 %22, label %then, label %elif
+
+then:                                             ; preds = %entry
+  %r40 = load i32, i32* %r, align 4
+  %23 = add i32 %r40, 1
+  store i32 %23, i32* %r, align 4
+  br label %end
+
+elif:                                             ; preds = %entry
+  %24 = icmp eq i32 %attr39, 0
+  br i1 %24, label %then41, label %end
+
+then41:                                           ; preds = %elif
+  %attr42 = getelementptr inbounds %Letter, %Letter* %access, i32 0, i32 1
+  %25 = bitcast [1 x i8]* %attr42 to %Letter.some*
+  store i8* null, i8** %c, align 8
+  %attr43 = getelementptr inbounds %Letter.some, %Letter.some* %25, i32 0, i32 0
+  store i8* %attr43, i8** %c, align 8
+  br label %end
+
+end:                                              ; preds = %then41, %elif, %then
+  %s44 = load %Letter*, %Letter** %s, align 8
+  %access45 = getelementptr inbounds %Letter, %Letter* %s44, i32 0
+  %attr46 = getelementptr inbounds %Letter, %Letter* %access45, i32 0, i32 0
+  %attr47 = load i32, i32* %attr46, align 4
+  %26 = icmp eq i32 %attr47, 0
+  br i1 %26, label %then49, label %elif50
+
+then49:                                           ; preds = %end
+  %attr51 = getelementptr inbounds %Letter, %Letter* %access45, i32 0, i32 1
+  %27 = bitcast [1 x i8]* %attr51 to %Letter.some*
+  store i8* null, i8** %c52, align 8
+  %attr53 = getelementptr inbounds %Letter.some, %Letter.some* %27, i32 0, i32 0
+  store i8* %attr53, i8** %c52, align 8
+  %r54 = load i32, i32* %r, align 4
+  %28 = add i32 %r54, 2
+  store i32 %28, i32* %r, align 4
+  br label %end48
+
+elif50:                                           ; preds = %end
+  %29 = icmp eq i32 %attr47, 1
+  br i1 %29, label %then55, label %end48
+
+then55:                                           ; preds = %elif50
+  br label %end48
+
+end48:                                            ; preds = %then55, %elif50, %then49
+  %r56 = load i32, i32* %r, align 4
+  ret i32 %r56
+}
+```
+
+## 143 — spec: skip none(), count some() odds and evens
+
+```llvm
+%Num = type { i32, [1 x i32] }
+%Num.some = type { i32 }
+%Num.none = type {}
+
+define i32 @count_if(%Num* %0, i32 %1, i1 %2) {
+entry:
+  %a = alloca %Num*, align 8
+  %n = alloca i32, align 4
+  %odd = alloca i1, align 1
+  %c = alloca i32, align 4
+  %i = alloca i32, align 4
+  %n10 = alloca i32*, align 8
+  %is_odd = alloca i1, align 1
+  store %Num* %0, %Num** %a, align 8
+  store i32 %1, i32* %n, align 4
+  store i1 %2, i1* %odd, align 1
+  store i32 0, i32* %c, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end6, %entry
+  %i1 = load i32, i32* %i, align 4
+  %n2 = load i32, i32* %n, align 4
+  %3 = icmp slt i32 %i1, %n2
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %loop
+  %a3 = load %Num*, %Num** %a, align 8
+  %i4 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds %Num, %Num* %a3, i32 %i4
+  %attr = getelementptr inbounds %Num, %Num* %access, i32 0, i32 0
+  %attr5 = load i32, i32* %attr, align 4
+  %4 = icmp eq i32 %attr5, 1
+  br i1 %4, label %then7, label %elif
+
+then7:                                            ; preds = %then
+  br label %end6
+
+elif:                                             ; preds = %then
+  %5 = icmp eq i32 %attr5, 0
+  br i1 %5, label %then8, label %end6
+
+then8:                                            ; preds = %elif
+  %attr9 = getelementptr inbounds %Num, %Num* %access, i32 0, i32 1
+  %6 = bitcast [1 x i32]* %attr9 to %Num.some*
+  store i32* null, i32** %n10, align 8
+  %attr11 = getelementptr inbounds %Num.some, %Num.some* %6, i32 0, i32 0
+  store i32* %attr11, i32** %n10, align 8
+  %n12 = load i32*, i32** %n10, align 8
+  %n13 = load i32, i32* %n12, align 4
+  %7 = srem i32 %n13, 2
+  %8 = icmp ne i32 %7, 0
+  store i1 %8, i1* %is_odd, align 1
+  %is_odd15 = load i1, i1* %is_odd, align 1
+  %odd16 = load i1, i1* %odd, align 1
+  %9 = icmp eq i1 %is_odd15, %odd16
+  br i1 %9, label %then17, label %end14
+
+then17:                                           ; preds = %then8
+  %c18 = load i32, i32* %c, align 4
+  %10 = add i32 %c18, 1
+  store i32 %10, i32* %c, align 4
+  br label %end14
+
+end14:                                            ; preds = %then17, %then8
+  br label %end6
+
+end6:                                             ; preds = %end14, %elif, %then7
+  %i19 = load i32, i32* %i, align 4
+  %11 = add i32 %i19, 1
+  store i32 %11, i32* %i, align 4
+  br label %loop
+
+end:                                              ; preds = %loop
+  %c20 = load i32, i32* %c, align 4
+  ret i32 %c20
+}
+
+define i32 @main() {
+entry:
+  %a = alloca %Num*, align 8
+  %attr = alloca %Num, align 8
+  %attr4 = alloca %Num, align 8
+  %attr9 = alloca %Num, align 8
+  %attr14 = alloca %Num, align 8
+  %attr19 = alloca %Num, align 8
+  %attr24 = alloca %Num, align 8
+  %attr29 = alloca %Num, align 8
+  %attr34 = alloca %Num, align 8
+  %0 = alloca [8 x %Num], align 8
+  store %Num zeroinitializer, %Num* %attr, align 4
+  %attr1 = getelementptr inbounds %Num, %Num* %attr, i32 0, i32 0
+  store i32 1, i32* %attr1, align 4
+  %attr2 = getelementptr inbounds %Num, %Num* %attr, i32 0, i32 1
+  %1 = bitcast [1 x i32]* %attr2 to %Num.none*
+  %attr3 = load %Num, %Num* %attr, align 4
+  store %Num zeroinitializer, %Num* %attr4, align 4
+  %attr5 = getelementptr inbounds %Num, %Num* %attr4, i32 0, i32 0
+  store i32 0, i32* %attr5, align 4
+  %attr6 = getelementptr inbounds %Num, %Num* %attr4, i32 0, i32 1
+  %2 = bitcast [1 x i32]* %attr6 to %Num.some*
+  %attr7 = getelementptr inbounds %Num.some, %Num.some* %2, i32 0, i32 0
+  store i32 1, i32* %attr7, align 4
+  %attr8 = load %Num, %Num* %attr4, align 4
+  store %Num zeroinitializer, %Num* %attr9, align 4
+  %attr10 = getelementptr inbounds %Num, %Num* %attr9, i32 0, i32 0
+  store i32 0, i32* %attr10, align 4
+  %attr11 = getelementptr inbounds %Num, %Num* %attr9, i32 0, i32 1
+  %3 = bitcast [1 x i32]* %attr11 to %Num.some*
+  %attr12 = getelementptr inbounds %Num.some, %Num.some* %3, i32 0, i32 0
+  store i32 2, i32* %attr12, align 4
+  %attr13 = load %Num, %Num* %attr9, align 4
+  store %Num zeroinitializer, %Num* %attr14, align 4
+  %attr15 = getelementptr inbounds %Num, %Num* %attr14, i32 0, i32 0
+  store i32 0, i32* %attr15, align 4
+  %attr16 = getelementptr inbounds %Num, %Num* %attr14, i32 0, i32 1
+  %4 = bitcast [1 x i32]* %attr16 to %Num.some*
+  %attr17 = getelementptr inbounds %Num.some, %Num.some* %4, i32 0, i32 0
+  store i32 3, i32* %attr17, align 4
+  %attr18 = load %Num, %Num* %attr14, align 4
+  store %Num zeroinitializer, %Num* %attr19, align 4
+  %attr20 = getelementptr inbounds %Num, %Num* %attr19, i32 0, i32 0
+  store i32 0, i32* %attr20, align 4
+  %attr21 = getelementptr inbounds %Num, %Num* %attr19, i32 0, i32 1
+  %5 = bitcast [1 x i32]* %attr21 to %Num.some*
+  %attr22 = getelementptr inbounds %Num.some, %Num.some* %5, i32 0, i32 0
+  store i32 4, i32* %attr22, align 4
+  %attr23 = load %Num, %Num* %attr19, align 4
+  store %Num zeroinitializer, %Num* %attr24, align 4
+  %attr25 = getelementptr inbounds %Num, %Num* %attr24, i32 0, i32 0
+  store i32 0, i32* %attr25, align 4
+  %attr26 = getelementptr inbounds %Num, %Num* %attr24, i32 0, i32 1
+  %6 = bitcast [1 x i32]* %attr26 to %Num.some*
+  %attr27 = getelementptr inbounds %Num.some, %Num.some* %6, i32 0, i32 0
+  store i32 5, i32* %attr27, align 4
+  %attr28 = load %Num, %Num* %attr24, align 4
+  store %Num zeroinitializer, %Num* %attr29, align 4
+  %attr30 = getelementptr inbounds %Num, %Num* %attr29, i32 0, i32 0
+  store i32 0, i32* %attr30, align 4
+  %attr31 = getelementptr inbounds %Num, %Num* %attr29, i32 0, i32 1
+  %7 = bitcast [1 x i32]* %attr31 to %Num.some*
+  %attr32 = getelementptr inbounds %Num.some, %Num.some* %7, i32 0, i32 0
+  store i32 -3, i32* %attr32, align 4
+  %attr33 = load %Num, %Num* %attr29, align 4
+  store %Num zeroinitializer, %Num* %attr34, align 4
+  %attr35 = getelementptr inbounds %Num, %Num* %attr34, i32 0, i32 0
+  store i32 1, i32* %attr35, align 4
+  %attr36 = getelementptr inbounds %Num, %Num* %attr34, i32 0, i32 1
+  %8 = bitcast [1 x i32]* %attr36 to %Num.none*
+  %attr37 = load %Num, %Num* %attr34, align 4
+  %9 = getelementptr inbounds [8 x %Num], [8 x %Num]* %0, i32 0, i32 0
+  store %Num %attr3, %Num* %9, align 4
+  %10 = getelementptr inbounds [8 x %Num], [8 x %Num]* %0, i32 0, i32 1
+  store %Num %attr8, %Num* %10, align 4
+  %11 = getelementptr inbounds [8 x %Num], [8 x %Num]* %0, i32 0, i32 2
+  store %Num %attr13, %Num* %11, align 4
+  %12 = getelementptr inbounds [8 x %Num], [8 x %Num]* %0, i32 0, i32 3
+  store %Num %attr18, %Num* %12, align 4
+  %13 = getelementptr inbounds [8 x %Num], [8 x %Num]* %0, i32 0, i32 4
+  store %Num %attr23, %Num* %13, align 4
+  %14 = getelementptr inbounds [8 x %Num], [8 x %Num]* %0, i32 0, i32 5
+  store %Num %attr28, %Num* %14, align 4
+  %15 = getelementptr inbounds [8 x %Num], [8 x %Num]* %0, i32 0, i32 6
+  store %Num %attr33, %Num* %15, align 4
+  %16 = getelementptr inbounds [8 x %Num], [8 x %Num]* %0, i32 0, i32 7
+  store %Num %attr37, %Num* %16, align 4
+  %17 = getelementptr inbounds [8 x %Num], [8 x %Num]* %0, i32 0, i32 0
+  store %Num* %17, %Num** %a, align 8
+  %a38 = load %Num*, %Num** %a, align 8
+  %18 = call i32 @count_if(%Num* %a38, i32 8, i1 true)
+  %19 = mul i32 %18, 10
+  %a39 = load %Num*, %Num** %a, align 8
+  %20 = call i32 @count_if(%Num* %a39, i32 8, i1 false)
+  %21 = add i32 %19, %20
+  ret i32 %21
+}
+```
+
