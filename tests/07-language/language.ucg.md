@@ -8228,3 +8228,289 @@ fn main() i32:
 end
 ```
 
+## 142 — spec: none() is the empty slot in a list of numbers and letters
+
+```ucg
+struct Num.some(n i32)
+struct Num.none()
+spec Num(Num.some, Num.none)
+fn count_none(a Num[], n i32) i32:
+    declare c i32
+    c = 0 i32
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = load n
+        t2 = lt t0, t1
+    then t2:
+        t3 = load a
+        t4 = load i
+        t5 = access t3, t4
+        t6 = attr t5, 0 i32
+        t7 = load t6
+        if:
+            t8 = eq t7, 1 i32
+        then t8:
+            t9 = load c
+            t10 = add t9, 1 i32
+            c = t10
+        elif:
+            t11 = eq t7, 0 i32
+        then t11:
+            t12 = attr t5, 1 i32
+            t13 = cast t12 to &Num.some
+            declare n &i32
+            t14 = attr t13, 0 i32
+            n = t14
+        end
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    t17 = load c
+    return t17
+end
+fn main() i32:
+    declare a Num[]
+    declare attr Num
+    t0 = attr attr, 0 i32
+    t0 = 1 i32
+    t1 = attr attr, 1 i32
+    t2 = cast t1 to &Num.none
+    t3 = load attr
+    declare attr Num
+    t4 = attr attr, 0 i32
+    t4 = 0 i32
+    t5 = attr attr, 1 i32
+    t6 = cast t5 to &Num.some
+    t7 = attr t6, 0 i32
+    t7 = 5 i32
+    t8 = load attr
+    declare attr Num
+    t9 = attr attr, 0 i32
+    t9 = 1 i32
+    t10 = attr attr, 1 i32
+    t11 = cast t10 to &Num.none
+    t12 = load attr
+    declare attr Num
+    t13 = attr attr, 0 i32
+    t13 = 1 i32
+    t14 = attr attr, 1 i32
+    t15 = cast t14 to &Num.none
+    t16 = load attr
+    declare attr Num
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Num.some
+    t20 = attr t19, 0 i32
+    t20 = 7 i32
+    t21 = load attr
+    t22 = array [t3, t8, t12, t16, t21]
+    a = t22
+    struct Letter.some(c i8)
+    struct Letter.none()
+    spec Letter(Letter.some, Letter.none)
+    declare s Letter[]
+    declare attr Letter
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Letter.some
+    t26 = attr t25, 0 i32
+    t26 = 97 i8
+    t27 = load attr
+    declare attr Letter
+    t28 = attr attr, 0 i32
+    t28 = 0 i32
+    t29 = attr attr, 1 i32
+    t30 = cast t29 to &Letter.some
+    t31 = attr t30, 0 i32
+    t31 = 98 i8
+    t32 = load attr
+    declare attr Letter
+    t33 = attr attr, 0 i32
+    t33 = 1 i32
+    t34 = attr attr, 1 i32
+    t35 = cast t34 to &Letter.none
+    t36 = load attr
+    t37 = array [t27, t32, t36]
+    s = t37
+    declare r i32
+    t38 = load a
+    t39 = call count_none(t38, 5 i32)
+    t40 = mul t39, 10 i32
+    r = t40
+    t41 = load s
+    t42 = access t41, 2 i32
+    t43 = attr t42, 0 i32
+    t44 = load t43
+    if:
+        t45 = eq t44, 1 i32
+    then t45:
+        t46 = load r
+        t47 = add t46, 1 i32
+        r = t47
+    elif:
+        t48 = eq t44, 0 i32
+    then t48:
+        t49 = attr t42, 1 i32
+        t50 = cast t49 to &Letter.some
+        declare c &i8
+        t51 = attr t50, 0 i32
+        c = t51
+    end
+    t52 = load s
+    t53 = access t52, 0 i32
+    t54 = attr t53, 0 i32
+    t55 = load t54
+    if:
+        t56 = eq t55, 0 i32
+    then t56:
+        t57 = attr t53, 1 i32
+        t58 = cast t57 to &Letter.some
+        declare c &i8
+        t59 = attr t58, 0 i32
+        c = t59
+        t60 = load r
+        t61 = add t60, 2 i32
+        r = t61
+    elif:
+        t62 = eq t55, 1 i32
+    then t62:
+    end
+    t63 = load r
+    return t63
+end
+```
+
+## 143 — spec: skip none(), count some() odds and evens
+
+```ucg
+struct Num.some(n i32)
+struct Num.none()
+spec Num(Num.some, Num.none)
+fn count_if(a Num[], n i32, odd u1) i32:
+    declare c i32
+    c = 0 i32
+    declare i i32
+    i = 0 i32
+    while:
+        t0 = load i
+        t1 = load n
+        t2 = lt t0, t1
+    then t2:
+        t3 = load a
+        t4 = load i
+        t5 = access t3, t4
+        t6 = attr t5, 0 i32
+        t7 = load t6
+        if:
+            t8 = eq t7, 1 i32
+        then t8:
+        elif:
+            t9 = eq t7, 0 i32
+        then t9:
+            t10 = attr t5, 1 i32
+            t11 = cast t10 to &Num.some
+            declare n &i32
+            t12 = attr t11, 0 i32
+            n = t12
+            declare is_odd u1
+            t13 = load n
+            t14 = load t13
+            t15 = mod t14, 2 i32
+            t16 = cast t15 to u1
+            is_odd = t16
+            if:
+                t17 = load is_odd
+                t18 = load odd
+                t19 = eq t17, t18
+            then t19:
+                t20 = load c
+                t21 = add t20, 1 i32
+                c = t21
+            end
+        end
+        t22 = load i
+        t23 = add t22, 1 i32
+        i = t23
+    end
+    t24 = load c
+    return t24
+end
+fn main() i32:
+    declare a Num[]
+    declare attr Num
+    t0 = attr attr, 0 i32
+    t0 = 1 i32
+    t1 = attr attr, 1 i32
+    t2 = cast t1 to &Num.none
+    t3 = load attr
+    declare attr Num
+    t4 = attr attr, 0 i32
+    t4 = 0 i32
+    t5 = attr attr, 1 i32
+    t6 = cast t5 to &Num.some
+    t7 = attr t6, 0 i32
+    t7 = 1 i32
+    t8 = load attr
+    declare attr Num
+    t9 = attr attr, 0 i32
+    t9 = 0 i32
+    t10 = attr attr, 1 i32
+    t11 = cast t10 to &Num.some
+    t12 = attr t11, 0 i32
+    t12 = 2 i32
+    t13 = load attr
+    declare attr Num
+    t14 = attr attr, 0 i32
+    t14 = 0 i32
+    t15 = attr attr, 1 i32
+    t16 = cast t15 to &Num.some
+    t17 = attr t16, 0 i32
+    t17 = 3 i32
+    t18 = load attr
+    declare attr Num
+    t19 = attr attr, 0 i32
+    t19 = 0 i32
+    t20 = attr attr, 1 i32
+    t21 = cast t20 to &Num.some
+    t22 = attr t21, 0 i32
+    t22 = 4 i32
+    t23 = load attr
+    declare attr Num
+    t24 = attr attr, 0 i32
+    t24 = 0 i32
+    t25 = attr attr, 1 i32
+    t26 = cast t25 to &Num.some
+    t27 = attr t26, 0 i32
+    t27 = 5 i32
+    t28 = load attr
+    declare attr Num
+    t29 = attr attr, 0 i32
+    t29 = 0 i32
+    t30 = attr attr, 1 i32
+    t31 = cast t30 to &Num.some
+    t32 = attr t31, 0 i32
+    t32 = -3 i32
+    t33 = load attr
+    declare attr Num
+    t34 = attr attr, 0 i32
+    t34 = 1 i32
+    t35 = attr attr, 1 i32
+    t36 = cast t35 to &Num.none
+    t37 = load attr
+    t38 = array [t3, t8, t13, t18, t23, t28, t33, t37]
+    a = t38
+    t39 = load a
+    t40 = call count_if(t39, 8 i32, 1 u1)
+    t41 = mul t40, 10 i32
+    t42 = load a
+    t43 = call count_if(t42, 8 i32, 0 u1)
+    t44 = add t41, t43
+    return t44
+end
+```
+

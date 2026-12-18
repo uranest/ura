@@ -80,6 +80,7 @@
 - 078 — (was milestone08 001) array: 2D array literal and nested indexing
 - 079 — lexer: :: must be followed by a name
 - 080 — struct: destructor must take no parameters
+- 081 — array: Array push, insert, pop, first, last, resize, reverse
 
 ---
 
@@ -1375,6 +1376,44 @@ operator clean(value &Box, extra i32) void:
 fn main() i32:
     b Box
     b.value = 1
+    return 0
+```
+
+---
+
+## 081 — array: Array push, insert, pop, first, last, resize, reverse
+
+```ura
+// stdout: 10 1 7 2 3 size 5
+// stdout: 3 10 7 1 9 2 False
+// stdout: 2 2 9 1 cap 6
+// stdout: 0 True
+// stdout: 104105 Array<i8>
+// expect: 0
+use "@/core"
+fn main() i32:
+    a Array<i32>
+    a.push(1)
+    a.push(2)
+    a.push(3)
+    a.insert(0, 0)
+    a.insert(2, 7)
+    a[0] = 10
+    io::out($"{a[0]} {a[1]} {a[2]} {a[3]} {a[4]} size {a.size()}\n")
+    x i32 = a.pop()
+    y i32 = a.pop(0)
+    z i32 = a.pop(1)
+    a.last() = 9
+    io::out($"{x} {y} {z} {a.first()} {a.last()} {a.size()} {a.is_empty()}\n")
+    a.resize(4)
+    a.reverse()
+    io::out($"{a[0]} {a[1]} {a[2]} {a[3]} cap {a.capacity}\n")
+    a.clear()
+    io::out($"{a.size()} {a.is_empty()}\n")
+    c Array<i8>
+    c.push('h')
+    c.push('i')
+    io::out($"{c[0]}{c[1]} {typeof(c)}\n")
     return 0
 ```
 

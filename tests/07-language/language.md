@@ -143,6 +143,8 @@
 - 139 — mod: an enum inside a module, read as mod::Enum::VARIANT
 - 140 — mod: a pub static method on a struct inside a module
 - 141 — unic: utf-8 char literals, printed as utf-8
+- 142 — spec: none() is the empty slot in a list of numbers and letters
+- 143 — spec: skip none(), count some() odds and evens
 
 ---
 
@@ -3662,5 +3664,69 @@ fn main() i32:
     io::out($"{a} {e} {bay} {wave} {shell} {octopus}\n")
     io::out($"{e as i32} {bay as i32} {wave as i32}\n")
     return 0
+```
+
+---
+
+## 142 — spec: none() is the empty slot in a list of numbers and letters
+
+```ura
+// expect: 33
+spec Num:
+    some(n i32)
+    none()
+
+spec Letter:
+    some(c i8)
+    none()
+
+fn count_none(a Num[], n i32) i32:
+    c i32 = 0
+    i i32 = 0
+    while i < n:
+        match a[i]:
+            case none(): c += 1
+            case some(n):
+        i += 1
+    return c
+
+fn main() i32:
+    a Num[] = [Num::none(), Num::some(5), Num::none(), Num::none(), Num::some(7)]
+    s Letter[] = [Letter::some('a'), Letter::some('b'), Letter::none()]
+    r i32 = count_none(a, 5) * 10
+    match s[2]:
+        case none(): r += 1
+        case some(c):
+    match s[0]:
+        case some(c): r += 2
+        case none():
+    return r
+```
+
+---
+
+## 143 — spec: skip none(), count some() odds and evens
+
+```ura
+// expect: 42
+spec Num:
+    some(n i32)
+    none()
+
+fn count_if(a Num[], n i32, odd bool) i32:
+    c i32 = 0
+    i i32 = 0
+    while i < n:
+        match a[i]:
+            case none():
+            case some(n):
+                is_odd bool = (n % 2) as bool
+                if is_odd == odd: c += 1
+        i += 1
+    return c
+
+fn main() i32:
+    a Num[] = [Num::none(), Num::some(1), Num::some(2), Num::some(3), Num::some(4), Num::some(5), Num::some(-3), Num::none()]
+    return count_if(a, 8, True) * 10 + count_if(a, 8, False)
 ```
 
