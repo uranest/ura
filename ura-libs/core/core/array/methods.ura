@@ -8,14 +8,19 @@ fn push(value T):
 fn reserve(capacity i32):
     if capacity <= self.capacity:
         return
-    grown T[] = calloc(capacity as u64, sizeof(T)) as T[]
-    if self.size > 0:
-        used u64 = self.size as u64 * sizeof(T)
-        memcpy(grown as i8[], self.data as i8[], used)
-
-    free(self.data as i8[])
-    self.data = grown
-    self.capacity = capacity
+    match Heap<T>::alloc(capacity):
+        case ok(grown):
+            if self.size > 0:
+                match Heap<T>::copy(grown, self.data, self.size):
+                    case ok(p):
+                    case err():
+                        Heap<T>::release(grown)
+                        return
+            Heap<T>::release(self.data)
+            self.data = grown
+            self.capacity = capacity
+        case err():
+            return
 
 fn insert(index i32, value T):
     if self.size == self.capacity:
