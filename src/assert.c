@@ -428,7 +428,10 @@ bool assert_struct(Node *node) {
     Node *type = node->left->value_type;
     if (type == NULL)
         return false;
-    bool is_struct = type->token->type == STRUCT;
+    // b.at.x: at is &Point, read through the ref
+    if (type->token->type == REF)
+        type = type->data_type;
+    bool is_struct = type && type->token->type == STRUCT;
     if (is_struct)
         return type->declared != NULL;
     return assert_error(token, fmt("'%T' has no attributes", type), NULL);

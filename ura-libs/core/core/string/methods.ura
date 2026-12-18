@@ -4,8 +4,60 @@ fn push(letter char):
     self.data[self.size] = letter
     self.size += 1
 
-fn pop():
+fn pop() char:
+    letter char
     if self.size == 0:
-        return
+        return letter
     self.size -= 1
+    letter = self.data[self.size]
     self.data[self.size] = 0 as char
+    return letter
+
+fn join(text i8[]):
+    count i32 = strlen(text) as i32
+    i i32 = 0
+    while i < count:
+        self.push(text[i] as char)
+        i += 1
+
+fn find(text i8[]) i32:
+    needle i32 = strlen(text) as i32
+    if needle == 0:
+        return 0
+    if needle > self.size:
+        return -1
+    i i32 = 0
+    while i <= self.size - needle:
+        j i32 = 0
+        while j < needle and self.data[i + j] == (text[j] as char):
+            j += 1
+        if j == needle:
+            return i
+        i += 1
+    return -1
+
+fn contains(text i8[]) bool:
+    return self.find(text) >= 0
+
+fn starts_with(text i8[]) bool:
+    needle i32 = strlen(text) as i32
+    if needle > self.size:
+        return False
+    i i32 = 0
+    while i < needle:
+        if self.data[i] != (text[i] as char):
+            return False
+        i += 1
+    return True
+
+fn ends_with(text i8[]) bool:
+    needle i32 = strlen(text) as i32
+    if needle > self.size:
+        return False
+    start i32 = self.size - needle
+    i i32 = 0
+    while i < needle:
+        if self.data[start + i] != (text[i] as char):
+            return False
+        i += 1
+    return True

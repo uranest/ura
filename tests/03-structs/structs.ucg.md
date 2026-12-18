@@ -7335,7 +7335,7 @@ fn io.out(text i8[]) void:
 end
 fn main() i32:
     declare p Point
-    declare if.870 Point
+    declare if.1086 Point
     if:
     then 1 u1:
         declare attr Point
@@ -7344,7 +7344,7 @@ fn main() i32:
         t1 = attr attr, 1 i32
         t1 = 4 i32
         t2 = load attr
-        if.870 = t2
+        if.1086 = t2
     else:
         declare attr Point
         t3 = attr attr, 0 i32
@@ -7352,9 +7352,9 @@ fn main() i32:
         t4 = attr attr, 1 i32
         t4 = 6 i32
         t5 = load attr
-        if.870 = t5
+        if.1086 = t5
     end
-    t6 = load if.870
+    t6 = load if.1086
     p = t6
     t7 = array ""
     t8 = attr p, 0 i32
@@ -7383,10 +7383,10 @@ fn io.out(text i8[]) void:
 end
 fn main() i32:
     declare p Point
-    declare if.870 Point
+    declare if.1086 Point
     if:
     then 1 u1:
-        declare if.873 Point
+        declare if.1089 Point
         if:
         then 0 u1:
             declare attr Point
@@ -7395,7 +7395,7 @@ fn main() i32:
             t1 = attr attr, 1 i32
             t1 = 2 i32
             t2 = load attr
-            if.873 = t2
+            if.1089 = t2
         else:
             declare attr Point
             t3 = attr attr, 0 i32
@@ -7403,10 +7403,10 @@ fn main() i32:
             t4 = attr attr, 1 i32
             t4 = 4 i32
             t5 = load attr
-            if.873 = t5
+            if.1089 = t5
         end
-        t6 = load if.873
-        if.870 = t6
+        t6 = load if.1089
+        if.1086 = t6
     else:
         declare attr Point
         t7 = attr attr, 0 i32
@@ -7414,27 +7414,27 @@ fn main() i32:
         t8 = attr attr, 1 i32
         t8 = 6 i32
         t9 = load attr
-        if.870 = t9
+        if.1086 = t9
     end
-    t10 = load if.870
+    t10 = load if.1086
     p = t10
     declare n i32
-    declare if.906 i32
+    declare if.1122 i32
     if:
     then 1 u1:
-        declare if.909 i32
+        declare if.1125 i32
         if:
         then 0 u1:
-            if.909 = 1 i32
+            if.1125 = 1 i32
         else:
-            if.909 = 2 i32
+            if.1125 = 2 i32
         end
-        t11 = load if.909
-        if.906 = t11
+        t11 = load if.1125
+        if.1122 = t11
     else:
-        if.906 = 3 i32
+        if.1122 = 3 i32
     end
-    t12 = load if.906
+    t12 = load if.1122
     n = t12
     t13 = array ""
     t14 = attr p, 0 i32
@@ -8340,6 +8340,83 @@ fn main() i32:
     t14 = load h
     t15 = cast t14 to i8[]
     call free(t15)
+    return 0 i32
+end
+```
+
+## 134 — struct: read and write through a & attribute, call a method on it
+
+```ucg
+struct Point(x i32, y i32)
+struct Box(at &Point)
+struct Item(worth i32, next &Item)
+proto dprintf(fd i32, fmt i8[], ...) i32
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn Item.show(self &Item) void:
+    t0 = array "worth "
+    t1 = load self
+    t2 = attr t1, 0 i32
+    t3 = load t2
+    t4 = array "\n"
+    t5 = format "%s%d%s", t0, t3, t4
+    call io.out(t5)
+    free t5
+    return
+end
+fn main() i32:
+    declare p Point
+    t0 = attr p, 0 i32
+    t0 = 3 i32
+    t1 = attr p, 1 i32
+    t1 = 4 i32
+    declare b Box
+    t2 = attr b, 0 i32
+    t3 = ref p
+    t2 = t3
+    t4 = array ""
+    t5 = attr b, 0 i32
+    t6 = load t5
+    t7 = attr t6, 0 i32
+    t8 = load t7
+    t9 = array " "
+    t10 = attr b, 0 i32
+    t11 = load t10
+    t12 = attr t11, 1 i32
+    t13 = load t12
+    t14 = array "\n"
+    t15 = format "%s%d%s%d%s", t4, t8, t9, t13, t14
+    call io.out(t15)
+    free t15
+    t16 = attr b, 0 i32
+    t17 = load t16
+    t18 = attr t17, 0 i32
+    t18 = 9 i32
+    t19 = array ""
+    t20 = attr p, 0 i32
+    t21 = load t20
+    t22 = array "\n"
+    t23 = format "%s%d%s", t19, t21, t22
+    call io.out(t23)
+    free t23
+    declare head Item
+    declare mid Item
+    t24 = attr head, 0 i32
+    t24 = 5 i32
+    t25 = attr mid, 0 i32
+    t25 = 7 i32
+    t26 = attr head, 1 i32
+    t27 = ref mid
+    t26 = t27
+    t28 = ref head
+    call Item.show(t28)
+    t29 = attr head, 1 i32
+    t30 = load t29
+    call Item.show(t30)
     return 0 i32
 end
 ```
