@@ -126,7 +126,7 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: expected struct or fn after template
+error: expected struct, mod or fn after template
 at test.ura:2:4
   |
 2 |    value T
@@ -202,5 +202,17 @@ aborting due to 1 error
 ```
 ```status
 7
+```
+
+## 019 — heap: Heap alloc copy release returns Mem ok or err
+
+```stdout
+10 20 30
+0 7
+```
+```stderr
+```
+```status
+0
 ```
 

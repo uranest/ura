@@ -2,48 +2,7 @@
 
 ## index
 
-- 016 — template: several functions in one template, each instance renames all of them; memory_alloc, memory_copy, memory_free
 - 017 — template: an array type as the type argument, sizeof(T) with T = char[]
-
----
-
-## 016 — template: several functions in one template, each instance renames all of them; memory_alloc, memory_copy, memory_free
-
-```ura
-// stdout: 10 20 30
-// stdout: 0 7
-// expect: 0
-use "@/core"
-template<T>:
-    fn alloc(count i32) T[]:
-        return memory_alloc(count * sizeof(T)) as T[]
-
-    fn copy(dst T[], src T[], count i32):
-        memory_copy(dst as i8[], src as i8[], count * sizeof(T))
-
-    fn free(data T[]):
-        memory_free(data as i8[])
-
-struct P:
-    x i32
-    y i32
-
-fn main() i32:
-    a i32[] = alloc<i32>(3)
-    b i32[] = alloc<i32>(3)
-    a[0] = 10
-    a[1] = 20
-    a[2] = 30
-    copy<i32>(b, a, 3)
-    io::out($"{b[0]} {b[1]} {b[2]}\n")
-    ps P[] = alloc<P>(2)
-    ps[1].y = 7
-    io::out($"{ps[0].x} {ps[1].y}\n")
-    free<i32>(a)
-    free<i32>(b)
-    free<P>(ps)
-    return 0
-```
 
 ---
 

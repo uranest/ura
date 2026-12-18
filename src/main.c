@@ -2141,10 +2141,10 @@ void parse_template(int at) {
         Token *curr = next();
         bool is_head = curr->space == space && curr->line != prev->line;
         Type type = curr->type;
-        bool is_decl = includes(type, STRUCT, SPEC, FN_DEC, PROTO, PUB, OPERATOR, NULL);
+        bool is_decl = includes(type, STRUCT, SPEC, FN_DEC, PROTO, PUB, OPERATOR, MODULE, NULL);
         bool cond0 = is_head && !is_decl;
         if (cond0)
-            assert_error(curr, "expected struct or fn after template", NULL);
+            assert_error(curr, "expected struct, mod or fn after template", NULL);
         append(template->children, new_node(curr));
     }
     append(ura.templates, template);
@@ -2160,7 +2160,7 @@ Node *find_template(char *name) {
         for (int j = 0; j + 1 < template->children_count; j++) {
             Token *head = template->children[j]->token;
             Token *declared = template->children[j + 1]->token;
-            bool is_decl = includes(head->type, STRUCT, SPEC, FN_DEC, NULL);
+            bool is_decl = includes(head->type, STRUCT, SPEC, FN_DEC, MODULE, NULL);
             bool cond0 = is_decl && head->space == space && declared->type == ID;
             bool cond1 = cond0 && strcmp2(declared->name, name);
             if (cond1)
@@ -2285,14 +2285,33 @@ void parse_instance(int at) {
     Token *use = copy_token(name, ID);
     use->name = fmt("%s%s", name->name, suffix);
     use->e = ura.tokens[end - 1]->e;
+    // Heap<i32> builds Mem too: remember every top name, so Mem<i32> later
+    // does not copy the template again
+    int space = template->children[0]->token->space;
     bool is_new = true;
-    for (int i = 0; i < ura.instances_count; i++)
-        is_new = is_new && !strcmp2(ura.instances[i], use->name);
+    for (int j = 0; j + 1 < template->children_count; j++) {
+        Token *head = template->children[j]->token;
+        Token *declared = template->children[j + 1]->token;
+        bool is_decl = includes(head->type, STRUCT, SPEC, FN_DEC, MODULE, NULL);
+        bool cond3 = is_decl && head->space == space && declared->type == ID;
+        if (!cond3)
+            continue;
+        char *full = fmt("%s%s", declared->name, suffix);
+        for (int i = 0; i < ura.instances_count; i++)
+            is_new = is_new && !strcmp2(ura.instances[i], full);
+    }
     replace_tokens(at, end, &use, 1);
     bool cond2 = !is_new || args->children_count < template->params_count;
     if (cond2)
         return;
-    append(ura.instances, use->name);
+    for (int j = 0; j + 1 < template->children_count; j++) {
+        Token *head = template->children[j]->token;
+        Token *declared = template->children[j + 1]->token;
+        bool is_decl = includes(head->type, STRUCT, SPEC, FN_DEC, MODULE, NULL);
+        bool cond4 = is_decl && head->space == space && declared->type == ID;
+        if (cond4)
+            append(ura.instances, fmt("%s%s", declared->name, suffix));
+    }
     new_instance(template, args, suffix);
 }
 

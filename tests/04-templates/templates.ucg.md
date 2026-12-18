@@ -653,3 +653,310 @@ fn operator.clean(list &Array<i32>) void:
 end
 ```
 
+## 019 — heap: Heap alloc copy release returns Mem ok or err
+
+```ucg
+struct P(x i32, y i32)
+struct Mem<i32>.ok(ptr i32[])
+struct Mem<i32>.err()
+spec Mem<i32>(Mem<i32>.ok, Mem<i32>.err)
+struct Mem<P>.ok(ptr P[])
+struct Mem<P>.err()
+spec Mem<P>(Mem<P>.ok, Mem<P>.err)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn main() i32:
+    declare a Mem<i32>
+    t0 = call Heap<i32>.alloc(3 i32)
+    a = t0
+    t1 = attr a, 0 i32
+    t2 = load t1
+    if:
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = attr a, 1 i32
+        t5 = cast t4 to &Mem<i32>.ok
+        declare ptr &i32[]
+        t6 = attr t5, 0 i32
+        ptr = t6
+        t7 = load ptr
+        t8 = load t7
+        t9 = access t8, 0 i32
+        t9 = 10 i32
+        t10 = load ptr
+        t11 = load t10
+        t12 = access t11, 1 i32
+        t12 = 20 i32
+        t13 = load ptr
+        t14 = load t13
+        t15 = access t14, 2 i32
+        t15 = 30 i32
+        declare b Mem<i32>
+        t16 = call Heap<i32>.alloc(3 i32)
+        b = t16
+        t17 = attr b, 0 i32
+        t18 = load t17
+        if:
+            t19 = eq t18, 0 i32
+        then t19:
+            t20 = attr b, 1 i32
+            t21 = cast t20 to &Mem<i32>.ok
+            declare dst &i32[]
+            t22 = attr t21, 0 i32
+            dst = t22
+            declare c Mem<i32>
+            t23 = load dst
+            t24 = load t23
+            t25 = load ptr
+            t26 = load t25
+            t27 = call Heap<i32>.copy(t24, t26, 3 i32)
+            c = t27
+            t28 = attr c, 0 i32
+            t29 = load t28
+            if:
+                t30 = eq t29, 0 i32
+            then t30:
+                t31 = attr c, 1 i32
+                t32 = cast t31 to &Mem<i32>.ok
+                declare out &i32[]
+                t33 = attr t32, 0 i32
+                out = t33
+                t34 = array ""
+                t35 = load out
+                t36 = load t35
+                t37 = access t36, 0 i32
+                t38 = load t37
+                t39 = array " "
+                t40 = load out
+                t41 = load t40
+                t42 = access t41, 1 i32
+                t43 = load t42
+                t44 = array " "
+                t45 = load out
+                t46 = load t45
+                t47 = access t46, 2 i32
+                t48 = load t47
+                t49 = array "\n"
+                t50 = format "%s%d%s%d%s%d%s", t34, t38, t39, t43, t44, t48, t49
+                call io.out(t50)
+                free t50
+            elif:
+                t51 = eq t29, 1 i32
+            then t51:
+                t52 = array "copy err\n"
+                call io.out(t52)
+            end
+            t53 = load dst
+            t54 = load t53
+            call Heap<i32>.release(t54)
+        elif:
+            t55 = eq t18, 1 i32
+        then t55:
+            t56 = array "b err\n"
+            call io.out(t56)
+        end
+        t57 = load ptr
+        t58 = load t57
+        call Heap<i32>.release(t58)
+    elif:
+        t59 = eq t2, 1 i32
+    then t59:
+        t60 = array "a err\n"
+        call io.out(t60)
+    end
+    declare ps Mem<P>
+    t61 = call Heap<P>.alloc(2 i32)
+    ps = t61
+    t62 = attr ps, 0 i32
+    t63 = load t62
+    if:
+        t64 = eq t63, 0 i32
+    then t64:
+        t65 = attr ps, 1 i32
+        t66 = cast t65 to &Mem<P>.ok
+        declare rows &P[]
+        t67 = attr t66, 0 i32
+        rows = t67
+        t68 = load rows
+        t69 = load t68
+        t70 = access t69, 1 i32
+        t71 = attr t70, 1 i32
+        t71 = 7 i32
+        t72 = array ""
+        t73 = load rows
+        t74 = load t73
+        t75 = access t74, 0 i32
+        t76 = attr t75, 0 i32
+        t77 = load t76
+        t78 = array " "
+        t79 = load rows
+        t80 = load t79
+        t81 = access t80, 1 i32
+        t82 = attr t81, 1 i32
+        t83 = load t82
+        t84 = array "\n"
+        t85 = format "%s%d%s%d%s", t72, t77, t78, t83, t84
+        call io.out(t85)
+        free t85
+        t86 = load rows
+        t87 = load t86
+        call Heap<P>.release(t87)
+    elif:
+        t88 = eq t63, 1 i32
+    then t88:
+        t89 = array "p err\n"
+        call io.out(t89)
+    end
+    return 0 i32
+end
+fn Heap<i32>.alloc(count i32) Mem<i32>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<i32>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<i32>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof i32
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<i32>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<i32>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<i32>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<i32>.ok
+    t20 = load raw
+    t21 = cast t20 to i32[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Heap<i32>.copy(dst i32[], src i32[], count i32) Mem<i32>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<i32>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<i32>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof i32
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<i32>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<i32>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Heap<i32>.release(data i32[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Heap<P>.alloc(count i32) Mem<P>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<P>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<P>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof P
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<P>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<P>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<P>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<P>.ok
+    t20 = load raw
+    t21 = cast t20 to P[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Heap<P>.release(data P[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+```
+
