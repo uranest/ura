@@ -173,6 +173,7 @@
 - 169 — operator: heap Buffer deep-copy = and clean
 - 170 — operator: growable String2 join and clean
 - 171 — operator: Hero deep-copy = and clean
+- 172 — infer: Maybe::case from place type
 
 ---
 
@@ -4824,6 +4825,45 @@ fn main() i32:
     other.setup("Cass", "The Quick")
     hero.announce()
     other.announce()
+    return 0
+```
+
+---
+
+## 172 — infer: Maybe::case from place type
+
+```ura
+// stdout: a=5
+// stdout: b=none
+// stdout: 7
+// expect: 0
+use "@/core"
+
+fn take(m Maybe<i32>) i32:
+    match m:
+        case some(n):
+            return n
+        case none():
+            return 0
+
+fn make() Maybe<i32>:
+    return Maybe::some(7)
+
+fn main() i32:
+    a Maybe<i32> = Maybe::some(5)
+    b Maybe<i32> = Maybe::none()
+    match a:
+        case some(n):
+            io::out($"a={n}\n")
+        case none():
+            io::out("a=none\n")
+    match b:
+        case some(n):
+            io::out($"b={n}\n")
+        case none():
+            io::out("b=none\n")
+    io::out($"{take(Maybe::some(7))}\n")
+    m Maybe<i32> = make()
     return 0
 ```
 

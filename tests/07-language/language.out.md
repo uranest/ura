@@ -2381,3 +2381,16 @@ The Quick Cass enters!
 0
 ```
 
+## 172 — infer: Maybe::case from place type
+
+```stdout
+a=5
+b=none
+7
+```
+```stderr
+```
+```status
+0
+```
+

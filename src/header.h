@@ -701,6 +701,7 @@ void fstring(ioFile out, char *text);
 void ftoken(ioFile out, Token *token, int pad);
 void ftype(ioFile out, Node *type);
 void fucg(ioFile out, Ucg *ucg);
+void inject_instance(Node *expr, Node *want);
 void keep_type(Ucg *type);
 void llvm_cast(Ucg *inst);
 void llvm_compile(void);
