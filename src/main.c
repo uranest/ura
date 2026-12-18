@@ -1052,9 +1052,9 @@ void ura_link_project_deps(char *root) {
 // ura init [name]
 //
 //     mkdir name/   (or "." when name is missing)
-//     main.ura      hello, <user>  (env::get USER / USERNAME)
+//     main.ura      hello, <user>  (cstd::getenv USER / USERNAME)
 //     README.md     install + run
-//     ura.lock      core + posix (lock only; ura install pulls them)
+//     ura.lock      core + cstd (lock only; ura install pulls them)
 //
 // Stops if main.ura is already there.
 void ura_init(char *name) {
@@ -1070,18 +1070,23 @@ void ura_init(char *name) {
     // Sandman-flavored hello: String, Array, for-in, Maybe/match, $"...", io:: colors
     char *sample =
         "use \"@/core\"\n"
-        "use \"@/posix\"\n"
+        "use \"@/cstd\"\n"
+        "\n"
+        "fn env_name(key char[]) String:\n"
+        "    raw char[] = cstd::getenv(key)\n"
+        "    if raw == []:\n"
+        "        return \"\"\n"
+        "    return String::create(raw as i8[])\n"
         "\n"
         "fn dreamer() String:\n"
-        "    match env::get(\"USER\"):\n"
-        "        case some(name):\n"
-        "            return name\n"
-        "        case none():\n"
-        "    match env::get(\"USERNAME\"):\n"
-        "        case some(name):\n"
-        "            return name\n"
-        "        case none():\n"
-        "    return \"stranger\"\n"
+        "    who String = \"\"\n"
+        "    @if os == \"windows\":\n"
+        "        who = env_name(\"USERNAME\")\n"
+        "    @else:\n"
+        "        who = env_name(\"USER\")\n"
+        "    if who.size == 0:\n"
+        "        return \"stranger\"\n"
+        "    return who\n"
         "\n"
         "fn main() i32:\n"
         "    who String = dreamer()\n"
@@ -1128,8 +1133,8 @@ void ura_init(char *name) {
         return;
     }
     // lock only — ura install pulls ~/.ura/deps from this file
+    write_lock("cstd", "dep cstd 0.0.1 https://github.com/uranest/cstd");
     write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
-    write_lock("posix", "dep posix 0.0.1 https://github.com/uranest/posix");
     chdir(cwd);
 
     char *folder = strcmp2(name, ".") ? "." : name;
@@ -5052,6 +5057,46 @@ void codegen_clean_spec(Ucg *target, Node *spec) {
         ucg_bloc(ENDIF, head);
 }
 
+// @heap stack: each push saves the old alloc.current in a local.
+// Those saves are the "prev" links. Pop restores them (LIFO).
+void codegen_alloc_push(Node *node, Ucg *addr) {
+    Ucg *save = ucg_inst(VAR, "alloc_save", ucg.alloc_g->data_type, NULL);
+    save->is_set = true;
+    Ucg *old = ucg_inst(DREF, NULL, ucg.alloc_g, NULL);
+    ucg_inst(ASSIGN, NULL, save, old);
+    ucg_inst(ASSIGN, NULL, ucg.alloc_g, addr);
+    node->token->ucg = save;
+}
+
+void codegen_alloc_pop(Node *node) {
+    if (node == NULL || node->token->ucg == NULL)
+        return;
+    Ucg *prev = ucg_inst(DREF, NULL, node->token->ucg, NULL);
+    ucg_inst(ASSIGN, NULL, ucg.alloc_g, prev);
+}
+
+void codegen_alloc_unwind(Node *exit_node) {
+    Type leave = exit_node->token->type;
+    for (int s = ura.scopes_count - 1; s >= 0; s--) {
+        Node *scope = ura.scopes[s];
+        int end = scope->children_count;
+        for (int j = 0; j < scope->children_count; j++) {
+            if (scope->children[j] == exit_node) {
+                end = j;
+                break;
+            }
+        }
+        for (int j = end - 1; j >= 0; j--) {
+            if (scope->children[j]->token->type == ALLOCATOR)
+                codegen_alloc_pop(scope->children[j]);
+        }
+        bool stop_ret = leave == RETURN && scope->token->type == FN_DEC;
+        bool stop_brk = leave != RETURN && scope == exit_node->declared;
+        if (stop_ret || stop_brk)
+            break;
+    }
+}
+
 void codegen_body(Node *node, int start) {
     enter_scope(node);
     bool is_done = false;
@@ -5061,6 +5106,12 @@ void codegen_body(Node *node, int start) {
         Node *child = node->children[i];
         ura_codegen(child);
         is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
+    }
+    if (!is_done) {
+        for (int i = node->children_count - 1; i >= start; i--) {
+            if (node->children[i]->token->type == ALLOCATOR)
+                codegen_alloc_pop(node->children[i]);
+        }
     }
     exit_scope();
 }
@@ -5276,6 +5327,7 @@ void ura_codegen(Node *node) {
         }
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
+        codegen_alloc_unwind(node);
         ucg_inst(RETURN, NULL, value, NULL);
         break;
     }
@@ -5438,8 +5490,8 @@ void ura_codegen(Node *node) {
         break;
     }
     case ALLOCATOR: {
-        // @heap a stores &a. A call result is kept in a slot for the
-        // rest of the function so the pointer stays valid.
+        // @heap a pushes &a onto alloc.current (save old → local "prev").
+        // Scope end / return / break pops. Nested calls keep their own saves.
         Node *expr = node->left;
         bool is_ref = expr->value_type->token->type == REF;
         Ucg *addr = NULL;
@@ -5458,7 +5510,7 @@ void ura_codegen(Node *node) {
                 addr = ucg_inst(ADDR, NULL, slot, NULL);
             }
         }
-        ucg_inst(ASSIGN, NULL, ucg.alloc_g, addr);
+        codegen_alloc_push(node, addr);
         break;
     }
     case ASSIGN: {
@@ -5682,6 +5734,7 @@ void ura_codegen(Node *node) {
     case BRK: case CNT: {
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
+        codegen_alloc_unwind(node);
         ucg_bloc(node->token->type, node->declared->token->ucg);
         break;
     }
@@ -6686,12 +6739,22 @@ int main(int ac, char **av) {
         ucg_report_errors();
         return 0;
     }
+    // ura run [file.ura] [flags] [-- prog args...]
+    // keep av intact so -live can re-exec the same command line
+    int arg0 = 1;
+    if (strcmp2(cmd, "run")) {
+        ura.do_run = true;
+        arg0 = 2;
+    }
 
     // PARSE ARGS
     char *none[] = { av[0], "-help", NULL };
-    if (ac == 1) {
+    if (ac <= arg0 && ura.do_run) {
+        append(ura.paths, "main.ura");
+    } else if (ac == 1) {
         av = none;
         ac = 2;
+        arg0 = 1;
     }
 
     // help text + unknown-flag list (stages + build flags), built once
@@ -6715,10 +6778,15 @@ int main(int ac, char **av) {
     char *save = fmt("-o%s", stages[last][0]);
     char *to = fmt("save it to main.%s (same for%s)", stages[last][2], others);
     flags = fmt("%s  ura main.ura %-16s %s\n", flags, save, to);
-    all = fmt("%s -san -O -O0 -O1 -O2 -O3 -Os -Oz -help -version", all);
+    all = fmt("%s -san -O -O0 -O1 -O2 -O3 -Os -Oz -live -help -version", all);
 
-    for (int i = 1; i < ac; i++) {
+    for (int i = arg0; i < ac; i++) {
         char *arg = av[i];
+        if (strcmp2(arg, "--")) {
+            for (int j = i + 1; j < ac; j++)
+                append(ura.run_args, av[j]);
+            break;
+        }
         if (arg[0] != '-') {
             append(ura.paths, arg);
             continue;
@@ -6726,6 +6794,7 @@ int main(int ac, char **av) {
         bool is_help = strcmp2(arg, "-help") || strcmp2(arg, "-h");
         bool is_version = strcmp2(arg, "-version") || strcmp2(arg, "-v");
         bool is_san = strcmp2(arg, "-san");
+        bool is_live = strcmp2(arg, "-live");
         bool is_opt = false;
         if (arg[1] == 'O' && arg[2] == 0) {
             is_opt = true;
@@ -6734,7 +6803,7 @@ int main(int ac, char **av) {
             is_opt = true;
             ura.opt = arg[2];
         }
-        bool is_flag = is_help || is_version || is_san || is_opt;
+        bool is_flag = is_help || is_version || is_san || is_opt || is_live;
         for (int j = 0; j < stage_count; j++) {
             char *print = fmt("-%s", stages[j][0]);
             char *osave = stages[j][2] ? fmt("-o%s", stages[j][0]) : NULL;
@@ -6748,6 +6817,8 @@ int main(int ac, char **av) {
         }
         if (is_san)
             ura.san = true;
+        if (is_live)
+            ura.live = true;
         if (is_help) {
             phelp(fmt(
                 "build a program\n"
@@ -6755,6 +6826,9 @@ int main(int ac, char **av) {
                 "  ura main.ura math.ura         more files, one program\n"
                 "  ura main.ura -O2              optimize (also -O0..-O3 -Os -Oz)\n"
                 "  ura main.ura -san             Address + Undefined sanitizers\n"
+                "  ura run main.ura              compile then run ./main\n"
+                "  ura run main.ura -- a b       pass a b to the program\n"
+                "  ura main.ura -live            recompile when .ura files change\n"
                 "  ./main                        run it\n"
                 "\n"
                 "look inside\n"
@@ -6776,7 +6850,10 @@ int main(int ac, char **av) {
                 "\n"
                 "more\n"
                 "  ura -version                  print the ura and LLVM versions\n"
-                "  ura -help                     show this help\n",
+                "  ura -help                     show this help\n"
+                "\n"
+                "shell completion is installed with the build (bash + zsh under\n"
+                "~/.local/share). zsh: add that site-functions dir to fpath once.\n",
                 flags
             ));
         }
@@ -6879,6 +6956,7 @@ int main(int ac, char **av) {
     if (ura.needs_alloc) {
         Ucg *ref = ucg_new(REF);
         ref->to_ref = codegen_type_of(ura.alloc_type);
+        // top of the @heap stack; each push keeps the old top in a local
         ucg.alloc_g = ucg_new(GLOBAL);
         ucg.alloc_g->name = "alloc.current";
         ucg.alloc_g->data_type = ref;
@@ -6895,9 +6973,74 @@ int main(int ac, char **av) {
     llvm_verify();
     ucg_report_errors();
     ura_output(PRINT_LL, "LLVM", llvm_text, true);
-    llvm_link(file_stem(ura.paths[0]));
+    char *exe = file_stem(ura.paths[0]);
+    llvm_link(exe);
     ucg_report_errors();
-    return 0;
+    int code = 0;
+    if (ura.do_run)
+        code = ura_run_program(exe);
+    if (ura.live)
+        ura_live_watch(av);
+    return code;
+}
+
+// ura run: exec the linked binary; args after -- are already in ura.run_args
+int ura_run_program(char *name) {
+    char **argv = arena_alloc(ura.run_args_count + 2, sizeof(char *));
+    argv[0] = fmt("./%s", name);
+    for (int i = 0; i < ura.run_args_count; i++)
+        argv[i + 1] = ura.run_args[i];
+    argv[ura.run_args_count + 1] = NULL;
+    pid_t pid = fork();
+    if (pid == 0) {
+        execv(argv[0], argv);
+        _exit(127);
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    if (WIFEXITED(status))
+        return WEXITSTATUS(status);
+    return 1;
+}
+
+// -live: poll source files; on change, re-exec this ura with the same argv
+void ura_live_watch(char **av) {
+    time_t *stamps = arena_alloc(ucg.files_count + 1, sizeof(time_t));
+    for (int i = 0; i < ucg.files_count; i++) {
+        struct stat st;
+        stamps[i] = 0;
+        if (stat(ucg.files[i]->path, &st) == 0)
+            stamps[i] = st.st_mtime;
+    }
+    fprint(stdout, "%s watching %d file(s) — edit a .ura to rebuild\n",
+        ura.colors ? CYAN("live") : "live", ucg.files_count);
+    while (true) {
+        sleep(1);
+        bool changed = false;
+        for (int i = 0; i < ucg.files_count; i++) {
+            struct stat st;
+            if (stat(ucg.files[i]->path, &st) != 0)
+                continue;
+            if (st.st_mtime != stamps[i]) {
+                changed = true;
+                break;
+            }
+        }
+        if (!changed)
+            continue;
+        fprint(stdout, "%s change — rebuilding\n",
+            ura.colors ? CYAN("live") : "live");
+        char self[PATH_MAX];
+        ssize_t n = readlink("/proc/self/exe", self, sizeof(self) - 1);
+        if (n < 0) {
+            assert_error_at(NULL, 0, 0, "can't re-exec ura for -live", NULL);
+            return;
+        }
+        self[n] = 0;
+        execv(self, av);
+        assert_error_at(NULL, 0, 0, "re-exec for -live failed", NULL);
+        return;
+    }
 }
 
 /* ============================================================ */

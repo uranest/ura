@@ -519,6 +519,11 @@ struct GlobalUra {
     bool san;
     char opt;
 
+    // ura run / -live
+    bool do_run;
+    bool live;
+    expand(char *, run_args);
+
     int line_width; 
     bool colors;
     bool main_found;
@@ -687,6 +692,7 @@ int tokenize_number(char *buff, int s, int e);
 int tokenize_path(char *buff, Token *keyword, int e);
 int tokenize_quoted(char *buff, int s, int e);
 int tokenize_special(char *buff, int s, int e);
+int ura_run_program(char *name);
 size_t arena_size();
 ucgFile *open_file(char *path);
 void *arena_alloc(size_t asked_count, size_t asked_size);
@@ -702,6 +708,9 @@ void analyze_spec_value(Node *node, Node *spec);
 void analyze_type(Node *type);
 void arena_free();
 void arena_reserve(size_t size);
+void codegen_alloc_pop(Node *node);
+void codegen_alloc_push(Node *node, Ucg *addr);
+void codegen_alloc_unwind(Node *exit_node);
 void codegen_body(Node *node, int start);
 void codegen_clean(Ucg *target, Node *type);
 void codegen_clean_spec(Ucg *target, Node *spec);
@@ -768,6 +777,7 @@ void ura_link_pkg_deps(char *pkg_dir);
 void ura_link_pkg_scan(char *pkg_root, char *dir);
 void ura_link_project_deps(char *root);
 void ura_link_uses_in(char *pkg_dir, char *text);
+void ura_live_watch(char **av);
 void ura_normalize(Node *node);
 void ura_output(int flag, char *title, char *(* make)(void), bool is_code);
 void ura_parse(void);

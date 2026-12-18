@@ -1,0 +1,59 @@
+#compdef ura
+# ura zsh completion — install to ~/.local/share/zsh/site-functions/_ura
+# and ensure that directory is on fpath (see config/completion/install.sh).
+
+local -a cmds flags
+cmds=(
+  'init:new project'
+  'install:get packages from ura.lock or one package'
+  'update:newest safe version'
+  'remove:drop a package from ura.lock'
+  'list:show ura.lock'
+  'run:compile and run'
+  '-help:show help'
+  '-version:show versions'
+)
+
+flags=(
+  '-tokens:print tokens'
+  '-ast:print analyzed tree'
+  '-oast:save ast'
+  '-ucg:print ucg'
+  '-oucg:save ucg'
+  '-ll:print LLVM IR'
+  '-oll:save ll'
+  '-san:Address + Undefined sanitizers'
+  '-O:optimize (-O2)'
+  '-O0' '-O1' '-O2' '-O3' '-Os' '-Oz'
+  '-live:watch and recompile'
+  '-help' '-version' '-h' '-v'
+)
+
+_arguments -C \
+  '1:command or file:->first' \
+  '*::arg:->args'
+
+case $state in
+  first)
+    _describe -t commands 'ura command' cmds
+    _describe -t flags 'flag' flags
+    _files -g '*.ura'
+    ;;
+  args)
+    case $words[1] in
+      install|update|remove)
+        if [[ -f ura.lock ]]; then
+          local -a names
+          names=(${(f)"$(awk '/^dep / { print $2 }' ura.lock 2>/dev/null)"})
+          _describe -t packages 'package' names
+        fi
+        ;;
+      init|list|-help|-version|-h|-v)
+        ;;
+      *)
+        _describe -t flags 'flag' flags
+        _files -g '*.ura'
+        ;;
+    esac
+    ;;
+esac
