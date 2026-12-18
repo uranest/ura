@@ -258,6 +258,8 @@ local function build(flags)
         'mkdir -p "$HOME/.local/bin" && ln -sf ' ..
         quote(BIN) .. ' "$HOME/.local/bin/ura"'
     )
+    -- prod shell completion (bash + zsh under ~/.local/share)
+    os.execute("sh " .. quote(REPO .. "/config/completion/install.sh"))
 end
 
 -- rebuild only when a source is newer than bin/ura

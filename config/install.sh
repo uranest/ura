@@ -102,4 +102,6 @@ if [ "$MODE" = check ]; then
 fi
 
 lua config/main.lua build
-echo "ura is installed: run make dev to open the development shell"
+echo "ura is installed: ~/.local/bin/ura (keep that folder on PATH)"
+echo "shell completion: installed under ~/.local/share (see build output)"
+echo "dev shell: make dev"
