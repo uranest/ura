@@ -1,6 +1,0 @@
-use "@/core"
-use "./sdl2/bindings"
-use "./common/color"
-use "./common/event"
-use "./sdl2/utils"
-use "./sdl2/window"
