@@ -671,3 +671,8 @@ end
 ```ucg
 ```
 
+## 130 — struct: from a struct that doesn't exist
+
+```ucg
+```
+
