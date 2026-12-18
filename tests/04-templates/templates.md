@@ -16,6 +16,8 @@
 - 013 — templates: missing colon
 - 014 — template: declared inside a function
 - 015 — templates: used outside the scope it is declared in
+- 016 — template: Maybe<T> is some(value) or none()
+- 017 — template: Promise<T> is pending, ok(value) or fail(text)
 
 ---
 
@@ -234,5 +236,64 @@ fn f() i32:
 fn main() i32:
     b Box<i32>
     return 0
+```
+
+---
+
+## 016 — template: Maybe<T> is some(value) or none()
+
+```ura
+// expect: 33
+use "@/core"
+
+fn count_none(a Maybe<i32>[], n i32) i32:
+    c i32 = 0
+    i i32 = 0
+    while i < n:
+        match a[i]:
+            case none(): c += 1
+            case some(n):
+        i += 1
+    return c
+
+fn main() i32:
+    a Maybe<i32>[] = [Maybe<i32>::none(), Maybe<i32>::some(5), Maybe<i32>::none(), Maybe<i32>::none(), Maybe<i32>::some(7)]
+    s Maybe<i8>[] = [Maybe<i8>::some('a'), Maybe<i8>::some('b'), Maybe<i8>::none()]
+    r i32 = count_none(a, 5) * 10
+    match s[2]:
+        case none(): r += 1
+        case some(c):
+    match s[0]:
+        case some(c): r += 2
+        case none():
+    return r
+```
+
+---
+
+## 017 — template: Promise<T> is pending, ok(value) or fail(text)
+
+```ura
+// expect: 42
+use "@/core"
+
+fn main() i32:
+    r i32 = 0
+    pending Promise<i32> = Promise<i32>::pending()
+    ready Promise<i32> = Promise<i32>::ok(40)
+    down Promise<i32> = Promise<i32>::fail("down")
+    match pending:
+        case pending(): r += 1
+        case ok(value):
+        case fail(text):
+    match ready:
+        case ok(value): r += value
+        case pending():
+        case fail(text):
+    match down:
+        case fail(text): r += 1
+        case pending():
+        case ok(value):
+    return r
 ```
 

@@ -1,0 +1,7 @@
+struct Cylinder from Shape:
+    center Vec3
+    axis Vec3
+    radius f64
+    height f64
+
+    use "./cylinder/methods"

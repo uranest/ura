@@ -1,0 +1,17 @@
+template<T>:
+    fn closest_in(shapes &Array<T>, r &Ray, t_min f64, closest &f64, h &Hit):
+        for i in Range::create(0, shapes.size()):
+            if shapes[i].intersect(r, t_min, closest, h):
+                closest = h.t
+
+struct Scene:
+    spheres Array<Sphere>
+    planes Array<Plane>
+    triangles Array<Triangle>
+    rectangles Array<Rectangle>
+    cylinders Array<Cylinder>
+    cones Array<Cone>
+    light_position Vec3
+    light_color Vec3
+
+    use "./scene/methods"

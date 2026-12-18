@@ -2141,7 +2141,7 @@ void parse_template(int at) {
         Token *curr = next();
         bool is_head = curr->space == space && curr->line != prev->line;
         Type type = curr->type;
-        bool is_decl = includes(type, STRUCT, FN_DEC, PROTO, PUB, OPERATOR, NULL);
+        bool is_decl = includes(type, STRUCT, SPEC, FN_DEC, PROTO, PUB, OPERATOR, NULL);
         bool cond0 = is_head && !is_decl;
         if (cond0)
             assert_error(curr, "expected struct or fn after template", NULL);
@@ -2160,7 +2160,7 @@ Node *find_template(char *name) {
         for (int j = 0; j + 1 < template->children_count; j++) {
             Token *head = template->children[j]->token;
             Token *declared = template->children[j + 1]->token;
-            bool is_decl = includes(head->type, STRUCT, FN_DEC, NULL);
+            bool is_decl = includes(head->type, STRUCT, SPEC, FN_DEC, NULL);
             bool cond0 = is_decl && head->space == space && declared->type == ID;
             bool cond1 = cond0 && strcmp2(declared->name, name);
             if (cond1)
@@ -2843,7 +2843,7 @@ void analyze_scope(Node *node) {
             break;
         }
         case STRUCT: case MODULE: analyze_scope(child); break;
-        case FN_DEC: analyze_fn(child); break;
+        case FN_DEC: case PROTO: analyze_fn(child); break;
         default: break;
         }
         // clang-format on
