@@ -1609,3 +1609,16 @@ ok
 0
 ```
 
+## 127 — ownership: a method called before its definition still copies a by-value String
+
+```stdout
+hi one
+hi two
+kept one
+```
+```stderr
+```
+```status
+0
+```
+

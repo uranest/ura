@@ -2154,3 +2154,27 @@ chained field 9
 33
 ```
 
+## 159 — string: empty, assign, size and at
+
+```stdout
+0 True
+hello 5 False
+h o 0 0
+```
+```stderr
+```
+```status
+0
+```
+
+## 160 — string: reverse mutates in place
+
+```stdout
+olleh
+```
+```stderr
+```
+```status
+0
+```
+

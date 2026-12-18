@@ -952,3 +952,8 @@ entry:
 ```llvm
 ```
 
+## 130 — struct: from a struct that doesn't exist
+
+```llvm
+```
+
