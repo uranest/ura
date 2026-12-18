@@ -77,9 +77,9 @@ Rewrite the compiler from `src/old-code/old.c` into `src/main.c`, `src/assert.c`
 - All suites pass.
 - M7 (core lib: Array, String, io, memory) is parked.
 
-- Libs: `ura-libs/<name>/` holds real files (only `core` for now). `make dev` links each one
-  to `~/.ura/deps/<name>` (`_ura_link_libs` in `config/config.sh`), so `use "@/core"` reads
-  them. Later each folder moves to its own repo with its history (GitHub org `uranest`).
+- Libs: published only under `uranest/{core,math,posix,graphics}`. `make dev` links
+  `~/.ura/deps/<name>` → `~/.ura/deps/<name>@0.0.1`. Sample apps stay in `projects/`
+  (calc, donut, chatroom, Raytracer) and pull deps via `ura.lock`.
 - Packages: `ura.lock` next to the first file, one line per package
   (`dep <name> <version> <url> <commit>`), read once into `ura.locks`. Packages live in
   `~/.ura/deps/<name>@<version>`. `ura -help` explains everything with examples, in color.

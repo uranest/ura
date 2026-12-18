@@ -7,6 +7,8 @@ alwaysApply: true
 
 **Done (`dev`):** M0–M6, M8–M9, M13, `spec`, floats, Array/String/io, `from`, captures, normalize, all suites + valgrind clean.
 
+**Libs:** live in `uranest/{core,math,posix,graphics}` only. `make dev` links `~/.ura/deps/<name>` → `<name>@0.0.1`. No `ura-libs/` / no `projects/{math,posix,graphics}` in this repo.
+
 **Parked:** M7 depth.
 
 **Open bugs:** i256 `/``%` LLVM12 — unrepro on current 12; unic prints as number.
