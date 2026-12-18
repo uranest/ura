@@ -2394,3 +2394,14 @@ b=none
 0
 ```
 
+## 173 — infer: a Maybe from RHS instance
+
+```stdout
+5
+```
+```stderr
+```
+```status
+0
+```
+
