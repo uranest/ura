@@ -131,26 +131,23 @@ Deep error checks are for later (features come first).
 
 ## Next
 
-Pending first (~22), then features:
+Pending cleared (user: current suites enough). Features next:
 
-1. Pending sweep: adapt/move or delete; `drop`→`clean`; old Array names
-   (`count`/`cap`/`append`); cut or park feature-gated (sized arrays, fn values, …).
-2. Infer struct/spec literals in more places (A).
-3. Optional: Array `reserve` via `Heap`.
+1. Infer struct/spec literals in more places (A).
+2. Optional: Array `reserve` via `Heap`.
 
 - `os::argc` / `os::argv` (`ura::argc`/`argv` → `Array<String>`); `io::input` readline-style.
   Tests: `05-modules` 034, `06-builtins` 049–050. `move_inits` no longer double-cleans
   assigned mod globals.
-- Pending m07/m08 adapted → `07-language` 168–171 (`String ==`, Buffer/String2/Hero
-  `operator =` + clean). Cut: match-on-String; ref-return into `&T` arg.
+- Pending m07/m08 adapted → `07-language` 168–171; rest of pending deleted.
 
 Later: M11 builtins and function values (`FN_TYPE`), sized arrays `i32[5]`
 (`STACK_ALLOC`), `ura run` / `ura init`, M12 CLI and optimize,
 M14 remove `old.c`.
 
-Later (after pending sweep):
+Later:
 5. `ura -live`: watch the `.ura` tree, recompile on change (nodemon-style).
 6. Shorter specs: aliases / `define` so `Maybe<i32>::none()` is not typed every
    time (e.g. `define none = Maybe<i32>::none`, or a shorter call form).
 7. Template type inference from context: `a Maybe = ...` when the place already
-   fixes `T` (same idea as struct / spec literal inference; overlaps Next item 2).
+   fixes `T` (same idea as struct / spec literal inference; overlaps Next item 1).
