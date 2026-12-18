@@ -2911,13 +2911,17 @@ name: "ura"
 ```stdout
 ```
 ```stderr
-error: 'twice' is a fn, not a value
-at test.ura:7:12
+error: can't apply '+' to 'fn(i32) i32' and 'i32'
+at test.ura:7:18
   |
 7 |     return twice + 1
-  |            ^^^^^
-help: call it: twice(...)
-aborting due to 1 error
+  |                  ^
+error: expected 'i32', found 'fn(i32) i32'
+at test.ura:7:18
+  |
+7 |     return twice + 1
+  |                  ^
+aborting due to 2 errors
 ```
 ```status
 1

@@ -5,12 +5,12 @@
 ```stdout
 ```
 ```stderr
-error: expected a name after 'fn'
-at test.ura:4:1
-  |
-4 | fn () i32:
-  | ^^
-help: use fn name() i32:
+error: expected a parameter before ')' for the handler
+at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:13:24
+   |
+13 |     argv Strings = os::args()
+   |                        ^^^^
+help: app.get("/x", req Req) Res:
 aborting due to 1 error
 ```
 ```status
@@ -182,12 +182,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: expected a name after 'fn'
-at test.ura:4:1
-  |
-4 | fn () i32:
-  | ^^
-help: use fn name() i32:
+error: expected a parameter before ')' for the handler
+at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:13:24
+   |
+13 |     argv Strings = os::args()
+   |                        ^^^^
+help: app.get("/x", req Req) Res:
 aborting due to 1 error
 ```
 ```status
@@ -450,12 +450,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: expected a name after 'fn'
-at test.ura:3:1
-  |
-3 | fn () i32:
-  | ^^
-help: use fn name() i32:
+error: expected a parameter before ')' for the handler
+at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:13:24
+   |
+13 |     argv Strings = os::args()
+   |                        ^^^^
+help: app.get("/x", req Req) Res:
 aborting due to 1 error
 ```
 ```status
