@@ -174,3 +174,23 @@ aborting due to 1 error
 0
 ```
 
+## 016 — template: Maybe<T> is some(value) or none()
+
+```stdout
+```
+```stderr
+```
+```status
+33
+```
+
+## 017 — template: Promise<T> is pending, ok(value) or fail(text)
+
+```stdout
+```
+```stderr
+```
+```status
+42
+```
+

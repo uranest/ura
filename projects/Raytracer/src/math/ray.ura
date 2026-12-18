@@ -1,0 +1,5 @@
+struct Ray:
+    origin Vec3
+    direction Vec3
+
+    use "./ray/methods"

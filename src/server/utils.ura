@@ -1,0 +1,234 @@
+use "@/core"
+
+mod cstd:
+    AF_INET i32 = 2
+    SOCK_STREAM i32 = 1
+    INADDR_ANY u32 = 0
+    INADDR_LOOPBACK u32 = 2130706433
+
+    F_GETFL i32 = 3
+    F_SETFL i32 = 4
+
+    @if os == "linux":
+        SOL_SOCKET i32 = 1
+        SO_REUSEADDR i32 = 2
+        O_NONBLOCK i32 = 2048
+        EAGAIN i32 = 11
+    @else:
+        SOL_SOCKET i32 = 65535
+        SO_REUSEADDR i32 = 4
+        O_NONBLOCK i32 = 4
+        EAGAIN i32 = 35
+
+    struct in_addr:
+        s_addr u32
+
+    struct sockaddr_in:
+        @if os == "linux":
+            sin_family u16
+        @else:
+            sin_len u8
+            sin_family u8
+        sin_port u16
+        sin_addr in_addr
+        sin_zero i64
+
+    proto socket(domain i32, kind i32, protocol i32) i32
+    proto bind(fd i32, addr &sockaddr_in, len u32) i32
+    proto listen(fd i32, backlog i32) i32
+    proto accept(fd i32, addr &sockaddr_in, len &u32) i32
+    proto connect(fd i32, addr &sockaddr_in, len u32) i32
+    proto send(fd i32, buf i8[], len u64, flags i32) i64
+    proto recv(fd i32, buf i8[], len u64, flags i32) i64
+    proto setsockopt(fd i32, level i32, name i32, value &i32, len u32) i32
+    proto htons(value u16) u16
+    proto htonl(value u32) u32
+    proto close(fd i32) i32
+    proto dup(fd i32) i32
+    proto fcntl(fd i32, cmd i32, arg i32) i32
+    proto strerror(err i32) i8[]
+
+    @if os == "linux":
+        proto __errno_location() i32[]
+
+        fn last() i32:
+            slot i32[] = __errno_location()
+            return slot[0]
+    @else:
+        proto __error() i32[]
+
+        fn last() i32:
+            slot i32[] = __error()
+            return slot[0]
+
+struct Address:
+    raw cstd::sockaddr_in
+
+    pub fn any(port i32) Address:
+        address Address
+        address.raw.sin_zero = 0
+        @if os == "linux":
+            address.raw.sin_family = cstd::AF_INET as u16
+        @else:
+            address.raw.sin_len = 16
+            address.raw.sin_family = cstd::AF_INET as u8
+
+        address.raw.sin_port = cstd::htons(port as u16)
+        address.raw.sin_addr.s_addr = cstd::INADDR_ANY
+        return address
+
+    pub fn loopback(port i32) Address:
+        address Address = Address::any(port)
+        address.raw.sin_addr.s_addr = cstd::htonl(cstd::INADDR_LOOPBACK)
+        return address
+
+struct Socket:
+    fd i32
+    live bool
+
+struct Server:
+    listener Socket
+    clients Array<Socket>
+    lines Array<String>
+
+operator = (left &Socket, right &Socket):
+    if left.live:
+        cstd::close(left.fd)
+
+    left.fd = -1
+    left.live = False
+    if not right.live:
+        return
+
+    left.fd = cstd::dup(right.fd)
+    left.live = left.fd >= 0
+
+operator clean (value &Socket):
+    if not value.live:
+        return
+
+    cstd::close(value.fd)
+    value.fd = -1
+    value.live = False
+
+operator $ (value &Socket) i8[]:
+    if value.live:
+        return "open"
+    return "closed"
+
+mod net:
+    PORT i32 = 7777
+    BACKLOG i32 = 4
+    CHUNK i32 = 256
+
+    fn make(fd i32) Socket:
+        sock Socket
+        sock.fd = fd
+        sock.live = True
+        return sock
+
+    fn open() Promise<i32>:
+        fd i32 = cstd::socket(cstd::AF_INET, cstd::SOCK_STREAM, 0)
+        if fd < 0:
+            return Promise<i32>::fail(cstd::strerror(cstd::last()))
+
+        return Promise<i32>::ok(fd)
+
+    fn reuse(sock &Socket) Promise<i32>:
+        yes i32 = 1
+        code i32 = cstd::setsockopt(sock.fd, cstd::SOL_SOCKET, cstd::SO_REUSEADDR, &yes, sizeof(yes) as u32)
+        if code < 0:
+            return Promise<i32>::fail(cstd::strerror(cstd::last()))
+
+        return Promise<i32>::ok(code)
+
+    fn bind(sock &Socket, address &Address) Promise<i32>:
+        raw cstd::sockaddr_in = address.raw
+        code i32 = cstd::bind(sock.fd, &raw, sizeof(raw) as u32)
+        if code < 0:
+            return Promise<i32>::fail(cstd::strerror(cstd::last()))
+
+        return Promise<i32>::ok(code)
+
+    fn listen(sock &Socket, backlog i32) Promise<i32>:
+        code i32 = cstd::listen(sock.fd, backlog)
+        if code < 0:
+            return Promise<i32>::fail(cstd::strerror(cstd::last()))
+
+        return Promise<i32>::ok(code)
+
+    fn connect(sock &Socket, address &Address) Promise<i32>:
+        raw cstd::sockaddr_in = address.raw
+        code i32 = cstd::connect(sock.fd, &raw, sizeof(raw) as u32)
+        if code < 0:
+            return Promise<i32>::fail(cstd::strerror(cstd::last()))
+
+        return Promise<i32>::ok(code)
+
+    fn accept(sock &Socket) Promise<i32>:
+        raw cstd::sockaddr_in
+        len u32 = sizeof(raw) as u32
+        fd i32 = cstd::accept(sock.fd, &raw, &len)
+        if fd < 0:
+            err i32 = cstd::last()
+            if err == cstd::EAGAIN:
+                return Promise<i32>::pending()
+
+            return Promise<i32>::fail(cstd::strerror(err))
+
+        return Promise<i32>::ok(fd)
+
+    fn blocking(sock &Socket, on bool):
+        flags i32 = cstd::fcntl(sock.fd, cstd::F_GETFL, 0)
+        bit i32 = cstd::O_NONBLOCK
+        if on:
+            flags = flags & ~bit
+        else:
+            flags = flags | bit
+
+        cstd::fcntl(sock.fd, cstd::F_SETFL, flags)
+
+    fn send(sock &Socket, text &String) Promise<i32>:
+        n i64 = cstd::send(sock.fd, text.data as i8[], text.size as u64, 0)
+        if n >= 0:
+            return Promise<i32>::ok(n as i32)
+
+        err i32 = cstd::last()
+        if err == cstd::EAGAIN:
+            return Promise<i32>::pending()
+
+        return Promise<i32>::fail(cstd::strerror(err))
+
+    fn recv(sock &Socket, text &String) Promise<i32>:
+        text.resize(CHUNK)
+        n i64 = cstd::recv(sock.fd, text.data as i8[], CHUNK as u64, 0)
+        if n > 0:
+            text.resize(n as i32)
+            return Promise<i32>::ok(n as i32)
+
+        text.clear()
+        if n == 0:
+            return Promise<i32>::fail("closed")
+
+        err i32 = cstd::last()
+        if err == cstd::EAGAIN:
+            return Promise<i32>::pending()
+
+        return Promise<i32>::fail(cstd::strerror(err))
+
+    fn close(sock &Socket):
+        if not sock.live:
+            return
+
+        cstd::close(sock.fd)
+        sock.fd = -1
+        sock.live = False
+
+    fn show(name i8[], step Promise<i32>):
+        match step:
+            case pending():
+                io::out($"pending {name}\n")
+            case ok(n):
+                io::out($"ok {name} {n}\n")
+            case fail(text):
+                io::err($"fail {name} {text}\n")

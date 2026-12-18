@@ -252,3 +252,390 @@ entry:
 }
 ```
 
+## 016 — template: Maybe<T> is some(value) or none()
+
+```llvm
+%"Maybe<i32>" = type { i32, [1 x i32] }
+%"Maybe<i32>.some" = type { i32 }
+%"Maybe<i8>" = type { i32, [1 x i8] }
+%"Maybe<i32>.none" = type {}
+%"Maybe<i8>.some" = type { i8 }
+%"Maybe<i8>.none" = type {}
+
+define i32 @count_none(%"Maybe<i32>"* %0, i32 %1) {
+entry:
+  %a = alloca %"Maybe<i32>"*, align 8
+  %n = alloca i32, align 4
+  %c = alloca i32, align 4
+  %i = alloca i32, align 4
+  %n11 = alloca i32*, align 8
+  store %"Maybe<i32>"* %0, %"Maybe<i32>"** %a, align 8
+  store i32 %1, i32* %n, align 4
+  store i32 0, i32* %c, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end6, %entry
+  %i1 = load i32, i32* %i, align 4
+  %n2 = load i32, i32* %n, align 4
+  %2 = icmp slt i32 %i1, %n2
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %loop
+  %a3 = load %"Maybe<i32>"*, %"Maybe<i32>"** %a, align 8
+  %i4 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %a3, i32 %i4
+  %attr = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %access, i32 0, i32 0
+  %attr5 = load i32, i32* %attr, align 4
+  %3 = icmp eq i32 %attr5, 1
+  br i1 %3, label %then7, label %elif
+
+then7:                                            ; preds = %then
+  %c8 = load i32, i32* %c, align 4
+  %4 = add i32 %c8, 1
+  store i32 %4, i32* %c, align 4
+  br label %end6
+
+elif:                                             ; preds = %then
+  %5 = icmp eq i32 %attr5, 0
+  br i1 %5, label %then9, label %end6
+
+then9:                                            ; preds = %elif
+  %attr10 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %access, i32 0, i32 1
+  %6 = bitcast [1 x i32]* %attr10 to %"Maybe<i32>.some"*
+  store i32* null, i32** %n11, align 8
+  %attr12 = getelementptr inbounds %"Maybe<i32>.some", %"Maybe<i32>.some"* %6, i32 0, i32 0
+  store i32* %attr12, i32** %n11, align 8
+  br label %end6
+
+end6:                                             ; preds = %then9, %elif, %then7
+  %i13 = load i32, i32* %i, align 4
+  %7 = add i32 %i13, 1
+  store i32 %7, i32* %i, align 4
+  br label %loop
+
+end:                                              ; preds = %loop
+  %c14 = load i32, i32* %c, align 4
+  ret i32 %c14
+}
+
+define i32 @main() {
+entry:
+  %a = alloca %"Maybe<i32>"*, align 8
+  %attr = alloca %"Maybe<i32>", align 8
+  %attr4 = alloca %"Maybe<i32>", align 8
+  %attr9 = alloca %"Maybe<i32>", align 8
+  %attr13 = alloca %"Maybe<i32>", align 8
+  %attr17 = alloca %"Maybe<i32>", align 8
+  %0 = alloca [5 x %"Maybe<i32>"], align 8
+  %s = alloca %"Maybe<i8>"*, align 8
+  %attr22 = alloca %"Maybe<i8>", align 8
+  %attr27 = alloca %"Maybe<i8>", align 8
+  %attr32 = alloca %"Maybe<i8>", align 8
+  %1 = alloca [3 x %"Maybe<i8>"], align 8
+  %r = alloca i32, align 4
+  %c = alloca i8*, align 8
+  %c52 = alloca i8*, align 8
+  store %"Maybe<i32>" zeroinitializer, %"Maybe<i32>"* %attr, align 4
+  %attr1 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr, i32 0, i32 0
+  store i32 1, i32* %attr1, align 4
+  %attr2 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr, i32 0, i32 1
+  %2 = bitcast [1 x i32]* %attr2 to %"Maybe<i32>.none"*
+  %attr3 = load %"Maybe<i32>", %"Maybe<i32>"* %attr, align 4
+  store %"Maybe<i32>" zeroinitializer, %"Maybe<i32>"* %attr4, align 4
+  %attr5 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr4, i32 0, i32 0
+  store i32 0, i32* %attr5, align 4
+  %attr6 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr4, i32 0, i32 1
+  %3 = bitcast [1 x i32]* %attr6 to %"Maybe<i32>.some"*
+  %attr7 = getelementptr inbounds %"Maybe<i32>.some", %"Maybe<i32>.some"* %3, i32 0, i32 0
+  store i32 5, i32* %attr7, align 4
+  %attr8 = load %"Maybe<i32>", %"Maybe<i32>"* %attr4, align 4
+  store %"Maybe<i32>" zeroinitializer, %"Maybe<i32>"* %attr9, align 4
+  %attr10 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr9, i32 0, i32 0
+  store i32 1, i32* %attr10, align 4
+  %attr11 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr9, i32 0, i32 1
+  %4 = bitcast [1 x i32]* %attr11 to %"Maybe<i32>.none"*
+  %attr12 = load %"Maybe<i32>", %"Maybe<i32>"* %attr9, align 4
+  store %"Maybe<i32>" zeroinitializer, %"Maybe<i32>"* %attr13, align 4
+  %attr14 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr13, i32 0, i32 0
+  store i32 1, i32* %attr14, align 4
+  %attr15 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr13, i32 0, i32 1
+  %5 = bitcast [1 x i32]* %attr15 to %"Maybe<i32>.none"*
+  %attr16 = load %"Maybe<i32>", %"Maybe<i32>"* %attr13, align 4
+  store %"Maybe<i32>" zeroinitializer, %"Maybe<i32>"* %attr17, align 4
+  %attr18 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr17, i32 0, i32 0
+  store i32 0, i32* %attr18, align 4
+  %attr19 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr17, i32 0, i32 1
+  %6 = bitcast [1 x i32]* %attr19 to %"Maybe<i32>.some"*
+  %attr20 = getelementptr inbounds %"Maybe<i32>.some", %"Maybe<i32>.some"* %6, i32 0, i32 0
+  store i32 7, i32* %attr20, align 4
+  %attr21 = load %"Maybe<i32>", %"Maybe<i32>"* %attr17, align 4
+  %7 = getelementptr inbounds [5 x %"Maybe<i32>"], [5 x %"Maybe<i32>"]* %0, i32 0, i32 0
+  store %"Maybe<i32>" %attr3, %"Maybe<i32>"* %7, align 4
+  %8 = getelementptr inbounds [5 x %"Maybe<i32>"], [5 x %"Maybe<i32>"]* %0, i32 0, i32 1
+  store %"Maybe<i32>" %attr8, %"Maybe<i32>"* %8, align 4
+  %9 = getelementptr inbounds [5 x %"Maybe<i32>"], [5 x %"Maybe<i32>"]* %0, i32 0, i32 2
+  store %"Maybe<i32>" %attr12, %"Maybe<i32>"* %9, align 4
+  %10 = getelementptr inbounds [5 x %"Maybe<i32>"], [5 x %"Maybe<i32>"]* %0, i32 0, i32 3
+  store %"Maybe<i32>" %attr16, %"Maybe<i32>"* %10, align 4
+  %11 = getelementptr inbounds [5 x %"Maybe<i32>"], [5 x %"Maybe<i32>"]* %0, i32 0, i32 4
+  store %"Maybe<i32>" %attr21, %"Maybe<i32>"* %11, align 4
+  %12 = getelementptr inbounds [5 x %"Maybe<i32>"], [5 x %"Maybe<i32>"]* %0, i32 0, i32 0
+  store %"Maybe<i32>"* %12, %"Maybe<i32>"** %a, align 8
+  store %"Maybe<i8>" zeroinitializer, %"Maybe<i8>"* %attr22, align 4
+  %attr23 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %attr22, i32 0, i32 0
+  store i32 0, i32* %attr23, align 4
+  %attr24 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %attr22, i32 0, i32 1
+  %13 = bitcast [1 x i8]* %attr24 to %"Maybe<i8>.some"*
+  %attr25 = getelementptr inbounds %"Maybe<i8>.some", %"Maybe<i8>.some"* %13, i32 0, i32 0
+  store i8 97, i8* %attr25, align 1
+  %attr26 = load %"Maybe<i8>", %"Maybe<i8>"* %attr22, align 4
+  store %"Maybe<i8>" zeroinitializer, %"Maybe<i8>"* %attr27, align 4
+  %attr28 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %attr27, i32 0, i32 0
+  store i32 0, i32* %attr28, align 4
+  %attr29 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %attr27, i32 0, i32 1
+  %14 = bitcast [1 x i8]* %attr29 to %"Maybe<i8>.some"*
+  %attr30 = getelementptr inbounds %"Maybe<i8>.some", %"Maybe<i8>.some"* %14, i32 0, i32 0
+  store i8 98, i8* %attr30, align 1
+  %attr31 = load %"Maybe<i8>", %"Maybe<i8>"* %attr27, align 4
+  store %"Maybe<i8>" zeroinitializer, %"Maybe<i8>"* %attr32, align 4
+  %attr33 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %attr32, i32 0, i32 0
+  store i32 1, i32* %attr33, align 4
+  %attr34 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %attr32, i32 0, i32 1
+  %15 = bitcast [1 x i8]* %attr34 to %"Maybe<i8>.none"*
+  %attr35 = load %"Maybe<i8>", %"Maybe<i8>"* %attr32, align 4
+  %16 = getelementptr inbounds [3 x %"Maybe<i8>"], [3 x %"Maybe<i8>"]* %1, i32 0, i32 0
+  store %"Maybe<i8>" %attr26, %"Maybe<i8>"* %16, align 4
+  %17 = getelementptr inbounds [3 x %"Maybe<i8>"], [3 x %"Maybe<i8>"]* %1, i32 0, i32 1
+  store %"Maybe<i8>" %attr31, %"Maybe<i8>"* %17, align 4
+  %18 = getelementptr inbounds [3 x %"Maybe<i8>"], [3 x %"Maybe<i8>"]* %1, i32 0, i32 2
+  store %"Maybe<i8>" %attr35, %"Maybe<i8>"* %18, align 4
+  %19 = getelementptr inbounds [3 x %"Maybe<i8>"], [3 x %"Maybe<i8>"]* %1, i32 0, i32 0
+  store %"Maybe<i8>"* %19, %"Maybe<i8>"** %s, align 8
+  %a36 = load %"Maybe<i32>"*, %"Maybe<i32>"** %a, align 8
+  %20 = call i32 @count_none(%"Maybe<i32>"* %a36, i32 5)
+  %21 = mul i32 %20, 10
+  store i32 %21, i32* %r, align 4
+  %s37 = load %"Maybe<i8>"*, %"Maybe<i8>"** %s, align 8
+  %access = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %s37, i32 2
+  %attr38 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %access, i32 0, i32 0
+  %attr39 = load i32, i32* %attr38, align 4
+  %22 = icmp eq i32 %attr39, 1
+  br i1 %22, label %then, label %elif
+
+then:                                             ; preds = %entry
+  %r40 = load i32, i32* %r, align 4
+  %23 = add i32 %r40, 1
+  store i32 %23, i32* %r, align 4
+  br label %end
+
+elif:                                             ; preds = %entry
+  %24 = icmp eq i32 %attr39, 0
+  br i1 %24, label %then41, label %end
+
+then41:                                           ; preds = %elif
+  %attr42 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %access, i32 0, i32 1
+  %25 = bitcast [1 x i8]* %attr42 to %"Maybe<i8>.some"*
+  store i8* null, i8** %c, align 8
+  %attr43 = getelementptr inbounds %"Maybe<i8>.some", %"Maybe<i8>.some"* %25, i32 0, i32 0
+  store i8* %attr43, i8** %c, align 8
+  br label %end
+
+end:                                              ; preds = %then41, %elif, %then
+  %s44 = load %"Maybe<i8>"*, %"Maybe<i8>"** %s, align 8
+  %access45 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %s44, i32 0
+  %attr46 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %access45, i32 0, i32 0
+  %attr47 = load i32, i32* %attr46, align 4
+  %26 = icmp eq i32 %attr47, 0
+  br i1 %26, label %then49, label %elif50
+
+then49:                                           ; preds = %end
+  %attr51 = getelementptr inbounds %"Maybe<i8>", %"Maybe<i8>"* %access45, i32 0, i32 1
+  %27 = bitcast [1 x i8]* %attr51 to %"Maybe<i8>.some"*
+  store i8* null, i8** %c52, align 8
+  %attr53 = getelementptr inbounds %"Maybe<i8>.some", %"Maybe<i8>.some"* %27, i32 0, i32 0
+  store i8* %attr53, i8** %c52, align 8
+  %r54 = load i32, i32* %r, align 4
+  %28 = add i32 %r54, 2
+  store i32 %28, i32* %r, align 4
+  br label %end48
+
+elif50:                                           ; preds = %end
+  %29 = icmp eq i32 %attr47, 1
+  br i1 %29, label %then55, label %end48
+
+then55:                                           ; preds = %elif50
+  br label %end48
+
+end48:                                            ; preds = %then55, %elif50, %then49
+  %r56 = load i32, i32* %r, align 4
+  ret i32 %r56
+}
+```
+
+## 017 — template: Promise<T> is pending, ok(value) or fail(text)
+
+```llvm
+%"Promise<i32>" = type { i32, [1 x i64] }
+%"Promise<i32>.pending" = type {}
+%"Promise<i32>.ok" = type { i32 }
+%"Promise<i32>.fail" = type { i8* }
+
+@str = private global [5 x i8] c"down\00"
+
+define i32 @main() {
+entry:
+  %r = alloca i32, align 4
+  %pending = alloca %"Promise<i32>", align 8
+  %attr = alloca %"Promise<i32>", align 8
+  %ready = alloca %"Promise<i32>", align 8
+  %attr4 = alloca %"Promise<i32>", align 8
+  %down = alloca %"Promise<i32>", align 8
+  %attr9 = alloca %"Promise<i32>", align 8
+  %value = alloca i32*, align 8
+  %text = alloca i8**, align 8
+  %value30 = alloca i32*, align 8
+  %text39 = alloca i8**, align 8
+  %text47 = alloca i8**, align 8
+  %value54 = alloca i32*, align 8
+  store i32 0, i32* %r, align 4
+  store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %attr, align 8
+  %attr1 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %attr, i32 0, i32 0
+  store i32 0, i32* %attr1, align 4
+  %attr2 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %attr, i32 0, i32 1
+  %0 = bitcast [1 x i64]* %attr2 to %"Promise<i32>.pending"*
+  %attr3 = load %"Promise<i32>", %"Promise<i32>"* %attr, align 8
+  store %"Promise<i32>" %attr3, %"Promise<i32>"* %pending, align 8
+  store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %attr4, align 8
+  %attr5 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %attr4, i32 0, i32 0
+  store i32 1, i32* %attr5, align 4
+  %attr6 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %attr4, i32 0, i32 1
+  %1 = bitcast [1 x i64]* %attr6 to %"Promise<i32>.ok"*
+  %attr7 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %1, i32 0, i32 0
+  store i32 40, i32* %attr7, align 4
+  %attr8 = load %"Promise<i32>", %"Promise<i32>"* %attr4, align 8
+  store %"Promise<i32>" %attr8, %"Promise<i32>"* %ready, align 8
+  store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %attr9, align 8
+  %attr10 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %attr9, i32 0, i32 0
+  store i32 2, i32* %attr10, align 4
+  %attr11 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %attr9, i32 0, i32 1
+  %2 = bitcast [1 x i64]* %attr11 to %"Promise<i32>.fail"*
+  %attr12 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %2, i32 0, i32 0
+  store i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str, i32 0, i32 0), i8** %attr12, align 8
+  %attr13 = load %"Promise<i32>", %"Promise<i32>"* %attr9, align 8
+  store %"Promise<i32>" %attr13, %"Promise<i32>"* %down, align 8
+  %attr14 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %pending, i32 0, i32 0
+  %attr15 = load i32, i32* %attr14, align 4
+  %3 = icmp eq i32 %attr15, 0
+  br i1 %3, label %then, label %elif
+
+then:                                             ; preds = %entry
+  %r16 = load i32, i32* %r, align 4
+  %4 = add i32 %r16, 1
+  store i32 %4, i32* %r, align 4
+  br label %end
+
+elif:                                             ; preds = %entry
+  %5 = icmp eq i32 %attr15, 1
+  br i1 %5, label %then17, label %elif18
+
+then17:                                           ; preds = %elif
+  %attr19 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %pending, i32 0, i32 1
+  %6 = bitcast [1 x i64]* %attr19 to %"Promise<i32>.ok"*
+  store i32* null, i32** %value, align 8
+  %attr20 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %6, i32 0, i32 0
+  store i32* %attr20, i32** %value, align 8
+  br label %end
+
+elif18:                                           ; preds = %elif
+  %7 = icmp eq i32 %attr15, 2
+  br i1 %7, label %then21, label %end
+
+then21:                                           ; preds = %elif18
+  %attr22 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %pending, i32 0, i32 1
+  %8 = bitcast [1 x i64]* %attr22 to %"Promise<i32>.fail"*
+  store i8** null, i8*** %text, align 8
+  %attr23 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %8, i32 0, i32 0
+  store i8** %attr23, i8*** %text, align 8
+  br label %end
+
+end:                                              ; preds = %then21, %elif18, %then17, %then
+  %attr24 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %ready, i32 0, i32 0
+  %attr25 = load i32, i32* %attr24, align 4
+  %9 = icmp eq i32 %attr25, 1
+  br i1 %9, label %then27, label %elif28
+
+then27:                                           ; preds = %end
+  %attr29 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %ready, i32 0, i32 1
+  %10 = bitcast [1 x i64]* %attr29 to %"Promise<i32>.ok"*
+  store i32* null, i32** %value30, align 8
+  %attr31 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %10, i32 0, i32 0
+  store i32* %attr31, i32** %value30, align 8
+  %value32 = load i32*, i32** %value30, align 8
+  %value33 = load i32, i32* %value32, align 4
+  %r34 = load i32, i32* %r, align 4
+  %11 = add i32 %r34, %value33
+  store i32 %11, i32* %r, align 4
+  br label %end26
+
+elif28:                                           ; preds = %end
+  %12 = icmp eq i32 %attr25, 0
+  br i1 %12, label %then35, label %elif36
+
+then35:                                           ; preds = %elif28
+  br label %end26
+
+elif36:                                           ; preds = %elif28
+  %13 = icmp eq i32 %attr25, 2
+  br i1 %13, label %then37, label %end26
+
+then37:                                           ; preds = %elif36
+  %attr38 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %ready, i32 0, i32 1
+  %14 = bitcast [1 x i64]* %attr38 to %"Promise<i32>.fail"*
+  store i8** null, i8*** %text39, align 8
+  %attr40 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %14, i32 0, i32 0
+  store i8** %attr40, i8*** %text39, align 8
+  br label %end26
+
+end26:                                            ; preds = %then37, %elif36, %then35, %then27
+  %attr41 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %down, i32 0, i32 0
+  %attr42 = load i32, i32* %attr41, align 4
+  %15 = icmp eq i32 %attr42, 2
+  br i1 %15, label %then44, label %elif45
+
+then44:                                           ; preds = %end26
+  %attr46 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %down, i32 0, i32 1
+  %16 = bitcast [1 x i64]* %attr46 to %"Promise<i32>.fail"*
+  store i8** null, i8*** %text47, align 8
+  %attr48 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %16, i32 0, i32 0
+  store i8** %attr48, i8*** %text47, align 8
+  %r49 = load i32, i32* %r, align 4
+  %17 = add i32 %r49, 1
+  store i32 %17, i32* %r, align 4
+  br label %end43
+
+elif45:                                           ; preds = %end26
+  %18 = icmp eq i32 %attr42, 0
+  br i1 %18, label %then50, label %elif51
+
+then50:                                           ; preds = %elif45
+  br label %end43
+
+elif51:                                           ; preds = %elif45
+  %19 = icmp eq i32 %attr42, 1
+  br i1 %19, label %then52, label %end43
+
+then52:                                           ; preds = %elif51
+  %attr53 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %down, i32 0, i32 1
+  %20 = bitcast [1 x i64]* %attr53 to %"Promise<i32>.ok"*
+  store i32* null, i32** %value54, align 8
+  %attr55 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %20, i32 0, i32 0
+  store i32* %attr55, i32** %value54, align 8
+  br label %end43
+
+end43:                                            ; preds = %then52, %elif51, %then50, %then44
+  %r56 = load i32, i32* %r, align 4
+  ret i32 %r56
+}
+```
+

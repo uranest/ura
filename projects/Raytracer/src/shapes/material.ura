@@ -1,0 +1,15 @@
+enum Surface: DIFFUSE, MIRROR, GLASS
+
+struct Material:
+    kind Surface
+    color Vec3
+    ior f64
+
+    use "./material/methods"
+
+struct Hit:
+    t f64
+    point Vec3
+    normal Vec3
+    front_face bool
+    material Material
