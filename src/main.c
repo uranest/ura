@@ -3377,6 +3377,16 @@ void analyze_match_spec(Node *branch, Node *spec) {
 void analyze_call(Node *node, Node *scope) {
     for (int i = 0; i < node->children_count; i++)
         ura_analyze(node->children[i]);
+    // a.next.show() -> show(&a.next); next is already &T, drop the extra &
+    bool is_method = node->token->is_method && node->children_count > 0;
+    Node *recv = NULL;
+    if (is_method)
+        recv = node->children[0];
+    bool cond_ref = is_method && recv->token->type == ADDR && recv->left;
+    cond_ref = cond_ref && recv->left->value_type;
+    cond_ref = cond_ref && recv->left->value_type->token->type == REF;
+    if (cond_ref)
+        node->children[0] = recv->left;
     Node *owner = scope;
     if (owner == NULL)
         owner = find_owner(node);
@@ -3491,11 +3501,15 @@ void ura_analyze(Node *node) {
         break;
     }
     case DOT: {
+        // b.at.x / a.next.value: left may be &T, same as reading through a & var
         ura_analyze(node->left);
         bool cond0 = !assert_struct(node) || !assert_member(node);
         if (cond0)
             break;
-        Node *decl = node->left->value_type->declared;
+        Node *type = node->left->value_type;
+        if (type->token->type == REF)
+            type = type->data_type;
+        Node *decl = type->declared;
         Node *attr = find_child(decl, DECLARE, node->right->token->name);
         if (!assert_attr(decl, node->right->token, attr))
             break;
@@ -4382,7 +4396,11 @@ Ucg *codegen_dest(Node *left) {
         return declared;
     }
     case DOT: {
+        // a.next.value: next is &Node, load it before the next attr gep
         Ucg *base = codegen_dest(left->left);
+        Node *base_type = left->left->value_type;
+        if (base_type && base_type->token->type == REF)
+            base = ucg_inst(DREF, NULL, base, NULL);
         Node *i32 = new_type(INT, 32, false);
         Ucg *index = codegen_value(i32, fmt("%d", left->token->index));
         return ucg_inst(DOT, "attr", base, index);

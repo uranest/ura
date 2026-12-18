@@ -162,6 +162,8 @@
 - 158 — crazy: a linked list built in an Array loop
 - 159 — string: empty, assign, size and at
 - 160 — string: reverse mutates in place
+- 161 — string: assign, push, pop, join and clear
+- 162 — string: find, contains, starts_with and ends_with
 
 ---
 
@@ -4210,6 +4212,109 @@ fn main() i32:
     s String = "hello"
     s.reverse()
     io::out($"{s}\n")
+    return 0
+```
+
+---
+
+## 161 — string: assign, push, pop, join and clear
+
+```ura
+// stdout: abc 3
+// stdout: hello world this is a longer string
+// stdout: 0 True
+// stdout: XYZ 3
+// stdout: Z XY 2
+// stdout: 0 0
+// stdout: hello world
+// stdout: 0 True
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    s String = ""
+    s = "abc"
+    io::out($"{s} {s.size()}\n")
+
+    s = "hello world this is a longer string"
+    io::out($"{s}\n")
+
+    s = ""
+    io::out($"{s.size()} {s.is_empty()}\n")
+
+    s2 String = ""
+    s2.push('X')
+    s2.push('Y')
+    s2.push('Z')
+    io::out($"{s2} {s2.size()}\n")
+
+    c char = s2.pop()
+    io::out($"{c} {s2} {s2.size()}\n")
+
+    s2.pop()
+    s2.pop()
+    c2 char = s2.pop()
+    io::out($"{c2 as i32} {s2.size()}\n")
+
+    s3 String = "hello"
+    s3.join(" world")
+    io::out($"{s3}\n")
+
+    s3.clear()
+    io::out($"{s3.size()} {s3.is_empty()}\n")
+    return 0
+```
+
+---
+
+## 162 — string: find, contains, starts_with and ends_with
+
+```ura
+// stdout: 6
+// stdout: 0
+// stdout: -1
+// stdout: 0
+// stdout: 10
+// stdout: True
+// stdout: False
+// stdout: True
+// stdout: False
+// stdout: True
+// stdout: True
+// stdout: False
+// stdout: True
+// stdout: -1
+// stdout: False
+// stdout: True
+// stdout: True
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    s String = "hello world"
+
+    io::out($"{s.find("world")}\n")
+    io::out($"{s.find("hello")}\n")
+    io::out($"{s.find("xyz")}\n")
+    io::out($"{s.find("")}\n")
+    io::out($"{s.find("d")}\n")
+
+    io::out($"{s.contains("world")}\n")
+    io::out($"{s.contains("xyz")}\n")
+
+    io::out($"{s.starts_with("hello")}\n")
+    io::out($"{s.starts_with("world")}\n")
+    io::out($"{s.starts_with("")}\n")
+
+    io::out($"{s.ends_with("world")}\n")
+    io::out($"{s.ends_with("hello")}\n")
+    io::out($"{s.ends_with("d")}\n")
+
+    empty String = ""
+    io::out($"{empty.find("x")}\n")
+    io::out($"{empty.contains("x")}\n")
+    io::out($"{empty.starts_with("")}\n")
+    io::out($"{empty.ends_with("")}\n")
     return 0
 ```
 

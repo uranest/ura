@@ -8967,30 +8967,42 @@ fn String.push(self &String, letter i8) void:
     t24 = t26
     return
 end
-fn String.pop(self &String) void:
+fn String.pop(self &String) i8:
+    declare letter i8
     if:
         t0 = load self
         t1 = attr t0, 1 i32
         t2 = load t1
         t3 = eq t2, 0 i32
     then t3:
-        return
+        t4 = load letter
+        return t4
     end
-    t4 = load self
-    t5 = attr t4, 1 i32
-    t6 = load t5
-    t7 = sub t6, 1 i32
-    t5 = t7
-    t8 = load self
-    t9 = attr t8, 0 i32
-    t10 = load t9
-    t11 = load self
-    t12 = attr t11, 1 i32
-    t13 = load t12
-    t14 = access t10, t13
-    t15 = cast 0 i32 to i8
-    t14 = t15
-    return
+    t5 = load self
+    t6 = attr t5, 1 i32
+    t7 = load t6
+    t8 = sub t7, 1 i32
+    t6 = t8
+    t9 = load self
+    t10 = attr t9, 0 i32
+    t11 = load t10
+    t12 = load self
+    t13 = attr t12, 1 i32
+    t14 = load t13
+    t15 = access t11, t14
+    t16 = load t15
+    letter = t16
+    t17 = load self
+    t18 = attr t17, 0 i32
+    t19 = load t18
+    t20 = load self
+    t21 = attr t20, 1 i32
+    t22 = load t21
+    t23 = access t19, t22
+    t24 = cast 0 i32 to i8
+    t23 = t24
+    t25 = load letter
+    return t25
 end
 fn operator=(left &String, right i8[]) void:
     t0 = load left
@@ -9091,32 +9103,32 @@ fn main() i32:
     call io.out(t32)
     free t32
     t33 = ref s
-    call String.pop(t33)
-    t34 = array ""
-    t35 = ref s
-    t36 = call operator$(t35)
-    t37 = array " "
-    t38 = ref s
-    t39 = call String.size(t38)
-    t40 = array "\n"
-    t41 = format "%s%s%s%d%s", t34, t36, t37, t39, t40
-    call io.out(t41)
-    free t41
-    t42 = ref s
-    call String.clear(t42)
-    t43 = array ""
-    t44 = ref s
-    t45 = call String.size(t44)
-    t46 = array " "
-    t47 = ref s
-    t48 = call String.is_empty(t47)
-    t49 = array "\n"
-    t50 = format "%s%d%s%s%s", t43, t45, t46, t48, t49
-    call io.out(t50)
-    free t50
-    t51 = ref s
-    t52 = cast t51 to &Array<char>
-    call operator.clean(t52)
+    t34 = call String.pop(t33)
+    t35 = array ""
+    t36 = ref s
+    t37 = call operator$(t36)
+    t38 = array " "
+    t39 = ref s
+    t40 = call String.size(t39)
+    t41 = array "\n"
+    t42 = format "%s%s%s%d%s", t35, t37, t38, t40, t41
+    call io.out(t42)
+    free t42
+    t43 = ref s
+    call String.clear(t43)
+    t44 = array ""
+    t45 = ref s
+    t46 = call String.size(t45)
+    t47 = array " "
+    t48 = ref s
+    t49 = call String.is_empty(t48)
+    t50 = array "\n"
+    t51 = format "%s%d%s%s%s", t44, t46, t47, t49, t50
+    call io.out(t51)
+    free t51
+    t52 = ref s
+    t53 = cast t52 to &Array<char>
+    call operator.clean(t53)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -12623,6 +12635,955 @@ fn main() i32:
     t9 = ref s
     t10 = cast t9 to &Array<char>
     call operator.clean(t10)
+    return 0 i32
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 161 — string: assign, push, pop, join and clear
+
+```ucg
+struct String(data i8[], size i32, capacity i32)
+struct Array<char>(data i8[], size i32, capacity i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load capacity
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load capacity
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn String.size(self &String) i32:
+    t0 = load self
+    t1 = attr t0, 1 i32
+    t2 = load t1
+    return t2
+end
+fn String.is_empty(self &String) u1:
+    t0 = load self
+    t1 = attr t0, 1 i32
+    t2 = load t1
+    t3 = eq t2, 0 i32
+    return t3
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.pop(self &String) i8:
+    declare letter i8
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = load letter
+        return t4
+    end
+    t5 = load self
+    t6 = attr t5, 1 i32
+    t7 = load t6
+    t8 = sub t7, 1 i32
+    t6 = t8
+    t9 = load self
+    t10 = attr t9, 0 i32
+    t11 = load t10
+    t12 = load self
+    t13 = attr t12, 1 i32
+    t14 = load t13
+    t15 = access t11, t14
+    t16 = load t15
+    letter = t16
+    t17 = load self
+    t18 = attr t17, 0 i32
+    t19 = load t18
+    t20 = load self
+    t21 = attr t20, 1 i32
+    t22 = load t21
+    t23 = access t19, t22
+    t24 = cast 0 i32 to i8
+    t23 = t24
+    t25 = load letter
+    return t25
+end
+fn String.join(self &String, text i8[]) void:
+    declare count i32
+    t0 = load text
+    t1 = call strlen(t0)
+    t2 = cast t1 to i32
+    count = t2
+    declare i i32
+    i = 0 i32
+    while:
+        t3 = load i
+        t4 = load count
+        t5 = lt t3, t4
+    then t5:
+        t6 = load self
+        t7 = ref t6
+        t8 = load text
+        t9 = load i
+        t10 = access t8, t9
+        t11 = load t10
+        t12 = cast t11 to i8
+        call String.push(t7, t12)
+        t13 = load i
+        t14 = add t13, 1 i32
+        i = t14
+    end
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn operator$(value &String) i8[]:
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn main() i32:
+    declare s String
+    t0 = array ""
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    s = t2
+    t3 = array "abc"
+    declare copy String
+    t4 = ref copy
+    call operator=(t4, t3)
+    t5 = load copy
+    t6 = ref s
+    t7 = cast t6 to &Array<char>
+    call operator.clean(t7)
+    s = t5
+    t8 = array ""
+    t9 = ref s
+    t10 = call operator$(t9)
+    t11 = array " "
+    t12 = ref s
+    t13 = call String.size(t12)
+    t14 = array "\n"
+    t15 = format "%s%s%s%d%s", t8, t10, t11, t13, t14
+    call io.out(t15)
+    free t15
+    t16 = array "hello world this is a longer string"
+    declare copy String
+    t17 = ref copy
+    call operator=(t17, t16)
+    t18 = load copy
+    t19 = ref s
+    t20 = cast t19 to &Array<char>
+    call operator.clean(t20)
+    s = t18
+    t21 = array ""
+    t22 = ref s
+    t23 = call operator$(t22)
+    t24 = array "\n"
+    t25 = format "%s%s%s", t21, t23, t24
+    call io.out(t25)
+    free t25
+    t26 = array ""
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = ref s
+    t30 = cast t29 to &Array<char>
+    call operator.clean(t30)
+    s = t28
+    t31 = array ""
+    t32 = ref s
+    t33 = call String.size(t32)
+    t34 = array " "
+    t35 = ref s
+    t36 = call String.is_empty(t35)
+    t37 = array "\n"
+    t38 = format "%s%d%s%s%s", t31, t33, t34, t36, t37
+    call io.out(t38)
+    free t38
+    declare s2 String
+    t39 = array ""
+    declare copy String
+    t40 = ref copy
+    call operator=(t40, t39)
+    t41 = load copy
+    s2 = t41
+    t42 = ref s2
+    call String.push(t42, 88 i8)
+    t43 = ref s2
+    call String.push(t43, 89 i8)
+    t44 = ref s2
+    call String.push(t44, 90 i8)
+    t45 = array ""
+    t46 = ref s2
+    t47 = call operator$(t46)
+    t48 = array " "
+    t49 = ref s2
+    t50 = call String.size(t49)
+    t51 = array "\n"
+    t52 = format "%s%s%s%d%s", t45, t47, t48, t50, t51
+    call io.out(t52)
+    free t52
+    declare c i8
+    t53 = ref s2
+    t54 = call String.pop(t53)
+    c = t54
+    t55 = array ""
+    t56 = load c
+    t57 = cast t56 to i32
+    t58 = array " "
+    t59 = ref s2
+    t60 = call operator$(t59)
+    t61 = array " "
+    t62 = ref s2
+    t63 = call String.size(t62)
+    t64 = array "\n"
+    t65 = format "%s%c%s%s%s%d%s", t55, t57, t58, t60, t61, t63, t64
+    call io.out(t65)
+    free t65
+    t66 = ref s2
+    t67 = call String.pop(t66)
+    t68 = ref s2
+    t69 = call String.pop(t68)
+    declare c2 i8
+    t70 = ref s2
+    t71 = call String.pop(t70)
+    c2 = t71
+    t72 = array ""
+    t73 = load c2
+    t74 = cast t73 to i32
+    t75 = array " "
+    t76 = ref s2
+    t77 = call String.size(t76)
+    t78 = array "\n"
+    t79 = format "%s%d%s%d%s", t72, t74, t75, t77, t78
+    call io.out(t79)
+    free t79
+    declare s3 String
+    t80 = array "hello"
+    declare copy String
+    t81 = ref copy
+    call operator=(t81, t80)
+    t82 = load copy
+    s3 = t82
+    t83 = ref s3
+    t84 = array " world"
+    call String.join(t83, t84)
+    t85 = array ""
+    t86 = ref s3
+    t87 = call operator$(t86)
+    t88 = array "\n"
+    t89 = format "%s%s%s", t85, t87, t88
+    call io.out(t89)
+    free t89
+    t90 = ref s3
+    call String.clear(t90)
+    t91 = array ""
+    t92 = ref s3
+    t93 = call String.size(t92)
+    t94 = array " "
+    t95 = ref s3
+    t96 = call String.is_empty(t95)
+    t97 = array "\n"
+    t98 = format "%s%d%s%s%s", t91, t93, t94, t96, t97
+    call io.out(t98)
+    free t98
+    t99 = ref s3
+    t100 = cast t99 to &Array<char>
+    call operator.clean(t100)
+    t101 = ref s2
+    t102 = cast t101 to &Array<char>
+    call operator.clean(t102)
+    t103 = ref s
+    t104 = cast t103 to &Array<char>
+    call operator.clean(t104)
+    return 0 i32
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 162 — string: find, contains, starts_with and ends_with
+
+```ucg
+struct String(data i8[], size i32, capacity i32)
+struct Array<char>(data i8[], size i32, capacity i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto strlen(s i8[]) u64
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn String.reserve(self &String, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown i8[]
+    t5 = load capacity
+    t6 = cast t5 to u64
+    t7 = sizeof i8
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof i8
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load capacity
+    t36 = t37
+    return
+end
+fn String.clear(self &String) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn String.push(self &String, letter i8) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = add t2, 2 i32
+        t4 = load self
+        t5 = attr t4, 2 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        t10 = load self
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = mul t12, 2 i32
+        t14 = add t13, 2 i32
+        call String.reserve(t9, t14)
+    end
+    t15 = load self
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t18 = load self
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t21 = access t17, t20
+    t22 = load letter
+    t21 = t22
+    t23 = load self
+    t24 = attr t23, 1 i32
+    t25 = load t24
+    t26 = add t25, 1 i32
+    t24 = t26
+    return
+end
+fn String.find(self &String, text i8[]) i32:
+    declare needle i32
+    t0 = load text
+    t1 = call strlen(t0)
+    t2 = cast t1 to i32
+    needle = t2
+    if:
+        t3 = load needle
+        t4 = eq t3, 0 i32
+    then t4:
+        return 0 i32
+    end
+    if:
+        t5 = load needle
+        t6 = load self
+        t7 = attr t6, 1 i32
+        t8 = load t7
+        t9 = gt t5, t8
+    then t9:
+        return -1 i32
+    end
+    declare i i32
+    i = 0 i32
+    while:
+        t10 = load i
+        t11 = load self
+        t12 = attr t11, 1 i32
+        t13 = load t12
+        t14 = load needle
+        t15 = sub t13, t14
+        t16 = le t10, t15
+    then t16:
+        declare j i32
+        j = 0 i32
+        while:
+            t17 = load j
+            t18 = load needle
+            t19 = lt t17, t18
+            t20 = load self
+            t21 = attr t20, 0 i32
+            t22 = load t21
+            t23 = load i
+            t24 = load j
+            t25 = add t23, t24
+            t26 = access t22, t25
+            t27 = load t26
+            t28 = load text
+            t29 = load j
+            t30 = access t28, t29
+            t31 = load t30
+            t32 = cast t31 to i8
+            t33 = eq t27, t32
+            t34 = and t19, t33
+        then t34:
+            t35 = load j
+            t36 = add t35, 1 i32
+            j = t36
+        end
+        if:
+            t37 = load j
+            t38 = load needle
+            t39 = eq t37, t38
+        then t39:
+            t40 = load i
+            return t40
+        end
+        t41 = load i
+        t42 = add t41, 1 i32
+        i = t42
+    end
+    return -1 i32
+end
+fn String.contains(self &String, text i8[]) u1:
+    t0 = load self
+    t1 = ref t0
+    t2 = load text
+    t3 = call String.find(t1, t2)
+    t4 = ge t3, 0 i32
+    return t4
+end
+fn String.starts_with(self &String, text i8[]) u1:
+    declare needle i32
+    t0 = load text
+    t1 = call strlen(t0)
+    t2 = cast t1 to i32
+    needle = t2
+    if:
+        t3 = load needle
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        return 0 u1
+    end
+    declare i i32
+    i = 0 i32
+    while:
+        t8 = load i
+        t9 = load needle
+        t10 = lt t8, t9
+    then t10:
+        if:
+            t11 = load self
+            t12 = attr t11, 0 i32
+            t13 = load t12
+            t14 = load i
+            t15 = access t13, t14
+            t16 = load t15
+            t17 = load text
+            t18 = load i
+            t19 = access t17, t18
+            t20 = load t19
+            t21 = cast t20 to i8
+            t22 = nq t16, t21
+        then t22:
+            return 0 u1
+        end
+        t23 = load i
+        t24 = add t23, 1 i32
+        i = t24
+    end
+    return 1 u1
+end
+fn String.ends_with(self &String, text i8[]) u1:
+    declare needle i32
+    t0 = load text
+    t1 = call strlen(t0)
+    t2 = cast t1 to i32
+    needle = t2
+    if:
+        t3 = load needle
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = gt t3, t6
+    then t7:
+        return 0 u1
+    end
+    declare start i32
+    t8 = load self
+    t9 = attr t8, 1 i32
+    t10 = load t9
+    t11 = load needle
+    t12 = sub t10, t11
+    start = t12
+    declare i i32
+    i = 0 i32
+    while:
+        t13 = load i
+        t14 = load needle
+        t15 = lt t13, t14
+    then t15:
+        if:
+            t16 = load self
+            t17 = attr t16, 0 i32
+            t18 = load t17
+            t19 = load start
+            t20 = load i
+            t21 = add t19, t20
+            t22 = access t18, t21
+            t23 = load t22
+            t24 = load text
+            t25 = load i
+            t26 = access t24, t25
+            t27 = load t26
+            t28 = cast t27 to i8
+            t29 = nq t23, t28
+        then t29:
+            return 0 u1
+        end
+        t30 = load i
+        t31 = add t30, 1 i32
+        i = t31
+    end
+    return 1 u1
+end
+fn operator=(left &String, right i8[]) void:
+    t0 = load left
+    t1 = ref t0
+    call String.clear(t1)
+    declare count i32
+    t2 = load right
+    t3 = call strlen(t2)
+    t4 = cast t3 to i32
+    count = t4
+    declare i i32
+    i = 0 i32
+    while:
+        t5 = load i
+        t6 = load count
+        t7 = lt t5, t6
+    then t7:
+        t8 = load left
+        t9 = ref t8
+        t10 = load right
+        t11 = load i
+        t12 = access t10, t11
+        t13 = load t12
+        t14 = cast t13 to i8
+        call String.push(t9, t14)
+        t15 = load i
+        t16 = add t15, 1 i32
+        i = t16
+    end
+    return
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn main() i32:
+    declare s String
+    t0 = array "hello world"
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    s = t2
+    t3 = array ""
+    t4 = ref s
+    t5 = array "world"
+    t6 = call String.find(t4, t5)
+    t7 = array "\n"
+    t8 = format "%s%d%s", t3, t6, t7
+    call io.out(t8)
+    free t8
+    t9 = array ""
+    t10 = ref s
+    t11 = array "hello"
+    t12 = call String.find(t10, t11)
+    t13 = array "\n"
+    t14 = format "%s%d%s", t9, t12, t13
+    call io.out(t14)
+    free t14
+    t15 = array ""
+    t16 = ref s
+    t17 = array "xyz"
+    t18 = call String.find(t16, t17)
+    t19 = array "\n"
+    t20 = format "%s%d%s", t15, t18, t19
+    call io.out(t20)
+    free t20
+    t21 = array ""
+    t22 = ref s
+    t23 = array ""
+    t24 = call String.find(t22, t23)
+    t25 = array "\n"
+    t26 = format "%s%d%s", t21, t24, t25
+    call io.out(t26)
+    free t26
+    t27 = array ""
+    t28 = ref s
+    t29 = array "d"
+    t30 = call String.find(t28, t29)
+    t31 = array "\n"
+    t32 = format "%s%d%s", t27, t30, t31
+    call io.out(t32)
+    free t32
+    t33 = array ""
+    t34 = ref s
+    t35 = array "world"
+    t36 = call String.contains(t34, t35)
+    t37 = array "\n"
+    t38 = format "%s%s%s", t33, t36, t37
+    call io.out(t38)
+    free t38
+    t39 = array ""
+    t40 = ref s
+    t41 = array "xyz"
+    t42 = call String.contains(t40, t41)
+    t43 = array "\n"
+    t44 = format "%s%s%s", t39, t42, t43
+    call io.out(t44)
+    free t44
+    t45 = array ""
+    t46 = ref s
+    t47 = array "hello"
+    t48 = call String.starts_with(t46, t47)
+    t49 = array "\n"
+    t50 = format "%s%s%s", t45, t48, t49
+    call io.out(t50)
+    free t50
+    t51 = array ""
+    t52 = ref s
+    t53 = array "world"
+    t54 = call String.starts_with(t52, t53)
+    t55 = array "\n"
+    t56 = format "%s%s%s", t51, t54, t55
+    call io.out(t56)
+    free t56
+    t57 = array ""
+    t58 = ref s
+    t59 = array ""
+    t60 = call String.starts_with(t58, t59)
+    t61 = array "\n"
+    t62 = format "%s%s%s", t57, t60, t61
+    call io.out(t62)
+    free t62
+    t63 = array ""
+    t64 = ref s
+    t65 = array "world"
+    t66 = call String.ends_with(t64, t65)
+    t67 = array "\n"
+    t68 = format "%s%s%s", t63, t66, t67
+    call io.out(t68)
+    free t68
+    t69 = array ""
+    t70 = ref s
+    t71 = array "hello"
+    t72 = call String.ends_with(t70, t71)
+    t73 = array "\n"
+    t74 = format "%s%s%s", t69, t72, t73
+    call io.out(t74)
+    free t74
+    t75 = array ""
+    t76 = ref s
+    t77 = array "d"
+    t78 = call String.ends_with(t76, t77)
+    t79 = array "\n"
+    t80 = format "%s%s%s", t75, t78, t79
+    call io.out(t80)
+    free t80
+    declare empty String
+    t81 = array ""
+    declare copy String
+    t82 = ref copy
+    call operator=(t82, t81)
+    t83 = load copy
+    empty = t83
+    t84 = array ""
+    t85 = ref empty
+    t86 = array "x"
+    t87 = call String.find(t85, t86)
+    t88 = array "\n"
+    t89 = format "%s%d%s", t84, t87, t88
+    call io.out(t89)
+    free t89
+    t90 = array ""
+    t91 = ref empty
+    t92 = array "x"
+    t93 = call String.contains(t91, t92)
+    t94 = array "\n"
+    t95 = format "%s%s%s", t90, t93, t94
+    call io.out(t95)
+    free t95
+    t96 = array ""
+    t97 = ref empty
+    t98 = array ""
+    t99 = call String.starts_with(t97, t98)
+    t100 = array "\n"
+    t101 = format "%s%s%s", t96, t99, t100
+    call io.out(t101)
+    free t101
+    t102 = array ""
+    t103 = ref empty
+    t104 = array ""
+    t105 = call String.ends_with(t103, t104)
+    t106 = array "\n"
+    t107 = format "%s%s%s", t102, t105, t106
+    call io.out(t107)
+    free t107
+    t108 = ref empty
+    t109 = cast t108 to &Array<char>
+    call operator.clean(t109)
+    t110 = ref s
+    t111 = cast t110 to &Array<char>
+    call operator.clean(t111)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:

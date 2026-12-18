@@ -135,6 +135,7 @@
 - 131 — struct: an Array of structs with name and floor
 - 132 — heap: operator clean frees the nodes a tree owns
 - 133 — ref: ref return create a node on the heap
+- 134 — struct: read and write through a & attribute, call a method on it
 
 ---
 
@@ -3708,6 +3709,52 @@ fn main() i32:
     a &Node = make(42, h)
     io::out($"{a.value}\n")
     free(h as i8[])
+    return 0
+```
+
+---
+
+## 134 — struct: read and write through a & attribute, call a method on it
+
+```ura
+// stdout: 3 4
+// stdout: 9
+// stdout: worth 5
+// stdout: worth 7
+// expect: 0
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+
+struct Box:
+    at &Point
+
+struct Item:
+    worth i32
+    next &Item
+
+    fn show():
+        io::out($"worth {self.worth}\n")
+
+fn main() i32:
+    p Point
+    p.x = 3
+    p.y = 4
+    b Box
+    b.at = &p
+    io::out($"{b.at.x} {b.at.y}\n")
+    b.at.x = 9
+    io::out($"{p.x}\n")
+
+    head Item
+    mid Item
+    head.worth = 5
+    mid.worth = 7
+    head.next = &mid
+    head.show()
+    head.next.show()
     return 0
 ```
 
