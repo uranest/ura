@@ -174,6 +174,7 @@
 - 170 — operator: growable String2 join and clean
 - 171 — operator: Hero deep-copy = and clean
 - 172 — infer: Maybe::case from place type
+- 173 — infer: a Maybe from RHS instance
 
 ---
 
@@ -4864,6 +4865,24 @@ fn main() i32:
             io::out("b=none\n")
     io::out($"{take(Maybe::some(7))}\n")
     m Maybe<i32> = make()
+    return 0
+```
+
+---
+
+## 173 — infer: a Maybe from RHS instance
+
+```ura
+// stdout: 5
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    a Maybe = Maybe<i32>::some(5)
+    match a:
+        case some(n):
+            io::out($"{n}\n")
+        case none():
     return 0
 ```
 

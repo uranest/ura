@@ -2336,7 +2336,12 @@ void find_instances(void) {
             parse_instance(i);
         // Maybe::some: bare name is a path, instance comes from the place later
         bool is_path = next && next->type == DOUBLE_DOTS;
-        bool cond0 = template && !is_use && !is_path;
+        // a Maybe = …: bare name as declare type, instance comes from the RHS
+        Token *prev = NULL;
+        if (i > 0)
+            prev = ura.tokens[i - 1];
+        bool is_decl = prev && prev->type == ID && next && next->type == ASSIGN;
+        bool cond0 = template && !is_use && !is_path && !is_decl;
         if (cond0) {
             char *fix = fmt("use %s<T>, with the types it needs", token->name);
             assert_error(token, fmt("expected '<' after '%s'", token->name), fix);
@@ -2850,6 +2855,12 @@ void analyze_type(Node *type) {
         if (module)
             type->declared = find_child(module, STRUCT, token->name);
     }
+    // a Maybe = Maybe<i32>::some(5): leave open, ASSIGN fills from the RHS
+    bool is_open = type->declared == NULL && token->name;
+    is_open = is_open && strchr(token->name, '<') == NULL;
+    is_open = is_open && find_template(token->name);
+    if (is_open)
+        return;
     char *fix = fmt("struct %s:", token->name);
     assert_found(token, type->declared, "unknown type", fix);
 }
@@ -2895,6 +2906,46 @@ bool fits_literal(Node *value, Node *type) {
     bool is_float = kind == FLOAT;
     bool is_same_bit = (value->token->bits == 1) == (type->token->bits == 1);
     return is_float || is_same_bit;
+}
+
+// a Maybe = …: declare type is a bare template name, still waiting for RHS
+bool is_open_template(Node *type) {
+    while (type && includes(type->token->type, REF, ARRAY, NULL))
+        type = type->data_type;
+    if (type == NULL || type->token->name == NULL)
+        return false;
+    if (type->declared || strchr(type->token->name, '<'))
+        return false;
+    return find_template(type->token->name) != NULL;
+}
+
+// a Maybe = Maybe<i32>::some(5)  ->  declare becomes Maybe<i32>
+bool fill_template_decl(Node *decl, Node *got) {
+    Node *leaf = decl->data_type;
+    while (leaf && includes(leaf->token->type, REF, ARRAY, NULL))
+        leaf = leaf->data_type;
+    Node *have = got;
+    if (have && have->token->type == REF)
+        have = have->data_type;
+    char *prefix = fmt("%s<", leaf->token->name);
+    int n = strlen(prefix);
+    bool ok = have && have->token->name && strncmp2(have->token->name, prefix, n);
+    ok = ok && have->declared;
+    if (!ok) {
+        char *msg = fmt("expected %s<...>", leaf->token->name);
+        if (got && got->token->name)
+            msg = fmt("expected %s<...>, found '%T'", leaf->token->name, got);
+        assert_error(decl->token, msg, fmt("write it: %s %s<T> = ...", decl->token->name,
+            leaf->token->name));
+        return false;
+    }
+    leaf->token->name = have->token->name;
+    leaf->token->type = have->token->type;
+    if (have->token->type == ENUM)
+        leaf->token->bits = 32;
+    leaf->declared = have->declared;
+    decl->value_type = decl->data_type;
+    return true;
 }
 
 // a Maybe<i32> = Maybe::some(5)  ->  rewrite Maybe to Maybe<i32> before analyze
@@ -3859,8 +3910,17 @@ void ura_analyze(Node *node) {
     case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
         ura_analyze(node->left);
-        inject_instance(node->right, node->left->value_type);
-        ura_analyze(node->right);
+        bool open = node->left->token->type == DECLARE;
+        open = open && is_open_template(node->left->data_type);
+        if (open) {
+            // a Maybe = Maybe<i32>::some(5): RHS first, then fill the declare
+            ura_analyze(node->right);
+            if (!fill_template_decl(node->left, node->right->value_type))
+                break;
+        } else {
+            inject_instance(node->right, node->left->value_type);
+            ura_analyze(node->right);
+        }
         bool cond5 = !assert_target(node) || !assert_value(node->right, node->token);
         if (cond5)
             break;
