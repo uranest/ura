@@ -392,6 +392,7 @@ struct Ucg {
     int bits;
     bool is_set;
     bool is_uint;
+    int used;
 
     // llvm stuff
     struct {
@@ -599,6 +600,7 @@ Ucg *codegen_dest(Node *left);
 Ucg *codegen_spec(Node *node);
 Ucg *codegen_struct(Node *node);
 Ucg *codegen_type_of(Node *type);
+Ucg *codegen_unic(Ucg *code);
 Ucg *codegen_value(Node *type, char *text);
 Ucg *ucg_bloc(Type type, Ucg *base);
 Ucg *ucg_fn(char *name, Ucg *ret);
@@ -696,6 +698,7 @@ void fstring(ioFile out, char *text);
 void ftoken(ioFile out, Token *token, int pad);
 void ftype(ioFile out, Node *type);
 void fucg(ioFile out, Ucg *ucg);
+void keep_type(Ucg *type);
 void llvm_cast(Ucg *inst);
 void llvm_compile(void);
 void llvm_finish(void);
@@ -726,6 +729,7 @@ void set_literal_type(Node *literal, Node *type);
 void symlink2(char *src, char *dest);
 void tokenize_range(int s, int e);
 void ucg_end(Ucg *fn);
+void ucg_optimize(void);
 void ucg_report_errors(void);
 void ura_analyze(Node *node);
 void ura_codegen(Node *node);

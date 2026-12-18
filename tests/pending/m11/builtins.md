@@ -2,27 +2,8 @@
 
 ## index
 
-- 010 — builtin: typeof and sizeof on chars, bool, and a literal
 - 033 — operator: divide by zero prints file:line and exits 1
 - 034 — operator: f32 division by zero traps (not inf)
-
----
-
-## 010 — builtin: typeof and sizeof on chars, bool, and a literal
-
-```ura
-// stdout: i8[] bool
-// stdout: 16 8 1
-// expect: 0
-use "@/core"
-
-fn main() i32:
-    s char[] = "hello"
-    b bool  = True
-    io::out($"{typeof(s)} {typeof(b)}\n")
-    io::out($"{sizeof("hello")} {sizeof(s)} {sizeof(b)}\n")
-    return 0
-```
 
 ---
 

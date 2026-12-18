@@ -142,6 +142,7 @@
 - 138 — loop: for over struct fields: an Array of rows and an Array of structs
 - 139 — mod: an enum inside a module, read as mod::Enum::VARIANT
 - 140 — mod: a pub static method on a struct inside a module
+- 141 — unic: utf-8 char literals, printed as utf-8
 
 ---
 
@@ -3639,6 +3640,27 @@ mod g:
 fn main() i32:
     p g::Point = g::Point::create(3)
     io::out($"{p.x}\n")
+    return 0
+```
+
+---
+
+## 141 — unic: utf-8 char literals, printed as utf-8
+
+```ura
+// stdout: a é 浦 🌊 🐚 🐙
+// stdout: 233 28006 127754
+// expect: 0
+use "@/core"
+fn main() i32:
+    a unic = 'a'
+    e unic = 'é'
+    bay unic = '浦'
+    wave unic = '🌊'
+    shell unic = '🐚'
+    octopus unic = '🐙'
+    io::out($"{a} {e} {bay} {wave} {shell} {octopus}\n")
+    io::out($"{e as i32} {bay as i32} {wave as i32}\n")
     return 0
 ```
 

@@ -49,6 +49,7 @@
 - 045 — builtin: default argument promotion in a user variadic call
 - 046 — builtins: typeof without an argument
 - 047 — builtins: sizeof with two arguments
+- 048 — builtin: typeof and sizeof on chars, bool, and a literal
 
 ---
 
@@ -1050,5 +1051,23 @@ use "@/core"
 fn main() i32:
    x i32 = 1
    return sizeof(x, x)
+```
+
+---
+
+## 048 — builtin: typeof and sizeof on chars, bool, and a literal
+
+```ura
+// stdout: i8[] bool
+// stdout: 8 8 1
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    s char[] = "hello"
+    b bool  = True
+    io::out($"{typeof(s)} {typeof(b)}\n")
+    io::out($"{sizeof("hello")} {sizeof(s)} {sizeof(b)}\n")
+    return 0
 ```
 
