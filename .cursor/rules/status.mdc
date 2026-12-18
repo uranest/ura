@@ -14,10 +14,10 @@ alwaysApply: true
 **Pending:** cleared (suites enough).
 
 **Next (features):**
-1. More literal/spec type inference (A)
-2. Array `reserve` → `Heap` (optional)
+1. Array `reserve` → `Heap` (optional)
+2. `a Maybe = …` infer `T` from RHS (rest of A)
 
-**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os`/`io::input`; m07/m08 adapted; pending cut.
+**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os`/`io::input`; m07/m08; pending cut; `Maybe::case` from place type.
 
 **Parked/cut:** match on String; ref-return straight into `&T` param.
 

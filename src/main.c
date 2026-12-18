@@ -2328,10 +2328,15 @@ void find_instances(void) {
         Node *template = NULL;
         if (token->type == ID)
             template = find_template(token->name);
-        bool is_use = template && ura.tokens[i + 1]->type == LT;
+        Token *next = NULL;
+        if (i + 1 < ura.tokens_count)
+            next = ura.tokens[i + 1];
+        bool is_use = template && next && next->type == LT;
         if (is_use)
             parse_instance(i);
-        bool cond0 = template && !is_use;
+        // Maybe::some: bare name is a path, instance comes from the place later
+        bool is_path = next && next->type == DOUBLE_DOTS;
+        bool cond0 = template && !is_use && !is_path;
         if (cond0) {
             char *fix = fmt("use %s<T>, with the types it needs", token->name);
             assert_error(token, fmt("expected '<' after '%s'", token->name), fix);
@@ -2892,6 +2897,37 @@ bool fits_literal(Node *value, Node *type) {
     return is_float || is_same_bit;
 }
 
+// a Maybe<i32> = Maybe::some(5)  ->  rewrite Maybe to Maybe<i32> before analyze
+void inject_instance(Node *expr, Node *want) {
+    if (expr == NULL || want == NULL)
+        return;
+    if (want->token->type == REF)
+        want = want->data_type;
+    if (want == NULL || want->token->name == NULL)
+        return;
+    if (strchr(want->token->name, '<') == NULL)
+        return;
+    Node *at = expr;
+    while (at->token->type == DOUBLE_DOTS && at->left &&
+           at->left->token->type == DOUBLE_DOTS)
+        at = at->left;
+    bool cond0 = at->token->type == DOUBLE_DOTS && at->left;
+    if (!cond0)
+        return;
+    Node *id = at->left;
+    if (id->token->type != ID || id->token->name == NULL)
+        return;
+    if (strchr(id->token->name, '<'))
+        return;
+    if (find_template(id->token->name) == NULL)
+        return;
+    char *prefix = fmt("%s<", id->token->name);
+    int n = strlen(prefix);
+    if (!strncmp2(want->token->name, prefix, n))
+        return;
+    id->token->name = want->token->name;
+}
+
 void set_literal_type(Node *literal, Node *type) {
     // p Point = if ok: {x: 1} else: {x: 2}
     // nested: if a: if b: {x: 1} else: {x: 2} else: {x: 3}
@@ -3400,10 +3436,29 @@ void analyze_match_spec(Node *branch, Node *spec) {
 }
 
 void analyze_call(Node *node, Node *scope) {
-    for (int i = 0; i < node->children_count; i++)
-        ura_analyze(node->children[i]);
     // a.next.show() -> show(&a.next); next is already &T, drop the extra &
     bool is_method = node->token->is_method && node->children_count > 0;
+    int start = 0;
+    if (is_method) {
+        ura_analyze(node->children[0]);
+        start = 1;
+    }
+    Node *owner = scope;
+    if (owner == NULL)
+        owner = find_owner(node);
+    char *name = node->token->name;
+    Node **args = node->children;
+    Node *fn = NULL;
+    if (owner)
+        fn = find_fn(owner, NONE, name, args, node->children_count);
+    // take(Maybe::some(5)): fill Maybe from the param before analyzing the arg
+    for (int i = start; fn && i < node->children_count; i++) {
+        if (i < fn->params_count)
+            inject_instance(node->children[i], fn->params[i]->data_type);
+        ura_analyze(node->children[i]);
+    }
+    for (int i = start; !fn && i < node->children_count; i++)
+        ura_analyze(node->children[i]);
     Node *recv = NULL;
     if (is_method)
         recv = node->children[0];
@@ -3412,11 +3467,6 @@ void analyze_call(Node *node, Node *scope) {
     cond_ref = cond_ref && recv->left->value_type->token->type == REF;
     if (cond_ref)
         node->children[0] = recv->left;
-    Node *owner = scope;
-    if (owner == NULL)
-        owner = find_owner(node);
-    char *name = node->token->name;
-    Node **args = node->children;
     if (owner)
         node->declared = find_fn(owner, NONE, name, args, node->children_count);
     bool ok = owner && assert_call(node, scope);
@@ -3502,6 +3552,7 @@ void ura_analyze(Node *node) {
     case RETURN: {
         Node *fn = find_scope(FN_DEC);
         if (node->left) {
+            inject_instance(node->left, fn->ret_type);
             ura_analyze(node->left);
             node->left = analyze_copy(node->left, fn->ret_type, true);
             set_literal_type(node->left, fn->ret_type);
@@ -3808,6 +3859,7 @@ void ura_analyze(Node *node) {
     case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
         ura_analyze(node->left);
+        inject_instance(node->right, node->left->value_type);
         ura_analyze(node->right);
         bool cond5 = !assert_target(node) || !assert_value(node->right, node->token);
         if (cond5)
