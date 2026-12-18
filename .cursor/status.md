@@ -131,7 +131,7 @@ Deep error checks are for later (features come first).
 
 ## Next
 
-Pending first (~28), then features:
+Pending first (~22), then features:
 
 1. Pending sweep: adapt/move or delete; `drop`→`clean`; old Array names
    (`count`/`cap`/`append`); cut or park feature-gated (sized arrays, fn values, …).
@@ -141,6 +141,8 @@ Pending first (~28), then features:
 - `os::argc` / `os::argv` (`ura::argc`/`argv` → `Array<String>`); `io::input` readline-style.
   Tests: `05-modules` 034, `06-builtins` 049–050. `move_inits` no longer double-cleans
   assigned mod globals.
+- Pending m07/m08 adapted → `07-language` 168–171 (`String ==`, Buffer/String2/Hero
+  `operator =` + clean). Cut: match-on-String; ref-return into `&T` arg.
 
 Later: M11 builtins and function values (`FN_TYPE`), sized arrays `i32[5]`
 (`STACK_ALLOC`), `ura run` / `ura init`, M12 CLI and optimize,

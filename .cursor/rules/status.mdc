@@ -12,11 +12,13 @@ alwaysApply: true
 **Open bugs:** i256 `/``%` LLVM12 crash; malloc-item drop garbage; LLVM verifier unused; `$"..."` as `i8[]` frees.
 
 **Next (pending first, then features):**
-1. Pending sweep (~28): adapt/move or delete; `drop`→`clean`; old Array names; feature-gated → stay or cut
+1. Pending sweep (~22): adapt/move or delete; `drop`→`clean`; old Array names; feature-gated → stay or cut
 2. More literal/spec type inference (A)
 3. Array `reserve` → `Heap` (optional)
 
-**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os::argc`/`argv` + `io::input`.
+**Done this slice:** `Heap`/`Mem` (B); String ops (D); mod in templates; `os`/`io::input`; m07/m08 adapted.
+
+**Parked/cut:** match on String; ref-return straight into `&T` param.
 
 Later: M11 fn values / sized arrays; `ura run`/`init`; M12 CLI; M14 delete `old.c`.
 
