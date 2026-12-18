@@ -169,6 +169,10 @@
 - 165 — string: to_int, compare and chained transformations
 - 166 — string: String::create empty literal int and at
 - 167 — string: trim find ops transforms to_int typeof
+- 168 — string: compare with == and continue drops temps
+- 169 — operator: heap Buffer deep-copy = and clean
+- 170 — operator: growable String2 join and clean
+- 171 — operator: Hero deep-copy = and clean
 
 ---
 
@@ -4603,6 +4607,223 @@ fn main() i32:
     io::out($"{c} {a < b} {a == "abc"} {a != b} {c.size()}\n")
     n String = "42"
     io::out($"{n.to_int() + 1} {typeof(n)}\n")
+    return 0
+```
+
+---
+
+## 168 — string: compare with == and continue drops temps
+
+```ura
+// stdout: 1120
+// stdout: test
+// expect: 0
+use "@/core"
+
+fn kind(s String) i32:
+    if s == "hello" or s == "test":
+        return 1
+    if s == "stop":
+        return 2
+    return 0
+
+fn main() i32:
+    name String = String::create("test")
+    io::out($"{kind(String::create("hello"))}{kind(name)}{kind(String::create("stop"))}{kind(String::create("x"))}\n")
+    i i32 = 0
+    while i < 3:
+        i += 1
+        tmp String = String::create("abc")
+        if tmp == "abc":
+            continue
+        io::out("never\n")
+    io::out($"{name}\n")
+    return 0
+```
+
+---
+
+## 169 — operator: heap Buffer deep-copy = and clean
+
+```ura
+// stdout: b1: hello
+// stdout: b2: world
+// expect: 0
+use "@/core"
+proto strcpy(dst i8[], src i8[]) i8[]
+
+struct Buffer:
+    value i8[]
+
+    pub fn create() Buffer:
+        b Buffer
+        b.value = calloc(64, 1)
+        return b
+
+operator clean(value &Buffer):
+    free(value.value)
+    value.value = []
+
+operator = (left &Buffer, s i8[]):
+    left.value = calloc(64, 1)
+    strcpy(left.value, s)
+
+operator = (left &Buffer, b &Buffer):
+    left.value = calloc(64, 1)
+    strcpy(left.value, b.value)
+
+fn main() i32:
+    b1 Buffer = Buffer::create()
+    b1 = "hello"
+
+    b2 Buffer = Buffer::create()
+    b2 = b1
+
+    strcpy(b2.value, "world")
+
+    io::out($"b1: {b1.value}\n")
+    io::out($"b2: {b2.value}\n")
+    return 0
+```
+
+---
+
+## 170 — operator: growable String2 join and clean
+
+```ura
+// stdout: s0:    1x2345 (6)
+// stdout: s1:    6x789 (5)
+// stdout: s0+s1: 1x23456x789 (11)
+// expect: 0
+use "@/core"
+proto strcpy(dst i8[], src i8[]) i8[]
+proto strcat(dst i8[], src i8[]) i8[]
+proto bzero(s i8[], n i64)
+
+struct String2:
+    value i8[]
+    count i32
+    size  i32
+
+    pub fn create() String2:
+        s String2
+        s.size  = 10
+        s.value = calloc(10, 1)
+        return s
+
+    fn grow(want i32):
+        if self.size >= want:
+            return
+        if self.size == 0:
+            self.size = 10
+        while self.size < want:
+            self.size *= 2
+        bigger i8[] = calloc(self.size as u64, 1)
+        if self.count > 0:
+            strcpy(bigger, self.value)
+        free(self.value)
+        self.value = bigger
+
+    fn assign(str i8[]):
+        len i32 = strlen(str) as i32
+        self.grow(len + 1)
+        bzero(self.value, self.size as i64)
+        strcpy(self.value, str)
+        self.count = len
+
+    fn join(str i8[]):
+        len i32 = strlen(str) as i32
+        self.grow(self.count + len + 1)
+        strcat(self.value, str)
+        self.count += len
+
+operator clean(value &String2):
+    free(value.value)
+    value.value = []
+
+operator = (left &String2, str i8[]):
+    left.assign(str)
+
+operator = (left &String2, v &String2):
+    left.assign(v.value)
+
+fn add(v &String2, w &String2) String2:
+    res String2 = String2::create()
+    res = v
+    res.join(w.value)
+    return res
+
+fn main() i32:
+    s0 String2 = String2::create()
+    s0 = "1x2345"
+
+    s1 String2 = String2::create()
+    s1 = "6x789"
+
+    s2 String2 = String2::create()
+    s2 = add(&s0, &s1)
+
+    io::out($"s0:    {s0.value} ({s0.count})\n")
+    io::out($"s1:    {s1.value} ({s1.count})\n")
+    io::out($"s0+s1: {s2.value} ({s2.count})\n")
+    return 0
+```
+
+---
+
+## 171 — operator: Hero deep-copy = and clean
+
+```ura
+// stdout: The Bold Aldric enters!
+// stdout: The Grim Borin enters!
+// stdout: The Grim Borin enters!
+// stdout: The Quick Cass enters!
+// expect: 0
+use "@/core"
+proto strcpy(dst i8[], src i8[]) i8[]
+
+struct Hero:
+    name  i8[]
+    title i8[]
+
+    pub fn create() Hero:
+        h Hero
+        h.name  = calloc(32, 1)
+        h.title = calloc(32, 1)
+        return h
+
+    fn setup(name i8[], title i8[]):
+        strcpy(self.name,  name)
+        strcpy(self.title, title)
+
+    fn announce():
+        io::out($"{self.title} {self.name} enters!\n")
+
+operator = (left &Hero, other &Hero):
+    left.name  = calloc(32, 1)
+    left.title = calloc(32, 1)
+    strcpy(left.name,  other.name)
+    strcpy(left.title, other.title)
+
+operator clean(value &Hero):
+    free(value.name)
+    free(value.title)
+    value.name = []
+    value.title = []
+
+fn main() i32:
+    hero Hero = Hero::create()
+    hero.setup("Aldric", "The Bold")
+    hero.announce()
+
+    other Hero = Hero::create()
+    other.setup("Borin", "The Grim")
+    hero = other
+    hero.announce()
+
+    other.setup("Cass", "The Quick")
+    hero.announce()
+    other.announce()
     return 0
 ```
 
