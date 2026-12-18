@@ -204,7 +204,7 @@ aborting due to 1 error
 7
 ```
 
-## 019 — heap: Heap alloc copy release returns Mem ok or err
+## 019 — heap: Raw alloc copy release returns Mem ok or err
 
 ```stdout
 10 20 30
@@ -216,7 +216,7 @@ aborting due to 1 error
 0
 ```
 
-## 020 — template: Heap of i8[] rows, sizeof through T
+## 020 — template: Raw of i8[] rows, sizeof through T
 
 ```stdout
 a b

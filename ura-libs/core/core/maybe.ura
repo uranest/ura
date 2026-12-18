@@ -1,4 +1,4 @@
 template<T>:
     spec Maybe:
-        some(value T)
         none()
+        some(value T)

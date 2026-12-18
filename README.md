@@ -25,7 +25,7 @@ use "@/stdlib"
 
 fn env(key String) String:
     value char[] = getenv(key.chars())
-    if value == null:
+    if value == []:
         return ""
     return String::create(value)
 
@@ -40,7 +40,7 @@ fn user() String:
         return "unknown user"
 ```
 
-Programs are written with `String` and `Array`. Raw C types (`char[]`, a `null` from C) stay inside small helpers like `env`, so the rest of the program never sees them.
+Programs are written with `String` and `Array`. Raw C types (`char[]`, an empty buffer from C) stay inside small helpers like `env`, so the rest of the program never sees them.
 
 The compiler is being rewritten from scratch, one milestone at a time. This file is the list of everything it has to do. Each feature is tagged with the old compiler that had it: 001 (the biggest, 7467 lines), 002 (3690 lines), 003 (the latest, 3519 lines). The three are kept in src/old. A feature with no tag is new.
 
