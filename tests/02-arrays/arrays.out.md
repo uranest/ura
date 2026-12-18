@@ -964,3 +964,49 @@ aborting due to 1 error
 0
 ```
 
+## 082 — array: heap array with calloc, zero-init, write, free
+
+```stdout
+a[0]=0 a[2]=42
+```
+```stderr
+```
+```status
+0
+```
+
+## 083 — array: heap array with a runtime size via calloc
+
+```stdout
+a[5]=7 a[0]=0
+```
+```stderr
+```
+```status
+0
+```
+
+## 084 — array: fill a heap char buffer by index, print it, free it
+
+```stdout
+DUNGEON
+```
+```stderr
+```
+```status
+0
+```
+
+## 085 — array: array literals: one element, expressions, and strings
+
+```stdout
+42
+5 6 10 10
+ada grace alan
+```
+```stderr
+```
+```status
+0
+```
+

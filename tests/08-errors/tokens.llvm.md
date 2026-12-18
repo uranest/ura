@@ -957,3 +957,13 @@ entry:
 ```llvm
 ```
 
+## 131 — ref: a reference function must return a reference, not a bare value
+
+```llvm
+```
+
+## 132 — struct: an unknown type as a parameter
+
+```llvm
+```
+

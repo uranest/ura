@@ -81,6 +81,10 @@
 - 079 — lexer: :: must be followed by a name
 - 080 — struct: destructor must take no parameters
 - 081 — array: Array push, insert, pop, first, last, resize, reverse
+- 082 — array: heap array with calloc, zero-init, write, free
+- 083 — array: heap array with a runtime size via calloc
+- 084 — array: fill a heap char buffer by index, print it, free it
+- 085 — array: array literals: one element, expressions, and strings
 
 ---
 
@@ -1414,6 +1418,99 @@ fn main() i32:
     c.push('h')
     c.push('i')
     io::out($"{c[0]}{c[1]} {typeof(c)}\n")
+    return 0
+```
+
+---
+
+## 082 — array: heap array with calloc, zero-init, write, free
+
+```ura
+// stdout: a[0]=0 a[2]=42
+// expect: 0
+use "@/core"
+fn main() i32:
+    a i32[] = calloc(5 as u64, sizeof(i32)) as i32[]
+    a[2] = 42
+    io::out($"a[0]={a[0]} a[2]={a[2]}\n")
+    free(a as i8[])
+    return 0
+```
+
+---
+
+## 083 — array: heap array with a runtime size via calloc
+
+```ura
+// stdout: a[5]=7 a[0]=0
+// expect: 0
+use "@/core"
+fn main() i32:
+    n i32 = 3
+    a i32[] = calloc((n * 2) as u64, sizeof(i32)) as i32[]
+    a[5] = 7
+    io::out($"a[5]={a[5]} a[0]={a[0]}\n")
+    free(a as i8[])
+    return 0
+```
+
+---
+
+## 084 — array: fill a heap char buffer by index, print it, free it
+
+```ura
+// stdout: DUNGEON
+// expect: 0
+use "@/core"
+fn main() i32:
+    str char[] = calloc(8 as u64, sizeof(char)) as char[]
+    str[0] = 'D'
+    str[1] = 'U'
+    str[2] = 'N'
+    str[3] = 'G'
+    str[4] = 'E'
+    str[5] = 'O'
+    str[6] = 'N'
+    str[7] = 0 as char
+    io::out($"{str}\n")
+    free(str as i8[])
+    return 0
+```
+
+---
+
+## 085 — array: array literals: one element, expressions, and strings
+
+```ura
+// stdout: 42
+// stdout: 5 6 10 10
+// stdout: ada grace alan
+// expect: 0
+use "@/core"
+
+fn twice(n i32) i32:
+    return n * 2
+
+fn main() i32:
+    one i32[] = [42]
+    io::out($"{one[0]}\n")
+
+    x i32 = 5
+    ex Array<i32> = [x, x + 1, x * 2, twice(x)]
+    i i32 = 0
+    while i < ex.size():
+        if i > 0: io::out(" ")
+        io::out($"{ex[i]}")
+        i += 1
+    io::out("\n")
+
+    names Array<i8[]> = ["ada", "grace", "alan"]
+    i = 0
+    while i < names.size():
+        if i > 0: io::out(" ")
+        io::out($"{names[i]}")
+        i += 1
+    io::out("\n")
     return 0
 ```
 

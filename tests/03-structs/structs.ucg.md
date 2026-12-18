@@ -7857,3 +7857,490 @@ fn operator.clean(list &Array<char>) void:
 end
 ```
 
+## 128 — heap: calloc gives one zeroed struct, a ref points at it
+
+```ucg
+struct P(a i32, b i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn main() i32:
+    declare ps P[]
+    t0 = cast 1 i32 to u64
+    t1 = sizeof P
+    t2 = call calloc(t0, t1)
+    t3 = cast t2 to P[]
+    ps = t3
+    declare p &P
+    t4 = load ps
+    t5 = access t4, 0 i32
+    t6 = ref t5
+    p = t6
+    t7 = array ""
+    t8 = load p
+    t9 = attr t8, 0 i32
+    t10 = load t9
+    t11 = array " "
+    t12 = load p
+    t13 = attr t12, 1 i32
+    t14 = load t13
+    t15 = array "\n"
+    t16 = format "%s%d%s%d%s", t7, t10, t11, t14, t15
+    call io.out(t16)
+    free t16
+    t17 = load p
+    t18 = attr t17, 0 i32
+    t18 = 7 i32
+    t19 = array ""
+    t20 = load p
+    t21 = attr t20, 0 i32
+    t22 = load t21
+    t23 = array "\n"
+    t24 = format "%s%d%s", t19, t22, t23
+    call io.out(t24)
+    free t24
+    t25 = load ps
+    t26 = cast t25 to i8[]
+    call free(t26)
+    return 0 i32
+end
+```
+
+## 129 — heap: a function fills a heap struct and returns a ref to it
+
+```ucg
+struct P(v i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn make(x i32, ps P[]) &P:
+    t0 = load ps
+    t1 = access t0, 0 i32
+    t2 = attr t1, 0 i32
+    t3 = load x
+    t2 = t3
+    t4 = load ps
+    t5 = access t4, 0 i32
+    t6 = ref t5
+    return t6
+end
+fn main() i32:
+    declare ps P[]
+    t0 = cast 1 i32 to u64
+    t1 = sizeof P
+    t2 = call calloc(t0, t1)
+    t3 = cast t2 to P[]
+    ps = t3
+    declare q &P
+    t4 = load ps
+    t5 = call make(9 i32, t4)
+    t6 = load t5
+    t7 = ref t5
+    q = t7
+    t8 = array ""
+    t9 = load q
+    t10 = attr t9, 0 i32
+    t11 = load t10
+    t12 = array "\n"
+    t13 = format "%s%d%s", t8, t11, t12
+    call io.out(t13)
+    free t13
+    t14 = load ps
+    t15 = cast t14 to i8[]
+    call free(t15)
+    return 0 i32
+end
+```
+
+## 130 — ref: a field read chained directly on a ref-returning call
+
+```ucg
+struct Node(value i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn make(v i32, heap Node[]) &Node:
+    t0 = load heap
+    t1 = access t0, 0 i32
+    t2 = attr t1, 0 i32
+    t3 = load v
+    t2 = t3
+    t4 = load heap
+    t5 = access t4, 0 i32
+    t6 = ref t5
+    return t6
+end
+fn main() i32:
+    declare h Node[]
+    t0 = cast 1 i32 to u64
+    t1 = sizeof Node
+    t2 = call calloc(t0, t1)
+    t3 = cast t2 to Node[]
+    h = t3
+    t4 = array ""
+    t5 = load h
+    t6 = call make(42 i32, t5)
+    t7 = load t6
+    t8 = attr t6, 0 i32
+    t9 = load t8
+    t10 = array "\n"
+    t11 = format "%s%d%s", t4, t9, t10
+    call io.out(t11)
+    free t11
+    t12 = load h
+    t13 = cast t12 to i8[]
+    call free(t13)
+    return 0 i32
+end
+```
+
+## 131 — struct: an Array of structs with name and floor
+
+```ucg
+struct Room(name i8[], floor i32)
+struct Array<Room>(data Room[], size i32, capacity i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+proto memcpy(dest i8[], source i8[], size u64) i8[]
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn main() i32:
+    declare h Array<Room>
+    t0 = ref h
+    declare attr Room
+    t1 = array "attic"
+    t2 = attr attr, 0 i32
+    t2 = t1
+    t3 = attr attr, 1 i32
+    t3 = 9 i32
+    t4 = load attr
+    call Array<Room>.push(t0, t4)
+    t5 = ref h
+    declare attr Room
+    t6 = array ""
+    t7 = attr attr, 0 i32
+    t7 = t6
+    t8 = attr attr, 1 i32
+    t8 = 2 i32
+    t9 = load attr
+    call Array<Room>.push(t5, t9)
+    t10 = array ""
+    t11 = ref h
+    t12 = call operator[](t11, 0 i32)
+    t13 = load t12
+    t14 = attr t12, 0 i32
+    t15 = load t14
+    t16 = array "@"
+    t17 = ref h
+    t18 = call operator[](t17, 0 i32)
+    t19 = load t18
+    t20 = attr t18, 1 i32
+    t21 = load t20
+    t22 = array " "
+    t23 = ref h
+    t24 = call operator[](t23, 1 i32)
+    t25 = load t24
+    t26 = attr t24, 1 i32
+    t27 = load t26
+    t28 = array "\n"
+    t29 = format "%s%s%s%d%s%d%s", t10, t15, t16, t21, t22, t27, t28
+    call io.out(t29)
+    free t29
+    t30 = ref h
+    call operator.clean(t30)
+    return 0 i32
+end
+fn Array<Room>.push(self &Array<Room>, value Room) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = load self
+        t4 = attr t3, 2 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        t7 = load self
+        t8 = ref t7
+        t9 = load self
+        t10 = attr t9, 1 i32
+        t11 = load t10
+        t12 = mul t11, 2 i32
+        t13 = add t12, 2 i32
+        call Array<Room>.reserve(t8, t13)
+    end
+    t14 = load self
+    t15 = attr t14, 0 i32
+    t16 = load t15
+    t17 = load self
+    t18 = attr t17, 1 i32
+    t19 = load t18
+    t20 = access t16, t19
+    t21 = load value
+    t20 = t21
+    t22 = load self
+    t23 = attr t22, 1 i32
+    t24 = load t23
+    t25 = add t24, 1 i32
+    t23 = t25
+    return
+end
+fn Array<Room>.reserve(self &Array<Room>, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    declare grown Room[]
+    t5 = load capacity
+    t6 = cast t5 to u64
+    t7 = sizeof Room
+    t8 = call calloc(t6, t7)
+    t9 = cast t8 to Room[]
+    grown = t9
+    if:
+        t10 = load self
+        t11 = attr t10, 1 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+    then t13:
+        declare used u64
+        t14 = load self
+        t15 = attr t14, 1 i32
+        t16 = load t15
+        t17 = cast t16 to u64
+        t18 = sizeof Room
+        t19 = mul t17, t18
+        used = t19
+        t20 = load grown
+        t21 = cast t20 to i8[]
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = load t23
+        t25 = cast t24 to i8[]
+        t26 = load used
+        t27 = call memcpy(t21, t25, t26)
+    end
+    t28 = load self
+    t29 = attr t28, 0 i32
+    t30 = load t29
+    t31 = cast t30 to i8[]
+    call free(t31)
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load grown
+    t33 = t34
+    t35 = load self
+    t36 = attr t35, 2 i32
+    t37 = load capacity
+    t36 = t37
+    return
+end
+fn Array<Room>.clear(self &Array<Room>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator[](list &Array<Room>, index i32) &Room:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator.clean(list &Array<Room>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<Room>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 0 i32
+    t4 = load t3
+    t5 = cast t4 to i8[]
+    call free(t5)
+    return
+end
+```
+
+## 132 — heap: operator clean frees the nodes a tree owns
+
+```ucg
+struct Node(value i32, left i32, right i32)
+struct Tree(nodes Node[])
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn Tree.create() Tree:
+    declare t Tree
+    t0 = attr t, 0 i32
+    t1 = cast 3 i32 to u64
+    t2 = sizeof Node
+    t3 = call calloc(t1, t2)
+    t4 = cast t3 to Node[]
+    t0 = t4
+    t5 = load t
+    return t5
+end
+fn operator.clean(value &Tree) void:
+    t0 = load value
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = cast t2 to i8[]
+    call free(t3)
+    t4 = array "freed\n"
+    call io.out(t4)
+    return
+end
+fn main() i32:
+    declare tree Tree
+    t0 = call Tree.create()
+    tree = t0
+    t1 = attr tree, 0 i32
+    t2 = load t1
+    t3 = access t2, 0 i32
+    t4 = attr t3, 0 i32
+    t4 = 1 i32
+    t5 = attr tree, 0 i32
+    t6 = load t5
+    t7 = access t6, 1 i32
+    t8 = attr t7, 0 i32
+    t8 = 2 i32
+    t9 = attr tree, 0 i32
+    t10 = load t9
+    t11 = access t10, 2 i32
+    t12 = attr t11, 0 i32
+    t12 = 3 i32
+    t13 = attr tree, 0 i32
+    t14 = load t13
+    t15 = access t14, 0 i32
+    t16 = attr t15, 1 i32
+    t16 = 1 i32
+    t17 = attr tree, 0 i32
+    t18 = load t17
+    t19 = access t18, 0 i32
+    t20 = attr t19, 2 i32
+    t20 = 2 i32
+    t21 = array ""
+    t22 = attr tree, 0 i32
+    t23 = load t22
+    t24 = access t23, 0 i32
+    t25 = attr t24, 0 i32
+    t26 = load t25
+    t27 = array " "
+    t28 = attr tree, 0 i32
+    t29 = load t28
+    t30 = access t29, 1 i32
+    t31 = attr t30, 0 i32
+    t32 = load t31
+    t33 = array " "
+    t34 = attr tree, 0 i32
+    t35 = load t34
+    t36 = access t35, 2 i32
+    t37 = attr t36, 0 i32
+    t38 = load t37
+    t39 = array "\n"
+    t40 = format "%s%d%s%d%s%d%s", t21, t26, t27, t32, t33, t38, t39
+    call io.out(t40)
+    free t40
+    t41 = ref tree
+    call operator.clean(t41)
+    return 0 i32
+end
+```
+
+## 133 — ref: ref return create a node on the heap
+
+```ucg
+struct Node(value i32)
+proto dprintf(fd i32, fmt i8[], ...) i32
+proto calloc(size u64, count u64) i8[]
+proto free(ptr i8[]) void
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn make(v i32, heap Node[]) &Node:
+    t0 = load heap
+    t1 = access t0, 0 i32
+    t2 = attr t1, 0 i32
+    t3 = load v
+    t2 = t3
+    t4 = load heap
+    t5 = access t4, 0 i32
+    t6 = ref t5
+    return t6
+end
+fn main() i32:
+    declare h Node[]
+    t0 = cast 1 i32 to u64
+    t1 = sizeof Node
+    t2 = call calloc(t0, t1)
+    t3 = cast t2 to Node[]
+    h = t3
+    declare a &Node
+    t4 = load h
+    t5 = call make(42 i32, t4)
+    t6 = load t5
+    t7 = ref t5
+    a = t7
+    t8 = array ""
+    t9 = load a
+    t10 = attr t9, 0 i32
+    t11 = load t10
+    t12 = array "\n"
+    t13 = format "%s%d%s", t8, t11, t12
+    call io.out(t13)
+    free t13
+    t14 = load h
+    t15 = cast t14 to i8[]
+    call free(t15)
+    return 0 i32
+end
+```
+
