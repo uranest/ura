@@ -2330,3 +2330,54 @@ abc-abd! True True True 8
 0
 ```
 
+## 168 — string: compare with == and continue drops temps
+
+```stdout
+1120
+test
+```
+```stderr
+```
+```status
+0
+```
+
+## 169 — operator: heap Buffer deep-copy = and clean
+
+```stdout
+b1: hello
+b2: world
+```
+```stderr
+```
+```status
+0
+```
+
+## 170 — operator: growable String2 join and clean
+
+```stdout
+s0:    1x2345 (6)
+s1:    6x789 (5)
+s0+s1: 1x23456x789 (11)
+```
+```stderr
+```
+```status
+0
+```
+
+## 171 — operator: Hero deep-copy = and clean
+
+```stdout
+The Bold Aldric enters!
+The Grim Borin enters!
+The Grim Borin enters!
+The Quick Cass enters!
+```
+```stderr
+```
+```status
+0
+```
+
