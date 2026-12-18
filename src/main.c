@@ -919,8 +919,21 @@ void ura_install(char *name, char *url, char *version) {
     fprint(stdout, "installed %s %s\n", name, version);
 }
 
+// Split "core 0.0.1 <url> <commit>" into words[0..3]. Missing fields stay "".
+void lock_words(char *line, char *words[4]) {
+    words[0] = words[1] = words[2] = words[3] = "";
+    for (int k = 0; k < 4 && line[0]; k++) {
+        int size = strcspn(line, " ");
+        words[k] = fmt("%.*s", size, line);
+        line += size;
+        if (line[0] == ' ')
+            line++;
+    }
+}
+
 // The package commands:
 //
+//     ura install                         clone every package in ura.lock
 //     ura install core [url] [version]    clone it, add its line to ura.lock
 //     ura remove core                     drop its line (the folder stays,
 //                                         another project may use it)
@@ -937,18 +950,35 @@ void ura_deps(char *cmd, char **args, int count) {
     if (count > 1) url = args[1];
     if (count > 2) version = args[2];
     // clang-format on
+    bool is_install = strcmp2(cmd, "install");
     bool is_update = strcmp2(cmd, "update");
     bool is_list = strcmp2(cmd, "list");
-    bool cond0 = name == NULL && !is_update && !is_list;
-    if (cond0) {
-        assert_error_at(NULL, 0, 0, "expected a name", fmt("ura %s core", cmd));
+    bool is_remove = strcmp2(cmd, "remove");
+
+    // ura install  ->  every line of ura.lock (npm-style)
+    if (is_install && name == NULL) {
+        read_lock("ura.lock");
+        if (ura.locks_count == 0) {
+            assert_error_at(NULL, 0, 0, "nothing in ura.lock", "ura install core");
+            return;
+        }
+        for (int i = 0; i < ura.locks_count; i++) {
+            char *line = ura.locks[i] + strlen("dep ");
+            char *words[4];
+            lock_words(line, words);
+            ura_install(words[0], words[2], words[1]);
+        }
         return;
     }
-    if (strcmp2(cmd, "install")) {
+    if (is_remove && name == NULL) {
+        assert_error_at(NULL, 0, 0, "expected a name", "ura remove core");
+        return;
+    }
+    if (is_install) {
         ura_install(name, url, version);
         return;
     }
-    if (strcmp2(cmd, "remove")) {
+    if (is_remove) {
         write_lock(name, NULL);
         fprint(stdout, "removed %s\n", name);
         return;
@@ -961,14 +991,8 @@ void ura_deps(char *cmd, char **args, int count) {
             fprint(stdout, "%s\n", line);
             continue;
         }
-        // "core 0.0.1 <url> <commit>"  ->  words = { core, 0.0.1, <url> }
-        char *words[] = { line, NULL, NULL };
-        int fields = sizeof(words) / sizeof(words[0]);
-        for (int k = 0; k < fields; k++) {
-            int size = strcspn(line, " ");
-            words[k] = fmt("%.*s", size, line);
-            line += size + 1;
-        }
+        char *words[4];
+        lock_words(line, words);
         bool is_other = name && !strcmp2(name, words[0]);
         if (is_other)
             continue;
@@ -6289,6 +6313,7 @@ int main(int ac, char **av) {
                 "%s"
                 "\n"
                 "packages\n"
+                "  ura install                   get every package in ura.lock\n"
                 "  ura install json              get github.com/uranest/json\n"
                 "  ura install json ./my/json 1.2.0\n"
                 "                                from another place, a given version\n"

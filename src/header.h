@@ -722,6 +722,7 @@ void llvm_link(char *name);
 void llvm_op(Ucg *inst);
 void llvm_start(void);
 void llvm_verify(void);
+void lock_words(char *line, char *words[4]);
 void mkdir2(char *path);
 void move_inits(Node *module, Node *init);
 void new_arena(size_t size);
