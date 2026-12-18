@@ -95,8 +95,8 @@ Highlights: sketch-first; `spec` not try/catch; String/Array not raw buffers; co
    3. ~~`ura -live`~~ done (poll sources, re-exec)
    4. M14 delete `old.c` — **wait** until handler / last ports settled (still reference)
    5. ~~Invent handler concept~~ design: `.cursor/concepts/handler.md`
-   6. **`@thread`** — thread pool attr, same push/pop as `@heap` (`.cursor/concepts/thread.md`)
-   7. Commit + push `dev` (ask) — do **before** implementing `@thread` unless you say otherwise
+   6. ~~`@thread` v1~~ done (`THREAD_POOL` + `thread.current`; core `ThreadPool`)
+   7. Commit ura-lang `dev` + push core (ask) — spawn later with fn values
 
 ## Open bugs
 

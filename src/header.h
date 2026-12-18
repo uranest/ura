@@ -305,7 +305,7 @@ enum Flag {
     /*  directives (link, use, #macros)  */ \
     NAME(LINK) NAME(USE) \
     NAME(MACRO_IF) NAME(MACRO_ELIF) NAME(MACRO_ELSE) NAME(MACRO_ERROR) \
-    NAME(ALLOCATOR) \
+    NAME(ALLOCATOR) NAME(THREAD_POOL) \
     NAME(MACRO_NAME) NAME(MACRO_VERSION) NAME(MACRO_ENTRY) NAME(MACRO_SCRIPT) \
     NAME(MACRO_DEPENDENCY) \
     NAME(MACRO_URL) NAME(MACRO_PATH) NAME(MACRO_CMD) \
@@ -528,8 +528,8 @@ struct GlobalUra {
     bool colors;
     bool main_found;
     bool needs_args;
-    bool needs_alloc;
     Node *alloc_type;
+    Node *thread_type;
 };
 
 struct GlobalUcg {
@@ -549,9 +549,10 @@ struct GlobalUcg {
     int fn_depth;
     int numbers;
     expand(UcgError, errors);
-    Ucg *argc_g;
-    Ucg *argv_g;
-    Ucg *alloc_g;
+    Ucg *argc_gb;
+    Ucg *argv_gb;
+    Ucg *alloc_gb;
+    Ucg *thread_gb;
     expand(char *, libs);
 };
 
@@ -708,12 +709,12 @@ void analyze_spec_value(Node *node, Node *spec);
 void analyze_type(Node *type);
 void arena_free();
 void arena_reserve(size_t size);
-void codegen_alloc_pop(Node *node);
-void codegen_alloc_push(Node *node, Ucg *addr);
-void codegen_alloc_unwind(Node *exit_node);
 void codegen_body(Node *node, int start);
 void codegen_clean(Ucg *target, Node *type);
 void codegen_clean_spec(Ucg *target, Node *spec);
+void codegen_current_pop(Ucg *gb, Node *node);
+void codegen_current_push(Ucg *gb, Node *node, Ucg *addr, char *save_name);
+void codegen_current_unwind(Node *exit_node);
 void convert_args(Node *node);
 void drop_overridden(Node *node);
 void enter_scope(Node *node);
@@ -804,6 +805,7 @@ bool assert_receiver(Node *node);
 bool assert_struct(Node *node);
 bool assert_target(Node *node);
 bool assert_targs(Node *template, Node *args);
+bool assert_thread_pool(Node *expr);
 bool assert_true(bool ok, Token *token, char *msg, char *fix);
 bool assert_unary(Node *node);
 bool assert_value(Node *value, Token *after);

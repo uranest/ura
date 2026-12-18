@@ -1,6 +1,7 @@
 # Concept: `@thread` (thread pool, same shape as `@heap`)
 
-Status: **plan** — invent + implement after commit of current CLI slice.
+Status: **v1 done** — compiler `@thread` + `thread.current` stack; core `ThreadPool::new`.
+Spawn / real workers wait on fn values (handler / FN_TYPE).
 Mirror `@heap` / `alloc.current`: a scoped attribute that pushes a pool onto a
 global stack for the duration of the block.
 
