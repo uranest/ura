@@ -2908,6 +2908,14 @@ bool fits_literal(Node *value, Node *type) {
     return is_float || is_same_bit;
 }
 
+// i8[] (and only that width): $"..." must not escape as this, it is freed
+bool is_byte_array(Node *type) {
+    if (type == NULL || type->token->type != ARRAY)
+        return false;
+    Node *item = type->data_type;
+    return item && item->token->type == INT && item->token->bits == 8;
+}
+
 // a Maybe = …: declare type is a bare template name, still waiting for RHS
 bool is_open_template(Node *type) {
     while (type && includes(type->token->type, REF, ARRAY, NULL))
@@ -3488,11 +3496,18 @@ void analyze_match_spec(Node *branch, Node *spec) {
 
 void analyze_call(Node *node, Node *scope) {
     // a.next.show() -> show(&a.next); next is already &T, drop the extra &
+    // before find_owner / assert_receiver (those need &Struct, not &&Struct)
     bool is_method = node->token->is_method && node->children_count > 0;
     int start = 0;
     if (is_method) {
         ura_analyze(node->children[0]);
         start = 1;
+        Node *recv = node->children[0];
+        bool cond_ref = recv->token->type == ADDR && recv->left;
+        cond_ref = cond_ref && recv->left->value_type;
+        cond_ref = cond_ref && recv->left->value_type->token->type == REF;
+        if (cond_ref)
+            node->children[0] = recv->left;
     }
     Node *owner = scope;
     if (owner == NULL)
@@ -3510,14 +3525,6 @@ void analyze_call(Node *node, Node *scope) {
     }
     for (int i = start; !fn && i < node->children_count; i++)
         ura_analyze(node->children[i]);
-    Node *recv = NULL;
-    if (is_method)
-        recv = node->children[0];
-    bool cond_ref = is_method && recv->token->type == ADDR && recv->left;
-    cond_ref = cond_ref && recv->left->value_type;
-    cond_ref = cond_ref && recv->left->value_type->token->type == REF;
-    if (cond_ref)
-        node->children[0] = recv->left;
     if (owner)
         node->declared = find_fn(owner, NONE, name, args, node->children_count);
     bool ok = owner && assert_call(node, scope);
@@ -3605,6 +3612,13 @@ void ura_analyze(Node *node) {
         if (node->left) {
             inject_instance(node->left, fn->ret_type);
             ura_analyze(node->left);
+            // $"..." builds a temp i8[]; returning it frees the buffer
+            bool is_fmt = node->left->token->type == FORMAT;
+            bool ret_bytes = is_byte_array(fn->ret_type);
+            if (is_fmt && ret_bytes) {
+                char *msg = "returning $\"...\" as i8[] frees the text";
+                assert_error(node->left->token, msg, "return a String instead");
+            }
             node->left = analyze_copy(node->left, fn->ret_type, true);
             set_literal_type(node->left, fn->ret_type);
             node->left = widen(node->left, fn->ret_type);
@@ -3925,6 +3939,12 @@ void ura_analyze(Node *node) {
         if (cond5)
             break;
         Node *want = node->left->value_type;
+        // s i8[] = $"...": the format buffer is freed at end of line
+        bool is_fmt = node->right->token->type == FORMAT;
+        if (is_fmt && is_byte_array(want)) {
+            char *msg = "storing $\"...\" in i8[] frees the text";
+            assert_error(node->right->token, msg, "store it in a String");
+        }
         // q &i32 = same(&a): the call reads as i32, q binds to its address
         bool is_ref = want && want->token->type == REF;
         bool cond6 = is_ref && returns_ref(node->right);
@@ -4062,7 +4082,8 @@ Node *new_hold(Node *value) {
 //
 //     fn f():                             fn f():
 //         a String = "hi"                     a String = "hi"
-//         if x:                               if x:
+//         a = "bye"                           a = "bye"         <- CLEAN(a) child
+//         if x:                               if x:                (after RHS, before store)
 //             return 1          ->                clean(a)       <- before leaving
 //         print(make().id)                        return 1
 //                                             t = hold make()    <- a temporary
@@ -4120,7 +4141,25 @@ void ura_normalize(Node *node) {
             ura_normalize(node->children[i]);
         break;
     }
-    case ASSIGN: case ADD_ASSIGN: case SUB_ASSIGN: case MUL_ASSIGN: case DIV_ASSIGN:
+    case ASSIGN: {
+        // a = make(): clean the old a after the RHS runs, before the store.
+        // First write (DECLARE / rebind) and raw T[] ACCESS skip. Array[i]
+        // goes through operator [] (&T), so it still gets a CLEAN child.
+        ura_normalize(node->left);
+        ura_normalize(node->right);
+        bool is_first = node->left->token->type == DECLARE || node->token->is_rebind;
+        bool is_raw = node->left->token->type == ACCESS && node->left->left;
+        Node *base = is_raw ? node->left->left->value_type : NULL;
+        is_raw = is_raw && base && base->token->type == ARRAY;
+        bool cond8 = !is_first && !is_raw;
+        if (cond8) {
+            Node *clean = new_clean(node->left);
+            if (clean)
+                append(node->children, clean);
+        }
+        break;
+    }
+    case ADD_ASSIGN: case SUB_ASSIGN: case MUL_ASSIGN: case DIV_ASSIGN:
     case MOD_ASSIGN: case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN:
     case ADD: case SUB: case MUL: case DIV: case MOD: case BAND: case BOR: case BXOR:
@@ -5045,12 +5084,9 @@ void ura_codegen(Node *node) {
         if (node->left->token->type == DECLARE)
             dest->is_set = true;
         ura_codegen(node->right);
-        // s = "new": the old value of s is cleaned before it is lost (not on
-        // the first write of a new variable)
-        bool is_first = node->left->token->type == DECLARE || node->token->is_rebind;
-        bool cond2 = !is_first && needs_clean(node->left->value_type);
-        if (cond2)
-            codegen_clean(dest, node->left->value_type);
+        // normalize put CLEAN children on reassignment; emit after RHS
+        for (int i = 0; i < node->children_count; i++)
+            ura_codegen(node->children[i]);
         ucg_inst(ASSIGN, NULL, dest, node->right->token->ucg);
         break;
     }
@@ -5101,10 +5137,16 @@ void ura_codegen(Node *node) {
     }
     case CLEAN: {
         // two kinds: the ones normalize added (declared = the variable), and
-        // clean(x) written by the user, which also sets x to zero after
+        // clean(x) written by the user, which also sets x to zero after.
+        // Prefer token->ucg: FORMAT is held raw (not a HOLD), and codegen_dest
+        // would emit the format again and leak the first one. ID / DOT on
+        // assign have no ucg yet, so those go through codegen_dest.
         Node *var = node->declared;
         if (var) {
-            codegen_clean(var->token->ucg, var->value_type);
+            Ucg *dest = var->token->ucg;
+            if (dest == NULL)
+                dest = codegen_dest(var);
+            codegen_clean(dest, var->value_type);
             break;
         }
         Node *value = node->children[0];
@@ -5819,6 +5861,17 @@ char *llvm_text(void) {
     return text;
 }
 
+void llvm_verify(void) {
+    char *err = NULL;
+    bool bad = LLVMVerifyModule(ucg.module, LLVMReturnStatusAction, &err);
+    if (bad) {
+        char *msg = err ? err : "invalid LLVM module";
+        assert_error_at(NULL, 0, 0, fmt("LLVM verify failed: %s", msg), NULL);
+    }
+    if (err)
+        LLVMDisposeMessage(err);
+}
+
 void llvm_link(char *name) {
     char *object = fmt("%s.o", name);
     char *error = NULL;
@@ -6252,6 +6305,8 @@ int main(int ac, char **av) {
     // LLVM
     llvm_start();
     llvm_compile();
+    llvm_verify();
+    ucg_report_errors();
     ura_output(PRINT_LL, "LLVM", llvm_text, true);
     llvm_link(file_stem(ura.paths[0]));
     ucg_report_errors();

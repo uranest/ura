@@ -536,3 +536,20 @@ aborting due to 1 error
 1
 ```
 
+## 116 — format: storing $"..." in i8[] is rejected
+
+```stdout
+```
+```stderr
+error: storing $"..." in i8[] frees the text
+at test.ura:4:14
+  |
+4 |     s i8[] = $"hi {1}"
+  |              ^
+help: store it in a String
+aborting due to 1 error
+```
+```status
+1
+```
+
