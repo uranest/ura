@@ -919,6 +919,82 @@ void ura_install(char *name, char *url, char *version) {
     fprint(stdout, "installed %s %s\n", name, version);
 }
 
+// ura init [name]
+//
+//     mkdir name/   (or "." when name is missing)
+//     main.ura      comic-panel hello, use "@/core"
+//     README.md     short panel
+//     ura.lock      after installing core
+//
+// Stops if main.ura is already there.
+void ura_init(char *name) {
+    if (name == NULL || name[0] == 0)
+        name = ".";
+    char *main_path = fmt("%s/main.ura", name);
+    if (access(main_path, F_OK) == 0) {
+        assert_error_at(NULL, 0, 0, fmt("'%s' already exists", main_path), "pick an empty folder");
+        return;
+    }
+    mkdir2(name);
+
+    char *sample =
+        "use \"@/core\"\n"
+        "\n"
+        "fn main() i32:\n"
+        "    pool Heap = Heap::arena(1024)\n"
+        "    @heap pool\n"
+        "    names Array<String>\n"
+        "    names.push(\"night\")\n"
+        "    names.push(\"page\")\n"
+        "    names.push(\"listening\")\n"
+        "    io::out(\"┌─────────────────────────────┐\\n\")\n"
+        "    io::out(\"│  night holds still.         │\\n\")\n"
+        "    io::out(\"│  a new page opens.          │\\n\")\n"
+        "    for word in names:\n"
+        "        io::out($\"│  · {word}\\n\")\n"
+        "    match Maybe<i32>::some(names.size()):\n"
+        "        case some(n):\n"
+        "            io::out($\"│  {n} words on the page.\\n\")\n"
+        "        case none():\n"
+        "    io::out(\"│  ura is listening.          │\\n\")\n"
+        "    io::out(\"└─────────────────────────────┘\\n\")\n"
+        "    return 0\n";
+    write_file(main_path, sample);
+
+    char *readme = fmt(
+        "# %s\n"
+        "\n"
+        "```\n"
+        "┌─────────────────────────────┐\n"
+        "│  a ura project.             │\n"
+        "│  install, then speak.       │\n"
+        "└─────────────────────────────┘\n"
+        "```\n"
+        "\n"
+        "```\n"
+        "ura install\n"
+        "ura main.ura\n"
+        "./main\n"
+        "```\n",
+        strcmp2(name, ".") ? "ura" : name
+    );
+    write_file(fmt("%s/README.md", name), readme);
+
+    char *cwd = getcwd2();
+    if (chdir(name) != 0) {
+        assert_error_at(NULL, 0, 0, fmt("can't enter '%s'", name), NULL);
+        return;
+    }
+    ura_install("core", NULL, NULL);
+    chdir(cwd);
+
+    fprint(stdout, "created %s/\n", name);
+    fprint(stdout, "next:\n");
+    if (!strcmp2(name, "."))
+        fprint(stdout, "  cd %s\n", name);
+    fprint(stdout, "  ura main.ura\n");
+}
+
 // Split "core 0.0.1 <url> <commit>" into words[0..3]. Missing fields stay "".
 void lock_words(char *line, char *words[4]) {
     words[0] = words[1] = words[2] = words[3] = "";
@@ -1685,6 +1761,13 @@ Node *parse_prime(void) {
     case ENUM: return parse_enum(node);
     case SPEC: return parse_spec(node);
     case MODULE: return parse_scope(node, "mod");
+    case LINK: {
+        if (peek(0)->type == STRING_VALUE)
+            node->token->name = next()->string;
+        else
+            expect(STRING_VALUE, "expected a library name after 'link'", " \"name\"");
+        break;
+    }
     case IF: {
         // an if in the middle of a line is a value:  x = if a: 1 else: 2
         Token *prev = ura.tokens[ura.exe_pos - 2];
@@ -1930,7 +2013,7 @@ char *macro_text(Node *node) {
 // What @if can test, at compile time:
 //
 //     @if os == "linux"          os, arch
-//     @if has("SDL2")            is a C library there (always false for now)
+//     @if has("SDL2")            is a C library there
 //     @if 1                      a number
 //     @if os == "macos" and not has("SDL2")
 bool macro_cond(Node *cond) {
@@ -1955,7 +2038,7 @@ bool macro_cond(Node *cond) {
             has_name = cond->children[0]->token->type == STRING_VALUE;
         bool cond1 = is_has && has_name;
         if (cond1)
-            return false;
+            return ucg_find_lib(cond->children[0]->token->string) != NULL;
         break;
     }
     default: break;
@@ -2411,15 +2494,10 @@ void ura_parse(void) {
     expand(Token *, tops);
     zero_init(tops);
     while (peek(0)->type != LAST) {
-        if (peek(0)->type == LINK) {
-            next();
-            next();
-            continue;
-        }
         int first = ura.exe_pos;
         Node *child = parse_expr(0);
         Type type = child->token->type;
-        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, ENUM, SPEC, MODULE, NULL);
+        bool is_def = includes(type, FN_DEC, PROTO, STRUCT, ENUM, SPEC, MODULE, LINK, NULL);
         Node *decl = child;
         if (type == ASSIGN)
             decl = child->left;
@@ -3644,6 +3722,18 @@ void ura_analyze(Node *node) {
             type = type->data_type;
         ura.needs_alloc = true;
         ura.alloc_type = type;
+        break;
+    }
+    case LINK: {
+        Token *token = node->token;
+        if (token->name == NULL)
+            break;
+        token->string = ucg_find_lib(token->name);
+        if (token->string == NULL) {
+            char *msg = fmt("library '%s' not found", token->name);
+            char *fix = "install it, or set URA_LIBC to the folder that holds it";
+            assert_error(token, msg, fix);
+        }
         break;
     }
     case RETURN: {
@@ -4978,6 +5068,11 @@ void ura_codegen(Node *node) {
         break;
     }
     case PROTO: append(ucg.insts, node->token->ucg); break;
+    case LINK: {
+        if (node->token->string)
+            ucg_link(node->token->string);
+        break;
+    }
     case FN_DEC: {
         append(ucg.insts, node->token->ucg);
         ucg.numbers = 0;
@@ -5754,41 +5849,51 @@ void llvm_compile(void) {
         fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
     }
 
+    // Struct bodies first, then spec rooms. A spec's room size needs every
+    // nested struct laid out already: Promise<Window> was getting a 32-byte
+    // room (String) while Window is 40, so the trailing `open bool` was cut.
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        if (inst->type != STRUCT)
+            continue;
+        int count = inst->attrs_count;
+        TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
+        for (int j = 0; j < count; j++)
+            types[j] = llvm_type(inst->attrs[j]->data_type);
+        LLVMStructSetBody(llvm_type(inst), types, count, 0);
+    }
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        if (inst->type != SPEC)
+            continue;
+        // { i32 tag, [n x word] room }: the room fits the biggest case, and
+        // its word is the strictest alignment of the cases, so any case
+        // read from it sits on a good address
+        //     circle(f32) 4 bytes, rect(f32, f32) 8 bytes  ->  [2 x i32]
+        TargetData data = LLVMGetModuleDataLayout(mod);
+        unsigned long long size = 0;
+        unsigned align = 1;
+        for (int j = 0; j < inst->attrs_count; j++) {
+            TypeRef one = llvm_type(inst->attrs[j]);
+            unsigned long long bytes = LLVMABISizeOfType(data, one);
+            unsigned need = LLVMABIAlignmentOfType(data, one);
+            if (bytes > size)
+                size = bytes;
+            if (need > align)
+                align = need;
+        }
+        TypeRef word = LLVMIntTypeInContext(ctx, align * 8);
+        TypeRef room = LLVMArrayType(word, (size + align - 1) / align);
+        TypeRef types[] = { LLVMInt32TypeInContext(ctx), room };
+        LLVMStructSetBody(llvm_type(inst), types, 2, 0);
+    }
+
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
         // clang-format off
         switch (inst->type) {
-        case STRUCT: {
-            int count = inst->attrs_count;
-            TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
-            for (int j = 0; j < count; j++)
-                types[j] = llvm_type(inst->attrs[j]->data_type);
-            LLVMStructSetBody(llvm_type(inst), types, count, 0);
+        case STRUCT: case SPEC:
             break;
-        }
-        case SPEC: {
-            // { i32 tag, [n x word] room }: the room fits the biggest case, and
-            // its word is the strictest alignment of the cases, so any case
-            // read from it sits on a good address
-            //     circle(f32) 4 bytes, rect(f32, f32) 8 bytes  ->  [2 x i32]
-            TargetData data = LLVMGetModuleDataLayout(mod);
-            unsigned long long size = 0;
-            unsigned align = 1;
-            for (int j = 0; j < inst->attrs_count; j++) {
-                TypeRef one = llvm_type(inst->attrs[j]);
-                unsigned long long bytes = LLVMABISizeOfType(data, one);
-                unsigned need = LLVMABIAlignmentOfType(data, one);
-                if (bytes > size)
-                    size = bytes;
-                if (need > align)
-                    align = need;
-            }
-            TypeRef word = LLVMIntTypeInContext(ctx, align * 8);
-            TypeRef room = LLVMArrayType(word, (size + align - 1) / align);
-            TypeRef types[] = { LLVMInt32TypeInContext(ctx), room };
-            LLVMStructSetBody(llvm_type(inst), types, 2, 0);
-            break;
-        }
         case FN_DEC: {
             Bloc entry = LLVMAppendBasicBlockInContext(ctx, inst->elem, "entry");
             LLVMPositionBuilderAtEnd(lmb, entry);
@@ -5995,6 +6100,49 @@ void llvm_verify(void) {
         LLVMDisposeMessage(err);
 }
 
+char *ucg_find_lib_in(char *dir, char *name) {
+    DIR *d = dir ? opendir(dir) : NULL;
+    if (d == NULL)
+        return NULL;
+    char *prefix = fmt("lib%s", name);
+    size_t len = strlen(prefix);
+    char *found = NULL;
+    for (struct dirent *entry = readdir(d); entry && !found; entry = readdir(d)) {
+        char *file = entry->d_name;
+        if (!strncmp2(file, prefix, len))
+            continue;
+        if (file[len] != '.' && file[len] != '-')
+            continue;
+        if (!strstr(file, ".so") && !strstr(file, ".dylib"))
+            continue;
+        found = fmt("%s/%s", dir, file);
+    }
+    closedir(d);
+    return found;
+}
+
+char *ucg_find_lib(char *name) {
+    char *dirs[] = {
+        getenv("URA_LIBC"),
+        "/usr/local/lib",
+        "/opt/homebrew/lib",
+        "/usr/lib/x86_64-linux-gnu",
+        "/usr/lib/aarch64-linux-gnu",
+        "/usr/lib64",
+        "/usr/lib",
+    };
+    for (size_t i = 0; i < sizeof(dirs) / sizeof(*dirs); i++) {
+        char *path = ucg_find_lib_in(dirs[i], name);
+        if (path)
+            return path;
+    }
+    return NULL;
+}
+
+void ucg_link(char *path) {
+    append(ucg.libs, path);
+}
+
 void llvm_link(char *name) {
     char *object = fmt("%s.o", name);
     char *error = NULL;
@@ -6007,9 +6155,19 @@ void llvm_link(char *name) {
         return;
     }
 
+    char **argv = arena_alloc(ucg.libs_count + 5, sizeof(char *));
+    int argc = 0;
+    argv[argc++] = "clang";
+    argv[argc++] = object;
+    argv[argc++] = "-o";
+    argv[argc++] = name;
+    for (int i = 0; i < ucg.libs_count; i++)
+        argv[argc++] = ucg.libs[i];
+    argv[argc] = NULL;
+
     pid_t pid = fork();
     if (pid == 0) {
-        execlp("clang", "clang", object, "-o", name, NULL);
+        execvp("clang", argv);
         _exit(127);
     }
     int status;
@@ -6251,6 +6409,15 @@ int main(int ac, char **av) {
     char *cmd = "";
     if (ac > 1)
         cmd = av[1];
+    bool is_init = strcmp2(cmd, "init");
+    if (is_init) {
+        char *name = NULL;
+        if (ac > 2)
+            name = av[2];
+        ura_init(name);
+        ucg_report_errors();
+        return 0;
+    }
     bool is_deps = strcmp2(cmd, "install") || strcmp2(cmd, "update");
     is_deps = is_deps || strcmp2(cmd, "remove") || strcmp2(cmd, "list");
     if (is_deps) {
@@ -6313,6 +6480,7 @@ int main(int ac, char **av) {
                 "%s"
                 "\n"
                 "packages\n"
+                "  ura init [name]               new project (comic panel hello)\n"
                 "  ura install                   get every package in ura.lock\n"
                 "  ura install json              get github.com/uranest/json\n"
                 "  ura install json ./my/json 1.2.0\n"

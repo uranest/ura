@@ -1,6 +1,6 @@
-fn sdl_error(call String) Error:
+fn sdl_fail(call String) String:
     reason String = String::create(SDL2::SDL_GetError())
-    return Error::create($"{call}: {reason}")
+    return $"{call}: {reason}"
 
 fn sdl_key(sym i32) Key:
     match sym:

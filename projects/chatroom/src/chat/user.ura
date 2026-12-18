@@ -1,8 +1,0 @@
-struct User:
-    socket net::Socket
-    nick String
-    room String
-    buffer String
-    use "./user/methods"
-
-use "./user/operators"

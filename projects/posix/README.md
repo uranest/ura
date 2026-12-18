@@ -82,16 +82,17 @@ platform: linux
 ## Install
 
 ```
-ura deps add posix@0.0.1
+ura install posix
 ```
 
-It adds this block to your project's `ura.conf`. `ura deps install` also gets ura-posix's own dependency, ura-math, inside it.
+Or list it in `ura.lock` and run bare `ura install` (pulls `math` when the lock says so).
 
-```ura
-@dep "posix":
-    @url "https://github.com/ura-computing/ura-posix"
-    @version "0.0.1"
 ```
+posix@0.0.1 = uranest/posix
+math@0.0.1  = uranest/math
+```
+
+Then `use "@/posix"`.
 
 ## From ura to the kernel
 

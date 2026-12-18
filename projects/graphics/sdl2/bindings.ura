@@ -1,11 +1,4 @@
-@if installed("SDL2"):
-    link "SDL2"
-@elif os == "macos":
-    @error "SDL2 is not installed" "brew install sdl2"
-@elif os == "windows":
-    @error "SDL2 is not installed" "download SDL2 from https://libsdl.org"
-@else:
-    @error "SDL2 is not installed" "sudo apt install libsdl2-dev"
+link "SDL2"
 
 mod SDL2:
     // ── init ──
