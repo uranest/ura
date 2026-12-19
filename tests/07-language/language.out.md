@@ -2532,3 +2532,37 @@ hi
 1
 ```
 
+## 185 — match: a value match copies a String field
+
+```stdout
+dprintf...
+none
+```
+```stderr
+```
+```status
+0
+```
+
+## 186 — @run: Pool::process().wait joins the child
+
+```stdout
+job
+```
+```stderr
+```
+```status
+0
+```
+
+## 187 — Pool: process() starts one worker
+
+```stdout
+1
+```
+```stderr
+```
+```status
+0
+```
+

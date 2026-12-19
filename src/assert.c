@@ -441,7 +441,7 @@ bool assert_pool(Node *expr) {
     if (is_pool)
         return true;
     return assert_error(expr->token, "@run takes a Pool",
-        "p Pool = Pool::async(4)");
+        "p Pool = Pool::thread(4)");
 }
 
 bool assert_struct(Node *node) {
