@@ -2500,3 +2500,35 @@ hi
 0
 ```
 
+## 182 — match: a match used as a value
+
+```stdout
+7
+```
+```stderr
+```
+```status
+0
+```
+
+## 183 — match: a value match case can return
+
+```stdout
+```
+```stderr
+```
+```status
+1
+```
+
+## 184 — match: a value match case can fatal
+
+```stdout
+```
+```stderr
+[31m[fatal][0m none
+```
+```status
+1
+```
+

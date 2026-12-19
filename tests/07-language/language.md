@@ -183,6 +183,9 @@
 - 179 — fn value: pass and call through fn(i32) i32
 - 180 — type alias: Opt = Maybe<i32>, Strings from core
 - 181 — handler: trailing app.get(path, req &Req) Res:
+- 182 — match: a match used as a value
+- 183 — match: a value match case can return
+- 184 — match: a value match case can fatal
 
 ---
 
@@ -5067,6 +5070,54 @@ fn main() i32:
     app App
     app.get("/hello", req &Req) Res:
         return {data: "hello", status: 200}
+    return 0
+```
+
+---
+
+## 182 — match: a match used as a value
+
+```ura
+// stdout: 7
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    n i32 = match Maybe<i32>::some(7): case some(v): v case none(): 0
+    io::out($"{n}\n")
+    return 0
+```
+
+---
+
+## 183 — match: a value match case can return
+
+```ura
+// expect: 1
+use "@/core"
+
+fn main() i32:
+    n i32 = match Maybe<i32>::none():
+            case some(v): v
+            case none(): return 1
+    io::out($"{n}\n")
+    return 0
+```
+
+---
+
+## 184 — match: a value match case can fatal
+
+```ura
+// leaks: ok
+// expect: 1
+use "@/core"
+
+fn main() i32:
+    n i32 = match Maybe<i32>::none():
+            case some(v): v
+            case none(): io::fatal("none")
+    io::out($"{n}\n")
     return 0
 ```
 

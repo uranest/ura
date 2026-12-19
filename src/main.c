@@ -1941,7 +1941,7 @@ Node *parse_branch(Node *node) {
     Token *dots = ura.tokens[ura.exe_pos - 1];
     while (true) {
         bool cond2 = peek(0)->line == dots->line;
-        bool cond3 = !includes(peek(0)->type, ELIF, ELSE, NULL);
+        bool cond3 = !includes(peek(0)->type, ELIF, ELSE, CASE, DEFAULT, NULL);
         bool cond4 = !cond2 || !cond3;
         if (cond4)
             break;
@@ -2041,10 +2041,22 @@ Node *parse_prime(void) {
     case LOOP: case CASE: case DEFAULT: return parse_branch(node);
     case FOR: return parse_for(node);
     case MATCH: {
+        Token *prev = ura.tokens[ura.exe_pos - 2];
+        node->token->is_value = prev->line == token->line && prev->type != DOTS;
         node->left = parse_expr(0);
         expect(DOTS, "expected ':' after the value to match", ":");
-        while (inside(token->space))
+        Token *dots = ura.tokens[ura.exe_pos - 1];
+        while (true) {
+            Token *head = peek(0);
+            bool indented = inside(token->space);
+            bool same = head->line == dots->line;
+            bool is_branch = includes(head->type, CASE, DEFAULT, NULL);
+            bool inline_case = same && is_branch;
+            bool cond0 = !indented && !inline_case;
+            if (cond0)
+                break;
             append(node->children, parse_expr(0));
+        }
         break;
     }
     case MACRO_ERROR: return parse_macro_error(node);
@@ -3564,6 +3576,19 @@ void set_literal_type(Node *literal, Node *type) {
         literal->value_type = type;
         return;
     }
+    bool is_match = literal->token->type == MATCH;
+    if (is_match) {
+        literal->token->is_value = true;
+        for (int i = 0; i < literal->children_count; i++) {
+            Node *value = branch_value(literal->children[i]);
+            bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+            gone = gone || leaves(value);
+            if (value && !gone)
+                set_literal_type(value, type);
+        }
+        literal->value_type = type;
+        return;
+    }
     bool is_array = literal->token->type == ARRAY_VALUE;
     bool cond0 = is_array && type && type->token->type == ARRAY;
     if (cond0) {
@@ -3857,6 +3882,22 @@ Node *branch_value(Node *branch) {
     if (last < 0)
         return NULL;
     return branch->children[last];
+}
+
+bool leaves(Node *node) {
+    bool is_call = node && node->token->type == FN_CALL && node->declared;
+    if (!is_call)
+        return false;
+    Node *fn = node->declared;
+    char *name = fn->token->name;
+    bool is_proto = fn->token->type == PROTO && name;
+    bool is_exit = is_proto && (strcmp2(name, "exit") || ends_with(name, ".exit"));
+    if (is_exit)
+        return true;
+    bool is_fn = fn->token->type == FN_DEC;
+    if (!is_fn)
+        return false;
+    return leaves(branch_value(fn));
 }
 
 char *format_of(Node *type) {
@@ -4776,6 +4817,20 @@ void ura_analyze(Node *node) {
             exit_scope();
         }
         exit_scope();
+        bool typed = node->token->is_value && assert_value_match(node);
+        if (typed) {
+            for (int i = 0; i < node->children_count; i++) {
+                Node *value = branch_value(node->children[i]);
+                bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+                gone = gone || leaves(value);
+                bool has_type = value && value->value_type;
+                bool take = has_type && !gone;
+                if (take) {
+                    node->value_type = value->value_type;
+                    break;
+                }
+            }
+        }
         break;
     }
     case BRK: case CNT: {
@@ -5614,6 +5669,7 @@ void codegen_body(Node *node, int start) {
         Node *child = node->children[i];
         ura_codegen(child);
         is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
+        is_done = is_done || leaves(child);
     }
     if (!is_done) {
         for (int i = node->children_count - 1; i >= start; i--) {
@@ -6189,8 +6245,13 @@ void ura_codegen(Node *node) {
                 then->cond = branch->cond->token->ucg;
             }
             codegen_body(branch, 0);
-            if (result)
-                ucg_inst(ASSIGN, NULL, result, branch_value(branch)->token->ucg);
+            if (result) {
+                Node *got = branch_value(branch);
+                Ucg *src = got->token->ucg;
+                if (got->token->type == HOLD)
+                    src = ucg_inst(DREF, NULL, src, NULL);
+                ucg_inst(ASSIGN, NULL, result, src);
+            }
         }
         ucg_bloc(ENDIF, head);
         if (result)
@@ -6240,6 +6301,13 @@ void ura_codegen(Node *node) {
         //     default:    ->  else
         // On a spec it tests the tag, and the names point into the room:
         //     case rect(w, h):  ->  if s.tag == 1:  w = &(s.room as Shape.rect).w
+        // A match used as a value writes each case into "match.N".
+        Ucg *result = NULL;
+        bool as_value = node->token->is_value && node->value_type;
+        if (as_value) {
+            char *name = fmt("match.%zu", ucg.insts_count);
+            result = ucg_inst(VAR, name, codegen_type_of(node->value_type), NULL);
+        }
         Node *type = node->left->value_type;
         bool is_spec = type && type->token->type == SPEC;
         Node *i32 = new_type(INT, 32, false);
@@ -6304,9 +6372,23 @@ void ura_codegen(Node *node) {
                 }
             }
             codegen_body(branch, 0);
+            if (result) {
+                Node *got = branch_value(branch);
+                bool gone = got && includes(got->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+                gone = gone || leaves(got);
+                bool give = got && got->token->ucg && !gone;
+                if (give) {
+                    Ucg *src = got->token->ucg;
+                    if (got->token->type == HOLD)
+                        src = ucg_inst(DREF, NULL, src, NULL);
+                    ucg_inst(ASSIGN, NULL, result, src);
+                }
+            }
         }
         exit_scope();
         ucg_bloc(ENDIF, head);
+        if (result)
+            node->token->ucg = ucg_inst(DREF, NULL, result, NULL);
         break;
     }
     case LOOP: {
