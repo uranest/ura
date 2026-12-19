@@ -115,6 +115,7 @@ typedef LLVMCodeModel CodeModel;
 typedef LLVMTypeKind TypeKind;
 typedef LLVMAttributeRef AttributeRef;
 typedef LLVMMetadataRef MetadataRef;
+typedef LLVMDIBuilderRef DIBuilder;
 typedef LLVMOpcode OpCode;
 
 /* ============================================================ */
@@ -310,7 +311,8 @@ enum Flag {
     NAME(MACRO_DEPENDENCY) \
     NAME(MACRO_URL) NAME(MACRO_PATH) NAME(MACRO_CMD) \
     /*  built-ins  */ \
-    NAME(SIZEOF) NAME(TYPEOF) NAME(CLEAN) NAME(HOLD) NAME(CAPTURE) NAME(COPY) \
+    NAME(SIZEOF) NAME(TYPEOF) NAME(CLEAN) NAME(ASSERT) NAME(HOLD) NAME(CAPTURE) \
+    NAME(COPY) \
     NAME(IS_ZERO) \
     NAME(STACK_ALLOC) NAME(HEAP_ALLOC) NAME(MEMCPY) NAME(FREE) \
     /*  keywords and program info  */ \
@@ -394,6 +396,8 @@ struct Ucg {
     bool is_set;
     bool is_uint;
     int used;
+    ucgFile *file;
+    int line;
 
     // llvm stuff
     struct {
@@ -463,6 +467,7 @@ struct ucgFile {
     int len;
     expand(Token *, tokens);
     bool parsed;
+    MetadataRef debug;
 };
 
 struct UcgError {
@@ -541,6 +546,11 @@ struct GlobalUcg {
     Module module;
     Builder builder;
     TargetMachine machine;
+    DIBuilder debug;
+    MetadataRef unit;
+    MetadataRef scope;
+    ucgFile *file;
+    int line;
 
     expand(ucgFile *, files);
 
@@ -739,13 +749,16 @@ void ftype(ioFile out, Node *type);
 void fucg(ioFile out, Ucg *ucg);
 void inject_instance(Node *expr, Node *want);
 void keep_type(Ucg *type);
+void llvm_assert(Ucg *inst);
 void llvm_cast(Ucg *inst);
 void llvm_compile(void);
+void llvm_debug(void);
 void llvm_finish(void);
 void llvm_format(Ucg *inst);
 void llvm_free(Ucg *inst);
 void llvm_leave(Bloc to);
 void llvm_link(char *name);
+void llvm_loc(Ucg *inst);
 void llvm_op(Ucg *inst);
 void llvm_optimize(void);
 void llvm_start(void);

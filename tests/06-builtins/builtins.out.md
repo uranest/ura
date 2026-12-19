@@ -696,3 +696,72 @@ this goes to stderr
 0
 ```
 
+## 051 — assert: a true check keeps going
+
+```stdout
+ok
+```
+```stderr
+```
+```status
+0
+```
+
+## 052 — assert: a false check prints the file and the line
+
+```stdout
+```
+```stderr
+test.ura:4: assertion failed
+timeout: the monitored command dumped core
+Aborted
+```
+```status
+134
+```
+
+## 053 — assert: a false check can print a message
+
+```stdout
+```
+```stderr
+test.ura:5: assertion failed: n is 0
+timeout: the monitored command dumped core
+Aborted
+```
+```status
+134
+```
+
+## 054 — assert: the condition must be a bool
+
+```stdout
+```
+```stderr
+error: expected 'bool', found 'i32'
+at test.ura:4:12
+  |
+4 |     assert(1)
+  |            ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 055 — assert: the message must be a string
+
+```stdout
+```
+```stderr
+error: the assert message is a string
+at test.ura:4:18
+  |
+4 |     assert(True, 1)
+  |                  ^
+help: write it like: assert(n > 0, "n is 0")
+aborting due to 1 error
+```
+```status
+1
+```

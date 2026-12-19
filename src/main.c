@@ -78,6 +78,7 @@ Keyword keywords[] = {
     { "as",       { .type = CAST } },
     { "sizeof",   { .type = SIZEOF } },
     { "typeof",   { .type = TYPEOF } },
+    { "assert",   { .type = ASSERT } },
 
     // control flow
     { "if",       { .type = IF } },      { "elif",     { .type = ELIF } },
@@ -2053,6 +2054,11 @@ Node *parse_prime(void) {
         if (node->right == NULL)
             node->left = parse_expr(0);
         expect(RPARENT, "expected ')' after the type or value", ")");
+        break;
+    }
+    case ASSERT: {
+        expect(LPARENT, "expected '(' after 'assert'", "(");
+        parse_items(node, RPARENT, "expected ')' after the arguments", ")");
         break;
     }
     case NOT: {
@@ -4478,6 +4484,11 @@ void ura_analyze(Node *node) {
         assert_true(ok, node->token, msg, "write it like: clean(list.data[i])");
         break;
     }
+    case ASSERT: {
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        break;
+    }
     case CAST: {
         ura_analyze(node->left);
         analyze_type(node->right);
@@ -4818,7 +4829,7 @@ void ura_normalize(Node *node) {
         break;
     }
     case FN_CALL: case FORMAT: case ARRAY_VALUE: case STRUCT_VALUE:
-    case SPEC_VALUE: case COPY: case CLEAN: {
+    case SPEC_VALUE: case COPY: case CLEAN: case ASSERT: {
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
             // trailing handler: lift like a local fn, pass as a bare name
@@ -5023,6 +5034,8 @@ void ura_normalize(Node *node) {
 Ucg *ucg_new(Type type) {
     Ucg *new = arena_alloc(1, sizeof(Ucg));
     new->type = type;
+    new->file = ucg.file;
+    new->line = ucg.line;
     return new;
 }
 
@@ -5577,6 +5590,10 @@ void stamp_array(Node *decl) {
 //                        t1 = add t0, 1
 //                        assign x, t1
 void ura_codegen(Node *node) {
+    if (node->token && node->token->file) {
+        ucg.file = node->token->file;
+        ucg.line = node->token->line;
+    }
     // clang-format off
     switch (node->token->type) {
     case SCOPE: {
@@ -5585,15 +5602,23 @@ void ura_codegen(Node *node) {
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
             bool cond0 = child->token->type == STRUCT && child->token->ucg == NULL;
-            if (cond0)
+            if (cond0) {
+                ucg.file = child->token->file;
+                ucg.line = child->token->line;
                 codegen_struct(child);
+            }
         }
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
             bool is_fn = includes(child->token->type, FN_DEC, PROTO, NULL);
-            if (is_fn)
+            if (is_fn) {
+                ucg.file = child->token->file;
+                ucg.line = child->token->line;
                 child->token->ucg = codegen_decl(child);
+            }
             if (child->token->type == DECLARE) {
+                ucg.file = child->token->file;
+                ucg.line = child->token->line;
                 Ucg *type = codegen_type_of(child->data_type);
                 child->token->ucg = ucg_inst(GLOBAL, child->token->name, type, NULL);
             }
@@ -5806,6 +5831,16 @@ void ura_codegen(Node *node) {
     case SIZEOF: {
         Ucg *type = codegen_type_of(node->right);
         node->token->ucg = ucg_inst(SIZEOF, NULL, type, NULL);
+        break;
+    }
+    case ASSERT: {
+        ura_codegen(node->children[0]);
+        Ucg *cond = node->children[0]->token->ucg;
+        Ucg *check = ucg_inst(ASSERT, NULL, cond, NULL);
+        bool has_msg = node->children_count > 1;
+        if (has_msg)
+            check->value = node->children[1]->token->string;
+        node->token->ucg = check;
         break;
     }
     case ARGC: {
@@ -6353,15 +6388,68 @@ void llvm_start(void) {
     LLVMSetModuleDataLayout(ucg.module, layout);
     LLVMDisposeTargetData(layout);
     LLVMDisposeMessage(triple);
+    if (ura.san)
+        llvm_debug();
 }
 
 void llvm_finish(void) {
     if (ucg.ctx == NULL)
         return;
+    if (ucg.debug)
+        LLVMDisposeDIBuilder(ucg.debug);
     LLVMDisposeBuilder(ucg.builder);
     LLVMDisposeModule(ucg.module);
     LLVMDisposeTargetMachine(ucg.machine);
     LLVMContextDispose(ucg.ctx);
+}
+
+void llvm_debug(void) {
+    Context ctx = ucg.ctx;
+    Module mod = ucg.module;
+    char *path = "ura";
+    if (ura.paths_count > 0)
+        path = ura.paths[0];
+    char *slash = strrchr(path, '/');
+    char *name = path;
+    char *dir = ".";
+    if (slash) {
+        name = slash + 1;
+        dir = fmt("%.*s", (int)(slash - path), path);
+    }
+    ucg.debug = LLVMCreateDIBuilder(mod);
+    MetadataRef file = LLVMDIBuilderCreateFile(ucg.debug, name, strlen(name), dir, strlen(dir));
+    ucg.unit = LLVMDIBuilderCreateCompileUnit(ucg.debug, LLVMDWARFSourceLanguageC99, file, "ura", 3, false, "", 0, 0, "", 0, LLVMDWARFEmissionFull, 0, false, false, "", 0, "", 0);
+    MetadataRef dwarf = LLVMValueAsMetadata(LLVMConstInt(LLVMInt32TypeInContext(ctx), 4, false));
+    MetadataRef version = LLVMValueAsMetadata(LLVMConstInt(LLVMInt32TypeInContext(ctx), LLVMDebugMetadataVersion(), false));
+    LLVMAddModuleFlag(mod, LLVMModuleFlagBehaviorWarning, "Dwarf Version", 13, dwarf);
+    LLVMAddModuleFlag(mod, LLVMModuleFlagBehaviorWarning, "Debug Info Version", 18, version);
+}
+
+void llvm_loc(Ucg *inst) {
+    if (!ura.san || ucg.debug == NULL || inst->file == NULL || inst->line <= 0)
+        return;
+    ucgFile *file = inst->file;
+    if (file->debug == NULL) {
+        char *path = file->path ? file->path : "ura";
+        char *slash = strrchr(path, '/');
+        char *name = path;
+        char *dir = ".";
+        if (slash) {
+            name = slash + 1;
+            dir = fmt("%.*s", (int)(slash - path), path);
+        }
+        file->debug = LLVMDIBuilderCreateFile(ucg.debug, name, strlen(name), dir, strlen(dir));
+    }
+    if (inst->type == FN_DEC && inst->elem) {
+        MetadataRef empty = LLVMDIBuilderCreateSubroutineType(ucg.debug, file->debug, NULL, 0, LLVMDIFlagZero);
+        char *fn = inst->name ? inst->name : "fn";
+        MetadataRef sub = LLVMDIBuilderCreateFunction(ucg.debug, file->debug, fn, strlen(fn), fn, strlen(fn), file->debug, inst->line, empty, false, true, inst->line, LLVMDIFlagZero, false);
+        LLVMSetSubprogram(inst->elem, sub);
+        ucg.scope = sub;
+    }
+    MetadataRef scope = ucg.scope ? ucg.scope : ucg.unit;
+    MetadataRef loc = LLVMDIBuilderCreateDebugLocation(ucg.ctx, inst->line, 0, scope, NULL);
+    LLVMSetCurrentDebugLocation2(ucg.builder, loc);
 }
 
 // -O*: run LLVM passes on the module so -ll / link see optimized IR.
@@ -6511,6 +6599,58 @@ void llvm_free(Ucg *inst) {
     LLVMBuildCall2(ucg.builder, type, llvm_extern("free", type), &value, 1, "");
 }
 
+// assert(ok)  /  assert(ok, "why")
+//
+//     br ok, assert.ok, assert.bad
+//     assert.bad:
+//         dprintf(2, "%s:%d: assertion failed\n", file, line)
+//         abort()
+//     assert.ok:
+void llvm_assert(Ucg *inst) {
+    Builder lmb = ucg.builder;
+    Context ctx = ucg.ctx;
+    Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
+    Bloc ok = LLVMAppendBasicBlockInContext(ctx, fn, "assert.ok");
+    Bloc bad = LLVMAppendBasicBlockInContext(ctx, fn, "assert.bad");
+    LLVMBuildCondBr(lmb, llvm_value(inst->left), ok, bad);
+
+    LLVMPositionBuilderAtEnd(lmb, bad);
+    TypeRef i32 = LLVMInt32TypeInContext(ctx);
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
+    TypeRef print_params[] = { i32, text };
+    TypeRef print_type = LLVMFunctionType(i32, print_params, 2, true);
+    Value print_fn = llvm_extern("dprintf", print_type);
+
+    char *path = "ura";
+    bool has_file = inst->file && inst->file->path;
+    if (has_file)
+        path = relative_path(inst->file);
+    Value file = LLVMBuildGlobalStringPtr(lmb, path, "");
+    Value line = LLVMConstInt(i32, inst->line, false);
+    char *form = "%s:%d: assertion failed\n";
+    if (inst->value)
+        form = "%s:%d: assertion failed: %s\n";
+    Value fmt_val = LLVMBuildGlobalStringPtr(lmb, form, "");
+
+    int count = 4;
+    if (inst->value)
+        count = 5;
+    Value *args = arena_alloc(count, sizeof(Value));
+    args[0] = LLVMConstInt(i32, 2, false);
+    args[1] = fmt_val;
+    args[2] = file;
+    args[3] = line;
+    if (inst->value)
+        args[4] = LLVMBuildGlobalStringPtr(lmb, inst->value, "");
+    LLVMBuildCall2(lmb, print_type, print_fn, args, count, "");
+
+    TypeRef abort_type = LLVMFunctionType(LLVMVoidTypeInContext(ctx), NULL, 0, false);
+    Value abort_fn = llvm_extern("abort", abort_type);
+    LLVMBuildCall2(lmb, abort_type, abort_fn, NULL, 0, "");
+    LLVMBuildUnreachable(lmb);
+    LLVMPositionBuilderAtEnd(lmb, ok);
+}
+
 // ucg list -> LLVM, in two walks:
 //
 //     walk 1   add every fn and proto, so main can call a fn written below it
@@ -6602,6 +6742,7 @@ void llvm_compile(void) {
 
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
+        llvm_loc(inst);
         // clang-format off
         switch (inst->type) {
         case STRUCT: case SPEC:
@@ -6742,6 +6883,7 @@ void llvm_compile(void) {
         case CAST: llvm_cast(inst); break;
         case FORMAT: llvm_format(inst); break;
         case FREE: llvm_free(inst); break;
+        case ASSERT: llvm_assert(inst); break;
         case IF: {
             Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
             inst->bloc = LLVMAppendBasicBlockInContext(ctx, fn, "end");
@@ -6799,6 +6941,8 @@ void llvm_compile(void) {
         }
         // clang-format on
     }
+    if (ucg.debug)
+        LLVMDIBuilderFinalize(ucg.debug);
 }
 
 char *llvm_text(void) {
@@ -6893,6 +7037,7 @@ void llvm_link(char *name) {
     if (ura.san) {
         argv[argc++] = "-g";
         argv[argc++] = "-fsanitize=address,undefined";
+        argv[argc++] = "-fno-sanitize-recover=undefined";
         argv[argc++] = "-fno-omit-frame-pointer";
     }
     if (ura.opt) {
@@ -7283,7 +7428,7 @@ int main(int ac, char **av) {
                 "  ura main.ura                  makes ./main from main.ura\n"
                 "  ura main.ura math.ura         more files, one program\n"
                 "  ura main.ura -O2              optimize (also -O0..-O3 -Os -Oz)\n"
-                "  ura main.ura -san             Address + Undefined sanitizers\n"
+                "  ura main.ura -san             sanitizers, with file and line\n"
                 "  ura run main.ura              compile then run ./main\n"
                 "  ura run main.ura -- a b       pass a b to the program\n"
                 "  ura main.ura -live            recompile when .ura files change\n"
@@ -8001,6 +8146,16 @@ char *ucg_text(void) {
         case FREE: {
             char *value = fmt("%U", inst->left);
             fprintf(out, "free %s\n", value);
+            break;
+        }
+        case ASSERT: {
+            char *left = fmt("%U", inst->left);
+            fprintf(out, "assert %s", left);
+            if (inst->value) {
+                fputc(' ', out);
+                fstring(out, inst->value);
+            }
+            fputc('\n', out);
             break;
         }
         case CAST: {

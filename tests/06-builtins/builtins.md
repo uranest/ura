@@ -52,6 +52,11 @@
 - 048 — builtin: typeof and sizeof on chars, bool, and a literal
 - 049 — input: read two lines from stdin
 - 050 — io: io::out, io::err and io::input from ura-core
+- 051 — assert: a true check keeps going
+- 052 — assert: a false check prints the file and the line
+- 053 — assert: a false check can print a message
+- 054 — assert: the condition must be a bool
+- 055 — assert: the message must be a string
 
 ---
 
@@ -1111,6 +1116,70 @@ fn main() i32:
     io::out($"hello {name}\n")
     io::err("this goes to stderr\n")
     io::out($"3 letters? no, {name.len()}\n")
+    return 0
+```
+
+---
+
+## 051 — assert: a true check keeps going
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+fn main() i32:
+    n i32 = 2
+    assert(n > 0)
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 052 — assert: a false check prints the file and the line
+
+```ura
+// expect: 134
+use "@/core"
+fn main() i32:
+    assert(False)
+    return 0
+```
+
+---
+
+## 053 — assert: a false check can print a message
+
+```ura
+// expect: 134
+use "@/core"
+fn main() i32:
+    n i32 = 0
+    assert(n > 0, "n is 0")
+    return 0
+```
+
+---
+
+## 054 — assert: the condition must be a bool
+
+```ura
+// error: expected 'bool'
+use "@/core"
+fn main() i32:
+    assert(1)
+    return 0
+```
+
+---
+
+## 055 — assert: the message must be a string
+
+```ura
+// error: the assert message is a string
+use "@/core"
+fn main() i32:
+    assert(True, 1)
     return 0
 ```
 
