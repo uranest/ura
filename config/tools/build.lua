@@ -226,6 +226,15 @@ local function build_binary(source, name, extra_flags)
     local cflags = words(llvm("--cflags"))
     local libs, shim = link_flags(llvm)
 
+    -- clangd reads this; gitignored, paths are for this machine
+    local cmds = {}
+    for _, file in ipairs({ "main.c", "assert.c" }) do
+        cmds[#cmds + 1] = string.format(
+            '  {\n    "directory": %q,\n    "command": %q,\n    "file": %q\n  }',
+            SRC_DIR, "clang " .. table.concat(cflags, " ") .. " -c " .. file, file)
+    end
+    write_file(REPO .. "/compile_commands.json", "[\n" .. table.concat(cmds, ",\n") .. "\n]\n")
+
     generate_prototypes()
 
     os.execute("mkdir -p " .. quote(BIN_DIR))

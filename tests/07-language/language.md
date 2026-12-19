@@ -177,15 +177,18 @@
 - 173 — infer: a Maybe from RHS instance
 - 174 — arena: bump alloc keeps old pointers
 - 175 — @heap: region closed by @end uses the arena
-- 176 — @run: Pool::sync blocks until each job finishes
-- 177 — @run: Pool::async job with a capture, then wait
-- 178 — Pool: async and sync report worker size
+- 176 — @run: Pool::thread().wait joins until each job finishes
+- 177 — @run: Pool::thread job with a capture, then wait
+- 178 — Pool: thread and process report worker size
 - 179 — fn value: pass and call through fn(i32) i32
 - 180 — type alias: Opt = Maybe<i32>, Strings from core
 - 181 — handler: trailing app.get(path, req &Req) Res:
 - 182 — match: a match used as a value
 - 183 — match: a value match case can return
 - 184 — match: a value match case can fatal
+- 185 — match: a value match copies a String field
+- 186 — @run: Pool::process().wait joins the child
+- 187 — Pool: process() starts one worker
 
 ---
 
@@ -4935,7 +4938,7 @@ fn main() i32:
 
 ---
 
-## 176 — @run: Pool::sync blocks until each job finishes
+## 176 — @run: Pool::thread().wait joins until each job finishes
 
 ```ura
 // stdout: one
@@ -4945,12 +4948,11 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    pool Pool = Pool::sync(2)
-    @run pool:
+    @run Pool::thread(2).wait():
     io::out("one\n")
     @end
     io::out("two\n")
-    @run pool:
+    @run Pool::thread(2).wait():
     io::out("three\n")
     @end
     io::out("four\n")
@@ -4959,7 +4961,7 @@ fn main() i32:
 
 ---
 
-## 177 — @run: Pool::async job with a capture, then wait
+## 177 — @run: Pool::thread job with a capture, then wait
 
 ```ura
 // stdout: 1
@@ -4967,7 +4969,7 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     n i32 = 0
-    pool Pool = Pool::async(2)
+    pool Pool = Pool::thread(2)
     @run pool:
     n += 1
     @end
@@ -4978,16 +4980,16 @@ fn main() i32:
 
 ---
 
-## 178 — Pool: async and sync report worker size
+## 178 — Pool: thread and process report worker size
 
 ```ura
-// stdout: a=4 s=2
+// stdout: t=4 p=2
 // expect: 0
 use "@/core"
 fn main() i32:
-    a Pool = Pool::async(4)
-    s Pool = Pool::sync(2)
-    io::out($"a={a.size()} s={s.size()}\n")
+    t Pool = Pool::thread(4)
+    p Pool = Pool::process(2)
+    io::out($"t={t.size()} p={p.size()}\n")
     return 0
 ```
 
@@ -5118,6 +5120,72 @@ fn main() i32:
             case some(v): v
             case none(): io::fatal("none")
     io::out($"{n}\n")
+    return 0
+```
+
+---
+
+## 185 — match: a value match copies a String field
+
+```ura
+// stdout: dprintf...
+// stdout: none
+// expect: 0
+use "@/core"
+
+struct Token:
+    text String
+
+fn node_text(t &Token) String:
+    hold Maybe<&Token> = Maybe::some(&t)
+    return match hold:
+           case some(item): item.text
+           case none(): String::create("")
+
+fn set_text(t &Token, text String):
+    hold Maybe<&Token> = Maybe::some(&t)
+    match hold:
+        case some(item): item.text = text
+        case none(): return
+
+fn main() i32:
+    t Token
+    t.text = "dprintf"
+    set_text(&t, $"{node_text(&t)}...")
+    io::out($"{t.text}\n")
+    none String = match Maybe<&Token>::none():
+                  case some(item): item.text
+                  case none(): String::create("none")
+    io::out($"{none}\n")
+    return 0
+```
+
+---
+
+## 186 — @run: Pool::process().wait joins the child
+
+```ura
+// stdout: job
+// expect: 0
+use "@/core"
+fn main() i32:
+    @run Pool::process(2).wait():
+    io::out("job\n")
+    @end
+    return 0
+```
+
+---
+
+## 187 — Pool: process() starts one worker
+
+```ura
+// stdout: 1
+// expect: 0
+use "@/core"
+fn main() i32:
+    p Pool = Pool::process()
+    io::out($"{p.size()}\n")
     return 0
 ```
 
