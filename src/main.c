@@ -7700,7 +7700,9 @@ void keep_type(Ucg *type) {
 }
 
 // main is the root. A function stays when main can reach a call to it.
+// A global stays when kept code loads it or takes its address.
 // Then a struct stays when one of those functions still names it.
+// No main: keep every inst (a library build).
 //
 //     fn unused():          gone, and the struct only it used
 //     fn main():
@@ -7787,6 +7789,71 @@ void ucg_optimize(void) {
             skip = false;
         bool is_proto = inst->type == PROTO && inst->used == 0;
         bool drop = skip || is_dead || is_end || is_proto;
+        if (!drop)
+            ucg.insts[count++] = inst;
+    }
+    ucg.insts_count = count;
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        if (inst->type == GLOBAL)
+            inst->used = 0;
+    }
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_decl = includes(inst->type, GLOBAL, FN_DEC, PROTO, STRUCT, SPEC, NULL);
+        if (is_decl)
+            continue;
+        bool is_pack = includes(inst->type, FN_CALL, FORMAT, ARRAY_VALUE, NULL);
+        bool is_store = inst->type == ASSIGN && inst->left;
+        is_store = is_store && inst->left->type == GLOBAL;
+        Ucg *left = NULL;
+        if (!is_pack)
+            left = inst->left;
+        if (is_store)
+            left = NULL;
+        bool is_left = left && left->type == GLOBAL;
+        if (is_left)
+            left->used = 1;
+        Ucg *right = NULL;
+        if (!is_pack)
+            right = inst->right;
+        bool is_right = right && right->type == GLOBAL;
+        if (is_right)
+            right->used = 1;
+        bool is_call = includes(inst->type, FN_CALL, FORMAT, NULL);
+        for (int j = 0; is_call && j < inst->args_count; j++) {
+            Ucg *arg = inst->args[j];
+            bool is_arg = arg && arg->type == GLOBAL;
+            if (is_arg)
+                arg->used = 1;
+        }
+        bool is_array = inst->type == ARRAY_VALUE;
+        for (int j = 0; is_array && j < inst->items_count; j++) {
+            Ucg *item = inst->items[j];
+            bool is_item = item && item->type == GLOBAL;
+            if (is_item)
+                item->used = 1;
+        }
+        bool is_branch = includes(inst->type, IF, THEN, ELIF, NULL);
+        bool is_cond = is_branch && inst->cond && inst->cond->type == GLOBAL;
+        if (is_cond)
+            inst->cond->used = 1;
+        bool is_ret = inst->type == RETURN && inst->to_ret;
+        is_ret = is_ret && inst->to_ret->type == GLOBAL;
+        if (is_ret)
+            inst->to_ret->used = 1;
+        bool is_fn_val = inst->fn_val && inst->fn_val->type == GLOBAL;
+        if (is_fn_val)
+            inst->fn_val->used = 1;
+    }
+    count = 0;
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool drop_gb = inst->type == GLOBAL && inst->used == 0;
+        bool drop_store = inst->type == ASSIGN && inst->left;
+        drop_store = drop_store && inst->left->type == GLOBAL;
+        drop_store = drop_store && inst->left->used == 0;
+        bool drop = drop_gb || drop_store;
         if (!drop)
             ucg.insts[count++] = inst;
     }
