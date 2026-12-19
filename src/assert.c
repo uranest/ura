@@ -570,15 +570,23 @@ bool assert_call(Node *node, Node *scope) {
     }
     int expected = node->declared->params_count;
     bool is_varg = node->declared->token->is_varg;
+    bool is_pack = node->declared->token->is_pack;
+    int least = expected;
+    if (is_pack && least > 0)
+        least -= 1;
     bool cond3 = is_varg && node->children_count >= expected;
-    bool cond4 = cond3 || expected == node->children_count;
+    bool cond5 = is_pack && node->children_count >= least;
+    bool cond4 = cond3 || cond5 || expected == node->children_count;
     if (cond4)
         return true;
     char *msg = "'%s' expects %d arguments, found %d";
-    if (is_varg)
+    if (is_varg || is_pack)
         msg = "'%s' expects at least %d arguments, found %d";
     int found = node->children_count - self;
-    return assert_error(token, fmt(msg, token->name, expected - self, found), NULL);
+    int shown = expected - self;
+    if (is_pack)
+        shown = least - self;
+    return assert_error(token, fmt(msg, token->name, shown, found), NULL);
 }
 
 bool assert_access(Node *node) {
@@ -678,6 +686,8 @@ void assert_cast(Node *node) {
     Node *from = node->left->value_type;
     Node *to = node->value_type;
     if (from == NULL || to == NULL || same_type(from, to))
+        return;
+    if (is_any(from))
         return;
     bool has_struct = from->token->type == STRUCT || to->token->type == STRUCT;
     if (!has_struct)
@@ -840,7 +850,7 @@ void ura_assert(Node *node) {
         }
         break;
     }
-    case NOT: case NEG: case BNOT: case CAST: case ADDR: case DOT: {
+    case NOT: case NEG: case BNOT: case CAST: case ADDR: case DOT: case ANY: {
         ura_assert(node->left);
         if (kind == NOT)
             assert_type(node->left, bool_type());

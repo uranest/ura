@@ -765,3 +765,33 @@ aborting due to 1 error
 ```status
 1
 ```
+
+## 056 — pack: `...args` holds mixed extras as `Any`
+
+```stdout
+i32 4 7
+String 32 hi
+```
+```stderr
+```
+```status
+0
+```
+
+## 057 — pack: a Ura fn with bare `...` is rejected
+
+```stdout
+```
+```stderr
+error: a Ura fn packs extras with '...args'
+at test.ura:2:9
+  |
+2 | fn dump(...):
+  |         ^^^
+help: write proto for C '...'
+aborting due to 1 error
+```
+```status
+1
+```
+
