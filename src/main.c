@@ -242,7 +242,7 @@ char *ucg_words[LAST + 1] = {
     [BXOR] = "xor", [LSHIFT] = "shl", [RSHIFT] = "shr",
     [NOT] = "not", [BNOT] = "not", [NEG] = "neg",
     [DREF] = "load", [DOT] = "attr", [ACCESS] = "access", [ADDR] = "ref",
-    [SIZEOF] = "sizeof",
+    [SIZEOF] = "sizeof", [ANY] = "any",
     // clang-format on
 };
 
@@ -1524,6 +1524,9 @@ void parse_params(Node *node) {
             while (!includes(peek(0)->type, RPARENT, LAST, NULL))
                 next();
         }
+        bool is_fn = node->token->type == FN_DEC;
+        if (is_fn)
+            assert_error(dots, "a Ura fn packs extras with '...args'", "write proto for C '...'");
     }
 }
 
@@ -2793,12 +2796,94 @@ void find_instances(void) {
 //     any other line (code)                 ->  the start of main
 //
 // A file without main gets one made from its top-level code (a script).
+Token *owner_fn(int at) {
+    for (int i = at; i >= 0; i--) {
+        Type kind = ura.tokens[i]->type;
+        bool is_fn = includes(kind, FN_DEC, PROTO, OPERATOR, NULL);
+        if (is_fn)
+            return ura.tokens[i];
+    }
+    return NULL;
+}
+
+void inject_any_struct(void) {
+    int last_at = ura.tokens_count;
+    for (int i = 0; i < ura.tokens_count; i++) {
+        if (ura.tokens[i]->type == LAST)
+            last_at = i;
+    }
+    Token *last = NULL;
+    bool has_last = last_at < ura.tokens_count;
+    if (has_last)
+        last = ura.tokens[last_at];
+    ucgFile *prev = ura.file;
+    int line = ura.line;
+    int space = ura.space;
+    ucgFile *file = arena_alloc(1, sizeof(ucgFile));
+    file->path = "<any>";
+    file->buff = "struct Any:\n    type String\n    size u64\n    data i8[]\n";
+    file->len = strlen(file->buff);
+    append(ucg.files, file);
+    ura.file = file;
+    ura.line = 1;
+    ura.space = 0;
+    int first = ura.tokens_count;
+    tokenize_range(0, file->len);
+    int added = ura.tokens_count - first;
+    Token **items = arena_alloc(added, sizeof(Token *));
+    for (int i = 0; i < added; i++)
+        items[i] = ura.tokens[first + i];
+    ura.tokens_count = first;
+    if (has_last)
+        ura.tokens_count = last_at;
+    replace_tokens(has_last ? last_at : 0, has_last ? last_at : 0, items, added);
+    if (has_last)
+        append(ura.tokens, last);
+    ura.file = prev;
+    ura.line = line;
+    ura.space = space;
+}
+
+void inject_any(void) {
+    bool need = false;
+    for (int i = 0; i < ura.tokens_count; i++) {
+        bool is_dots = ura.tokens[i]->type == VARIADIC;
+        bool has_name = is_dots && i + 1 < ura.tokens_count && ura.tokens[i + 1]->type == ID;
+        if (!has_name)
+            continue;
+        Token *fn = owner_fn(i);
+        bool is_proto = fn && fn->type == PROTO;
+        if (is_proto) {
+            assert_error(ura.tokens[i], "a proto keeps C '...'", "drop the pack name");
+            continue;
+        }
+        bool is_fn = fn && includes(fn->type, FN_DEC, OPERATOR, NULL);
+        if (!is_fn)
+            continue;
+        fn->is_pack = true;
+        need = true;
+        Token *name = ura.tokens[i + 1];
+        Token *array = copy_token(name, ID);
+        array->name = "Array";
+        Token *lt = copy_token(name, LT);
+        Token *any = copy_token(name, ID);
+        any->name = "Any";
+        Token *gt = copy_token(name, GT);
+        Token *items[] = { name, array, lt, any, gt };
+        replace_tokens(i, i + 2, items, 5);
+        i += 4;
+    }
+    if (need)
+        inject_any_struct();
+}
+
 void ura_parse(void) {
     Token *root = new_token(SCOPE, 0, 0);
     root->name = "ura-scope";
     ura.tree = new_node(root);
     find_tokens(MACRO_IF, parse_macro);
     find_tokens(TEMPLATE, parse_template);
+    inject_any();
     find_instances();
     find_types();
     find_tokens(FROM, parse_from);
@@ -2886,6 +2971,18 @@ Node *new_type(Type type, int bits, bool is_uint) {
 
 Node *bool_type(void) {
     return new_type(INT, 1, true);
+}
+
+bool is_any(Node *type) {
+    bool is_struct = type && type->token->type == STRUCT && type->token->name;
+    return is_struct && strcmp2(type->token->name, "Any");
+}
+
+Node *any_type(void) {
+    Node *type = new_type(STRUCT, 0, false);
+    type->token->name = "Any";
+    type->declared = find_named(STRUCT, "Any");
+    return type;
 }
 
 bool same_type(Node *left, Node *right) {
@@ -3121,10 +3218,14 @@ bool fits_child(Node *type, Node *found, bool takes_value) {
 // An operator takes plain values where it wants &: a + b calls +(&a, &b).
 bool fits_types(Node *fn, Node **args, int count, bool is_op) {
     int expected = fn->params_count;
+    int fixed = expected;
+    if (fn->token->is_pack && fixed > 0)
+        fixed -= 1;
     bool cond0 = fn->token->is_varg && count >= expected;
-    bool ok = is_op || cond0 || expected == count;
+    bool is_pack = fn->token->is_pack && count >= fixed;
+    bool ok = is_op || cond0 || is_pack || expected == count;
     for (int j = 0; ; j++) {
-        bool cond1 = ok && j < expected && j < count;
+        bool cond1 = ok && j < fixed && j < count;
         if (!cond1) break;
         Node *found = args[j]->value_type;
         Node *type = fn->params[j]->data_type;
@@ -3607,15 +3708,40 @@ bool analyze_operands(Node *node) {
 //     fn f(p Point, n i64, a &Animal)
 //     f(q, 5, &dog)    ->    f(copy of q, 5 as i64, &dog as &Animal)
 //
+Node *new_any(Node *value) {
+    Node *node = new_node(copy_token(value->token, ANY));
+    node->left = value;
+    node->value_type = any_type();
+    return node;
+}
+
+void pack_args(Node *node, int fixed) {
+    Node *list = new_node(copy_token(node->token, ARRAY_VALUE));
+    Node *want = node->declared->params[node->declared->params_count - 1]->data_type;
+    for (int i = fixed; i < node->children_count; i++)
+        append(list->children, new_any(node->children[i]));
+    set_literal_type(list, want);
+    node->children_count = fixed;
+    append(node->children, list);
+}
+
 // The extra args of a ... fn get the C promotions (cast_vararg).
 void convert_args(Node *node) {
+    Node *fn = node->declared;
+    int fixed = fn->params_count;
+    if (fn->token->is_pack && fixed > 0)
+        fixed -= 1;
     for (int i = 0; i < node->children_count; i++) {
         Node *arg = node->children[i];
-        if (i >= node->declared->params_count) {
+        bool is_extra = i >= fn->params_count;
+        bool is_c = fn->token->is_varg && is_extra;
+        if (is_c) {
             node->children[i] = cast_vararg(arg);
             continue;
         }
-        Node *type = node->declared->params[i]->data_type;
+        if (i >= fixed)
+            break;
+        Node *type = fn->params[i]->data_type;
         arg = analyze_copy(arg, type, false);
         set_literal_type(arg, type);
         arg = widen(arg, type);
@@ -3623,6 +3749,8 @@ void convert_args(Node *node) {
             arg = new_cast(arg, type);
         node->children[i] = arg;
     }
+    if (fn->token->is_pack)
+        pack_args(node, fixed);
 }
 
 // A struct value goes into a new place. Move it or copy it?
@@ -3639,6 +3767,18 @@ Node *analyze_copy(Node *value, Node *type, bool is_return) {
     bool is_struct = is_named && from;
     if (!is_struct)
         return value;
+    if (is_any(type) && same_type(type, from)) {
+        bool is_local = value->token->type == ID && !has_ref_type(value);
+        bool is_variable = includes(value->token->type, ID, DOT, ACCESS, NULL);
+        is_variable = is_variable || returns_ref(value);
+        bool is_move = !is_variable || (is_return && is_local);
+        if (is_move)
+            return value;
+        Node *copy = new_node(copy_token(value->token, COPY));
+        copy->value_type = type;
+        append(copy->children, value);
+        return copy;
+    }
     bool is_same = same_type(type, from);
     bool is_local = value->token->type == ID && !has_ref_type(value);
     bool is_variable = includes(value->token->type, ID, DOT, ACCESS, NULL);
@@ -4018,7 +4158,9 @@ void analyze_call(Node *node, Node *scope) {
     for (int i = start; fn && i < node->children_count; i++) {
         if (node->children[i]->token->type == FN_DEC)
             continue;
-        if (i < fn->params_count)
+        bool is_slot = i < fn->params_count;
+        bool is_pack = fn->token->is_pack && i == fn->params_count - 1;
+        if (is_slot && !is_pack)
             inject_instance(node->children[i], fn->params[i]->data_type);
         ura_analyze(node->children[i]);
     }
@@ -4495,6 +4637,11 @@ void ura_analyze(Node *node) {
         node->value_type = node->right;
         break;
     }
+    case ANY: {
+        ura_analyze(node->left);
+        node->value_type = any_type();
+        break;
+    }
     case SIZEOF: case TYPEOF: {
         if (node->left) {
             ura_analyze(node->left);
@@ -4760,7 +4907,7 @@ void ura_normalize(Node *node) {
         ura_normalize(node->right);
         break;
     }
-    case NOT: case NEG: case BNOT: case CAST: case ATTR: {
+    case NOT: case NEG: case BNOT: case CAST: case ATTR: case ANY: {
         ura_normalize(node->left);
         break;
     }
@@ -5046,7 +5193,7 @@ Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right) {
     new->right = right;
     bool is_call = type == FN_CALL && left && left->ret && left->ret->type != VOID;
     bool has_word = ucg_words[type] != NULL;
-    bool is_other = includes(type, ARRAY_VALUE, FORMAT, CAST, NULL);
+    bool is_other = includes(type, ARRAY_VALUE, FORMAT, CAST, ANY, NULL);
     bool cond0 = is_call || has_word || is_other;
     if (cond0)
         new->inst_index = ucg.numbers++;
@@ -5287,6 +5434,8 @@ Node *find_clean(Node *owner) {
 //     struct Text: data String       Text has no clean, but String does,
 //                                    so Text needs one too
 bool needs_clean(Node *type) {
+    if (is_any(type))
+        return true;
     // a spec: when one of its cases holds something to clean
     bool is_spec = type->token->type == SPEC && type->declared;
     for (int i = 0; is_spec && i < type->declared->children_count; i++) {
@@ -5326,6 +5475,18 @@ bool needs_clean(Node *type) {
 void codegen_clean(Ucg *target, Node *type) {
     if (type->token->type == ARRAY) {
         ucg_inst(FREE, NULL, target, NULL);
+        return;
+    }
+    if (is_any(type)) {
+        Node *decl = type->declared;
+        Node *text = find_child(decl, DECLARE, "type");
+        Node *data = find_child(decl, DECLARE, "data");
+        Node *i32 = new_type(INT, 32, false);
+        Ucg *name = ucg_inst(DOT, "attr", target, codegen_value(i32, fmt("%d", text->token->index)));
+        codegen_clean(name, text->data_type);
+        Ucg *buff = ucg_inst(DOT, "attr", target, codegen_value(i32, fmt("%d", data->token->index)));
+        Ucg *ptr = ucg_inst(DREF, NULL, buff, NULL);
+        ucg_inst(FREE, NULL, ptr, NULL);
         return;
     }
     if (type->token->type == SPEC) {
@@ -5874,8 +6035,20 @@ void ura_codegen(Node *node) {
         ura_codegen(node->left);
         Ucg *to = codegen_type_of(node->value_type);
         Ucg *cast = ucg_inst(CAST, NULL, node->left->token->ucg, to);
-        cast->is_uint = node->left->value_type->token->is_uint;
+        bool from_uint = node->left->value_type && node->left->value_type->token->is_uint;
+        cast->is_uint = from_uint;
+        if (is_any(node->left->value_type)) {
+            cast->value = "Any";
+            cast->name = fmt("%T", node->value_type);
+        }
         node->token->ucg = cast;
+        break;
+    }
+    case ANY: {
+        ura_codegen(node->left);
+        Ucg *pack = ucg_inst(ANY, NULL, node->left->token->ucg, codegen_type_of(node->left->value_type));
+        pack->value = fmt("%T", node->left->value_type);
+        node->token->ucg = pack;
         break;
     }
     case ALLOCATOR: {
@@ -6149,6 +6322,12 @@ void ura_codegen(Node *node) {
     case COPY: {
         // b = a with operator =:   copy T;  =(&copy, a);  then b takes copy
         ura_codegen(node->children[0]);
+        if (is_any(node->value_type)) {
+            Ucg *pack = ucg_inst(ANY, "copy", node->children[0]->token->ucg, NULL);
+            pack->value = "Any";
+            node->token->ucg = pack;
+            break;
+        }
         Ucg *copied = ucg_inst(VAR, "copy", codegen_type_of(node->value_type), NULL);
         Ucg *self = ucg_inst(ADDR, NULL, copied, NULL);
         Ucg *call = ucg_inst(FN_CALL, NULL, node->declared->token->ucg, NULL);
@@ -6315,7 +6494,255 @@ void llvm_op(Ucg *inst) {
 //     pointer     bitcast to the new pointer type
 //
 // A bool counts as unsigned: true as i32 is 1, not -1.
+bool same_ucg(Ucg *left, Ucg *right) {
+    bool none = left == NULL || right == NULL;
+    if (none)
+        return left == right;
+    if (left->type != right->type)
+        return false;
+    if (left->type == STRUCT || left->type == SPEC)
+        return strcmp2(left->name, right->name);
+    if (left->type == ARRAY)
+        return same_ucg(left->item_type, right->item_type);
+    if (left->type == REF)
+        return same_ucg(left->to_ref, right->to_ref);
+    bool is_num = left->type == INT || left->type == FLOAT;
+    if (is_num)
+        return left->bits == right->bits && left->is_uint == right->is_uint;
+    return true;
+}
+
+Ucg *find_assign(Ucg *right) {
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *fn = ucg.insts[i];
+        bool is_fn = fn->type == FN_DEC && fn->name && strcmp2(fn->name, "operator=");
+        bool has_two = is_fn && fn->params_count == 2;
+        if (!has_two)
+            continue;
+        Ucg *want = fn->params[1]->data_type;
+        if (same_ucg(want, right))
+            return fn;
+        bool is_ref = want && want->type == REF && same_ucg(want->to_ref, right);
+        if (is_ref)
+            return fn;
+    }
+    return NULL;
+}
+
+Ucg *find_struct_ucg(char *name) {
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_one = inst->type == STRUCT && inst->name && strcmp2(inst->name, name);
+        if (is_one)
+            return inst;
+    }
+    return NULL;
+}
+
+Value llvm_slot(Value value) {
+    TypeRef type = LLVMTypeOf(value);
+    bool is_ptr = LLVMGetTypeKind(type) == LLVMPointerTypeKind;
+    if (is_ptr && LLVMGetTypeKind(LLVMGetElementType(type)) == LLVMStructTypeKind)
+        return value;
+    Value slot = llvm_alloc(type, "");
+    LLVMBuildStore(ucg.builder, value, slot);
+    return slot;
+}
+
+void llvm_fail(char *form, Value a, Value b) {
+    Builder lmb = ucg.builder;
+    Context ctx = ucg.ctx;
+    TypeRef i32 = LLVMInt32TypeInContext(ctx);
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
+    TypeRef print_params[] = { i32, text };
+    TypeRef print_type = LLVMFunctionType(i32, print_params, 2, true);
+    Value print_fn = llvm_extern("dprintf", print_type);
+    Value fmt_val = LLVMBuildGlobalStringPtr(lmb, form, "");
+    Value args[] = { LLVMConstInt(i32, 2, false), fmt_val, a, b };
+    LLVMBuildCall2(lmb, print_type, print_fn, args, 4, "");
+    TypeRef abort_type = LLVMFunctionType(LLVMVoidTypeInContext(ctx), NULL, 0, false);
+    Value abort_fn = llvm_extern("abort", abort_type);
+    LLVMBuildCall2(lmb, abort_type, abort_fn, NULL, 0, "");
+    LLVMBuildUnreachable(lmb);
+}
+
+Value llvm_malloc(Value size) {
+    TypeRef i64 = LLVMInt64TypeInContext(ucg.ctx);
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
+    TypeRef alloc_type = LLVMFunctionType(text, &i64, 1, false);
+    Value alloc_fn = llvm_extern("malloc", alloc_type);
+    Value wide = size;
+    if (LLVMGetTypeKind(LLVMTypeOf(size)) == LLVMIntegerTypeKind) {
+        int bits = LLVMGetIntTypeWidth(LLVMTypeOf(size));
+        if (bits < 64)
+            wide = LLVMBuildZExt(ucg.builder, size, i64, "");
+    }
+    return LLVMBuildCall2(ucg.builder, alloc_type, alloc_fn, &wide, 1, "");
+}
+
+void llvm_memcpy(Value dest, Value src, Value size) {
+    LLVMBuildMemCpy(ucg.builder, dest, 1, src, 1, size);
+}
+
+Value llvm_string_text(Value str_ptr) {
+    TypeRef str = LLVMTypeOf(str_ptr);
+    TypeRef body = LLVMGetElementType(str);
+    Value zero = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 0, 0);
+    Value path[2] = { zero, zero };
+    Value data = LLVMBuildInBoundsGEP2(ucg.builder, body, str_ptr, path, 2, "");
+    TypeRef arr = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
+    return LLVMBuildLoad2(ucg.builder, arr, data, "");
+}
+
+void llvm_set_string(Value str_ptr, Value text) {
+    Ucg *bytes = ucg_new(ARRAY);
+    bytes->item_type = ucg_new(INT);
+    bytes->item_type->bits = 8;
+    Ucg *fn = find_assign(bytes);
+    if (fn == NULL)
+        return;
+    Value args[] = { str_ptr, text };
+    LLVMBuildCall2(ucg.builder, fn->lltype, fn->elem, args, 2, "");
+}
+
+void llvm_copy_string(Value dest, Value src) {
+    Ucg *str = find_struct_ucg("String");
+    if (str == NULL)
+        return;
+    Ucg *ref = ucg_new(REF);
+    ref->to_ref = str;
+    Ucg *fn = find_assign(ref);
+    if (fn == NULL)
+        fn = find_assign(str);
+    if (fn == NULL)
+        return;
+    Value args[] = { dest, src };
+    LLVMBuildCall2(ucg.builder, fn->lltype, fn->elem, args, 2, "");
+}
+
+void llvm_any_copy(Ucg *inst) {
+    Builder lmb = ucg.builder;
+    Ucg *any = find_struct_ucg("Any");
+    TypeRef type = llvm_type(any);
+    Value src = llvm_slot(llvm_value(inst->left));
+    Value dest = llvm_alloc(type, "any");
+    LLVMBuildStore(lmb, LLVMConstNull(type), dest);
+    Value zero = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 0, 0);
+    Value one = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 1, 0);
+    Value two = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 2, 0);
+    Value path0[2] = { zero, zero };
+    Value path1[2] = { zero, one };
+    Value path2[2] = { zero, two };
+    Value dest_type = LLVMBuildInBoundsGEP2(lmb, type, dest, path0, 2, "");
+    Value src_type = LLVMBuildInBoundsGEP2(lmb, type, src, path0, 2, "");
+    llvm_copy_string(dest_type, src_type);
+    Value dest_size = LLVMBuildInBoundsGEP2(lmb, type, dest, path1, 2, "");
+    Value src_size = LLVMBuildInBoundsGEP2(lmb, type, src, path1, 2, "");
+    TypeRef u64 = LLVMInt64TypeInContext(ucg.ctx);
+    Value size = LLVMBuildLoad2(lmb, u64, src_size, "");
+    LLVMBuildStore(lmb, size, dest_size);
+    Value dest_data = LLVMBuildInBoundsGEP2(lmb, type, dest, path2, 2, "");
+    Value src_data = LLVMBuildInBoundsGEP2(lmb, type, src, path2, 2, "");
+    TypeRef ptr = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
+    Value from = LLVMBuildLoad2(lmb, ptr, src_data, "");
+    Value buff = llvm_malloc(size);
+    llvm_memcpy(buff, from, size);
+    LLVMBuildStore(lmb, buff, dest_data);
+    inst->elem = LLVMBuildLoad2(lmb, type, dest, "");
+}
+
+void llvm_any(Ucg *inst) {
+    bool is_copy = inst->value && strcmp2(inst->value, "Any");
+    if (is_copy) {
+        llvm_any_copy(inst);
+        return;
+    }
+    Builder lmb = ucg.builder;
+    Ucg *any = find_struct_ucg("Any");
+    TypeRef type = llvm_type(any);
+    Value dest = llvm_alloc(type, "any");
+    LLVMBuildStore(lmb, LLVMConstNull(type), dest);
+    Value zero = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 0, 0);
+    Value one = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 1, 0);
+    Value two = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 2, 0);
+    Value path0[2] = { zero, zero };
+    Value path1[2] = { zero, one };
+    Value path2[2] = { zero, two };
+    Value name = LLVMBuildInBoundsGEP2(lmb, type, dest, path0, 2, "");
+    Value text = LLVMBuildGlobalStringPtr(lmb, inst->value, "");
+    llvm_set_string(name, text);
+    TypeRef item = llvm_type(inst->right);
+    Value size = LLVMSizeOf(item);
+    Value wide = LLVMBuildZExtOrBitCast(lmb, size, LLVMInt64TypeInContext(ucg.ctx), "");
+    Value at_size = LLVMBuildInBoundsGEP2(lmb, type, dest, path1, 2, "");
+    LLVMBuildStore(lmb, wide, at_size);
+    Value src = llvm_slot(llvm_value(inst->left));
+    Value buff = llvm_malloc(wide);
+    llvm_memcpy(buff, src, wide);
+    Value at_data = LLVMBuildInBoundsGEP2(lmb, type, dest, path2, 2, "");
+    LLVMBuildStore(lmb, buff, at_data);
+    inst->elem = LLVMBuildLoad2(lmb, type, dest, "");
+}
+
+void llvm_any_cast(Ucg *inst) {
+    Builder lmb = ucg.builder;
+    Context ctx = ucg.ctx;
+    Ucg *any = find_struct_ucg("Any");
+    TypeRef type = llvm_type(any);
+    Value src = llvm_slot(llvm_value(inst->left));
+    Value zero = LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0);
+    Value two = LLVMConstInt(LLVMInt32TypeInContext(ctx), 2, 0);
+    Value path0[2] = { zero, zero };
+    Value path2[2] = { zero, two };
+    Value name = LLVMBuildInBoundsGEP2(lmb, type, src, path0, 2, "");
+    Value have = llvm_string_text(name);
+    char *want_name = inst->name;
+    if (want_name == NULL)
+        want_name = "?";
+    Value want = LLVMBuildGlobalStringPtr(lmb, want_name, "");
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
+    TypeRef cmp_args[] = { text, text };
+    TypeRef cmp_type = LLVMFunctionType(LLVMInt32TypeInContext(ctx), cmp_args, 2, false);
+    Value cmp_fn = llvm_extern("strcmp", cmp_type);
+    Value args[] = { have, want };
+    Value diff = LLVMBuildCall2(lmb, cmp_type, cmp_fn, args, 2, "");
+    Value same = LLVMBuildICmp(lmb, LLVMIntEQ, diff, LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0), "");
+    Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
+    Bloc ok = LLVMAppendBasicBlockInContext(ctx, fn, "any.ok");
+    Bloc bad = LLVMAppendBasicBlockInContext(ctx, fn, "any.bad");
+    LLVMBuildCondBr(lmb, same, ok, bad);
+    LLVMPositionBuilderAtEnd(lmb, bad);
+    llvm_fail("%s as %s failed\n", have, want);
+    LLVMPositionBuilderAtEnd(lmb, ok);
+    Value data = LLVMBuildInBoundsGEP2(lmb, type, src, path2, 2, "");
+    TypeRef ptr = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
+    Value buff = LLVMBuildLoad2(lmb, ptr, data, "");
+    TypeRef to = llvm_type(inst->to_type);
+    bool is_struct = inst->to_type->type == STRUCT || inst->to_type->type == SPEC;
+    if (is_struct) {
+        Value typed = LLVMBuildBitCast(lmb, buff, LLVMPointerType(to, 0), "");
+        Value dest = llvm_alloc(to, "cast");
+        LLVMBuildStore(lmb, LLVMConstNull(to), dest);
+        bool is_str = inst->to_type->name && strcmp2(inst->to_type->name, "String");
+        if (is_str)
+            llvm_copy_string(dest, typed);
+        else {
+            Value size = LLVMSizeOf(to);
+            llvm_memcpy(dest, typed, size);
+        }
+        inst->elem = LLVMBuildLoad2(lmb, to, dest, "");
+        return;
+    }
+    Value typed = LLVMBuildBitCast(lmb, buff, LLVMPointerType(to, 0), "");
+    inst->elem = LLVMBuildLoad2(lmb, to, typed, "");
+}
+
 void llvm_cast(Ucg *inst) {
+    bool from_any = inst->value && strcmp2(inst->value, "Any");
+    if (from_any) {
+        llvm_any_cast(inst);
+        return;
+    }
     Builder lmb = ucg.builder;
     Value value = llvm_value(inst->left);
     Ucg *to = inst->to_type;
@@ -6881,6 +7308,7 @@ void llvm_compile(void) {
             break;
         }
         case CAST: llvm_cast(inst); break;
+        case ANY: llvm_any(inst); break;
         case FORMAT: llvm_format(inst); break;
         case FREE: llvm_free(inst); break;
         case ASSERT: llvm_assert(inst); break;
@@ -8162,6 +8590,11 @@ char *ucg_text(void) {
             char *from = fmt("%U", inst->left);
             char *to = fmt("%U", inst->to_type);
             fprintf(out, "t%lu = cast %s to %s\n", inst->inst_index, from, to);
+            break;
+        }
+        case ANY: {
+            char *from = fmt("%U", inst->left);
+            fprintf(out, "t%lu = any %s\n", inst->inst_index, from);
             break;
         }
         case ASSIGN: {

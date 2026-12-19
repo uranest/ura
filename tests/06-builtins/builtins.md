@@ -57,6 +57,8 @@
 - 053 — assert: a false check can print a message
 - 054 — assert: the condition must be a bool
 - 055 — assert: the message must be a string
+- 056 — pack: `...args` holds mixed extras as `Any`
+- 057 — pack: a Ura fn with bare `...` is rejected
 
 ---
 
@@ -1180,6 +1182,44 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     assert(True, 1)
+    return 0
+```
+
+---
+
+## 056 — pack: `...args` holds mixed extras as `Any`
+
+```ura
+// stdout: i32 4 7
+// stdout: String 32 hi
+// expect: 0
+use "@/core"
+
+fn dump(...args):
+    for a in args:
+        io::out($"{a.type} {a.size}")
+        if a.type == typeof(i32):
+            io::out($" {a as i32}")
+        if a.type == typeof(String):
+            io::out($" {a as String}")
+        io::out("\n")
+
+fn main() i32:
+    text String = "hi"
+    dump(7, text)
+    return 0
+```
+
+---
+
+## 057 — pack: a Ura fn with bare `...` is rejected
+
+```ura
+// error: a Ura fn packs extras with '...args'
+fn dump(...):
+    return
+
+fn main() i32:
     return 0
 ```
 
