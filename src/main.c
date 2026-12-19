@@ -1267,12 +1267,16 @@ bool ura_use_path(char *name) {
     int space = ura.space;
     int first = ura.tokens_count;
     char *path = fmt("%s/%s.ura", dirname2(prev->path), name);
+    if (access(path, F_OK) != 0)
+        path = fmt("%s/%s/_.ura", dirname2(prev->path), name);
     if (strncmp2(name, "@/", 2)) {
         char *folder = name + 2;
         char *version = find_lock(name + 2);
         if (version)
             folder = fmt("%s@%s", name + 2, version);
-        path = fmt("%s/.ura/deps/%s/%s.ura", home2(), folder, name + 2);
+        path = fmt("%s/.ura/deps/%s/_.ura", home2(), folder);
+        if (access(path, F_OK) != 0)
+            path = fmt("%s/.ura/deps/%s/%s.ura", home2(), folder, name + 2);
     }
     bool ok = ura_use_file(path);
     for (int i = first; i < ura.tokens_count; i++)
@@ -1451,6 +1455,29 @@ Node *parse_type(void) {
     // fn(i32) i32 as a type (not a fn declaration)
     if (peek(0)->type == FN_DEC && peek(1)->type == LPARENT)
         return parse_fn_type(next());
+    // (&Node)[]  array of refs.  &Node[] stays a ref to Node[]
+    // (a + b) is a group, not a type: rewind and let the value parser take it
+    if (peek(0)->type == LPARENT) {
+        int at = ura.exe_pos;
+        next();
+        Node *type = parse_type();
+        bool closed = type && peek(0)->type == RPARENT;
+        if (!closed) {
+            ura.exe_pos = at;
+            return NULL;
+        }
+        next();
+        while (true) {
+            bool cond5 = peek(0)->type == LBRACK && peek(1)->type == RBRACK;
+            if (!cond5) break;
+            Node *array = new_type(ARRAY, 0, false);
+            array->token->s = next()->s;
+            array->token->e = next()->e;
+            array->data_type = type;
+            type = array;
+        }
+        return type;
+    }
     // one & only: &i32. &&i32 and & &i32 are a ref to a ref.
     bool is_and = peek(0)->type == AND && peek(1)->is_type;
     bool is_one = peek(0)->type == REF && peek(1)->is_type;
@@ -2160,6 +2187,25 @@ Node *parse_prime(void) {
             return node;
         }
         bool is_call = peek(0)->type == LPARENT && peek(0)->line == token->line;
+        // data (&Node)[] is a type, not a call
+        int look = 0;
+        int depth = 0;
+        if (is_call) {
+            while (true) {
+                Type kind = peek(look)->type;
+                bool is_open = kind == LPARENT;
+                bool is_close = kind == RPARENT;
+                bool is_end = includes(kind, LAST, NULL);
+                if (is_open) depth += 1;
+                if (is_close) depth -= 1;
+                bool done = depth == 0 || is_end;
+                if (done) break;
+                look += 1;
+            }
+            bool after = peek(look)->type == RPARENT && peek(look + 1)->type == LBRACK;
+            if (after)
+                is_call = false;
+        }
         Type before = NONE;
         if (ura.exe_pos > 1)
             before = ura.tokens[ura.exe_pos - 2]->type;
@@ -2180,7 +2226,8 @@ Node *parse_prime(void) {
         // fn(i32) i32 is a type here, not a nested fn declaration
         bool is_fn_type = peek(0)->type == FN_DEC && peek(1)->type == LPARENT;
         // a second name is a type too, known or not:  x Foo  ->  unknown type 'Foo'
-        bool is_type = find_type_at() >= 0 || peek(0)->type == ID || is_fn_type;
+        bool is_paren = peek(0)->type == LPARENT;
+        bool is_type = find_type_at() >= 0 || peek(0)->type == ID || is_fn_type || is_paren;
         bool cond3 = (is_type || is_ref) && peek(0)->line == token->line;
         if (cond3) {
             token->type = DECLARE;
@@ -2635,12 +2682,39 @@ void new_instance(Node *template, Node *args, char *suffix) {
     int space = template->children[0]->token->space;
     for (int i = 0; i < template->children_count; i++) {
         Token *src = template->children[i]->token;
+        // &T with T = &Node pastes as &Node, not &&Node
+        bool is_amp = src->type == REF && i + 1 < template->children_count;
+        if (is_amp) {
+            Token *nxt = template->children[i + 1]->token;
+            int nk = -1;
+            for (int j = 0; ; j++) {
+                bool cond4 = nxt->type == ID && j < template->params_count;
+                if (!cond4) break;
+                if (strcmp2(template->params[j]->token->name, nxt->name))
+                    nk = j;
+            }
+            bool has_arg = nk >= 0 && args->children[nk]->children_count > 0;
+            bool arg_ref = has_arg && args->children[nk]->children[0]->token->type == REF;
+            if (arg_ref)
+                continue;
+        }
         int k = -1;
         for (int j = 0; ; j++) {
             bool cond0 = src->type == ID && j < template->params_count;
             if (!cond0) break;
             if (strcmp2(template->params[j]->token->name, src->name))
                 k = j;
+        }
+        // T[] with T = &Node must paste as (&Node)[], not &Node[]
+        bool has_sub = k >= 0 && args->children[k]->children_count > 0;
+        bool sub_ref = has_sub && args->children[k]->children[0]->token->type == REF;
+        bool next_arr = i + 1 < template->children_count;
+        next_arr = next_arr && template->children[i + 1]->token->type == LBRACK;
+        bool wrap = sub_ref && next_arr;
+        if (wrap) {
+            Token *open = copy_token(src, LPARENT);
+            open->space = src->space - space;
+            append(items, open);
         }
         for (int j = 0; ; j++) {
             bool cond1 = k >= 0 && j < args->children[k]->children_count;
@@ -2650,6 +2724,11 @@ void new_instance(Node *template, Node *args, char *suffix) {
             copy->line = src->line;
             copy->space = src->space - space;
             append(items, copy);
+        }
+        if (wrap) {
+            Token *close = copy_token(src, RPARENT);
+            close->space = src->space - space;
+            append(items, close);
         }
         if (k >= 0)
             continue;
@@ -3768,6 +3847,13 @@ void convert_args(Node *node) {
             break;
         Node *type = fn->params[i]->data_type;
         arg = analyze_copy(arg, type, false);
+        // T=&Node: a name of that ref keeps the ref, it does not peel to Node
+        bool want_ref = type && type->token->type == REF;
+        bool is_name = arg->token->type == ID && arg->declared;
+        bool cond0 = want_ref && is_name && has_ref_type(arg);
+        bool same_ref = cond0 && same_type(arg->declared->value_type, type);
+        if (same_ref)
+            arg->value_type = arg->declared->value_type;
         set_literal_type(arg, type);
         arg = widen(arg, type);
         if (fits_child(type, arg->value_type, false))
@@ -4219,11 +4305,27 @@ void analyze_call(Node *node, Node *scope) {
     if (ok)
         node->value_type = node->declared->ret_type;
     // a.last() returns &i32 but is used like the i32 it points to, the same
-    // as list[i]
+    // as list[i]. Array<&Node>.last() stays &Node: T is already a ref.
     bool cond0 = ok && node->value_type;
     bool is_ref = cond0 && returns_ref(node);
     if (is_ref)
         node->value_type = node->value_type->data_type;
+    if (ok && is_method && node->children_count > 0) {
+        Node *recv = node->children[0]->value_type;
+        if (recv && recv->token->type == REF)
+            recv = recv->data_type;
+        bool has_decl = recv && recv->declared;
+        Node *push = NULL;
+        if (has_decl)
+            push = find_fn(recv->declared, NONE, "push", NULL, 0);
+        bool has_item = push && push->params_count >= 2;
+        Node *item = NULL;
+        if (has_item)
+            item = push->params[1]->data_type;
+        bool keep = item && item->token->type == REF;
+        if (keep)
+            node->value_type = item;
+    }
 }
 
 // Gives every node its type (value_type) and finds what every name points
@@ -4355,6 +4457,14 @@ void ura_analyze(Node *node) {
                 assert_error(node->left->token, msg, "return a String instead");
             }
             node->left = analyze_copy(node->left, fn->ret_type, true);
+            // T=&Node: return value keeps the ref when the fn returns that ref
+            Node *ret = fn->ret_type;
+            bool ret_ref = ret && ret->token->type == REF;
+            bool is_name = node->left->token->type == ID && node->left->declared;
+            bool cond14 = ret_ref && is_name && has_ref_type(node->left);
+            bool same_ref = cond14 && same_type(node->left->declared->value_type, ret);
+            if (same_ref)
+                node->left->value_type = node->left->declared->value_type;
             set_literal_type(node->left, fn->ret_type);
             node->left = widen(node->left, fn->ret_type);
         }
@@ -4542,15 +4652,33 @@ void ura_analyze(Node *node) {
         node->left = call;
         node->right = NULL;
         node->value_type = fn->ret_type->data_type;
+        Node *arr = type;
+        if (arr && arr->token->type == REF)
+            arr = arr->data_type;
+        bool has_decl = arr && arr->declared;
+        Node *push = NULL;
+        if (has_decl)
+            push = find_fn(arr->declared, NONE, "push", NULL, 0);
+        bool has_item = push && push->params_count >= 2;
+        if (has_item)
+            node->value_type = push->params[1]->data_type;
+        call->value_type = node->value_type;
         break;
     }
     case ADDR: {
         ura_analyze(node->left);
         if (!assert_address(node))
             break;
-        Node *ref = new_type(REF, 0, false);
-        ref->data_type = node->left->value_type;
-        node->value_type = ref;
+        // &slot when the slot is already &Node stays &Node, not &&Node
+        Node *held = node->left->value_type;
+        bool is_ref = held && held->token->type == REF;
+        if (is_ref)
+            node->value_type = held;
+        if (!is_ref) {
+            Node *ref = new_type(REF, 0, false);
+            ref->data_type = held;
+            node->value_type = ref;
+        }
         break;
     }
     case LINE_NUMBER: case FILE_NAME: case FN_NAME: {
@@ -4724,9 +4852,22 @@ void ura_analyze(Node *node) {
             char *msg = "storing $\"...\" in i8[] frees the text";
             assert_error(node->right->token, msg, "store it in a String");
         }
+        // T=&Node: a name of that ref keeps the ref, it does not peel to Node
+        bool want_ref = want && want->token->type == REF;
+        bool is_name = node->right->token->type == ID && node->right->declared;
+        bool cond11 = want_ref && is_name && has_ref_type(node->right);
+        Node *held = NULL;
+        if (cond11)
+            held = node->right->declared->value_type;
+        bool same_ref = cond11 && same_type(held, want);
+        if (same_ref)
+            node->right->value_type = held;
         // q &i32 = same(&a): the call reads as i32, q binds to its address
         bool is_ref = want && want->token->type == REF;
+        bool already = node->right->value_type != NULL;
+        already = already && node->right->value_type->token->type == REF;
         bool cond6 = is_ref && returns_ref(node->right);
+        cond6 = cond6 && !already;
         if (cond6)
             node->right = new_addr(node->right);
         bool is_struct = want && want->token->type == STRUCT;
@@ -4764,8 +4905,22 @@ void ura_analyze(Node *node) {
         if (node->next)
             ura_analyze(node->next);
         bool cond11 = node->token->is_value && assert_value_if(node);
-        if (cond11)
+        if (cond11) {
             node->value_type = branch_value(node)->value_type;
+            for (Node *branch = node; branch; branch = branch->next) {
+                Node *value = branch_value(branch);
+                bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+                gone = gone || leaves(value);
+                bool take = value && value->value_type && !gone;
+                if (!take)
+                    continue;
+                Node *copied = analyze_copy(value, node->value_type, false);
+                for (int j = 0; copied != value && j < branch->children_count; j++) {
+                    if (branch->children[j] == value)
+                        branch->children[j] = copied;
+                }
+            }
+        }
         break;
     }
     case FOR: {
@@ -4818,17 +4973,30 @@ void ura_analyze(Node *node) {
         }
         exit_scope();
         bool typed = node->token->is_value && assert_value_match(node);
-        if (typed) {
-            for (int i = 0; i < node->children_count; i++) {
-                Node *value = branch_value(node->children[i]);
-                bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
-                gone = gone || leaves(value);
-                bool has_type = value && value->value_type;
-                bool take = has_type && !gone;
-                if (take) {
-                    node->value_type = value->value_type;
-                    break;
-                }
+        for (int i = 0; typed && i < node->children_count; i++) {
+            Node *value = branch_value(node->children[i]);
+            bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+            gone = gone || leaves(value);
+            bool has_type = value && value->value_type;
+            bool take = has_type && !gone;
+            if (take) {
+                node->value_type = value->value_type;
+                break;
+            }
+        }
+        bool ready = typed && node->value_type;
+        for (int i = 0; ready && i < node->children_count; i++) {
+            Node *branch = node->children[i];
+            Node *value = branch_value(branch);
+            bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+            gone = gone || leaves(value);
+            bool take = value && value->value_type && !gone;
+            if (!take)
+                continue;
+            Node *copied = analyze_copy(value, node->value_type, false);
+            for (int j = 0; copied != value && j < branch->children_count; j++) {
+                if (branch->children[j] == value)
+                    branch->children[j] = copied;
             }
         }
         break;
@@ -4991,6 +5159,12 @@ void ura_normalize(Node *node) {
         zero_init(node->children);
         append(node->children, call);
         ura_normalize(call);
+        Node *pool = node->left;
+        bool is_call = pool && pool->token->type == FN_CALL && pool->value_type;
+        bool cond0 = is_call && !returns_ref(pool);
+        bool cond1 = cond0 && needs_clean(pool->value_type);
+        if (cond1)
+            node->left = new_hold(pool);
         break;
     }
     case ACCESS: {
@@ -5458,7 +5632,9 @@ Ucg *codegen_dest(Node *left) {
     case FN_CALL: {
         // a.last() = 9 and &a.last() take the address, not the loaded value
         ura_codegen(left);
-        return left->token->ucg->left;
+        if (left->token->ucg->type == DREF)
+            return left->token->ucg->left;
+        return left->token->ucg;
     }
     default: {
         ura_codegen(left);
@@ -5671,14 +5847,12 @@ void codegen_body(Node *node, int start) {
         is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
         is_done = is_done || leaves(child);
     }
-    if (!is_done) {
-        for (int i = node->children_count - 1; i >= start; i--) {
-            Type t = node->children[i]->token->type;
-            if (t == ALLOCATOR)
-                codegen_current_pop(ucg.alloc_gb, node->children[i]);
-            if (t == RUN)
-                codegen_current_pop(ucg.thread_gb, node->children[i]);
-        }
+    for (int i = node->children_count - 1; !is_done && i >= start; i--) {
+        Type t = node->children[i]->token->type;
+        if (t == ALLOCATOR)
+            codegen_current_pop(ucg.alloc_gb, node->children[i]);
+        if (t == RUN)
+            codegen_current_pop(ucg.thread_gb, node->children[i]);
     }
     exit_scope();
 }
@@ -5906,7 +6080,10 @@ void ura_codegen(Node *node) {
         for (int i = 0; i < node->children_count; i++)
             append(call->args, node->children[i]->token->ucg);
         node->token->ucg = call;
-        if (returns_ref(node))
+        // [] / last() return &T and read as T. T=&Node stays the pointer.
+        bool load_ref = returns_ref(node);
+        bool kept = node->value_type && node->value_type->token->type == REF;
+        if (load_ref && !kept)
             node->token->ucg = ucg_inst(DREF, NULL, call, NULL);
         break;
     }
@@ -5937,17 +6114,36 @@ void ura_codegen(Node *node) {
             break;
         }
         // x &i32 holds an address: one load gets the address, one more the i32
+        // T=&Node kept as a ref: one load is the pointer, no second load
         Ucg *value = ucg_inst(DREF, NULL, node->declared->token->ucg, NULL);
-        if (has_ref_type(node))
+        bool kept = has_ref_type(node) && node->value_type;
+        kept = kept && same_type(node->value_type, node->declared->value_type);
+        bool peel = has_ref_type(node) && !kept;
+        if (peel)
             value = ucg_inst(DREF, NULL, value, NULL);
         node->token->ucg = value;
         break;
     }
     case ACCESS: case DOT: {
-        node->token->ucg = ucg_inst(DREF, NULL, codegen_dest(node), NULL);
+        // list[i] with T=&Node: [] already yields the pointer
+        bool kept = node->token->type == ACCESS && node->right == NULL;
+        kept = kept && node->value_type && node->value_type->token->type == REF;
+        Ucg *dest = codegen_dest(node);
+        if (kept)
+            node->token->ucg = dest;
+        if (!kept)
+            node->token->ucg = ucg_inst(DREF, NULL, dest, NULL);
         break;
     }
     case ADDR: {
+        // &data[i] when the slot is already &Node: load the pointer
+        Node *held = node->left->value_type;
+        bool kept = held && held->token->type == REF;
+        if (kept) {
+            ura_codegen(node->left);
+            node->token->ucg = node->left->token->ucg;
+            break;
+        }
         Ucg *dest = codegen_dest(node->left);
         node->token->ucg = ucg_inst(ADDR, NULL, dest, NULL);
         break;
@@ -6152,7 +6348,7 @@ void ura_codegen(Node *node) {
             ura_codegen(expr);
             addr = expr->token->ucg;
         } else {
-            bool place = includes(expr->token->type, ID, DOT, ACCESS, NULL);
+            bool place = includes(expr->token->type, ID, DOT, ACCESS, HOLD, NULL);
             if (place) {
                 addr = ucg_inst(ADDR, NULL, codegen_dest(expr), NULL);
             } else {
@@ -6244,13 +6440,53 @@ void ura_codegen(Node *node) {
                 then = ucg_bloc(THEN, head);
                 then->cond = branch->cond->token->ucg;
             }
-            codegen_body(branch, 0);
-            if (result) {
-                Node *got = branch_value(branch);
-                Ucg *src = got->token->ucg;
-                if (got->token->type == HOLD)
-                    src = ucg_inst(DREF, NULL, src, NULL);
-                ucg_inst(ASSIGN, NULL, result, src);
+            if (!result)
+                codegen_body(branch, 0);
+            else {
+                enter_scope(branch);
+                int last = branch->children_count - 1;
+                while (true) {
+                    bool cond1 = last >= 0 && branch->children[last]->token->type == CLEAN;
+                    bool cond2 = cond1 && branch->children[last]->declared;
+                    if (!cond2) break;
+                    last--;
+                }
+                bool is_done = false;
+                for (int j = 0; ; j++) {
+                    bool cond3 = j <= last && !is_done;
+                    if (!cond3) break;
+                    Node *child = branch->children[j];
+                    ura_codegen(child);
+                    is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
+                    is_done = is_done || leaves(child);
+                }
+                Node *got = NULL;
+                if (last >= 0)
+                    got = branch->children[last];
+                bool give = got && got->token->ucg && !is_done;
+                if (give) {
+                    Ucg *src = got->token->ucg;
+                    if (got->token->type == HOLD)
+                        src = ucg_inst(DREF, NULL, src, NULL);
+                    ucg_inst(ASSIGN, NULL, result, src);
+                }
+                Node *moved = NULL;
+                if (got && got->token->type == HOLD)
+                    moved = got;
+                for (int j = last + 1; !is_done && j < branch->children_count; j++) {
+                    Node *child = branch->children[j];
+                    bool skip = child->token->type == CLEAN && child->declared == moved;
+                    if (!skip)
+                        ura_codegen(child);
+                }
+                for (int j = branch->children_count - 1; !is_done && j >= 0; j--) {
+                    Type t = branch->children[j]->token->type;
+                    if (t == ALLOCATOR)
+                        codegen_current_pop(ucg.alloc_gb, branch->children[j]);
+                    if (t == RUN)
+                        codegen_current_pop(ucg.thread_gb, branch->children[j]);
+                }
+                exit_scope();
             }
         }
         ucg_bloc(ENDIF, head);
@@ -6371,18 +6607,55 @@ void ura_codegen(Node *node) {
                     ucg_inst(ASSIGN, NULL, decl->token->ucg, at);
                 }
             }
-            codegen_body(branch, 0);
-            if (result) {
-                Node *got = branch_value(branch);
+            if (!result)
+                codegen_body(branch, 0);
+            else {
+                enter_scope(branch);
+                int last = branch->children_count - 1;
+                while (true) {
+                    bool cond4 = last >= 0 && branch->children[last]->token->type == CLEAN;
+                    bool cond5 = cond4 && branch->children[last]->declared;
+                    if (!cond5) break;
+                    last--;
+                }
+                bool is_done = false;
+                for (int j = 0; ; j++) {
+                    bool cond6 = j <= last && !is_done;
+                    if (!cond6) break;
+                    Node *child = branch->children[j];
+                    ura_codegen(child);
+                    is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
+                    is_done = is_done || leaves(child);
+                }
+                Node *got = NULL;
+                if (last >= 0)
+                    got = branch->children[last];
                 bool gone = got && includes(got->token->type, RETURN, BRK, CNT, DECLARE, NULL);
                 gone = gone || leaves(got);
-                bool give = got && got->token->ucg && !gone;
+                bool give = got && got->token->ucg && !gone && !is_done;
                 if (give) {
                     Ucg *src = got->token->ucg;
                     if (got->token->type == HOLD)
                         src = ucg_inst(DREF, NULL, src, NULL);
                     ucg_inst(ASSIGN, NULL, result, src);
                 }
+                Node *moved = NULL;
+                if (got && got->token->type == HOLD)
+                    moved = got;
+                for (int j = last + 1; !is_done && j < branch->children_count; j++) {
+                    Node *child = branch->children[j];
+                    bool skip = child->token->type == CLEAN && child->declared == moved;
+                    if (!skip)
+                        ura_codegen(child);
+                }
+                for (int j = branch->children_count - 1; !is_done && j >= 0; j--) {
+                    Type t = branch->children[j]->token->type;
+                    if (t == ALLOCATOR)
+                        codegen_current_pop(ucg.alloc_gb, branch->children[j]);
+                    if (t == RUN)
+                        codegen_current_pop(ucg.thread_gb, branch->children[j]);
+                }
+                exit_scope();
             }
         }
         exit_scope();
