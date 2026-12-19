@@ -861,6 +861,27 @@ void ura_assert(Node *node) {
         }
         break;
     }
+    case ASSERT: {
+        for (int i = 0; i < node->children_count; i++)
+            ura_assert(node->children[i]);
+        int count = node->children_count;
+        bool ok = count == 1 || count == 2;
+        char *msg = "'assert' takes a bool, or a bool and a message";
+        char *fix = "write it like: assert(n > 0)";
+        assert_true(ok, token, msg, fix);
+        if (!ok)
+            break;
+        assert_type(node->children[0], bool_type());
+        bool has_msg = count == 2;
+        if (has_msg) {
+            Node *note = node->children[1];
+            bool is_text = note->token->type == STRING_VALUE;
+            char *why = "the assert message is a string";
+            char *hint = "write it like: assert(n > 0, \"n is 0\")";
+            assert_true(is_text, note->token, why, hint);
+        }
+        break;
+    }
     case IF: case ELIF: case ELSE: case LOOP: case FOR: {
         if (kind == FOR)
             ura_assert(node->left);
