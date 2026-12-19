@@ -245,7 +245,9 @@ bool assert_member(Node *node) {
 
 bool assert_value(Node *value, Token *after) {
     Token *token = value->token;
+    bool is_match = token->type == MATCH && value->token->is_value;
     bool is_value = !includes(token->type, RETURN, BRK, CNT, LOOP, FOR, MATCH, NULL);
+    is_value = is_value || is_match;
     if (is_value)
         return true;
     char *text = fmt("%.*s", after->e - after->s, after->file->buff + after->s);
@@ -664,6 +666,37 @@ bool assert_value_if(Node *node) {
         bool cond0 = ok && branch != node;
         if (cond0)
             assert_type(value, branch_value(node)->value_type);
+    }
+    return ok;
+}
+
+bool assert_value_match(Node *node) {
+    bool ok = true;
+    Node *first = NULL;
+    for (int i = 0; i < node->children_count; i++) {
+        Node *branch = node->children[i];
+        Node *value = branch_value(branch);
+        bool is_decl = value && value->token->type == DECLARE;
+        if (is_decl)
+            value = NULL;
+        bool gone = value && includes(value->token->type, RETURN, BRK, CNT, NULL);
+        gone = gone || leaves(value);
+        if (gone)
+            continue;
+        if (value == NULL) {
+            assert_error(branch->token, "this branch gives no value", NULL);
+            ok = false;
+            continue;
+        }
+        if (first == NULL)
+            first = value;
+        bool cond0 = ok && first != value;
+        if (cond0)
+            assert_type(value, first->value_type);
+    }
+    if (first == NULL) {
+        assert_error(node->token, "this match gives no value", NULL);
+        return false;
     }
     return ok;
 }
