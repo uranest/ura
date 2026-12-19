@@ -15,233 +15,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Response(status i32, mime String, data String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -1002,244 +775,17 @@ fn operator=(left &Response, right &Response) void:
     return
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -2250,233 +1796,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Response(status i32, mime String, data String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -3427,244 +2746,17 @@ fn has(wire &String, part i8[]) u1:
     return t4
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -4863,233 +3955,6 @@ spec Promise<Request>(Promise<Request>.pending, Promise<Request>.ok, Promise<Req
 struct Request(method String, path String, version String, body String, socket Socket)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -5911,324 +4776,127 @@ fn Request.parse(raw String, socket Socket) Promise<Request>:
         call operator.clean(t62)
         return t56
     end
+    declare method String
+    t63 = ref line
+    t64 = load sp1
+    t65 = call String.substr(t63, 0 i32, t64)
+    method = t65
+    declare path String
+    t66 = ref rest
+    t67 = load sp2
+    t68 = call String.substr(t66, 0 i32, t67)
+    path = t68
+    declare version String
+    t69 = ref rest
+    t70 = load sp2
+    t71 = add t70, 1 i32
+    t72 = attr rest, 1 i32
+    t73 = load t72
+    t74 = load sp2
+    t75 = sub t73, t74
+    t76 = sub t75, 1 i32
+    t77 = call String.substr(t69, t71, t76)
+    version = t77
     declare body String
     declare sep i32
-    t63 = ref raw
-    t64 = array "\n\n"
-    t65 = call String.find(t63, t64)
-    sep = t65
+    t78 = ref raw
+    t79 = array "\n\n"
+    t80 = call String.find(t78, t79)
+    sep = t80
     if:
-        t66 = load sep
-        t67 = ge t66, 0 i32
-    then t67:
-        t68 = ref raw
-        t69 = load sep
-        t70 = add t69, 4 i32
-        t71 = attr raw, 1 i32
-        t72 = load t71
-        t73 = load sep
-        t74 = sub t72, t73
-        t75 = sub t74, 4 i32
-        t76 = call String.substr(t68, t70, t75)
-        t77 = ref body
-        t78 = cast t77 to &Array<char>
-        call operator.clean(t78)
-        body = t76
+        t81 = load sep
+        t82 = ge t81, 0 i32
+    then t82:
+        t83 = ref raw
+        t84 = load sep
+        t85 = add t84, 4 i32
+        t86 = attr raw, 1 i32
+        t87 = load t86
+        t88 = load sep
+        t89 = sub t87, t88
+        t90 = sub t89, 4 i32
+        t91 = call String.substr(t83, t85, t90)
+        t92 = ref body
+        t93 = cast t92 to &Array<char>
+        call operator.clean(t93)
+        body = t91
     end
     declare attr Promise<Request>
-    t79 = attr attr, 0 i32
-    t79 = 1 i32
-    t80 = attr attr, 1 i32
-    t81 = cast t80 to &Promise<Request>.ok
+    t94 = attr attr, 0 i32
+    t94 = 1 i32
+    t95 = attr attr, 1 i32
+    t96 = cast t95 to &Promise<Request>.ok
     declare attr Request
-    t82 = ref line
-    t83 = load sp1
-    t84 = call String.substr(t82, 0 i32, t83)
-    t85 = attr attr, 0 i32
-    t85 = t84
-    t86 = ref rest
-    t87 = load sp2
-    t88 = call String.substr(t86, 0 i32, t87)
-    t89 = attr attr, 1 i32
-    t89 = t88
-    t90 = ref rest
-    t91 = load sp2
-    t92 = add t91, 1 i32
-    t93 = attr rest, 1 i32
-    t94 = load t93
-    t95 = load sp2
-    t96 = sub t94, t95
-    t97 = sub t96, 1 i32
-    t98 = call String.substr(t90, t92, t97)
-    t99 = attr attr, 2 i32
-    t99 = t98
-    t100 = ref body
+    t97 = ref method
     declare copy String
-    t101 = ref copy
-    call operator=(t101, t100)
-    t102 = load copy
-    t103 = attr attr, 3 i32
-    t103 = t102
-    t104 = load socket
-    t105 = attr attr, 4 i32
-    t105 = t104
-    t106 = load attr
-    t107 = attr t81, 0 i32
-    t107 = t106
-    t108 = load attr
+    t98 = ref copy
+    call operator=(t98, t97)
+    t99 = load copy
+    t100 = attr attr, 0 i32
+    t100 = t99
+    t101 = ref path
+    declare copy String
+    t102 = ref copy
+    call operator=(t102, t101)
+    t103 = load copy
+    t104 = attr attr, 1 i32
+    t104 = t103
+    t105 = ref version
+    declare copy String
+    t106 = ref copy
+    call operator=(t106, t105)
+    t107 = load copy
+    t108 = attr attr, 2 i32
+    t108 = t107
     t109 = ref body
-    t110 = cast t109 to &Array<char>
-    call operator.clean(t110)
-    t111 = ref rest
-    t112 = cast t111 to &Array<char>
-    call operator.clean(t112)
-    t113 = ref line
-    t114 = cast t113 to &Array<char>
-    call operator.clean(t114)
-    t115 = ref raw
-    t116 = cast t115 to &Array<char>
-    call operator.clean(t116)
-    return t108
+    declare copy String
+    t110 = ref copy
+    call operator=(t110, t109)
+    t111 = load copy
+    t112 = attr attr, 3 i32
+    t112 = t111
+    t113 = load socket
+    t114 = attr attr, 4 i32
+    t114 = t113
+    t115 = load attr
+    t116 = attr t96, 0 i32
+    t116 = t115
+    t117 = load attr
+    t118 = ref body
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    t120 = ref version
+    t121 = cast t120 to &Array<char>
+    call operator.clean(t121)
+    t122 = ref path
+    t123 = cast t122 to &Array<char>
+    call operator.clean(t123)
+    t124 = ref method
+    t125 = cast t124 to &Array<char>
+    call operator.clean(t125)
+    t126 = ref rest
+    t127 = cast t126 to &Array<char>
+    call operator.clean(t127)
+    t128 = ref line
+    t129 = cast t128 to &Array<char>
+    call operator.clean(t129)
+    t130 = ref raw
+    t131 = cast t130 to &Array<char>
+    call operator.clean(t131)
+    return t117
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -7319,233 +5987,6 @@ spec Promise<Request>(Promise<Request>.pending, Promise<Request>.ok, Promise<Req
 struct Request(method String, path String, version String, body String, socket Socket)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -8367,324 +6808,127 @@ fn Request.parse(raw String, socket Socket) Promise<Request>:
         call operator.clean(t62)
         return t56
     end
+    declare method String
+    t63 = ref line
+    t64 = load sp1
+    t65 = call String.substr(t63, 0 i32, t64)
+    method = t65
+    declare path String
+    t66 = ref rest
+    t67 = load sp2
+    t68 = call String.substr(t66, 0 i32, t67)
+    path = t68
+    declare version String
+    t69 = ref rest
+    t70 = load sp2
+    t71 = add t70, 1 i32
+    t72 = attr rest, 1 i32
+    t73 = load t72
+    t74 = load sp2
+    t75 = sub t73, t74
+    t76 = sub t75, 1 i32
+    t77 = call String.substr(t69, t71, t76)
+    version = t77
     declare body String
     declare sep i32
-    t63 = ref raw
-    t64 = array "\n\n"
-    t65 = call String.find(t63, t64)
-    sep = t65
+    t78 = ref raw
+    t79 = array "\n\n"
+    t80 = call String.find(t78, t79)
+    sep = t80
     if:
-        t66 = load sep
-        t67 = ge t66, 0 i32
-    then t67:
-        t68 = ref raw
-        t69 = load sep
-        t70 = add t69, 4 i32
-        t71 = attr raw, 1 i32
-        t72 = load t71
-        t73 = load sep
-        t74 = sub t72, t73
-        t75 = sub t74, 4 i32
-        t76 = call String.substr(t68, t70, t75)
-        t77 = ref body
-        t78 = cast t77 to &Array<char>
-        call operator.clean(t78)
-        body = t76
+        t81 = load sep
+        t82 = ge t81, 0 i32
+    then t82:
+        t83 = ref raw
+        t84 = load sep
+        t85 = add t84, 4 i32
+        t86 = attr raw, 1 i32
+        t87 = load t86
+        t88 = load sep
+        t89 = sub t87, t88
+        t90 = sub t89, 4 i32
+        t91 = call String.substr(t83, t85, t90)
+        t92 = ref body
+        t93 = cast t92 to &Array<char>
+        call operator.clean(t93)
+        body = t91
     end
     declare attr Promise<Request>
-    t79 = attr attr, 0 i32
-    t79 = 1 i32
-    t80 = attr attr, 1 i32
-    t81 = cast t80 to &Promise<Request>.ok
+    t94 = attr attr, 0 i32
+    t94 = 1 i32
+    t95 = attr attr, 1 i32
+    t96 = cast t95 to &Promise<Request>.ok
     declare attr Request
-    t82 = ref line
-    t83 = load sp1
-    t84 = call String.substr(t82, 0 i32, t83)
-    t85 = attr attr, 0 i32
-    t85 = t84
-    t86 = ref rest
-    t87 = load sp2
-    t88 = call String.substr(t86, 0 i32, t87)
-    t89 = attr attr, 1 i32
-    t89 = t88
-    t90 = ref rest
-    t91 = load sp2
-    t92 = add t91, 1 i32
-    t93 = attr rest, 1 i32
-    t94 = load t93
-    t95 = load sp2
-    t96 = sub t94, t95
-    t97 = sub t96, 1 i32
-    t98 = call String.substr(t90, t92, t97)
-    t99 = attr attr, 2 i32
-    t99 = t98
-    t100 = ref body
+    t97 = ref method
     declare copy String
-    t101 = ref copy
-    call operator=(t101, t100)
-    t102 = load copy
-    t103 = attr attr, 3 i32
-    t103 = t102
-    t104 = load socket
-    t105 = attr attr, 4 i32
-    t105 = t104
-    t106 = load attr
-    t107 = attr t81, 0 i32
-    t107 = t106
-    t108 = load attr
+    t98 = ref copy
+    call operator=(t98, t97)
+    t99 = load copy
+    t100 = attr attr, 0 i32
+    t100 = t99
+    t101 = ref path
+    declare copy String
+    t102 = ref copy
+    call operator=(t102, t101)
+    t103 = load copy
+    t104 = attr attr, 1 i32
+    t104 = t103
+    t105 = ref version
+    declare copy String
+    t106 = ref copy
+    call operator=(t106, t105)
+    t107 = load copy
+    t108 = attr attr, 2 i32
+    t108 = t107
     t109 = ref body
-    t110 = cast t109 to &Array<char>
-    call operator.clean(t110)
-    t111 = ref rest
-    t112 = cast t111 to &Array<char>
-    call operator.clean(t112)
-    t113 = ref line
-    t114 = cast t113 to &Array<char>
-    call operator.clean(t114)
-    t115 = ref raw
-    t116 = cast t115 to &Array<char>
-    call operator.clean(t116)
-    return t108
+    declare copy String
+    t110 = ref copy
+    call operator=(t110, t109)
+    t111 = load copy
+    t112 = attr attr, 3 i32
+    t112 = t111
+    t113 = load socket
+    t114 = attr attr, 4 i32
+    t114 = t113
+    t115 = load attr
+    t116 = attr t96, 0 i32
+    t116 = t115
+    t117 = load attr
+    t118 = ref body
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    t120 = ref version
+    t121 = cast t120 to &Array<char>
+    call operator.clean(t121)
+    t122 = ref path
+    t123 = cast t122 to &Array<char>
+    call operator.clean(t123)
+    t124 = ref method
+    t125 = cast t124 to &Array<char>
+    call operator.clean(t125)
+    t126 = ref rest
+    t127 = cast t126 to &Array<char>
+    call operator.clean(t127)
+    t128 = ref line
+    t129 = cast t128 to &Array<char>
+    call operator.clean(t129)
+    t130 = ref raw
+    t131 = cast t130 to &Array<char>
+    call operator.clean(t131)
+    return t117
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -9770,233 +8014,6 @@ spec Promise<Request>(Promise<Request>.pending, Promise<Request>.ok, Promise<Req
 struct Request(method String, path String, version String, body String, socket Socket)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -10802,324 +8819,127 @@ fn Request.parse(raw String, socket Socket) Promise<Request>:
         call operator.clean(t62)
         return t56
     end
+    declare method String
+    t63 = ref line
+    t64 = load sp1
+    t65 = call String.substr(t63, 0 i32, t64)
+    method = t65
+    declare path String
+    t66 = ref rest
+    t67 = load sp2
+    t68 = call String.substr(t66, 0 i32, t67)
+    path = t68
+    declare version String
+    t69 = ref rest
+    t70 = load sp2
+    t71 = add t70, 1 i32
+    t72 = attr rest, 1 i32
+    t73 = load t72
+    t74 = load sp2
+    t75 = sub t73, t74
+    t76 = sub t75, 1 i32
+    t77 = call String.substr(t69, t71, t76)
+    version = t77
     declare body String
     declare sep i32
-    t63 = ref raw
-    t64 = array "\n\n"
-    t65 = call String.find(t63, t64)
-    sep = t65
+    t78 = ref raw
+    t79 = array "\n\n"
+    t80 = call String.find(t78, t79)
+    sep = t80
     if:
-        t66 = load sep
-        t67 = ge t66, 0 i32
-    then t67:
-        t68 = ref raw
-        t69 = load sep
-        t70 = add t69, 4 i32
-        t71 = attr raw, 1 i32
-        t72 = load t71
-        t73 = load sep
-        t74 = sub t72, t73
-        t75 = sub t74, 4 i32
-        t76 = call String.substr(t68, t70, t75)
-        t77 = ref body
-        t78 = cast t77 to &Array<char>
-        call operator.clean(t78)
-        body = t76
+        t81 = load sep
+        t82 = ge t81, 0 i32
+    then t82:
+        t83 = ref raw
+        t84 = load sep
+        t85 = add t84, 4 i32
+        t86 = attr raw, 1 i32
+        t87 = load t86
+        t88 = load sep
+        t89 = sub t87, t88
+        t90 = sub t89, 4 i32
+        t91 = call String.substr(t83, t85, t90)
+        t92 = ref body
+        t93 = cast t92 to &Array<char>
+        call operator.clean(t93)
+        body = t91
     end
     declare attr Promise<Request>
-    t79 = attr attr, 0 i32
-    t79 = 1 i32
-    t80 = attr attr, 1 i32
-    t81 = cast t80 to &Promise<Request>.ok
+    t94 = attr attr, 0 i32
+    t94 = 1 i32
+    t95 = attr attr, 1 i32
+    t96 = cast t95 to &Promise<Request>.ok
     declare attr Request
-    t82 = ref line
-    t83 = load sp1
-    t84 = call String.substr(t82, 0 i32, t83)
-    t85 = attr attr, 0 i32
-    t85 = t84
-    t86 = ref rest
-    t87 = load sp2
-    t88 = call String.substr(t86, 0 i32, t87)
-    t89 = attr attr, 1 i32
-    t89 = t88
-    t90 = ref rest
-    t91 = load sp2
-    t92 = add t91, 1 i32
-    t93 = attr rest, 1 i32
-    t94 = load t93
-    t95 = load sp2
-    t96 = sub t94, t95
-    t97 = sub t96, 1 i32
-    t98 = call String.substr(t90, t92, t97)
-    t99 = attr attr, 2 i32
-    t99 = t98
-    t100 = ref body
+    t97 = ref method
     declare copy String
-    t101 = ref copy
-    call operator=(t101, t100)
-    t102 = load copy
-    t103 = attr attr, 3 i32
-    t103 = t102
-    t104 = load socket
-    t105 = attr attr, 4 i32
-    t105 = t104
-    t106 = load attr
-    t107 = attr t81, 0 i32
-    t107 = t106
-    t108 = load attr
+    t98 = ref copy
+    call operator=(t98, t97)
+    t99 = load copy
+    t100 = attr attr, 0 i32
+    t100 = t99
+    t101 = ref path
+    declare copy String
+    t102 = ref copy
+    call operator=(t102, t101)
+    t103 = load copy
+    t104 = attr attr, 1 i32
+    t104 = t103
+    t105 = ref version
+    declare copy String
+    t106 = ref copy
+    call operator=(t106, t105)
+    t107 = load copy
+    t108 = attr attr, 2 i32
+    t108 = t107
     t109 = ref body
-    t110 = cast t109 to &Array<char>
-    call operator.clean(t110)
-    t111 = ref rest
-    t112 = cast t111 to &Array<char>
-    call operator.clean(t112)
-    t113 = ref line
-    t114 = cast t113 to &Array<char>
-    call operator.clean(t114)
-    t115 = ref raw
-    t116 = cast t115 to &Array<char>
-    call operator.clean(t116)
-    return t108
+    declare copy String
+    t110 = ref copy
+    call operator=(t110, t109)
+    t111 = load copy
+    t112 = attr attr, 3 i32
+    t112 = t111
+    t113 = load socket
+    t114 = attr attr, 4 i32
+    t114 = t113
+    t115 = load attr
+    t116 = attr t96, 0 i32
+    t116 = t115
+    t117 = load attr
+    t118 = ref body
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    t120 = ref version
+    t121 = cast t120 to &Array<char>
+    call operator.clean(t121)
+    t122 = ref path
+    t123 = cast t122 to &Array<char>
+    call operator.clean(t123)
+    t124 = ref method
+    t125 = cast t124 to &Array<char>
+    call operator.clean(t125)
+    t126 = ref rest
+    t127 = cast t126 to &Array<char>
+    call operator.clean(t127)
+    t128 = ref line
+    t129 = cast t128 to &Array<char>
+    call operator.clean(t129)
+    t130 = ref raw
+    t131 = cast t130 to &Array<char>
+    call operator.clean(t131)
+    return t117
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -12192,233 +10012,6 @@ struct Array<Route>(data Route[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Http(routes Array<Route>, server Server, ready u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -13459,244 +11052,17 @@ fn hi(req &Request) Response:
     return t4
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -15039,233 +12405,6 @@ struct Array<Route>(data Route[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Http(routes Array<Route>, server Server, ready u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -16335,244 +13474,17 @@ fn hi(req &Request) Response:
     return t4
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -17915,233 +14827,6 @@ struct Array<Route>(data Route[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Http(routes Array<Route>, server Server, ready u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -19315,244 +16000,17 @@ fn hi(req &Request) Response:
     return t4
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -20947,233 +17405,6 @@ struct Array<Route>(data Route[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Http(routes Array<Route>, server Server, ready u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -22214,244 +18445,17 @@ fn hi(req &Request) Response:
     return t4
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -23844,233 +19848,6 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Response(status i32, mime String, data String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -25013,244 +20790,17 @@ fn operator=(left &Response, right &Response) void:
     return
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -26289,233 +21839,6 @@ spec Promise<Request>(Promise<Request>.pending, Promise<Request>.ok, Promise<Req
 struct Request(method String, path String, version String, body String, socket Socket)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -27321,324 +22644,127 @@ fn Request.parse(raw String, socket Socket) Promise<Request>:
         call operator.clean(t62)
         return t56
     end
+    declare method String
+    t63 = ref line
+    t64 = load sp1
+    t65 = call String.substr(t63, 0 i32, t64)
+    method = t65
+    declare path String
+    t66 = ref rest
+    t67 = load sp2
+    t68 = call String.substr(t66, 0 i32, t67)
+    path = t68
+    declare version String
+    t69 = ref rest
+    t70 = load sp2
+    t71 = add t70, 1 i32
+    t72 = attr rest, 1 i32
+    t73 = load t72
+    t74 = load sp2
+    t75 = sub t73, t74
+    t76 = sub t75, 1 i32
+    t77 = call String.substr(t69, t71, t76)
+    version = t77
     declare body String
     declare sep i32
-    t63 = ref raw
-    t64 = array "\n\n"
-    t65 = call String.find(t63, t64)
-    sep = t65
+    t78 = ref raw
+    t79 = array "\n\n"
+    t80 = call String.find(t78, t79)
+    sep = t80
     if:
-        t66 = load sep
-        t67 = ge t66, 0 i32
-    then t67:
-        t68 = ref raw
-        t69 = load sep
-        t70 = add t69, 4 i32
-        t71 = attr raw, 1 i32
-        t72 = load t71
-        t73 = load sep
-        t74 = sub t72, t73
-        t75 = sub t74, 4 i32
-        t76 = call String.substr(t68, t70, t75)
-        t77 = ref body
-        t78 = cast t77 to &Array<char>
-        call operator.clean(t78)
-        body = t76
+        t81 = load sep
+        t82 = ge t81, 0 i32
+    then t82:
+        t83 = ref raw
+        t84 = load sep
+        t85 = add t84, 4 i32
+        t86 = attr raw, 1 i32
+        t87 = load t86
+        t88 = load sep
+        t89 = sub t87, t88
+        t90 = sub t89, 4 i32
+        t91 = call String.substr(t83, t85, t90)
+        t92 = ref body
+        t93 = cast t92 to &Array<char>
+        call operator.clean(t93)
+        body = t91
     end
     declare attr Promise<Request>
-    t79 = attr attr, 0 i32
-    t79 = 1 i32
-    t80 = attr attr, 1 i32
-    t81 = cast t80 to &Promise<Request>.ok
+    t94 = attr attr, 0 i32
+    t94 = 1 i32
+    t95 = attr attr, 1 i32
+    t96 = cast t95 to &Promise<Request>.ok
     declare attr Request
-    t82 = ref line
-    t83 = load sp1
-    t84 = call String.substr(t82, 0 i32, t83)
-    t85 = attr attr, 0 i32
-    t85 = t84
-    t86 = ref rest
-    t87 = load sp2
-    t88 = call String.substr(t86, 0 i32, t87)
-    t89 = attr attr, 1 i32
-    t89 = t88
-    t90 = ref rest
-    t91 = load sp2
-    t92 = add t91, 1 i32
-    t93 = attr rest, 1 i32
-    t94 = load t93
-    t95 = load sp2
-    t96 = sub t94, t95
-    t97 = sub t96, 1 i32
-    t98 = call String.substr(t90, t92, t97)
-    t99 = attr attr, 2 i32
-    t99 = t98
-    t100 = ref body
+    t97 = ref method
     declare copy String
-    t101 = ref copy
-    call operator=(t101, t100)
-    t102 = load copy
-    t103 = attr attr, 3 i32
-    t103 = t102
-    t104 = load socket
-    t105 = attr attr, 4 i32
-    t105 = t104
-    t106 = load attr
-    t107 = attr t81, 0 i32
-    t107 = t106
-    t108 = load attr
+    t98 = ref copy
+    call operator=(t98, t97)
+    t99 = load copy
+    t100 = attr attr, 0 i32
+    t100 = t99
+    t101 = ref path
+    declare copy String
+    t102 = ref copy
+    call operator=(t102, t101)
+    t103 = load copy
+    t104 = attr attr, 1 i32
+    t104 = t103
+    t105 = ref version
+    declare copy String
+    t106 = ref copy
+    call operator=(t106, t105)
+    t107 = load copy
+    t108 = attr attr, 2 i32
+    t108 = t107
     t109 = ref body
-    t110 = cast t109 to &Array<char>
-    call operator.clean(t110)
-    t111 = ref rest
-    t112 = cast t111 to &Array<char>
-    call operator.clean(t112)
-    t113 = ref line
-    t114 = cast t113 to &Array<char>
-    call operator.clean(t114)
-    t115 = ref raw
-    t116 = cast t115 to &Array<char>
-    call operator.clean(t116)
-    return t108
+    declare copy String
+    t110 = ref copy
+    call operator=(t110, t109)
+    t111 = load copy
+    t112 = attr attr, 3 i32
+    t112 = t111
+    t113 = load socket
+    t114 = attr attr, 4 i32
+    t114 = t113
+    t115 = load attr
+    t116 = attr t96, 0 i32
+    t116 = t115
+    t117 = load attr
+    t118 = ref body
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    t120 = ref version
+    t121 = cast t120 to &Array<char>
+    call operator.clean(t121)
+    t122 = ref path
+    t123 = cast t122 to &Array<char>
+    call operator.clean(t123)
+    t124 = ref method
+    t125 = cast t124 to &Array<char>
+    call operator.clean(t125)
+    t126 = ref rest
+    t127 = cast t126 to &Array<char>
+    call operator.clean(t127)
+    t128 = ref line
+    t129 = cast t128 to &Array<char>
+    call operator.clean(t129)
+    t130 = ref raw
+    t131 = cast t130 to &Array<char>
+    call operator.clean(t131)
+    return t117
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
@@ -28972,233 +24098,6 @@ struct Array<Route>(data Route[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Http(routes Array<Route>, server Server, ready u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-global cstd.CHAR_BIT i32
-global cstd.SCHAR_MIN i32
-global cstd.SCHAR_MAX i32
-global cstd.UCHAR_MAX i32
-global cstd.CHAR_MIN i32
-global cstd.CHAR_MAX i32
-global cstd.SHRT_MIN i32
-global cstd.SHRT_MAX i32
-global cstd.USHRT_MAX i32
-global cstd.INT_MIN i32
-global cstd.INT_MAX i32
-global cstd.UINT_MAX u32
-global cstd.LONG_MIN i64
-global cstd.LONG_MAX i64
-global cstd.ULONG_MAX u64
-global cstd.LLONG_MIN i64
-global cstd.LLONG_MAX i64
-global cstd.ULLONG_MAX u64
-global cstd.PATH_MAX i32
-global cstd.FLT_RADIX i32
-global cstd.FLT_MANT_DIG i32
-global cstd.DBL_MANT_DIG i32
-global cstd.FLT_DIG i32
-global cstd.DBL_DIG i32
-global cstd.FLT_MIN_EXP i32
-global cstd.DBL_MIN_EXP i32
-global cstd.FLT_MAX_EXP i32
-global cstd.DBL_MAX_EXP i32
-global cstd.FLT_EPSILON f32
-global cstd.DBL_EPSILON f64
-global cstd.FLT_MIN f32
-global cstd.DBL_MIN f64
-global cstd.FLT_MAX f32
-global cstd.DBL_MAX f64
-global cstd.EPERM i32
-global cstd.ENOENT i32
-global cstd.ESRCH i32
-global cstd.EINTR i32
-global cstd.EIO i32
-global cstd.ENXIO i32
-global cstd.E2BIG i32
-global cstd.ENOEXEC i32
-global cstd.EBADF i32
-global cstd.ECHILD i32
-global cstd.ENOMEM i32
-global cstd.EACCES i32
-global cstd.EFAULT i32
-global cstd.EBUSY i32
-global cstd.EEXIST i32
-global cstd.EXDEV i32
-global cstd.ENODEV i32
-global cstd.ENOTDIR i32
-global cstd.EISDIR i32
-global cstd.EINVAL i32
-global cstd.ENFILE i32
-global cstd.EMFILE i32
-global cstd.ENOTTY i32
-global cstd.EFBIG i32
-global cstd.ENOSPC i32
-global cstd.ESPIPE i32
-global cstd.EROFS i32
-global cstd.EMLINK i32
-global cstd.EPIPE i32
-global cstd.EDOM i32
-global cstd.ERANGE i32
-global cstd.EAGAIN i32
-global cstd.EDEADLK i32
-global cstd.ENAMETOOLONG i32
-global cstd.ENOSYS i32
-global cstd.ENOTEMPTY i32
-global cstd.ELOOP i32
-global cstd.EADDRINUSE i32
-global cstd.EADDRNOTAVAIL i32
-global cstd.ENETUNREACH i32
-global cstd.ECONNRESET i32
-global cstd.ETIMEDOUT i32
-global cstd.ECONNREFUSED i32
-global cstd.EHOSTUNREACH i32
-global cstd.EXIT_SUCCESS i32
-global cstd.EXIT_FAILURE i32
-global cstd.RAND_MAX i32
-global cstd.SEEK_SET i32
-global cstd.SEEK_CUR i32
-global cstd.SEEK_END i32
-global cstd.EOF i32
-global cstd.BUFSIZ i32
-global cstd.PI f64
-global cstd.E f64
-global cstd.CLOCK_REALTIME i32
-global cstd.CLOCK_MONOTONIC i32
-global cstd.LC_ALL i32
-global cstd.LC_COLLATE i32
-global cstd.LC_CTYPE i32
-global cstd.LC_MONETARY i32
-global cstd.LC_NUMERIC i32
-global cstd.LC_TIME i32
-global cstd.SIGINT i32
-global cstd.SIGILL i32
-global cstd.SIGABRT i32
-global cstd.SIGFPE i32
-global cstd.SIGSEGV i32
-global cstd.SIGTERM i32
-global cstd.SIGHUP i32
-global cstd.SIGQUIT i32
-global cstd.SIGTRAP i32
-global cstd.SIGKILL i32
-global cstd.SIGPIPE i32
-global cstd.SIGALRM i32
-global cstd.SIGBUS i32
-global cstd.SIGUSR1 i32
-global cstd.SIGUSR2 i32
-global cstd.SIGCHLD i32
-global cstd.SIGCONT i32
-global cstd.SIGSTOP i32
-global cstd.SIGTSTP i32
-global cstd.SIGWINCH i32
-global cstd.WEOF i32
-global cstd.F_OK i32
-global cstd.X_OK i32
-global cstd.W_OK i32
-global cstd.R_OK i32
-global cstd.STDIN_FILENO i32
-global cstd.STDOUT_FILENO i32
-global cstd.STDERR_FILENO i32
-global cstd.O_RDONLY i32
-global cstd.O_WRONLY i32
-global cstd.O_RDWR i32
-global cstd.O_CREAT i32
-global cstd.O_EXCL i32
-global cstd.O_TRUNC i32
-global cstd.O_APPEND i32
-global cstd.O_NONBLOCK i32
-global cstd.O_DIRECTORY i32
-global cstd.O_CLOEXEC i32
-global cstd.AT_FDCWD i32
-global cstd.F_DUPFD i32
-global cstd.F_GETFD i32
-global cstd.F_SETFD i32
-global cstd.F_GETFL i32
-global cstd.F_SETFL i32
-global cstd.FD_CLOEXEC i32
-global cstd.S_IFMT i32
-global cstd.S_IFSOCK i32
-global cstd.S_IFLNK i32
-global cstd.S_IFREG i32
-global cstd.S_IFBLK i32
-global cstd.S_IFDIR i32
-global cstd.S_IFCHR i32
-global cstd.S_IFIFO i32
-global cstd.S_IRWXU i32
-global cstd.S_IRUSR i32
-global cstd.S_IWUSR i32
-global cstd.S_IXUSR i32
-global cstd.S_IRWXG i32
-global cstd.S_IRWXO i32
-global cstd.DT_UNKNOWN u8
-global cstd.DT_FIFO u8
-global cstd.DT_CHR u8
-global cstd.DT_DIR u8
-global cstd.DT_BLK u8
-global cstd.DT_REG u8
-global cstd.DT_LNK u8
-global cstd.DT_SOCK u8
-global cstd.AF_UNSPEC i32
-global cstd.AF_UNIX i32
-global cstd.AF_INET i32
-global cstd.AF_INET6 i32
-global cstd.SOCK_STREAM i32
-global cstd.SOCK_DGRAM i32
-global cstd.SOCK_RAW i32
-global cstd.SOL_SOCKET i32
-global cstd.SO_REUSEADDR i32
-global cstd.SO_KEEPALIVE i32
-global cstd.SO_RCVTIMEO i32
-global cstd.SO_SNDTIMEO i32
-global cstd.IPPROTO_TCP i32
-global cstd.IPPROTO_UDP i32
-global cstd.SHUT_RD i32
-global cstd.SHUT_WR i32
-global cstd.SHUT_RDWR i32
-global cstd.POLLIN i16
-global cstd.POLLOUT i16
-global cstd.POLLERR i16
-global cstd.POLLHUP i16
-global cstd.POLLNVAL i16
-global cstd.INADDR_ANY u32
-global cstd.INADDR_LOOPBACK u32
-global cstd.AI_PASSIVE i32
-global cstd.AI_CANONNAME i32
-global cstd.AI_NUMERICHOST i32
-global cstd.AI_NUMERICSERV i32
-global cstd.NI_NUMERICHOST i32
-global cstd.NI_NUMERICSERV i32
-global cstd.PTHREAD_CREATE_JOINABLE i32
-global cstd.PTHREAD_CREATE_DETACHED i32
-global cstd.PTHREAD_MUTEX_NORMAL i32
-global cstd.PTHREAD_MUTEX_RECURSIVE i32
-global cstd.RTLD_LAZY i32
-global cstd.RTLD_NOW i32
-global cstd.RTLD_GLOBAL i32
-global cstd.RTLD_LOCAL i32
-global cstd.PROT_NONE i32
-global cstd.PROT_READ i32
-global cstd.PROT_WRITE i32
-global cstd.PROT_EXEC i32
-global cstd.MAP_SHARED i32
-global cstd.MAP_PRIVATE i32
-global cstd.MAP_FIXED i32
-global cstd.MAP_ANON i32
-global cstd.MAP_ANONYMOUS i32
-global cstd.WNOHANG i32
-global cstd.WUNTRACED i32
-global cstd.WCONTINUED i32
-global io.reset i8[]
-global io.bold i8[]
-global io.dim i8[]
-global io.red i8[]
-global io.green i8[]
-global io.yellow i8[]
-global io.blue i8[]
-global io.mag i8[]
-global io.cyan i8[]
-global io.white i8[]
-global THREAD_SIZE i32
-global LOCK_SIZE i32
-global WAKE_SIZE i32
-global os.argc i32
 global os.argv Array<String>
 global mime.html String
 global mime.text String
@@ -30430,244 +25329,17 @@ fn hi(req &Request) Response:
     return t4
 end
 fn main() i32:
-    cstd.CHAR_BIT = 8 i32
-    cstd.SCHAR_MIN = -128 i32
-    cstd.SCHAR_MAX = 127 i32
-    cstd.UCHAR_MAX = 255 i32
-    cstd.CHAR_MIN = -128 i32
-    cstd.CHAR_MAX = 127 i32
-    cstd.SHRT_MIN = -32768 i32
-    cstd.SHRT_MAX = 32767 i32
-    cstd.USHRT_MAX = 65535 i32
-    cstd.INT_MIN = -2147483648 i32
-    cstd.INT_MAX = 2147483647 i32
-    cstd.UINT_MAX = 4294967295 u32
-    cstd.LONG_MIN = -9223372036854775807 i64
-    cstd.LONG_MAX = 9223372036854775807 i64
-    cstd.ULONG_MAX = 18446744073709551615 u64
-    cstd.LLONG_MIN = -9223372036854775807 i64
-    cstd.LLONG_MAX = 9223372036854775807 i64
-    cstd.ULLONG_MAX = 18446744073709551615 u64
-    cstd.PATH_MAX = 4096 i32
-    cstd.FLT_RADIX = 2 i32
-    cstd.FLT_MANT_DIG = 24 i32
-    cstd.DBL_MANT_DIG = 53 i32
-    cstd.FLT_DIG = 6 i32
-    cstd.DBL_DIG = 15 i32
-    cstd.FLT_MIN_EXP = -125 i32
-    cstd.DBL_MIN_EXP = -1021 i32
-    cstd.FLT_MAX_EXP = 128 i32
-    cstd.DBL_MAX_EXP = 1024 i32
-    cstd.FLT_EPSILON = 1.1920928955078125e-07 f32
-    cstd.DBL_EPSILON = 2.2204460492503131e-16 f64
-    cstd.FLT_MIN = 1.1754943508222875e-38 f32
-    cstd.DBL_MIN = 2.2250738585072014e-308 f64
-    cstd.FLT_MAX = 3.4028234663852886e+38 f32
-    cstd.DBL_MAX = 1.7976931348623157e+308 f64
-    cstd.EPERM = 1 i32
-    cstd.ENOENT = 2 i32
-    cstd.ESRCH = 3 i32
-    cstd.EINTR = 4 i32
-    cstd.EIO = 5 i32
-    cstd.ENXIO = 6 i32
-    cstd.E2BIG = 7 i32
-    cstd.ENOEXEC = 8 i32
-    cstd.EBADF = 9 i32
-    cstd.ECHILD = 10 i32
-    cstd.ENOMEM = 12 i32
-    cstd.EACCES = 13 i32
-    cstd.EFAULT = 14 i32
-    cstd.EBUSY = 16 i32
-    cstd.EEXIST = 17 i32
-    cstd.EXDEV = 18 i32
-    cstd.ENODEV = 19 i32
-    cstd.ENOTDIR = 20 i32
-    cstd.EISDIR = 21 i32
-    cstd.EINVAL = 22 i32
-    cstd.ENFILE = 23 i32
-    cstd.EMFILE = 24 i32
-    cstd.ENOTTY = 25 i32
-    cstd.EFBIG = 27 i32
-    cstd.ENOSPC = 28 i32
-    cstd.ESPIPE = 29 i32
-    cstd.EROFS = 30 i32
-    cstd.EMLINK = 31 i32
-    cstd.EPIPE = 32 i32
-    cstd.EDOM = 33 i32
-    cstd.ERANGE = 34 i32
-    cstd.EAGAIN = 11 i32
-    cstd.EDEADLK = 35 i32
-    cstd.ENAMETOOLONG = 36 i32
-    cstd.ENOSYS = 38 i32
-    cstd.ENOTEMPTY = 39 i32
-    cstd.ELOOP = 40 i32
-    cstd.EADDRINUSE = 98 i32
-    cstd.EADDRNOTAVAIL = 99 i32
-    cstd.ENETUNREACH = 101 i32
-    cstd.ECONNRESET = 104 i32
-    cstd.ETIMEDOUT = 110 i32
-    cstd.ECONNREFUSED = 111 i32
-    cstd.EHOSTUNREACH = 113 i32
-    cstd.EXIT_SUCCESS = 0 i32
-    cstd.EXIT_FAILURE = 1 i32
-    cstd.RAND_MAX = 2147483647 i32
-    cstd.SEEK_SET = 0 i32
-    cstd.SEEK_CUR = 1 i32
-    cstd.SEEK_END = 2 i32
-    cstd.EOF = -1 i32
-    cstd.BUFSIZ = 8192 i32
-    cstd.PI = 3.14159265358979323846 f64
-    cstd.E = 2.71828182845904523536 f64
-    cstd.CLOCK_REALTIME = 0 i32
-    cstd.CLOCK_MONOTONIC = 1 i32
-    cstd.LC_ALL = 0 i32
-    cstd.LC_COLLATE = 1 i32
-    cstd.LC_CTYPE = 2 i32
-    cstd.LC_MONETARY = 3 i32
-    cstd.LC_NUMERIC = 4 i32
-    cstd.LC_TIME = 5 i32
-    cstd.SIGINT = 2 i32
-    cstd.SIGILL = 4 i32
-    cstd.SIGABRT = 6 i32
-    cstd.SIGFPE = 8 i32
-    cstd.SIGSEGV = 11 i32
-    cstd.SIGTERM = 15 i32
-    cstd.SIGHUP = 1 i32
-    cstd.SIGQUIT = 3 i32
-    cstd.SIGTRAP = 5 i32
-    cstd.SIGKILL = 9 i32
-    cstd.SIGPIPE = 13 i32
-    cstd.SIGALRM = 14 i32
-    cstd.SIGBUS = 7 i32
-    cstd.SIGUSR1 = 10 i32
-    cstd.SIGUSR2 = 12 i32
-    cstd.SIGCHLD = 17 i32
-    cstd.SIGCONT = 18 i32
-    cstd.SIGSTOP = 19 i32
-    cstd.SIGTSTP = 20 i32
-    cstd.SIGWINCH = 28 i32
-    cstd.WEOF = -1 i32
-    cstd.F_OK = 0 i32
-    cstd.X_OK = 1 i32
-    cstd.W_OK = 2 i32
-    cstd.R_OK = 4 i32
-    cstd.STDIN_FILENO = 0 i32
-    cstd.STDOUT_FILENO = 1 i32
-    cstd.STDERR_FILENO = 2 i32
-    cstd.O_RDONLY = 0 i32
-    cstd.O_WRONLY = 1 i32
-    cstd.O_RDWR = 2 i32
-    cstd.O_CREAT = 64 i32
-    cstd.O_EXCL = 128 i32
-    cstd.O_TRUNC = 512 i32
-    cstd.O_APPEND = 1024 i32
-    cstd.O_NONBLOCK = 2048 i32
-    cstd.O_DIRECTORY = 65536 i32
-    cstd.O_CLOEXEC = 524288 i32
-    cstd.AT_FDCWD = -100 i32
-    cstd.F_DUPFD = 0 i32
-    cstd.F_GETFD = 1 i32
-    cstd.F_SETFD = 2 i32
-    cstd.F_GETFL = 3 i32
-    cstd.F_SETFL = 4 i32
-    cstd.FD_CLOEXEC = 1 i32
-    cstd.S_IFMT = 61440 i32
-    cstd.S_IFSOCK = 49152 i32
-    cstd.S_IFLNK = 40960 i32
-    cstd.S_IFREG = 32768 i32
-    cstd.S_IFBLK = 24576 i32
-    cstd.S_IFDIR = 16384 i32
-    cstd.S_IFCHR = 8192 i32
-    cstd.S_IFIFO = 4096 i32
-    cstd.S_IRWXU = 448 i32
-    cstd.S_IRUSR = 256 i32
-    cstd.S_IWUSR = 128 i32
-    cstd.S_IXUSR = 64 i32
-    cstd.S_IRWXG = 56 i32
-    cstd.S_IRWXO = 7 i32
-    cstd.DT_UNKNOWN = 0 u8
-    cstd.DT_FIFO = 1 u8
-    cstd.DT_CHR = 2 u8
-    cstd.DT_DIR = 4 u8
-    cstd.DT_BLK = 6 u8
-    cstd.DT_REG = 8 u8
-    cstd.DT_LNK = 10 u8
-    cstd.DT_SOCK = 12 u8
-    cstd.AF_UNSPEC = 0 i32
-    cstd.AF_UNIX = 1 i32
-    cstd.AF_INET = 2 i32
-    cstd.AF_INET6 = 10 i32
-    cstd.SOCK_STREAM = 1 i32
-    cstd.SOCK_DGRAM = 2 i32
-    cstd.SOCK_RAW = 3 i32
-    cstd.SOL_SOCKET = 1 i32
-    cstd.SO_REUSEADDR = 2 i32
-    cstd.SO_KEEPALIVE = 9 i32
-    cstd.SO_RCVTIMEO = 20 i32
-    cstd.SO_SNDTIMEO = 21 i32
-    cstd.IPPROTO_TCP = 6 i32
-    cstd.IPPROTO_UDP = 17 i32
-    cstd.SHUT_RD = 0 i32
-    cstd.SHUT_WR = 1 i32
-    cstd.SHUT_RDWR = 2 i32
-    cstd.POLLIN = 1 i16
-    cstd.POLLOUT = 4 i16
-    cstd.POLLERR = 8 i16
-    cstd.POLLHUP = 16 i16
-    cstd.POLLNVAL = 32 i16
-    cstd.INADDR_ANY = 0 u32
-    cstd.INADDR_LOOPBACK = 2130706433 u32
-    cstd.AI_PASSIVE = 1 i32
-    cstd.AI_CANONNAME = 2 i32
-    cstd.AI_NUMERICHOST = 4 i32
-    cstd.AI_NUMERICSERV = 1024 i32
-    cstd.NI_NUMERICHOST = 1 i32
-    cstd.NI_NUMERICSERV = 2 i32
-    cstd.PTHREAD_CREATE_JOINABLE = 0 i32
-    cstd.PTHREAD_CREATE_DETACHED = 1 i32
-    cstd.PTHREAD_MUTEX_NORMAL = 0 i32
-    cstd.PTHREAD_MUTEX_RECURSIVE = 1 i32
-    cstd.RTLD_LAZY = 1 i32
-    cstd.RTLD_NOW = 2 i32
-    cstd.RTLD_GLOBAL = 256 i32
-    cstd.RTLD_LOCAL = 0 i32
-    cstd.PROT_NONE = 0 i32
-    cstd.PROT_READ = 1 i32
-    cstd.PROT_WRITE = 2 i32
-    cstd.PROT_EXEC = 4 i32
-    cstd.MAP_SHARED = 1 i32
-    cstd.MAP_PRIVATE = 2 i32
-    cstd.MAP_FIXED = 16 i32
-    cstd.MAP_ANON = 32 i32
-    cstd.MAP_ANONYMOUS = 32 i32
-    cstd.WNOHANG = 1 i32
-    cstd.WUNTRACED = 2 i32
-    cstd.WCONTINUED = 8 i32
     t0 = array "[0m"
-    io.reset = t0
     t1 = array "[1m"
-    io.bold = t1
     t2 = array "[2m"
-    io.dim = t2
     t3 = array "[31m"
-    io.red = t3
     t4 = array "[32m"
-    io.green = t4
     t5 = array "[33m"
-    io.yellow = t5
     t6 = array "[34m"
-    io.blue = t6
     t7 = array "[35m"
-    io.mag = t7
     t8 = array "[36m"
-    io.cyan = t8
     t9 = array "[37m"
-    io.white = t9
-    THREAD_SIZE = 8 i32
-    LOCK_SIZE = 40 i32
-    WAKE_SIZE = 48 i32
     t10 = load ura.argc
-    os.argc = t10
     t11 = call os.args()
     os.argv = t11
     t12 = array "text/html; charset=utf-8"
