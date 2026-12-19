@@ -59,6 +59,9 @@
 - 055 — assert: the message must be a string
 - 056 — pack: `...args` holds mixed extras as `Any`
 - 057 — pack: a Ura fn with bare `...` is rejected
+- 058 — io: debug info warn and error print a tag
+- 059 — io: fatal prints and exits 1
+- 060 — io: fatal can take an exit code
 
 ---
 
@@ -1093,11 +1096,9 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    io::out("name? ")
-    name String = io::input()
+    name String = io::input("name? ")
     io::out($"hello {name}\n")
-    io::out("age? ")
-    age String = io::input()
+    age String = io::input("age? ")
     io::out($"you said {age}\n")
     return 0
 ```
@@ -1113,8 +1114,7 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    io::out("name? ")
-    name String = io::input()
+    name String = io::input("name? ")
     io::out($"hello {name}\n")
     io::err("this goes to stderr\n")
     io::out($"3 letters? no, {name.len()}\n")
@@ -1220,6 +1220,49 @@ fn dump(...):
     return
 
 fn main() i32:
+    return 0
+```
+
+---
+
+## 058 — io: debug info warn and error print a tag
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+fn main() i32:
+    io::debug("lex")
+    io::info("ready")
+    io::warn("slow")
+    io::error("skip")
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 059 — io: fatal prints and exits 1
+
+```ura
+// leaks: ok
+// expect: 1
+use "@/core"
+fn main() i32:
+    io::fatal("no file")
+    return 0
+```
+
+---
+
+## 060 — io: fatal can take an exit code
+
+```ura
+// leaks: ok
+// expect: 2
+use "@/core"
+fn main() i32:
+    io::fatal("no file", 2)
     return 0
 ```
 
