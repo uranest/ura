@@ -1,0 +1,25 @@
+use "@/core"
+use "@/http"
+
+fn echo(req &Request) Response:
+    match req.json():
+        case fail(e):
+            return Response::status(HttpStatus::badRequest).text(e)
+        case pending():
+            return Response::status(HttpStatus::internalError).text("pending\n")
+        case ok(doc):
+            out Json = Json::object()
+            out.put("seen", Json::text(doc.field("name").asText()))
+            return Response::status(HttpStatus::ok).json(out)
+
+fn main() i32:
+    app Http
+    app.post("/echo", echo)
+    match app.listen(18081):
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case pending():
+            return 1
+        case ok(_):
+    return 0

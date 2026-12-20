@@ -15,6 +15,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -980,6 +982,8 @@ fn Query.create_sql(self &Query) String:
     return t17
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -993,93 +997,96 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare q Query
     declare attr Query
-    t12 = array "select"
+    t15 = array "select"
     declare copy String
-    t13 = ref copy
-    call operator=(t13, t12)
-    t14 = load copy
-    t15 = attr attr, 0 i32
-    t15 = t14
-    t16 = array "slots"
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = attr attr, 0 i32
+    t18 = t17
+    t19 = array "slots"
     declare copy String
-    t17 = ref copy
-    call operator=(t17, t16)
-    t18 = load copy
-    t19 = attr attr, 1 i32
-    t19 = t18
-    t20 = array "id, label"
+    t20 = ref copy
+    call operator=(t20, t19)
+    t21 = load copy
+    t22 = attr attr, 1 i32
+    t22 = t21
+    t23 = array "id, label"
     declare copy String
-    t21 = ref copy
-    call operator=(t21, t20)
-    t22 = load copy
-    t23 = attr attr, 2 i32
-    t23 = t22
-    t24 = array "taken = 0"
+    t24 = ref copy
+    call operator=(t24, t23)
+    t25 = load copy
+    t26 = attr attr, 2 i32
+    t26 = t25
+    t27 = array "taken = 0"
     declare copy String
-    t25 = ref copy
-    call operator=(t25, t24)
-    t26 = load copy
-    t27 = attr attr, 3 i32
-    t27 = t26
-    t28 = array "id"
+    t28 = ref copy
+    call operator=(t28, t27)
+    t29 = load copy
+    t30 = attr attr, 3 i32
+    t30 = t29
+    t31 = array "id"
     declare copy String
-    t29 = ref copy
-    call operator=(t29, t28)
-    t30 = load copy
-    t31 = attr attr, 6 i32
-    t31 = t30
-    t32 = load attr
-    q = t32
-    t33 = array ""
-    t34 = ref q
-    t35 = call Query.sql(t34)
+    t32 = ref copy
+    call operator=(t32, t31)
+    t33 = load copy
+    t34 = attr attr, 6 i32
+    t34 = t33
+    t35 = load attr
+    q = t35
+    t36 = array ""
+    t37 = ref q
+    t38 = call Query.sql(t37)
     declare sql.value String
-    sql.value = t35
-    t36 = ref sql.value
-    t37 = call operator$(t36)
-    t38 = array "\n"
-    t39 = format "%s%s%s", t33, t37, t38
-    call io.out(t39)
-    free t39
-    t40 = ref sql.value
-    t41 = cast t40 to &Array<char>
-    call operator.clean(t41)
-    t42 = attr q, 7 i32
-    t43 = ref t42
+    sql.value = t38
+    t39 = ref sql.value
+    t40 = call operator$(t39)
+    t41 = array "\n"
+    t42 = format "%s%s%s", t36, t40, t41
+    call io.out(t42)
+    free t42
+    t43 = ref sql.value
     t44 = cast t43 to &Array<char>
     call operator.clean(t44)
-    t45 = attr q, 6 i32
+    t45 = attr q, 7 i32
     t46 = ref t45
     t47 = cast t46 to &Array<char>
     call operator.clean(t47)
-    t48 = attr q, 5 i32
+    t48 = attr q, 6 i32
     t49 = ref t48
     t50 = cast t49 to &Array<char>
     call operator.clean(t50)
-    t51 = attr q, 4 i32
+    t51 = attr q, 5 i32
     t52 = ref t51
     t53 = cast t52 to &Array<char>
     call operator.clean(t53)
-    t54 = attr q, 3 i32
+    t54 = attr q, 4 i32
     t55 = ref t54
     t56 = cast t55 to &Array<char>
     call operator.clean(t56)
-    t57 = attr q, 2 i32
+    t57 = attr q, 3 i32
     t58 = ref t57
     t59 = cast t58 to &Array<char>
     call operator.clean(t59)
-    t60 = attr q, 1 i32
+    t60 = attr q, 2 i32
     t61 = ref t60
     t62 = cast t61 to &Array<char>
     call operator.clean(t62)
-    t63 = attr q, 0 i32
+    t63 = attr q, 1 i32
     t64 = ref t63
     t65 = cast t64 to &Array<char>
     call operator.clean(t65)
-    t66 = ref os.argv
-    call operator.clean(t66)
+    t66 = attr q, 0 i32
+    t67 = ref t66
+    t68 = cast t67 to &Array<char>
+    call operator.clean(t68)
+    t69 = ref os.argv
+    call operator.clean(t69)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -1939,6 +1946,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -2904,6 +2913,8 @@ fn Query.create_sql(self &Query) String:
     return t17
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -2917,306 +2928,309 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a Query
     declare attr Query
-    t12 = array "insert"
+    t15 = array "insert"
     declare copy String
-    t13 = ref copy
-    call operator=(t13, t12)
-    t14 = load copy
-    t15 = attr attr, 0 i32
-    t15 = t14
-    t16 = array "t"
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = attr attr, 0 i32
+    t18 = t17
+    t19 = array "t"
     declare copy String
-    t17 = ref copy
-    call operator=(t17, t16)
-    t18 = load copy
-    t19 = attr attr, 1 i32
-    t19 = t18
-    t20 = array "a, b"
+    t20 = ref copy
+    call operator=(t20, t19)
+    t21 = load copy
+    t22 = attr attr, 1 i32
+    t22 = t21
+    t23 = array "a, b"
     declare copy String
-    t21 = ref copy
-    call operator=(t21, t20)
-    t22 = load copy
-    t23 = attr attr, 2 i32
-    t23 = t22
-    t24 = array "(1, 2)"
+    t24 = ref copy
+    call operator=(t24, t23)
+    t25 = load copy
+    t26 = attr attr, 2 i32
+    t26 = t25
+    t27 = array "(1, 2)"
     declare copy String
-    t25 = ref copy
-    call operator=(t25, t24)
-    t26 = load copy
-    t27 = attr attr, 4 i32
-    t27 = t26
-    t28 = load attr
-    a = t28
-    t29 = array ""
-    t30 = ref a
-    t31 = call Query.sql(t30)
+    t28 = ref copy
+    call operator=(t28, t27)
+    t29 = load copy
+    t30 = attr attr, 4 i32
+    t30 = t29
+    t31 = load attr
+    a = t31
+    t32 = array ""
+    t33 = ref a
+    t34 = call Query.sql(t33)
     declare sql.value String
-    sql.value = t31
-    t32 = ref sql.value
-    t33 = call operator$(t32)
-    t34 = array "\n"
-    t35 = format "%s%s%s", t29, t33, t34
-    call io.out(t35)
-    free t35
-    t36 = ref sql.value
-    t37 = cast t36 to &Array<char>
-    call operator.clean(t37)
+    sql.value = t34
+    t35 = ref sql.value
+    t36 = call operator$(t35)
+    t37 = array "\n"
+    t38 = format "%s%s%s", t32, t36, t37
+    call io.out(t38)
+    free t38
+    t39 = ref sql.value
+    t40 = cast t39 to &Array<char>
+    call operator.clean(t40)
     declare b Query
     declare attr Query
-    t38 = array "update"
+    t41 = array "update"
     declare copy String
-    t39 = ref copy
-    call operator=(t39, t38)
-    t40 = load copy
-    t41 = attr attr, 0 i32
-    t41 = t40
-    t42 = array "t"
+    t42 = ref copy
+    call operator=(t42, t41)
+    t43 = load copy
+    t44 = attr attr, 0 i32
+    t44 = t43
+    t45 = array "t"
     declare copy String
-    t43 = ref copy
-    call operator=(t43, t42)
-    t44 = load copy
-    t45 = attr attr, 1 i32
-    t45 = t44
-    t46 = array "b = 9"
+    t46 = ref copy
+    call operator=(t46, t45)
+    t47 = load copy
+    t48 = attr attr, 1 i32
+    t48 = t47
+    t49 = array "b = 9"
     declare copy String
-    t47 = ref copy
-    call operator=(t47, t46)
-    t48 = load copy
-    t49 = attr attr, 5 i32
-    t49 = t48
-    t50 = array "a = 1"
+    t50 = ref copy
+    call operator=(t50, t49)
+    t51 = load copy
+    t52 = attr attr, 5 i32
+    t52 = t51
+    t53 = array "a = 1"
     declare copy String
-    t51 = ref copy
-    call operator=(t51, t50)
-    t52 = load copy
-    t53 = attr attr, 3 i32
-    t53 = t52
-    t54 = load attr
-    b = t54
-    t55 = array ""
-    t56 = ref b
-    t57 = call Query.sql(t56)
+    t54 = ref copy
+    call operator=(t54, t53)
+    t55 = load copy
+    t56 = attr attr, 3 i32
+    t56 = t55
+    t57 = load attr
+    b = t57
+    t58 = array ""
+    t59 = ref b
+    t60 = call Query.sql(t59)
     declare sql.value String
-    sql.value = t57
-    t58 = ref sql.value
-    t59 = call operator$(t58)
-    t60 = array "\n"
-    t61 = format "%s%s%s", t55, t59, t60
-    call io.out(t61)
-    free t61
-    t62 = ref sql.value
-    t63 = cast t62 to &Array<char>
-    call operator.clean(t63)
+    sql.value = t60
+    t61 = ref sql.value
+    t62 = call operator$(t61)
+    t63 = array "\n"
+    t64 = format "%s%s%s", t58, t62, t63
+    call io.out(t64)
+    free t64
+    t65 = ref sql.value
+    t66 = cast t65 to &Array<char>
+    call operator.clean(t66)
     declare c Query
     declare attr Query
-    t64 = array "delete"
+    t67 = array "delete"
     declare copy String
-    t65 = ref copy
-    call operator=(t65, t64)
-    t66 = load copy
-    t67 = attr attr, 0 i32
-    t67 = t66
-    t68 = array "t"
+    t68 = ref copy
+    call operator=(t68, t67)
+    t69 = load copy
+    t70 = attr attr, 0 i32
+    t70 = t69
+    t71 = array "t"
     declare copy String
-    t69 = ref copy
-    call operator=(t69, t68)
-    t70 = load copy
-    t71 = attr attr, 1 i32
-    t71 = t70
-    t72 = array "a = 1"
+    t72 = ref copy
+    call operator=(t72, t71)
+    t73 = load copy
+    t74 = attr attr, 1 i32
+    t74 = t73
+    t75 = array "a = 1"
     declare copy String
-    t73 = ref copy
-    call operator=(t73, t72)
-    t74 = load copy
-    t75 = attr attr, 3 i32
-    t75 = t74
-    t76 = load attr
-    c = t76
-    t77 = array ""
-    t78 = ref c
-    t79 = call Query.sql(t78)
+    t76 = ref copy
+    call operator=(t76, t75)
+    t77 = load copy
+    t78 = attr attr, 3 i32
+    t78 = t77
+    t79 = load attr
+    c = t79
+    t80 = array ""
+    t81 = ref c
+    t82 = call Query.sql(t81)
     declare sql.value String
-    sql.value = t79
-    t80 = ref sql.value
-    t81 = call operator$(t80)
-    t82 = array "\n"
-    t83 = format "%s%s%s", t77, t81, t82
-    call io.out(t83)
-    free t83
-    t84 = ref sql.value
-    t85 = cast t84 to &Array<char>
-    call operator.clean(t85)
+    sql.value = t82
+    t83 = ref sql.value
+    t84 = call operator$(t83)
+    t85 = array "\n"
+    t86 = format "%s%s%s", t80, t84, t85
+    call io.out(t86)
+    free t86
+    t87 = ref sql.value
+    t88 = cast t87 to &Array<char>
+    call operator.clean(t88)
     declare d Query
     declare attr Query
-    t86 = array "create"
+    t89 = array "create"
     declare copy String
-    t87 = ref copy
-    call operator=(t87, t86)
-    t88 = load copy
-    t89 = attr attr, 0 i32
-    t89 = t88
-    t90 = array "t"
+    t90 = ref copy
+    call operator=(t90, t89)
+    t91 = load copy
+    t92 = attr attr, 0 i32
+    t92 = t91
+    t93 = array "t"
     declare copy String
-    t91 = ref copy
-    call operator=(t91, t90)
-    t92 = load copy
-    t93 = attr attr, 1 i32
-    t93 = t92
-    t94 = array "a integer, b integer"
+    t94 = ref copy
+    call operator=(t94, t93)
+    t95 = load copy
+    t96 = attr attr, 1 i32
+    t96 = t95
+    t97 = array "a integer, b integer"
     declare copy String
-    t95 = ref copy
-    call operator=(t95, t94)
-    t96 = load copy
-    t97 = attr attr, 7 i32
-    t97 = t96
-    t98 = load attr
-    d = t98
-    t99 = array ""
-    t100 = ref d
-    t101 = call Query.sql(t100)
+    t98 = ref copy
+    call operator=(t98, t97)
+    t99 = load copy
+    t100 = attr attr, 7 i32
+    t100 = t99
+    t101 = load attr
+    d = t101
+    t102 = array ""
+    t103 = ref d
+    t104 = call Query.sql(t103)
     declare sql.value String
-    sql.value = t101
-    t102 = ref sql.value
-    t103 = call operator$(t102)
-    t104 = array "\n"
-    t105 = format "%s%s%s", t99, t103, t104
-    call io.out(t105)
-    free t105
-    t106 = ref sql.value
-    t107 = cast t106 to &Array<char>
-    call operator.clean(t107)
-    t108 = attr d, 7 i32
-    t109 = ref t108
+    sql.value = t104
+    t105 = ref sql.value
+    t106 = call operator$(t105)
+    t107 = array "\n"
+    t108 = format "%s%s%s", t102, t106, t107
+    call io.out(t108)
+    free t108
+    t109 = ref sql.value
     t110 = cast t109 to &Array<char>
     call operator.clean(t110)
-    t111 = attr d, 6 i32
+    t111 = attr d, 7 i32
     t112 = ref t111
     t113 = cast t112 to &Array<char>
     call operator.clean(t113)
-    t114 = attr d, 5 i32
+    t114 = attr d, 6 i32
     t115 = ref t114
     t116 = cast t115 to &Array<char>
     call operator.clean(t116)
-    t117 = attr d, 4 i32
+    t117 = attr d, 5 i32
     t118 = ref t117
     t119 = cast t118 to &Array<char>
     call operator.clean(t119)
-    t120 = attr d, 3 i32
+    t120 = attr d, 4 i32
     t121 = ref t120
     t122 = cast t121 to &Array<char>
     call operator.clean(t122)
-    t123 = attr d, 2 i32
+    t123 = attr d, 3 i32
     t124 = ref t123
     t125 = cast t124 to &Array<char>
     call operator.clean(t125)
-    t126 = attr d, 1 i32
+    t126 = attr d, 2 i32
     t127 = ref t126
     t128 = cast t127 to &Array<char>
     call operator.clean(t128)
-    t129 = attr d, 0 i32
+    t129 = attr d, 1 i32
     t130 = ref t129
     t131 = cast t130 to &Array<char>
     call operator.clean(t131)
-    t132 = attr c, 7 i32
+    t132 = attr d, 0 i32
     t133 = ref t132
     t134 = cast t133 to &Array<char>
     call operator.clean(t134)
-    t135 = attr c, 6 i32
+    t135 = attr c, 7 i32
     t136 = ref t135
     t137 = cast t136 to &Array<char>
     call operator.clean(t137)
-    t138 = attr c, 5 i32
+    t138 = attr c, 6 i32
     t139 = ref t138
     t140 = cast t139 to &Array<char>
     call operator.clean(t140)
-    t141 = attr c, 4 i32
+    t141 = attr c, 5 i32
     t142 = ref t141
     t143 = cast t142 to &Array<char>
     call operator.clean(t143)
-    t144 = attr c, 3 i32
+    t144 = attr c, 4 i32
     t145 = ref t144
     t146 = cast t145 to &Array<char>
     call operator.clean(t146)
-    t147 = attr c, 2 i32
+    t147 = attr c, 3 i32
     t148 = ref t147
     t149 = cast t148 to &Array<char>
     call operator.clean(t149)
-    t150 = attr c, 1 i32
+    t150 = attr c, 2 i32
     t151 = ref t150
     t152 = cast t151 to &Array<char>
     call operator.clean(t152)
-    t153 = attr c, 0 i32
+    t153 = attr c, 1 i32
     t154 = ref t153
     t155 = cast t154 to &Array<char>
     call operator.clean(t155)
-    t156 = attr b, 7 i32
+    t156 = attr c, 0 i32
     t157 = ref t156
     t158 = cast t157 to &Array<char>
     call operator.clean(t158)
-    t159 = attr b, 6 i32
+    t159 = attr b, 7 i32
     t160 = ref t159
     t161 = cast t160 to &Array<char>
     call operator.clean(t161)
-    t162 = attr b, 5 i32
+    t162 = attr b, 6 i32
     t163 = ref t162
     t164 = cast t163 to &Array<char>
     call operator.clean(t164)
-    t165 = attr b, 4 i32
+    t165 = attr b, 5 i32
     t166 = ref t165
     t167 = cast t166 to &Array<char>
     call operator.clean(t167)
-    t168 = attr b, 3 i32
+    t168 = attr b, 4 i32
     t169 = ref t168
     t170 = cast t169 to &Array<char>
     call operator.clean(t170)
-    t171 = attr b, 2 i32
+    t171 = attr b, 3 i32
     t172 = ref t171
     t173 = cast t172 to &Array<char>
     call operator.clean(t173)
-    t174 = attr b, 1 i32
+    t174 = attr b, 2 i32
     t175 = ref t174
     t176 = cast t175 to &Array<char>
     call operator.clean(t176)
-    t177 = attr b, 0 i32
+    t177 = attr b, 1 i32
     t178 = ref t177
     t179 = cast t178 to &Array<char>
     call operator.clean(t179)
-    t180 = attr a, 7 i32
+    t180 = attr b, 0 i32
     t181 = ref t180
     t182 = cast t181 to &Array<char>
     call operator.clean(t182)
-    t183 = attr a, 6 i32
+    t183 = attr a, 7 i32
     t184 = ref t183
     t185 = cast t184 to &Array<char>
     call operator.clean(t185)
-    t186 = attr a, 5 i32
+    t186 = attr a, 6 i32
     t187 = ref t186
     t188 = cast t187 to &Array<char>
     call operator.clean(t188)
-    t189 = attr a, 4 i32
+    t189 = attr a, 5 i32
     t190 = ref t189
     t191 = cast t190 to &Array<char>
     call operator.clean(t191)
-    t192 = attr a, 3 i32
+    t192 = attr a, 4 i32
     t193 = ref t192
     t194 = cast t193 to &Array<char>
     call operator.clean(t194)
-    t195 = attr a, 2 i32
+    t195 = attr a, 3 i32
     t196 = ref t195
     t197 = cast t196 to &Array<char>
     call operator.clean(t197)
-    t198 = attr a, 1 i32
+    t198 = attr a, 2 i32
     t199 = ref t198
     t200 = cast t199 to &Array<char>
     call operator.clean(t200)
-    t201 = attr a, 0 i32
+    t201 = attr a, 1 i32
     t202 = ref t201
     t203 = cast t202 to &Array<char>
     call operator.clean(t203)
-    t204 = ref os.argv
-    call operator.clean(t204)
+    t204 = attr a, 0 i32
+    t205 = ref t204
+    t206 = cast t205 to &Array<char>
+    call operator.clean(t206)
+    t207 = ref os.argv
+    call operator.clean(t207)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -4076,6 +4090,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -5041,6 +5057,8 @@ fn Query.create_sql(self &Query) String:
     return t17
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -5054,72 +5072,75 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare q Query
     declare attr Query
-    t12 = array "select"
+    t15 = array "select"
     declare copy String
-    t13 = ref copy
-    call operator=(t13, t12)
-    t14 = load copy
-    t15 = attr attr, 0 i32
-    t15 = t14
-    t16 = array "slots"
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = attr attr, 0 i32
+    t18 = t17
+    t19 = array "slots"
     declare copy String
-    t17 = ref copy
-    call operator=(t17, t16)
-    t18 = load copy
-    t19 = attr attr, 1 i32
-    t19 = t18
-    t20 = load attr
-    q = t20
-    t21 = array ""
-    t22 = ref q
-    t23 = call Query.sql(t22)
+    t20 = ref copy
+    call operator=(t20, t19)
+    t21 = load copy
+    t22 = attr attr, 1 i32
+    t22 = t21
+    t23 = load attr
+    q = t23
+    t24 = array ""
+    t25 = ref q
+    t26 = call Query.sql(t25)
     declare sql.value String
-    sql.value = t23
-    t24 = ref sql.value
-    t25 = call operator$(t24)
-    t26 = array "\n"
-    t27 = format "%s%s%s", t21, t25, t26
-    call io.out(t27)
-    free t27
-    t28 = ref sql.value
-    t29 = cast t28 to &Array<char>
-    call operator.clean(t29)
-    t30 = attr q, 7 i32
-    t31 = ref t30
+    sql.value = t26
+    t27 = ref sql.value
+    t28 = call operator$(t27)
+    t29 = array "\n"
+    t30 = format "%s%s%s", t24, t28, t29
+    call io.out(t30)
+    free t30
+    t31 = ref sql.value
     t32 = cast t31 to &Array<char>
     call operator.clean(t32)
-    t33 = attr q, 6 i32
+    t33 = attr q, 7 i32
     t34 = ref t33
     t35 = cast t34 to &Array<char>
     call operator.clean(t35)
-    t36 = attr q, 5 i32
+    t36 = attr q, 6 i32
     t37 = ref t36
     t38 = cast t37 to &Array<char>
     call operator.clean(t38)
-    t39 = attr q, 4 i32
+    t39 = attr q, 5 i32
     t40 = ref t39
     t41 = cast t40 to &Array<char>
     call operator.clean(t41)
-    t42 = attr q, 3 i32
+    t42 = attr q, 4 i32
     t43 = ref t42
     t44 = cast t43 to &Array<char>
     call operator.clean(t44)
-    t45 = attr q, 2 i32
+    t45 = attr q, 3 i32
     t46 = ref t45
     t47 = cast t46 to &Array<char>
     call operator.clean(t47)
-    t48 = attr q, 1 i32
+    t48 = attr q, 2 i32
     t49 = ref t48
     t50 = cast t49 to &Array<char>
     call operator.clean(t50)
-    t51 = attr q, 0 i32
+    t51 = attr q, 1 i32
     t52 = ref t51
     t53 = cast t52 to &Array<char>
     call operator.clean(t53)
-    t54 = ref os.argv
-    call operator.clean(t54)
+    t54 = attr q, 0 i32
+    t55 = ref t54
+    t56 = cast t55 to &Array<char>
+    call operator.clean(t56)
+    t57 = ref os.argv
+    call operator.clean(t57)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -5979,6 +6000,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -6928,6 +6951,8 @@ fn Query.create_sql(self &Query) String:
     return t17
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -6941,72 +6966,75 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare q Query
     declare attr Query
-    t12 = array "upsert"
+    t15 = array "upsert"
     declare copy String
-    t13 = ref copy
-    call operator=(t13, t12)
-    t14 = load copy
-    t15 = attr attr, 0 i32
-    t15 = t14
-    t16 = array "t"
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = attr attr, 0 i32
+    t18 = t17
+    t19 = array "t"
     declare copy String
-    t17 = ref copy
-    call operator=(t17, t16)
-    t18 = load copy
-    t19 = attr attr, 1 i32
-    t19 = t18
-    t20 = load attr
-    q = t20
-    t21 = array ""
-    t22 = ref q
-    t23 = call Query.sql(t22)
+    t20 = ref copy
+    call operator=(t20, t19)
+    t21 = load copy
+    t22 = attr attr, 1 i32
+    t22 = t21
+    t23 = load attr
+    q = t23
+    t24 = array ""
+    t25 = ref q
+    t26 = call Query.sql(t25)
     declare sql.value String
-    sql.value = t23
-    t24 = attr sql.value, 1 i32
-    t25 = load t24
-    t26 = array "\n"
-    t27 = format "%s%d%s", t21, t25, t26
-    call io.out(t27)
-    free t27
-    t28 = ref sql.value
-    t29 = cast t28 to &Array<char>
-    call operator.clean(t29)
-    t30 = attr q, 7 i32
-    t31 = ref t30
+    sql.value = t26
+    t27 = attr sql.value, 1 i32
+    t28 = load t27
+    t29 = array "\n"
+    t30 = format "%s%d%s", t24, t28, t29
+    call io.out(t30)
+    free t30
+    t31 = ref sql.value
     t32 = cast t31 to &Array<char>
     call operator.clean(t32)
-    t33 = attr q, 6 i32
+    t33 = attr q, 7 i32
     t34 = ref t33
     t35 = cast t34 to &Array<char>
     call operator.clean(t35)
-    t36 = attr q, 5 i32
+    t36 = attr q, 6 i32
     t37 = ref t36
     t38 = cast t37 to &Array<char>
     call operator.clean(t38)
-    t39 = attr q, 4 i32
+    t39 = attr q, 5 i32
     t40 = ref t39
     t41 = cast t40 to &Array<char>
     call operator.clean(t41)
-    t42 = attr q, 3 i32
+    t42 = attr q, 4 i32
     t43 = ref t42
     t44 = cast t43 to &Array<char>
     call operator.clean(t44)
-    t45 = attr q, 2 i32
+    t45 = attr q, 3 i32
     t46 = ref t45
     t47 = cast t46 to &Array<char>
     call operator.clean(t47)
-    t48 = attr q, 1 i32
+    t48 = attr q, 2 i32
     t49 = ref t48
     t50 = cast t49 to &Array<char>
     call operator.clean(t50)
-    t51 = attr q, 0 i32
+    t51 = attr q, 1 i32
     t52 = ref t51
     t53 = cast t52 to &Array<char>
     call operator.clean(t53)
-    t54 = ref os.argv
-    call operator.clean(t54)
+    t54 = attr q, 0 i32
+    t55 = ref t54
+    t56 = cast t55 to &Array<char>
+    call operator.clean(t56)
+    t57 = ref os.argv
+    call operator.clean(t57)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -7863,14 +7891,14 @@ struct Heap(chunks Array<HeapChunk>, chunk_bytes i32, is_arena u1)
 struct Maybe<&Heap>.some(value &Heap)
 spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Promise<Sqlite>.pending()
-struct Promise<Sqlite>.ok(value Sqlite)
-struct Promise<Sqlite>.fail(text String)
-spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<i32>.pending()
 struct Promise<i32>.ok(value i32)
 struct Promise<i32>.fail(text String)
 spec Promise<i32>(Promise<i32>.pending, Promise<i32>.ok, Promise<i32>.fail)
+struct Promise<Sqlite>.pending()
+struct Promise<Sqlite>.ok(value Sqlite)
+struct Promise<Sqlite>.fail(text String)
+spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<Rows>.pending()
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
@@ -7881,6 +7909,8 @@ struct Sqlite(handle i8[])
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 global sqlite.OK i32
 global sqlite.ROW i32
@@ -10099,6 +10129,8 @@ fn Db.shutdown(self &Db) Promise<i32>:
     return t2
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -10115,495 +10147,498 @@ fn main() i32:
     sqlite.OK = 0 i32
     sqlite.ROW = 100 i32
     sqlite.DONE = 101 i32
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare db Db
-    t12 = call Db.create(0 i32)
-    db = t12
-    t13 = ref db
-    t14 = array "agg-005.db"
+    t15 = call Db.create(0 i32)
+    db = t15
+    t16 = ref db
+    t17 = array "agg-005.db"
     declare copy String
-    t15 = ref copy
-    call operator=(t15, t14)
-    t16 = load copy
-    t17 = call Db.connect(t13, t16)
+    t18 = ref copy
+    call operator=(t18, t17)
+    t19 = load copy
+    t20 = call Db.connect(t16, t19)
     declare connect.value Promise<i32>
-    connect.value = t17
-    t18 = attr connect.value, 0 i32
-    t19 = load t18
+    connect.value = t20
+    t21 = attr connect.value, 0 i32
+    t22 = load t21
     if:
-        t20 = eq t19, 2 i32
-    then t20:
-        t21 = attr connect.value, 1 i32
-        t22 = cast t21 to &Promise<i32>.fail
+        t23 = eq t22, 2 i32
+    then t23:
+        t24 = attr connect.value, 1 i32
+        t25 = cast t24 to &Promise<i32>.fail
         declare _ &String
-        t23 = attr t22, 0 i32
-        _ = t23
-        t24 = attr connect.value, 0 i32
-        t25 = load t24
+        t26 = attr t25, 0 i32
+        _ = t26
+        t27 = attr connect.value, 0 i32
+        t28 = load t27
         if:
-            t26 = eq t25, 2 i32
-        then t26:
-            t27 = attr connect.value, 1 i32
-            t28 = cast t27 to &Promise<i32>.fail
-            t29 = attr t28, 0 i32
-            t30 = ref t29
-            t31 = cast t30 to &Array<char>
-            call operator.clean(t31)
+            t29 = eq t28, 2 i32
+        then t29:
+            t30 = attr connect.value, 1 i32
+            t31 = cast t30 to &Promise<i32>.fail
+            t32 = attr t31, 0 i32
+            t33 = ref t32
+            t34 = cast t33 to &Array<char>
+            call operator.clean(t34)
         end
-        t32 = ref os.argv
-        call operator.clean(t32)
+        t35 = ref os.argv
+        call operator.clean(t35)
         return 1 i32
     elif:
-        t33 = eq t19, 0 i32
-    then t33:
-        t34 = attr connect.value, 0 i32
-        t35 = load t34
+        t36 = eq t22, 0 i32
+    then t36:
+        t37 = attr connect.value, 0 i32
+        t38 = load t37
         if:
-            t36 = eq t35, 2 i32
-        then t36:
-            t37 = attr connect.value, 1 i32
-            t38 = cast t37 to &Promise<i32>.fail
-            t39 = attr t38, 0 i32
-            t40 = ref t39
-            t41 = cast t40 to &Array<char>
-            call operator.clean(t41)
+            t39 = eq t38, 2 i32
+        then t39:
+            t40 = attr connect.value, 1 i32
+            t41 = cast t40 to &Promise<i32>.fail
+            t42 = attr t41, 0 i32
+            t43 = ref t42
+            t44 = cast t43 to &Array<char>
+            call operator.clean(t44)
         end
-        t42 = ref os.argv
-        call operator.clean(t42)
+        t45 = ref os.argv
+        call operator.clean(t45)
         return 2 i32
     elif:
-        t43 = eq t19, 1 i32
-    then t43:
-        t44 = attr connect.value, 1 i32
-        t45 = cast t44 to &Promise<i32>.ok
+        t46 = eq t22, 1 i32
+    then t46:
+        t47 = attr connect.value, 1 i32
+        t48 = cast t47 to &Promise<i32>.ok
         declare _ &i32
-        t46 = attr t45, 0 i32
-        _ = t46
+        t49 = attr t48, 0 i32
+        _ = t49
     end
-    t47 = attr connect.value, 0 i32
-    t48 = load t47
+    t50 = attr connect.value, 0 i32
+    t51 = load t50
     if:
-        t49 = eq t48, 2 i32
-    then t49:
-        t50 = attr connect.value, 1 i32
-        t51 = cast t50 to &Promise<i32>.fail
-        t52 = attr t51, 0 i32
-        t53 = ref t52
-        t54 = cast t53 to &Array<char>
-        call operator.clean(t54)
+        t52 = eq t51, 2 i32
+    then t52:
+        t53 = attr connect.value, 1 i32
+        t54 = cast t53 to &Promise<i32>.fail
+        t55 = attr t54, 0 i32
+        t56 = ref t55
+        t57 = cast t56 to &Array<char>
+        call operator.clean(t57)
     end
-    t55 = ref db
+    t58 = ref db
     declare attr Query
-    t56 = array "create"
+    t59 = array "create"
     declare copy String
-    t57 = ref copy
-    call operator=(t57, t56)
-    t58 = load copy
-    t59 = attr attr, 0 i32
-    t59 = t58
-    t60 = array "t"
+    t60 = ref copy
+    call operator=(t60, t59)
+    t61 = load copy
+    t62 = attr attr, 0 i32
+    t62 = t61
+    t63 = array "t"
     declare copy String
-    t61 = ref copy
-    call operator=(t61, t60)
-    t62 = load copy
-    t63 = attr attr, 1 i32
-    t63 = t62
-    t64 = array "id integer primary key, n integer"
+    t64 = ref copy
+    call operator=(t64, t63)
+    t65 = load copy
+    t66 = attr attr, 1 i32
+    t66 = t65
+    t67 = array "id integer primary key, n integer"
     declare copy String
-    t65 = ref copy
-    call operator=(t65, t64)
-    t66 = load copy
-    t67 = attr attr, 7 i32
-    t67 = t66
-    t68 = load attr
-    t69 = call Db.execute(t55, t68)
+    t68 = ref copy
+    call operator=(t68, t67)
+    t69 = load copy
+    t70 = attr attr, 7 i32
+    t70 = t69
+    t71 = load attr
+    t72 = call Db.execute(t58, t71)
     declare execute.value Promise<Rows>
-    execute.value = t69
-    t70 = attr execute.value, 0 i32
-    t71 = load t70
+    execute.value = t72
+    t73 = attr execute.value, 0 i32
+    t74 = load t73
     if:
-        t72 = eq t71, 2 i32
-    then t72:
-        t73 = attr execute.value, 1 i32
-        t74 = cast t73 to &Promise<Rows>.fail
+        t75 = eq t74, 2 i32
+    then t75:
+        t76 = attr execute.value, 1 i32
+        t77 = cast t76 to &Promise<Rows>.fail
         declare _ &String
-        t75 = attr t74, 0 i32
-        _ = t75
-        t76 = attr execute.value, 0 i32
-        t77 = load t76
+        t78 = attr t77, 0 i32
+        _ = t78
+        t79 = attr execute.value, 0 i32
+        t80 = load t79
         if:
-            t78 = eq t77, 1 i32
-        then t78:
-            t79 = attr execute.value, 1 i32
-            t80 = cast t79 to &Promise<Rows>.ok
-            t81 = attr t80, 0 i32
-            t82 = ref t81
-            call operator.clean(t82)
+            t81 = eq t80, 1 i32
+        then t81:
+            t82 = attr execute.value, 1 i32
+            t83 = cast t82 to &Promise<Rows>.ok
+            t84 = attr t83, 0 i32
+            t85 = ref t84
+            call operator.clean(t85)
         elif:
-            t83 = eq t77, 2 i32
-        then t83:
-            t84 = attr execute.value, 1 i32
-            t85 = cast t84 to &Promise<Rows>.fail
-            t86 = attr t85, 0 i32
-            t87 = ref t86
-            t88 = cast t87 to &Array<char>
-            call operator.clean(t88)
+            t86 = eq t80, 2 i32
+        then t86:
+            t87 = attr execute.value, 1 i32
+            t88 = cast t87 to &Promise<Rows>.fail
+            t89 = attr t88, 0 i32
+            t90 = ref t89
+            t91 = cast t90 to &Array<char>
+            call operator.clean(t91)
         end
-        t89 = ref os.argv
-        call operator.clean(t89)
+        t92 = ref os.argv
+        call operator.clean(t92)
         return 3 i32
     elif:
-        t90 = eq t71, 0 i32
-    then t90:
-        t91 = attr execute.value, 0 i32
-        t92 = load t91
+        t93 = eq t74, 0 i32
+    then t93:
+        t94 = attr execute.value, 0 i32
+        t95 = load t94
         if:
-            t93 = eq t92, 1 i32
-        then t93:
-            t94 = attr execute.value, 1 i32
-            t95 = cast t94 to &Promise<Rows>.ok
-            t96 = attr t95, 0 i32
-            t97 = ref t96
-            call operator.clean(t97)
+            t96 = eq t95, 1 i32
+        then t96:
+            t97 = attr execute.value, 1 i32
+            t98 = cast t97 to &Promise<Rows>.ok
+            t99 = attr t98, 0 i32
+            t100 = ref t99
+            call operator.clean(t100)
         elif:
-            t98 = eq t92, 2 i32
-        then t98:
-            t99 = attr execute.value, 1 i32
-            t100 = cast t99 to &Promise<Rows>.fail
-            t101 = attr t100, 0 i32
-            t102 = ref t101
-            t103 = cast t102 to &Array<char>
-            call operator.clean(t103)
+            t101 = eq t95, 2 i32
+        then t101:
+            t102 = attr execute.value, 1 i32
+            t103 = cast t102 to &Promise<Rows>.fail
+            t104 = attr t103, 0 i32
+            t105 = ref t104
+            t106 = cast t105 to &Array<char>
+            call operator.clean(t106)
         end
-        t104 = ref os.argv
-        call operator.clean(t104)
+        t107 = ref os.argv
+        call operator.clean(t107)
         return 4 i32
     elif:
-        t105 = eq t71, 1 i32
-    then t105:
-        t106 = attr execute.value, 1 i32
-        t107 = cast t106 to &Promise<Rows>.ok
+        t108 = eq t74, 1 i32
+    then t108:
+        t109 = attr execute.value, 1 i32
+        t110 = cast t109 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t108 = attr t107, 0 i32
-        _ = t108
+        t111 = attr t110, 0 i32
+        _ = t111
     end
-    t109 = attr execute.value, 0 i32
-    t110 = load t109
+    t112 = attr execute.value, 0 i32
+    t113 = load t112
     if:
-        t111 = eq t110, 1 i32
-    then t111:
-        t112 = attr execute.value, 1 i32
-        t113 = cast t112 to &Promise<Rows>.ok
-        t114 = attr t113, 0 i32
-        t115 = ref t114
-        call operator.clean(t115)
+        t114 = eq t113, 1 i32
+    then t114:
+        t115 = attr execute.value, 1 i32
+        t116 = cast t115 to &Promise<Rows>.ok
+        t117 = attr t116, 0 i32
+        t118 = ref t117
+        call operator.clean(t118)
     elif:
-        t116 = eq t110, 2 i32
-    then t116:
-        t117 = attr execute.value, 1 i32
-        t118 = cast t117 to &Promise<Rows>.fail
-        t119 = attr t118, 0 i32
-        t120 = ref t119
-        t121 = cast t120 to &Array<char>
-        call operator.clean(t121)
+        t119 = eq t113, 2 i32
+    then t119:
+        t120 = attr execute.value, 1 i32
+        t121 = cast t120 to &Promise<Rows>.fail
+        t122 = attr t121, 0 i32
+        t123 = ref t122
+        t124 = cast t123 to &Array<char>
+        call operator.clean(t124)
     end
-    t122 = ref db
+    t125 = ref db
     declare attr Query
-    t123 = array "insert"
+    t126 = array "insert"
     declare copy String
-    t124 = ref copy
-    call operator=(t124, t123)
-    t125 = load copy
-    t126 = attr attr, 0 i32
-    t126 = t125
-    t127 = array "t"
+    t127 = ref copy
+    call operator=(t127, t126)
+    t128 = load copy
+    t129 = attr attr, 0 i32
+    t129 = t128
+    t130 = array "t"
     declare copy String
-    t128 = ref copy
-    call operator=(t128, t127)
-    t129 = load copy
-    t130 = attr attr, 1 i32
-    t130 = t129
-    t131 = array "n"
+    t131 = ref copy
+    call operator=(t131, t130)
+    t132 = load copy
+    t133 = attr attr, 1 i32
+    t133 = t132
+    t134 = array "n"
     declare copy String
-    t132 = ref copy
-    call operator=(t132, t131)
-    t133 = load copy
-    t134 = attr attr, 2 i32
-    t134 = t133
-    t135 = array "(10), (20)"
+    t135 = ref copy
+    call operator=(t135, t134)
+    t136 = load copy
+    t137 = attr attr, 2 i32
+    t137 = t136
+    t138 = array "(10), (20)"
     declare copy String
-    t136 = ref copy
-    call operator=(t136, t135)
-    t137 = load copy
-    t138 = attr attr, 4 i32
-    t138 = t137
-    t139 = load attr
-    t140 = call Db.execute(t122, t139)
+    t139 = ref copy
+    call operator=(t139, t138)
+    t140 = load copy
+    t141 = attr attr, 4 i32
+    t141 = t140
+    t142 = load attr
+    t143 = call Db.execute(t125, t142)
     declare execute.value Promise<Rows>
-    execute.value = t140
-    t141 = attr execute.value, 0 i32
-    t142 = load t141
+    execute.value = t143
+    t144 = attr execute.value, 0 i32
+    t145 = load t144
     if:
-        t143 = eq t142, 2 i32
-    then t143:
-        t144 = attr execute.value, 1 i32
-        t145 = cast t144 to &Promise<Rows>.fail
+        t146 = eq t145, 2 i32
+    then t146:
+        t147 = attr execute.value, 1 i32
+        t148 = cast t147 to &Promise<Rows>.fail
         declare _ &String
-        t146 = attr t145, 0 i32
-        _ = t146
-        t147 = attr execute.value, 0 i32
-        t148 = load t147
+        t149 = attr t148, 0 i32
+        _ = t149
+        t150 = attr execute.value, 0 i32
+        t151 = load t150
         if:
-            t149 = eq t148, 1 i32
-        then t149:
-            t150 = attr execute.value, 1 i32
-            t151 = cast t150 to &Promise<Rows>.ok
-            t152 = attr t151, 0 i32
-            t153 = ref t152
-            call operator.clean(t153)
+            t152 = eq t151, 1 i32
+        then t152:
+            t153 = attr execute.value, 1 i32
+            t154 = cast t153 to &Promise<Rows>.ok
+            t155 = attr t154, 0 i32
+            t156 = ref t155
+            call operator.clean(t156)
         elif:
-            t154 = eq t148, 2 i32
-        then t154:
-            t155 = attr execute.value, 1 i32
-            t156 = cast t155 to &Promise<Rows>.fail
-            t157 = attr t156, 0 i32
-            t158 = ref t157
-            t159 = cast t158 to &Array<char>
-            call operator.clean(t159)
+            t157 = eq t151, 2 i32
+        then t157:
+            t158 = attr execute.value, 1 i32
+            t159 = cast t158 to &Promise<Rows>.fail
+            t160 = attr t159, 0 i32
+            t161 = ref t160
+            t162 = cast t161 to &Array<char>
+            call operator.clean(t162)
         end
-        t160 = ref os.argv
-        call operator.clean(t160)
+        t163 = ref os.argv
+        call operator.clean(t163)
         return 5 i32
     elif:
-        t161 = eq t142, 0 i32
-    then t161:
-        t162 = attr execute.value, 0 i32
-        t163 = load t162
+        t164 = eq t145, 0 i32
+    then t164:
+        t165 = attr execute.value, 0 i32
+        t166 = load t165
         if:
-            t164 = eq t163, 1 i32
-        then t164:
-            t165 = attr execute.value, 1 i32
-            t166 = cast t165 to &Promise<Rows>.ok
-            t167 = attr t166, 0 i32
-            t168 = ref t167
-            call operator.clean(t168)
+            t167 = eq t166, 1 i32
+        then t167:
+            t168 = attr execute.value, 1 i32
+            t169 = cast t168 to &Promise<Rows>.ok
+            t170 = attr t169, 0 i32
+            t171 = ref t170
+            call operator.clean(t171)
         elif:
-            t169 = eq t163, 2 i32
-        then t169:
-            t170 = attr execute.value, 1 i32
-            t171 = cast t170 to &Promise<Rows>.fail
-            t172 = attr t171, 0 i32
-            t173 = ref t172
-            t174 = cast t173 to &Array<char>
-            call operator.clean(t174)
+            t172 = eq t166, 2 i32
+        then t172:
+            t173 = attr execute.value, 1 i32
+            t174 = cast t173 to &Promise<Rows>.fail
+            t175 = attr t174, 0 i32
+            t176 = ref t175
+            t177 = cast t176 to &Array<char>
+            call operator.clean(t177)
         end
-        t175 = ref os.argv
-        call operator.clean(t175)
+        t178 = ref os.argv
+        call operator.clean(t178)
         return 6 i32
     elif:
-        t176 = eq t142, 1 i32
-    then t176:
-        t177 = attr execute.value, 1 i32
-        t178 = cast t177 to &Promise<Rows>.ok
+        t179 = eq t145, 1 i32
+    then t179:
+        t180 = attr execute.value, 1 i32
+        t181 = cast t180 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t179 = attr t178, 0 i32
-        _ = t179
+        t182 = attr t181, 0 i32
+        _ = t182
     end
-    t180 = attr execute.value, 0 i32
-    t181 = load t180
+    t183 = attr execute.value, 0 i32
+    t184 = load t183
     if:
-        t182 = eq t181, 1 i32
-    then t182:
-        t183 = attr execute.value, 1 i32
-        t184 = cast t183 to &Promise<Rows>.ok
-        t185 = attr t184, 0 i32
-        t186 = ref t185
-        call operator.clean(t186)
+        t185 = eq t184, 1 i32
+    then t185:
+        t186 = attr execute.value, 1 i32
+        t187 = cast t186 to &Promise<Rows>.ok
+        t188 = attr t187, 0 i32
+        t189 = ref t188
+        call operator.clean(t189)
     elif:
-        t187 = eq t181, 2 i32
-    then t187:
-        t188 = attr execute.value, 1 i32
-        t189 = cast t188 to &Promise<Rows>.fail
-        t190 = attr t189, 0 i32
-        t191 = ref t190
-        t192 = cast t191 to &Array<char>
-        call operator.clean(t192)
+        t190 = eq t184, 2 i32
+    then t190:
+        t191 = attr execute.value, 1 i32
+        t192 = cast t191 to &Promise<Rows>.fail
+        t193 = attr t192, 0 i32
+        t194 = ref t193
+        t195 = cast t194 to &Array<char>
+        call operator.clean(t195)
     end
-    t193 = ref db
+    t196 = ref db
     declare attr Query
-    t194 = array "select"
+    t197 = array "select"
     declare copy String
-    t195 = ref copy
-    call operator=(t195, t194)
-    t196 = load copy
-    t197 = attr attr, 0 i32
-    t197 = t196
-    t198 = array "t"
+    t198 = ref copy
+    call operator=(t198, t197)
+    t199 = load copy
+    t200 = attr attr, 0 i32
+    t200 = t199
+    t201 = array "t"
     declare copy String
-    t199 = ref copy
-    call operator=(t199, t198)
-    t200 = load copy
-    t201 = attr attr, 1 i32
-    t201 = t200
-    t202 = array "n"
+    t202 = ref copy
+    call operator=(t202, t201)
+    t203 = load copy
+    t204 = attr attr, 1 i32
+    t204 = t203
+    t205 = array "n"
     declare copy String
-    t203 = ref copy
-    call operator=(t203, t202)
-    t204 = load copy
-    t205 = attr attr, 2 i32
-    t205 = t204
-    t206 = array "n"
+    t206 = ref copy
+    call operator=(t206, t205)
+    t207 = load copy
+    t208 = attr attr, 2 i32
+    t208 = t207
+    t209 = array "n"
     declare copy String
-    t207 = ref copy
-    call operator=(t207, t206)
-    t208 = load copy
-    t209 = attr attr, 6 i32
-    t209 = t208
-    t210 = load attr
-    t211 = call Db.execute(t193, t210)
+    t210 = ref copy
+    call operator=(t210, t209)
+    t211 = load copy
+    t212 = attr attr, 6 i32
+    t212 = t211
+    t213 = load attr
+    t214 = call Db.execute(t196, t213)
     declare execute.value Promise<Rows>
-    execute.value = t211
-    t212 = attr execute.value, 0 i32
-    t213 = load t212
+    execute.value = t214
+    t215 = attr execute.value, 0 i32
+    t216 = load t215
     if:
-        t214 = eq t213, 2 i32
-    then t214:
-        t215 = attr execute.value, 1 i32
-        t216 = cast t215 to &Promise<Rows>.fail
+        t217 = eq t216, 2 i32
+    then t217:
+        t218 = attr execute.value, 1 i32
+        t219 = cast t218 to &Promise<Rows>.fail
         declare _ &String
-        t217 = attr t216, 0 i32
-        _ = t217
-        t218 = attr execute.value, 0 i32
-        t219 = load t218
+        t220 = attr t219, 0 i32
+        _ = t220
+        t221 = attr execute.value, 0 i32
+        t222 = load t221
         if:
-            t220 = eq t219, 1 i32
-        then t220:
-            t221 = attr execute.value, 1 i32
-            t222 = cast t221 to &Promise<Rows>.ok
-            t223 = attr t222, 0 i32
-            t224 = ref t223
-            call operator.clean(t224)
+            t223 = eq t222, 1 i32
+        then t223:
+            t224 = attr execute.value, 1 i32
+            t225 = cast t224 to &Promise<Rows>.ok
+            t226 = attr t225, 0 i32
+            t227 = ref t226
+            call operator.clean(t227)
         elif:
-            t225 = eq t219, 2 i32
-        then t225:
-            t226 = attr execute.value, 1 i32
-            t227 = cast t226 to &Promise<Rows>.fail
-            t228 = attr t227, 0 i32
-            t229 = ref t228
-            t230 = cast t229 to &Array<char>
-            call operator.clean(t230)
+            t228 = eq t222, 2 i32
+        then t228:
+            t229 = attr execute.value, 1 i32
+            t230 = cast t229 to &Promise<Rows>.fail
+            t231 = attr t230, 0 i32
+            t232 = ref t231
+            t233 = cast t232 to &Array<char>
+            call operator.clean(t233)
         end
-        t231 = ref os.argv
-        call operator.clean(t231)
+        t234 = ref os.argv
+        call operator.clean(t234)
         return 7 i32
     elif:
-        t232 = eq t213, 0 i32
-    then t232:
-        t233 = attr execute.value, 0 i32
-        t234 = load t233
+        t235 = eq t216, 0 i32
+    then t235:
+        t236 = attr execute.value, 0 i32
+        t237 = load t236
         if:
-            t235 = eq t234, 1 i32
-        then t235:
-            t236 = attr execute.value, 1 i32
-            t237 = cast t236 to &Promise<Rows>.ok
-            t238 = attr t237, 0 i32
-            t239 = ref t238
-            call operator.clean(t239)
+            t238 = eq t237, 1 i32
+        then t238:
+            t239 = attr execute.value, 1 i32
+            t240 = cast t239 to &Promise<Rows>.ok
+            t241 = attr t240, 0 i32
+            t242 = ref t241
+            call operator.clean(t242)
         elif:
-            t240 = eq t234, 2 i32
-        then t240:
-            t241 = attr execute.value, 1 i32
-            t242 = cast t241 to &Promise<Rows>.fail
-            t243 = attr t242, 0 i32
-            t244 = ref t243
-            t245 = cast t244 to &Array<char>
-            call operator.clean(t245)
+            t243 = eq t237, 2 i32
+        then t243:
+            t244 = attr execute.value, 1 i32
+            t245 = cast t244 to &Promise<Rows>.fail
+            t246 = attr t245, 0 i32
+            t247 = ref t246
+            t248 = cast t247 to &Array<char>
+            call operator.clean(t248)
         end
-        t246 = ref os.argv
-        call operator.clean(t246)
+        t249 = ref os.argv
+        call operator.clean(t249)
         return 8 i32
     elif:
-        t247 = eq t213, 1 i32
-    then t247:
-        t248 = attr execute.value, 1 i32
-        t249 = cast t248 to &Promise<Rows>.ok
+        t250 = eq t216, 1 i32
+    then t250:
+        t251 = attr execute.value, 1 i32
+        t252 = cast t251 to &Promise<Rows>.ok
         declare rows &Array<Strings>
-        t250 = attr t249, 0 i32
-        rows = t250
-        t251 = array ""
-        t252 = load rows
-        t253 = ref t252
-        t254 = call Array<Strings>.size(t253)
-        t255 = array "\n"
-        t256 = format "%s%d%s", t251, t254, t255
-        call io.out(t256)
-        free t256
-        t257 = array ""
-        t258 = load rows
-        t259 = ref t258
-        t260 = call operator[](t259, 0 i32)
-        t261 = load t260
-        t262 = ref t260
+        t253 = attr t252, 0 i32
+        rows = t253
+        t254 = array ""
+        t255 = load rows
+        t256 = ref t255
+        t257 = call Array<Strings>.size(t256)
+        t258 = array "\n"
+        t259 = format "%s%d%s", t254, t257, t258
+        call io.out(t259)
+        free t259
+        t260 = array ""
+        t261 = load rows
+        t262 = ref t261
         t263 = call operator[](t262, 0 i32)
         t264 = load t263
         t265 = ref t263
-        t266 = call operator$(t265)
-        t267 = array "\n"
-        t268 = format "%s%s%s", t257, t266, t267
-        call io.out(t268)
-        free t268
-        t269 = array ""
-        t270 = load rows
-        t271 = ref t270
-        t272 = call operator[](t271, 1 i32)
-        t273 = load t272
-        t274 = ref t272
-        t275 = call operator[](t274, 0 i32)
+        t266 = call operator[](t265, 0 i32)
+        t267 = load t266
+        t268 = ref t266
+        t269 = call operator$(t268)
+        t270 = array "\n"
+        t271 = format "%s%s%s", t260, t269, t270
+        call io.out(t271)
+        free t271
+        t272 = array ""
+        t273 = load rows
+        t274 = ref t273
+        t275 = call operator[](t274, 1 i32)
         t276 = load t275
         t277 = ref t275
-        t278 = call operator$(t277)
-        t279 = array "\n"
-        t280 = format "%s%s%s", t269, t278, t279
-        call io.out(t280)
-        free t280
+        t278 = call operator[](t277, 0 i32)
+        t279 = load t278
+        t280 = ref t278
+        t281 = call operator$(t280)
+        t282 = array "\n"
+        t283 = format "%s%s%s", t272, t281, t282
+        call io.out(t283)
+        free t283
     end
-    t281 = attr execute.value, 0 i32
-    t282 = load t281
+    t284 = attr execute.value, 0 i32
+    t285 = load t284
     if:
-        t283 = eq t282, 1 i32
-    then t283:
-        t284 = attr execute.value, 1 i32
-        t285 = cast t284 to &Promise<Rows>.ok
-        t286 = attr t285, 0 i32
-        t287 = ref t286
-        call operator.clean(t287)
+        t286 = eq t285, 1 i32
+    then t286:
+        t287 = attr execute.value, 1 i32
+        t288 = cast t287 to &Promise<Rows>.ok
+        t289 = attr t288, 0 i32
+        t290 = ref t289
+        call operator.clean(t290)
     elif:
-        t288 = eq t282, 2 i32
-    then t288:
-        t289 = attr execute.value, 1 i32
-        t290 = cast t289 to &Promise<Rows>.fail
-        t291 = attr t290, 0 i32
-        t292 = ref t291
-        t293 = cast t292 to &Array<char>
-        call operator.clean(t293)
+        t291 = eq t285, 2 i32
+    then t291:
+        t292 = attr execute.value, 1 i32
+        t293 = cast t292 to &Promise<Rows>.fail
+        t294 = attr t293, 0 i32
+        t295 = ref t294
+        t296 = cast t295 to &Array<char>
+        call operator.clean(t296)
     end
-    t294 = ref db
-    t295 = call Db.shutdown(t294)
+    t297 = ref db
+    t298 = call Db.shutdown(t297)
     declare shutdown.value Promise<i32>
-    shutdown.value = t295
-    t296 = attr shutdown.value, 0 i32
-    t297 = load t296
+    shutdown.value = t298
+    t299 = attr shutdown.value, 0 i32
+    t300 = load t299
     if:
-        t298 = eq t297, 2 i32
-    then t298:
-        t299 = attr shutdown.value, 1 i32
-        t300 = cast t299 to &Promise<i32>.fail
-        t301 = attr t300, 0 i32
-        t302 = ref t301
-        t303 = cast t302 to &Array<char>
-        call operator.clean(t303)
+        t301 = eq t300, 2 i32
+    then t301:
+        t302 = attr shutdown.value, 1 i32
+        t303 = cast t302 to &Promise<i32>.fail
+        t304 = attr t303, 0 i32
+        t305 = ref t304
+        t306 = cast t305 to &Array<char>
+        call operator.clean(t306)
     end
-    t304 = ref os.argv
-    call operator.clean(t304)
+    t307 = ref os.argv
+    call operator.clean(t307)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -11904,14 +11939,14 @@ struct Heap(chunks Array<HeapChunk>, chunk_bytes i32, is_arena u1)
 struct Maybe<&Heap>.some(value &Heap)
 spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Promise<Sqlite>.pending()
-struct Promise<Sqlite>.ok(value Sqlite)
-struct Promise<Sqlite>.fail(text String)
-spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<i32>.pending()
 struct Promise<i32>.ok(value i32)
 struct Promise<i32>.fail(text String)
 spec Promise<i32>(Promise<i32>.pending, Promise<i32>.ok, Promise<i32>.fail)
+struct Promise<Sqlite>.pending()
+struct Promise<Sqlite>.ok(value Sqlite)
+struct Promise<Sqlite>.fail(text String)
+spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<Rows>.pending()
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
@@ -11922,6 +11957,8 @@ struct Sqlite(handle i8[])
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 global sqlite.OK i32
 global sqlite.ROW i32
@@ -14140,6 +14177,8 @@ fn Db.shutdown(self &Db) Promise<i32>:
     return t2
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -14156,595 +14195,598 @@ fn main() i32:
     sqlite.OK = 0 i32
     sqlite.ROW = 100 i32
     sqlite.DONE = 101 i32
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare db Db
-    t12 = call Db.create(0 i32)
-    db = t12
-    t13 = ref db
-    t14 = array "agg-006.db"
+    t15 = call Db.create(0 i32)
+    db = t15
+    t16 = ref db
+    t17 = array "agg-006.db"
     declare copy String
-    t15 = ref copy
-    call operator=(t15, t14)
-    t16 = load copy
-    t17 = call Db.connect(t13, t16)
+    t18 = ref copy
+    call operator=(t18, t17)
+    t19 = load copy
+    t20 = call Db.connect(t16, t19)
     declare connect.value Promise<i32>
-    connect.value = t17
-    t18 = attr connect.value, 0 i32
-    t19 = load t18
+    connect.value = t20
+    t21 = attr connect.value, 0 i32
+    t22 = load t21
     if:
-        t20 = eq t19, 2 i32
-    then t20:
-        t21 = attr connect.value, 1 i32
-        t22 = cast t21 to &Promise<i32>.fail
+        t23 = eq t22, 2 i32
+    then t23:
+        t24 = attr connect.value, 1 i32
+        t25 = cast t24 to &Promise<i32>.fail
         declare _ &String
-        t23 = attr t22, 0 i32
-        _ = t23
-        t24 = attr connect.value, 0 i32
-        t25 = load t24
+        t26 = attr t25, 0 i32
+        _ = t26
+        t27 = attr connect.value, 0 i32
+        t28 = load t27
         if:
-            t26 = eq t25, 2 i32
-        then t26:
-            t27 = attr connect.value, 1 i32
-            t28 = cast t27 to &Promise<i32>.fail
-            t29 = attr t28, 0 i32
-            t30 = ref t29
-            t31 = cast t30 to &Array<char>
-            call operator.clean(t31)
+            t29 = eq t28, 2 i32
+        then t29:
+            t30 = attr connect.value, 1 i32
+            t31 = cast t30 to &Promise<i32>.fail
+            t32 = attr t31, 0 i32
+            t33 = ref t32
+            t34 = cast t33 to &Array<char>
+            call operator.clean(t34)
         end
-        t32 = ref os.argv
-        call operator.clean(t32)
+        t35 = ref os.argv
+        call operator.clean(t35)
         return 1 i32
     elif:
-        t33 = eq t19, 0 i32
-    then t33:
-        t34 = attr connect.value, 0 i32
-        t35 = load t34
+        t36 = eq t22, 0 i32
+    then t36:
+        t37 = attr connect.value, 0 i32
+        t38 = load t37
         if:
-            t36 = eq t35, 2 i32
-        then t36:
-            t37 = attr connect.value, 1 i32
-            t38 = cast t37 to &Promise<i32>.fail
-            t39 = attr t38, 0 i32
-            t40 = ref t39
-            t41 = cast t40 to &Array<char>
-            call operator.clean(t41)
+            t39 = eq t38, 2 i32
+        then t39:
+            t40 = attr connect.value, 1 i32
+            t41 = cast t40 to &Promise<i32>.fail
+            t42 = attr t41, 0 i32
+            t43 = ref t42
+            t44 = cast t43 to &Array<char>
+            call operator.clean(t44)
         end
-        t42 = ref os.argv
-        call operator.clean(t42)
+        t45 = ref os.argv
+        call operator.clean(t45)
         return 2 i32
     elif:
-        t43 = eq t19, 1 i32
-    then t43:
-        t44 = attr connect.value, 1 i32
-        t45 = cast t44 to &Promise<i32>.ok
+        t46 = eq t22, 1 i32
+    then t46:
+        t47 = attr connect.value, 1 i32
+        t48 = cast t47 to &Promise<i32>.ok
         declare _ &i32
-        t46 = attr t45, 0 i32
-        _ = t46
+        t49 = attr t48, 0 i32
+        _ = t49
     end
-    t47 = attr connect.value, 0 i32
-    t48 = load t47
+    t50 = attr connect.value, 0 i32
+    t51 = load t50
     if:
-        t49 = eq t48, 2 i32
-    then t49:
-        t50 = attr connect.value, 1 i32
-        t51 = cast t50 to &Promise<i32>.fail
-        t52 = attr t51, 0 i32
-        t53 = ref t52
-        t54 = cast t53 to &Array<char>
-        call operator.clean(t54)
+        t52 = eq t51, 2 i32
+    then t52:
+        t53 = attr connect.value, 1 i32
+        t54 = cast t53 to &Promise<i32>.fail
+        t55 = attr t54, 0 i32
+        t56 = ref t55
+        t57 = cast t56 to &Array<char>
+        call operator.clean(t57)
     end
-    t55 = ref db
+    t58 = ref db
     declare attr Query
-    t56 = array "create"
+    t59 = array "create"
     declare copy String
-    t57 = ref copy
-    call operator=(t57, t56)
-    t58 = load copy
-    t59 = attr attr, 0 i32
-    t59 = t58
-    t60 = array "t"
+    t60 = ref copy
+    call operator=(t60, t59)
+    t61 = load copy
+    t62 = attr attr, 0 i32
+    t62 = t61
+    t63 = array "t"
     declare copy String
-    t61 = ref copy
-    call operator=(t61, t60)
-    t62 = load copy
-    t63 = attr attr, 1 i32
-    t63 = t62
-    t64 = array "id integer primary key, n integer"
+    t64 = ref copy
+    call operator=(t64, t63)
+    t65 = load copy
+    t66 = attr attr, 1 i32
+    t66 = t65
+    t67 = array "id integer primary key, n integer"
     declare copy String
-    t65 = ref copy
-    call operator=(t65, t64)
-    t66 = load copy
-    t67 = attr attr, 7 i32
-    t67 = t66
-    t68 = load attr
-    t69 = call Db.execute(t55, t68)
+    t68 = ref copy
+    call operator=(t68, t67)
+    t69 = load copy
+    t70 = attr attr, 7 i32
+    t70 = t69
+    t71 = load attr
+    t72 = call Db.execute(t58, t71)
     declare execute.value Promise<Rows>
-    execute.value = t69
-    t70 = attr execute.value, 0 i32
-    t71 = load t70
+    execute.value = t72
+    t73 = attr execute.value, 0 i32
+    t74 = load t73
     if:
-        t72 = eq t71, 2 i32
-    then t72:
-        t73 = attr execute.value, 1 i32
-        t74 = cast t73 to &Promise<Rows>.fail
+        t75 = eq t74, 2 i32
+    then t75:
+        t76 = attr execute.value, 1 i32
+        t77 = cast t76 to &Promise<Rows>.fail
         declare _ &String
-        t75 = attr t74, 0 i32
-        _ = t75
-        t76 = attr execute.value, 0 i32
-        t77 = load t76
+        t78 = attr t77, 0 i32
+        _ = t78
+        t79 = attr execute.value, 0 i32
+        t80 = load t79
         if:
-            t78 = eq t77, 1 i32
-        then t78:
-            t79 = attr execute.value, 1 i32
-            t80 = cast t79 to &Promise<Rows>.ok
-            t81 = attr t80, 0 i32
-            t82 = ref t81
-            call operator.clean(t82)
+            t81 = eq t80, 1 i32
+        then t81:
+            t82 = attr execute.value, 1 i32
+            t83 = cast t82 to &Promise<Rows>.ok
+            t84 = attr t83, 0 i32
+            t85 = ref t84
+            call operator.clean(t85)
         elif:
-            t83 = eq t77, 2 i32
-        then t83:
-            t84 = attr execute.value, 1 i32
-            t85 = cast t84 to &Promise<Rows>.fail
-            t86 = attr t85, 0 i32
-            t87 = ref t86
-            t88 = cast t87 to &Array<char>
-            call operator.clean(t88)
+            t86 = eq t80, 2 i32
+        then t86:
+            t87 = attr execute.value, 1 i32
+            t88 = cast t87 to &Promise<Rows>.fail
+            t89 = attr t88, 0 i32
+            t90 = ref t89
+            t91 = cast t90 to &Array<char>
+            call operator.clean(t91)
         end
-        t89 = ref os.argv
-        call operator.clean(t89)
+        t92 = ref os.argv
+        call operator.clean(t92)
         return 3 i32
     elif:
-        t90 = eq t71, 0 i32
-    then t90:
-        t91 = attr execute.value, 0 i32
-        t92 = load t91
+        t93 = eq t74, 0 i32
+    then t93:
+        t94 = attr execute.value, 0 i32
+        t95 = load t94
         if:
-            t93 = eq t92, 1 i32
-        then t93:
-            t94 = attr execute.value, 1 i32
-            t95 = cast t94 to &Promise<Rows>.ok
-            t96 = attr t95, 0 i32
-            t97 = ref t96
-            call operator.clean(t97)
+            t96 = eq t95, 1 i32
+        then t96:
+            t97 = attr execute.value, 1 i32
+            t98 = cast t97 to &Promise<Rows>.ok
+            t99 = attr t98, 0 i32
+            t100 = ref t99
+            call operator.clean(t100)
         elif:
-            t98 = eq t92, 2 i32
-        then t98:
-            t99 = attr execute.value, 1 i32
-            t100 = cast t99 to &Promise<Rows>.fail
-            t101 = attr t100, 0 i32
-            t102 = ref t101
-            t103 = cast t102 to &Array<char>
-            call operator.clean(t103)
+            t101 = eq t95, 2 i32
+        then t101:
+            t102 = attr execute.value, 1 i32
+            t103 = cast t102 to &Promise<Rows>.fail
+            t104 = attr t103, 0 i32
+            t105 = ref t104
+            t106 = cast t105 to &Array<char>
+            call operator.clean(t106)
         end
-        t104 = ref os.argv
-        call operator.clean(t104)
+        t107 = ref os.argv
+        call operator.clean(t107)
         return 4 i32
     elif:
-        t105 = eq t71, 1 i32
-    then t105:
-        t106 = attr execute.value, 1 i32
-        t107 = cast t106 to &Promise<Rows>.ok
+        t108 = eq t74, 1 i32
+    then t108:
+        t109 = attr execute.value, 1 i32
+        t110 = cast t109 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t108 = attr t107, 0 i32
-        _ = t108
+        t111 = attr t110, 0 i32
+        _ = t111
     end
-    t109 = attr execute.value, 0 i32
-    t110 = load t109
+    t112 = attr execute.value, 0 i32
+    t113 = load t112
     if:
-        t111 = eq t110, 1 i32
-    then t111:
-        t112 = attr execute.value, 1 i32
-        t113 = cast t112 to &Promise<Rows>.ok
-        t114 = attr t113, 0 i32
-        t115 = ref t114
-        call operator.clean(t115)
+        t114 = eq t113, 1 i32
+    then t114:
+        t115 = attr execute.value, 1 i32
+        t116 = cast t115 to &Promise<Rows>.ok
+        t117 = attr t116, 0 i32
+        t118 = ref t117
+        call operator.clean(t118)
     elif:
-        t116 = eq t110, 2 i32
-    then t116:
-        t117 = attr execute.value, 1 i32
-        t118 = cast t117 to &Promise<Rows>.fail
-        t119 = attr t118, 0 i32
-        t120 = ref t119
-        t121 = cast t120 to &Array<char>
-        call operator.clean(t121)
+        t119 = eq t113, 2 i32
+    then t119:
+        t120 = attr execute.value, 1 i32
+        t121 = cast t120 to &Promise<Rows>.fail
+        t122 = attr t121, 0 i32
+        t123 = ref t122
+        t124 = cast t123 to &Array<char>
+        call operator.clean(t124)
     end
-    t122 = ref db
+    t125 = ref db
     declare attr Query
-    t123 = array "insert"
+    t126 = array "insert"
     declare copy String
-    t124 = ref copy
-    call operator=(t124, t123)
-    t125 = load copy
-    t126 = attr attr, 0 i32
-    t126 = t125
-    t127 = array "t"
+    t127 = ref copy
+    call operator=(t127, t126)
+    t128 = load copy
+    t129 = attr attr, 0 i32
+    t129 = t128
+    t130 = array "t"
     declare copy String
-    t128 = ref copy
-    call operator=(t128, t127)
-    t129 = load copy
-    t130 = attr attr, 1 i32
-    t130 = t129
-    t131 = array "id, n"
+    t131 = ref copy
+    call operator=(t131, t130)
+    t132 = load copy
+    t133 = attr attr, 1 i32
+    t133 = t132
+    t134 = array "id, n"
     declare copy String
-    t132 = ref copy
-    call operator=(t132, t131)
-    t133 = load copy
-    t134 = attr attr, 2 i32
-    t134 = t133
-    t135 = array "(1, 5)"
+    t135 = ref copy
+    call operator=(t135, t134)
+    t136 = load copy
+    t137 = attr attr, 2 i32
+    t137 = t136
+    t138 = array "(1, 5)"
     declare copy String
-    t136 = ref copy
-    call operator=(t136, t135)
-    t137 = load copy
-    t138 = attr attr, 4 i32
-    t138 = t137
-    t139 = load attr
-    t140 = call Db.execute(t122, t139)
+    t139 = ref copy
+    call operator=(t139, t138)
+    t140 = load copy
+    t141 = attr attr, 4 i32
+    t141 = t140
+    t142 = load attr
+    t143 = call Db.execute(t125, t142)
     declare execute.value Promise<Rows>
-    execute.value = t140
-    t141 = attr execute.value, 0 i32
-    t142 = load t141
+    execute.value = t143
+    t144 = attr execute.value, 0 i32
+    t145 = load t144
     if:
-        t143 = eq t142, 2 i32
-    then t143:
-        t144 = attr execute.value, 1 i32
-        t145 = cast t144 to &Promise<Rows>.fail
+        t146 = eq t145, 2 i32
+    then t146:
+        t147 = attr execute.value, 1 i32
+        t148 = cast t147 to &Promise<Rows>.fail
         declare _ &String
-        t146 = attr t145, 0 i32
-        _ = t146
-        t147 = attr execute.value, 0 i32
-        t148 = load t147
+        t149 = attr t148, 0 i32
+        _ = t149
+        t150 = attr execute.value, 0 i32
+        t151 = load t150
         if:
-            t149 = eq t148, 1 i32
-        then t149:
-            t150 = attr execute.value, 1 i32
-            t151 = cast t150 to &Promise<Rows>.ok
-            t152 = attr t151, 0 i32
-            t153 = ref t152
-            call operator.clean(t153)
+            t152 = eq t151, 1 i32
+        then t152:
+            t153 = attr execute.value, 1 i32
+            t154 = cast t153 to &Promise<Rows>.ok
+            t155 = attr t154, 0 i32
+            t156 = ref t155
+            call operator.clean(t156)
         elif:
-            t154 = eq t148, 2 i32
-        then t154:
-            t155 = attr execute.value, 1 i32
-            t156 = cast t155 to &Promise<Rows>.fail
-            t157 = attr t156, 0 i32
-            t158 = ref t157
-            t159 = cast t158 to &Array<char>
-            call operator.clean(t159)
+            t157 = eq t151, 2 i32
+        then t157:
+            t158 = attr execute.value, 1 i32
+            t159 = cast t158 to &Promise<Rows>.fail
+            t160 = attr t159, 0 i32
+            t161 = ref t160
+            t162 = cast t161 to &Array<char>
+            call operator.clean(t162)
         end
-        t160 = ref os.argv
-        call operator.clean(t160)
+        t163 = ref os.argv
+        call operator.clean(t163)
         return 5 i32
     elif:
-        t161 = eq t142, 0 i32
-    then t161:
-        t162 = attr execute.value, 0 i32
-        t163 = load t162
+        t164 = eq t145, 0 i32
+    then t164:
+        t165 = attr execute.value, 0 i32
+        t166 = load t165
         if:
-            t164 = eq t163, 1 i32
-        then t164:
-            t165 = attr execute.value, 1 i32
-            t166 = cast t165 to &Promise<Rows>.ok
-            t167 = attr t166, 0 i32
-            t168 = ref t167
-            call operator.clean(t168)
+            t167 = eq t166, 1 i32
+        then t167:
+            t168 = attr execute.value, 1 i32
+            t169 = cast t168 to &Promise<Rows>.ok
+            t170 = attr t169, 0 i32
+            t171 = ref t170
+            call operator.clean(t171)
         elif:
-            t169 = eq t163, 2 i32
-        then t169:
-            t170 = attr execute.value, 1 i32
-            t171 = cast t170 to &Promise<Rows>.fail
-            t172 = attr t171, 0 i32
-            t173 = ref t172
-            t174 = cast t173 to &Array<char>
-            call operator.clean(t174)
+            t172 = eq t166, 2 i32
+        then t172:
+            t173 = attr execute.value, 1 i32
+            t174 = cast t173 to &Promise<Rows>.fail
+            t175 = attr t174, 0 i32
+            t176 = ref t175
+            t177 = cast t176 to &Array<char>
+            call operator.clean(t177)
         end
-        t175 = ref os.argv
-        call operator.clean(t175)
+        t178 = ref os.argv
+        call operator.clean(t178)
         return 6 i32
     elif:
-        t176 = eq t142, 1 i32
-    then t176:
-        t177 = attr execute.value, 1 i32
-        t178 = cast t177 to &Promise<Rows>.ok
+        t179 = eq t145, 1 i32
+    then t179:
+        t180 = attr execute.value, 1 i32
+        t181 = cast t180 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t179 = attr t178, 0 i32
-        _ = t179
+        t182 = attr t181, 0 i32
+        _ = t182
     end
-    t180 = attr execute.value, 0 i32
-    t181 = load t180
+    t183 = attr execute.value, 0 i32
+    t184 = load t183
     if:
-        t182 = eq t181, 1 i32
-    then t182:
-        t183 = attr execute.value, 1 i32
-        t184 = cast t183 to &Promise<Rows>.ok
-        t185 = attr t184, 0 i32
-        t186 = ref t185
-        call operator.clean(t186)
+        t185 = eq t184, 1 i32
+    then t185:
+        t186 = attr execute.value, 1 i32
+        t187 = cast t186 to &Promise<Rows>.ok
+        t188 = attr t187, 0 i32
+        t189 = ref t188
+        call operator.clean(t189)
     elif:
-        t187 = eq t181, 2 i32
-    then t187:
-        t188 = attr execute.value, 1 i32
-        t189 = cast t188 to &Promise<Rows>.fail
-        t190 = attr t189, 0 i32
-        t191 = ref t190
-        t192 = cast t191 to &Array<char>
-        call operator.clean(t192)
+        t190 = eq t184, 2 i32
+    then t190:
+        t191 = attr execute.value, 1 i32
+        t192 = cast t191 to &Promise<Rows>.fail
+        t193 = attr t192, 0 i32
+        t194 = ref t193
+        t195 = cast t194 to &Array<char>
+        call operator.clean(t195)
     end
-    t193 = ref db
+    t196 = ref db
     declare attr Query
-    t194 = array "update"
+    t197 = array "update"
     declare copy String
-    t195 = ref copy
-    call operator=(t195, t194)
-    t196 = load copy
-    t197 = attr attr, 0 i32
-    t197 = t196
-    t198 = array "t"
+    t198 = ref copy
+    call operator=(t198, t197)
+    t199 = load copy
+    t200 = attr attr, 0 i32
+    t200 = t199
+    t201 = array "t"
     declare copy String
-    t199 = ref copy
-    call operator=(t199, t198)
-    t200 = load copy
-    t201 = attr attr, 1 i32
-    t201 = t200
-    t202 = array "n = 99"
+    t202 = ref copy
+    call operator=(t202, t201)
+    t203 = load copy
+    t204 = attr attr, 1 i32
+    t204 = t203
+    t205 = array "n = 99"
     declare copy String
-    t203 = ref copy
-    call operator=(t203, t202)
-    t204 = load copy
-    t205 = attr attr, 5 i32
-    t205 = t204
-    t206 = array "id = 1"
+    t206 = ref copy
+    call operator=(t206, t205)
+    t207 = load copy
+    t208 = attr attr, 5 i32
+    t208 = t207
+    t209 = array "id = 1"
     declare copy String
-    t207 = ref copy
-    call operator=(t207, t206)
-    t208 = load copy
-    t209 = attr attr, 3 i32
-    t209 = t208
-    t210 = load attr
-    t211 = call Db.execute(t193, t210)
+    t210 = ref copy
+    call operator=(t210, t209)
+    t211 = load copy
+    t212 = attr attr, 3 i32
+    t212 = t211
+    t213 = load attr
+    t214 = call Db.execute(t196, t213)
     declare execute.value Promise<Rows>
-    execute.value = t211
-    t212 = attr execute.value, 0 i32
-    t213 = load t212
+    execute.value = t214
+    t215 = attr execute.value, 0 i32
+    t216 = load t215
     if:
-        t214 = eq t213, 2 i32
-    then t214:
-        t215 = attr execute.value, 1 i32
-        t216 = cast t215 to &Promise<Rows>.fail
+        t217 = eq t216, 2 i32
+    then t217:
+        t218 = attr execute.value, 1 i32
+        t219 = cast t218 to &Promise<Rows>.fail
         declare _ &String
-        t217 = attr t216, 0 i32
-        _ = t217
-        t218 = attr execute.value, 0 i32
-        t219 = load t218
+        t220 = attr t219, 0 i32
+        _ = t220
+        t221 = attr execute.value, 0 i32
+        t222 = load t221
         if:
-            t220 = eq t219, 1 i32
-        then t220:
-            t221 = attr execute.value, 1 i32
-            t222 = cast t221 to &Promise<Rows>.ok
-            t223 = attr t222, 0 i32
-            t224 = ref t223
-            call operator.clean(t224)
+            t223 = eq t222, 1 i32
+        then t223:
+            t224 = attr execute.value, 1 i32
+            t225 = cast t224 to &Promise<Rows>.ok
+            t226 = attr t225, 0 i32
+            t227 = ref t226
+            call operator.clean(t227)
         elif:
-            t225 = eq t219, 2 i32
-        then t225:
-            t226 = attr execute.value, 1 i32
-            t227 = cast t226 to &Promise<Rows>.fail
-            t228 = attr t227, 0 i32
-            t229 = ref t228
-            t230 = cast t229 to &Array<char>
-            call operator.clean(t230)
+            t228 = eq t222, 2 i32
+        then t228:
+            t229 = attr execute.value, 1 i32
+            t230 = cast t229 to &Promise<Rows>.fail
+            t231 = attr t230, 0 i32
+            t232 = ref t231
+            t233 = cast t232 to &Array<char>
+            call operator.clean(t233)
         end
-        t231 = ref os.argv
-        call operator.clean(t231)
+        t234 = ref os.argv
+        call operator.clean(t234)
         return 7 i32
     elif:
-        t232 = eq t213, 0 i32
-    then t232:
-        t233 = attr execute.value, 0 i32
-        t234 = load t233
+        t235 = eq t216, 0 i32
+    then t235:
+        t236 = attr execute.value, 0 i32
+        t237 = load t236
         if:
-            t235 = eq t234, 1 i32
-        then t235:
-            t236 = attr execute.value, 1 i32
-            t237 = cast t236 to &Promise<Rows>.ok
-            t238 = attr t237, 0 i32
-            t239 = ref t238
-            call operator.clean(t239)
+            t238 = eq t237, 1 i32
+        then t238:
+            t239 = attr execute.value, 1 i32
+            t240 = cast t239 to &Promise<Rows>.ok
+            t241 = attr t240, 0 i32
+            t242 = ref t241
+            call operator.clean(t242)
         elif:
-            t240 = eq t234, 2 i32
-        then t240:
-            t241 = attr execute.value, 1 i32
-            t242 = cast t241 to &Promise<Rows>.fail
-            t243 = attr t242, 0 i32
-            t244 = ref t243
-            t245 = cast t244 to &Array<char>
-            call operator.clean(t245)
+            t243 = eq t237, 2 i32
+        then t243:
+            t244 = attr execute.value, 1 i32
+            t245 = cast t244 to &Promise<Rows>.fail
+            t246 = attr t245, 0 i32
+            t247 = ref t246
+            t248 = cast t247 to &Array<char>
+            call operator.clean(t248)
         end
-        t246 = ref os.argv
-        call operator.clean(t246)
+        t249 = ref os.argv
+        call operator.clean(t249)
         return 8 i32
     elif:
-        t247 = eq t213, 1 i32
-    then t247:
-        t248 = attr execute.value, 1 i32
-        t249 = cast t248 to &Promise<Rows>.ok
+        t250 = eq t216, 1 i32
+    then t250:
+        t251 = attr execute.value, 1 i32
+        t252 = cast t251 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t250 = attr t249, 0 i32
-        _ = t250
+        t253 = attr t252, 0 i32
+        _ = t253
     end
-    t251 = attr execute.value, 0 i32
-    t252 = load t251
+    t254 = attr execute.value, 0 i32
+    t255 = load t254
     if:
-        t253 = eq t252, 1 i32
-    then t253:
-        t254 = attr execute.value, 1 i32
-        t255 = cast t254 to &Promise<Rows>.ok
-        t256 = attr t255, 0 i32
-        t257 = ref t256
-        call operator.clean(t257)
+        t256 = eq t255, 1 i32
+    then t256:
+        t257 = attr execute.value, 1 i32
+        t258 = cast t257 to &Promise<Rows>.ok
+        t259 = attr t258, 0 i32
+        t260 = ref t259
+        call operator.clean(t260)
     elif:
-        t258 = eq t252, 2 i32
-    then t258:
-        t259 = attr execute.value, 1 i32
-        t260 = cast t259 to &Promise<Rows>.fail
-        t261 = attr t260, 0 i32
-        t262 = ref t261
-        t263 = cast t262 to &Array<char>
-        call operator.clean(t263)
+        t261 = eq t255, 2 i32
+    then t261:
+        t262 = attr execute.value, 1 i32
+        t263 = cast t262 to &Promise<Rows>.fail
+        t264 = attr t263, 0 i32
+        t265 = ref t264
+        t266 = cast t265 to &Array<char>
+        call operator.clean(t266)
     end
-    t264 = ref db
+    t267 = ref db
     declare attr Query
-    t265 = array "select"
+    t268 = array "select"
     declare copy String
-    t266 = ref copy
-    call operator=(t266, t265)
-    t267 = load copy
-    t268 = attr attr, 0 i32
-    t268 = t267
-    t269 = array "t"
+    t269 = ref copy
+    call operator=(t269, t268)
+    t270 = load copy
+    t271 = attr attr, 0 i32
+    t271 = t270
+    t272 = array "t"
     declare copy String
-    t270 = ref copy
-    call operator=(t270, t269)
-    t271 = load copy
-    t272 = attr attr, 1 i32
-    t272 = t271
-    t273 = array "n"
+    t273 = ref copy
+    call operator=(t273, t272)
+    t274 = load copy
+    t275 = attr attr, 1 i32
+    t275 = t274
+    t276 = array "n"
     declare copy String
-    t274 = ref copy
-    call operator=(t274, t273)
-    t275 = load copy
-    t276 = attr attr, 2 i32
-    t276 = t275
-    t277 = array "id = 1"
+    t277 = ref copy
+    call operator=(t277, t276)
+    t278 = load copy
+    t279 = attr attr, 2 i32
+    t279 = t278
+    t280 = array "id = 1"
     declare copy String
-    t278 = ref copy
-    call operator=(t278, t277)
-    t279 = load copy
-    t280 = attr attr, 3 i32
-    t280 = t279
-    t281 = load attr
-    t282 = call Db.execute(t264, t281)
+    t281 = ref copy
+    call operator=(t281, t280)
+    t282 = load copy
+    t283 = attr attr, 3 i32
+    t283 = t282
+    t284 = load attr
+    t285 = call Db.execute(t267, t284)
     declare execute.value Promise<Rows>
-    execute.value = t282
-    t283 = attr execute.value, 0 i32
-    t284 = load t283
+    execute.value = t285
+    t286 = attr execute.value, 0 i32
+    t287 = load t286
     if:
-        t285 = eq t284, 2 i32
-    then t285:
-        t286 = attr execute.value, 1 i32
-        t287 = cast t286 to &Promise<Rows>.fail
+        t288 = eq t287, 2 i32
+    then t288:
+        t289 = attr execute.value, 1 i32
+        t290 = cast t289 to &Promise<Rows>.fail
         declare _ &String
-        t288 = attr t287, 0 i32
-        _ = t288
-        t289 = attr execute.value, 0 i32
-        t290 = load t289
+        t291 = attr t290, 0 i32
+        _ = t291
+        t292 = attr execute.value, 0 i32
+        t293 = load t292
         if:
-            t291 = eq t290, 1 i32
-        then t291:
-            t292 = attr execute.value, 1 i32
-            t293 = cast t292 to &Promise<Rows>.ok
-            t294 = attr t293, 0 i32
-            t295 = ref t294
-            call operator.clean(t295)
+            t294 = eq t293, 1 i32
+        then t294:
+            t295 = attr execute.value, 1 i32
+            t296 = cast t295 to &Promise<Rows>.ok
+            t297 = attr t296, 0 i32
+            t298 = ref t297
+            call operator.clean(t298)
         elif:
-            t296 = eq t290, 2 i32
-        then t296:
-            t297 = attr execute.value, 1 i32
-            t298 = cast t297 to &Promise<Rows>.fail
-            t299 = attr t298, 0 i32
-            t300 = ref t299
-            t301 = cast t300 to &Array<char>
-            call operator.clean(t301)
+            t299 = eq t293, 2 i32
+        then t299:
+            t300 = attr execute.value, 1 i32
+            t301 = cast t300 to &Promise<Rows>.fail
+            t302 = attr t301, 0 i32
+            t303 = ref t302
+            t304 = cast t303 to &Array<char>
+            call operator.clean(t304)
         end
-        t302 = ref os.argv
-        call operator.clean(t302)
+        t305 = ref os.argv
+        call operator.clean(t305)
         return 9 i32
     elif:
-        t303 = eq t284, 0 i32
-    then t303:
-        t304 = attr execute.value, 0 i32
-        t305 = load t304
+        t306 = eq t287, 0 i32
+    then t306:
+        t307 = attr execute.value, 0 i32
+        t308 = load t307
         if:
-            t306 = eq t305, 1 i32
-        then t306:
-            t307 = attr execute.value, 1 i32
-            t308 = cast t307 to &Promise<Rows>.ok
-            t309 = attr t308, 0 i32
-            t310 = ref t309
-            call operator.clean(t310)
+            t309 = eq t308, 1 i32
+        then t309:
+            t310 = attr execute.value, 1 i32
+            t311 = cast t310 to &Promise<Rows>.ok
+            t312 = attr t311, 0 i32
+            t313 = ref t312
+            call operator.clean(t313)
         elif:
-            t311 = eq t305, 2 i32
-        then t311:
-            t312 = attr execute.value, 1 i32
-            t313 = cast t312 to &Promise<Rows>.fail
-            t314 = attr t313, 0 i32
-            t315 = ref t314
-            t316 = cast t315 to &Array<char>
-            call operator.clean(t316)
+            t314 = eq t308, 2 i32
+        then t314:
+            t315 = attr execute.value, 1 i32
+            t316 = cast t315 to &Promise<Rows>.fail
+            t317 = attr t316, 0 i32
+            t318 = ref t317
+            t319 = cast t318 to &Array<char>
+            call operator.clean(t319)
         end
-        t317 = ref os.argv
-        call operator.clean(t317)
+        t320 = ref os.argv
+        call operator.clean(t320)
         return 10 i32
     elif:
-        t318 = eq t284, 1 i32
-    then t318:
-        t319 = attr execute.value, 1 i32
-        t320 = cast t319 to &Promise<Rows>.ok
+        t321 = eq t287, 1 i32
+    then t321:
+        t322 = attr execute.value, 1 i32
+        t323 = cast t322 to &Promise<Rows>.ok
         declare rows &Array<Strings>
-        t321 = attr t320, 0 i32
-        rows = t321
-        t322 = array ""
-        t323 = load rows
-        t324 = ref t323
-        t325 = call operator[](t324, 0 i32)
-        t326 = load t325
-        t327 = ref t325
+        t324 = attr t323, 0 i32
+        rows = t324
+        t325 = array ""
+        t326 = load rows
+        t327 = ref t326
         t328 = call operator[](t327, 0 i32)
         t329 = load t328
         t330 = ref t328
-        t331 = call operator$(t330)
-        t332 = array "\n"
-        t333 = format "%s%s%s", t322, t331, t332
-        call io.out(t333)
-        free t333
+        t331 = call operator[](t330, 0 i32)
+        t332 = load t331
+        t333 = ref t331
+        t334 = call operator$(t333)
+        t335 = array "\n"
+        t336 = format "%s%s%s", t325, t334, t335
+        call io.out(t336)
+        free t336
     end
-    t334 = attr execute.value, 0 i32
-    t335 = load t334
+    t337 = attr execute.value, 0 i32
+    t338 = load t337
     if:
-        t336 = eq t335, 1 i32
-    then t336:
-        t337 = attr execute.value, 1 i32
-        t338 = cast t337 to &Promise<Rows>.ok
-        t339 = attr t338, 0 i32
-        t340 = ref t339
-        call operator.clean(t340)
+        t339 = eq t338, 1 i32
+    then t339:
+        t340 = attr execute.value, 1 i32
+        t341 = cast t340 to &Promise<Rows>.ok
+        t342 = attr t341, 0 i32
+        t343 = ref t342
+        call operator.clean(t343)
     elif:
-        t341 = eq t335, 2 i32
-    then t341:
-        t342 = attr execute.value, 1 i32
-        t343 = cast t342 to &Promise<Rows>.fail
-        t344 = attr t343, 0 i32
-        t345 = ref t344
-        t346 = cast t345 to &Array<char>
-        call operator.clean(t346)
+        t344 = eq t338, 2 i32
+    then t344:
+        t345 = attr execute.value, 1 i32
+        t346 = cast t345 to &Promise<Rows>.fail
+        t347 = attr t346, 0 i32
+        t348 = ref t347
+        t349 = cast t348 to &Array<char>
+        call operator.clean(t349)
     end
-    t347 = ref db
-    t348 = call Db.shutdown(t347)
+    t350 = ref db
+    t351 = call Db.shutdown(t350)
     declare shutdown.value Promise<i32>
-    shutdown.value = t348
-    t349 = attr shutdown.value, 0 i32
-    t350 = load t349
+    shutdown.value = t351
+    t352 = attr shutdown.value, 0 i32
+    t353 = load t352
     if:
-        t351 = eq t350, 2 i32
-    then t351:
-        t352 = attr shutdown.value, 1 i32
-        t353 = cast t352 to &Promise<i32>.fail
-        t354 = attr t353, 0 i32
-        t355 = ref t354
-        t356 = cast t355 to &Array<char>
-        call operator.clean(t356)
+        t354 = eq t353, 2 i32
+    then t354:
+        t355 = attr shutdown.value, 1 i32
+        t356 = cast t355 to &Promise<i32>.fail
+        t357 = attr t356, 0 i32
+        t358 = ref t357
+        t359 = cast t358 to &Array<char>
+        call operator.clean(t359)
     end
-    t357 = ref os.argv
-    call operator.clean(t357)
+    t360 = ref os.argv
+    call operator.clean(t360)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -16039,14 +16081,14 @@ struct Heap(chunks Array<HeapChunk>, chunk_bytes i32, is_arena u1)
 struct Maybe<&Heap>.some(value &Heap)
 spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Promise<Sqlite>.pending()
-struct Promise<Sqlite>.ok(value Sqlite)
-struct Promise<Sqlite>.fail(text String)
-spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<i32>.pending()
 struct Promise<i32>.ok(value i32)
 struct Promise<i32>.fail(text String)
 spec Promise<i32>(Promise<i32>.pending, Promise<i32>.ok, Promise<i32>.fail)
+struct Promise<Sqlite>.pending()
+struct Promise<Sqlite>.ok(value Sqlite)
+struct Promise<Sqlite>.fail(text String)
+spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<Rows>.pending()
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
@@ -16057,6 +16099,8 @@ struct Sqlite(handle i8[])
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 global sqlite.OK i32
 global sqlite.ROW i32
@@ -18275,6 +18319,8 @@ fn Db.shutdown(self &Db) Promise<i32>:
     return t2
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -18291,575 +18337,578 @@ fn main() i32:
     sqlite.OK = 0 i32
     sqlite.ROW = 100 i32
     sqlite.DONE = 101 i32
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare db Db
-    t12 = call Db.create(0 i32)
-    db = t12
-    t13 = ref db
-    t14 = array "agg-007.db"
+    t15 = call Db.create(0 i32)
+    db = t15
+    t16 = ref db
+    t17 = array "agg-007.db"
     declare copy String
-    t15 = ref copy
-    call operator=(t15, t14)
-    t16 = load copy
-    t17 = call Db.connect(t13, t16)
+    t18 = ref copy
+    call operator=(t18, t17)
+    t19 = load copy
+    t20 = call Db.connect(t16, t19)
     declare connect.value Promise<i32>
-    connect.value = t17
-    t18 = attr connect.value, 0 i32
-    t19 = load t18
+    connect.value = t20
+    t21 = attr connect.value, 0 i32
+    t22 = load t21
     if:
-        t20 = eq t19, 2 i32
-    then t20:
-        t21 = attr connect.value, 1 i32
-        t22 = cast t21 to &Promise<i32>.fail
+        t23 = eq t22, 2 i32
+    then t23:
+        t24 = attr connect.value, 1 i32
+        t25 = cast t24 to &Promise<i32>.fail
         declare _ &String
-        t23 = attr t22, 0 i32
-        _ = t23
-        t24 = attr connect.value, 0 i32
-        t25 = load t24
+        t26 = attr t25, 0 i32
+        _ = t26
+        t27 = attr connect.value, 0 i32
+        t28 = load t27
         if:
-            t26 = eq t25, 2 i32
-        then t26:
-            t27 = attr connect.value, 1 i32
-            t28 = cast t27 to &Promise<i32>.fail
-            t29 = attr t28, 0 i32
-            t30 = ref t29
-            t31 = cast t30 to &Array<char>
-            call operator.clean(t31)
+            t29 = eq t28, 2 i32
+        then t29:
+            t30 = attr connect.value, 1 i32
+            t31 = cast t30 to &Promise<i32>.fail
+            t32 = attr t31, 0 i32
+            t33 = ref t32
+            t34 = cast t33 to &Array<char>
+            call operator.clean(t34)
         end
-        t32 = ref os.argv
-        call operator.clean(t32)
+        t35 = ref os.argv
+        call operator.clean(t35)
         return 1 i32
     elif:
-        t33 = eq t19, 0 i32
-    then t33:
-        t34 = attr connect.value, 0 i32
-        t35 = load t34
+        t36 = eq t22, 0 i32
+    then t36:
+        t37 = attr connect.value, 0 i32
+        t38 = load t37
         if:
-            t36 = eq t35, 2 i32
-        then t36:
-            t37 = attr connect.value, 1 i32
-            t38 = cast t37 to &Promise<i32>.fail
-            t39 = attr t38, 0 i32
-            t40 = ref t39
-            t41 = cast t40 to &Array<char>
-            call operator.clean(t41)
+            t39 = eq t38, 2 i32
+        then t39:
+            t40 = attr connect.value, 1 i32
+            t41 = cast t40 to &Promise<i32>.fail
+            t42 = attr t41, 0 i32
+            t43 = ref t42
+            t44 = cast t43 to &Array<char>
+            call operator.clean(t44)
         end
-        t42 = ref os.argv
-        call operator.clean(t42)
+        t45 = ref os.argv
+        call operator.clean(t45)
         return 2 i32
     elif:
-        t43 = eq t19, 1 i32
-    then t43:
-        t44 = attr connect.value, 1 i32
-        t45 = cast t44 to &Promise<i32>.ok
+        t46 = eq t22, 1 i32
+    then t46:
+        t47 = attr connect.value, 1 i32
+        t48 = cast t47 to &Promise<i32>.ok
         declare _ &i32
-        t46 = attr t45, 0 i32
-        _ = t46
+        t49 = attr t48, 0 i32
+        _ = t49
     end
-    t47 = attr connect.value, 0 i32
-    t48 = load t47
+    t50 = attr connect.value, 0 i32
+    t51 = load t50
     if:
-        t49 = eq t48, 2 i32
-    then t49:
-        t50 = attr connect.value, 1 i32
-        t51 = cast t50 to &Promise<i32>.fail
-        t52 = attr t51, 0 i32
-        t53 = ref t52
-        t54 = cast t53 to &Array<char>
-        call operator.clean(t54)
+        t52 = eq t51, 2 i32
+    then t52:
+        t53 = attr connect.value, 1 i32
+        t54 = cast t53 to &Promise<i32>.fail
+        t55 = attr t54, 0 i32
+        t56 = ref t55
+        t57 = cast t56 to &Array<char>
+        call operator.clean(t57)
     end
-    t55 = ref db
+    t58 = ref db
     declare attr Query
-    t56 = array "create"
+    t59 = array "create"
     declare copy String
-    t57 = ref copy
-    call operator=(t57, t56)
-    t58 = load copy
-    t59 = attr attr, 0 i32
-    t59 = t58
-    t60 = array "t"
+    t60 = ref copy
+    call operator=(t60, t59)
+    t61 = load copy
+    t62 = attr attr, 0 i32
+    t62 = t61
+    t63 = array "t"
     declare copy String
-    t61 = ref copy
-    call operator=(t61, t60)
-    t62 = load copy
-    t63 = attr attr, 1 i32
-    t63 = t62
-    t64 = array "id integer primary key"
+    t64 = ref copy
+    call operator=(t64, t63)
+    t65 = load copy
+    t66 = attr attr, 1 i32
+    t66 = t65
+    t67 = array "id integer primary key"
     declare copy String
-    t65 = ref copy
-    call operator=(t65, t64)
-    t66 = load copy
-    t67 = attr attr, 7 i32
-    t67 = t66
-    t68 = load attr
-    t69 = call Db.execute(t55, t68)
+    t68 = ref copy
+    call operator=(t68, t67)
+    t69 = load copy
+    t70 = attr attr, 7 i32
+    t70 = t69
+    t71 = load attr
+    t72 = call Db.execute(t58, t71)
     declare execute.value Promise<Rows>
-    execute.value = t69
-    t70 = attr execute.value, 0 i32
-    t71 = load t70
+    execute.value = t72
+    t73 = attr execute.value, 0 i32
+    t74 = load t73
     if:
-        t72 = eq t71, 2 i32
-    then t72:
-        t73 = attr execute.value, 1 i32
-        t74 = cast t73 to &Promise<Rows>.fail
+        t75 = eq t74, 2 i32
+    then t75:
+        t76 = attr execute.value, 1 i32
+        t77 = cast t76 to &Promise<Rows>.fail
         declare _ &String
-        t75 = attr t74, 0 i32
-        _ = t75
-        t76 = attr execute.value, 0 i32
-        t77 = load t76
+        t78 = attr t77, 0 i32
+        _ = t78
+        t79 = attr execute.value, 0 i32
+        t80 = load t79
         if:
-            t78 = eq t77, 1 i32
-        then t78:
-            t79 = attr execute.value, 1 i32
-            t80 = cast t79 to &Promise<Rows>.ok
-            t81 = attr t80, 0 i32
-            t82 = ref t81
-            call operator.clean(t82)
+            t81 = eq t80, 1 i32
+        then t81:
+            t82 = attr execute.value, 1 i32
+            t83 = cast t82 to &Promise<Rows>.ok
+            t84 = attr t83, 0 i32
+            t85 = ref t84
+            call operator.clean(t85)
         elif:
-            t83 = eq t77, 2 i32
-        then t83:
-            t84 = attr execute.value, 1 i32
-            t85 = cast t84 to &Promise<Rows>.fail
-            t86 = attr t85, 0 i32
-            t87 = ref t86
-            t88 = cast t87 to &Array<char>
-            call operator.clean(t88)
+            t86 = eq t80, 2 i32
+        then t86:
+            t87 = attr execute.value, 1 i32
+            t88 = cast t87 to &Promise<Rows>.fail
+            t89 = attr t88, 0 i32
+            t90 = ref t89
+            t91 = cast t90 to &Array<char>
+            call operator.clean(t91)
         end
-        t89 = ref os.argv
-        call operator.clean(t89)
+        t92 = ref os.argv
+        call operator.clean(t92)
         return 3 i32
     elif:
-        t90 = eq t71, 0 i32
-    then t90:
-        t91 = attr execute.value, 0 i32
-        t92 = load t91
+        t93 = eq t74, 0 i32
+    then t93:
+        t94 = attr execute.value, 0 i32
+        t95 = load t94
         if:
-            t93 = eq t92, 1 i32
-        then t93:
-            t94 = attr execute.value, 1 i32
-            t95 = cast t94 to &Promise<Rows>.ok
-            t96 = attr t95, 0 i32
-            t97 = ref t96
-            call operator.clean(t97)
+            t96 = eq t95, 1 i32
+        then t96:
+            t97 = attr execute.value, 1 i32
+            t98 = cast t97 to &Promise<Rows>.ok
+            t99 = attr t98, 0 i32
+            t100 = ref t99
+            call operator.clean(t100)
         elif:
-            t98 = eq t92, 2 i32
-        then t98:
-            t99 = attr execute.value, 1 i32
-            t100 = cast t99 to &Promise<Rows>.fail
-            t101 = attr t100, 0 i32
-            t102 = ref t101
-            t103 = cast t102 to &Array<char>
-            call operator.clean(t103)
+            t101 = eq t95, 2 i32
+        then t101:
+            t102 = attr execute.value, 1 i32
+            t103 = cast t102 to &Promise<Rows>.fail
+            t104 = attr t103, 0 i32
+            t105 = ref t104
+            t106 = cast t105 to &Array<char>
+            call operator.clean(t106)
         end
-        t104 = ref os.argv
-        call operator.clean(t104)
+        t107 = ref os.argv
+        call operator.clean(t107)
         return 4 i32
     elif:
-        t105 = eq t71, 1 i32
-    then t105:
-        t106 = attr execute.value, 1 i32
-        t107 = cast t106 to &Promise<Rows>.ok
+        t108 = eq t74, 1 i32
+    then t108:
+        t109 = attr execute.value, 1 i32
+        t110 = cast t109 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t108 = attr t107, 0 i32
-        _ = t108
+        t111 = attr t110, 0 i32
+        _ = t111
     end
-    t109 = attr execute.value, 0 i32
-    t110 = load t109
+    t112 = attr execute.value, 0 i32
+    t113 = load t112
     if:
-        t111 = eq t110, 1 i32
-    then t111:
-        t112 = attr execute.value, 1 i32
-        t113 = cast t112 to &Promise<Rows>.ok
-        t114 = attr t113, 0 i32
-        t115 = ref t114
-        call operator.clean(t115)
+        t114 = eq t113, 1 i32
+    then t114:
+        t115 = attr execute.value, 1 i32
+        t116 = cast t115 to &Promise<Rows>.ok
+        t117 = attr t116, 0 i32
+        t118 = ref t117
+        call operator.clean(t118)
     elif:
-        t116 = eq t110, 2 i32
-    then t116:
-        t117 = attr execute.value, 1 i32
-        t118 = cast t117 to &Promise<Rows>.fail
-        t119 = attr t118, 0 i32
-        t120 = ref t119
-        t121 = cast t120 to &Array<char>
-        call operator.clean(t121)
+        t119 = eq t113, 2 i32
+    then t119:
+        t120 = attr execute.value, 1 i32
+        t121 = cast t120 to &Promise<Rows>.fail
+        t122 = attr t121, 0 i32
+        t123 = ref t122
+        t124 = cast t123 to &Array<char>
+        call operator.clean(t124)
     end
-    t122 = ref db
+    t125 = ref db
     declare attr Query
-    t123 = array "insert"
+    t126 = array "insert"
     declare copy String
-    t124 = ref copy
-    call operator=(t124, t123)
-    t125 = load copy
-    t126 = attr attr, 0 i32
-    t126 = t125
-    t127 = array "t"
+    t127 = ref copy
+    call operator=(t127, t126)
+    t128 = load copy
+    t129 = attr attr, 0 i32
+    t129 = t128
+    t130 = array "t"
     declare copy String
-    t128 = ref copy
-    call operator=(t128, t127)
-    t129 = load copy
-    t130 = attr attr, 1 i32
-    t130 = t129
-    t131 = array "id"
+    t131 = ref copy
+    call operator=(t131, t130)
+    t132 = load copy
+    t133 = attr attr, 1 i32
+    t133 = t132
+    t134 = array "id"
     declare copy String
-    t132 = ref copy
-    call operator=(t132, t131)
-    t133 = load copy
-    t134 = attr attr, 2 i32
-    t134 = t133
-    t135 = array "(1), (2)"
+    t135 = ref copy
+    call operator=(t135, t134)
+    t136 = load copy
+    t137 = attr attr, 2 i32
+    t137 = t136
+    t138 = array "(1), (2)"
     declare copy String
-    t136 = ref copy
-    call operator=(t136, t135)
-    t137 = load copy
-    t138 = attr attr, 4 i32
-    t138 = t137
-    t139 = load attr
-    t140 = call Db.execute(t122, t139)
+    t139 = ref copy
+    call operator=(t139, t138)
+    t140 = load copy
+    t141 = attr attr, 4 i32
+    t141 = t140
+    t142 = load attr
+    t143 = call Db.execute(t125, t142)
     declare execute.value Promise<Rows>
-    execute.value = t140
-    t141 = attr execute.value, 0 i32
-    t142 = load t141
+    execute.value = t143
+    t144 = attr execute.value, 0 i32
+    t145 = load t144
     if:
-        t143 = eq t142, 2 i32
-    then t143:
-        t144 = attr execute.value, 1 i32
-        t145 = cast t144 to &Promise<Rows>.fail
+        t146 = eq t145, 2 i32
+    then t146:
+        t147 = attr execute.value, 1 i32
+        t148 = cast t147 to &Promise<Rows>.fail
         declare _ &String
-        t146 = attr t145, 0 i32
-        _ = t146
-        t147 = attr execute.value, 0 i32
-        t148 = load t147
+        t149 = attr t148, 0 i32
+        _ = t149
+        t150 = attr execute.value, 0 i32
+        t151 = load t150
         if:
-            t149 = eq t148, 1 i32
-        then t149:
-            t150 = attr execute.value, 1 i32
-            t151 = cast t150 to &Promise<Rows>.ok
-            t152 = attr t151, 0 i32
-            t153 = ref t152
-            call operator.clean(t153)
+            t152 = eq t151, 1 i32
+        then t152:
+            t153 = attr execute.value, 1 i32
+            t154 = cast t153 to &Promise<Rows>.ok
+            t155 = attr t154, 0 i32
+            t156 = ref t155
+            call operator.clean(t156)
         elif:
-            t154 = eq t148, 2 i32
-        then t154:
-            t155 = attr execute.value, 1 i32
-            t156 = cast t155 to &Promise<Rows>.fail
-            t157 = attr t156, 0 i32
-            t158 = ref t157
-            t159 = cast t158 to &Array<char>
-            call operator.clean(t159)
+            t157 = eq t151, 2 i32
+        then t157:
+            t158 = attr execute.value, 1 i32
+            t159 = cast t158 to &Promise<Rows>.fail
+            t160 = attr t159, 0 i32
+            t161 = ref t160
+            t162 = cast t161 to &Array<char>
+            call operator.clean(t162)
         end
-        t160 = ref os.argv
-        call operator.clean(t160)
+        t163 = ref os.argv
+        call operator.clean(t163)
         return 5 i32
     elif:
-        t161 = eq t142, 0 i32
-    then t161:
-        t162 = attr execute.value, 0 i32
-        t163 = load t162
+        t164 = eq t145, 0 i32
+    then t164:
+        t165 = attr execute.value, 0 i32
+        t166 = load t165
         if:
-            t164 = eq t163, 1 i32
-        then t164:
-            t165 = attr execute.value, 1 i32
-            t166 = cast t165 to &Promise<Rows>.ok
-            t167 = attr t166, 0 i32
-            t168 = ref t167
-            call operator.clean(t168)
+            t167 = eq t166, 1 i32
+        then t167:
+            t168 = attr execute.value, 1 i32
+            t169 = cast t168 to &Promise<Rows>.ok
+            t170 = attr t169, 0 i32
+            t171 = ref t170
+            call operator.clean(t171)
         elif:
-            t169 = eq t163, 2 i32
-        then t169:
-            t170 = attr execute.value, 1 i32
-            t171 = cast t170 to &Promise<Rows>.fail
-            t172 = attr t171, 0 i32
-            t173 = ref t172
-            t174 = cast t173 to &Array<char>
-            call operator.clean(t174)
+            t172 = eq t166, 2 i32
+        then t172:
+            t173 = attr execute.value, 1 i32
+            t174 = cast t173 to &Promise<Rows>.fail
+            t175 = attr t174, 0 i32
+            t176 = ref t175
+            t177 = cast t176 to &Array<char>
+            call operator.clean(t177)
         end
-        t175 = ref os.argv
-        call operator.clean(t175)
+        t178 = ref os.argv
+        call operator.clean(t178)
         return 6 i32
     elif:
-        t176 = eq t142, 1 i32
-    then t176:
-        t177 = attr execute.value, 1 i32
-        t178 = cast t177 to &Promise<Rows>.ok
+        t179 = eq t145, 1 i32
+    then t179:
+        t180 = attr execute.value, 1 i32
+        t181 = cast t180 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t179 = attr t178, 0 i32
-        _ = t179
+        t182 = attr t181, 0 i32
+        _ = t182
     end
-    t180 = attr execute.value, 0 i32
-    t181 = load t180
+    t183 = attr execute.value, 0 i32
+    t184 = load t183
     if:
-        t182 = eq t181, 1 i32
-    then t182:
-        t183 = attr execute.value, 1 i32
-        t184 = cast t183 to &Promise<Rows>.ok
-        t185 = attr t184, 0 i32
-        t186 = ref t185
-        call operator.clean(t186)
+        t185 = eq t184, 1 i32
+    then t185:
+        t186 = attr execute.value, 1 i32
+        t187 = cast t186 to &Promise<Rows>.ok
+        t188 = attr t187, 0 i32
+        t189 = ref t188
+        call operator.clean(t189)
     elif:
-        t187 = eq t181, 2 i32
-    then t187:
-        t188 = attr execute.value, 1 i32
-        t189 = cast t188 to &Promise<Rows>.fail
-        t190 = attr t189, 0 i32
-        t191 = ref t190
-        t192 = cast t191 to &Array<char>
-        call operator.clean(t192)
+        t190 = eq t184, 2 i32
+    then t190:
+        t191 = attr execute.value, 1 i32
+        t192 = cast t191 to &Promise<Rows>.fail
+        t193 = attr t192, 0 i32
+        t194 = ref t193
+        t195 = cast t194 to &Array<char>
+        call operator.clean(t195)
     end
-    t193 = ref db
+    t196 = ref db
     declare attr Query
-    t194 = array "delete"
+    t197 = array "delete"
     declare copy String
-    t195 = ref copy
-    call operator=(t195, t194)
-    t196 = load copy
-    t197 = attr attr, 0 i32
-    t197 = t196
-    t198 = array "t"
+    t198 = ref copy
+    call operator=(t198, t197)
+    t199 = load copy
+    t200 = attr attr, 0 i32
+    t200 = t199
+    t201 = array "t"
     declare copy String
-    t199 = ref copy
-    call operator=(t199, t198)
-    t200 = load copy
-    t201 = attr attr, 1 i32
-    t201 = t200
-    t202 = array "id > 0"
+    t202 = ref copy
+    call operator=(t202, t201)
+    t203 = load copy
+    t204 = attr attr, 1 i32
+    t204 = t203
+    t205 = array "id > 0"
     declare copy String
-    t203 = ref copy
-    call operator=(t203, t202)
-    t204 = load copy
-    t205 = attr attr, 3 i32
-    t205 = t204
-    t206 = load attr
-    t207 = call Db.execute(t193, t206)
+    t206 = ref copy
+    call operator=(t206, t205)
+    t207 = load copy
+    t208 = attr attr, 3 i32
+    t208 = t207
+    t209 = load attr
+    t210 = call Db.execute(t196, t209)
     declare execute.value Promise<Rows>
-    execute.value = t207
-    t208 = attr execute.value, 0 i32
-    t209 = load t208
+    execute.value = t210
+    t211 = attr execute.value, 0 i32
+    t212 = load t211
     if:
-        t210 = eq t209, 2 i32
-    then t210:
-        t211 = attr execute.value, 1 i32
-        t212 = cast t211 to &Promise<Rows>.fail
+        t213 = eq t212, 2 i32
+    then t213:
+        t214 = attr execute.value, 1 i32
+        t215 = cast t214 to &Promise<Rows>.fail
         declare _ &String
-        t213 = attr t212, 0 i32
-        _ = t213
-        t214 = attr execute.value, 0 i32
-        t215 = load t214
+        t216 = attr t215, 0 i32
+        _ = t216
+        t217 = attr execute.value, 0 i32
+        t218 = load t217
         if:
-            t216 = eq t215, 1 i32
-        then t216:
-            t217 = attr execute.value, 1 i32
-            t218 = cast t217 to &Promise<Rows>.ok
-            t219 = attr t218, 0 i32
-            t220 = ref t219
-            call operator.clean(t220)
+            t219 = eq t218, 1 i32
+        then t219:
+            t220 = attr execute.value, 1 i32
+            t221 = cast t220 to &Promise<Rows>.ok
+            t222 = attr t221, 0 i32
+            t223 = ref t222
+            call operator.clean(t223)
         elif:
-            t221 = eq t215, 2 i32
-        then t221:
-            t222 = attr execute.value, 1 i32
-            t223 = cast t222 to &Promise<Rows>.fail
-            t224 = attr t223, 0 i32
-            t225 = ref t224
-            t226 = cast t225 to &Array<char>
-            call operator.clean(t226)
+            t224 = eq t218, 2 i32
+        then t224:
+            t225 = attr execute.value, 1 i32
+            t226 = cast t225 to &Promise<Rows>.fail
+            t227 = attr t226, 0 i32
+            t228 = ref t227
+            t229 = cast t228 to &Array<char>
+            call operator.clean(t229)
         end
-        t227 = ref os.argv
-        call operator.clean(t227)
+        t230 = ref os.argv
+        call operator.clean(t230)
         return 7 i32
     elif:
-        t228 = eq t209, 0 i32
-    then t228:
-        t229 = attr execute.value, 0 i32
-        t230 = load t229
+        t231 = eq t212, 0 i32
+    then t231:
+        t232 = attr execute.value, 0 i32
+        t233 = load t232
         if:
-            t231 = eq t230, 1 i32
-        then t231:
-            t232 = attr execute.value, 1 i32
-            t233 = cast t232 to &Promise<Rows>.ok
-            t234 = attr t233, 0 i32
-            t235 = ref t234
-            call operator.clean(t235)
+            t234 = eq t233, 1 i32
+        then t234:
+            t235 = attr execute.value, 1 i32
+            t236 = cast t235 to &Promise<Rows>.ok
+            t237 = attr t236, 0 i32
+            t238 = ref t237
+            call operator.clean(t238)
         elif:
-            t236 = eq t230, 2 i32
-        then t236:
-            t237 = attr execute.value, 1 i32
-            t238 = cast t237 to &Promise<Rows>.fail
-            t239 = attr t238, 0 i32
-            t240 = ref t239
-            t241 = cast t240 to &Array<char>
-            call operator.clean(t241)
+            t239 = eq t233, 2 i32
+        then t239:
+            t240 = attr execute.value, 1 i32
+            t241 = cast t240 to &Promise<Rows>.fail
+            t242 = attr t241, 0 i32
+            t243 = ref t242
+            t244 = cast t243 to &Array<char>
+            call operator.clean(t244)
         end
-        t242 = ref os.argv
-        call operator.clean(t242)
+        t245 = ref os.argv
+        call operator.clean(t245)
         return 8 i32
     elif:
-        t243 = eq t209, 1 i32
-    then t243:
-        t244 = attr execute.value, 1 i32
-        t245 = cast t244 to &Promise<Rows>.ok
+        t246 = eq t212, 1 i32
+    then t246:
+        t247 = attr execute.value, 1 i32
+        t248 = cast t247 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t246 = attr t245, 0 i32
-        _ = t246
+        t249 = attr t248, 0 i32
+        _ = t249
     end
-    t247 = attr execute.value, 0 i32
-    t248 = load t247
+    t250 = attr execute.value, 0 i32
+    t251 = load t250
     if:
-        t249 = eq t248, 1 i32
-    then t249:
-        t250 = attr execute.value, 1 i32
-        t251 = cast t250 to &Promise<Rows>.ok
-        t252 = attr t251, 0 i32
-        t253 = ref t252
-        call operator.clean(t253)
+        t252 = eq t251, 1 i32
+    then t252:
+        t253 = attr execute.value, 1 i32
+        t254 = cast t253 to &Promise<Rows>.ok
+        t255 = attr t254, 0 i32
+        t256 = ref t255
+        call operator.clean(t256)
     elif:
-        t254 = eq t248, 2 i32
-    then t254:
-        t255 = attr execute.value, 1 i32
-        t256 = cast t255 to &Promise<Rows>.fail
-        t257 = attr t256, 0 i32
-        t258 = ref t257
-        t259 = cast t258 to &Array<char>
-        call operator.clean(t259)
+        t257 = eq t251, 2 i32
+    then t257:
+        t258 = attr execute.value, 1 i32
+        t259 = cast t258 to &Promise<Rows>.fail
+        t260 = attr t259, 0 i32
+        t261 = ref t260
+        t262 = cast t261 to &Array<char>
+        call operator.clean(t262)
     end
-    t260 = ref db
+    t263 = ref db
     declare attr Query
-    t261 = array "select"
+    t264 = array "select"
     declare copy String
-    t262 = ref copy
-    call operator=(t262, t261)
-    t263 = load copy
-    t264 = attr attr, 0 i32
-    t264 = t263
-    t265 = array "t"
+    t265 = ref copy
+    call operator=(t265, t264)
+    t266 = load copy
+    t267 = attr attr, 0 i32
+    t267 = t266
+    t268 = array "t"
     declare copy String
-    t266 = ref copy
-    call operator=(t266, t265)
-    t267 = load copy
-    t268 = attr attr, 1 i32
-    t268 = t267
-    t269 = array "id"
+    t269 = ref copy
+    call operator=(t269, t268)
+    t270 = load copy
+    t271 = attr attr, 1 i32
+    t271 = t270
+    t272 = array "id"
     declare copy String
-    t270 = ref copy
-    call operator=(t270, t269)
-    t271 = load copy
-    t272 = attr attr, 2 i32
-    t272 = t271
-    t273 = load attr
-    t274 = call Db.execute(t260, t273)
+    t273 = ref copy
+    call operator=(t273, t272)
+    t274 = load copy
+    t275 = attr attr, 2 i32
+    t275 = t274
+    t276 = load attr
+    t277 = call Db.execute(t263, t276)
     declare execute.value Promise<Rows>
-    execute.value = t274
-    t275 = attr execute.value, 0 i32
-    t276 = load t275
+    execute.value = t277
+    t278 = attr execute.value, 0 i32
+    t279 = load t278
     if:
-        t277 = eq t276, 2 i32
-    then t277:
-        t278 = attr execute.value, 1 i32
-        t279 = cast t278 to &Promise<Rows>.fail
+        t280 = eq t279, 2 i32
+    then t280:
+        t281 = attr execute.value, 1 i32
+        t282 = cast t281 to &Promise<Rows>.fail
         declare _ &String
-        t280 = attr t279, 0 i32
-        _ = t280
-        t281 = attr execute.value, 0 i32
-        t282 = load t281
+        t283 = attr t282, 0 i32
+        _ = t283
+        t284 = attr execute.value, 0 i32
+        t285 = load t284
         if:
-            t283 = eq t282, 1 i32
-        then t283:
-            t284 = attr execute.value, 1 i32
-            t285 = cast t284 to &Promise<Rows>.ok
-            t286 = attr t285, 0 i32
-            t287 = ref t286
-            call operator.clean(t287)
+            t286 = eq t285, 1 i32
+        then t286:
+            t287 = attr execute.value, 1 i32
+            t288 = cast t287 to &Promise<Rows>.ok
+            t289 = attr t288, 0 i32
+            t290 = ref t289
+            call operator.clean(t290)
         elif:
-            t288 = eq t282, 2 i32
-        then t288:
-            t289 = attr execute.value, 1 i32
-            t290 = cast t289 to &Promise<Rows>.fail
-            t291 = attr t290, 0 i32
-            t292 = ref t291
-            t293 = cast t292 to &Array<char>
-            call operator.clean(t293)
+            t291 = eq t285, 2 i32
+        then t291:
+            t292 = attr execute.value, 1 i32
+            t293 = cast t292 to &Promise<Rows>.fail
+            t294 = attr t293, 0 i32
+            t295 = ref t294
+            t296 = cast t295 to &Array<char>
+            call operator.clean(t296)
         end
-        t294 = ref os.argv
-        call operator.clean(t294)
+        t297 = ref os.argv
+        call operator.clean(t297)
         return 9 i32
     elif:
-        t295 = eq t276, 0 i32
-    then t295:
-        t296 = attr execute.value, 0 i32
-        t297 = load t296
+        t298 = eq t279, 0 i32
+    then t298:
+        t299 = attr execute.value, 0 i32
+        t300 = load t299
         if:
-            t298 = eq t297, 1 i32
-        then t298:
-            t299 = attr execute.value, 1 i32
-            t300 = cast t299 to &Promise<Rows>.ok
-            t301 = attr t300, 0 i32
-            t302 = ref t301
-            call operator.clean(t302)
+            t301 = eq t300, 1 i32
+        then t301:
+            t302 = attr execute.value, 1 i32
+            t303 = cast t302 to &Promise<Rows>.ok
+            t304 = attr t303, 0 i32
+            t305 = ref t304
+            call operator.clean(t305)
         elif:
-            t303 = eq t297, 2 i32
-        then t303:
-            t304 = attr execute.value, 1 i32
-            t305 = cast t304 to &Promise<Rows>.fail
-            t306 = attr t305, 0 i32
-            t307 = ref t306
-            t308 = cast t307 to &Array<char>
-            call operator.clean(t308)
+            t306 = eq t300, 2 i32
+        then t306:
+            t307 = attr execute.value, 1 i32
+            t308 = cast t307 to &Promise<Rows>.fail
+            t309 = attr t308, 0 i32
+            t310 = ref t309
+            t311 = cast t310 to &Array<char>
+            call operator.clean(t311)
         end
-        t309 = ref os.argv
-        call operator.clean(t309)
+        t312 = ref os.argv
+        call operator.clean(t312)
         return 10 i32
     elif:
-        t310 = eq t276, 1 i32
-    then t310:
-        t311 = attr execute.value, 1 i32
-        t312 = cast t311 to &Promise<Rows>.ok
+        t313 = eq t279, 1 i32
+    then t313:
+        t314 = attr execute.value, 1 i32
+        t315 = cast t314 to &Promise<Rows>.ok
         declare rows &Array<Strings>
-        t313 = attr t312, 0 i32
-        rows = t313
-        t314 = array ""
-        t315 = load rows
-        t316 = ref t315
-        t317 = call Array<Strings>.size(t316)
-        t318 = array "\n"
-        t319 = format "%s%d%s", t314, t317, t318
-        call io.out(t319)
-        free t319
+        t316 = attr t315, 0 i32
+        rows = t316
+        t317 = array ""
+        t318 = load rows
+        t319 = ref t318
+        t320 = call Array<Strings>.size(t319)
+        t321 = array "\n"
+        t322 = format "%s%d%s", t317, t320, t321
+        call io.out(t322)
+        free t322
     end
-    t320 = attr execute.value, 0 i32
-    t321 = load t320
+    t323 = attr execute.value, 0 i32
+    t324 = load t323
     if:
-        t322 = eq t321, 1 i32
-    then t322:
-        t323 = attr execute.value, 1 i32
-        t324 = cast t323 to &Promise<Rows>.ok
-        t325 = attr t324, 0 i32
-        t326 = ref t325
-        call operator.clean(t326)
+        t325 = eq t324, 1 i32
+    then t325:
+        t326 = attr execute.value, 1 i32
+        t327 = cast t326 to &Promise<Rows>.ok
+        t328 = attr t327, 0 i32
+        t329 = ref t328
+        call operator.clean(t329)
     elif:
-        t327 = eq t321, 2 i32
-    then t327:
-        t328 = attr execute.value, 1 i32
-        t329 = cast t328 to &Promise<Rows>.fail
-        t330 = attr t329, 0 i32
-        t331 = ref t330
-        t332 = cast t331 to &Array<char>
-        call operator.clean(t332)
+        t330 = eq t324, 2 i32
+    then t330:
+        t331 = attr execute.value, 1 i32
+        t332 = cast t331 to &Promise<Rows>.fail
+        t333 = attr t332, 0 i32
+        t334 = ref t333
+        t335 = cast t334 to &Array<char>
+        call operator.clean(t335)
     end
-    t333 = ref db
-    t334 = call Db.shutdown(t333)
+    t336 = ref db
+    t337 = call Db.shutdown(t336)
     declare shutdown.value Promise<i32>
-    shutdown.value = t334
-    t335 = attr shutdown.value, 0 i32
-    t336 = load t335
+    shutdown.value = t337
+    t338 = attr shutdown.value, 0 i32
+    t339 = load t338
     if:
-        t337 = eq t336, 2 i32
-    then t337:
-        t338 = attr shutdown.value, 1 i32
-        t339 = cast t338 to &Promise<i32>.fail
-        t340 = attr t339, 0 i32
-        t341 = ref t340
-        t342 = cast t341 to &Array<char>
-        call operator.clean(t342)
+        t340 = eq t339, 2 i32
+    then t340:
+        t341 = attr shutdown.value, 1 i32
+        t342 = cast t341 to &Promise<i32>.fail
+        t343 = attr t342, 0 i32
+        t344 = ref t343
+        t345 = cast t344 to &Array<char>
+        call operator.clean(t345)
     end
-    t343 = ref os.argv
-    call operator.clean(t343)
+    t346 = ref os.argv
+    call operator.clean(t346)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -20142,14 +20191,14 @@ struct Heap(chunks Array<HeapChunk>, chunk_bytes i32, is_arena u1)
 struct Maybe<&Heap>.some(value &Heap)
 spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Promise<Sqlite>.pending()
-struct Promise<Sqlite>.ok(value Sqlite)
-struct Promise<Sqlite>.fail(text String)
-spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<i32>.pending()
 struct Promise<i32>.ok(value i32)
 struct Promise<i32>.fail(text String)
 spec Promise<i32>(Promise<i32>.pending, Promise<i32>.ok, Promise<i32>.fail)
+struct Promise<Sqlite>.pending()
+struct Promise<Sqlite>.ok(value Sqlite)
+struct Promise<Sqlite>.fail(text String)
+spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<Rows>.pending()
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
@@ -20160,6 +20209,8 @@ struct Sqlite(handle i8[])
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 global sqlite.OK i32
 global sqlite.ROW i32
@@ -22554,6 +22605,8 @@ fn Db.shutdown(self &Db) Promise<i32>:
     return t2
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -22570,672 +22623,675 @@ fn main() i32:
     sqlite.OK = 0 i32
     sqlite.ROW = 100 i32
     sqlite.DONE = 101 i32
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare db Db
-    t12 = call Db.create(0 i32)
-    db = t12
-    t13 = ref db
-    t14 = array "agg-008.db"
+    t15 = call Db.create(0 i32)
+    db = t15
+    t16 = ref db
+    t17 = array "agg-008.db"
     declare copy String
-    t15 = ref copy
-    call operator=(t15, t14)
-    t16 = load copy
-    t17 = call Db.connect(t13, t16)
+    t18 = ref copy
+    call operator=(t18, t17)
+    t19 = load copy
+    t20 = call Db.connect(t16, t19)
     declare connect.value Promise<i32>
-    connect.value = t17
-    t18 = attr connect.value, 0 i32
-    t19 = load t18
+    connect.value = t20
+    t21 = attr connect.value, 0 i32
+    t22 = load t21
     if:
-        t20 = eq t19, 2 i32
-    then t20:
-        t21 = attr connect.value, 1 i32
-        t22 = cast t21 to &Promise<i32>.fail
+        t23 = eq t22, 2 i32
+    then t23:
+        t24 = attr connect.value, 1 i32
+        t25 = cast t24 to &Promise<i32>.fail
         declare _ &String
-        t23 = attr t22, 0 i32
-        _ = t23
-        t24 = attr connect.value, 0 i32
-        t25 = load t24
+        t26 = attr t25, 0 i32
+        _ = t26
+        t27 = attr connect.value, 0 i32
+        t28 = load t27
         if:
-            t26 = eq t25, 2 i32
-        then t26:
-            t27 = attr connect.value, 1 i32
-            t28 = cast t27 to &Promise<i32>.fail
-            t29 = attr t28, 0 i32
-            t30 = ref t29
-            t31 = cast t30 to &Array<char>
-            call operator.clean(t31)
+            t29 = eq t28, 2 i32
+        then t29:
+            t30 = attr connect.value, 1 i32
+            t31 = cast t30 to &Promise<i32>.fail
+            t32 = attr t31, 0 i32
+            t33 = ref t32
+            t34 = cast t33 to &Array<char>
+            call operator.clean(t34)
         end
-        t32 = ref os.argv
-        call operator.clean(t32)
+        t35 = ref os.argv
+        call operator.clean(t35)
         return 1 i32
     elif:
-        t33 = eq t19, 0 i32
-    then t33:
-        t34 = attr connect.value, 0 i32
-        t35 = load t34
+        t36 = eq t22, 0 i32
+    then t36:
+        t37 = attr connect.value, 0 i32
+        t38 = load t37
         if:
-            t36 = eq t35, 2 i32
-        then t36:
-            t37 = attr connect.value, 1 i32
-            t38 = cast t37 to &Promise<i32>.fail
-            t39 = attr t38, 0 i32
-            t40 = ref t39
-            t41 = cast t40 to &Array<char>
-            call operator.clean(t41)
+            t39 = eq t38, 2 i32
+        then t39:
+            t40 = attr connect.value, 1 i32
+            t41 = cast t40 to &Promise<i32>.fail
+            t42 = attr t41, 0 i32
+            t43 = ref t42
+            t44 = cast t43 to &Array<char>
+            call operator.clean(t44)
         end
-        t42 = ref os.argv
-        call operator.clean(t42)
+        t45 = ref os.argv
+        call operator.clean(t45)
         return 2 i32
     elif:
-        t43 = eq t19, 1 i32
-    then t43:
-        t44 = attr connect.value, 1 i32
-        t45 = cast t44 to &Promise<i32>.ok
+        t46 = eq t22, 1 i32
+    then t46:
+        t47 = attr connect.value, 1 i32
+        t48 = cast t47 to &Promise<i32>.ok
         declare _ &i32
-        t46 = attr t45, 0 i32
-        _ = t46
+        t49 = attr t48, 0 i32
+        _ = t49
     end
-    t47 = attr connect.value, 0 i32
-    t48 = load t47
+    t50 = attr connect.value, 0 i32
+    t51 = load t50
     if:
-        t49 = eq t48, 2 i32
-    then t49:
-        t50 = attr connect.value, 1 i32
-        t51 = cast t50 to &Promise<i32>.fail
-        t52 = attr t51, 0 i32
-        t53 = ref t52
-        t54 = cast t53 to &Array<char>
-        call operator.clean(t54)
+        t52 = eq t51, 2 i32
+    then t52:
+        t53 = attr connect.value, 1 i32
+        t54 = cast t53 to &Promise<i32>.fail
+        t55 = attr t54, 0 i32
+        t56 = ref t55
+        t57 = cast t56 to &Array<char>
+        call operator.clean(t57)
     end
-    t55 = ref db
+    t58 = ref db
     declare attr Query
-    t56 = array "create"
+    t59 = array "create"
     declare copy String
-    t57 = ref copy
-    call operator=(t57, t56)
-    t58 = load copy
-    t59 = attr attr, 0 i32
-    t59 = t58
-    t60 = array "t"
+    t60 = ref copy
+    call operator=(t60, t59)
+    t61 = load copy
+    t62 = attr attr, 0 i32
+    t62 = t61
+    t63 = array "t"
     declare copy String
-    t61 = ref copy
-    call operator=(t61, t60)
-    t62 = load copy
-    t63 = attr attr, 1 i32
-    t63 = t62
-    t64 = array "n integer"
+    t64 = ref copy
+    call operator=(t64, t63)
+    t65 = load copy
+    t66 = attr attr, 1 i32
+    t66 = t65
+    t67 = array "n integer"
     declare copy String
-    t65 = ref copy
-    call operator=(t65, t64)
-    t66 = load copy
-    t67 = attr attr, 7 i32
-    t67 = t66
-    t68 = load attr
-    t69 = call Db.execute(t55, t68)
+    t68 = ref copy
+    call operator=(t68, t67)
+    t69 = load copy
+    t70 = attr attr, 7 i32
+    t70 = t69
+    t71 = load attr
+    t72 = call Db.execute(t58, t71)
     declare execute.value Promise<Rows>
-    execute.value = t69
-    t70 = attr execute.value, 0 i32
-    t71 = load t70
+    execute.value = t72
+    t73 = attr execute.value, 0 i32
+    t74 = load t73
     if:
-        t72 = eq t71, 2 i32
-    then t72:
-        t73 = attr execute.value, 1 i32
-        t74 = cast t73 to &Promise<Rows>.fail
+        t75 = eq t74, 2 i32
+    then t75:
+        t76 = attr execute.value, 1 i32
+        t77 = cast t76 to &Promise<Rows>.fail
         declare _ &String
-        t75 = attr t74, 0 i32
-        _ = t75
-        t76 = attr execute.value, 0 i32
-        t77 = load t76
+        t78 = attr t77, 0 i32
+        _ = t78
+        t79 = attr execute.value, 0 i32
+        t80 = load t79
         if:
-            t78 = eq t77, 1 i32
-        then t78:
-            t79 = attr execute.value, 1 i32
-            t80 = cast t79 to &Promise<Rows>.ok
-            t81 = attr t80, 0 i32
-            t82 = ref t81
-            call operator.clean(t82)
+            t81 = eq t80, 1 i32
+        then t81:
+            t82 = attr execute.value, 1 i32
+            t83 = cast t82 to &Promise<Rows>.ok
+            t84 = attr t83, 0 i32
+            t85 = ref t84
+            call operator.clean(t85)
         elif:
-            t83 = eq t77, 2 i32
-        then t83:
-            t84 = attr execute.value, 1 i32
-            t85 = cast t84 to &Promise<Rows>.fail
-            t86 = attr t85, 0 i32
-            t87 = ref t86
-            t88 = cast t87 to &Array<char>
-            call operator.clean(t88)
+            t86 = eq t80, 2 i32
+        then t86:
+            t87 = attr execute.value, 1 i32
+            t88 = cast t87 to &Promise<Rows>.fail
+            t89 = attr t88, 0 i32
+            t90 = ref t89
+            t91 = cast t90 to &Array<char>
+            call operator.clean(t91)
         end
-        t89 = ref os.argv
-        call operator.clean(t89)
+        t92 = ref os.argv
+        call operator.clean(t92)
         return 3 i32
     elif:
-        t90 = eq t71, 0 i32
-    then t90:
-        t91 = attr execute.value, 0 i32
-        t92 = load t91
+        t93 = eq t74, 0 i32
+    then t93:
+        t94 = attr execute.value, 0 i32
+        t95 = load t94
         if:
-            t93 = eq t92, 1 i32
-        then t93:
-            t94 = attr execute.value, 1 i32
-            t95 = cast t94 to &Promise<Rows>.ok
-            t96 = attr t95, 0 i32
-            t97 = ref t96
-            call operator.clean(t97)
+            t96 = eq t95, 1 i32
+        then t96:
+            t97 = attr execute.value, 1 i32
+            t98 = cast t97 to &Promise<Rows>.ok
+            t99 = attr t98, 0 i32
+            t100 = ref t99
+            call operator.clean(t100)
         elif:
-            t98 = eq t92, 2 i32
-        then t98:
-            t99 = attr execute.value, 1 i32
-            t100 = cast t99 to &Promise<Rows>.fail
-            t101 = attr t100, 0 i32
-            t102 = ref t101
-            t103 = cast t102 to &Array<char>
-            call operator.clean(t103)
+            t101 = eq t95, 2 i32
+        then t101:
+            t102 = attr execute.value, 1 i32
+            t103 = cast t102 to &Promise<Rows>.fail
+            t104 = attr t103, 0 i32
+            t105 = ref t104
+            t106 = cast t105 to &Array<char>
+            call operator.clean(t106)
         end
-        t104 = ref os.argv
-        call operator.clean(t104)
+        t107 = ref os.argv
+        call operator.clean(t107)
         return 4 i32
     elif:
-        t105 = eq t71, 1 i32
-    then t105:
-        t106 = attr execute.value, 1 i32
-        t107 = cast t106 to &Promise<Rows>.ok
+        t108 = eq t74, 1 i32
+    then t108:
+        t109 = attr execute.value, 1 i32
+        t110 = cast t109 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t108 = attr t107, 0 i32
-        _ = t108
+        t111 = attr t110, 0 i32
+        _ = t111
     end
-    t109 = attr execute.value, 0 i32
-    t110 = load t109
+    t112 = attr execute.value, 0 i32
+    t113 = load t112
     if:
-        t111 = eq t110, 1 i32
-    then t111:
-        t112 = attr execute.value, 1 i32
-        t113 = cast t112 to &Promise<Rows>.ok
-        t114 = attr t113, 0 i32
-        t115 = ref t114
-        call operator.clean(t115)
+        t114 = eq t113, 1 i32
+    then t114:
+        t115 = attr execute.value, 1 i32
+        t116 = cast t115 to &Promise<Rows>.ok
+        t117 = attr t116, 0 i32
+        t118 = ref t117
+        call operator.clean(t118)
     elif:
-        t116 = eq t110, 2 i32
-    then t116:
-        t117 = attr execute.value, 1 i32
-        t118 = cast t117 to &Promise<Rows>.fail
-        t119 = attr t118, 0 i32
-        t120 = ref t119
-        t121 = cast t120 to &Array<char>
-        call operator.clean(t121)
+        t119 = eq t113, 2 i32
+    then t119:
+        t120 = attr execute.value, 1 i32
+        t121 = cast t120 to &Promise<Rows>.fail
+        t122 = attr t121, 0 i32
+        t123 = ref t122
+        t124 = cast t123 to &Array<char>
+        call operator.clean(t124)
     end
     declare i i32
     i = 50 i32
     while:
-        t122 = load i
-        t123 = gt t122, 0 i32
-    then t123:
+        t125 = load i
+        t126 = gt t125, 0 i32
+    then t126:
         declare q Query
         declare attr Query
-        t124 = array "insert"
+        t127 = array "insert"
         declare copy String
-        t125 = ref copy
-        call operator=(t125, t124)
-        t126 = load copy
-        t127 = attr attr, 0 i32
-        t127 = t126
-        t128 = array "t"
+        t128 = ref copy
+        call operator=(t128, t127)
+        t129 = load copy
+        t130 = attr attr, 0 i32
+        t130 = t129
+        t131 = array "t"
         declare copy String
-        t129 = ref copy
-        call operator=(t129, t128)
-        t130 = load copy
-        t131 = attr attr, 1 i32
-        t131 = t130
-        t132 = array "n"
+        t132 = ref copy
+        call operator=(t132, t131)
+        t133 = load copy
+        t134 = attr attr, 1 i32
+        t134 = t133
+        t135 = array "n"
         declare copy String
-        t133 = ref copy
-        call operator=(t133, t132)
-        t134 = load copy
-        t135 = attr attr, 2 i32
-        t135 = t134
-        t136 = array "("
-        t137 = load i
-        t138 = array ")"
-        t139 = format "%s%d%s", t136, t137, t138
+        t136 = ref copy
+        call operator=(t136, t135)
+        t137 = load copy
+        t138 = attr attr, 2 i32
+        t138 = t137
+        t139 = array "("
+        t140 = load i
+        t141 = array ")"
+        t142 = format "%s%d%s", t139, t140, t141
         declare copy String
-        t140 = ref copy
-        call operator=(t140, t139)
-        t141 = load copy
-        t142 = attr attr, 4 i32
-        t142 = t141
-        t143 = load attr
-        q = t143
-        free t139
-        t144 = ref db
-        t145 = ref q
+        t143 = ref copy
+        call operator=(t143, t142)
+        t144 = load copy
+        t145 = attr attr, 4 i32
+        t145 = t144
+        t146 = load attr
+        q = t146
+        free t142
+        t147 = ref db
+        t148 = ref q
         declare copy Query
-        t146 = ref copy
-        call operator=(t146, t145)
-        t147 = load copy
-        t148 = call Db.execute(t144, t147)
+        t149 = ref copy
+        call operator=(t149, t148)
+        t150 = load copy
+        t151 = call Db.execute(t147, t150)
         declare execute.value Promise<Rows>
-        execute.value = t148
-        t149 = attr execute.value, 0 i32
-        t150 = load t149
+        execute.value = t151
+        t152 = attr execute.value, 0 i32
+        t153 = load t152
         if:
-            t151 = eq t150, 2 i32
-        then t151:
-            t152 = attr execute.value, 1 i32
-            t153 = cast t152 to &Promise<Rows>.fail
+            t154 = eq t153, 2 i32
+        then t154:
+            t155 = attr execute.value, 1 i32
+            t156 = cast t155 to &Promise<Rows>.fail
             declare _ &String
-            t154 = attr t153, 0 i32
-            _ = t154
-            t155 = attr execute.value, 0 i32
-            t156 = load t155
+            t157 = attr t156, 0 i32
+            _ = t157
+            t158 = attr execute.value, 0 i32
+            t159 = load t158
             if:
-                t157 = eq t156, 1 i32
-            then t157:
-                t158 = attr execute.value, 1 i32
-                t159 = cast t158 to &Promise<Rows>.ok
-                t160 = attr t159, 0 i32
-                t161 = ref t160
-                call operator.clean(t161)
+                t160 = eq t159, 1 i32
+            then t160:
+                t161 = attr execute.value, 1 i32
+                t162 = cast t161 to &Promise<Rows>.ok
+                t163 = attr t162, 0 i32
+                t164 = ref t163
+                call operator.clean(t164)
             elif:
-                t162 = eq t156, 2 i32
-            then t162:
-                t163 = attr execute.value, 1 i32
-                t164 = cast t163 to &Promise<Rows>.fail
-                t165 = attr t164, 0 i32
-                t166 = ref t165
-                t167 = cast t166 to &Array<char>
-                call operator.clean(t167)
+                t165 = eq t159, 2 i32
+            then t165:
+                t166 = attr execute.value, 1 i32
+                t167 = cast t166 to &Promise<Rows>.fail
+                t168 = attr t167, 0 i32
+                t169 = ref t168
+                t170 = cast t169 to &Array<char>
+                call operator.clean(t170)
             end
-            t168 = attr q, 7 i32
-            t169 = ref t168
-            t170 = cast t169 to &Array<char>
-            call operator.clean(t170)
-            t171 = attr q, 6 i32
+            t171 = attr q, 7 i32
             t172 = ref t171
             t173 = cast t172 to &Array<char>
             call operator.clean(t173)
-            t174 = attr q, 5 i32
+            t174 = attr q, 6 i32
             t175 = ref t174
             t176 = cast t175 to &Array<char>
             call operator.clean(t176)
-            t177 = attr q, 4 i32
+            t177 = attr q, 5 i32
             t178 = ref t177
             t179 = cast t178 to &Array<char>
             call operator.clean(t179)
-            t180 = attr q, 3 i32
+            t180 = attr q, 4 i32
             t181 = ref t180
             t182 = cast t181 to &Array<char>
             call operator.clean(t182)
-            t183 = attr q, 2 i32
+            t183 = attr q, 3 i32
             t184 = ref t183
             t185 = cast t184 to &Array<char>
             call operator.clean(t185)
-            t186 = attr q, 1 i32
+            t186 = attr q, 2 i32
             t187 = ref t186
             t188 = cast t187 to &Array<char>
             call operator.clean(t188)
-            t189 = attr q, 0 i32
+            t189 = attr q, 1 i32
             t190 = ref t189
             t191 = cast t190 to &Array<char>
             call operator.clean(t191)
-            t192 = ref os.argv
-            call operator.clean(t192)
+            t192 = attr q, 0 i32
+            t193 = ref t192
+            t194 = cast t193 to &Array<char>
+            call operator.clean(t194)
+            t195 = ref os.argv
+            call operator.clean(t195)
             return 5 i32
         elif:
-            t193 = eq t150, 0 i32
-        then t193:
-            t194 = attr execute.value, 0 i32
-            t195 = load t194
+            t196 = eq t153, 0 i32
+        then t196:
+            t197 = attr execute.value, 0 i32
+            t198 = load t197
             if:
-                t196 = eq t195, 1 i32
-            then t196:
-                t197 = attr execute.value, 1 i32
-                t198 = cast t197 to &Promise<Rows>.ok
-                t199 = attr t198, 0 i32
-                t200 = ref t199
-                call operator.clean(t200)
+                t199 = eq t198, 1 i32
+            then t199:
+                t200 = attr execute.value, 1 i32
+                t201 = cast t200 to &Promise<Rows>.ok
+                t202 = attr t201, 0 i32
+                t203 = ref t202
+                call operator.clean(t203)
             elif:
-                t201 = eq t195, 2 i32
-            then t201:
-                t202 = attr execute.value, 1 i32
-                t203 = cast t202 to &Promise<Rows>.fail
-                t204 = attr t203, 0 i32
-                t205 = ref t204
-                t206 = cast t205 to &Array<char>
-                call operator.clean(t206)
+                t204 = eq t198, 2 i32
+            then t204:
+                t205 = attr execute.value, 1 i32
+                t206 = cast t205 to &Promise<Rows>.fail
+                t207 = attr t206, 0 i32
+                t208 = ref t207
+                t209 = cast t208 to &Array<char>
+                call operator.clean(t209)
             end
-            t207 = attr q, 7 i32
-            t208 = ref t207
-            t209 = cast t208 to &Array<char>
-            call operator.clean(t209)
-            t210 = attr q, 6 i32
+            t210 = attr q, 7 i32
             t211 = ref t210
             t212 = cast t211 to &Array<char>
             call operator.clean(t212)
-            t213 = attr q, 5 i32
+            t213 = attr q, 6 i32
             t214 = ref t213
             t215 = cast t214 to &Array<char>
             call operator.clean(t215)
-            t216 = attr q, 4 i32
+            t216 = attr q, 5 i32
             t217 = ref t216
             t218 = cast t217 to &Array<char>
             call operator.clean(t218)
-            t219 = attr q, 3 i32
+            t219 = attr q, 4 i32
             t220 = ref t219
             t221 = cast t220 to &Array<char>
             call operator.clean(t221)
-            t222 = attr q, 2 i32
+            t222 = attr q, 3 i32
             t223 = ref t222
             t224 = cast t223 to &Array<char>
             call operator.clean(t224)
-            t225 = attr q, 1 i32
+            t225 = attr q, 2 i32
             t226 = ref t225
             t227 = cast t226 to &Array<char>
             call operator.clean(t227)
-            t228 = attr q, 0 i32
+            t228 = attr q, 1 i32
             t229 = ref t228
             t230 = cast t229 to &Array<char>
             call operator.clean(t230)
-            t231 = ref os.argv
-            call operator.clean(t231)
+            t231 = attr q, 0 i32
+            t232 = ref t231
+            t233 = cast t232 to &Array<char>
+            call operator.clean(t233)
+            t234 = ref os.argv
+            call operator.clean(t234)
             return 6 i32
         elif:
-            t232 = eq t150, 1 i32
-        then t232:
-            t233 = attr execute.value, 1 i32
-            t234 = cast t233 to &Promise<Rows>.ok
+            t235 = eq t153, 1 i32
+        then t235:
+            t236 = attr execute.value, 1 i32
+            t237 = cast t236 to &Promise<Rows>.ok
             declare _ &Array<Strings>
-            t235 = attr t234, 0 i32
-            _ = t235
+            t238 = attr t237, 0 i32
+            _ = t238
         end
-        t236 = attr execute.value, 0 i32
-        t237 = load t236
+        t239 = attr execute.value, 0 i32
+        t240 = load t239
         if:
-            t238 = eq t237, 1 i32
-        then t238:
-            t239 = attr execute.value, 1 i32
-            t240 = cast t239 to &Promise<Rows>.ok
-            t241 = attr t240, 0 i32
-            t242 = ref t241
-            call operator.clean(t242)
+            t241 = eq t240, 1 i32
+        then t241:
+            t242 = attr execute.value, 1 i32
+            t243 = cast t242 to &Promise<Rows>.ok
+            t244 = attr t243, 0 i32
+            t245 = ref t244
+            call operator.clean(t245)
         elif:
-            t243 = eq t237, 2 i32
-        then t243:
-            t244 = attr execute.value, 1 i32
-            t245 = cast t244 to &Promise<Rows>.fail
-            t246 = attr t245, 0 i32
-            t247 = ref t246
-            t248 = cast t247 to &Array<char>
-            call operator.clean(t248)
+            t246 = eq t240, 2 i32
+        then t246:
+            t247 = attr execute.value, 1 i32
+            t248 = cast t247 to &Promise<Rows>.fail
+            t249 = attr t248, 0 i32
+            t250 = ref t249
+            t251 = cast t250 to &Array<char>
+            call operator.clean(t251)
         end
-        t249 = load i
-        t250 = sub t249, 1 i32
-        i = t250
-        t251 = attr q, 7 i32
-        t252 = ref t251
-        t253 = cast t252 to &Array<char>
-        call operator.clean(t253)
-        t254 = attr q, 6 i32
+        t252 = load i
+        t253 = sub t252, 1 i32
+        i = t253
+        t254 = attr q, 7 i32
         t255 = ref t254
         t256 = cast t255 to &Array<char>
         call operator.clean(t256)
-        t257 = attr q, 5 i32
+        t257 = attr q, 6 i32
         t258 = ref t257
         t259 = cast t258 to &Array<char>
         call operator.clean(t259)
-        t260 = attr q, 4 i32
+        t260 = attr q, 5 i32
         t261 = ref t260
         t262 = cast t261 to &Array<char>
         call operator.clean(t262)
-        t263 = attr q, 3 i32
+        t263 = attr q, 4 i32
         t264 = ref t263
         t265 = cast t264 to &Array<char>
         call operator.clean(t265)
-        t266 = attr q, 2 i32
+        t266 = attr q, 3 i32
         t267 = ref t266
         t268 = cast t267 to &Array<char>
         call operator.clean(t268)
-        t269 = attr q, 1 i32
+        t269 = attr q, 2 i32
         t270 = ref t269
         t271 = cast t270 to &Array<char>
         call operator.clean(t271)
-        t272 = attr q, 0 i32
+        t272 = attr q, 1 i32
         t273 = ref t272
         t274 = cast t273 to &Array<char>
         call operator.clean(t274)
+        t275 = attr q, 0 i32
+        t276 = ref t275
+        t277 = cast t276 to &Array<char>
+        call operator.clean(t277)
     end
-    t275 = ref db
+    t278 = ref db
     declare attr Query
-    t276 = array "select"
+    t279 = array "select"
     declare copy String
-    t277 = ref copy
-    call operator=(t277, t276)
-    t278 = load copy
-    t279 = attr attr, 0 i32
-    t279 = t278
-    t280 = array "t"
+    t280 = ref copy
+    call operator=(t280, t279)
+    t281 = load copy
+    t282 = attr attr, 0 i32
+    t282 = t281
+    t283 = array "t"
     declare copy String
-    t281 = ref copy
-    call operator=(t281, t280)
-    t282 = load copy
-    t283 = attr attr, 1 i32
-    t283 = t282
-    t284 = array "n"
+    t284 = ref copy
+    call operator=(t284, t283)
+    t285 = load copy
+    t286 = attr attr, 1 i32
+    t286 = t285
+    t287 = array "n"
     declare copy String
-    t285 = ref copy
-    call operator=(t285, t284)
-    t286 = load copy
-    t287 = attr attr, 2 i32
-    t287 = t286
-    t288 = array "n"
+    t288 = ref copy
+    call operator=(t288, t287)
+    t289 = load copy
+    t290 = attr attr, 2 i32
+    t290 = t289
+    t291 = array "n"
     declare copy String
-    t289 = ref copy
-    call operator=(t289, t288)
-    t290 = load copy
-    t291 = attr attr, 6 i32
-    t291 = t290
-    t292 = load attr
-    t293 = call Db.execute(t275, t292)
+    t292 = ref copy
+    call operator=(t292, t291)
+    t293 = load copy
+    t294 = attr attr, 6 i32
+    t294 = t293
+    t295 = load attr
+    t296 = call Db.execute(t278, t295)
     declare execute.value Promise<Rows>
-    execute.value = t293
-    t294 = attr execute.value, 0 i32
-    t295 = load t294
+    execute.value = t296
+    t297 = attr execute.value, 0 i32
+    t298 = load t297
     if:
-        t296 = eq t295, 2 i32
-    then t296:
-        t297 = attr execute.value, 1 i32
-        t298 = cast t297 to &Promise<Rows>.fail
+        t299 = eq t298, 2 i32
+    then t299:
+        t300 = attr execute.value, 1 i32
+        t301 = cast t300 to &Promise<Rows>.fail
         declare _ &String
-        t299 = attr t298, 0 i32
-        _ = t299
-        t300 = attr execute.value, 0 i32
-        t301 = load t300
+        t302 = attr t301, 0 i32
+        _ = t302
+        t303 = attr execute.value, 0 i32
+        t304 = load t303
         if:
-            t302 = eq t301, 1 i32
-        then t302:
-            t303 = attr execute.value, 1 i32
-            t304 = cast t303 to &Promise<Rows>.ok
-            t305 = attr t304, 0 i32
-            t306 = ref t305
-            call operator.clean(t306)
+            t305 = eq t304, 1 i32
+        then t305:
+            t306 = attr execute.value, 1 i32
+            t307 = cast t306 to &Promise<Rows>.ok
+            t308 = attr t307, 0 i32
+            t309 = ref t308
+            call operator.clean(t309)
         elif:
-            t307 = eq t301, 2 i32
-        then t307:
-            t308 = attr execute.value, 1 i32
-            t309 = cast t308 to &Promise<Rows>.fail
-            t310 = attr t309, 0 i32
-            t311 = ref t310
-            t312 = cast t311 to &Array<char>
-            call operator.clean(t312)
+            t310 = eq t304, 2 i32
+        then t310:
+            t311 = attr execute.value, 1 i32
+            t312 = cast t311 to &Promise<Rows>.fail
+            t313 = attr t312, 0 i32
+            t314 = ref t313
+            t315 = cast t314 to &Array<char>
+            call operator.clean(t315)
         end
-        t313 = ref os.argv
-        call operator.clean(t313)
+        t316 = ref os.argv
+        call operator.clean(t316)
         return 7 i32
     elif:
-        t314 = eq t295, 0 i32
-    then t314:
-        t315 = attr execute.value, 0 i32
-        t316 = load t315
+        t317 = eq t298, 0 i32
+    then t317:
+        t318 = attr execute.value, 0 i32
+        t319 = load t318
         if:
-            t317 = eq t316, 1 i32
-        then t317:
-            t318 = attr execute.value, 1 i32
-            t319 = cast t318 to &Promise<Rows>.ok
-            t320 = attr t319, 0 i32
-            t321 = ref t320
-            call operator.clean(t321)
+            t320 = eq t319, 1 i32
+        then t320:
+            t321 = attr execute.value, 1 i32
+            t322 = cast t321 to &Promise<Rows>.ok
+            t323 = attr t322, 0 i32
+            t324 = ref t323
+            call operator.clean(t324)
         elif:
-            t322 = eq t316, 2 i32
-        then t322:
-            t323 = attr execute.value, 1 i32
-            t324 = cast t323 to &Promise<Rows>.fail
-            t325 = attr t324, 0 i32
-            t326 = ref t325
-            t327 = cast t326 to &Array<char>
-            call operator.clean(t327)
+            t325 = eq t319, 2 i32
+        then t325:
+            t326 = attr execute.value, 1 i32
+            t327 = cast t326 to &Promise<Rows>.fail
+            t328 = attr t327, 0 i32
+            t329 = ref t328
+            t330 = cast t329 to &Array<char>
+            call operator.clean(t330)
         end
-        t328 = ref os.argv
-        call operator.clean(t328)
+        t331 = ref os.argv
+        call operator.clean(t331)
         return 8 i32
     elif:
-        t329 = eq t295, 1 i32
-    then t329:
-        t330 = attr execute.value, 1 i32
-        t331 = cast t330 to &Promise<Rows>.ok
+        t332 = eq t298, 1 i32
+    then t332:
+        t333 = attr execute.value, 1 i32
+        t334 = cast t333 to &Promise<Rows>.ok
         declare rows &Array<Strings>
-        t332 = attr t331, 0 i32
-        rows = t332
+        t335 = attr t334, 0 i32
+        rows = t335
         if:
-            t333 = load rows
-            t334 = ref t333
-            t335 = call Array<Strings>.size(t334)
-            t336 = nq t335, 50 i32
-        then t336:
-            t337 = attr execute.value, 0 i32
-            t338 = load t337
+            t336 = load rows
+            t337 = ref t336
+            t338 = call Array<Strings>.size(t337)
+            t339 = nq t338, 50 i32
+        then t339:
+            t340 = attr execute.value, 0 i32
+            t341 = load t340
             if:
-                t339 = eq t338, 1 i32
-            then t339:
-                t340 = attr execute.value, 1 i32
-                t341 = cast t340 to &Promise<Rows>.ok
-                t342 = attr t341, 0 i32
-                t343 = ref t342
-                call operator.clean(t343)
+                t342 = eq t341, 1 i32
+            then t342:
+                t343 = attr execute.value, 1 i32
+                t344 = cast t343 to &Promise<Rows>.ok
+                t345 = attr t344, 0 i32
+                t346 = ref t345
+                call operator.clean(t346)
             elif:
-                t344 = eq t338, 2 i32
-            then t344:
-                t345 = attr execute.value, 1 i32
-                t346 = cast t345 to &Promise<Rows>.fail
-                t347 = attr t346, 0 i32
-                t348 = ref t347
-                t349 = cast t348 to &Array<char>
-                call operator.clean(t349)
+                t347 = eq t341, 2 i32
+            then t347:
+                t348 = attr execute.value, 1 i32
+                t349 = cast t348 to &Promise<Rows>.fail
+                t350 = attr t349, 0 i32
+                t351 = ref t350
+                t352 = cast t351 to &Array<char>
+                call operator.clean(t352)
             end
-            t350 = ref os.argv
-            call operator.clean(t350)
+            t353 = ref os.argv
+            call operator.clean(t353)
             return 9 i32
         end
         i = 0 i32
         while:
-            t351 = load i
-            t352 = lt t351, 50 i32
-        then t352:
-            declare want String
-            t353 = array ""
             t354 = load i
-            t355 = add t354, 1 i32
+            t355 = lt t354, 50 i32
+        then t355:
+            declare want String
             t356 = array ""
-            t357 = format "%s%d%s", t353, t355, t356
+            t357 = load i
+            t358 = add t357, 1 i32
+            t359 = array ""
+            t360 = format "%s%d%s", t356, t358, t359
             declare copy String
-            t358 = ref copy
-            call operator=(t358, t357)
-            t359 = load copy
-            want = t359
-            free t357
+            t361 = ref copy
+            call operator=(t361, t360)
+            t362 = load copy
+            want = t362
+            free t360
             if:
-                t360 = load rows
-                t361 = ref t360
-                t362 = load i
-                t363 = call operator[](t361, t362)
-                t364 = load t363
-                t365 = ref t363
-                t366 = call operator[](t365, 0 i32)
+                t363 = load rows
+                t364 = ref t363
+                t365 = load i
+                t366 = call operator[](t364, t365)
                 t367 = load t366
                 t368 = ref t366
-                t369 = ref want
-                t370 = call operator!=(t368, t369)
-            then t370:
-                t371 = attr execute.value, 0 i32
-                t372 = load t371
+                t369 = call operator[](t368, 0 i32)
+                t370 = load t369
+                t371 = ref t369
+                t372 = ref want
+                t373 = call operator!=(t371, t372)
+            then t373:
+                t374 = attr execute.value, 0 i32
+                t375 = load t374
                 if:
-                    t373 = eq t372, 1 i32
-                then t373:
-                    t374 = attr execute.value, 1 i32
-                    t375 = cast t374 to &Promise<Rows>.ok
-                    t376 = attr t375, 0 i32
-                    t377 = ref t376
-                    call operator.clean(t377)
+                    t376 = eq t375, 1 i32
+                then t376:
+                    t377 = attr execute.value, 1 i32
+                    t378 = cast t377 to &Promise<Rows>.ok
+                    t379 = attr t378, 0 i32
+                    t380 = ref t379
+                    call operator.clean(t380)
                 elif:
-                    t378 = eq t372, 2 i32
-                then t378:
-                    t379 = attr execute.value, 1 i32
-                    t380 = cast t379 to &Promise<Rows>.fail
-                    t381 = attr t380, 0 i32
-                    t382 = ref t381
-                    t383 = cast t382 to &Array<char>
-                    call operator.clean(t383)
+                    t381 = eq t375, 2 i32
+                then t381:
+                    t382 = attr execute.value, 1 i32
+                    t383 = cast t382 to &Promise<Rows>.fail
+                    t384 = attr t383, 0 i32
+                    t385 = ref t384
+                    t386 = cast t385 to &Array<char>
+                    call operator.clean(t386)
                 end
-                t384 = ref want
-                t385 = cast t384 to &Array<char>
-                call operator.clean(t385)
-                t386 = ref os.argv
-                call operator.clean(t386)
+                t387 = ref want
+                t388 = cast t387 to &Array<char>
+                call operator.clean(t388)
+                t389 = ref os.argv
+                call operator.clean(t389)
                 return 10 i32
             end
-            t387 = load i
-            t388 = add t387, 1 i32
-            i = t388
-            t389 = ref want
-            t390 = cast t389 to &Array<char>
-            call operator.clean(t390)
+            t390 = load i
+            t391 = add t390, 1 i32
+            i = t391
+            t392 = ref want
+            t393 = cast t392 to &Array<char>
+            call operator.clean(t393)
         end
     end
-    t391 = attr execute.value, 0 i32
-    t392 = load t391
+    t394 = attr execute.value, 0 i32
+    t395 = load t394
     if:
-        t393 = eq t392, 1 i32
-    then t393:
-        t394 = attr execute.value, 1 i32
-        t395 = cast t394 to &Promise<Rows>.ok
-        t396 = attr t395, 0 i32
-        t397 = ref t396
-        call operator.clean(t397)
+        t396 = eq t395, 1 i32
+    then t396:
+        t397 = attr execute.value, 1 i32
+        t398 = cast t397 to &Promise<Rows>.ok
+        t399 = attr t398, 0 i32
+        t400 = ref t399
+        call operator.clean(t400)
     elif:
-        t398 = eq t392, 2 i32
-    then t398:
-        t399 = attr execute.value, 1 i32
-        t400 = cast t399 to &Promise<Rows>.fail
-        t401 = attr t400, 0 i32
-        t402 = ref t401
-        t403 = cast t402 to &Array<char>
-        call operator.clean(t403)
+        t401 = eq t395, 2 i32
+    then t401:
+        t402 = attr execute.value, 1 i32
+        t403 = cast t402 to &Promise<Rows>.fail
+        t404 = attr t403, 0 i32
+        t405 = ref t404
+        t406 = cast t405 to &Array<char>
+        call operator.clean(t406)
     end
-    t404 = ref db
-    t405 = call Db.shutdown(t404)
+    t407 = ref db
+    t408 = call Db.shutdown(t407)
     declare shutdown.value Promise<i32>
-    shutdown.value = t405
-    t406 = attr shutdown.value, 0 i32
-    t407 = load t406
+    shutdown.value = t408
+    t409 = attr shutdown.value, 0 i32
+    t410 = load t409
     if:
-        t408 = eq t407, 2 i32
-    then t408:
-        t409 = attr shutdown.value, 1 i32
-        t410 = cast t409 to &Promise<i32>.fail
-        t411 = attr t410, 0 i32
-        t412 = ref t411
-        t413 = cast t412 to &Array<char>
-        call operator.clean(t413)
+        t411 = eq t410, 2 i32
+    then t411:
+        t412 = attr shutdown.value, 1 i32
+        t413 = cast t412 to &Promise<i32>.fail
+        t414 = attr t413, 0 i32
+        t415 = ref t414
+        t416 = cast t415 to &Array<char>
+        call operator.clean(t416)
     end
-    t414 = array "ok\n"
-    call io.out(t414)
-    t415 = ref os.argv
-    call operator.clean(t415)
+    t417 = array "ok\n"
+    call io.out(t417)
+    t418 = ref os.argv
+    call operator.clean(t418)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -24536,14 +24592,14 @@ struct Heap(chunks Array<HeapChunk>, chunk_bytes i32, is_arena u1)
 struct Maybe<&Heap>.some(value &Heap)
 spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Promise<Sqlite>.pending()
-struct Promise<Sqlite>.ok(value Sqlite)
-struct Promise<Sqlite>.fail(text String)
-spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<i32>.pending()
 struct Promise<i32>.ok(value i32)
 struct Promise<i32>.fail(text String)
 spec Promise<i32>(Promise<i32>.pending, Promise<i32>.ok, Promise<i32>.fail)
+struct Promise<Sqlite>.pending()
+struct Promise<Sqlite>.ok(value Sqlite)
+struct Promise<Sqlite>.fail(text String)
+spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<Rows>.pending()
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
@@ -24554,6 +24610,8 @@ struct Sqlite(handle i8[])
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 global sqlite.OK i32
 global sqlite.ROW i32
@@ -26825,6 +26883,8 @@ fn Db.shutdown(self &Db) Promise<i32>:
     return t2
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -26841,596 +26901,599 @@ fn main() i32:
     sqlite.OK = 0 i32
     sqlite.ROW = 100 i32
     sqlite.DONE = 101 i32
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare db Db
-    t12 = call Db.create(0 i32)
-    db = t12
-    t13 = ref db
-    t14 = array "agg-009.db"
+    t15 = call Db.create(0 i32)
+    db = t15
+    t16 = ref db
+    t17 = array "agg-009.db"
     declare copy String
-    t15 = ref copy
-    call operator=(t15, t14)
-    t16 = load copy
-    t17 = call Db.connect(t13, t16)
+    t18 = ref copy
+    call operator=(t18, t17)
+    t19 = load copy
+    t20 = call Db.connect(t16, t19)
     declare connect.value Promise<i32>
-    connect.value = t17
-    t18 = attr connect.value, 0 i32
-    t19 = load t18
+    connect.value = t20
+    t21 = attr connect.value, 0 i32
+    t22 = load t21
     if:
-        t20 = eq t19, 2 i32
-    then t20:
-        t21 = attr connect.value, 1 i32
-        t22 = cast t21 to &Promise<i32>.fail
+        t23 = eq t22, 2 i32
+    then t23:
+        t24 = attr connect.value, 1 i32
+        t25 = cast t24 to &Promise<i32>.fail
         declare _ &String
-        t23 = attr t22, 0 i32
-        _ = t23
-        t24 = attr connect.value, 0 i32
-        t25 = load t24
+        t26 = attr t25, 0 i32
+        _ = t26
+        t27 = attr connect.value, 0 i32
+        t28 = load t27
         if:
-            t26 = eq t25, 2 i32
-        then t26:
-            t27 = attr connect.value, 1 i32
-            t28 = cast t27 to &Promise<i32>.fail
-            t29 = attr t28, 0 i32
-            t30 = ref t29
-            t31 = cast t30 to &Array<char>
-            call operator.clean(t31)
+            t29 = eq t28, 2 i32
+        then t29:
+            t30 = attr connect.value, 1 i32
+            t31 = cast t30 to &Promise<i32>.fail
+            t32 = attr t31, 0 i32
+            t33 = ref t32
+            t34 = cast t33 to &Array<char>
+            call operator.clean(t34)
         end
-        t32 = ref os.argv
-        call operator.clean(t32)
+        t35 = ref os.argv
+        call operator.clean(t35)
         return 1 i32
     elif:
-        t33 = eq t19, 0 i32
-    then t33:
-        t34 = attr connect.value, 0 i32
-        t35 = load t34
+        t36 = eq t22, 0 i32
+    then t36:
+        t37 = attr connect.value, 0 i32
+        t38 = load t37
         if:
-            t36 = eq t35, 2 i32
-        then t36:
-            t37 = attr connect.value, 1 i32
-            t38 = cast t37 to &Promise<i32>.fail
-            t39 = attr t38, 0 i32
-            t40 = ref t39
-            t41 = cast t40 to &Array<char>
-            call operator.clean(t41)
+            t39 = eq t38, 2 i32
+        then t39:
+            t40 = attr connect.value, 1 i32
+            t41 = cast t40 to &Promise<i32>.fail
+            t42 = attr t41, 0 i32
+            t43 = ref t42
+            t44 = cast t43 to &Array<char>
+            call operator.clean(t44)
         end
-        t42 = ref os.argv
-        call operator.clean(t42)
+        t45 = ref os.argv
+        call operator.clean(t45)
         return 2 i32
     elif:
-        t43 = eq t19, 1 i32
-    then t43:
-        t44 = attr connect.value, 1 i32
-        t45 = cast t44 to &Promise<i32>.ok
+        t46 = eq t22, 1 i32
+    then t46:
+        t47 = attr connect.value, 1 i32
+        t48 = cast t47 to &Promise<i32>.ok
         declare _ &i32
-        t46 = attr t45, 0 i32
-        _ = t46
+        t49 = attr t48, 0 i32
+        _ = t49
     end
-    t47 = attr connect.value, 0 i32
-    t48 = load t47
+    t50 = attr connect.value, 0 i32
+    t51 = load t50
     if:
-        t49 = eq t48, 2 i32
-    then t49:
-        t50 = attr connect.value, 1 i32
-        t51 = cast t50 to &Promise<i32>.fail
-        t52 = attr t51, 0 i32
-        t53 = ref t52
-        t54 = cast t53 to &Array<char>
-        call operator.clean(t54)
+        t52 = eq t51, 2 i32
+    then t52:
+        t53 = attr connect.value, 1 i32
+        t54 = cast t53 to &Promise<i32>.fail
+        t55 = attr t54, 0 i32
+        t56 = ref t55
+        t57 = cast t56 to &Array<char>
+        call operator.clean(t57)
     end
-    t55 = ref db
+    t58 = ref db
     declare attr Query
-    t56 = array "create"
+    t59 = array "create"
     declare copy String
-    t57 = ref copy
-    call operator=(t57, t56)
-    t58 = load copy
-    t59 = attr attr, 0 i32
-    t59 = t58
-    t60 = array "slots"
+    t60 = ref copy
+    call operator=(t60, t59)
+    t61 = load copy
+    t62 = attr attr, 0 i32
+    t62 = t61
+    t63 = array "slots"
     declare copy String
-    t61 = ref copy
-    call operator=(t61, t60)
-    t62 = load copy
-    t63 = attr attr, 1 i32
-    t63 = t62
-    t64 = array "id integer, taken integer"
+    t64 = ref copy
+    call operator=(t64, t63)
+    t65 = load copy
+    t66 = attr attr, 1 i32
+    t66 = t65
+    t67 = array "id integer, taken integer"
     declare copy String
-    t65 = ref copy
-    call operator=(t65, t64)
-    t66 = load copy
-    t67 = attr attr, 7 i32
-    t67 = t66
-    t68 = load attr
-    t69 = call Db.execute(t55, t68)
+    t68 = ref copy
+    call operator=(t68, t67)
+    t69 = load copy
+    t70 = attr attr, 7 i32
+    t70 = t69
+    t71 = load attr
+    t72 = call Db.execute(t58, t71)
     declare execute.value Promise<Rows>
-    execute.value = t69
-    t70 = attr execute.value, 0 i32
-    t71 = load t70
+    execute.value = t72
+    t73 = attr execute.value, 0 i32
+    t74 = load t73
     if:
-        t72 = eq t71, 2 i32
-    then t72:
-        t73 = attr execute.value, 1 i32
-        t74 = cast t73 to &Promise<Rows>.fail
+        t75 = eq t74, 2 i32
+    then t75:
+        t76 = attr execute.value, 1 i32
+        t77 = cast t76 to &Promise<Rows>.fail
         declare _ &String
-        t75 = attr t74, 0 i32
-        _ = t75
-        t76 = attr execute.value, 0 i32
-        t77 = load t76
+        t78 = attr t77, 0 i32
+        _ = t78
+        t79 = attr execute.value, 0 i32
+        t80 = load t79
         if:
-            t78 = eq t77, 1 i32
-        then t78:
-            t79 = attr execute.value, 1 i32
-            t80 = cast t79 to &Promise<Rows>.ok
-            t81 = attr t80, 0 i32
-            t82 = ref t81
-            call operator.clean(t82)
+            t81 = eq t80, 1 i32
+        then t81:
+            t82 = attr execute.value, 1 i32
+            t83 = cast t82 to &Promise<Rows>.ok
+            t84 = attr t83, 0 i32
+            t85 = ref t84
+            call operator.clean(t85)
         elif:
-            t83 = eq t77, 2 i32
-        then t83:
-            t84 = attr execute.value, 1 i32
-            t85 = cast t84 to &Promise<Rows>.fail
-            t86 = attr t85, 0 i32
-            t87 = ref t86
-            t88 = cast t87 to &Array<char>
-            call operator.clean(t88)
+            t86 = eq t80, 2 i32
+        then t86:
+            t87 = attr execute.value, 1 i32
+            t88 = cast t87 to &Promise<Rows>.fail
+            t89 = attr t88, 0 i32
+            t90 = ref t89
+            t91 = cast t90 to &Array<char>
+            call operator.clean(t91)
         end
-        t89 = ref os.argv
-        call operator.clean(t89)
+        t92 = ref os.argv
+        call operator.clean(t92)
         return 3 i32
     elif:
-        t90 = eq t71, 0 i32
-    then t90:
-        t91 = attr execute.value, 0 i32
-        t92 = load t91
+        t93 = eq t74, 0 i32
+    then t93:
+        t94 = attr execute.value, 0 i32
+        t95 = load t94
         if:
-            t93 = eq t92, 1 i32
-        then t93:
-            t94 = attr execute.value, 1 i32
-            t95 = cast t94 to &Promise<Rows>.ok
-            t96 = attr t95, 0 i32
-            t97 = ref t96
-            call operator.clean(t97)
+            t96 = eq t95, 1 i32
+        then t96:
+            t97 = attr execute.value, 1 i32
+            t98 = cast t97 to &Promise<Rows>.ok
+            t99 = attr t98, 0 i32
+            t100 = ref t99
+            call operator.clean(t100)
         elif:
-            t98 = eq t92, 2 i32
-        then t98:
-            t99 = attr execute.value, 1 i32
-            t100 = cast t99 to &Promise<Rows>.fail
-            t101 = attr t100, 0 i32
-            t102 = ref t101
-            t103 = cast t102 to &Array<char>
-            call operator.clean(t103)
+            t101 = eq t95, 2 i32
+        then t101:
+            t102 = attr execute.value, 1 i32
+            t103 = cast t102 to &Promise<Rows>.fail
+            t104 = attr t103, 0 i32
+            t105 = ref t104
+            t106 = cast t105 to &Array<char>
+            call operator.clean(t106)
         end
-        t104 = ref os.argv
-        call operator.clean(t104)
+        t107 = ref os.argv
+        call operator.clean(t107)
         return 4 i32
     elif:
-        t105 = eq t71, 1 i32
-    then t105:
-        t106 = attr execute.value, 1 i32
-        t107 = cast t106 to &Promise<Rows>.ok
+        t108 = eq t74, 1 i32
+    then t108:
+        t109 = attr execute.value, 1 i32
+        t110 = cast t109 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t108 = attr t107, 0 i32
-        _ = t108
+        t111 = attr t110, 0 i32
+        _ = t111
     end
-    t109 = attr execute.value, 0 i32
-    t110 = load t109
+    t112 = attr execute.value, 0 i32
+    t113 = load t112
     if:
-        t111 = eq t110, 1 i32
-    then t111:
-        t112 = attr execute.value, 1 i32
-        t113 = cast t112 to &Promise<Rows>.ok
-        t114 = attr t113, 0 i32
-        t115 = ref t114
-        call operator.clean(t115)
+        t114 = eq t113, 1 i32
+    then t114:
+        t115 = attr execute.value, 1 i32
+        t116 = cast t115 to &Promise<Rows>.ok
+        t117 = attr t116, 0 i32
+        t118 = ref t117
+        call operator.clean(t118)
     elif:
-        t116 = eq t110, 2 i32
-    then t116:
-        t117 = attr execute.value, 1 i32
-        t118 = cast t117 to &Promise<Rows>.fail
-        t119 = attr t118, 0 i32
-        t120 = ref t119
-        t121 = cast t120 to &Array<char>
-        call operator.clean(t121)
+        t119 = eq t113, 2 i32
+    then t119:
+        t120 = attr execute.value, 1 i32
+        t121 = cast t120 to &Promise<Rows>.fail
+        t122 = attr t121, 0 i32
+        t123 = ref t122
+        t124 = cast t123 to &Array<char>
+        call operator.clean(t124)
     end
-    t122 = ref db
+    t125 = ref db
     declare attr Query
-    t123 = array "insert"
+    t126 = array "insert"
     declare copy String
-    t124 = ref copy
-    call operator=(t124, t123)
-    t125 = load copy
-    t126 = attr attr, 0 i32
-    t126 = t125
-    t127 = array "slots"
+    t127 = ref copy
+    call operator=(t127, t126)
+    t128 = load copy
+    t129 = attr attr, 0 i32
+    t129 = t128
+    t130 = array "slots"
     declare copy String
-    t128 = ref copy
-    call operator=(t128, t127)
-    t129 = load copy
-    t130 = attr attr, 1 i32
-    t130 = t129
-    t131 = array "id, taken"
+    t131 = ref copy
+    call operator=(t131, t130)
+    t132 = load copy
+    t133 = attr attr, 1 i32
+    t133 = t132
+    t134 = array "id, taken"
     declare copy String
-    t132 = ref copy
-    call operator=(t132, t131)
-    t133 = load copy
-    t134 = attr attr, 2 i32
-    t134 = t133
-    t135 = array "(1, 0), (2, 1), (3, 0), (4, 1)"
+    t135 = ref copy
+    call operator=(t135, t134)
+    t136 = load copy
+    t137 = attr attr, 2 i32
+    t137 = t136
+    t138 = array "(1, 0), (2, 1), (3, 0), (4, 1)"
     declare copy String
-    t136 = ref copy
-    call operator=(t136, t135)
-    t137 = load copy
-    t138 = attr attr, 4 i32
-    t138 = t137
-    t139 = load attr
-    t140 = call Db.execute(t122, t139)
+    t139 = ref copy
+    call operator=(t139, t138)
+    t140 = load copy
+    t141 = attr attr, 4 i32
+    t141 = t140
+    t142 = load attr
+    t143 = call Db.execute(t125, t142)
     declare execute.value Promise<Rows>
-    execute.value = t140
-    t141 = attr execute.value, 0 i32
-    t142 = load t141
+    execute.value = t143
+    t144 = attr execute.value, 0 i32
+    t145 = load t144
     if:
-        t143 = eq t142, 2 i32
-    then t143:
-        t144 = attr execute.value, 1 i32
-        t145 = cast t144 to &Promise<Rows>.fail
+        t146 = eq t145, 2 i32
+    then t146:
+        t147 = attr execute.value, 1 i32
+        t148 = cast t147 to &Promise<Rows>.fail
         declare _ &String
-        t146 = attr t145, 0 i32
-        _ = t146
-        t147 = attr execute.value, 0 i32
-        t148 = load t147
+        t149 = attr t148, 0 i32
+        _ = t149
+        t150 = attr execute.value, 0 i32
+        t151 = load t150
         if:
-            t149 = eq t148, 1 i32
-        then t149:
-            t150 = attr execute.value, 1 i32
-            t151 = cast t150 to &Promise<Rows>.ok
-            t152 = attr t151, 0 i32
-            t153 = ref t152
-            call operator.clean(t153)
+            t152 = eq t151, 1 i32
+        then t152:
+            t153 = attr execute.value, 1 i32
+            t154 = cast t153 to &Promise<Rows>.ok
+            t155 = attr t154, 0 i32
+            t156 = ref t155
+            call operator.clean(t156)
         elif:
-            t154 = eq t148, 2 i32
-        then t154:
-            t155 = attr execute.value, 1 i32
-            t156 = cast t155 to &Promise<Rows>.fail
-            t157 = attr t156, 0 i32
-            t158 = ref t157
-            t159 = cast t158 to &Array<char>
-            call operator.clean(t159)
+            t157 = eq t151, 2 i32
+        then t157:
+            t158 = attr execute.value, 1 i32
+            t159 = cast t158 to &Promise<Rows>.fail
+            t160 = attr t159, 0 i32
+            t161 = ref t160
+            t162 = cast t161 to &Array<char>
+            call operator.clean(t162)
         end
-        t160 = ref os.argv
-        call operator.clean(t160)
+        t163 = ref os.argv
+        call operator.clean(t163)
         return 5 i32
     elif:
-        t161 = eq t142, 0 i32
-    then t161:
-        t162 = attr execute.value, 0 i32
-        t163 = load t162
+        t164 = eq t145, 0 i32
+    then t164:
+        t165 = attr execute.value, 0 i32
+        t166 = load t165
         if:
-            t164 = eq t163, 1 i32
-        then t164:
-            t165 = attr execute.value, 1 i32
-            t166 = cast t165 to &Promise<Rows>.ok
-            t167 = attr t166, 0 i32
-            t168 = ref t167
-            call operator.clean(t168)
+            t167 = eq t166, 1 i32
+        then t167:
+            t168 = attr execute.value, 1 i32
+            t169 = cast t168 to &Promise<Rows>.ok
+            t170 = attr t169, 0 i32
+            t171 = ref t170
+            call operator.clean(t171)
         elif:
-            t169 = eq t163, 2 i32
-        then t169:
-            t170 = attr execute.value, 1 i32
-            t171 = cast t170 to &Promise<Rows>.fail
-            t172 = attr t171, 0 i32
-            t173 = ref t172
-            t174 = cast t173 to &Array<char>
-            call operator.clean(t174)
+            t172 = eq t166, 2 i32
+        then t172:
+            t173 = attr execute.value, 1 i32
+            t174 = cast t173 to &Promise<Rows>.fail
+            t175 = attr t174, 0 i32
+            t176 = ref t175
+            t177 = cast t176 to &Array<char>
+            call operator.clean(t177)
         end
-        t175 = ref os.argv
-        call operator.clean(t175)
+        t178 = ref os.argv
+        call operator.clean(t178)
         return 6 i32
     elif:
-        t176 = eq t142, 1 i32
-    then t176:
-        t177 = attr execute.value, 1 i32
-        t178 = cast t177 to &Promise<Rows>.ok
+        t179 = eq t145, 1 i32
+    then t179:
+        t180 = attr execute.value, 1 i32
+        t181 = cast t180 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t179 = attr t178, 0 i32
-        _ = t179
+        t182 = attr t181, 0 i32
+        _ = t182
     end
-    t180 = attr execute.value, 0 i32
-    t181 = load t180
+    t183 = attr execute.value, 0 i32
+    t184 = load t183
     if:
-        t182 = eq t181, 1 i32
-    then t182:
-        t183 = attr execute.value, 1 i32
-        t184 = cast t183 to &Promise<Rows>.ok
-        t185 = attr t184, 0 i32
-        t186 = ref t185
-        call operator.clean(t186)
+        t185 = eq t184, 1 i32
+    then t185:
+        t186 = attr execute.value, 1 i32
+        t187 = cast t186 to &Promise<Rows>.ok
+        t188 = attr t187, 0 i32
+        t189 = ref t188
+        call operator.clean(t189)
     elif:
-        t187 = eq t181, 2 i32
-    then t187:
-        t188 = attr execute.value, 1 i32
-        t189 = cast t188 to &Promise<Rows>.fail
-        t190 = attr t189, 0 i32
-        t191 = ref t190
-        t192 = cast t191 to &Array<char>
-        call operator.clean(t192)
+        t190 = eq t184, 2 i32
+    then t190:
+        t191 = attr execute.value, 1 i32
+        t192 = cast t191 to &Promise<Rows>.fail
+        t193 = attr t192, 0 i32
+        t194 = ref t193
+        t195 = cast t194 to &Array<char>
+        call operator.clean(t195)
     end
-    t193 = ref db
+    t196 = ref db
     declare attr Query
-    t194 = array "select"
+    t197 = array "select"
     declare copy String
-    t195 = ref copy
-    call operator=(t195, t194)
-    t196 = load copy
-    t197 = attr attr, 0 i32
-    t197 = t196
-    t198 = array "slots"
+    t198 = ref copy
+    call operator=(t198, t197)
+    t199 = load copy
+    t200 = attr attr, 0 i32
+    t200 = t199
+    t201 = array "slots"
     declare copy String
-    t199 = ref copy
-    call operator=(t199, t198)
-    t200 = load copy
-    t201 = attr attr, 1 i32
-    t201 = t200
-    t202 = array "id"
+    t202 = ref copy
+    call operator=(t202, t201)
+    t203 = load copy
+    t204 = attr attr, 1 i32
+    t204 = t203
+    t205 = array "id"
     declare copy String
-    t203 = ref copy
-    call operator=(t203, t202)
-    t204 = load copy
-    t205 = attr attr, 2 i32
-    t205 = t204
-    t206 = array "taken = 0"
+    t206 = ref copy
+    call operator=(t206, t205)
+    t207 = load copy
+    t208 = attr attr, 2 i32
+    t208 = t207
+    t209 = array "taken = 0"
     declare copy String
-    t207 = ref copy
-    call operator=(t207, t206)
-    t208 = load copy
-    t209 = attr attr, 3 i32
-    t209 = t208
-    t210 = array "id"
+    t210 = ref copy
+    call operator=(t210, t209)
+    t211 = load copy
+    t212 = attr attr, 3 i32
+    t212 = t211
+    t213 = array "id"
     declare copy String
-    t211 = ref copy
-    call operator=(t211, t210)
-    t212 = load copy
-    t213 = attr attr, 6 i32
-    t213 = t212
-    t214 = load attr
-    t215 = call Db.execute(t193, t214)
+    t214 = ref copy
+    call operator=(t214, t213)
+    t215 = load copy
+    t216 = attr attr, 6 i32
+    t216 = t215
+    t217 = load attr
+    t218 = call Db.execute(t196, t217)
     declare execute.value Promise<Rows>
-    execute.value = t215
-    t216 = attr execute.value, 0 i32
-    t217 = load t216
+    execute.value = t218
+    t219 = attr execute.value, 0 i32
+    t220 = load t219
     if:
-        t218 = eq t217, 2 i32
-    then t218:
-        t219 = attr execute.value, 1 i32
-        t220 = cast t219 to &Promise<Rows>.fail
+        t221 = eq t220, 2 i32
+    then t221:
+        t222 = attr execute.value, 1 i32
+        t223 = cast t222 to &Promise<Rows>.fail
         declare _ &String
-        t221 = attr t220, 0 i32
-        _ = t221
-        t222 = attr execute.value, 0 i32
-        t223 = load t222
+        t224 = attr t223, 0 i32
+        _ = t224
+        t225 = attr execute.value, 0 i32
+        t226 = load t225
         if:
-            t224 = eq t223, 1 i32
-        then t224:
-            t225 = attr execute.value, 1 i32
-            t226 = cast t225 to &Promise<Rows>.ok
-            t227 = attr t226, 0 i32
-            t228 = ref t227
-            call operator.clean(t228)
+            t227 = eq t226, 1 i32
+        then t227:
+            t228 = attr execute.value, 1 i32
+            t229 = cast t228 to &Promise<Rows>.ok
+            t230 = attr t229, 0 i32
+            t231 = ref t230
+            call operator.clean(t231)
         elif:
-            t229 = eq t223, 2 i32
-        then t229:
-            t230 = attr execute.value, 1 i32
-            t231 = cast t230 to &Promise<Rows>.fail
-            t232 = attr t231, 0 i32
-            t233 = ref t232
-            t234 = cast t233 to &Array<char>
-            call operator.clean(t234)
+            t232 = eq t226, 2 i32
+        then t232:
+            t233 = attr execute.value, 1 i32
+            t234 = cast t233 to &Promise<Rows>.fail
+            t235 = attr t234, 0 i32
+            t236 = ref t235
+            t237 = cast t236 to &Array<char>
+            call operator.clean(t237)
         end
-        t235 = ref os.argv
-        call operator.clean(t235)
+        t238 = ref os.argv
+        call operator.clean(t238)
         return 7 i32
     elif:
-        t236 = eq t217, 0 i32
-    then t236:
-        t237 = attr execute.value, 0 i32
-        t238 = load t237
+        t239 = eq t220, 0 i32
+    then t239:
+        t240 = attr execute.value, 0 i32
+        t241 = load t240
         if:
-            t239 = eq t238, 1 i32
-        then t239:
-            t240 = attr execute.value, 1 i32
-            t241 = cast t240 to &Promise<Rows>.ok
-            t242 = attr t241, 0 i32
-            t243 = ref t242
-            call operator.clean(t243)
+            t242 = eq t241, 1 i32
+        then t242:
+            t243 = attr execute.value, 1 i32
+            t244 = cast t243 to &Promise<Rows>.ok
+            t245 = attr t244, 0 i32
+            t246 = ref t245
+            call operator.clean(t246)
         elif:
-            t244 = eq t238, 2 i32
-        then t244:
-            t245 = attr execute.value, 1 i32
-            t246 = cast t245 to &Promise<Rows>.fail
-            t247 = attr t246, 0 i32
-            t248 = ref t247
-            t249 = cast t248 to &Array<char>
-            call operator.clean(t249)
+            t247 = eq t241, 2 i32
+        then t247:
+            t248 = attr execute.value, 1 i32
+            t249 = cast t248 to &Promise<Rows>.fail
+            t250 = attr t249, 0 i32
+            t251 = ref t250
+            t252 = cast t251 to &Array<char>
+            call operator.clean(t252)
         end
-        t250 = ref os.argv
-        call operator.clean(t250)
+        t253 = ref os.argv
+        call operator.clean(t253)
         return 8 i32
     elif:
-        t251 = eq t217, 1 i32
-    then t251:
-        t252 = attr execute.value, 1 i32
-        t253 = cast t252 to &Promise<Rows>.ok
+        t254 = eq t220, 1 i32
+    then t254:
+        t255 = attr execute.value, 1 i32
+        t256 = cast t255 to &Promise<Rows>.ok
         declare rows &Array<Strings>
-        t254 = attr t253, 0 i32
-        rows = t254
-        t255 = array ""
-        t256 = load rows
-        t257 = ref t256
-        t258 = call Array<Strings>.size(t257)
-        t259 = array "\n"
-        t260 = format "%s%d%s", t255, t258, t259
-        call io.out(t260)
-        free t260
+        t257 = attr t256, 0 i32
+        rows = t257
+        t258 = array ""
+        t259 = load rows
+        t260 = ref t259
+        t261 = call Array<Strings>.size(t260)
+        t262 = array "\n"
+        t263 = format "%s%d%s", t258, t261, t262
+        call io.out(t263)
+        free t263
         if:
-            t261 = load rows
-            t262 = ref t261
-            t263 = call Array<Strings>.size(t262)
-            t264 = nq t263, 2 i32
-        then t264:
-            t265 = attr execute.value, 0 i32
-            t266 = load t265
+            t264 = load rows
+            t265 = ref t264
+            t266 = call Array<Strings>.size(t265)
+            t267 = nq t266, 2 i32
+        then t267:
+            t268 = attr execute.value, 0 i32
+            t269 = load t268
             if:
-                t267 = eq t266, 1 i32
-            then t267:
-                t268 = attr execute.value, 1 i32
-                t269 = cast t268 to &Promise<Rows>.ok
-                t270 = attr t269, 0 i32
-                t271 = ref t270
-                call operator.clean(t271)
+                t270 = eq t269, 1 i32
+            then t270:
+                t271 = attr execute.value, 1 i32
+                t272 = cast t271 to &Promise<Rows>.ok
+                t273 = attr t272, 0 i32
+                t274 = ref t273
+                call operator.clean(t274)
             elif:
-                t272 = eq t266, 2 i32
-            then t272:
-                t273 = attr execute.value, 1 i32
-                t274 = cast t273 to &Promise<Rows>.fail
-                t275 = attr t274, 0 i32
-                t276 = ref t275
-                t277 = cast t276 to &Array<char>
-                call operator.clean(t277)
+                t275 = eq t269, 2 i32
+            then t275:
+                t276 = attr execute.value, 1 i32
+                t277 = cast t276 to &Promise<Rows>.fail
+                t278 = attr t277, 0 i32
+                t279 = ref t278
+                t280 = cast t279 to &Array<char>
+                call operator.clean(t280)
             end
-            t278 = ref os.argv
-            call operator.clean(t278)
+            t281 = ref os.argv
+            call operator.clean(t281)
             return 9 i32
         end
         if:
-            t279 = load rows
-            t280 = ref t279
-            t281 = call operator[](t280, 0 i32)
-            t282 = load t281
-            t283 = ref t281
+            t282 = load rows
+            t283 = ref t282
             t284 = call operator[](t283, 0 i32)
             t285 = load t284
             t286 = ref t284
-            t287 = array "1"
-            t288 = call String.create(t287)
+            t287 = call operator[](t286, 0 i32)
+            t288 = load t287
+            t289 = ref t287
+            t290 = array "1"
+            t291 = call String.create(t290)
             declare create.value String
-            create.value = t288
-            t289 = ref create.value
-            t290 = call operator!=(t286, t289)
-        then t290:
-            t291 = ref create.value
-            t292 = cast t291 to &Array<char>
-            call operator.clean(t292)
-            t293 = attr execute.value, 0 i32
-            t294 = load t293
+            create.value = t291
+            t292 = ref create.value
+            t293 = call operator!=(t289, t292)
+        then t293:
+            t294 = ref create.value
+            t295 = cast t294 to &Array<char>
+            call operator.clean(t295)
+            t296 = attr execute.value, 0 i32
+            t297 = load t296
             if:
-                t295 = eq t294, 1 i32
-            then t295:
-                t296 = attr execute.value, 1 i32
-                t297 = cast t296 to &Promise<Rows>.ok
-                t298 = attr t297, 0 i32
-                t299 = ref t298
-                call operator.clean(t299)
+                t298 = eq t297, 1 i32
+            then t298:
+                t299 = attr execute.value, 1 i32
+                t300 = cast t299 to &Promise<Rows>.ok
+                t301 = attr t300, 0 i32
+                t302 = ref t301
+                call operator.clean(t302)
             elif:
-                t300 = eq t294, 2 i32
-            then t300:
-                t301 = attr execute.value, 1 i32
-                t302 = cast t301 to &Promise<Rows>.fail
-                t303 = attr t302, 0 i32
-                t304 = ref t303
-                t305 = cast t304 to &Array<char>
-                call operator.clean(t305)
+                t303 = eq t297, 2 i32
+            then t303:
+                t304 = attr execute.value, 1 i32
+                t305 = cast t304 to &Promise<Rows>.fail
+                t306 = attr t305, 0 i32
+                t307 = ref t306
+                t308 = cast t307 to &Array<char>
+                call operator.clean(t308)
             end
-            t306 = ref os.argv
-            call operator.clean(t306)
+            t309 = ref os.argv
+            call operator.clean(t309)
             return 10 i32
         end
-        t307 = ref create.value
-        t308 = cast t307 to &Array<char>
-        call operator.clean(t308)
+        t310 = ref create.value
+        t311 = cast t310 to &Array<char>
+        call operator.clean(t311)
         if:
-            t309 = load rows
-            t310 = ref t309
-            t311 = call operator[](t310, 1 i32)
-            t312 = load t311
-            t313 = ref t311
-            t314 = call operator[](t313, 0 i32)
+            t312 = load rows
+            t313 = ref t312
+            t314 = call operator[](t313, 1 i32)
             t315 = load t314
             t316 = ref t314
-            t317 = array "3"
-            t318 = call String.create(t317)
+            t317 = call operator[](t316, 0 i32)
+            t318 = load t317
+            t319 = ref t317
+            t320 = array "3"
+            t321 = call String.create(t320)
             declare create.value String
-            create.value = t318
-            t319 = ref create.value
-            t320 = call operator!=(t316, t319)
-        then t320:
-            t321 = ref create.value
-            t322 = cast t321 to &Array<char>
-            call operator.clean(t322)
-            t323 = attr execute.value, 0 i32
-            t324 = load t323
+            create.value = t321
+            t322 = ref create.value
+            t323 = call operator!=(t319, t322)
+        then t323:
+            t324 = ref create.value
+            t325 = cast t324 to &Array<char>
+            call operator.clean(t325)
+            t326 = attr execute.value, 0 i32
+            t327 = load t326
             if:
-                t325 = eq t324, 1 i32
-            then t325:
-                t326 = attr execute.value, 1 i32
-                t327 = cast t326 to &Promise<Rows>.ok
-                t328 = attr t327, 0 i32
-                t329 = ref t328
-                call operator.clean(t329)
+                t328 = eq t327, 1 i32
+            then t328:
+                t329 = attr execute.value, 1 i32
+                t330 = cast t329 to &Promise<Rows>.ok
+                t331 = attr t330, 0 i32
+                t332 = ref t331
+                call operator.clean(t332)
             elif:
-                t330 = eq t324, 2 i32
-            then t330:
-                t331 = attr execute.value, 1 i32
-                t332 = cast t331 to &Promise<Rows>.fail
-                t333 = attr t332, 0 i32
-                t334 = ref t333
-                t335 = cast t334 to &Array<char>
-                call operator.clean(t335)
+                t333 = eq t327, 2 i32
+            then t333:
+                t334 = attr execute.value, 1 i32
+                t335 = cast t334 to &Promise<Rows>.fail
+                t336 = attr t335, 0 i32
+                t337 = ref t336
+                t338 = cast t337 to &Array<char>
+                call operator.clean(t338)
             end
-            t336 = ref os.argv
-            call operator.clean(t336)
+            t339 = ref os.argv
+            call operator.clean(t339)
             return 11 i32
         end
-        t337 = ref create.value
-        t338 = cast t337 to &Array<char>
-        call operator.clean(t338)
+        t340 = ref create.value
+        t341 = cast t340 to &Array<char>
+        call operator.clean(t341)
     end
-    t339 = attr execute.value, 0 i32
-    t340 = load t339
+    t342 = attr execute.value, 0 i32
+    t343 = load t342
     if:
-        t341 = eq t340, 1 i32
-    then t341:
-        t342 = attr execute.value, 1 i32
-        t343 = cast t342 to &Promise<Rows>.ok
-        t344 = attr t343, 0 i32
-        t345 = ref t344
-        call operator.clean(t345)
+        t344 = eq t343, 1 i32
+    then t344:
+        t345 = attr execute.value, 1 i32
+        t346 = cast t345 to &Promise<Rows>.ok
+        t347 = attr t346, 0 i32
+        t348 = ref t347
+        call operator.clean(t348)
     elif:
-        t346 = eq t340, 2 i32
-    then t346:
-        t347 = attr execute.value, 1 i32
-        t348 = cast t347 to &Promise<Rows>.fail
-        t349 = attr t348, 0 i32
-        t350 = ref t349
-        t351 = cast t350 to &Array<char>
-        call operator.clean(t351)
+        t349 = eq t343, 2 i32
+    then t349:
+        t350 = attr execute.value, 1 i32
+        t351 = cast t350 to &Promise<Rows>.fail
+        t352 = attr t351, 0 i32
+        t353 = ref t352
+        t354 = cast t353 to &Array<char>
+        call operator.clean(t354)
     end
-    t352 = ref db
-    t353 = call Db.shutdown(t352)
+    t355 = ref db
+    t356 = call Db.shutdown(t355)
     declare shutdown.value Promise<i32>
-    shutdown.value = t353
-    t354 = attr shutdown.value, 0 i32
-    t355 = load t354
+    shutdown.value = t356
+    t357 = attr shutdown.value, 0 i32
+    t358 = load t357
     if:
-        t356 = eq t355, 2 i32
-    then t356:
-        t357 = attr shutdown.value, 1 i32
-        t358 = cast t357 to &Promise<i32>.fail
-        t359 = attr t358, 0 i32
-        t360 = ref t359
-        t361 = cast t360 to &Array<char>
-        call operator.clean(t361)
+        t359 = eq t358, 2 i32
+    then t359:
+        t360 = attr shutdown.value, 1 i32
+        t361 = cast t360 to &Promise<i32>.fail
+        t362 = attr t361, 0 i32
+        t363 = ref t362
+        t364 = cast t363 to &Array<char>
+        call operator.clean(t364)
     end
-    t362 = ref os.argv
-    call operator.clean(t362)
+    t365 = ref os.argv
+    call operator.clean(t365)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -28731,14 +28794,14 @@ struct Heap(chunks Array<HeapChunk>, chunk_bytes i32, is_arena u1)
 struct Maybe<&Heap>.some(value &Heap)
 spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Promise<Sqlite>.pending()
-struct Promise<Sqlite>.ok(value Sqlite)
-struct Promise<Sqlite>.fail(text String)
-spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<i32>.pending()
 struct Promise<i32>.ok(value i32)
 struct Promise<i32>.fail(text String)
 spec Promise<i32>(Promise<i32>.pending, Promise<i32>.ok, Promise<i32>.fail)
+struct Promise<Sqlite>.pending()
+struct Promise<Sqlite>.ok(value Sqlite)
+struct Promise<Sqlite>.fail(text String)
+spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
 struct Promise<Rows>.pending()
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
@@ -28749,6 +28812,8 @@ struct Sqlite(handle i8[])
 struct Query(cmd String, table String, cols String, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 global sqlite.OK i32
 global sqlite.ROW i32
@@ -30967,6 +31032,8 @@ fn Db.shutdown(self &Db) Promise<i32>:
     return t2
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -30983,558 +31050,561 @@ fn main() i32:
     sqlite.OK = 0 i32
     sqlite.ROW = 100 i32
     sqlite.DONE = 101 i32
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare db Db
-    t12 = call Db.create(0 i32)
-    db = t12
-    t13 = ref db
-    t14 = array "agg-010.db"
+    t15 = call Db.create(0 i32)
+    db = t15
+    t16 = ref db
+    t17 = array "agg-010.db"
     declare copy String
-    t15 = ref copy
-    call operator=(t15, t14)
-    t16 = load copy
-    t17 = call Db.connect(t13, t16)
+    t18 = ref copy
+    call operator=(t18, t17)
+    t19 = load copy
+    t20 = call Db.connect(t16, t19)
     declare connect.value Promise<i32>
-    connect.value = t17
-    t18 = attr connect.value, 0 i32
-    t19 = load t18
+    connect.value = t20
+    t21 = attr connect.value, 0 i32
+    t22 = load t21
     if:
-        t20 = eq t19, 2 i32
-    then t20:
-        t21 = attr connect.value, 1 i32
-        t22 = cast t21 to &Promise<i32>.fail
+        t23 = eq t22, 2 i32
+    then t23:
+        t24 = attr connect.value, 1 i32
+        t25 = cast t24 to &Promise<i32>.fail
         declare _ &String
-        t23 = attr t22, 0 i32
-        _ = t23
-        t24 = attr connect.value, 0 i32
-        t25 = load t24
+        t26 = attr t25, 0 i32
+        _ = t26
+        t27 = attr connect.value, 0 i32
+        t28 = load t27
         if:
-            t26 = eq t25, 2 i32
-        then t26:
-            t27 = attr connect.value, 1 i32
-            t28 = cast t27 to &Promise<i32>.fail
-            t29 = attr t28, 0 i32
-            t30 = ref t29
-            t31 = cast t30 to &Array<char>
-            call operator.clean(t31)
+            t29 = eq t28, 2 i32
+        then t29:
+            t30 = attr connect.value, 1 i32
+            t31 = cast t30 to &Promise<i32>.fail
+            t32 = attr t31, 0 i32
+            t33 = ref t32
+            t34 = cast t33 to &Array<char>
+            call operator.clean(t34)
         end
-        t32 = ref os.argv
-        call operator.clean(t32)
+        t35 = ref os.argv
+        call operator.clean(t35)
         return 1 i32
     elif:
-        t33 = eq t19, 0 i32
-    then t33:
-        t34 = attr connect.value, 0 i32
-        t35 = load t34
+        t36 = eq t22, 0 i32
+    then t36:
+        t37 = attr connect.value, 0 i32
+        t38 = load t37
         if:
-            t36 = eq t35, 2 i32
-        then t36:
-            t37 = attr connect.value, 1 i32
-            t38 = cast t37 to &Promise<i32>.fail
-            t39 = attr t38, 0 i32
-            t40 = ref t39
-            t41 = cast t40 to &Array<char>
-            call operator.clean(t41)
+            t39 = eq t38, 2 i32
+        then t39:
+            t40 = attr connect.value, 1 i32
+            t41 = cast t40 to &Promise<i32>.fail
+            t42 = attr t41, 0 i32
+            t43 = ref t42
+            t44 = cast t43 to &Array<char>
+            call operator.clean(t44)
         end
-        t42 = ref os.argv
-        call operator.clean(t42)
+        t45 = ref os.argv
+        call operator.clean(t45)
         return 2 i32
     elif:
-        t43 = eq t19, 1 i32
-    then t43:
-        t44 = attr connect.value, 1 i32
-        t45 = cast t44 to &Promise<i32>.ok
+        t46 = eq t22, 1 i32
+    then t46:
+        t47 = attr connect.value, 1 i32
+        t48 = cast t47 to &Promise<i32>.ok
         declare _ &i32
-        t46 = attr t45, 0 i32
-        _ = t46
+        t49 = attr t48, 0 i32
+        _ = t49
     end
-    t47 = attr connect.value, 0 i32
-    t48 = load t47
+    t50 = attr connect.value, 0 i32
+    t51 = load t50
     if:
-        t49 = eq t48, 2 i32
-    then t49:
-        t50 = attr connect.value, 1 i32
-        t51 = cast t50 to &Promise<i32>.fail
-        t52 = attr t51, 0 i32
-        t53 = ref t52
-        t54 = cast t53 to &Array<char>
-        call operator.clean(t54)
+        t52 = eq t51, 2 i32
+    then t52:
+        t53 = attr connect.value, 1 i32
+        t54 = cast t53 to &Promise<i32>.fail
+        t55 = attr t54, 0 i32
+        t56 = ref t55
+        t57 = cast t56 to &Array<char>
+        call operator.clean(t57)
     end
-    t55 = ref db
+    t58 = ref db
     declare attr Query
-    t56 = array "create"
+    t59 = array "create"
     declare copy String
-    t57 = ref copy
-    call operator=(t57, t56)
-    t58 = load copy
-    t59 = attr attr, 0 i32
-    t59 = t58
-    t60 = array "t"
+    t60 = ref copy
+    call operator=(t60, t59)
+    t61 = load copy
+    t62 = attr attr, 0 i32
+    t62 = t61
+    t63 = array "t"
     declare copy String
-    t61 = ref copy
-    call operator=(t61, t60)
-    t62 = load copy
-    t63 = attr attr, 1 i32
-    t63 = t62
-    t64 = array "n integer"
+    t64 = ref copy
+    call operator=(t64, t63)
+    t65 = load copy
+    t66 = attr attr, 1 i32
+    t66 = t65
+    t67 = array "n integer"
     declare copy String
-    t65 = ref copy
-    call operator=(t65, t64)
-    t66 = load copy
-    t67 = attr attr, 7 i32
-    t67 = t66
-    t68 = load attr
-    t69 = call Db.execute(t55, t68)
+    t68 = ref copy
+    call operator=(t68, t67)
+    t69 = load copy
+    t70 = attr attr, 7 i32
+    t70 = t69
+    t71 = load attr
+    t72 = call Db.execute(t58, t71)
     declare execute.value Promise<Rows>
-    execute.value = t69
-    t70 = attr execute.value, 0 i32
-    t71 = load t70
+    execute.value = t72
+    t73 = attr execute.value, 0 i32
+    t74 = load t73
     if:
-        t72 = eq t71, 2 i32
-    then t72:
-        t73 = attr execute.value, 1 i32
-        t74 = cast t73 to &Promise<Rows>.fail
+        t75 = eq t74, 2 i32
+    then t75:
+        t76 = attr execute.value, 1 i32
+        t77 = cast t76 to &Promise<Rows>.fail
         declare _ &String
-        t75 = attr t74, 0 i32
-        _ = t75
-        t76 = attr execute.value, 0 i32
-        t77 = load t76
+        t78 = attr t77, 0 i32
+        _ = t78
+        t79 = attr execute.value, 0 i32
+        t80 = load t79
         if:
-            t78 = eq t77, 1 i32
-        then t78:
-            t79 = attr execute.value, 1 i32
-            t80 = cast t79 to &Promise<Rows>.ok
-            t81 = attr t80, 0 i32
-            t82 = ref t81
-            call operator.clean(t82)
+            t81 = eq t80, 1 i32
+        then t81:
+            t82 = attr execute.value, 1 i32
+            t83 = cast t82 to &Promise<Rows>.ok
+            t84 = attr t83, 0 i32
+            t85 = ref t84
+            call operator.clean(t85)
         elif:
-            t83 = eq t77, 2 i32
-        then t83:
-            t84 = attr execute.value, 1 i32
-            t85 = cast t84 to &Promise<Rows>.fail
-            t86 = attr t85, 0 i32
-            t87 = ref t86
-            t88 = cast t87 to &Array<char>
-            call operator.clean(t88)
+            t86 = eq t80, 2 i32
+        then t86:
+            t87 = attr execute.value, 1 i32
+            t88 = cast t87 to &Promise<Rows>.fail
+            t89 = attr t88, 0 i32
+            t90 = ref t89
+            t91 = cast t90 to &Array<char>
+            call operator.clean(t91)
         end
-        t89 = ref os.argv
-        call operator.clean(t89)
+        t92 = ref os.argv
+        call operator.clean(t92)
         return 3 i32
     elif:
-        t90 = eq t71, 0 i32
-    then t90:
-        t91 = attr execute.value, 0 i32
-        t92 = load t91
+        t93 = eq t74, 0 i32
+    then t93:
+        t94 = attr execute.value, 0 i32
+        t95 = load t94
         if:
-            t93 = eq t92, 1 i32
-        then t93:
-            t94 = attr execute.value, 1 i32
-            t95 = cast t94 to &Promise<Rows>.ok
-            t96 = attr t95, 0 i32
-            t97 = ref t96
-            call operator.clean(t97)
+            t96 = eq t95, 1 i32
+        then t96:
+            t97 = attr execute.value, 1 i32
+            t98 = cast t97 to &Promise<Rows>.ok
+            t99 = attr t98, 0 i32
+            t100 = ref t99
+            call operator.clean(t100)
         elif:
-            t98 = eq t92, 2 i32
-        then t98:
-            t99 = attr execute.value, 1 i32
-            t100 = cast t99 to &Promise<Rows>.fail
-            t101 = attr t100, 0 i32
-            t102 = ref t101
-            t103 = cast t102 to &Array<char>
-            call operator.clean(t103)
+            t101 = eq t95, 2 i32
+        then t101:
+            t102 = attr execute.value, 1 i32
+            t103 = cast t102 to &Promise<Rows>.fail
+            t104 = attr t103, 0 i32
+            t105 = ref t104
+            t106 = cast t105 to &Array<char>
+            call operator.clean(t106)
         end
-        t104 = ref os.argv
-        call operator.clean(t104)
+        t107 = ref os.argv
+        call operator.clean(t107)
         return 4 i32
     elif:
-        t105 = eq t71, 1 i32
-    then t105:
-        t106 = attr execute.value, 1 i32
-        t107 = cast t106 to &Promise<Rows>.ok
+        t108 = eq t74, 1 i32
+    then t108:
+        t109 = attr execute.value, 1 i32
+        t110 = cast t109 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t108 = attr t107, 0 i32
-        _ = t108
+        t111 = attr t110, 0 i32
+        _ = t111
     end
-    t109 = attr execute.value, 0 i32
-    t110 = load t109
+    t112 = attr execute.value, 0 i32
+    t113 = load t112
     if:
-        t111 = eq t110, 1 i32
-    then t111:
-        t112 = attr execute.value, 1 i32
-        t113 = cast t112 to &Promise<Rows>.ok
-        t114 = attr t113, 0 i32
-        t115 = ref t114
-        call operator.clean(t115)
+        t114 = eq t113, 1 i32
+    then t114:
+        t115 = attr execute.value, 1 i32
+        t116 = cast t115 to &Promise<Rows>.ok
+        t117 = attr t116, 0 i32
+        t118 = ref t117
+        call operator.clean(t118)
     elif:
-        t116 = eq t110, 2 i32
-    then t116:
-        t117 = attr execute.value, 1 i32
-        t118 = cast t117 to &Promise<Rows>.fail
-        t119 = attr t118, 0 i32
-        t120 = ref t119
-        t121 = cast t120 to &Array<char>
-        call operator.clean(t121)
+        t119 = eq t113, 2 i32
+    then t119:
+        t120 = attr execute.value, 1 i32
+        t121 = cast t120 to &Promise<Rows>.fail
+        t122 = attr t121, 0 i32
+        t123 = ref t122
+        t124 = cast t123 to &Array<char>
+        call operator.clean(t124)
     end
-    t122 = ref db
+    t125 = ref db
     declare attr Query
-    t123 = array "insert"
+    t126 = array "insert"
     declare copy String
-    t124 = ref copy
-    call operator=(t124, t123)
-    t125 = load copy
-    t126 = attr attr, 0 i32
-    t126 = t125
-    t127 = array "t"
+    t127 = ref copy
+    call operator=(t127, t126)
+    t128 = load copy
+    t129 = attr attr, 0 i32
+    t129 = t128
+    t130 = array "t"
     declare copy String
-    t128 = ref copy
-    call operator=(t128, t127)
-    t129 = load copy
-    t130 = attr attr, 1 i32
-    t130 = t129
-    t131 = array "n"
+    t131 = ref copy
+    call operator=(t131, t130)
+    t132 = load copy
+    t133 = attr attr, 1 i32
+    t133 = t132
+    t134 = array "n"
     declare copy String
-    t132 = ref copy
-    call operator=(t132, t131)
-    t133 = load copy
-    t134 = attr attr, 2 i32
-    t134 = t133
-    t135 = array "(42)"
+    t135 = ref copy
+    call operator=(t135, t134)
+    t136 = load copy
+    t137 = attr attr, 2 i32
+    t137 = t136
+    t138 = array "(42)"
     declare copy String
-    t136 = ref copy
-    call operator=(t136, t135)
-    t137 = load copy
-    t138 = attr attr, 4 i32
-    t138 = t137
-    t139 = load attr
-    t140 = call Db.execute(t122, t139)
+    t139 = ref copy
+    call operator=(t139, t138)
+    t140 = load copy
+    t141 = attr attr, 4 i32
+    t141 = t140
+    t142 = load attr
+    t143 = call Db.execute(t125, t142)
     declare execute.value Promise<Rows>
-    execute.value = t140
-    t141 = attr execute.value, 0 i32
-    t142 = load t141
+    execute.value = t143
+    t144 = attr execute.value, 0 i32
+    t145 = load t144
     if:
-        t143 = eq t142, 2 i32
-    then t143:
-        t144 = attr execute.value, 1 i32
-        t145 = cast t144 to &Promise<Rows>.fail
+        t146 = eq t145, 2 i32
+    then t146:
+        t147 = attr execute.value, 1 i32
+        t148 = cast t147 to &Promise<Rows>.fail
         declare _ &String
-        t146 = attr t145, 0 i32
-        _ = t146
-        t147 = attr execute.value, 0 i32
-        t148 = load t147
+        t149 = attr t148, 0 i32
+        _ = t149
+        t150 = attr execute.value, 0 i32
+        t151 = load t150
         if:
-            t149 = eq t148, 1 i32
-        then t149:
-            t150 = attr execute.value, 1 i32
-            t151 = cast t150 to &Promise<Rows>.ok
-            t152 = attr t151, 0 i32
-            t153 = ref t152
-            call operator.clean(t153)
+            t152 = eq t151, 1 i32
+        then t152:
+            t153 = attr execute.value, 1 i32
+            t154 = cast t153 to &Promise<Rows>.ok
+            t155 = attr t154, 0 i32
+            t156 = ref t155
+            call operator.clean(t156)
         elif:
-            t154 = eq t148, 2 i32
-        then t154:
-            t155 = attr execute.value, 1 i32
-            t156 = cast t155 to &Promise<Rows>.fail
-            t157 = attr t156, 0 i32
-            t158 = ref t157
-            t159 = cast t158 to &Array<char>
-            call operator.clean(t159)
+            t157 = eq t151, 2 i32
+        then t157:
+            t158 = attr execute.value, 1 i32
+            t159 = cast t158 to &Promise<Rows>.fail
+            t160 = attr t159, 0 i32
+            t161 = ref t160
+            t162 = cast t161 to &Array<char>
+            call operator.clean(t162)
         end
-        t160 = ref os.argv
-        call operator.clean(t160)
+        t163 = ref os.argv
+        call operator.clean(t163)
         return 5 i32
     elif:
-        t161 = eq t142, 0 i32
-    then t161:
-        t162 = attr execute.value, 0 i32
-        t163 = load t162
+        t164 = eq t145, 0 i32
+    then t164:
+        t165 = attr execute.value, 0 i32
+        t166 = load t165
         if:
-            t164 = eq t163, 1 i32
-        then t164:
-            t165 = attr execute.value, 1 i32
-            t166 = cast t165 to &Promise<Rows>.ok
-            t167 = attr t166, 0 i32
-            t168 = ref t167
-            call operator.clean(t168)
+            t167 = eq t166, 1 i32
+        then t167:
+            t168 = attr execute.value, 1 i32
+            t169 = cast t168 to &Promise<Rows>.ok
+            t170 = attr t169, 0 i32
+            t171 = ref t170
+            call operator.clean(t171)
         elif:
-            t169 = eq t163, 2 i32
-        then t169:
-            t170 = attr execute.value, 1 i32
-            t171 = cast t170 to &Promise<Rows>.fail
-            t172 = attr t171, 0 i32
-            t173 = ref t172
-            t174 = cast t173 to &Array<char>
-            call operator.clean(t174)
+            t172 = eq t166, 2 i32
+        then t172:
+            t173 = attr execute.value, 1 i32
+            t174 = cast t173 to &Promise<Rows>.fail
+            t175 = attr t174, 0 i32
+            t176 = ref t175
+            t177 = cast t176 to &Array<char>
+            call operator.clean(t177)
         end
-        t175 = ref os.argv
-        call operator.clean(t175)
+        t178 = ref os.argv
+        call operator.clean(t178)
         return 6 i32
     elif:
-        t176 = eq t142, 1 i32
-    then t176:
-        t177 = attr execute.value, 1 i32
-        t178 = cast t177 to &Promise<Rows>.ok
+        t179 = eq t145, 1 i32
+    then t179:
+        t180 = attr execute.value, 1 i32
+        t181 = cast t180 to &Promise<Rows>.ok
         declare _ &Array<Strings>
-        t179 = attr t178, 0 i32
-        _ = t179
+        t182 = attr t181, 0 i32
+        _ = t182
     end
-    t180 = attr execute.value, 0 i32
-    t181 = load t180
+    t183 = attr execute.value, 0 i32
+    t184 = load t183
     if:
-        t182 = eq t181, 1 i32
-    then t182:
-        t183 = attr execute.value, 1 i32
-        t184 = cast t183 to &Promise<Rows>.ok
-        t185 = attr t184, 0 i32
-        t186 = ref t185
-        call operator.clean(t186)
+        t185 = eq t184, 1 i32
+    then t185:
+        t186 = attr execute.value, 1 i32
+        t187 = cast t186 to &Promise<Rows>.ok
+        t188 = attr t187, 0 i32
+        t189 = ref t188
+        call operator.clean(t189)
     elif:
-        t187 = eq t181, 2 i32
-    then t187:
-        t188 = attr execute.value, 1 i32
-        t189 = cast t188 to &Promise<Rows>.fail
-        t190 = attr t189, 0 i32
-        t191 = ref t190
-        t192 = cast t191 to &Array<char>
-        call operator.clean(t192)
+        t190 = eq t184, 2 i32
+    then t190:
+        t191 = attr execute.value, 1 i32
+        t192 = cast t191 to &Promise<Rows>.fail
+        t193 = attr t192, 0 i32
+        t194 = ref t193
+        t195 = cast t194 to &Array<char>
+        call operator.clean(t195)
     end
-    t193 = ref db
-    t194 = call Db.shutdown(t193)
+    t196 = ref db
+    t197 = call Db.shutdown(t196)
     declare shutdown.value Promise<i32>
-    shutdown.value = t194
-    t195 = attr shutdown.value, 0 i32
-    t196 = load t195
+    shutdown.value = t197
+    t198 = attr shutdown.value, 0 i32
+    t199 = load t198
     if:
-        t197 = eq t196, 2 i32
-    then t197:
-        t198 = attr shutdown.value, 1 i32
-        t199 = cast t198 to &Promise<i32>.fail
-        t200 = attr t199, 0 i32
-        t201 = ref t200
-        t202 = cast t201 to &Array<char>
-        call operator.clean(t202)
+        t200 = eq t199, 2 i32
+    then t200:
+        t201 = attr shutdown.value, 1 i32
+        t202 = cast t201 to &Promise<i32>.fail
+        t203 = attr t202, 0 i32
+        t204 = ref t203
+        t205 = cast t204 to &Array<char>
+        call operator.clean(t205)
     end
     declare db2 Db
-    t203 = call Db.create(0 i32)
-    db2 = t203
-    t204 = ref db2
-    t205 = array "agg-010.db"
+    t206 = call Db.create(0 i32)
+    db2 = t206
+    t207 = ref db2
+    t208 = array "agg-010.db"
     declare copy String
-    t206 = ref copy
-    call operator=(t206, t205)
-    t207 = load copy
-    t208 = call Db.connect(t204, t207)
+    t209 = ref copy
+    call operator=(t209, t208)
+    t210 = load copy
+    t211 = call Db.connect(t207, t210)
     declare connect.value Promise<i32>
-    connect.value = t208
-    t209 = attr connect.value, 0 i32
-    t210 = load t209
+    connect.value = t211
+    t212 = attr connect.value, 0 i32
+    t213 = load t212
     if:
-        t211 = eq t210, 2 i32
-    then t211:
-        t212 = attr connect.value, 1 i32
-        t213 = cast t212 to &Promise<i32>.fail
+        t214 = eq t213, 2 i32
+    then t214:
+        t215 = attr connect.value, 1 i32
+        t216 = cast t215 to &Promise<i32>.fail
         declare _ &String
-        t214 = attr t213, 0 i32
-        _ = t214
-        t215 = attr connect.value, 0 i32
-        t216 = load t215
+        t217 = attr t216, 0 i32
+        _ = t217
+        t218 = attr connect.value, 0 i32
+        t219 = load t218
         if:
-            t217 = eq t216, 2 i32
-        then t217:
-            t218 = attr connect.value, 1 i32
-            t219 = cast t218 to &Promise<i32>.fail
-            t220 = attr t219, 0 i32
-            t221 = ref t220
-            t222 = cast t221 to &Array<char>
-            call operator.clean(t222)
+            t220 = eq t219, 2 i32
+        then t220:
+            t221 = attr connect.value, 1 i32
+            t222 = cast t221 to &Promise<i32>.fail
+            t223 = attr t222, 0 i32
+            t224 = ref t223
+            t225 = cast t224 to &Array<char>
+            call operator.clean(t225)
         end
-        t223 = ref os.argv
-        call operator.clean(t223)
+        t226 = ref os.argv
+        call operator.clean(t226)
         return 7 i32
     elif:
-        t224 = eq t210, 0 i32
-    then t224:
-        t225 = attr connect.value, 0 i32
-        t226 = load t225
+        t227 = eq t213, 0 i32
+    then t227:
+        t228 = attr connect.value, 0 i32
+        t229 = load t228
         if:
-            t227 = eq t226, 2 i32
-        then t227:
-            t228 = attr connect.value, 1 i32
-            t229 = cast t228 to &Promise<i32>.fail
-            t230 = attr t229, 0 i32
-            t231 = ref t230
-            t232 = cast t231 to &Array<char>
-            call operator.clean(t232)
+            t230 = eq t229, 2 i32
+        then t230:
+            t231 = attr connect.value, 1 i32
+            t232 = cast t231 to &Promise<i32>.fail
+            t233 = attr t232, 0 i32
+            t234 = ref t233
+            t235 = cast t234 to &Array<char>
+            call operator.clean(t235)
         end
-        t233 = ref os.argv
-        call operator.clean(t233)
+        t236 = ref os.argv
+        call operator.clean(t236)
         return 8 i32
     elif:
-        t234 = eq t210, 1 i32
-    then t234:
-        t235 = attr connect.value, 1 i32
-        t236 = cast t235 to &Promise<i32>.ok
+        t237 = eq t213, 1 i32
+    then t237:
+        t238 = attr connect.value, 1 i32
+        t239 = cast t238 to &Promise<i32>.ok
         declare _ &i32
-        t237 = attr t236, 0 i32
-        _ = t237
+        t240 = attr t239, 0 i32
+        _ = t240
     end
-    t238 = attr connect.value, 0 i32
-    t239 = load t238
+    t241 = attr connect.value, 0 i32
+    t242 = load t241
     if:
-        t240 = eq t239, 2 i32
-    then t240:
-        t241 = attr connect.value, 1 i32
-        t242 = cast t241 to &Promise<i32>.fail
-        t243 = attr t242, 0 i32
-        t244 = ref t243
-        t245 = cast t244 to &Array<char>
-        call operator.clean(t245)
+        t243 = eq t242, 2 i32
+    then t243:
+        t244 = attr connect.value, 1 i32
+        t245 = cast t244 to &Promise<i32>.fail
+        t246 = attr t245, 0 i32
+        t247 = ref t246
+        t248 = cast t247 to &Array<char>
+        call operator.clean(t248)
     end
-    t246 = ref db2
+    t249 = ref db2
     declare attr Query
-    t247 = array "select"
+    t250 = array "select"
     declare copy String
-    t248 = ref copy
-    call operator=(t248, t247)
-    t249 = load copy
-    t250 = attr attr, 0 i32
-    t250 = t249
-    t251 = array "t"
+    t251 = ref copy
+    call operator=(t251, t250)
+    t252 = load copy
+    t253 = attr attr, 0 i32
+    t253 = t252
+    t254 = array "t"
     declare copy String
-    t252 = ref copy
-    call operator=(t252, t251)
-    t253 = load copy
-    t254 = attr attr, 1 i32
-    t254 = t253
-    t255 = array "n"
+    t255 = ref copy
+    call operator=(t255, t254)
+    t256 = load copy
+    t257 = attr attr, 1 i32
+    t257 = t256
+    t258 = array "n"
     declare copy String
-    t256 = ref copy
-    call operator=(t256, t255)
-    t257 = load copy
-    t258 = attr attr, 2 i32
-    t258 = t257
-    t259 = load attr
-    t260 = call Db.execute(t246, t259)
+    t259 = ref copy
+    call operator=(t259, t258)
+    t260 = load copy
+    t261 = attr attr, 2 i32
+    t261 = t260
+    t262 = load attr
+    t263 = call Db.execute(t249, t262)
     declare execute.value Promise<Rows>
-    execute.value = t260
-    t261 = attr execute.value, 0 i32
-    t262 = load t261
+    execute.value = t263
+    t264 = attr execute.value, 0 i32
+    t265 = load t264
     if:
-        t263 = eq t262, 2 i32
-    then t263:
-        t264 = attr execute.value, 1 i32
-        t265 = cast t264 to &Promise<Rows>.fail
+        t266 = eq t265, 2 i32
+    then t266:
+        t267 = attr execute.value, 1 i32
+        t268 = cast t267 to &Promise<Rows>.fail
         declare _ &String
-        t266 = attr t265, 0 i32
-        _ = t266
-        t267 = attr execute.value, 0 i32
-        t268 = load t267
+        t269 = attr t268, 0 i32
+        _ = t269
+        t270 = attr execute.value, 0 i32
+        t271 = load t270
         if:
-            t269 = eq t268, 1 i32
-        then t269:
-            t270 = attr execute.value, 1 i32
-            t271 = cast t270 to &Promise<Rows>.ok
-            t272 = attr t271, 0 i32
-            t273 = ref t272
-            call operator.clean(t273)
+            t272 = eq t271, 1 i32
+        then t272:
+            t273 = attr execute.value, 1 i32
+            t274 = cast t273 to &Promise<Rows>.ok
+            t275 = attr t274, 0 i32
+            t276 = ref t275
+            call operator.clean(t276)
         elif:
-            t274 = eq t268, 2 i32
-        then t274:
-            t275 = attr execute.value, 1 i32
-            t276 = cast t275 to &Promise<Rows>.fail
-            t277 = attr t276, 0 i32
-            t278 = ref t277
-            t279 = cast t278 to &Array<char>
-            call operator.clean(t279)
+            t277 = eq t271, 2 i32
+        then t277:
+            t278 = attr execute.value, 1 i32
+            t279 = cast t278 to &Promise<Rows>.fail
+            t280 = attr t279, 0 i32
+            t281 = ref t280
+            t282 = cast t281 to &Array<char>
+            call operator.clean(t282)
         end
-        t280 = ref os.argv
-        call operator.clean(t280)
+        t283 = ref os.argv
+        call operator.clean(t283)
         return 9 i32
     elif:
-        t281 = eq t262, 0 i32
-    then t281:
-        t282 = attr execute.value, 0 i32
-        t283 = load t282
+        t284 = eq t265, 0 i32
+    then t284:
+        t285 = attr execute.value, 0 i32
+        t286 = load t285
         if:
-            t284 = eq t283, 1 i32
-        then t284:
-            t285 = attr execute.value, 1 i32
-            t286 = cast t285 to &Promise<Rows>.ok
-            t287 = attr t286, 0 i32
-            t288 = ref t287
-            call operator.clean(t288)
+            t287 = eq t286, 1 i32
+        then t287:
+            t288 = attr execute.value, 1 i32
+            t289 = cast t288 to &Promise<Rows>.ok
+            t290 = attr t289, 0 i32
+            t291 = ref t290
+            call operator.clean(t291)
         elif:
-            t289 = eq t283, 2 i32
-        then t289:
-            t290 = attr execute.value, 1 i32
-            t291 = cast t290 to &Promise<Rows>.fail
-            t292 = attr t291, 0 i32
-            t293 = ref t292
-            t294 = cast t293 to &Array<char>
-            call operator.clean(t294)
+            t292 = eq t286, 2 i32
+        then t292:
+            t293 = attr execute.value, 1 i32
+            t294 = cast t293 to &Promise<Rows>.fail
+            t295 = attr t294, 0 i32
+            t296 = ref t295
+            t297 = cast t296 to &Array<char>
+            call operator.clean(t297)
         end
-        t295 = ref os.argv
-        call operator.clean(t295)
+        t298 = ref os.argv
+        call operator.clean(t298)
         return 10 i32
     elif:
-        t296 = eq t262, 1 i32
-    then t296:
-        t297 = attr execute.value, 1 i32
-        t298 = cast t297 to &Promise<Rows>.ok
+        t299 = eq t265, 1 i32
+    then t299:
+        t300 = attr execute.value, 1 i32
+        t301 = cast t300 to &Promise<Rows>.ok
         declare rows &Array<Strings>
-        t299 = attr t298, 0 i32
-        rows = t299
-        t300 = array ""
-        t301 = load rows
-        t302 = ref t301
-        t303 = call operator[](t302, 0 i32)
-        t304 = load t303
-        t305 = ref t303
+        t302 = attr t301, 0 i32
+        rows = t302
+        t303 = array ""
+        t304 = load rows
+        t305 = ref t304
         t306 = call operator[](t305, 0 i32)
         t307 = load t306
         t308 = ref t306
-        t309 = call operator$(t308)
-        t310 = array "\n"
-        t311 = format "%s%s%s", t300, t309, t310
-        call io.out(t311)
-        free t311
+        t309 = call operator[](t308, 0 i32)
+        t310 = load t309
+        t311 = ref t309
+        t312 = call operator$(t311)
+        t313 = array "\n"
+        t314 = format "%s%s%s", t303, t312, t313
+        call io.out(t314)
+        free t314
     end
-    t312 = attr execute.value, 0 i32
-    t313 = load t312
+    t315 = attr execute.value, 0 i32
+    t316 = load t315
     if:
-        t314 = eq t313, 1 i32
-    then t314:
-        t315 = attr execute.value, 1 i32
-        t316 = cast t315 to &Promise<Rows>.ok
-        t317 = attr t316, 0 i32
-        t318 = ref t317
-        call operator.clean(t318)
+        t317 = eq t316, 1 i32
+    then t317:
+        t318 = attr execute.value, 1 i32
+        t319 = cast t318 to &Promise<Rows>.ok
+        t320 = attr t319, 0 i32
+        t321 = ref t320
+        call operator.clean(t321)
     elif:
-        t319 = eq t313, 2 i32
-    then t319:
-        t320 = attr execute.value, 1 i32
-        t321 = cast t320 to &Promise<Rows>.fail
-        t322 = attr t321, 0 i32
-        t323 = ref t322
-        t324 = cast t323 to &Array<char>
-        call operator.clean(t324)
+        t322 = eq t316, 2 i32
+    then t322:
+        t323 = attr execute.value, 1 i32
+        t324 = cast t323 to &Promise<Rows>.fail
+        t325 = attr t324, 0 i32
+        t326 = ref t325
+        t327 = cast t326 to &Array<char>
+        call operator.clean(t327)
     end
-    t325 = ref db2
-    t326 = call Db.shutdown(t325)
+    t328 = ref db2
+    t329 = call Db.shutdown(t328)
     declare shutdown.value Promise<i32>
-    shutdown.value = t326
-    t327 = attr shutdown.value, 0 i32
-    t328 = load t327
+    shutdown.value = t329
+    t330 = attr shutdown.value, 0 i32
+    t331 = load t330
     if:
-        t329 = eq t328, 2 i32
-    then t329:
-        t330 = attr shutdown.value, 1 i32
-        t331 = cast t330 to &Promise<i32>.fail
-        t332 = attr t331, 0 i32
-        t333 = ref t332
-        t334 = cast t333 to &Array<char>
-        call operator.clean(t334)
+        t332 = eq t331, 2 i32
+    then t332:
+        t333 = attr shutdown.value, 1 i32
+        t334 = cast t333 to &Promise<i32>.fail
+        t335 = attr t334, 0 i32
+        t336 = ref t335
+        t337 = cast t336 to &Array<char>
+        call operator.clean(t337)
     end
-    t335 = ref os.argv
-    call operator.clean(t335)
+    t338 = ref os.argv
+    call operator.clean(t338)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:

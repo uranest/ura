@@ -15,6 +15,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -596,6 +598,8 @@ fn Room.describe(self &Room) void:
     return
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -609,16 +613,19 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare r Room
-    t12 = attr r, 0 i32
-    t13 = array "hall"
-    t12 = t13
-    t14 = attr r, 1 i32
-    t14 = 2 i32
-    t15 = ref r
-    call Room.describe(t15)
-    t16 = ref os.argv
-    call operator.clean(t16)
+    t15 = attr r, 0 i32
+    t16 = array "hall"
+    t15 = t16
+    t17 = attr r, 1 i32
+    t17 = 2 i32
+    t18 = ref r
+    call Room.describe(t18)
+    t19 = ref os.argv
+    call operator.clean(t19)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -1478,6 +1485,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -2055,6 +2064,8 @@ fn Room.climb(self &Room, n i32) void:
     return
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -2068,20 +2079,23 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare r Room
-    t12 = attr r, 0 i32
-    t12 = 2 i32
-    t13 = ref r
-    call Room.climb(t13, 3 i32)
-    t14 = array "floor = "
     t15 = attr r, 0 i32
-    t16 = load t15
-    t17 = array "\n"
-    t18 = format "%s%d%s", t14, t16, t17
-    call io.out(t18)
-    free t18
-    t19 = ref os.argv
-    call operator.clean(t19)
+    t15 = 2 i32
+    t16 = ref r
+    call Room.climb(t16, 3 i32)
+    t17 = array "floor = "
+    t18 = attr r, 0 i32
+    t19 = load t18
+    t20 = array "\n"
+    t21 = format "%s%d%s", t17, t19, t20
+    call io.out(t21)
+    free t21
+    t22 = ref os.argv
+    call operator.clean(t22)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -2941,6 +2955,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -3514,6 +3530,8 @@ fn Room.depth(self &Room) i32:
     return t3
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -3527,18 +3545,21 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare r Room
-    t12 = attr r, 0 i32
-    t12 = 4 i32
-    t13 = array "depth = "
-    t14 = ref r
-    t15 = call Room.depth(t14)
-    t16 = array "\n"
-    t17 = format "%s%d%s", t13, t15, t16
-    call io.out(t17)
-    free t17
-    t18 = ref os.argv
-    call operator.clean(t18)
+    t15 = attr r, 0 i32
+    t15 = 4 i32
+    t16 = array "depth = "
+    t17 = ref r
+    t18 = call Room.depth(t17)
+    t19 = array "\n"
+    t20 = format "%s%d%s", t16, t18, t19
+    call io.out(t20)
+    free t20
+    t21 = ref os.argv
+    call operator.clean(t21)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -4398,6 +4419,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -4982,6 +5005,8 @@ fn Room.twice(self &Room) i32:
     return t3
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -4995,13 +5020,16 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare r Room
-    t12 = attr r, 0 i32
-    t12 = 5 i32
-    t13 = ref r
-    call Room.show(t13)
-    t14 = ref os.argv
-    call operator.clean(t14)
+    t15 = attr r, 0 i32
+    t15 = 5 i32
+    t16 = ref r
+    call Room.show(t16)
+    t17 = ref os.argv
+    call operator.clean(t17)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -5862,6 +5890,8 @@ struct Room(floor i32)
 struct Tower(height i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -6450,6 +6480,8 @@ fn Tower.describe(self &Tower) void:
     return
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -6463,18 +6495,21 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare r Room
-    t12 = attr r, 0 i32
-    t12 = 1 i32
+    t15 = attr r, 0 i32
+    t15 = 1 i32
     declare t Tower
-    t13 = attr t, 0 i32
-    t13 = 9 i32
-    t14 = ref r
-    call Room.describe(t14)
-    t15 = ref t
-    call Tower.describe(t15)
-    t16 = ref os.argv
-    call operator.clean(t16)
+    t16 = attr t, 0 i32
+    t16 = 9 i32
+    t17 = ref r
+    call Room.describe(t17)
+    t18 = ref t
+    call Tower.describe(t18)
+    t19 = ref os.argv
+    call operator.clean(t19)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -7335,6 +7370,8 @@ struct Room(floor i32)
 struct Dungeon(entry Room)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -7907,6 +7944,8 @@ fn Room.depth(self &Room) i32:
     return t2
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -7920,20 +7959,23 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare d Dungeon
-    t12 = attr d, 0 i32
-    t13 = attr t12, 0 i32
-    t13 = 3 i32
-    t14 = array "entry depth "
     t15 = attr d, 0 i32
-    t16 = ref t15
-    t17 = call Room.depth(t16)
-    t18 = array "\n"
-    t19 = format "%s%d%s", t14, t17, t18
-    call io.out(t19)
-    free t19
-    t20 = ref os.argv
-    call operator.clean(t20)
+    t16 = attr t15, 0 i32
+    t16 = 3 i32
+    t17 = array "entry depth "
+    t18 = attr d, 0 i32
+    t19 = ref t18
+    t20 = call Room.depth(t19)
+    t21 = array "\n"
+    t22 = format "%s%d%s", t17, t20, t21
+    call io.out(t22)
+    free t22
+    t23 = ref os.argv
+    call operator.clean(t23)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -8793,6 +8835,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -9375,6 +9419,8 @@ fn make(f i32) Room:
     return t2
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -9388,28 +9434,31 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
-    t12 = array "static "
-    t13 = call Room.create(7 i32)
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
+    t15 = array "static "
+    t16 = call Room.create(7 i32)
     declare create.value Room
-    create.value = t13
-    t14 = attr create.value, 0 i32
-    t15 = load t14
-    t16 = array "\n"
-    t17 = format "%s%d%s", t12, t15, t16
-    call io.out(t17)
-    free t17
-    t18 = array "plain  "
-    t19 = call make(3 i32)
+    create.value = t16
+    t17 = attr create.value, 0 i32
+    t18 = load t17
+    t19 = array "\n"
+    t20 = format "%s%d%s", t15, t18, t19
+    call io.out(t20)
+    free t20
+    t21 = array "plain  "
+    t22 = call make(3 i32)
     declare make.value Room
-    make.value = t19
-    t20 = attr make.value, 0 i32
-    t21 = load t20
-    t22 = array "\n"
-    t23 = format "%s%d%s", t18, t21, t22
-    call io.out(t23)
-    free t23
-    t24 = ref os.argv
-    call operator.clean(t24)
+    make.value = t22
+    t23 = attr make.value, 0 i32
+    t24 = load t23
+    t25 = array "\n"
+    t26 = format "%s%d%s", t21, t24, t25
+    call io.out(t26)
+    free t26
+    t27 = ref os.argv
+    call operator.clean(t27)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -10269,6 +10318,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Player(name i8[], hp i32, mp i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -10835,6 +10886,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -10848,11 +10901,14 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare p Player
-    t12 = array "ok\n"
-    call io.out(t12)
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t15 = array "ok\n"
+    call io.out(t15)
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -11713,6 +11769,8 @@ struct Room(name i8[], floor i32)
 struct Dungeon(name i8[], entry Room)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -12279,6 +12337,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -12292,11 +12352,14 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare d Dungeon
-    t12 = array "ok\n"
-    call io.out(t12)
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t15 = array "ok\n"
+    call io.out(t15)
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -13157,6 +13220,8 @@ struct Room(name i8[], floor i32)
 struct Dungeon(name i8[], entry Room)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -13723,6 +13788,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -13736,11 +13803,14 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare d Dungeon
-    t12 = array "ok\n"
-    call io.out(t12)
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t15 = array "ok\n"
+    call io.out(t15)
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -14599,6 +14669,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -15165,6 +15237,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -15178,12 +15252,15 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     struct Local(x i32, y i32)
     declare l Local
-    t12 = array "ok\n"
-    call io.out(t12)
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t15 = array "ok\n"
+    call io.out(t15)
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -16042,6 +16119,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -16608,6 +16687,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -16621,19 +16702,22 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare n i32
     n = 1 i32
     if:
-        t12 = load n
-        t13 = eq t12, 1 i32
-    then t13:
+        t15 = load n
+        t16 = eq t15, 1 i32
+    then t16:
         struct Inner(x i32)
         declare i Inner
-        t14 = array "ok\n"
-        call io.out(t14)
+        t17 = array "ok\n"
+        call io.out(t17)
     end
-    t15 = ref os.argv
-    call operator.clean(t15)
+    t18 = ref os.argv
+    call operator.clean(t18)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -17494,6 +17578,8 @@ struct Room(floor i32)
 struct Tree(label i8[], kids Room[])
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -18060,6 +18146,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -18073,11 +18161,14 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare t Tree
-    t12 = array "ok\n"
-    call io.out(t12)
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t15 = array "ok\n"
+    call io.out(t15)
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -18937,6 +19028,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Outer(name i8[], hp i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -19503,6 +19596,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -19516,11 +19611,14 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare o Outer
-    t12 = array "ok\n"
-    call io.out(t12)
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t15 = array "ok\n"
+    call io.out(t15)
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -20380,6 +20478,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Tree(label i8[], kids Tree[])
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -20946,6 +21046,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -20959,11 +21061,14 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare t Tree
-    t12 = array "ok\n"
-    call io.out(t12)
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t15 = array "ok\n"
+    call io.out(t15)
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -21822,6 +21927,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -22388,6 +22495,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -22401,10 +22510,13 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
-    t12 = array "ok\n"
-    call io.out(t12)
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
+    t15 = array "ok\n"
+    call io.out(t15)
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -23263,6 +23375,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -23829,6 +23943,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -23842,22 +23958,25 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     struct Local(x i32, y i32)
     declare l0 Local
     declare n i32
     n = 1 i32
     if:
-        t12 = load n
-        t13 = eq t12, 1 i32
-    then t13:
+        t15 = load n
+        t16 = eq t15, 1 i32
+    then t16:
         struct Local(z i8[])
         declare l3 Local
     end
     declare l Local
-    t14 = array "ok\n"
-    call io.out(t14)
-    t15 = ref os.argv
-    call operator.clean(t15)
+    t17 = array "ok\n"
+    call io.out(t17)
+    t18 = ref os.argv
+    call operator.clean(t18)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -24717,6 +24836,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -25283,6 +25404,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -25296,36 +25419,39 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare p Room
-    t12 = attr p, 0 i32
-    t13 = array "armory"
-    t12 = t13
-    t14 = attr p, 1 i32
-    t14 = 3 i32
-    t15 = array ""
-    t16 = attr p, 0 i32
-    t17 = load t16
-    t18 = array " on floor "
-    t19 = attr p, 1 i32
+    t15 = attr p, 0 i32
+    t16 = array "armory"
+    t15 = t16
+    t17 = attr p, 1 i32
+    t17 = 3 i32
+    t18 = array ""
+    t19 = attr p, 0 i32
     t20 = load t19
-    t21 = array "\n"
-    t22 = format "%s%s%s%d%s", t15, t17, t18, t20, t21
-    call io.out(t22)
-    free t22
-    t23 = attr p, 1 i32
-    t24 = attr p, 1 i32
-    t25 = load t24
-    t26 = add t25, 10 i32
-    t23 = t26
-    t27 = array "floor now "
-    t28 = attr p, 1 i32
-    t29 = load t28
-    t30 = array "\n"
-    t31 = format "%s%d%s", t27, t29, t30
-    call io.out(t31)
-    free t31
-    t32 = ref os.argv
-    call operator.clean(t32)
+    t21 = array " on floor "
+    t22 = attr p, 1 i32
+    t23 = load t22
+    t24 = array "\n"
+    t25 = format "%s%s%s%d%s", t18, t20, t21, t23, t24
+    call io.out(t25)
+    free t25
+    t26 = attr p, 1 i32
+    t27 = attr p, 1 i32
+    t28 = load t27
+    t29 = add t28, 10 i32
+    t26 = t29
+    t30 = array "floor now "
+    t31 = attr p, 1 i32
+    t32 = load t31
+    t33 = array "\n"
+    t34 = format "%s%d%s", t30, t32, t33
+    call io.out(t34)
+    free t34
+    t35 = ref os.argv
+    call operator.clean(t35)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -26186,6 +26312,8 @@ struct Room(name i8[], floor i32)
 struct Dungeon(name i8[], entry Room)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -26752,6 +26880,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -26765,34 +26895,37 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare d Dungeon
-    t12 = attr d, 0 i32
-    t13 = array "keep"
-    t12 = t13
-    t14 = attr d, 1 i32
-    t15 = attr t14, 0 i32
-    t16 = array "gate"
+    t15 = attr d, 0 i32
+    t16 = array "keep"
     t15 = t16
     t17 = attr d, 1 i32
-    t18 = attr t17, 1 i32
-    t18 = 1 i32
-    t19 = array ""
-    t20 = attr d, 0 i32
-    t21 = load t20
-    t22 = array " entry "
-    t23 = attr d, 1 i32
-    t24 = attr t23, 0 i32
-    t25 = load t24
-    t26 = array " floor "
-    t27 = attr d, 1 i32
-    t28 = attr t27, 1 i32
-    t29 = load t28
-    t30 = array "\n"
-    t31 = format "%s%s%s%s%s%d%s", t19, t21, t22, t25, t26, t29, t30
-    call io.out(t31)
-    free t31
-    t32 = ref os.argv
-    call operator.clean(t32)
+    t18 = attr t17, 0 i32
+    t19 = array "gate"
+    t18 = t19
+    t20 = attr d, 1 i32
+    t21 = attr t20, 1 i32
+    t21 = 1 i32
+    t22 = array ""
+    t23 = attr d, 0 i32
+    t24 = load t23
+    t25 = array " entry "
+    t26 = attr d, 1 i32
+    t27 = attr t26, 0 i32
+    t28 = load t27
+    t29 = array " floor "
+    t30 = attr d, 1 i32
+    t31 = attr t30, 1 i32
+    t32 = load t31
+    t33 = array "\n"
+    t34 = format "%s%s%s%s%s%d%s", t22, t24, t25, t28, t29, t32, t33
+    call io.out(t34)
+    free t34
+    t35 = ref os.argv
+    call operator.clean(t35)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -27651,6 +27784,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -28217,6 +28352,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -28230,20 +28367,23 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare stack i32
     stack = 5 i32
     declare heap i32
     heap = 7 i32
-    t12 = array ""
-    t13 = load stack
-    t14 = array " "
-    t15 = load heap
-    t16 = array "\n"
-    t17 = format "%s%d%s%d%s", t12, t13, t14, t15, t16
-    call io.out(t17)
-    free t17
-    t18 = ref os.argv
-    call operator.clean(t18)
+    t15 = array ""
+    t16 = load stack
+    t17 = array " "
+    t18 = load heap
+    t19 = array "\n"
+    t20 = format "%s%d%s%d%s", t15, t16, t17, t18, t19
+    call io.out(t20)
+    free t20
+    t21 = ref os.argv
+    call operator.clean(t21)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -29103,6 +29243,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Node(value i32, next &Node)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -29669,6 +29811,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -29682,18 +29826,21 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a Node
-    t12 = attr a, 0 i32
-    t12 = 1 i32
-    t13 = array ""
-    t14 = attr a, 0 i32
-    t15 = load t14
-    t16 = array "\n"
-    t17 = format "%s%d%s", t13, t15, t16
-    call io.out(t17)
-    free t17
-    t18 = ref os.argv
-    call operator.clean(t18)
+    t15 = attr a, 0 i32
+    t15 = 1 i32
+    t16 = array ""
+    t17 = attr a, 0 i32
+    t18 = load t17
+    t19 = array "\n"
+    t20 = format "%s%d%s", t16, t18, t19
+    call io.out(t20)
+    free t20
+    t21 = ref os.argv
+    call operator.clean(t21)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -30553,6 +30700,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -31119,6 +31268,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -31132,35 +31283,38 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a Room
-    t12 = attr a, 0 i32
-    t13 = array "hall"
-    t12 = t13
-    t14 = attr a, 1 i32
-    t14 = 2 i32
+    t15 = attr a, 0 i32
+    t16 = array "hall"
+    t15 = t16
+    t17 = attr a, 1 i32
+    t17 = 2 i32
     declare b Room
-    t15 = load a
-    b = t15
-    t16 = attr b, 1 i32
-    t16 = 9 i32
-    t17 = array ""
-    t18 = attr b, 0 i32
-    t19 = load t18
-    t20 = array " "
-    t21 = attr b, 1 i32
+    t18 = load a
+    b = t18
+    t19 = attr b, 1 i32
+    t19 = 9 i32
+    t20 = array ""
+    t21 = attr b, 0 i32
     t22 = load t21
-    t23 = array " / "
-    t24 = attr a, 0 i32
+    t23 = array " "
+    t24 = attr b, 1 i32
     t25 = load t24
-    t26 = array " "
-    t27 = attr a, 1 i32
+    t26 = array " / "
+    t27 = attr a, 0 i32
     t28 = load t27
-    t29 = array "\n"
-    t30 = format "%s%s%s%d%s%s%s%d%s", t17, t19, t20, t22, t23, t25, t26, t28, t29
-    call io.out(t30)
-    free t30
-    t31 = ref os.argv
-    call operator.clean(t31)
+    t29 = array " "
+    t30 = attr a, 1 i32
+    t31 = load t30
+    t32 = array "\n"
+    t33 = format "%s%s%s%d%s%s%s%d%s", t20, t22, t23, t25, t26, t28, t29, t31, t32
+    call io.out(t33)
+    free t33
+    t34 = ref os.argv
+    call operator.clean(t34)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -32020,6 +32174,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -32599,6 +32755,8 @@ fn show(r Room) void:
     return
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -32612,16 +32770,19 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a Room
-    t12 = attr a, 0 i32
-    t13 = array "hall"
-    t12 = t13
-    t14 = attr a, 1 i32
-    t14 = 2 i32
-    t15 = load a
-    call show(t15)
-    t16 = ref os.argv
-    call operator.clean(t16)
+    t15 = attr a, 0 i32
+    t16 = array "hall"
+    t15 = t16
+    t17 = attr a, 1 i32
+    t17 = 2 i32
+    t18 = load a
+    call show(t18)
+    t19 = ref os.argv
+    call operator.clean(t19)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -33481,6 +33642,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -34057,6 +34220,8 @@ fn bump(r &Room) void:
     return
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -34070,20 +34235,23 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a Room
-    t12 = attr a, 1 i32
-    t12 = 2 i32
-    t13 = ref a
-    call bump(t13)
-    t14 = array "after "
     t15 = attr a, 1 i32
-    t16 = load t15
-    t17 = array "\n"
-    t18 = format "%s%d%s", t14, t16, t17
-    call io.out(t18)
-    free t18
-    t19 = ref os.argv
-    call operator.clean(t19)
+    t15 = 2 i32
+    t16 = ref a
+    call bump(t16)
+    t17 = array "after "
+    t18 = attr a, 1 i32
+    t19 = load t18
+    t20 = array "\n"
+    t21 = format "%s%d%s", t17, t19, t20
+    call io.out(t21)
+    free t21
+    t22 = ref os.argv
+    call operator.clean(t22)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -34943,6 +35111,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Room(name i8[], floor i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -35525,6 +35695,8 @@ fn describe(r Room) i8[]:
     return t1
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -35538,21 +35710,24 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a Room
-    t12 = call create(4 i32)
-    a = t12
-    t13 = array ""
-    t14 = load a
-    t15 = call describe(t14)
-    t16 = array " "
-    t17 = attr a, 1 i32
-    t18 = load t17
-    t19 = array "\n"
-    t20 = format "%s%s%s%d%s", t13, t15, t16, t18, t19
-    call io.out(t20)
-    free t20
-    t21 = ref os.argv
-    call operator.clean(t21)
+    t15 = call create(4 i32)
+    a = t15
+    t16 = array ""
+    t17 = load a
+    t18 = call describe(t17)
+    t19 = array " "
+    t20 = attr a, 1 i32
+    t21 = load t20
+    t22 = array "\n"
+    t23 = format "%s%s%s%d%s", t16, t18, t19, t21, t22
+    call io.out(t23)
+    free t23
+    t24 = ref os.argv
+    call operator.clean(t24)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:

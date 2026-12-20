@@ -28,11 +28,11 @@ use "@/core"
 use "@/http"
 
 fn main() i32:
-    a Response = Response::status(200).text(String::create("hi"))
+    a Response = Response::status(HttpStatus::ok).text(String::create("hi"))
     io::out($"{a.status} {a.mime} {a.data}\n")
-    b Response = Response::status(201).html(String::create("<p>x</p>"))
+    b Response = Response::status(HttpStatus::created).html(String::create("<p>x</p>"))
     io::out($"{b.status} {b.mime} {b.data}\n")
-    c Response = Response::status(200).json(String::create("{}"))
+    c Response = Response::status(HttpStatus::ok).json(String::create("{}"))
     io::out($"{c.status} {c.mime} {c.data}\n")
     return 0
 ```
@@ -51,20 +51,20 @@ fn has(wire &String, part i8[]) bool:
     return wire.find(part) >= 0
 
 fn main() i32:
-    ok Response = Response::status(200).text(String::create("ok"))
+    ok Response = Response::status(HttpStatus::ok).text(String::create("ok"))
     w200 String = ok.bytes()
     if not has(&w200, "HTTP/1.1 200 OK"):
         return 1
     if not has(&w200, "Content-Length: 2"):
         return 2
 
-    nf Response = Response::status(404).text(String::create("no"))
+    nf Response = Response::status(HttpStatus::notFound).text(String::create("no"))
     w404 String = nf.bytes()
     if not has(&w404, "HTTP/1.1 404 Not Found"):
         return 3
 
     // non-empty body: empty String.data is null and join/strlen UB under valgrind
-    re Response = Response::status(302).text(String::create("go"))
+    re Response = Response::status(HttpStatus::found).text(String::create("go"))
     w302 String = re.bytes()
     if not has(&w302, "HTTP/1.1 302 Found"):
         return 4
@@ -154,7 +154,7 @@ use "@/core"
 use "@/http"
 
 fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+    return Response::status(HttpStatus::ok).text(String::create("hi"))
 
 fn main() i32:
     app Http
@@ -178,7 +178,7 @@ use "@/core"
 use "@/http"
 
 fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+    return Response::status(HttpStatus::ok).text(String::create("hi"))
 
 fn main() i32:
     app Http
@@ -202,7 +202,7 @@ use "@/core"
 use "@/http"
 
 fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+    return Response::status(HttpStatus::ok).text(String::create("hi"))
 
 fn main() i32:
     sub Http
@@ -229,7 +229,7 @@ use "@/core"
 use "@/http"
 
 fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+    return Response::status(HttpStatus::ok).text(String::create("hi"))
 
 fn main() i32:
     app Http
@@ -267,7 +267,7 @@ fn main() i32:
     while i < 500:
         body.join("abcdefghij")
         i += 1
-    res Response = Response::status(200).text(body)
+    res Response = Response::status(HttpStatus::ok).text(body)
     wire String = res.bytes()
     want String = $"Content-Length: {body.size}"
     if wire.find(want.chars()) < 0:
@@ -329,7 +329,7 @@ use "@/core"
 use "@/http"
 
 fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+    return Response::status(HttpStatus::ok).text(String::create("hi"))
 
 fn main() i32:
     app Http

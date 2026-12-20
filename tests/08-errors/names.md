@@ -53,7 +53,7 @@
 - 135 — struct: a program struct can't reuse a core name
 - 136 — name: a spec can't reuse a core struct name
 - 137 — name: an enum can't reuse a core struct name
-- 138 — ura: ura::argc is private outside core/os
+- 138 — ura: ura::argc is public
 - 139 — @run: needs a Pool
 - 140 — @end: orphan @end is rejected
 
@@ -1075,22 +1075,24 @@ fn main() i32:
 
 ---
 
-## 138 — ura: ura::argc is private outside core/os
+## 138 — ura: ura::argc is public
 
 ```ura
-// error: 'ura::argc' is private
+// stdout: 1
+// expect: 0
 use "@/core"
+
 fn main() i32:
-    x i32 = ura::argc
+    io::out($"{ura::argc}\n")
     return 0
 ```
 
 ---
 
-## 139 — @run: needs a Pool
+## 139 — @run: needs a worker pool
 
 ```ura
-// error: @run takes a Pool
+// error: @run takes a worker pool
 use "@/core"
 fn main() i32:
     @run 1:

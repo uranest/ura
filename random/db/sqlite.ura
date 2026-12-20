@@ -1,0 +1,34 @@
+use "@/db"
+
+fn main() i32:
+    q Query = {cmd: "select", table: "t", cols: "x"}
+    io::out($"{q.sql()}\n")
+    db Db = Db::create(Driver::SQLITE)
+    match db.connect("/tmp/ura-db-layout.db"):
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case pending():
+            return 1
+        case ok(_):
+    match db.exec("create table if not exists t(x integer)"):
+        case fail(e):
+            io::err(e.chars())
+            db.shutdown()
+            return 1
+        case pending():
+            db.shutdown()
+            return 1
+        case ok(_):
+    match db.execute(q):
+        case fail(e):
+            io::err(e.chars())
+            db.shutdown()
+            return 1
+        case pending():
+            db.shutdown()
+            return 1
+        case ok(rows):
+            io::out($"rows {rows.size()}\n")
+    db.shutdown()
+    return 0

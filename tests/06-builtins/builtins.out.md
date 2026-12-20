@@ -683,7 +683,7 @@ age? you said 30
 0
 ```
 
-## 050 — io: io::out, io::err and io::input from ura-core
+## 050 — io: io::out, io::err and io::readline from ura-core
 
 ```stdout
 name? hello Aldric

@@ -275,3 +275,16 @@ ok
 0
 ```
 
+## 026 — map: indexed literal with String keys and i32 keys
+
+```stdout
+https 443
+entries: 2
+grace 2
+```
+```stderr
+```
+```status
+0
+```
+

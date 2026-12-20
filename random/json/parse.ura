@@ -1,0 +1,27 @@
+use "@/json"
+
+fn show(label String, raw String) i32:
+    io::out($"{label}: ")
+    match Json::parse(raw):
+        case fail(e):
+            io::out(e.chars())
+            return 0
+        case pending():
+            io::out("pending\n")
+            return 1
+        case ok(doc):
+            io::out($"{doc.encode()}\n")
+            return 0
+
+fn main() i32:
+    if show("obj", "{\"a\":1,\"b\":[true,null,\"x\"]}") != 0:
+        return 1
+    if show("esc", "\"hi\\n\"") != 0:
+        return 1
+    if show("num", "-12") != 0:
+        return 1
+    if show("bad", "{") != 0:
+        return 1
+    if show("trail", "1 2") != 0:
+        return 1
+    return 0
