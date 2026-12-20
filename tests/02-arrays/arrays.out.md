@@ -920,7 +920,7 @@ m[0][1]=99
 ```stdout
 ```
 ```stderr
-error: expected a call after 'String::'
+error: 'String' has no pub variable or call ''
 at test.ura:6:5
   |
 6 |     return 0
@@ -1003,6 +1003,31 @@ DUNGEON
 42
 5 6 10 10
 ada grace alan
+```
+```stderr
+```
+```status
+0
+```
+
+## 086 — array: indexed literal with holes, an enum index, and a u32 index
+
+```stdout
+4 0 10 0 40
+3 add (null) mul
+3 7
+```
+```stderr
+```
+```status
+0
+```
+
+## 087 — array: indexed literal as an argument, a return, and an assignment
+
+```stdout
+3 4 9
+2 0 8
 ```
 ```stderr
 ```

@@ -1515,21 +1515,15 @@ a >> 1: 6
 0
 ```
 
-## 120 — struct: pub inside struct must be followed by fn
+## 120 — struct: a pub variable is static and shared by every value
 
 ```stdout
+6
 ```
 ```stderr
-error: expected 'fn' after 'pub'
-at test.ura:7:5
-  |
-7 |     pub n i32
-  |     ^^^
-help: write it like: pub fn name():
-aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 121 — struct: instance method called via :: instead of .

@@ -1,0 +1,29 @@
+use "@/core"
+use "@/http"
+
+fn main() i32:
+    res Response = Response::status(HttpStatus::ok).json("{}")
+    node Json = Json::object()
+    node.put("ok", Json::flag(True))
+    doc Response = Response::status(HttpStatus::ok).json(node)
+    io::out($"{res.data}\n")
+    io::out($"{doc.data}\n")
+    client Client = Client::tcp("127.0.0.1", 9)
+    raw String = "{}"
+    match client.post("/x", raw):
+        case fail(_):
+        case pending():
+        case ok(_):
+    match client.post("/x", node):
+        case fail(_):
+        case pending():
+        case ok(_):
+    match client.call("PUT", "/x", raw):
+        case fail(_):
+        case pending():
+        case ok(_):
+    match client.call("PUT", "/x", node):
+        case fail(_):
+        case pending():
+        case ok(_):
+    return 0

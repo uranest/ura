@@ -303,8 +303,18 @@ local function set_llvm(args)
     green("set-llvm: build uses LLVM " .. trim((capture(quote(config) .. " --version"))) .. " (" .. config .. ")")
 end
 
+-- make dev clones uranest/vscode into projects/apps/vscode.
+-- _extension is the old local folder name, kept as a fallback.
+local function extension_dir()
+    local cloned = REPO .. "/projects/apps/vscode"
+    local legacy = REPO .. "/_extension"
+    if read_file(cloned .. "/Makefile") then return cloned end
+    if read_file(legacy .. "/Makefile") then return legacy end
+    die("extension: no vscode tree, run make dev")
+end
+
 local function extension()
-    if base.run("make -C " .. quote(REPO .. "/_extension") .. " install") then
+    if base.run("make -C " .. quote(extension_dir()) .. " install") then
         green("extension: installed, reload VS Code to use it")
     else
         die("extension: failed")

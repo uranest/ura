@@ -217,6 +217,20 @@ bool assert_name(Node *node) {
     return assert_found(token, NULL, "undeclared variable", fix);
 }
 
+bool pub_in_struct(Node *scope, Node *decl) {
+    if (scope == NULL)
+        return false;
+    for (int i = 0; i < scope->children_count; i++) {
+        Node *child = scope->children[i];
+        if (scope->token->type == STRUCT && child == decl)
+            return true;
+        bool nest = includes(child->token->type, STRUCT, MODULE, NULL);
+        if (nest && pub_in_struct(child, decl))
+            return true;
+    }
+    return false;
+}
+
 void assert_attrs(Node *node) {
     Token *token = node->token;
     if (node->children_count == 0) {
@@ -224,8 +238,13 @@ void assert_attrs(Node *node) {
         assert_error(token, fmt("struct '%s' has no attributes", token->name), fix);
     }
     for (int i = 0; i < node->children_count; i++) {
-        Token *child = node->children[i]->token;
+        Node *item = node->children[i];
+        Token *child = item->token;
+        bool is_static = child->type == ASSIGN && item->left;
+        is_static = is_static && item->left->token->type == DECLARE;
+        is_static = is_static && item->left->token->is_pub;
         bool is_known = includes(child->type, DECLARE, FN_DEC, STRUCT, PUB, NULL);
+        is_known = is_known || is_static;
         bool is_id = child->type == ID;
         char *msg = "a struct holds only attributes and methods";
         if (is_id)
@@ -393,7 +412,7 @@ bool holds_struct(Node *seen, Node *outer, Node *inner) {
     for (int i = 0; i < outer->children_count; i++) {
         Node *attr = outer->children[i];
         Node *type = attr->data_type;
-        bool is_attr = attr->token->type == DECLARE;
+        bool is_attr = attr->token->type == DECLARE && !attr->token->is_pub;
         bool is_struct = is_attr && type && type->token->type == STRUCT;
         bool cond0 = !is_struct || type->declared == NULL;
         if (cond0)
@@ -421,27 +440,30 @@ void assert_size(Node *node) {
     assert_error(token, fmt("struct '%s' can't contain itself", token->name), fix);
 }
 
-bool assert_allocator(Node *expr) {
+Node *assert_struct_type(Node *expr) {
     Node *type = expr->value_type;
     if (type && type->token->type == REF)
         type = type->data_type;
-    bool is_heap = type && type->token->type == STRUCT;
-    is_heap = is_heap && type->token->name && strcmp2(type->token->name, "Heap");
-    if (is_heap)
+    bool is_struct = type && type->token->type == STRUCT && type->declared;
+    if (is_struct)
+        return type;
+    return NULL;
+}
+
+bool assert_allocator(Node *expr) {
+    if (assert_struct_type(expr))
         return true;
-    return assert_error(expr->token, "@heap takes a Heap", "a Heap = Heap::arena()");
+    return assert_error(expr->token, "@heap takes a struct",
+        "pass a struct, or a ref to one");
 }
 
 bool assert_pool(Node *expr) {
-    Node *type = expr->value_type;
-    if (type && type->token->type == REF)
-        type = type->data_type;
-    bool is_pool = type && type->token->type == STRUCT;
-    is_pool = is_pool && type->token->name && strcmp2(type->token->name, "Pool");
-    if (is_pool)
+    Node *type = assert_struct_type(expr);
+    bool has_submit = type && find_fn(type->declared, NONE, "submit", NULL, 0);
+    if (has_submit)
         return true;
-    return assert_error(expr->token, "@run takes a Pool",
-        "p Pool = Pool::thread(4)");
+    return assert_error(expr->token, "@run takes a worker pool",
+        "a value with submit");
 }
 
 bool assert_struct(Node *node) {
@@ -495,6 +517,11 @@ bool assert_case(Node *node, Node *spec, bool is_match) {
 // p.z or {z: 1} on a struct with no z
 bool assert_attr(Node *decl, Token *name, Node *attr) {
     char *owner = decl->token->name;
+    if (attr && attr->token->is_pub) {
+        char *fix = fmt("read it like: %s::%s", owner, name->name);
+        assert_error(name, fmt("'%s' is a static variable", name->name), fix);
+        return false;
+    }
     if (attr)
         return true;
     assert_error(name, fmt("'%s' has no attribute '%s'", owner, name->name), NULL);
@@ -513,10 +540,13 @@ bool assert_receiver(Node *node) {
     return assert_error(token, fmt("'%T' has no methods", type->data_type), NULL);
 }
 
-// Point::x is not a call. A struct name before :: names a pub fn.
+// Point::x is not a call and not a pub variable.
 bool assert_pub(Token *token, char *owner) {
     char *fix = fmt("call a pub fn, like: %s::create()", owner);
-    char *msg = fmt("expected a call after '%s::'", owner);
+    char *name = token->name;
+    if (name == NULL)
+        name = "";
+    char *msg = fmt("'%s' has no pub variable or call '%s'", owner, name);
     return assert_error(token, msg, fix);
 }
 
@@ -805,7 +835,16 @@ void ura_assert(Node *node) {
         }
         break;
     }
-    case DECLARE: assert_unique(node); break;
+    case DECLARE: {
+        assert_unique(node);
+        if (token->is_pub) {
+            bool is_inside = pub_in_struct(ura.tree, node);
+            char *fix = "move it into a struct, or remove 'pub'";
+            char *msg = "'pub' is only for a fn or a variable inside a struct";
+            assert_true(is_inside, token, msg, fix);
+        }
+        break;
+    }
     case INT: {
         bool cond8 = node->value_type && token->num;
         if (cond8)

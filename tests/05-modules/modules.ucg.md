@@ -314,6 +314,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -880,6 +882,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -894,10 +898,13 @@ fn main() i32:
     t11 = call os.args()
     os.argv = t11
     t12 = array "unix"
-    t13 = array "other\n"
-    call io.out(t13)
-    t14 = ref os.argv
-    call operator.clean(t14)
+    t13 = load cstd.S_IRUSR
+    t14 = load cstd.S_IWUSR
+    t15 = or t13, t14
+    t16 = array "other\n"
+    call io.out(t16)
+    t17 = ref os.argv
+    call operator.clean(t17)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -1756,6 +1763,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argc i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
@@ -2323,6 +2332,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -2337,21 +2348,24 @@ fn main() i32:
     os.argc = t10
     t11 = call os.args()
     os.argv = t11
-    t12 = array "argc: "
-    t13 = load os.argc
-    t14 = array "\n"
-    t15 = format "%s%d%s", t12, t13, t14
-    call io.out(t15)
-    free t15
-    t16 = array "argv: "
-    t17 = ref os.argv
-    t18 = call Array<String>.len(t17)
-    t19 = array "\n"
-    t20 = format "%s%d%s", t16, t18, t19
-    call io.out(t20)
-    free t20
-    t21 = ref os.argv
-    call operator.clean(t21)
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
+    t15 = array "argc: "
+    t16 = load os.argc
+    t17 = array "\n"
+    t18 = format "%s%d%s", t15, t16, t17
+    call io.out(t18)
+    free t18
+    t19 = array "argv: "
+    t20 = ref os.argv
+    t21 = call Array<String>.len(t20)
+    t22 = array "\n"
+    t23 = format "%s%d%s", t19, t21, t22
+    call io.out(t23)
+    free t23
+    t24 = ref os.argv
+    call operator.clean(t24)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:

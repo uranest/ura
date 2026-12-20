@@ -1,0 +1,101 @@
+use "@/docker"
+use "@/db"
+
+fn failOut(e String) i32:
+    io::err(e.chars())
+    return 1
+
+fn main() i32:
+    pgBox Container = Container::create("postgres:16")
+    pgBox.name = "ura-pg"
+    pgBox.port(55432, 5432)
+    pgBox.env("POSTGRES_USER", "ura")
+    pgBox.env("POSTGRES_PASSWORD", "ura")
+    pgBox.env("POSTGRES_DB", "ura")
+    match pgBox.start():
+        case fail(e):
+            return failOut(e)
+        case pending():
+            return 1
+        case ok(started):
+    match pgBox.ready():
+        case fail(e):
+            pgBox.stop()
+            return failOut(e)
+        case pending():
+            pgBox.stop()
+            return 1
+        case ok(ready):
+
+    db Db = Db::create(Driver::POSTGRES)
+    info String = "host=127.0.0.1 port=55432 user=ura password=ura dbname=ura connect_timeout=2"
+    tries i32 = 0
+    opened bool = False
+    while tries < 30:
+        match db.connect(info):
+            case fail(e):
+                tries += 1
+            case pending():
+                tries += 1
+            case ok(done):
+                opened = True
+                break
+        if not opened:
+            time::sleep(500)
+    if not opened:
+        pgBox.stop()
+        io::err("postgres: connect failed\n")
+        return 1
+
+    match db.exec("drop table if exists t"):
+        case fail(e):
+            db.shutdown()
+            pgBox.stop()
+            return failOut(e)
+        case pending():
+            db.shutdown()
+            pgBox.stop()
+            return 1
+        case ok(dropped):
+    match db.exec("create table t(x integer)"):
+        case fail(e):
+            db.shutdown()
+            pgBox.stop()
+            return failOut(e)
+        case pending():
+            db.shutdown()
+            pgBox.stop()
+            return 1
+        case ok(created):
+    match db.exec("insert into t values (7)"):
+        case fail(e):
+            db.shutdown()
+            pgBox.stop()
+            return failOut(e)
+        case pending():
+            db.shutdown()
+            pgBox.stop()
+            return 1
+        case ok(inserted):
+    io::out($"changes {db.changes()}\n")
+    match db.query("select x from t"):
+        case fail(e):
+            db.shutdown()
+            pgBox.stop()
+            return failOut(e)
+        case pending():
+            db.shutdown()
+            pgBox.stop()
+            return 1
+        case ok(rows):
+            io::out($"rows {rows.size}\n")
+            if rows.size > 0:
+                io::out($"{rows[0][0]}\n")
+    db.shutdown()
+    match pgBox.stop():
+        case fail(e):
+            return failOut(e)
+        case pending():
+            return 1
+        case ok(stopped):
+    return 0

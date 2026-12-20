@@ -95,13 +95,13 @@ local function die(text)
 end
 
 -- ---------------------------------------------------------------------------
--- paths: main.lua sits in <repo>/config, the C sources are in <repo>/src
+-- paths: main.lua sits in <repo>/config, the C sources are in <repo>/src/c
 -- ---------------------------------------------------------------------------
 
 local CONFIG_DIR = trim(capture("cd " .. quote(arg[0]:match("^(.*)/[^/]*$") or ".") .. " && pwd"))
 local REPO = trim(capture("cd " .. quote(CONFIG_DIR) .. "/.. && pwd"))
 
-local SRC_DIR = REPO .. "/src"
+local SRC_DIR = REPO .. "/src/c"
 local BIN_DIR = REPO .. "/bin"
 local BIN = BIN_DIR .. "/ura"
 local TESTS_DIR = REPO .. "/tests"

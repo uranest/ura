@@ -27,6 +27,8 @@
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [1 x i8] zeroinitializer
 @str.3 = private global [3 x i8] c"%s\00"
@@ -1177,9 +1179,14 @@ entry:
   %sql.value = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
   store %Query zeroinitializer, %Query* %attr, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.36, i32 0, i32 0))
@@ -1208,43 +1215,43 @@ entry:
   store %String %copy13, %String* %attr14, align 8
   %attr15 = load %Query, %Query* %attr, align 8
   store %Query %attr15, %Query* %q, align 8
-  %3 = call %String @Query.sql(%Query* %q)
+  %4 = call %String @Query.sql(%Query* %q)
   store %String zeroinitializer, %String* %sql.value, align 8
-  store %String %3, %String* %sql.value, align 8
-  %4 = call i8* @"operator$"(%String* %sql.value)
-  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.41, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.42, i32 0, i32 0))
-  %6 = add i32 %5, 1
-  %7 = sext i32 %6 to i64
-  %8 = call i8* @malloc(i64 %7)
-  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.41, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.42, i32 0, i32 0))
-  call void @io.out(i8* %8)
-  call void @free(i8* %8)
-  %10 = bitcast %String* %sql.value to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %10)
-  %attr16 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 7
-  %11 = bitcast %String* %attr16 to %"Array<char>"*
+  store %String %4, %String* %sql.value, align 8
+  %5 = call i8* @"operator$"(%String* %sql.value)
+  %6 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.41, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.42, i32 0, i32 0))
+  %7 = add i32 %6, 1
+  %8 = sext i32 %7 to i64
+  %9 = call i8* @malloc(i64 %8)
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %9, i64 %8, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.41, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.42, i32 0, i32 0))
+  call void @io.out(i8* %9)
+  call void @free(i8* %9)
+  %11 = bitcast %String* %sql.value to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %11)
-  %attr17 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
-  %12 = bitcast %String* %attr17 to %"Array<char>"*
+  %attr16 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 7
+  %12 = bitcast %String* %attr16 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %12)
-  %attr18 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
-  %13 = bitcast %String* %attr18 to %"Array<char>"*
+  %attr17 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
+  %13 = bitcast %String* %attr17 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %13)
-  %attr19 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
-  %14 = bitcast %String* %attr19 to %"Array<char>"*
+  %attr18 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
+  %14 = bitcast %String* %attr18 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %14)
-  %attr20 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
-  %15 = bitcast %String* %attr20 to %"Array<char>"*
+  %attr19 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
+  %15 = bitcast %String* %attr19 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %15)
-  %attr21 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  %16 = bitcast %String* %attr21 to %"Array<char>"*
+  %attr20 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
+  %16 = bitcast %String* %attr20 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %16)
-  %attr22 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
-  %17 = bitcast %String* %attr22 to %"Array<char>"*
+  %attr21 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
+  %17 = bitcast %String* %attr21 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %17)
-  %attr23 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
-  %18 = bitcast %String* %attr23 to %"Array<char>"*
+  %attr22 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
+  %18 = bitcast %String* %attr22 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %18)
+  %attr23 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
+  %19 = bitcast %String* %attr23 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %19)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
   ret i32 0
 }
@@ -2336,6 +2343,8 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [1 x i8] zeroinitializer
 @str.3 = private global [3 x i8] c"%s\00"
@@ -3522,9 +3531,14 @@ entry:
   %sql.value51 = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
   store %Query zeroinitializer, %Query* %attr, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.36, i32 0, i32 0))
@@ -3548,19 +3562,19 @@ entry:
   store %String %copy10, %String* %attr11, align 8
   %attr12 = load %Query, %Query* %attr, align 8
   store %Query %attr12, %Query* %a, align 8
-  %3 = call %String @Query.sql(%Query* %a)
+  %4 = call %String @Query.sql(%Query* %a)
   store %String zeroinitializer, %String* %sql.value, align 8
-  store %String %3, %String* %sql.value, align 8
-  %4 = call i8* @"operator$"(%String* %sql.value)
-  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.41, i32 0, i32 0))
-  %6 = add i32 %5, 1
-  %7 = sext i32 %6 to i64
-  %8 = call i8* @malloc(i64 %7)
-  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.41, i32 0, i32 0))
-  call void @io.out(i8* %8)
-  call void @free(i8* %8)
-  %10 = bitcast %String* %sql.value to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %10)
+  store %String %4, %String* %sql.value, align 8
+  %5 = call i8* @"operator$"(%String* %sql.value)
+  %6 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.41, i32 0, i32 0))
+  %7 = add i32 %6, 1
+  %8 = sext i32 %7 to i64
+  %9 = call i8* @malloc(i64 %8)
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %9, i64 %8, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.41, i32 0, i32 0))
+  call void @io.out(i8* %9)
+  call void @free(i8* %9)
+  %11 = bitcast %String* %sql.value to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %11)
   store %Query zeroinitializer, %Query* %attr13, align 8
   store %String zeroinitializer, %String* %copy14, align 8
   call void @"operator="(%String* %copy14, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.42, i32 0, i32 0))
@@ -3584,19 +3598,19 @@ entry:
   store %String %copy24, %String* %attr25, align 8
   %attr26 = load %Query, %Query* %attr13, align 8
   store %Query %attr26, %Query* %b, align 8
-  %11 = call %String @Query.sql(%Query* %b)
+  %12 = call %String @Query.sql(%Query* %b)
   store %String zeroinitializer, %String* %sql.value27, align 8
-  store %String %11, %String* %sql.value27, align 8
-  %12 = call i8* @"operator$"(%String* %sql.value27)
-  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.46, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.47, i32 0, i32 0))
-  %14 = add i32 %13, 1
-  %15 = sext i32 %14 to i64
-  %16 = call i8* @malloc(i64 %15)
-  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %16, i64 %15, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.46, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.47, i32 0, i32 0))
-  call void @io.out(i8* %16)
-  call void @free(i8* %16)
-  %18 = bitcast %String* %sql.value27 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %18)
+  store %String %12, %String* %sql.value27, align 8
+  %13 = call i8* @"operator$"(%String* %sql.value27)
+  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.46, i32 0, i32 0), i8* %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.47, i32 0, i32 0))
+  %15 = add i32 %14, 1
+  %16 = sext i32 %15 to i64
+  %17 = call i8* @malloc(i64 %16)
+  %18 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %17, i64 %16, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.46, i32 0, i32 0), i8* %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.47, i32 0, i32 0))
+  call void @io.out(i8* %17)
+  call void @free(i8* %17)
+  %19 = bitcast %String* %sql.value27 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %19)
   store %Query zeroinitializer, %Query* %attr28, align 8
   store %String zeroinitializer, %String* %copy29, align 8
   call void @"operator="(%String* %copy29, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.48, i32 0, i32 0))
@@ -3615,19 +3629,19 @@ entry:
   store %String %copy36, %String* %attr37, align 8
   %attr38 = load %Query, %Query* %attr28, align 8
   store %Query %attr38, %Query* %c, align 8
-  %19 = call %String @Query.sql(%Query* %c)
+  %20 = call %String @Query.sql(%Query* %c)
   store %String zeroinitializer, %String* %sql.value39, align 8
-  store %String %19, %String* %sql.value39, align 8
-  %20 = call i8* @"operator$"(%String* %sql.value39)
-  %21 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.51, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.52, i32 0, i32 0))
-  %22 = add i32 %21, 1
-  %23 = sext i32 %22 to i64
-  %24 = call i8* @malloc(i64 %23)
-  %25 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %24, i64 %23, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.51, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.52, i32 0, i32 0))
-  call void @io.out(i8* %24)
-  call void @free(i8* %24)
-  %26 = bitcast %String* %sql.value39 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %26)
+  store %String %20, %String* %sql.value39, align 8
+  %21 = call i8* @"operator$"(%String* %sql.value39)
+  %22 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.51, i32 0, i32 0), i8* %21, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.52, i32 0, i32 0))
+  %23 = add i32 %22, 1
+  %24 = sext i32 %23 to i64
+  %25 = call i8* @malloc(i64 %24)
+  %26 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %25, i64 %24, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.51, i32 0, i32 0), i8* %21, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.52, i32 0, i32 0))
+  call void @io.out(i8* %25)
+  call void @free(i8* %25)
+  %27 = bitcast %String* %sql.value39 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %27)
   store %Query zeroinitializer, %Query* %attr40, align 8
   store %String zeroinitializer, %String* %copy41, align 8
   call void @"operator="(%String* %copy41, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.53, i32 0, i32 0))
@@ -3646,115 +3660,115 @@ entry:
   store %String %copy48, %String* %attr49, align 8
   %attr50 = load %Query, %Query* %attr40, align 8
   store %Query %attr50, %Query* %d, align 8
-  %27 = call %String @Query.sql(%Query* %d)
+  %28 = call %String @Query.sql(%Query* %d)
   store %String zeroinitializer, %String* %sql.value51, align 8
-  store %String %27, %String* %sql.value51, align 8
-  %28 = call i8* @"operator$"(%String* %sql.value51)
-  %29 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.56, i32 0, i32 0), i8* %28, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.57, i32 0, i32 0))
-  %30 = add i32 %29, 1
-  %31 = sext i32 %30 to i64
-  %32 = call i8* @malloc(i64 %31)
-  %33 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %32, i64 %31, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.56, i32 0, i32 0), i8* %28, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.57, i32 0, i32 0))
-  call void @io.out(i8* %32)
-  call void @free(i8* %32)
-  %34 = bitcast %String* %sql.value51 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %34)
-  %attr52 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 7
-  %35 = bitcast %String* %attr52 to %"Array<char>"*
+  store %String %28, %String* %sql.value51, align 8
+  %29 = call i8* @"operator$"(%String* %sql.value51)
+  %30 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.56, i32 0, i32 0), i8* %29, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.57, i32 0, i32 0))
+  %31 = add i32 %30, 1
+  %32 = sext i32 %31 to i64
+  %33 = call i8* @malloc(i64 %32)
+  %34 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %33, i64 %32, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.56, i32 0, i32 0), i8* %29, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.57, i32 0, i32 0))
+  call void @io.out(i8* %33)
+  call void @free(i8* %33)
+  %35 = bitcast %String* %sql.value51 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %35)
-  %attr53 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 6
-  %36 = bitcast %String* %attr53 to %"Array<char>"*
+  %attr52 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 7
+  %36 = bitcast %String* %attr52 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %36)
-  %attr54 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 5
-  %37 = bitcast %String* %attr54 to %"Array<char>"*
+  %attr53 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 6
+  %37 = bitcast %String* %attr53 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %37)
-  %attr55 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 4
-  %38 = bitcast %String* %attr55 to %"Array<char>"*
+  %attr54 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 5
+  %38 = bitcast %String* %attr54 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %38)
-  %attr56 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 3
-  %39 = bitcast %String* %attr56 to %"Array<char>"*
+  %attr55 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 4
+  %39 = bitcast %String* %attr55 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %39)
-  %attr57 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 2
-  %40 = bitcast %String* %attr57 to %"Array<char>"*
+  %attr56 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 3
+  %40 = bitcast %String* %attr56 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %40)
-  %attr58 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 1
-  %41 = bitcast %String* %attr58 to %"Array<char>"*
+  %attr57 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 2
+  %41 = bitcast %String* %attr57 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %41)
-  %attr59 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 0
-  %42 = bitcast %String* %attr59 to %"Array<char>"*
+  %attr58 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 1
+  %42 = bitcast %String* %attr58 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %42)
-  %attr60 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 7
-  %43 = bitcast %String* %attr60 to %"Array<char>"*
+  %attr59 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 0
+  %43 = bitcast %String* %attr59 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %43)
-  %attr61 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 6
-  %44 = bitcast %String* %attr61 to %"Array<char>"*
+  %attr60 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 7
+  %44 = bitcast %String* %attr60 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %44)
-  %attr62 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 5
-  %45 = bitcast %String* %attr62 to %"Array<char>"*
+  %attr61 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 6
+  %45 = bitcast %String* %attr61 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %45)
-  %attr63 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 4
-  %46 = bitcast %String* %attr63 to %"Array<char>"*
+  %attr62 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 5
+  %46 = bitcast %String* %attr62 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %46)
-  %attr64 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 3
-  %47 = bitcast %String* %attr64 to %"Array<char>"*
+  %attr63 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 4
+  %47 = bitcast %String* %attr63 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %47)
-  %attr65 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 2
-  %48 = bitcast %String* %attr65 to %"Array<char>"*
+  %attr64 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 3
+  %48 = bitcast %String* %attr64 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %48)
-  %attr66 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 1
-  %49 = bitcast %String* %attr66 to %"Array<char>"*
+  %attr65 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 2
+  %49 = bitcast %String* %attr65 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %49)
-  %attr67 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 0
-  %50 = bitcast %String* %attr67 to %"Array<char>"*
+  %attr66 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 1
+  %50 = bitcast %String* %attr66 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %50)
-  %attr68 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 7
-  %51 = bitcast %String* %attr68 to %"Array<char>"*
+  %attr67 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 0
+  %51 = bitcast %String* %attr67 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %51)
-  %attr69 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 6
-  %52 = bitcast %String* %attr69 to %"Array<char>"*
+  %attr68 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 7
+  %52 = bitcast %String* %attr68 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %52)
-  %attr70 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 5
-  %53 = bitcast %String* %attr70 to %"Array<char>"*
+  %attr69 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 6
+  %53 = bitcast %String* %attr69 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %53)
-  %attr71 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 4
-  %54 = bitcast %String* %attr71 to %"Array<char>"*
+  %attr70 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 5
+  %54 = bitcast %String* %attr70 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %54)
-  %attr72 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 3
-  %55 = bitcast %String* %attr72 to %"Array<char>"*
+  %attr71 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 4
+  %55 = bitcast %String* %attr71 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %55)
-  %attr73 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 2
-  %56 = bitcast %String* %attr73 to %"Array<char>"*
+  %attr72 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 3
+  %56 = bitcast %String* %attr72 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %56)
-  %attr74 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 1
-  %57 = bitcast %String* %attr74 to %"Array<char>"*
+  %attr73 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 2
+  %57 = bitcast %String* %attr73 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %57)
-  %attr75 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 0
-  %58 = bitcast %String* %attr75 to %"Array<char>"*
+  %attr74 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 1
+  %58 = bitcast %String* %attr74 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %58)
-  %attr76 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 7
-  %59 = bitcast %String* %attr76 to %"Array<char>"*
+  %attr75 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 0
+  %59 = bitcast %String* %attr75 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %59)
-  %attr77 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 6
-  %60 = bitcast %String* %attr77 to %"Array<char>"*
+  %attr76 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 7
+  %60 = bitcast %String* %attr76 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %60)
-  %attr78 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 5
-  %61 = bitcast %String* %attr78 to %"Array<char>"*
+  %attr77 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 6
+  %61 = bitcast %String* %attr77 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %61)
-  %attr79 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 4
-  %62 = bitcast %String* %attr79 to %"Array<char>"*
+  %attr78 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 5
+  %62 = bitcast %String* %attr78 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %62)
-  %attr80 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 3
-  %63 = bitcast %String* %attr80 to %"Array<char>"*
+  %attr79 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 4
+  %63 = bitcast %String* %attr79 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %63)
-  %attr81 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 2
-  %64 = bitcast %String* %attr81 to %"Array<char>"*
+  %attr80 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 3
+  %64 = bitcast %String* %attr80 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %64)
-  %attr82 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 1
-  %65 = bitcast %String* %attr82 to %"Array<char>"*
+  %attr81 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 2
+  %65 = bitcast %String* %attr81 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %65)
-  %attr83 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 0
-  %66 = bitcast %String* %attr83 to %"Array<char>"*
+  %attr82 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 1
+  %66 = bitcast %String* %attr82 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %66)
+  %attr83 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 0
+  %67 = bitcast %String* %attr83 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %67)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
   ret i32 0
 }
@@ -4846,6 +4860,8 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [1 x i8] zeroinitializer
 @str.3 = private global [3 x i8] c"%s\00"
@@ -5990,9 +6006,14 @@ entry:
   %sql.value = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
   store %Query zeroinitializer, %Query* %attr, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.36, i32 0, i32 0))
@@ -6006,43 +6027,43 @@ entry:
   store %String %copy4, %String* %attr5, align 8
   %attr6 = load %Query, %Query* %attr, align 8
   store %Query %attr6, %Query* %q, align 8
-  %3 = call %String @Query.sql(%Query* %q)
+  %4 = call %String @Query.sql(%Query* %q)
   store %String zeroinitializer, %String* %sql.value, align 8
-  store %String %3, %String* %sql.value, align 8
-  %4 = call i8* @"operator$"(%String* %sql.value)
-  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.38, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.39, i32 0, i32 0))
-  %6 = add i32 %5, 1
-  %7 = sext i32 %6 to i64
-  %8 = call i8* @malloc(i64 %7)
-  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.38, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.39, i32 0, i32 0))
-  call void @io.out(i8* %8)
-  call void @free(i8* %8)
-  %10 = bitcast %String* %sql.value to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %10)
-  %attr7 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 7
-  %11 = bitcast %String* %attr7 to %"Array<char>"*
+  store %String %4, %String* %sql.value, align 8
+  %5 = call i8* @"operator$"(%String* %sql.value)
+  %6 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.38, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.39, i32 0, i32 0))
+  %7 = add i32 %6, 1
+  %8 = sext i32 %7 to i64
+  %9 = call i8* @malloc(i64 %8)
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %9, i64 %8, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.38, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.39, i32 0, i32 0))
+  call void @io.out(i8* %9)
+  call void @free(i8* %9)
+  %11 = bitcast %String* %sql.value to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %11)
-  %attr8 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
-  %12 = bitcast %String* %attr8 to %"Array<char>"*
+  %attr7 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 7
+  %12 = bitcast %String* %attr7 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %12)
-  %attr9 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
-  %13 = bitcast %String* %attr9 to %"Array<char>"*
+  %attr8 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
+  %13 = bitcast %String* %attr8 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %13)
-  %attr10 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
-  %14 = bitcast %String* %attr10 to %"Array<char>"*
+  %attr9 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
+  %14 = bitcast %String* %attr9 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %14)
-  %attr11 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
-  %15 = bitcast %String* %attr11 to %"Array<char>"*
+  %attr10 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
+  %15 = bitcast %String* %attr10 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %15)
-  %attr12 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  %16 = bitcast %String* %attr12 to %"Array<char>"*
+  %attr11 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
+  %16 = bitcast %String* %attr11 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %16)
-  %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
-  %17 = bitcast %String* %attr13 to %"Array<char>"*
+  %attr12 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
+  %17 = bitcast %String* %attr12 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %17)
-  %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
-  %18 = bitcast %String* %attr14 to %"Array<char>"*
+  %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
+  %18 = bitcast %String* %attr13 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %18)
+  %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
+  %19 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %19)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
   ret i32 0
 }
@@ -7134,6 +7155,8 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @str = private global [3 x i8] c"%s\00"
 @str.3 = private global [2 x i8] c"*\00"
@@ -8257,9 +8280,14 @@ entry:
   %sql.value = alloca %String, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
   store %Query zeroinitializer, %Query* %attr, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.35, i32 0, i32 0))
@@ -8273,44 +8301,44 @@ entry:
   store %String %copy4, %String* %attr5, align 8
   %attr6 = load %Query, %Query* %attr, align 8
   store %Query %attr6, %Query* %q, align 8
-  %3 = call %String @Query.sql(%Query* %q)
+  %4 = call %String @Query.sql(%Query* %q)
   store %String zeroinitializer, %String* %sql.value, align 8
-  store %String %3, %String* %sql.value, align 8
+  store %String %4, %String* %sql.value, align 8
   %attr7 = getelementptr inbounds %String, %String* %sql.value, i32 0, i32 1
   %attr8 = load i32, i32* %attr7, align 4
-  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.37, i32 0, i32 0), i32 %attr8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.38, i32 0, i32 0))
-  %5 = add i32 %4, 1
-  %6 = sext i32 %5 to i64
-  %7 = call i8* @malloc(i64 %6)
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.37, i32 0, i32 0), i32 %attr8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.38, i32 0, i32 0))
-  call void @io.out(i8* %7)
-  call void @free(i8* %7)
-  %9 = bitcast %String* %sql.value to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %9)
-  %attr9 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 7
-  %10 = bitcast %String* %attr9 to %"Array<char>"*
+  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.37, i32 0, i32 0), i32 %attr8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.38, i32 0, i32 0))
+  %6 = add i32 %5, 1
+  %7 = sext i32 %6 to i64
+  %8 = call i8* @malloc(i64 %7)
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.37, i32 0, i32 0), i32 %attr8, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.38, i32 0, i32 0))
+  call void @io.out(i8* %8)
+  call void @free(i8* %8)
+  %10 = bitcast %String* %sql.value to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %10)
-  %attr10 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
-  %11 = bitcast %String* %attr10 to %"Array<char>"*
+  %attr9 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 7
+  %11 = bitcast %String* %attr9 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %11)
-  %attr11 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
-  %12 = bitcast %String* %attr11 to %"Array<char>"*
+  %attr10 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
+  %12 = bitcast %String* %attr10 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %12)
-  %attr12 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
-  %13 = bitcast %String* %attr12 to %"Array<char>"*
+  %attr11 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
+  %13 = bitcast %String* %attr11 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %13)
-  %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
-  %14 = bitcast %String* %attr13 to %"Array<char>"*
+  %attr12 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
+  %14 = bitcast %String* %attr12 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %14)
-  %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  %15 = bitcast %String* %attr14 to %"Array<char>"*
+  %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
+  %15 = bitcast %String* %attr13 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %15)
-  %attr15 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
-  %16 = bitcast %String* %attr15 to %"Array<char>"*
+  %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
+  %16 = bitcast %String* %attr14 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %16)
-  %attr16 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
-  %17 = bitcast %String* %attr16 to %"Array<char>"*
+  %attr15 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
+  %17 = bitcast %String* %attr15 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %17)
+  %attr16 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
+  %18 = bitcast %String* %attr16 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %18)
   call void @operator.clean.2(%"Array<String>"* @os.argv)
   ret i32 0
 }
@@ -9418,6 +9446,8 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @sqlite.OK = global i32 0
 @sqlite.ROW = global i32 0
@@ -11973,46 +12003,51 @@ entry:
   %shutdown.value = alloca %"Promise<i32>", align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
   store i32 0, i32* @sqlite.OK, align 4
   store i32 100, i32* @sqlite.ROW, align 4
   store i32 101, i32* @sqlite.DONE, align 4
-  %3 = call %Db @Db.create(i32 0)
-  store %Db %3, %Db* %db, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
+  %4 = call %Db @Db.create(i32 0)
+  store %Db %4, %Db* %db, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.65, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %4 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
+  %5 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %connect.value, align 8
-  store %"Promise<i32>" %4, %"Promise<i32>"* %connect.value, align 8
+  store %"Promise<i32>" %5, %"Promise<i32>"* %connect.value, align 8
   %attr = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
-  %5 = icmp eq i32 %attr2, 2
-  br i1 %5, label %then, label %elif
+  %6 = icmp eq i32 %attr2, 2
+  br i1 %6, label %then, label %elif
 
 then:                                             ; preds = %entry
   %attr3 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %6 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
+  %7 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
   store %String* null, %String** %_, align 8
-  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %6, i32 0, i32 0
+  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %7, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
   %attr5 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
-  %7 = icmp eq i32 %attr6, 2
-  br i1 %7, label %then8, label %end7
+  %8 = icmp eq i32 %attr6, 2
+  br i1 %8, label %then8, label %end7
 
 elif:                                             ; preds = %entry
-  %8 = icmp eq i32 %attr2, 0
-  br i1 %8, label %then11, label %elif12
+  %9 = icmp eq i32 %attr2, 0
+  br i1 %9, label %then11, label %elif12
 
 then8:                                            ; preds = %then
   %attr9 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %9 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
-  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %9, i32 0, i32 0
-  %10 = bitcast %String* %attr10 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %10)
+  %10 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
+  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %10, i32 0, i32 0
+  %11 = bitcast %String* %attr10 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %11)
   br label %end7
 
 end7:                                             ; preds = %then8, %then
@@ -12022,19 +12057,19 @@ end7:                                             ; preds = %then8, %then
 then11:                                           ; preds = %elif
   %attr13 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr14 = load i32, i32* %attr13, align 4
-  %11 = icmp eq i32 %attr14, 2
-  br i1 %11, label %then16, label %end15
+  %12 = icmp eq i32 %attr14, 2
+  br i1 %12, label %then16, label %end15
 
 elif12:                                           ; preds = %elif
-  %12 = icmp eq i32 %attr2, 1
-  br i1 %12, label %then19, label %end
+  %13 = icmp eq i32 %attr2, 1
+  br i1 %13, label %then19, label %end
 
 then16:                                           ; preds = %then11
   %attr17 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %13 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
-  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %13, i32 0, i32 0
-  %14 = bitcast %String* %attr18 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %14)
+  %14 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
+  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %14, i32 0, i32 0
+  %15 = bitcast %String* %attr18 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %15)
   br label %end15
 
 end15:                                            ; preds = %then16, %then11
@@ -12043,24 +12078,24 @@ end15:                                            ; preds = %then16, %then11
 
 then19:                                           ; preds = %elif12
   %attr20 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
+  %16 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
   store i32* null, i32** %_21, align 8
-  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %15, i32 0, i32 0
+  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %16, i32 0, i32 0
   store i32* %attr22, i32** %_21, align 8
   br label %end
 
 end:                                              ; preds = %then19, %elif12
   %attr23 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr24 = load i32, i32* %attr23, align 4
-  %16 = icmp eq i32 %attr24, 2
-  br i1 %16, label %then26, label %end25
+  %17 = icmp eq i32 %attr24, 2
+  br i1 %17, label %then26, label %end25
 
 then26:                                           ; preds = %end
   %attr27 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %17 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
-  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %17, i32 0, i32 0
-  %18 = bitcast %String* %attr28 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %18)
+  %18 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
+  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %18, i32 0, i32 0
+  %19 = bitcast %String* %attr28 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %19)
   br label %end25
 
 end25:                                            ; preds = %then26, %end
@@ -12081,46 +12116,46 @@ end25:                                            ; preds = %then26, %end
   %attr38 = getelementptr inbounds %Query, %Query* %attr29, i32 0, i32 7
   store %String %copy37, %String* %attr38, align 8
   %attr39 = load %Query, %Query* %attr29, align 8
-  %19 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
+  %20 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value, align 8
-  store %"Promise<Rows>" %19, %"Promise<Rows>"* %execute.value, align 8
+  store %"Promise<Rows>" %20, %"Promise<Rows>"* %execute.value, align 8
   %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr41 = load i32, i32* %attr40, align 4
-  %20 = icmp eq i32 %attr41, 2
-  br i1 %20, label %then43, label %elif44
+  %21 = icmp eq i32 %attr41, 2
+  br i1 %21, label %then43, label %elif44
 
 then43:                                           ; preds = %end25
   %attr45 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
+  %22 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_46, align 8
-  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %22, i32 0, i32 0
   store %String* %attr47, %String** %_46, align 8
   %attr48 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr49 = load i32, i32* %attr48, align 4
-  %22 = icmp eq i32 %attr49, 1
-  br i1 %22, label %then51, label %elif52
+  %23 = icmp eq i32 %attr49, 1
+  br i1 %23, label %then51, label %elif52
 
 elif44:                                           ; preds = %end25
-  %23 = icmp eq i32 %attr41, 0
-  br i1 %23, label %then58, label %elif59
+  %24 = icmp eq i32 %attr41, 0
+  br i1 %24, label %then58, label %elif59
 
 then51:                                           ; preds = %then43
   %attr53 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %24 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
-  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %24, i32 0, i32 0
+  %25 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
+  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr54)
   br label %end50
 
 elif52:                                           ; preds = %then43
-  %25 = icmp eq i32 %attr49, 2
-  br i1 %25, label %then55, label %end50
+  %26 = icmp eq i32 %attr49, 2
+  br i1 %26, label %then55, label %end50
 
 then55:                                           ; preds = %elif52
   %attr56 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %26 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
-  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %26, i32 0, i32 0
-  %27 = bitcast %String* %attr57 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %27)
+  %27 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
+  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %28 = bitcast %String* %attr57 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %28)
   br label %end50
 
 end50:                                            ; preds = %then55, %elif52, %then51
@@ -12130,30 +12165,30 @@ end50:                                            ; preds = %then55, %elif52, %t
 then58:                                           ; preds = %elif44
   %attr60 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr61 = load i32, i32* %attr60, align 4
-  %28 = icmp eq i32 %attr61, 1
-  br i1 %28, label %then63, label %elif64
+  %29 = icmp eq i32 %attr61, 1
+  br i1 %29, label %then63, label %elif64
 
 elif59:                                           ; preds = %elif44
-  %29 = icmp eq i32 %attr41, 1
-  br i1 %29, label %then70, label %end42
+  %30 = icmp eq i32 %attr41, 1
+  br i1 %30, label %then70, label %end42
 
 then63:                                           ; preds = %then58
   %attr65 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %30 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
-  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %30, i32 0, i32 0
+  %31 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
+  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %31, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr66)
   br label %end62
 
 elif64:                                           ; preds = %then58
-  %31 = icmp eq i32 %attr61, 2
-  br i1 %31, label %then67, label %end62
+  %32 = icmp eq i32 %attr61, 2
+  br i1 %32, label %then67, label %end62
 
 then67:                                           ; preds = %elif64
   %attr68 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %32 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
-  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %32, i32 0, i32 0
-  %33 = bitcast %String* %attr69 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %33)
+  %33 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
+  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %33, i32 0, i32 0
+  %34 = bitcast %String* %attr69 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %34)
   br label %end62
 
 end62:                                            ; preds = %then67, %elif64, %then63
@@ -12162,35 +12197,35 @@ end62:                                            ; preds = %then67, %elif64, %t
 
 then70:                                           ; preds = %elif59
   %attr71 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %34 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
+  %35 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_72, align 8
-  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %34, i32 0, i32 0
+  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %35, i32 0, i32 0
   store %"Array<Strings>"* %attr73, %"Array<Strings>"** %_72, align 8
   br label %end42
 
 end42:                                            ; preds = %then70, %elif59
   %attr74 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr75 = load i32, i32* %attr74, align 4
-  %35 = icmp eq i32 %attr75, 1
-  br i1 %35, label %then77, label %elif78
+  %36 = icmp eq i32 %attr75, 1
+  br i1 %36, label %then77, label %elif78
 
 then77:                                           ; preds = %end42
   %attr79 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %36 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
-  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %36, i32 0, i32 0
+  %37 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
+  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %37, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr80)
   br label %end76
 
 elif78:                                           ; preds = %end42
-  %37 = icmp eq i32 %attr75, 2
-  br i1 %37, label %then81, label %end76
+  %38 = icmp eq i32 %attr75, 2
+  br i1 %38, label %then81, label %end76
 
 then81:                                           ; preds = %elif78
   %attr82 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
-  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  %39 = bitcast %String* %attr83 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %39)
+  %39 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
+  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %39, i32 0, i32 0
+  %40 = bitcast %String* %attr83 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %40)
   br label %end76
 
 end76:                                            ; preds = %then81, %elif78, %then77
@@ -12216,46 +12251,46 @@ end76:                                            ; preds = %then81, %elif78, %t
   %attr96 = getelementptr inbounds %Query, %Query* %attr84, i32 0, i32 4
   store %String %copy95, %String* %attr96, align 8
   %attr97 = load %Query, %Query* %attr84, align 8
-  %40 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
+  %41 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value98, align 8
-  store %"Promise<Rows>" %40, %"Promise<Rows>"* %execute.value98, align 8
+  store %"Promise<Rows>" %41, %"Promise<Rows>"* %execute.value98, align 8
   %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr100 = load i32, i32* %attr99, align 4
-  %41 = icmp eq i32 %attr100, 2
-  br i1 %41, label %then102, label %elif103
+  %42 = icmp eq i32 %attr100, 2
+  br i1 %42, label %then102, label %elif103
 
 then102:                                          ; preds = %end76
   %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %42 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
+  %43 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_105, align 8
-  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %42, i32 0, i32 0
+  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
   store %String* %attr106, %String** %_105, align 8
   %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr108 = load i32, i32* %attr107, align 4
-  %43 = icmp eq i32 %attr108, 1
-  br i1 %43, label %then110, label %elif111
+  %44 = icmp eq i32 %attr108, 1
+  br i1 %44, label %then110, label %elif111
 
 elif103:                                          ; preds = %end76
-  %44 = icmp eq i32 %attr100, 0
-  br i1 %44, label %then117, label %elif118
+  %45 = icmp eq i32 %attr100, 0
+  br i1 %45, label %then117, label %elif118
 
 then110:                                          ; preds = %then102
   %attr112 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %45 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
-  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %45, i32 0, i32 0
+  %46 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
+  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %46, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr113)
   br label %end109
 
 elif111:                                          ; preds = %then102
-  %46 = icmp eq i32 %attr108, 2
-  br i1 %46, label %then114, label %end109
+  %47 = icmp eq i32 %attr108, 2
+  br i1 %47, label %then114, label %end109
 
 then114:                                          ; preds = %elif111
   %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %47 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
-  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %47, i32 0, i32 0
-  %48 = bitcast %String* %attr116 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %48)
+  %48 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
+  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %48, i32 0, i32 0
+  %49 = bitcast %String* %attr116 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %49)
   br label %end109
 
 end109:                                           ; preds = %then114, %elif111, %then110
@@ -12265,30 +12300,30 @@ end109:                                           ; preds = %then114, %elif111, 
 then117:                                          ; preds = %elif103
   %attr119 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr120 = load i32, i32* %attr119, align 4
-  %49 = icmp eq i32 %attr120, 1
-  br i1 %49, label %then122, label %elif123
+  %50 = icmp eq i32 %attr120, 1
+  br i1 %50, label %then122, label %elif123
 
 elif118:                                          ; preds = %elif103
-  %50 = icmp eq i32 %attr100, 1
-  br i1 %50, label %then129, label %end101
+  %51 = icmp eq i32 %attr100, 1
+  br i1 %51, label %then129, label %end101
 
 then122:                                          ; preds = %then117
   %attr124 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
-  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %51, i32 0, i32 0
+  %52 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
+  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %52, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr125)
   br label %end121
 
 elif123:                                          ; preds = %then117
-  %52 = icmp eq i32 %attr120, 2
-  br i1 %52, label %then126, label %end121
+  %53 = icmp eq i32 %attr120, 2
+  br i1 %53, label %then126, label %end121
 
 then126:                                          ; preds = %elif123
   %attr127 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %53 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
-  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %53, i32 0, i32 0
-  %54 = bitcast %String* %attr128 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %54)
+  %54 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
+  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %54, i32 0, i32 0
+  %55 = bitcast %String* %attr128 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %55)
   br label %end121
 
 end121:                                           ; preds = %then126, %elif123, %then122
@@ -12297,35 +12332,35 @@ end121:                                           ; preds = %then126, %elif123, 
 
 then129:                                          ; preds = %elif118
   %attr130 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %55 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
+  %56 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_131, align 8
-  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %55, i32 0, i32 0
+  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
   store %"Array<Strings>"* %attr132, %"Array<Strings>"** %_131, align 8
   br label %end101
 
 end101:                                           ; preds = %then129, %elif118
   %attr133 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr134 = load i32, i32* %attr133, align 4
-  %56 = icmp eq i32 %attr134, 1
-  br i1 %56, label %then136, label %elif137
+  %57 = icmp eq i32 %attr134, 1
+  br i1 %57, label %then136, label %elif137
 
 then136:                                          ; preds = %end101
   %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %57 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
-  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %57, i32 0, i32 0
+  %58 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
+  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %58, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr139)
   br label %end135
 
 elif137:                                          ; preds = %end101
-  %58 = icmp eq i32 %attr134, 2
-  br i1 %58, label %then140, label %end135
+  %59 = icmp eq i32 %attr134, 2
+  br i1 %59, label %then140, label %end135
 
 then140:                                          ; preds = %elif137
   %attr141 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %59 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
-  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %59, i32 0, i32 0
-  %60 = bitcast %String* %attr142 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %60)
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
+  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %60, i32 0, i32 0
+  %61 = bitcast %String* %attr142 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %61)
   br label %end135
 
 end135:                                           ; preds = %then140, %elif137, %then136
@@ -12351,46 +12386,46 @@ end135:                                           ; preds = %then140, %elif137, 
   %attr155 = getelementptr inbounds %Query, %Query* %attr143, i32 0, i32 6
   store %String %copy154, %String* %attr155, align 8
   %attr156 = load %Query, %Query* %attr143, align 8
-  %61 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr156)
+  %62 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr156)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value157, align 8
-  store %"Promise<Rows>" %61, %"Promise<Rows>"* %execute.value157, align 8
+  store %"Promise<Rows>" %62, %"Promise<Rows>"* %execute.value157, align 8
   %attr158 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 0
   %attr159 = load i32, i32* %attr158, align 4
-  %62 = icmp eq i32 %attr159, 2
-  br i1 %62, label %then161, label %elif162
+  %63 = icmp eq i32 %attr159, 2
+  br i1 %63, label %then161, label %elif162
 
 then161:                                          ; preds = %end135
   %attr163 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %63 = bitcast [4 x i64]* %attr163 to %"Promise<Rows>.fail"*
+  %64 = bitcast [4 x i64]* %attr163 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_164, align 8
-  %attr165 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %63, i32 0, i32 0
+  %attr165 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %64, i32 0, i32 0
   store %String* %attr165, %String** %_164, align 8
   %attr166 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 0
   %attr167 = load i32, i32* %attr166, align 4
-  %64 = icmp eq i32 %attr167, 1
-  br i1 %64, label %then169, label %elif170
+  %65 = icmp eq i32 %attr167, 1
+  br i1 %65, label %then169, label %elif170
 
 elif162:                                          ; preds = %end135
-  %65 = icmp eq i32 %attr159, 0
-  br i1 %65, label %then176, label %elif177
+  %66 = icmp eq i32 %attr159, 0
+  br i1 %66, label %then176, label %elif177
 
 then169:                                          ; preds = %then161
   %attr171 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %66 = bitcast [4 x i64]* %attr171 to %"Promise<Rows>.ok"*
-  %attr172 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %66, i32 0, i32 0
+  %67 = bitcast [4 x i64]* %attr171 to %"Promise<Rows>.ok"*
+  %attr172 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %67, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr172)
   br label %end168
 
 elif170:                                          ; preds = %then161
-  %67 = icmp eq i32 %attr167, 2
-  br i1 %67, label %then173, label %end168
+  %68 = icmp eq i32 %attr167, 2
+  br i1 %68, label %then173, label %end168
 
 then173:                                          ; preds = %elif170
   %attr174 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %68 = bitcast [4 x i64]* %attr174 to %"Promise<Rows>.fail"*
-  %attr175 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %68, i32 0, i32 0
-  %69 = bitcast %String* %attr175 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %69)
+  %69 = bitcast [4 x i64]* %attr174 to %"Promise<Rows>.fail"*
+  %attr175 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %69, i32 0, i32 0
+  %70 = bitcast %String* %attr175 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %70)
   br label %end168
 
 end168:                                           ; preds = %then173, %elif170, %then169
@@ -12400,30 +12435,30 @@ end168:                                           ; preds = %then173, %elif170, 
 then176:                                          ; preds = %elif162
   %attr178 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 0
   %attr179 = load i32, i32* %attr178, align 4
-  %70 = icmp eq i32 %attr179, 1
-  br i1 %70, label %then181, label %elif182
+  %71 = icmp eq i32 %attr179, 1
+  br i1 %71, label %then181, label %elif182
 
 elif177:                                          ; preds = %elif162
-  %71 = icmp eq i32 %attr159, 1
-  br i1 %71, label %then188, label %end160
+  %72 = icmp eq i32 %attr159, 1
+  br i1 %72, label %then188, label %end160
 
 then181:                                          ; preds = %then176
   %attr183 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %72 = bitcast [4 x i64]* %attr183 to %"Promise<Rows>.ok"*
-  %attr184 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %72, i32 0, i32 0
+  %73 = bitcast [4 x i64]* %attr183 to %"Promise<Rows>.ok"*
+  %attr184 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %73, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr184)
   br label %end180
 
 elif182:                                          ; preds = %then176
-  %73 = icmp eq i32 %attr179, 2
-  br i1 %73, label %then185, label %end180
+  %74 = icmp eq i32 %attr179, 2
+  br i1 %74, label %then185, label %end180
 
 then185:                                          ; preds = %elif182
   %attr186 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %74 = bitcast [4 x i64]* %attr186 to %"Promise<Rows>.fail"*
-  %attr187 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %74, i32 0, i32 0
-  %75 = bitcast %String* %attr187 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %75)
+  %75 = bitcast [4 x i64]* %attr186 to %"Promise<Rows>.fail"*
+  %attr187 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %75, i32 0, i32 0
+  %76 = bitcast %String* %attr187 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %76)
   br label %end180
 
 end180:                                           ; preds = %then185, %elif182, %then181
@@ -12432,87 +12467,87 @@ end180:                                           ; preds = %then185, %elif182, 
 
 then188:                                          ; preds = %elif177
   %attr189 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %76 = bitcast [4 x i64]* %attr189 to %"Promise<Rows>.ok"*
+  %77 = bitcast [4 x i64]* %attr189 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
-  %attr190 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %76, i32 0, i32 0
+  %attr190 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %77, i32 0, i32 0
   store %"Array<Strings>"* %attr190, %"Array<Strings>"** %rows, align 8
   %rows191 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %77 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows191)
-  %78 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i32 %77, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
-  %79 = add i32 %78, 1
-  %80 = sext i32 %79 to i64
-  %81 = call i8* @malloc(i64 %80)
-  %82 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %81, i64 %80, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i32 %77, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
-  call void @io.out(i8* %81)
-  call void @free(i8* %81)
+  %78 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows191)
+  %79 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i32 %78, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
+  %80 = add i32 %79, 1
+  %81 = sext i32 %80 to i64
+  %82 = call i8* @malloc(i64 %81)
+  %83 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %82, i64 %81, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i32 %78, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
+  call void @io.out(i8* %82)
+  call void @free(i8* %82)
   %rows192 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %83 = call %"Array<String>"* @"operator[].7"(%"Array<Strings>"* %rows192, i32 0)
-  %84 = load %"Array<String>", %"Array<String>"* %83, align 8
-  %85 = call %String* @"operator[].4"(%"Array<String>"* %83, i32 0)
-  %86 = load %String, %String* %85, align 8
-  %87 = call i8* @"operator$"(%String* %85)
-  %88 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.79, i32 0, i32 0), i8* %87, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.80, i32 0, i32 0))
-  %89 = add i32 %88, 1
-  %90 = sext i32 %89 to i64
-  %91 = call i8* @malloc(i64 %90)
-  %92 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %91, i64 %90, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.79, i32 0, i32 0), i8* %87, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.80, i32 0, i32 0))
-  call void @io.out(i8* %91)
-  call void @free(i8* %91)
+  %84 = call %"Array<String>"* @"operator[].7"(%"Array<Strings>"* %rows192, i32 0)
+  %85 = load %"Array<String>", %"Array<String>"* %84, align 8
+  %86 = call %String* @"operator[].4"(%"Array<String>"* %84, i32 0)
+  %87 = load %String, %String* %86, align 8
+  %88 = call i8* @"operator$"(%String* %86)
+  %89 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.79, i32 0, i32 0), i8* %88, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.80, i32 0, i32 0))
+  %90 = add i32 %89, 1
+  %91 = sext i32 %90 to i64
+  %92 = call i8* @malloc(i64 %91)
+  %93 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %92, i64 %91, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.79, i32 0, i32 0), i8* %88, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.80, i32 0, i32 0))
+  call void @io.out(i8* %92)
+  call void @free(i8* %92)
   %rows193 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %93 = call %"Array<String>"* @"operator[].7"(%"Array<Strings>"* %rows193, i32 1)
-  %94 = load %"Array<String>", %"Array<String>"* %93, align 8
-  %95 = call %String* @"operator[].4"(%"Array<String>"* %93, i32 0)
-  %96 = load %String, %String* %95, align 8
-  %97 = call i8* @"operator$"(%String* %95)
-  %98 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0), i8* %97, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
-  %99 = add i32 %98, 1
-  %100 = sext i32 %99 to i64
-  %101 = call i8* @malloc(i64 %100)
-  %102 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %101, i64 %100, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0), i8* %97, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
-  call void @io.out(i8* %101)
-  call void @free(i8* %101)
+  %94 = call %"Array<String>"* @"operator[].7"(%"Array<Strings>"* %rows193, i32 1)
+  %95 = load %"Array<String>", %"Array<String>"* %94, align 8
+  %96 = call %String* @"operator[].4"(%"Array<String>"* %94, i32 0)
+  %97 = load %String, %String* %96, align 8
+  %98 = call i8* @"operator$"(%String* %96)
+  %99 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0), i8* %98, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
+  %100 = add i32 %99, 1
+  %101 = sext i32 %100 to i64
+  %102 = call i8* @malloc(i64 %101)
+  %103 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %102, i64 %101, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0), i8* %98, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
+  call void @io.out(i8* %102)
+  call void @free(i8* %102)
   br label %end160
 
 end160:                                           ; preds = %then188, %elif177
   %attr194 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 0
   %attr195 = load i32, i32* %attr194, align 4
-  %103 = icmp eq i32 %attr195, 1
-  br i1 %103, label %then197, label %elif198
+  %104 = icmp eq i32 %attr195, 1
+  br i1 %104, label %then197, label %elif198
 
 then197:                                          ; preds = %end160
   %attr199 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %104 = bitcast [4 x i64]* %attr199 to %"Promise<Rows>.ok"*
-  %attr200 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %104, i32 0, i32 0
+  %105 = bitcast [4 x i64]* %attr199 to %"Promise<Rows>.ok"*
+  %attr200 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %105, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr200)
   br label %end196
 
 elif198:                                          ; preds = %end160
-  %105 = icmp eq i32 %attr195, 2
-  br i1 %105, label %then201, label %end196
+  %106 = icmp eq i32 %attr195, 2
+  br i1 %106, label %then201, label %end196
 
 then201:                                          ; preds = %elif198
   %attr202 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %106 = bitcast [4 x i64]* %attr202 to %"Promise<Rows>.fail"*
-  %attr203 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %106, i32 0, i32 0
-  %107 = bitcast %String* %attr203 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %107)
+  %107 = bitcast [4 x i64]* %attr202 to %"Promise<Rows>.fail"*
+  %attr203 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %107, i32 0, i32 0
+  %108 = bitcast %String* %attr203 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %108)
   br label %end196
 
 end196:                                           ; preds = %then201, %elif198, %then197
-  %108 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
+  %109 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %shutdown.value, align 8
-  store %"Promise<i32>" %108, %"Promise<i32>"* %shutdown.value, align 8
+  store %"Promise<i32>" %109, %"Promise<i32>"* %shutdown.value, align 8
   %attr204 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 0
   %attr205 = load i32, i32* %attr204, align 4
-  %109 = icmp eq i32 %attr205, 2
-  br i1 %109, label %then207, label %end206
+  %110 = icmp eq i32 %attr205, 2
+  br i1 %110, label %then207, label %end206
 
 then207:                                          ; preds = %end196
   %attr208 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 1
-  %110 = bitcast [4 x i64]* %attr208 to %"Promise<i32>.fail"*
-  %attr209 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %110, i32 0, i32 0
-  %111 = bitcast %String* %attr209 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %111)
+  %111 = bitcast [4 x i64]* %attr208 to %"Promise<i32>.fail"*
+  %attr209 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %111, i32 0, i32 0
+  %112 = bitcast %String* %attr209 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %112)
   br label %end206
 
 end206:                                           ; preds = %then207, %end196
@@ -14189,6 +14224,8 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @sqlite.OK = global i32 0
 @sqlite.ROW = global i32 0
@@ -16750,46 +16787,51 @@ entry:
   %shutdown.value = alloca %"Promise<i32>", align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
   store i32 0, i32* @sqlite.OK, align 4
   store i32 100, i32* @sqlite.ROW, align 4
   store i32 101, i32* @sqlite.DONE, align 4
-  %3 = call %Db @Db.create(i32 0)
-  store %Db %3, %Db* %db, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
+  %4 = call %Db @Db.create(i32 0)
+  store %Db %4, %Db* %db, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.65, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %4 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
+  %5 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %connect.value, align 8
-  store %"Promise<i32>" %4, %"Promise<i32>"* %connect.value, align 8
+  store %"Promise<i32>" %5, %"Promise<i32>"* %connect.value, align 8
   %attr = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
-  %5 = icmp eq i32 %attr2, 2
-  br i1 %5, label %then, label %elif
+  %6 = icmp eq i32 %attr2, 2
+  br i1 %6, label %then, label %elif
 
 then:                                             ; preds = %entry
   %attr3 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %6 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
+  %7 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
   store %String* null, %String** %_, align 8
-  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %6, i32 0, i32 0
+  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %7, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
   %attr5 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
-  %7 = icmp eq i32 %attr6, 2
-  br i1 %7, label %then8, label %end7
+  %8 = icmp eq i32 %attr6, 2
+  br i1 %8, label %then8, label %end7
 
 elif:                                             ; preds = %entry
-  %8 = icmp eq i32 %attr2, 0
-  br i1 %8, label %then11, label %elif12
+  %9 = icmp eq i32 %attr2, 0
+  br i1 %9, label %then11, label %elif12
 
 then8:                                            ; preds = %then
   %attr9 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %9 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
-  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %9, i32 0, i32 0
-  %10 = bitcast %String* %attr10 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %10)
+  %10 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
+  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %10, i32 0, i32 0
+  %11 = bitcast %String* %attr10 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %11)
   br label %end7
 
 end7:                                             ; preds = %then8, %then
@@ -16799,19 +16841,19 @@ end7:                                             ; preds = %then8, %then
 then11:                                           ; preds = %elif
   %attr13 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr14 = load i32, i32* %attr13, align 4
-  %11 = icmp eq i32 %attr14, 2
-  br i1 %11, label %then16, label %end15
+  %12 = icmp eq i32 %attr14, 2
+  br i1 %12, label %then16, label %end15
 
 elif12:                                           ; preds = %elif
-  %12 = icmp eq i32 %attr2, 1
-  br i1 %12, label %then19, label %end
+  %13 = icmp eq i32 %attr2, 1
+  br i1 %13, label %then19, label %end
 
 then16:                                           ; preds = %then11
   %attr17 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %13 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
-  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %13, i32 0, i32 0
-  %14 = bitcast %String* %attr18 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %14)
+  %14 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
+  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %14, i32 0, i32 0
+  %15 = bitcast %String* %attr18 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %15)
   br label %end15
 
 end15:                                            ; preds = %then16, %then11
@@ -16820,24 +16862,24 @@ end15:                                            ; preds = %then16, %then11
 
 then19:                                           ; preds = %elif12
   %attr20 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
+  %16 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
   store i32* null, i32** %_21, align 8
-  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %15, i32 0, i32 0
+  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %16, i32 0, i32 0
   store i32* %attr22, i32** %_21, align 8
   br label %end
 
 end:                                              ; preds = %then19, %elif12
   %attr23 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr24 = load i32, i32* %attr23, align 4
-  %16 = icmp eq i32 %attr24, 2
-  br i1 %16, label %then26, label %end25
+  %17 = icmp eq i32 %attr24, 2
+  br i1 %17, label %then26, label %end25
 
 then26:                                           ; preds = %end
   %attr27 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %17 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
-  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %17, i32 0, i32 0
-  %18 = bitcast %String* %attr28 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %18)
+  %18 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
+  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %18, i32 0, i32 0
+  %19 = bitcast %String* %attr28 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %19)
   br label %end25
 
 end25:                                            ; preds = %then26, %end
@@ -16858,46 +16900,46 @@ end25:                                            ; preds = %then26, %end
   %attr38 = getelementptr inbounds %Query, %Query* %attr29, i32 0, i32 7
   store %String %copy37, %String* %attr38, align 8
   %attr39 = load %Query, %Query* %attr29, align 8
-  %19 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
+  %20 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value, align 8
-  store %"Promise<Rows>" %19, %"Promise<Rows>"* %execute.value, align 8
+  store %"Promise<Rows>" %20, %"Promise<Rows>"* %execute.value, align 8
   %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr41 = load i32, i32* %attr40, align 4
-  %20 = icmp eq i32 %attr41, 2
-  br i1 %20, label %then43, label %elif44
+  %21 = icmp eq i32 %attr41, 2
+  br i1 %21, label %then43, label %elif44
 
 then43:                                           ; preds = %end25
   %attr45 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
+  %22 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_46, align 8
-  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %22, i32 0, i32 0
   store %String* %attr47, %String** %_46, align 8
   %attr48 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr49 = load i32, i32* %attr48, align 4
-  %22 = icmp eq i32 %attr49, 1
-  br i1 %22, label %then51, label %elif52
+  %23 = icmp eq i32 %attr49, 1
+  br i1 %23, label %then51, label %elif52
 
 elif44:                                           ; preds = %end25
-  %23 = icmp eq i32 %attr41, 0
-  br i1 %23, label %then58, label %elif59
+  %24 = icmp eq i32 %attr41, 0
+  br i1 %24, label %then58, label %elif59
 
 then51:                                           ; preds = %then43
   %attr53 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %24 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
-  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %24, i32 0, i32 0
+  %25 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
+  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr54)
   br label %end50
 
 elif52:                                           ; preds = %then43
-  %25 = icmp eq i32 %attr49, 2
-  br i1 %25, label %then55, label %end50
+  %26 = icmp eq i32 %attr49, 2
+  br i1 %26, label %then55, label %end50
 
 then55:                                           ; preds = %elif52
   %attr56 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %26 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
-  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %26, i32 0, i32 0
-  %27 = bitcast %String* %attr57 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %27)
+  %27 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
+  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %28 = bitcast %String* %attr57 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %28)
   br label %end50
 
 end50:                                            ; preds = %then55, %elif52, %then51
@@ -16907,30 +16949,30 @@ end50:                                            ; preds = %then55, %elif52, %t
 then58:                                           ; preds = %elif44
   %attr60 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr61 = load i32, i32* %attr60, align 4
-  %28 = icmp eq i32 %attr61, 1
-  br i1 %28, label %then63, label %elif64
+  %29 = icmp eq i32 %attr61, 1
+  br i1 %29, label %then63, label %elif64
 
 elif59:                                           ; preds = %elif44
-  %29 = icmp eq i32 %attr41, 1
-  br i1 %29, label %then70, label %end42
+  %30 = icmp eq i32 %attr41, 1
+  br i1 %30, label %then70, label %end42
 
 then63:                                           ; preds = %then58
   %attr65 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %30 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
-  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %30, i32 0, i32 0
+  %31 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
+  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %31, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr66)
   br label %end62
 
 elif64:                                           ; preds = %then58
-  %31 = icmp eq i32 %attr61, 2
-  br i1 %31, label %then67, label %end62
+  %32 = icmp eq i32 %attr61, 2
+  br i1 %32, label %then67, label %end62
 
 then67:                                           ; preds = %elif64
   %attr68 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %32 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
-  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %32, i32 0, i32 0
-  %33 = bitcast %String* %attr69 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %33)
+  %33 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
+  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %33, i32 0, i32 0
+  %34 = bitcast %String* %attr69 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %34)
   br label %end62
 
 end62:                                            ; preds = %then67, %elif64, %then63
@@ -16939,35 +16981,35 @@ end62:                                            ; preds = %then67, %elif64, %t
 
 then70:                                           ; preds = %elif59
   %attr71 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %34 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
+  %35 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_72, align 8
-  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %34, i32 0, i32 0
+  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %35, i32 0, i32 0
   store %"Array<Strings>"* %attr73, %"Array<Strings>"** %_72, align 8
   br label %end42
 
 end42:                                            ; preds = %then70, %elif59
   %attr74 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr75 = load i32, i32* %attr74, align 4
-  %35 = icmp eq i32 %attr75, 1
-  br i1 %35, label %then77, label %elif78
+  %36 = icmp eq i32 %attr75, 1
+  br i1 %36, label %then77, label %elif78
 
 then77:                                           ; preds = %end42
   %attr79 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %36 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
-  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %36, i32 0, i32 0
+  %37 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
+  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %37, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr80)
   br label %end76
 
 elif78:                                           ; preds = %end42
-  %37 = icmp eq i32 %attr75, 2
-  br i1 %37, label %then81, label %end76
+  %38 = icmp eq i32 %attr75, 2
+  br i1 %38, label %then81, label %end76
 
 then81:                                           ; preds = %elif78
   %attr82 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
-  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  %39 = bitcast %String* %attr83 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %39)
+  %39 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
+  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %39, i32 0, i32 0
+  %40 = bitcast %String* %attr83 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %40)
   br label %end76
 
 end76:                                            ; preds = %then81, %elif78, %then77
@@ -16993,46 +17035,46 @@ end76:                                            ; preds = %then81, %elif78, %t
   %attr96 = getelementptr inbounds %Query, %Query* %attr84, i32 0, i32 4
   store %String %copy95, %String* %attr96, align 8
   %attr97 = load %Query, %Query* %attr84, align 8
-  %40 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
+  %41 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value98, align 8
-  store %"Promise<Rows>" %40, %"Promise<Rows>"* %execute.value98, align 8
+  store %"Promise<Rows>" %41, %"Promise<Rows>"* %execute.value98, align 8
   %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr100 = load i32, i32* %attr99, align 4
-  %41 = icmp eq i32 %attr100, 2
-  br i1 %41, label %then102, label %elif103
+  %42 = icmp eq i32 %attr100, 2
+  br i1 %42, label %then102, label %elif103
 
 then102:                                          ; preds = %end76
   %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %42 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
+  %43 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_105, align 8
-  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %42, i32 0, i32 0
+  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
   store %String* %attr106, %String** %_105, align 8
   %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr108 = load i32, i32* %attr107, align 4
-  %43 = icmp eq i32 %attr108, 1
-  br i1 %43, label %then110, label %elif111
+  %44 = icmp eq i32 %attr108, 1
+  br i1 %44, label %then110, label %elif111
 
 elif103:                                          ; preds = %end76
-  %44 = icmp eq i32 %attr100, 0
-  br i1 %44, label %then117, label %elif118
+  %45 = icmp eq i32 %attr100, 0
+  br i1 %45, label %then117, label %elif118
 
 then110:                                          ; preds = %then102
   %attr112 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %45 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
-  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %45, i32 0, i32 0
+  %46 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
+  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %46, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr113)
   br label %end109
 
 elif111:                                          ; preds = %then102
-  %46 = icmp eq i32 %attr108, 2
-  br i1 %46, label %then114, label %end109
+  %47 = icmp eq i32 %attr108, 2
+  br i1 %47, label %then114, label %end109
 
 then114:                                          ; preds = %elif111
   %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %47 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
-  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %47, i32 0, i32 0
-  %48 = bitcast %String* %attr116 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %48)
+  %48 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
+  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %48, i32 0, i32 0
+  %49 = bitcast %String* %attr116 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %49)
   br label %end109
 
 end109:                                           ; preds = %then114, %elif111, %then110
@@ -17042,30 +17084,30 @@ end109:                                           ; preds = %then114, %elif111, 
 then117:                                          ; preds = %elif103
   %attr119 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr120 = load i32, i32* %attr119, align 4
-  %49 = icmp eq i32 %attr120, 1
-  br i1 %49, label %then122, label %elif123
+  %50 = icmp eq i32 %attr120, 1
+  br i1 %50, label %then122, label %elif123
 
 elif118:                                          ; preds = %elif103
-  %50 = icmp eq i32 %attr100, 1
-  br i1 %50, label %then129, label %end101
+  %51 = icmp eq i32 %attr100, 1
+  br i1 %51, label %then129, label %end101
 
 then122:                                          ; preds = %then117
   %attr124 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
-  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %51, i32 0, i32 0
+  %52 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
+  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %52, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr125)
   br label %end121
 
 elif123:                                          ; preds = %then117
-  %52 = icmp eq i32 %attr120, 2
-  br i1 %52, label %then126, label %end121
+  %53 = icmp eq i32 %attr120, 2
+  br i1 %53, label %then126, label %end121
 
 then126:                                          ; preds = %elif123
   %attr127 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %53 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
-  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %53, i32 0, i32 0
-  %54 = bitcast %String* %attr128 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %54)
+  %54 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
+  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %54, i32 0, i32 0
+  %55 = bitcast %String* %attr128 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %55)
   br label %end121
 
 end121:                                           ; preds = %then126, %elif123, %then122
@@ -17074,35 +17116,35 @@ end121:                                           ; preds = %then126, %elif123, 
 
 then129:                                          ; preds = %elif118
   %attr130 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %55 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
+  %56 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_131, align 8
-  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %55, i32 0, i32 0
+  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
   store %"Array<Strings>"* %attr132, %"Array<Strings>"** %_131, align 8
   br label %end101
 
 end101:                                           ; preds = %then129, %elif118
   %attr133 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr134 = load i32, i32* %attr133, align 4
-  %56 = icmp eq i32 %attr134, 1
-  br i1 %56, label %then136, label %elif137
+  %57 = icmp eq i32 %attr134, 1
+  br i1 %57, label %then136, label %elif137
 
 then136:                                          ; preds = %end101
   %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %57 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
-  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %57, i32 0, i32 0
+  %58 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
+  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %58, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr139)
   br label %end135
 
 elif137:                                          ; preds = %end101
-  %58 = icmp eq i32 %attr134, 2
-  br i1 %58, label %then140, label %end135
+  %59 = icmp eq i32 %attr134, 2
+  br i1 %59, label %then140, label %end135
 
 then140:                                          ; preds = %elif137
   %attr141 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %59 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
-  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %59, i32 0, i32 0
-  %60 = bitcast %String* %attr142 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %60)
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
+  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %60, i32 0, i32 0
+  %61 = bitcast %String* %attr142 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %61)
   br label %end135
 
 end135:                                           ; preds = %then140, %elif137, %then136
@@ -17128,46 +17170,46 @@ end135:                                           ; preds = %then140, %elif137, 
   %attr155 = getelementptr inbounds %Query, %Query* %attr143, i32 0, i32 3
   store %String %copy154, %String* %attr155, align 8
   %attr156 = load %Query, %Query* %attr143, align 8
-  %61 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr156)
+  %62 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr156)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value157, align 8
-  store %"Promise<Rows>" %61, %"Promise<Rows>"* %execute.value157, align 8
+  store %"Promise<Rows>" %62, %"Promise<Rows>"* %execute.value157, align 8
   %attr158 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 0
   %attr159 = load i32, i32* %attr158, align 4
-  %62 = icmp eq i32 %attr159, 2
-  br i1 %62, label %then161, label %elif162
+  %63 = icmp eq i32 %attr159, 2
+  br i1 %63, label %then161, label %elif162
 
 then161:                                          ; preds = %end135
   %attr163 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %63 = bitcast [4 x i64]* %attr163 to %"Promise<Rows>.fail"*
+  %64 = bitcast [4 x i64]* %attr163 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_164, align 8
-  %attr165 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %63, i32 0, i32 0
+  %attr165 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %64, i32 0, i32 0
   store %String* %attr165, %String** %_164, align 8
   %attr166 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 0
   %attr167 = load i32, i32* %attr166, align 4
-  %64 = icmp eq i32 %attr167, 1
-  br i1 %64, label %then169, label %elif170
+  %65 = icmp eq i32 %attr167, 1
+  br i1 %65, label %then169, label %elif170
 
 elif162:                                          ; preds = %end135
-  %65 = icmp eq i32 %attr159, 0
-  br i1 %65, label %then176, label %elif177
+  %66 = icmp eq i32 %attr159, 0
+  br i1 %66, label %then176, label %elif177
 
 then169:                                          ; preds = %then161
   %attr171 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %66 = bitcast [4 x i64]* %attr171 to %"Promise<Rows>.ok"*
-  %attr172 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %66, i32 0, i32 0
+  %67 = bitcast [4 x i64]* %attr171 to %"Promise<Rows>.ok"*
+  %attr172 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %67, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr172)
   br label %end168
 
 elif170:                                          ; preds = %then161
-  %67 = icmp eq i32 %attr167, 2
-  br i1 %67, label %then173, label %end168
+  %68 = icmp eq i32 %attr167, 2
+  br i1 %68, label %then173, label %end168
 
 then173:                                          ; preds = %elif170
   %attr174 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %68 = bitcast [4 x i64]* %attr174 to %"Promise<Rows>.fail"*
-  %attr175 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %68, i32 0, i32 0
-  %69 = bitcast %String* %attr175 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %69)
+  %69 = bitcast [4 x i64]* %attr174 to %"Promise<Rows>.fail"*
+  %attr175 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %69, i32 0, i32 0
+  %70 = bitcast %String* %attr175 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %70)
   br label %end168
 
 end168:                                           ; preds = %then173, %elif170, %then169
@@ -17177,30 +17219,30 @@ end168:                                           ; preds = %then173, %elif170, 
 then176:                                          ; preds = %elif162
   %attr178 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 0
   %attr179 = load i32, i32* %attr178, align 4
-  %70 = icmp eq i32 %attr179, 1
-  br i1 %70, label %then181, label %elif182
+  %71 = icmp eq i32 %attr179, 1
+  br i1 %71, label %then181, label %elif182
 
 elif177:                                          ; preds = %elif162
-  %71 = icmp eq i32 %attr159, 1
-  br i1 %71, label %then188, label %end160
+  %72 = icmp eq i32 %attr159, 1
+  br i1 %72, label %then188, label %end160
 
 then181:                                          ; preds = %then176
   %attr183 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %72 = bitcast [4 x i64]* %attr183 to %"Promise<Rows>.ok"*
-  %attr184 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %72, i32 0, i32 0
+  %73 = bitcast [4 x i64]* %attr183 to %"Promise<Rows>.ok"*
+  %attr184 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %73, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr184)
   br label %end180
 
 elif182:                                          ; preds = %then176
-  %73 = icmp eq i32 %attr179, 2
-  br i1 %73, label %then185, label %end180
+  %74 = icmp eq i32 %attr179, 2
+  br i1 %74, label %then185, label %end180
 
 then185:                                          ; preds = %elif182
   %attr186 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %74 = bitcast [4 x i64]* %attr186 to %"Promise<Rows>.fail"*
-  %attr187 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %74, i32 0, i32 0
-  %75 = bitcast %String* %attr187 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %75)
+  %75 = bitcast [4 x i64]* %attr186 to %"Promise<Rows>.fail"*
+  %attr187 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %75, i32 0, i32 0
+  %76 = bitcast %String* %attr187 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %76)
   br label %end180
 
 end180:                                           ; preds = %then185, %elif182, %then181
@@ -17209,35 +17251,35 @@ end180:                                           ; preds = %then185, %elif182, 
 
 then188:                                          ; preds = %elif177
   %attr189 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %76 = bitcast [4 x i64]* %attr189 to %"Promise<Rows>.ok"*
+  %77 = bitcast [4 x i64]* %attr189 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_190, align 8
-  %attr191 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %76, i32 0, i32 0
+  %attr191 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %77, i32 0, i32 0
   store %"Array<Strings>"* %attr191, %"Array<Strings>"** %_190, align 8
   br label %end160
 
 end160:                                           ; preds = %then188, %elif177
   %attr192 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 0
   %attr193 = load i32, i32* %attr192, align 4
-  %77 = icmp eq i32 %attr193, 1
-  br i1 %77, label %then195, label %elif196
+  %78 = icmp eq i32 %attr193, 1
+  br i1 %78, label %then195, label %elif196
 
 then195:                                          ; preds = %end160
   %attr197 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %78 = bitcast [4 x i64]* %attr197 to %"Promise<Rows>.ok"*
-  %attr198 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %78, i32 0, i32 0
+  %79 = bitcast [4 x i64]* %attr197 to %"Promise<Rows>.ok"*
+  %attr198 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %79, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr198)
   br label %end194
 
 elif196:                                          ; preds = %end160
-  %79 = icmp eq i32 %attr193, 2
-  br i1 %79, label %then199, label %end194
+  %80 = icmp eq i32 %attr193, 2
+  br i1 %80, label %then199, label %end194
 
 then199:                                          ; preds = %elif196
   %attr200 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value157, i32 0, i32 1
-  %80 = bitcast [4 x i64]* %attr200 to %"Promise<Rows>.fail"*
-  %attr201 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %80, i32 0, i32 0
-  %81 = bitcast %String* %attr201 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %81)
+  %81 = bitcast [4 x i64]* %attr200 to %"Promise<Rows>.fail"*
+  %attr201 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %81, i32 0, i32 0
+  %82 = bitcast %String* %attr201 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %82)
   br label %end194
 
 end194:                                           ; preds = %then199, %elif196, %then195
@@ -17263,46 +17305,46 @@ end194:                                           ; preds = %then199, %elif196, 
   %attr214 = getelementptr inbounds %Query, %Query* %attr202, i32 0, i32 3
   store %String %copy213, %String* %attr214, align 8
   %attr215 = load %Query, %Query* %attr202, align 8
-  %82 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr215)
+  %83 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr215)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value216, align 8
-  store %"Promise<Rows>" %82, %"Promise<Rows>"* %execute.value216, align 8
+  store %"Promise<Rows>" %83, %"Promise<Rows>"* %execute.value216, align 8
   %attr217 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 0
   %attr218 = load i32, i32* %attr217, align 4
-  %83 = icmp eq i32 %attr218, 2
-  br i1 %83, label %then220, label %elif221
+  %84 = icmp eq i32 %attr218, 2
+  br i1 %84, label %then220, label %elif221
 
 then220:                                          ; preds = %end194
   %attr222 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 1
-  %84 = bitcast [4 x i64]* %attr222 to %"Promise<Rows>.fail"*
+  %85 = bitcast [4 x i64]* %attr222 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_223, align 8
-  %attr224 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %84, i32 0, i32 0
+  %attr224 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %85, i32 0, i32 0
   store %String* %attr224, %String** %_223, align 8
   %attr225 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 0
   %attr226 = load i32, i32* %attr225, align 4
-  %85 = icmp eq i32 %attr226, 1
-  br i1 %85, label %then228, label %elif229
+  %86 = icmp eq i32 %attr226, 1
+  br i1 %86, label %then228, label %elif229
 
 elif221:                                          ; preds = %end194
-  %86 = icmp eq i32 %attr218, 0
-  br i1 %86, label %then235, label %elif236
+  %87 = icmp eq i32 %attr218, 0
+  br i1 %87, label %then235, label %elif236
 
 then228:                                          ; preds = %then220
   %attr230 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 1
-  %87 = bitcast [4 x i64]* %attr230 to %"Promise<Rows>.ok"*
-  %attr231 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %87, i32 0, i32 0
+  %88 = bitcast [4 x i64]* %attr230 to %"Promise<Rows>.ok"*
+  %attr231 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %88, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr231)
   br label %end227
 
 elif229:                                          ; preds = %then220
-  %88 = icmp eq i32 %attr226, 2
-  br i1 %88, label %then232, label %end227
+  %89 = icmp eq i32 %attr226, 2
+  br i1 %89, label %then232, label %end227
 
 then232:                                          ; preds = %elif229
   %attr233 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 1
-  %89 = bitcast [4 x i64]* %attr233 to %"Promise<Rows>.fail"*
-  %attr234 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %89, i32 0, i32 0
-  %90 = bitcast %String* %attr234 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %90)
+  %90 = bitcast [4 x i64]* %attr233 to %"Promise<Rows>.fail"*
+  %attr234 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %90, i32 0, i32 0
+  %91 = bitcast %String* %attr234 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %91)
   br label %end227
 
 end227:                                           ; preds = %then232, %elif229, %then228
@@ -17312,30 +17354,30 @@ end227:                                           ; preds = %then232, %elif229, 
 then235:                                          ; preds = %elif221
   %attr237 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 0
   %attr238 = load i32, i32* %attr237, align 4
-  %91 = icmp eq i32 %attr238, 1
-  br i1 %91, label %then240, label %elif241
+  %92 = icmp eq i32 %attr238, 1
+  br i1 %92, label %then240, label %elif241
 
 elif236:                                          ; preds = %elif221
-  %92 = icmp eq i32 %attr218, 1
-  br i1 %92, label %then247, label %end219
+  %93 = icmp eq i32 %attr218, 1
+  br i1 %93, label %then247, label %end219
 
 then240:                                          ; preds = %then235
   %attr242 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 1
-  %93 = bitcast [4 x i64]* %attr242 to %"Promise<Rows>.ok"*
-  %attr243 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %93, i32 0, i32 0
+  %94 = bitcast [4 x i64]* %attr242 to %"Promise<Rows>.ok"*
+  %attr243 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %94, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr243)
   br label %end239
 
 elif241:                                          ; preds = %then235
-  %94 = icmp eq i32 %attr238, 2
-  br i1 %94, label %then244, label %end239
+  %95 = icmp eq i32 %attr238, 2
+  br i1 %95, label %then244, label %end239
 
 then244:                                          ; preds = %elif241
   %attr245 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 1
-  %95 = bitcast [4 x i64]* %attr245 to %"Promise<Rows>.fail"*
-  %attr246 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %95, i32 0, i32 0
-  %96 = bitcast %String* %attr246 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %96)
+  %96 = bitcast [4 x i64]* %attr245 to %"Promise<Rows>.fail"*
+  %attr246 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %96, i32 0, i32 0
+  %97 = bitcast %String* %attr246 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %97)
   br label %end239
 
 end239:                                           ; preds = %then244, %elif241, %then240
@@ -17344,65 +17386,65 @@ end239:                                           ; preds = %then244, %elif241, 
 
 then247:                                          ; preds = %elif236
   %attr248 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 1
-  %97 = bitcast [4 x i64]* %attr248 to %"Promise<Rows>.ok"*
+  %98 = bitcast [4 x i64]* %attr248 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
-  %attr249 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %97, i32 0, i32 0
+  %attr249 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %98, i32 0, i32 0
   store %"Array<Strings>"* %attr249, %"Array<Strings>"** %rows, align 8
   %rows250 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %98 = call %"Array<String>"* @"operator[].7"(%"Array<Strings>"* %rows250, i32 0)
-  %99 = load %"Array<String>", %"Array<String>"* %98, align 8
-  %100 = call %String* @"operator[].4"(%"Array<String>"* %98, i32 0)
-  %101 = load %String, %String* %100, align 8
-  %102 = call i8* @"operator$"(%String* %100)
-  %103 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0), i8* %102, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
-  %104 = add i32 %103, 1
-  %105 = sext i32 %104 to i64
-  %106 = call i8* @malloc(i64 %105)
-  %107 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %106, i64 %105, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0), i8* %102, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
-  call void @io.out(i8* %106)
-  call void @free(i8* %106)
+  %99 = call %"Array<String>"* @"operator[].7"(%"Array<Strings>"* %rows250, i32 0)
+  %100 = load %"Array<String>", %"Array<String>"* %99, align 8
+  %101 = call %String* @"operator[].4"(%"Array<String>"* %99, i32 0)
+  %102 = load %String, %String* %101, align 8
+  %103 = call i8* @"operator$"(%String* %101)
+  %104 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0), i8* %103, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
+  %105 = add i32 %104, 1
+  %106 = sext i32 %105 to i64
+  %107 = call i8* @malloc(i64 %106)
+  %108 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %107, i64 %106, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0), i8* %103, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
+  call void @io.out(i8* %107)
+  call void @free(i8* %107)
   br label %end219
 
 end219:                                           ; preds = %then247, %elif236
   %attr251 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 0
   %attr252 = load i32, i32* %attr251, align 4
-  %108 = icmp eq i32 %attr252, 1
-  br i1 %108, label %then254, label %elif255
+  %109 = icmp eq i32 %attr252, 1
+  br i1 %109, label %then254, label %elif255
 
 then254:                                          ; preds = %end219
   %attr256 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 1
-  %109 = bitcast [4 x i64]* %attr256 to %"Promise<Rows>.ok"*
-  %attr257 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %109, i32 0, i32 0
+  %110 = bitcast [4 x i64]* %attr256 to %"Promise<Rows>.ok"*
+  %attr257 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %110, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr257)
   br label %end253
 
 elif255:                                          ; preds = %end219
-  %110 = icmp eq i32 %attr252, 2
-  br i1 %110, label %then258, label %end253
+  %111 = icmp eq i32 %attr252, 2
+  br i1 %111, label %then258, label %end253
 
 then258:                                          ; preds = %elif255
   %attr259 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value216, i32 0, i32 1
-  %111 = bitcast [4 x i64]* %attr259 to %"Promise<Rows>.fail"*
-  %attr260 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %111, i32 0, i32 0
-  %112 = bitcast %String* %attr260 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %112)
+  %112 = bitcast [4 x i64]* %attr259 to %"Promise<Rows>.fail"*
+  %attr260 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %112, i32 0, i32 0
+  %113 = bitcast %String* %attr260 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %113)
   br label %end253
 
 end253:                                           ; preds = %then258, %elif255, %then254
-  %113 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
+  %114 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %shutdown.value, align 8
-  store %"Promise<i32>" %113, %"Promise<i32>"* %shutdown.value, align 8
+  store %"Promise<i32>" %114, %"Promise<i32>"* %shutdown.value, align 8
   %attr261 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 0
   %attr262 = load i32, i32* %attr261, align 4
-  %114 = icmp eq i32 %attr262, 2
-  br i1 %114, label %then264, label %end263
+  %115 = icmp eq i32 %attr262, 2
+  br i1 %115, label %then264, label %end263
 
 then264:                                          ; preds = %end253
   %attr265 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 1
-  %115 = bitcast [4 x i64]* %attr265 to %"Promise<i32>.fail"*
-  %attr266 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %115, i32 0, i32 0
-  %116 = bitcast %String* %attr266 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %116)
+  %116 = bitcast [4 x i64]* %attr265 to %"Promise<i32>.fail"*
+  %attr266 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %116, i32 0, i32 0
+  %117 = bitcast %String* %attr266 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %117)
   br label %end263
 
 end263:                                           ; preds = %then264, %end253
@@ -19069,6 +19111,8 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @sqlite.OK = global i32 0
 @sqlite.ROW = global i32 0
@@ -21626,46 +21670,51 @@ entry:
   %shutdown.value = alloca %"Promise<i32>", align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
   store i32 0, i32* @sqlite.OK, align 4
   store i32 100, i32* @sqlite.ROW, align 4
   store i32 101, i32* @sqlite.DONE, align 4
-  %3 = call %Db @Db.create(i32 0)
-  store %Db %3, %Db* %db, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
+  %4 = call %Db @Db.create(i32 0)
+  store %Db %4, %Db* %db, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.63, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %4 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
+  %5 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %connect.value, align 8
-  store %"Promise<i32>" %4, %"Promise<i32>"* %connect.value, align 8
+  store %"Promise<i32>" %5, %"Promise<i32>"* %connect.value, align 8
   %attr = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
-  %5 = icmp eq i32 %attr2, 2
-  br i1 %5, label %then, label %elif
+  %6 = icmp eq i32 %attr2, 2
+  br i1 %6, label %then, label %elif
 
 then:                                             ; preds = %entry
   %attr3 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %6 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
+  %7 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
   store %String* null, %String** %_, align 8
-  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %6, i32 0, i32 0
+  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %7, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
   %attr5 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
-  %7 = icmp eq i32 %attr6, 2
-  br i1 %7, label %then8, label %end7
+  %8 = icmp eq i32 %attr6, 2
+  br i1 %8, label %then8, label %end7
 
 elif:                                             ; preds = %entry
-  %8 = icmp eq i32 %attr2, 0
-  br i1 %8, label %then11, label %elif12
+  %9 = icmp eq i32 %attr2, 0
+  br i1 %9, label %then11, label %elif12
 
 then8:                                            ; preds = %then
   %attr9 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %9 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
-  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %9, i32 0, i32 0
-  %10 = bitcast %String* %attr10 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %10)
+  %10 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
+  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %10, i32 0, i32 0
+  %11 = bitcast %String* %attr10 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %11)
   br label %end7
 
 end7:                                             ; preds = %then8, %then
@@ -21675,19 +21724,19 @@ end7:                                             ; preds = %then8, %then
 then11:                                           ; preds = %elif
   %attr13 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr14 = load i32, i32* %attr13, align 4
-  %11 = icmp eq i32 %attr14, 2
-  br i1 %11, label %then16, label %end15
+  %12 = icmp eq i32 %attr14, 2
+  br i1 %12, label %then16, label %end15
 
 elif12:                                           ; preds = %elif
-  %12 = icmp eq i32 %attr2, 1
-  br i1 %12, label %then19, label %end
+  %13 = icmp eq i32 %attr2, 1
+  br i1 %13, label %then19, label %end
 
 then16:                                           ; preds = %then11
   %attr17 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %13 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
-  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %13, i32 0, i32 0
-  %14 = bitcast %String* %attr18 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %14)
+  %14 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
+  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %14, i32 0, i32 0
+  %15 = bitcast %String* %attr18 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %15)
   br label %end15
 
 end15:                                            ; preds = %then16, %then11
@@ -21696,24 +21745,24 @@ end15:                                            ; preds = %then16, %then11
 
 then19:                                           ; preds = %elif12
   %attr20 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
+  %16 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
   store i32* null, i32** %_21, align 8
-  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %15, i32 0, i32 0
+  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %16, i32 0, i32 0
   store i32* %attr22, i32** %_21, align 8
   br label %end
 
 end:                                              ; preds = %then19, %elif12
   %attr23 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr24 = load i32, i32* %attr23, align 4
-  %16 = icmp eq i32 %attr24, 2
-  br i1 %16, label %then26, label %end25
+  %17 = icmp eq i32 %attr24, 2
+  br i1 %17, label %then26, label %end25
 
 then26:                                           ; preds = %end
   %attr27 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %17 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
-  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %17, i32 0, i32 0
-  %18 = bitcast %String* %attr28 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %18)
+  %18 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
+  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %18, i32 0, i32 0
+  %19 = bitcast %String* %attr28 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %19)
   br label %end25
 
 end25:                                            ; preds = %then26, %end
@@ -21734,46 +21783,46 @@ end25:                                            ; preds = %then26, %end
   %attr38 = getelementptr inbounds %Query, %Query* %attr29, i32 0, i32 7
   store %String %copy37, %String* %attr38, align 8
   %attr39 = load %Query, %Query* %attr29, align 8
-  %19 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
+  %20 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value, align 8
-  store %"Promise<Rows>" %19, %"Promise<Rows>"* %execute.value, align 8
+  store %"Promise<Rows>" %20, %"Promise<Rows>"* %execute.value, align 8
   %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr41 = load i32, i32* %attr40, align 4
-  %20 = icmp eq i32 %attr41, 2
-  br i1 %20, label %then43, label %elif44
+  %21 = icmp eq i32 %attr41, 2
+  br i1 %21, label %then43, label %elif44
 
 then43:                                           ; preds = %end25
   %attr45 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
+  %22 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_46, align 8
-  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %22, i32 0, i32 0
   store %String* %attr47, %String** %_46, align 8
   %attr48 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr49 = load i32, i32* %attr48, align 4
-  %22 = icmp eq i32 %attr49, 1
-  br i1 %22, label %then51, label %elif52
+  %23 = icmp eq i32 %attr49, 1
+  br i1 %23, label %then51, label %elif52
 
 elif44:                                           ; preds = %end25
-  %23 = icmp eq i32 %attr41, 0
-  br i1 %23, label %then58, label %elif59
+  %24 = icmp eq i32 %attr41, 0
+  br i1 %24, label %then58, label %elif59
 
 then51:                                           ; preds = %then43
   %attr53 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %24 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
-  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %24, i32 0, i32 0
+  %25 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
+  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr54)
   br label %end50
 
 elif52:                                           ; preds = %then43
-  %25 = icmp eq i32 %attr49, 2
-  br i1 %25, label %then55, label %end50
+  %26 = icmp eq i32 %attr49, 2
+  br i1 %26, label %then55, label %end50
 
 then55:                                           ; preds = %elif52
   %attr56 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %26 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
-  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %26, i32 0, i32 0
-  %27 = bitcast %String* %attr57 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %27)
+  %27 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
+  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %28 = bitcast %String* %attr57 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %28)
   br label %end50
 
 end50:                                            ; preds = %then55, %elif52, %then51
@@ -21783,30 +21832,30 @@ end50:                                            ; preds = %then55, %elif52, %t
 then58:                                           ; preds = %elif44
   %attr60 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr61 = load i32, i32* %attr60, align 4
-  %28 = icmp eq i32 %attr61, 1
-  br i1 %28, label %then63, label %elif64
+  %29 = icmp eq i32 %attr61, 1
+  br i1 %29, label %then63, label %elif64
 
 elif59:                                           ; preds = %elif44
-  %29 = icmp eq i32 %attr41, 1
-  br i1 %29, label %then70, label %end42
+  %30 = icmp eq i32 %attr41, 1
+  br i1 %30, label %then70, label %end42
 
 then63:                                           ; preds = %then58
   %attr65 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %30 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
-  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %30, i32 0, i32 0
+  %31 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
+  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %31, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr66)
   br label %end62
 
 elif64:                                           ; preds = %then58
-  %31 = icmp eq i32 %attr61, 2
-  br i1 %31, label %then67, label %end62
+  %32 = icmp eq i32 %attr61, 2
+  br i1 %32, label %then67, label %end62
 
 then67:                                           ; preds = %elif64
   %attr68 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %32 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
-  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %32, i32 0, i32 0
-  %33 = bitcast %String* %attr69 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %33)
+  %33 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
+  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %33, i32 0, i32 0
+  %34 = bitcast %String* %attr69 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %34)
   br label %end62
 
 end62:                                            ; preds = %then67, %elif64, %then63
@@ -21815,35 +21864,35 @@ end62:                                            ; preds = %then67, %elif64, %t
 
 then70:                                           ; preds = %elif59
   %attr71 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %34 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
+  %35 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_72, align 8
-  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %34, i32 0, i32 0
+  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %35, i32 0, i32 0
   store %"Array<Strings>"* %attr73, %"Array<Strings>"** %_72, align 8
   br label %end42
 
 end42:                                            ; preds = %then70, %elif59
   %attr74 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr75 = load i32, i32* %attr74, align 4
-  %35 = icmp eq i32 %attr75, 1
-  br i1 %35, label %then77, label %elif78
+  %36 = icmp eq i32 %attr75, 1
+  br i1 %36, label %then77, label %elif78
 
 then77:                                           ; preds = %end42
   %attr79 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %36 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
-  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %36, i32 0, i32 0
+  %37 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
+  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %37, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr80)
   br label %end76
 
 elif78:                                           ; preds = %end42
-  %37 = icmp eq i32 %attr75, 2
-  br i1 %37, label %then81, label %end76
+  %38 = icmp eq i32 %attr75, 2
+  br i1 %38, label %then81, label %end76
 
 then81:                                           ; preds = %elif78
   %attr82 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
-  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  %39 = bitcast %String* %attr83 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %39)
+  %39 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
+  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %39, i32 0, i32 0
+  %40 = bitcast %String* %attr83 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %40)
   br label %end76
 
 end76:                                            ; preds = %then81, %elif78, %then77
@@ -21869,46 +21918,46 @@ end76:                                            ; preds = %then81, %elif78, %t
   %attr96 = getelementptr inbounds %Query, %Query* %attr84, i32 0, i32 4
   store %String %copy95, %String* %attr96, align 8
   %attr97 = load %Query, %Query* %attr84, align 8
-  %40 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
+  %41 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value98, align 8
-  store %"Promise<Rows>" %40, %"Promise<Rows>"* %execute.value98, align 8
+  store %"Promise<Rows>" %41, %"Promise<Rows>"* %execute.value98, align 8
   %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr100 = load i32, i32* %attr99, align 4
-  %41 = icmp eq i32 %attr100, 2
-  br i1 %41, label %then102, label %elif103
+  %42 = icmp eq i32 %attr100, 2
+  br i1 %42, label %then102, label %elif103
 
 then102:                                          ; preds = %end76
   %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %42 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
+  %43 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_105, align 8
-  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %42, i32 0, i32 0
+  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
   store %String* %attr106, %String** %_105, align 8
   %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr108 = load i32, i32* %attr107, align 4
-  %43 = icmp eq i32 %attr108, 1
-  br i1 %43, label %then110, label %elif111
+  %44 = icmp eq i32 %attr108, 1
+  br i1 %44, label %then110, label %elif111
 
 elif103:                                          ; preds = %end76
-  %44 = icmp eq i32 %attr100, 0
-  br i1 %44, label %then117, label %elif118
+  %45 = icmp eq i32 %attr100, 0
+  br i1 %45, label %then117, label %elif118
 
 then110:                                          ; preds = %then102
   %attr112 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %45 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
-  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %45, i32 0, i32 0
+  %46 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
+  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %46, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr113)
   br label %end109
 
 elif111:                                          ; preds = %then102
-  %46 = icmp eq i32 %attr108, 2
-  br i1 %46, label %then114, label %end109
+  %47 = icmp eq i32 %attr108, 2
+  br i1 %47, label %then114, label %end109
 
 then114:                                          ; preds = %elif111
   %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %47 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
-  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %47, i32 0, i32 0
-  %48 = bitcast %String* %attr116 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %48)
+  %48 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
+  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %48, i32 0, i32 0
+  %49 = bitcast %String* %attr116 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %49)
   br label %end109
 
 end109:                                           ; preds = %then114, %elif111, %then110
@@ -21918,30 +21967,30 @@ end109:                                           ; preds = %then114, %elif111, 
 then117:                                          ; preds = %elif103
   %attr119 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr120 = load i32, i32* %attr119, align 4
-  %49 = icmp eq i32 %attr120, 1
-  br i1 %49, label %then122, label %elif123
+  %50 = icmp eq i32 %attr120, 1
+  br i1 %50, label %then122, label %elif123
 
 elif118:                                          ; preds = %elif103
-  %50 = icmp eq i32 %attr100, 1
-  br i1 %50, label %then129, label %end101
+  %51 = icmp eq i32 %attr100, 1
+  br i1 %51, label %then129, label %end101
 
 then122:                                          ; preds = %then117
   %attr124 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
-  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %51, i32 0, i32 0
+  %52 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
+  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %52, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr125)
   br label %end121
 
 elif123:                                          ; preds = %then117
-  %52 = icmp eq i32 %attr120, 2
-  br i1 %52, label %then126, label %end121
+  %53 = icmp eq i32 %attr120, 2
+  br i1 %53, label %then126, label %end121
 
 then126:                                          ; preds = %elif123
   %attr127 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %53 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
-  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %53, i32 0, i32 0
-  %54 = bitcast %String* %attr128 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %54)
+  %54 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
+  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %54, i32 0, i32 0
+  %55 = bitcast %String* %attr128 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %55)
   br label %end121
 
 end121:                                           ; preds = %then126, %elif123, %then122
@@ -21950,35 +21999,35 @@ end121:                                           ; preds = %then126, %elif123, 
 
 then129:                                          ; preds = %elif118
   %attr130 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %55 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
+  %56 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_131, align 8
-  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %55, i32 0, i32 0
+  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
   store %"Array<Strings>"* %attr132, %"Array<Strings>"** %_131, align 8
   br label %end101
 
 end101:                                           ; preds = %then129, %elif118
   %attr133 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr134 = load i32, i32* %attr133, align 4
-  %56 = icmp eq i32 %attr134, 1
-  br i1 %56, label %then136, label %elif137
+  %57 = icmp eq i32 %attr134, 1
+  br i1 %57, label %then136, label %elif137
 
 then136:                                          ; preds = %end101
   %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %57 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
-  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %57, i32 0, i32 0
+  %58 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
+  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %58, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr139)
   br label %end135
 
 elif137:                                          ; preds = %end101
-  %58 = icmp eq i32 %attr134, 2
-  br i1 %58, label %then140, label %end135
+  %59 = icmp eq i32 %attr134, 2
+  br i1 %59, label %then140, label %end135
 
 then140:                                          ; preds = %elif137
   %attr141 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %59 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
-  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %59, i32 0, i32 0
-  %60 = bitcast %String* %attr142 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %60)
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
+  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %60, i32 0, i32 0
+  %61 = bitcast %String* %attr142 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %61)
   br label %end135
 
 end135:                                           ; preds = %then140, %elif137, %then136
@@ -21999,46 +22048,46 @@ end135:                                           ; preds = %then140, %elif137, 
   %attr152 = getelementptr inbounds %Query, %Query* %attr143, i32 0, i32 3
   store %String %copy151, %String* %attr152, align 8
   %attr153 = load %Query, %Query* %attr143, align 8
-  %61 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr153)
+  %62 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr153)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value154, align 8
-  store %"Promise<Rows>" %61, %"Promise<Rows>"* %execute.value154, align 8
+  store %"Promise<Rows>" %62, %"Promise<Rows>"* %execute.value154, align 8
   %attr155 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 0
   %attr156 = load i32, i32* %attr155, align 4
-  %62 = icmp eq i32 %attr156, 2
-  br i1 %62, label %then158, label %elif159
+  %63 = icmp eq i32 %attr156, 2
+  br i1 %63, label %then158, label %elif159
 
 then158:                                          ; preds = %end135
   %attr160 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 1
-  %63 = bitcast [4 x i64]* %attr160 to %"Promise<Rows>.fail"*
+  %64 = bitcast [4 x i64]* %attr160 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_161, align 8
-  %attr162 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %63, i32 0, i32 0
+  %attr162 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %64, i32 0, i32 0
   store %String* %attr162, %String** %_161, align 8
   %attr163 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 0
   %attr164 = load i32, i32* %attr163, align 4
-  %64 = icmp eq i32 %attr164, 1
-  br i1 %64, label %then166, label %elif167
+  %65 = icmp eq i32 %attr164, 1
+  br i1 %65, label %then166, label %elif167
 
 elif159:                                          ; preds = %end135
-  %65 = icmp eq i32 %attr156, 0
-  br i1 %65, label %then173, label %elif174
+  %66 = icmp eq i32 %attr156, 0
+  br i1 %66, label %then173, label %elif174
 
 then166:                                          ; preds = %then158
   %attr168 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 1
-  %66 = bitcast [4 x i64]* %attr168 to %"Promise<Rows>.ok"*
-  %attr169 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %66, i32 0, i32 0
+  %67 = bitcast [4 x i64]* %attr168 to %"Promise<Rows>.ok"*
+  %attr169 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %67, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr169)
   br label %end165
 
 elif167:                                          ; preds = %then158
-  %67 = icmp eq i32 %attr164, 2
-  br i1 %67, label %then170, label %end165
+  %68 = icmp eq i32 %attr164, 2
+  br i1 %68, label %then170, label %end165
 
 then170:                                          ; preds = %elif167
   %attr171 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 1
-  %68 = bitcast [4 x i64]* %attr171 to %"Promise<Rows>.fail"*
-  %attr172 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %68, i32 0, i32 0
-  %69 = bitcast %String* %attr172 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %69)
+  %69 = bitcast [4 x i64]* %attr171 to %"Promise<Rows>.fail"*
+  %attr172 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %69, i32 0, i32 0
+  %70 = bitcast %String* %attr172 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %70)
   br label %end165
 
 end165:                                           ; preds = %then170, %elif167, %then166
@@ -22048,30 +22097,30 @@ end165:                                           ; preds = %then170, %elif167, 
 then173:                                          ; preds = %elif159
   %attr175 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 0
   %attr176 = load i32, i32* %attr175, align 4
-  %70 = icmp eq i32 %attr176, 1
-  br i1 %70, label %then178, label %elif179
+  %71 = icmp eq i32 %attr176, 1
+  br i1 %71, label %then178, label %elif179
 
 elif174:                                          ; preds = %elif159
-  %71 = icmp eq i32 %attr156, 1
-  br i1 %71, label %then185, label %end157
+  %72 = icmp eq i32 %attr156, 1
+  br i1 %72, label %then185, label %end157
 
 then178:                                          ; preds = %then173
   %attr180 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 1
-  %72 = bitcast [4 x i64]* %attr180 to %"Promise<Rows>.ok"*
-  %attr181 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %72, i32 0, i32 0
+  %73 = bitcast [4 x i64]* %attr180 to %"Promise<Rows>.ok"*
+  %attr181 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %73, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr181)
   br label %end177
 
 elif179:                                          ; preds = %then173
-  %73 = icmp eq i32 %attr176, 2
-  br i1 %73, label %then182, label %end177
+  %74 = icmp eq i32 %attr176, 2
+  br i1 %74, label %then182, label %end177
 
 then182:                                          ; preds = %elif179
   %attr183 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 1
-  %74 = bitcast [4 x i64]* %attr183 to %"Promise<Rows>.fail"*
-  %attr184 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %74, i32 0, i32 0
-  %75 = bitcast %String* %attr184 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %75)
+  %75 = bitcast [4 x i64]* %attr183 to %"Promise<Rows>.fail"*
+  %attr184 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %75, i32 0, i32 0
+  %76 = bitcast %String* %attr184 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %76)
   br label %end177
 
 end177:                                           ; preds = %then182, %elif179, %then178
@@ -22080,35 +22129,35 @@ end177:                                           ; preds = %then182, %elif179, 
 
 then185:                                          ; preds = %elif174
   %attr186 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 1
-  %76 = bitcast [4 x i64]* %attr186 to %"Promise<Rows>.ok"*
+  %77 = bitcast [4 x i64]* %attr186 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_187, align 8
-  %attr188 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %76, i32 0, i32 0
+  %attr188 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %77, i32 0, i32 0
   store %"Array<Strings>"* %attr188, %"Array<Strings>"** %_187, align 8
   br label %end157
 
 end157:                                           ; preds = %then185, %elif174
   %attr189 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 0
   %attr190 = load i32, i32* %attr189, align 4
-  %77 = icmp eq i32 %attr190, 1
-  br i1 %77, label %then192, label %elif193
+  %78 = icmp eq i32 %attr190, 1
+  br i1 %78, label %then192, label %elif193
 
 then192:                                          ; preds = %end157
   %attr194 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 1
-  %78 = bitcast [4 x i64]* %attr194 to %"Promise<Rows>.ok"*
-  %attr195 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %78, i32 0, i32 0
+  %79 = bitcast [4 x i64]* %attr194 to %"Promise<Rows>.ok"*
+  %attr195 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %79, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr195)
   br label %end191
 
 elif193:                                          ; preds = %end157
-  %79 = icmp eq i32 %attr190, 2
-  br i1 %79, label %then196, label %end191
+  %80 = icmp eq i32 %attr190, 2
+  br i1 %80, label %then196, label %end191
 
 then196:                                          ; preds = %elif193
   %attr197 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value154, i32 0, i32 1
-  %80 = bitcast [4 x i64]* %attr197 to %"Promise<Rows>.fail"*
-  %attr198 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %80, i32 0, i32 0
-  %81 = bitcast %String* %attr198 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %81)
+  %81 = bitcast [4 x i64]* %attr197 to %"Promise<Rows>.fail"*
+  %attr198 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %81, i32 0, i32 0
+  %82 = bitcast %String* %attr198 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %82)
   br label %end191
 
 end191:                                           ; preds = %then196, %elif193, %then192
@@ -22129,46 +22178,46 @@ end191:                                           ; preds = %then196, %elif193, 
   %attr208 = getelementptr inbounds %Query, %Query* %attr199, i32 0, i32 2
   store %String %copy207, %String* %attr208, align 8
   %attr209 = load %Query, %Query* %attr199, align 8
-  %82 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr209)
+  %83 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr209)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value210, align 8
-  store %"Promise<Rows>" %82, %"Promise<Rows>"* %execute.value210, align 8
+  store %"Promise<Rows>" %83, %"Promise<Rows>"* %execute.value210, align 8
   %attr211 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 0
   %attr212 = load i32, i32* %attr211, align 4
-  %83 = icmp eq i32 %attr212, 2
-  br i1 %83, label %then214, label %elif215
+  %84 = icmp eq i32 %attr212, 2
+  br i1 %84, label %then214, label %elif215
 
 then214:                                          ; preds = %end191
   %attr216 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 1
-  %84 = bitcast [4 x i64]* %attr216 to %"Promise<Rows>.fail"*
+  %85 = bitcast [4 x i64]* %attr216 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_217, align 8
-  %attr218 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %84, i32 0, i32 0
+  %attr218 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %85, i32 0, i32 0
   store %String* %attr218, %String** %_217, align 8
   %attr219 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 0
   %attr220 = load i32, i32* %attr219, align 4
-  %85 = icmp eq i32 %attr220, 1
-  br i1 %85, label %then222, label %elif223
+  %86 = icmp eq i32 %attr220, 1
+  br i1 %86, label %then222, label %elif223
 
 elif215:                                          ; preds = %end191
-  %86 = icmp eq i32 %attr212, 0
-  br i1 %86, label %then229, label %elif230
+  %87 = icmp eq i32 %attr212, 0
+  br i1 %87, label %then229, label %elif230
 
 then222:                                          ; preds = %then214
   %attr224 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 1
-  %87 = bitcast [4 x i64]* %attr224 to %"Promise<Rows>.ok"*
-  %attr225 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %87, i32 0, i32 0
+  %88 = bitcast [4 x i64]* %attr224 to %"Promise<Rows>.ok"*
+  %attr225 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %88, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr225)
   br label %end221
 
 elif223:                                          ; preds = %then214
-  %88 = icmp eq i32 %attr220, 2
-  br i1 %88, label %then226, label %end221
+  %89 = icmp eq i32 %attr220, 2
+  br i1 %89, label %then226, label %end221
 
 then226:                                          ; preds = %elif223
   %attr227 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 1
-  %89 = bitcast [4 x i64]* %attr227 to %"Promise<Rows>.fail"*
-  %attr228 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %89, i32 0, i32 0
-  %90 = bitcast %String* %attr228 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %90)
+  %90 = bitcast [4 x i64]* %attr227 to %"Promise<Rows>.fail"*
+  %attr228 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %90, i32 0, i32 0
+  %91 = bitcast %String* %attr228 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %91)
   br label %end221
 
 end221:                                           ; preds = %then226, %elif223, %then222
@@ -22178,30 +22227,30 @@ end221:                                           ; preds = %then226, %elif223, 
 then229:                                          ; preds = %elif215
   %attr231 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 0
   %attr232 = load i32, i32* %attr231, align 4
-  %91 = icmp eq i32 %attr232, 1
-  br i1 %91, label %then234, label %elif235
+  %92 = icmp eq i32 %attr232, 1
+  br i1 %92, label %then234, label %elif235
 
 elif230:                                          ; preds = %elif215
-  %92 = icmp eq i32 %attr212, 1
-  br i1 %92, label %then241, label %end213
+  %93 = icmp eq i32 %attr212, 1
+  br i1 %93, label %then241, label %end213
 
 then234:                                          ; preds = %then229
   %attr236 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 1
-  %93 = bitcast [4 x i64]* %attr236 to %"Promise<Rows>.ok"*
-  %attr237 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %93, i32 0, i32 0
+  %94 = bitcast [4 x i64]* %attr236 to %"Promise<Rows>.ok"*
+  %attr237 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %94, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr237)
   br label %end233
 
 elif235:                                          ; preds = %then229
-  %94 = icmp eq i32 %attr232, 2
-  br i1 %94, label %then238, label %end233
+  %95 = icmp eq i32 %attr232, 2
+  br i1 %95, label %then238, label %end233
 
 then238:                                          ; preds = %elif235
   %attr239 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 1
-  %95 = bitcast [4 x i64]* %attr239 to %"Promise<Rows>.fail"*
-  %attr240 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %95, i32 0, i32 0
-  %96 = bitcast %String* %attr240 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %96)
+  %96 = bitcast [4 x i64]* %attr239 to %"Promise<Rows>.fail"*
+  %attr240 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %96, i32 0, i32 0
+  %97 = bitcast %String* %attr240 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %97)
   br label %end233
 
 end233:                                           ; preds = %then238, %elif235, %then234
@@ -22210,61 +22259,61 @@ end233:                                           ; preds = %then238, %elif235, 
 
 then241:                                          ; preds = %elif230
   %attr242 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 1
-  %97 = bitcast [4 x i64]* %attr242 to %"Promise<Rows>.ok"*
+  %98 = bitcast [4 x i64]* %attr242 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
-  %attr243 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %97, i32 0, i32 0
+  %attr243 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %98, i32 0, i32 0
   store %"Array<Strings>"* %attr243, %"Array<Strings>"** %rows, align 8
   %rows244 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %98 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows244)
-  %99 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i32 %98, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
-  %100 = add i32 %99, 1
-  %101 = sext i32 %100 to i64
-  %102 = call i8* @malloc(i64 %101)
-  %103 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %102, i64 %101, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i32 %98, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
-  call void @io.out(i8* %102)
-  call void @free(i8* %102)
+  %99 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows244)
+  %100 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i32 %99, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
+  %101 = add i32 %100, 1
+  %102 = sext i32 %101 to i64
+  %103 = call i8* @malloc(i64 %102)
+  %104 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %103, i64 %102, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i32 %99, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
+  call void @io.out(i8* %103)
+  call void @free(i8* %103)
   br label %end213
 
 end213:                                           ; preds = %then241, %elif230
   %attr245 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 0
   %attr246 = load i32, i32* %attr245, align 4
-  %104 = icmp eq i32 %attr246, 1
-  br i1 %104, label %then248, label %elif249
+  %105 = icmp eq i32 %attr246, 1
+  br i1 %105, label %then248, label %elif249
 
 then248:                                          ; preds = %end213
   %attr250 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 1
-  %105 = bitcast [4 x i64]* %attr250 to %"Promise<Rows>.ok"*
-  %attr251 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %105, i32 0, i32 0
+  %106 = bitcast [4 x i64]* %attr250 to %"Promise<Rows>.ok"*
+  %attr251 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %106, i32 0, i32 0
   call void @operator.clean.6(%"Array<Strings>"* %attr251)
   br label %end247
 
 elif249:                                          ; preds = %end213
-  %106 = icmp eq i32 %attr246, 2
-  br i1 %106, label %then252, label %end247
+  %107 = icmp eq i32 %attr246, 2
+  br i1 %107, label %then252, label %end247
 
 then252:                                          ; preds = %elif249
   %attr253 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value210, i32 0, i32 1
-  %107 = bitcast [4 x i64]* %attr253 to %"Promise<Rows>.fail"*
-  %attr254 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %107, i32 0, i32 0
-  %108 = bitcast %String* %attr254 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %108)
+  %108 = bitcast [4 x i64]* %attr253 to %"Promise<Rows>.fail"*
+  %attr254 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %108, i32 0, i32 0
+  %109 = bitcast %String* %attr254 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %109)
   br label %end247
 
 end247:                                           ; preds = %then252, %elif249, %then248
-  %109 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
+  %110 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %shutdown.value, align 8
-  store %"Promise<i32>" %109, %"Promise<i32>"* %shutdown.value, align 8
+  store %"Promise<i32>" %110, %"Promise<i32>"* %shutdown.value, align 8
   %attr255 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 0
   %attr256 = load i32, i32* %attr255, align 4
-  %110 = icmp eq i32 %attr256, 2
-  br i1 %110, label %then258, label %end257
+  %111 = icmp eq i32 %attr256, 2
+  br i1 %111, label %then258, label %end257
 
 then258:                                          ; preds = %end247
   %attr259 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 1
-  %111 = bitcast [4 x i64]* %attr259 to %"Promise<i32>.fail"*
-  %attr260 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %111, i32 0, i32 0
-  %112 = bitcast %String* %attr260 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %112)
+  %112 = bitcast [4 x i64]* %attr259 to %"Promise<i32>.fail"*
+  %attr260 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %112, i32 0, i32 0
+  %113 = bitcast %String* %attr260 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %113)
   br label %end257
 
 end257:                                           ; preds = %then258, %end247
@@ -23913,6 +23962,8 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @sqlite.OK = global i32 0
 @sqlite.ROW = global i32 0
@@ -26656,46 +26707,51 @@ entry:
   %shutdown.value = alloca %"Promise<i32>", align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
   store i32 0, i32* @sqlite.OK, align 4
   store i32 100, i32* @sqlite.ROW, align 4
   store i32 101, i32* @sqlite.DONE, align 4
-  %3 = call %Db @Db.create(i32 0)
-  store %Db %3, %Db* %db, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
+  %4 = call %Db @Db.create(i32 0)
+  store %Db %4, %Db* %db, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.67, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %4 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
+  %5 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %connect.value, align 8
-  store %"Promise<i32>" %4, %"Promise<i32>"* %connect.value, align 8
+  store %"Promise<i32>" %5, %"Promise<i32>"* %connect.value, align 8
   %attr = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
-  %5 = icmp eq i32 %attr2, 2
-  br i1 %5, label %then, label %elif
+  %6 = icmp eq i32 %attr2, 2
+  br i1 %6, label %then, label %elif
 
 then:                                             ; preds = %entry
   %attr3 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %6 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
+  %7 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
   store %String* null, %String** %_, align 8
-  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %6, i32 0, i32 0
+  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %7, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
   %attr5 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
-  %7 = icmp eq i32 %attr6, 2
-  br i1 %7, label %then8, label %end7
+  %8 = icmp eq i32 %attr6, 2
+  br i1 %8, label %then8, label %end7
 
 elif:                                             ; preds = %entry
-  %8 = icmp eq i32 %attr2, 0
-  br i1 %8, label %then11, label %elif12
+  %9 = icmp eq i32 %attr2, 0
+  br i1 %9, label %then11, label %elif12
 
 then8:                                            ; preds = %then
   %attr9 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %9 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
-  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %9, i32 0, i32 0
-  %10 = bitcast %String* %attr10 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %10)
+  %10 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
+  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %10, i32 0, i32 0
+  %11 = bitcast %String* %attr10 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %11)
   br label %end7
 
 end7:                                             ; preds = %then8, %then
@@ -26705,19 +26761,19 @@ end7:                                             ; preds = %then8, %then
 then11:                                           ; preds = %elif
   %attr13 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr14 = load i32, i32* %attr13, align 4
-  %11 = icmp eq i32 %attr14, 2
-  br i1 %11, label %then16, label %end15
+  %12 = icmp eq i32 %attr14, 2
+  br i1 %12, label %then16, label %end15
 
 elif12:                                           ; preds = %elif
-  %12 = icmp eq i32 %attr2, 1
-  br i1 %12, label %then19, label %end
+  %13 = icmp eq i32 %attr2, 1
+  br i1 %13, label %then19, label %end
 
 then16:                                           ; preds = %then11
   %attr17 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %13 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
-  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %13, i32 0, i32 0
-  %14 = bitcast %String* %attr18 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %14)
+  %14 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
+  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %14, i32 0, i32 0
+  %15 = bitcast %String* %attr18 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %15)
   br label %end15
 
 end15:                                            ; preds = %then16, %then11
@@ -26726,24 +26782,24 @@ end15:                                            ; preds = %then16, %then11
 
 then19:                                           ; preds = %elif12
   %attr20 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
+  %16 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
   store i32* null, i32** %_21, align 8
-  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %15, i32 0, i32 0
+  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %16, i32 0, i32 0
   store i32* %attr22, i32** %_21, align 8
   br label %end
 
 end:                                              ; preds = %then19, %elif12
   %attr23 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr24 = load i32, i32* %attr23, align 4
-  %16 = icmp eq i32 %attr24, 2
-  br i1 %16, label %then26, label %end25
+  %17 = icmp eq i32 %attr24, 2
+  br i1 %17, label %then26, label %end25
 
 then26:                                           ; preds = %end
   %attr27 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %17 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
-  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %17, i32 0, i32 0
-  %18 = bitcast %String* %attr28 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %18)
+  %18 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
+  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %18, i32 0, i32 0
+  %19 = bitcast %String* %attr28 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %19)
   br label %end25
 
 end25:                                            ; preds = %then26, %end
@@ -26764,46 +26820,46 @@ end25:                                            ; preds = %then26, %end
   %attr38 = getelementptr inbounds %Query, %Query* %attr29, i32 0, i32 7
   store %String %copy37, %String* %attr38, align 8
   %attr39 = load %Query, %Query* %attr29, align 8
-  %19 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
+  %20 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value, align 8
-  store %"Promise<Rows>" %19, %"Promise<Rows>"* %execute.value, align 8
+  store %"Promise<Rows>" %20, %"Promise<Rows>"* %execute.value, align 8
   %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr41 = load i32, i32* %attr40, align 4
-  %20 = icmp eq i32 %attr41, 2
-  br i1 %20, label %then43, label %elif44
+  %21 = icmp eq i32 %attr41, 2
+  br i1 %21, label %then43, label %elif44
 
 then43:                                           ; preds = %end25
   %attr45 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
+  %22 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_46, align 8
-  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %22, i32 0, i32 0
   store %String* %attr47, %String** %_46, align 8
   %attr48 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr49 = load i32, i32* %attr48, align 4
-  %22 = icmp eq i32 %attr49, 1
-  br i1 %22, label %then51, label %elif52
+  %23 = icmp eq i32 %attr49, 1
+  br i1 %23, label %then51, label %elif52
 
 elif44:                                           ; preds = %end25
-  %23 = icmp eq i32 %attr41, 0
-  br i1 %23, label %then58, label %elif59
+  %24 = icmp eq i32 %attr41, 0
+  br i1 %24, label %then58, label %elif59
 
 then51:                                           ; preds = %then43
   %attr53 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %24 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
-  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %24, i32 0, i32 0
+  %25 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
+  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr54)
   br label %end50
 
 elif52:                                           ; preds = %then43
-  %25 = icmp eq i32 %attr49, 2
-  br i1 %25, label %then55, label %end50
+  %26 = icmp eq i32 %attr49, 2
+  br i1 %26, label %then55, label %end50
 
 then55:                                           ; preds = %elif52
   %attr56 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %26 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
-  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %26, i32 0, i32 0
-  %27 = bitcast %String* %attr57 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %27)
+  %27 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
+  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %28 = bitcast %String* %attr57 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %28)
   br label %end50
 
 end50:                                            ; preds = %then55, %elif52, %then51
@@ -26813,30 +26869,30 @@ end50:                                            ; preds = %then55, %elif52, %t
 then58:                                           ; preds = %elif44
   %attr60 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr61 = load i32, i32* %attr60, align 4
-  %28 = icmp eq i32 %attr61, 1
-  br i1 %28, label %then63, label %elif64
+  %29 = icmp eq i32 %attr61, 1
+  br i1 %29, label %then63, label %elif64
 
 elif59:                                           ; preds = %elif44
-  %29 = icmp eq i32 %attr41, 1
-  br i1 %29, label %then70, label %end42
+  %30 = icmp eq i32 %attr41, 1
+  br i1 %30, label %then70, label %end42
 
 then63:                                           ; preds = %then58
   %attr65 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %30 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
-  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %30, i32 0, i32 0
+  %31 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
+  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %31, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr66)
   br label %end62
 
 elif64:                                           ; preds = %then58
-  %31 = icmp eq i32 %attr61, 2
-  br i1 %31, label %then67, label %end62
+  %32 = icmp eq i32 %attr61, 2
+  br i1 %32, label %then67, label %end62
 
 then67:                                           ; preds = %elif64
   %attr68 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %32 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
-  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %32, i32 0, i32 0
-  %33 = bitcast %String* %attr69 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %33)
+  %33 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
+  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %33, i32 0, i32 0
+  %34 = bitcast %String* %attr69 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %34)
   br label %end62
 
 end62:                                            ; preds = %then67, %elif64, %then63
@@ -26845,35 +26901,35 @@ end62:                                            ; preds = %then67, %elif64, %t
 
 then70:                                           ; preds = %elif59
   %attr71 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %34 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
+  %35 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_72, align 8
-  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %34, i32 0, i32 0
+  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %35, i32 0, i32 0
   store %"Array<Strings>"* %attr73, %"Array<Strings>"** %_72, align 8
   br label %end42
 
 end42:                                            ; preds = %then70, %elif59
   %attr74 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr75 = load i32, i32* %attr74, align 4
-  %35 = icmp eq i32 %attr75, 1
-  br i1 %35, label %then77, label %elif78
+  %36 = icmp eq i32 %attr75, 1
+  br i1 %36, label %then77, label %elif78
 
 then77:                                           ; preds = %end42
   %attr79 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %36 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
-  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %36, i32 0, i32 0
+  %37 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
+  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %37, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr80)
   br label %end76
 
 elif78:                                           ; preds = %end42
-  %37 = icmp eq i32 %attr75, 2
-  br i1 %37, label %then81, label %end76
+  %38 = icmp eq i32 %attr75, 2
+  br i1 %38, label %then81, label %end76
 
 then81:                                           ; preds = %elif78
   %attr82 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
-  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  %39 = bitcast %String* %attr83 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %39)
+  %39 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
+  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %39, i32 0, i32 0
+  %40 = bitcast %String* %attr83 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %40)
   br label %end76
 
 end76:                                            ; preds = %then81, %elif78, %then77
@@ -26882,8 +26938,8 @@ end76:                                            ; preds = %then81, %elif78, %t
 
 loop:                                             ; preds = %end157, %end76
   %i85 = load i32, i32* %i, align 4
-  %40 = icmp sgt i32 %i85, 0
-  br i1 %40, label %then86, label %end84
+  %41 = icmp sgt i32 %i85, 0
+  br i1 %41, label %then86, label %end84
 
 then86:                                           ; preds = %loop
   store %Query zeroinitializer, %Query* %attr87, align 8
@@ -26903,210 +26959,210 @@ then86:                                           ; preds = %loop
   %attr96 = getelementptr inbounds %Query, %Query* %attr87, i32 0, i32 2
   store %String %copy95, %String* %attr96, align 8
   %i97 = load i32, i32* %i, align 4
-  %41 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.74, i32 0, i32 0), i32 %i97, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.75, i32 0, i32 0))
-  %42 = add i32 %41, 1
-  %43 = sext i32 %42 to i64
-  %44 = call i8* @malloc(i64 %43)
-  %45 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %44, i64 %43, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.74, i32 0, i32 0), i32 %i97, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.75, i32 0, i32 0))
+  %42 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.74, i32 0, i32 0), i32 %i97, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.75, i32 0, i32 0))
+  %43 = add i32 %42, 1
+  %44 = sext i32 %43 to i64
+  %45 = call i8* @malloc(i64 %44)
+  %46 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %45, i64 %44, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.74, i32 0, i32 0), i32 %i97, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.75, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy98, align 8
-  call void @"operator="(%String* %copy98, i8* %44)
+  call void @"operator="(%String* %copy98, i8* %45)
   %copy99 = load %String, %String* %copy98, align 8
   %attr100 = getelementptr inbounds %Query, %Query* %attr87, i32 0, i32 4
   store %String %copy99, %String* %attr100, align 8
   %attr101 = load %Query, %Query* %attr87, align 8
   store %Query %attr101, %Query* %q, align 8
-  call void @free(i8* %44)
+  call void @free(i8* %45)
   store %Query zeroinitializer, %Query* %copy102, align 8
   call void @"operator=.4"(%Query* %copy102, %Query* %q)
   %copy103 = load %Query, %Query* %copy102, align 8
-  %46 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %copy103)
+  %47 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %copy103)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value104, align 8
-  store %"Promise<Rows>" %46, %"Promise<Rows>"* %execute.value104, align 8
+  store %"Promise<Rows>" %47, %"Promise<Rows>"* %execute.value104, align 8
   %attr105 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 0
   %attr106 = load i32, i32* %attr105, align 4
-  %47 = icmp eq i32 %attr106, 2
-  br i1 %47, label %then108, label %elif109
+  %48 = icmp eq i32 %attr106, 2
+  br i1 %48, label %then108, label %elif109
 
 then108:                                          ; preds = %then86
   %attr110 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 1
-  %48 = bitcast [4 x i64]* %attr110 to %"Promise<Rows>.fail"*
+  %49 = bitcast [4 x i64]* %attr110 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_111, align 8
-  %attr112 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %48, i32 0, i32 0
+  %attr112 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %49, i32 0, i32 0
   store %String* %attr112, %String** %_111, align 8
   %attr113 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 0
   %attr114 = load i32, i32* %attr113, align 4
-  %49 = icmp eq i32 %attr114, 1
-  br i1 %49, label %then116, label %elif117
+  %50 = icmp eq i32 %attr114, 1
+  br i1 %50, label %then116, label %elif117
 
 elif109:                                          ; preds = %then86
-  %50 = icmp eq i32 %attr106, 0
-  br i1 %50, label %then131, label %elif132
+  %51 = icmp eq i32 %attr106, 0
+  br i1 %51, label %then131, label %elif132
 
 then116:                                          ; preds = %then108
   %attr118 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr118 to %"Promise<Rows>.ok"*
-  %attr119 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %51, i32 0, i32 0
+  %52 = bitcast [4 x i64]* %attr118 to %"Promise<Rows>.ok"*
+  %attr119 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %52, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr119)
   br label %end115
 
 elif117:                                          ; preds = %then108
-  %52 = icmp eq i32 %attr114, 2
-  br i1 %52, label %then120, label %end115
+  %53 = icmp eq i32 %attr114, 2
+  br i1 %53, label %then120, label %end115
 
 then120:                                          ; preds = %elif117
   %attr121 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 1
-  %53 = bitcast [4 x i64]* %attr121 to %"Promise<Rows>.fail"*
-  %attr122 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %53, i32 0, i32 0
-  %54 = bitcast %String* %attr122 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %54)
+  %54 = bitcast [4 x i64]* %attr121 to %"Promise<Rows>.fail"*
+  %attr122 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %54, i32 0, i32 0
+  %55 = bitcast %String* %attr122 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %55)
   br label %end115
 
 end115:                                           ; preds = %then120, %elif117, %then116
   %attr123 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 7
-  %55 = bitcast %String* %attr123 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %55)
-  %attr124 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
-  %56 = bitcast %String* %attr124 to %"Array<char>"*
+  %56 = bitcast %String* %attr123 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %56)
-  %attr125 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
-  %57 = bitcast %String* %attr125 to %"Array<char>"*
+  %attr124 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
+  %57 = bitcast %String* %attr124 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %57)
-  %attr126 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
-  %58 = bitcast %String* %attr126 to %"Array<char>"*
+  %attr125 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
+  %58 = bitcast %String* %attr125 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %58)
-  %attr127 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
-  %59 = bitcast %String* %attr127 to %"Array<char>"*
+  %attr126 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
+  %59 = bitcast %String* %attr126 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %59)
-  %attr128 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  %60 = bitcast %String* %attr128 to %"Array<char>"*
+  %attr127 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
+  %60 = bitcast %String* %attr127 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %60)
-  %attr129 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
-  %61 = bitcast %String* %attr129 to %"Array<char>"*
+  %attr128 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
+  %61 = bitcast %String* %attr128 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %61)
-  %attr130 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
-  %62 = bitcast %String* %attr130 to %"Array<char>"*
+  %attr129 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
+  %62 = bitcast %String* %attr129 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %62)
+  %attr130 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
+  %63 = bitcast %String* %attr130 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %63)
   call void @operator.clean.7(%"Array<String>"* @os.argv)
   ret i32 5
 
 then131:                                          ; preds = %elif109
   %attr133 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 0
   %attr134 = load i32, i32* %attr133, align 4
-  %63 = icmp eq i32 %attr134, 1
-  br i1 %63, label %then136, label %elif137
+  %64 = icmp eq i32 %attr134, 1
+  br i1 %64, label %then136, label %elif137
 
 elif132:                                          ; preds = %elif109
-  %64 = icmp eq i32 %attr106, 1
-  br i1 %64, label %then151, label %end107
+  %65 = icmp eq i32 %attr106, 1
+  br i1 %65, label %then151, label %end107
 
 then136:                                          ; preds = %then131
   %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 1
-  %65 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
-  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %65, i32 0, i32 0
+  %66 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
+  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %66, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr139)
   br label %end135
 
 elif137:                                          ; preds = %then131
-  %66 = icmp eq i32 %attr134, 2
-  br i1 %66, label %then140, label %end135
+  %67 = icmp eq i32 %attr134, 2
+  br i1 %67, label %then140, label %end135
 
 then140:                                          ; preds = %elif137
   %attr141 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 1
-  %67 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
-  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %67, i32 0, i32 0
-  %68 = bitcast %String* %attr142 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %68)
+  %68 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
+  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %68, i32 0, i32 0
+  %69 = bitcast %String* %attr142 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %69)
   br label %end135
 
 end135:                                           ; preds = %then140, %elif137, %then136
   %attr143 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 7
-  %69 = bitcast %String* %attr143 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %69)
-  %attr144 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
-  %70 = bitcast %String* %attr144 to %"Array<char>"*
+  %70 = bitcast %String* %attr143 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %70)
-  %attr145 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
-  %71 = bitcast %String* %attr145 to %"Array<char>"*
+  %attr144 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
+  %71 = bitcast %String* %attr144 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %71)
-  %attr146 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
-  %72 = bitcast %String* %attr146 to %"Array<char>"*
+  %attr145 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
+  %72 = bitcast %String* %attr145 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %72)
-  %attr147 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
-  %73 = bitcast %String* %attr147 to %"Array<char>"*
+  %attr146 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
+  %73 = bitcast %String* %attr146 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %73)
-  %attr148 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  %74 = bitcast %String* %attr148 to %"Array<char>"*
+  %attr147 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
+  %74 = bitcast %String* %attr147 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %74)
-  %attr149 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
-  %75 = bitcast %String* %attr149 to %"Array<char>"*
+  %attr148 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
+  %75 = bitcast %String* %attr148 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %75)
-  %attr150 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
-  %76 = bitcast %String* %attr150 to %"Array<char>"*
+  %attr149 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
+  %76 = bitcast %String* %attr149 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %76)
+  %attr150 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
+  %77 = bitcast %String* %attr150 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %77)
   call void @operator.clean.7(%"Array<String>"* @os.argv)
   ret i32 6
 
 then151:                                          ; preds = %elif132
   %attr152 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 1
-  %77 = bitcast [4 x i64]* %attr152 to %"Promise<Rows>.ok"*
+  %78 = bitcast [4 x i64]* %attr152 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_153, align 8
-  %attr154 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %77, i32 0, i32 0
+  %attr154 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %78, i32 0, i32 0
   store %"Array<Strings>"* %attr154, %"Array<Strings>"** %_153, align 8
   br label %end107
 
 end107:                                           ; preds = %then151, %elif132
   %attr155 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 0
   %attr156 = load i32, i32* %attr155, align 4
-  %78 = icmp eq i32 %attr156, 1
-  br i1 %78, label %then158, label %elif159
+  %79 = icmp eq i32 %attr156, 1
+  br i1 %79, label %then158, label %elif159
 
 then158:                                          ; preds = %end107
   %attr160 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 1
-  %79 = bitcast [4 x i64]* %attr160 to %"Promise<Rows>.ok"*
-  %attr161 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %79, i32 0, i32 0
+  %80 = bitcast [4 x i64]* %attr160 to %"Promise<Rows>.ok"*
+  %attr161 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %80, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr161)
   br label %end157
 
 elif159:                                          ; preds = %end107
-  %80 = icmp eq i32 %attr156, 2
-  br i1 %80, label %then162, label %end157
+  %81 = icmp eq i32 %attr156, 2
+  br i1 %81, label %then162, label %end157
 
 then162:                                          ; preds = %elif159
   %attr163 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value104, i32 0, i32 1
-  %81 = bitcast [4 x i64]* %attr163 to %"Promise<Rows>.fail"*
-  %attr164 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %81, i32 0, i32 0
-  %82 = bitcast %String* %attr164 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %82)
+  %82 = bitcast [4 x i64]* %attr163 to %"Promise<Rows>.fail"*
+  %attr164 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %82, i32 0, i32 0
+  %83 = bitcast %String* %attr164 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %83)
   br label %end157
 
 end157:                                           ; preds = %then162, %elif159, %then158
   %i165 = load i32, i32* %i, align 4
-  %83 = sub i32 %i165, 1
-  store i32 %83, i32* %i, align 4
+  %84 = sub i32 %i165, 1
+  store i32 %84, i32* %i, align 4
   %attr166 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 7
-  %84 = bitcast %String* %attr166 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %84)
-  %attr167 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
-  %85 = bitcast %String* %attr167 to %"Array<char>"*
+  %85 = bitcast %String* %attr166 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %85)
-  %attr168 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
-  %86 = bitcast %String* %attr168 to %"Array<char>"*
+  %attr167 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 6
+  %86 = bitcast %String* %attr167 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %86)
-  %attr169 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
-  %87 = bitcast %String* %attr169 to %"Array<char>"*
+  %attr168 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 5
+  %87 = bitcast %String* %attr168 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %87)
-  %attr170 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
-  %88 = bitcast %String* %attr170 to %"Array<char>"*
+  %attr169 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 4
+  %88 = bitcast %String* %attr169 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %88)
-  %attr171 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  %89 = bitcast %String* %attr171 to %"Array<char>"*
+  %attr170 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
+  %89 = bitcast %String* %attr170 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %89)
-  %attr172 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
-  %90 = bitcast %String* %attr172 to %"Array<char>"*
+  %attr171 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
+  %90 = bitcast %String* %attr171 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %90)
-  %attr173 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
-  %91 = bitcast %String* %attr173 to %"Array<char>"*
+  %attr172 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
+  %91 = bitcast %String* %attr172 to %"Array<char>"*
   call void @operator.clean(%"Array<char>"* %91)
+  %attr173 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
+  %92 = bitcast %String* %attr173 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %92)
   br label %loop
 
 end84:                                            ; preds = %loop
@@ -27132,46 +27188,46 @@ end84:                                            ; preds = %loop
   %attr186 = getelementptr inbounds %Query, %Query* %attr174, i32 0, i32 6
   store %String %copy185, %String* %attr186, align 8
   %attr187 = load %Query, %Query* %attr174, align 8
-  %92 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr187)
+  %93 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr187)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value188, align 8
-  store %"Promise<Rows>" %92, %"Promise<Rows>"* %execute.value188, align 8
+  store %"Promise<Rows>" %93, %"Promise<Rows>"* %execute.value188, align 8
   %attr189 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 0
   %attr190 = load i32, i32* %attr189, align 4
-  %93 = icmp eq i32 %attr190, 2
-  br i1 %93, label %then192, label %elif193
+  %94 = icmp eq i32 %attr190, 2
+  br i1 %94, label %then192, label %elif193
 
 then192:                                          ; preds = %end84
   %attr194 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %94 = bitcast [4 x i64]* %attr194 to %"Promise<Rows>.fail"*
+  %95 = bitcast [4 x i64]* %attr194 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_195, align 8
-  %attr196 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %94, i32 0, i32 0
+  %attr196 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %95, i32 0, i32 0
   store %String* %attr196, %String** %_195, align 8
   %attr197 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 0
   %attr198 = load i32, i32* %attr197, align 4
-  %95 = icmp eq i32 %attr198, 1
-  br i1 %95, label %then200, label %elif201
+  %96 = icmp eq i32 %attr198, 1
+  br i1 %96, label %then200, label %elif201
 
 elif193:                                          ; preds = %end84
-  %96 = icmp eq i32 %attr190, 0
-  br i1 %96, label %then207, label %elif208
+  %97 = icmp eq i32 %attr190, 0
+  br i1 %97, label %then207, label %elif208
 
 then200:                                          ; preds = %then192
   %attr202 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %97 = bitcast [4 x i64]* %attr202 to %"Promise<Rows>.ok"*
-  %attr203 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %97, i32 0, i32 0
+  %98 = bitcast [4 x i64]* %attr202 to %"Promise<Rows>.ok"*
+  %attr203 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %98, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr203)
   br label %end199
 
 elif201:                                          ; preds = %then192
-  %98 = icmp eq i32 %attr198, 2
-  br i1 %98, label %then204, label %end199
+  %99 = icmp eq i32 %attr198, 2
+  br i1 %99, label %then204, label %end199
 
 then204:                                          ; preds = %elif201
   %attr205 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %99 = bitcast [4 x i64]* %attr205 to %"Promise<Rows>.fail"*
-  %attr206 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %99, i32 0, i32 0
-  %100 = bitcast %String* %attr206 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %100)
+  %100 = bitcast [4 x i64]* %attr205 to %"Promise<Rows>.fail"*
+  %attr206 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %100, i32 0, i32 0
+  %101 = bitcast %String* %attr206 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %101)
   br label %end199
 
 end199:                                           ; preds = %then204, %elif201, %then200
@@ -27181,30 +27237,30 @@ end199:                                           ; preds = %then204, %elif201, 
 then207:                                          ; preds = %elif193
   %attr209 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 0
   %attr210 = load i32, i32* %attr209, align 4
-  %101 = icmp eq i32 %attr210, 1
-  br i1 %101, label %then212, label %elif213
+  %102 = icmp eq i32 %attr210, 1
+  br i1 %102, label %then212, label %elif213
 
 elif208:                                          ; preds = %elif193
-  %102 = icmp eq i32 %attr190, 1
-  br i1 %102, label %then219, label %end191
+  %103 = icmp eq i32 %attr190, 1
+  br i1 %103, label %then219, label %end191
 
 then212:                                          ; preds = %then207
   %attr214 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %103 = bitcast [4 x i64]* %attr214 to %"Promise<Rows>.ok"*
-  %attr215 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %103, i32 0, i32 0
+  %104 = bitcast [4 x i64]* %attr214 to %"Promise<Rows>.ok"*
+  %attr215 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %104, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr215)
   br label %end211
 
 elif213:                                          ; preds = %then207
-  %104 = icmp eq i32 %attr210, 2
-  br i1 %104, label %then216, label %end211
+  %105 = icmp eq i32 %attr210, 2
+  br i1 %105, label %then216, label %end211
 
 then216:                                          ; preds = %elif213
   %attr217 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %105 = bitcast [4 x i64]* %attr217 to %"Promise<Rows>.fail"*
-  %attr218 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %105, i32 0, i32 0
-  %106 = bitcast %String* %attr218 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %106)
+  %106 = bitcast [4 x i64]* %attr217 to %"Promise<Rows>.fail"*
+  %attr218 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %106, i32 0, i32 0
+  %107 = bitcast %String* %attr218 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %107)
   br label %end211
 
 end211:                                           ; preds = %then216, %elif213, %then212
@@ -27213,38 +27269,38 @@ end211:                                           ; preds = %then216, %elif213, 
 
 then219:                                          ; preds = %elif208
   %attr220 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %107 = bitcast [4 x i64]* %attr220 to %"Promise<Rows>.ok"*
+  %108 = bitcast [4 x i64]* %attr220 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
-  %attr221 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %107, i32 0, i32 0
+  %attr221 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %108, i32 0, i32 0
   store %"Array<Strings>"* %attr221, %"Array<Strings>"** %rows, align 8
   %rows223 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %108 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows223)
-  %109 = icmp ne i32 %108, 50
-  br i1 %109, label %then224, label %end222
+  %109 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows223)
+  %110 = icmp ne i32 %109, 50
+  br i1 %110, label %then224, label %end222
 
 then224:                                          ; preds = %then219
   %attr225 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 0
   %attr226 = load i32, i32* %attr225, align 4
-  %110 = icmp eq i32 %attr226, 1
-  br i1 %110, label %then228, label %elif229
+  %111 = icmp eq i32 %attr226, 1
+  br i1 %111, label %then228, label %elif229
 
 then228:                                          ; preds = %then224
   %attr230 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %111 = bitcast [4 x i64]* %attr230 to %"Promise<Rows>.ok"*
-  %attr231 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %111, i32 0, i32 0
+  %112 = bitcast [4 x i64]* %attr230 to %"Promise<Rows>.ok"*
+  %attr231 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %112, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr231)
   br label %end227
 
 elif229:                                          ; preds = %then224
-  %112 = icmp eq i32 %attr226, 2
-  br i1 %112, label %then232, label %end227
+  %113 = icmp eq i32 %attr226, 2
+  br i1 %113, label %then232, label %end227
 
 then232:                                          ; preds = %elif229
   %attr233 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %113 = bitcast [4 x i64]* %attr233 to %"Promise<Rows>.fail"*
-  %attr234 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %113, i32 0, i32 0
-  %114 = bitcast %String* %attr234 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %114)
+  %114 = bitcast [4 x i64]* %attr233 to %"Promise<Rows>.fail"*
+  %attr234 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %114, i32 0, i32 0
+  %115 = bitcast %String* %attr234 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %115)
   br label %end227
 
 end227:                                           ; preds = %then232, %elif229, %then228
@@ -27257,68 +27313,68 @@ end222:                                           ; preds = %then219
 
 loop235:                                          ; preds = %end242, %end222
   %i237 = load i32, i32* %i, align 4
-  %115 = icmp slt i32 %i237, 50
-  br i1 %115, label %then238, label %end236
+  %116 = icmp slt i32 %i237, 50
+  br i1 %116, label %then238, label %end236
 
 then238:                                          ; preds = %loop235
   %i239 = load i32, i32* %i, align 4
-  %116 = add i32 %i239, 1
-  %117 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.80, i32 0, i32 0), i32 %116, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0))
-  %118 = add i32 %117, 1
-  %119 = sext i32 %118 to i64
-  %120 = call i8* @malloc(i64 %119)
-  %121 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %120, i64 %119, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.80, i32 0, i32 0), i32 %116, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0))
+  %117 = add i32 %i239, 1
+  %118 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.80, i32 0, i32 0), i32 %117, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0))
+  %119 = add i32 %118, 1
+  %120 = sext i32 %119 to i64
+  %121 = call i8* @malloc(i64 %120)
+  %122 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %121, i64 %120, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.80, i32 0, i32 0), i32 %117, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.81, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy240, align 8
-  call void @"operator="(%String* %copy240, i8* %120)
+  call void @"operator="(%String* %copy240, i8* %121)
   %copy241 = load %String, %String* %copy240, align 8
   store %String %copy241, %String* %want, align 8
-  call void @free(i8* %120)
+  call void @free(i8* %121)
   %rows243 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
   %i244 = load i32, i32* %i, align 4
-  %122 = call %"Array<String>"* @"operator[].9"(%"Array<Strings>"* %rows243, i32 %i244)
-  %123 = load %"Array<String>", %"Array<String>"* %122, align 8
-  %124 = call %String* @"operator[].6"(%"Array<String>"* %122, i32 0)
-  %125 = load %String, %String* %124, align 8
-  %126 = call i1 @"operator!="(%String* %124, %String* %want)
-  br i1 %126, label %then245, label %end242
+  %123 = call %"Array<String>"* @"operator[].9"(%"Array<Strings>"* %rows243, i32 %i244)
+  %124 = load %"Array<String>", %"Array<String>"* %123, align 8
+  %125 = call %String* @"operator[].6"(%"Array<String>"* %123, i32 0)
+  %126 = load %String, %String* %125, align 8
+  %127 = call i1 @"operator!="(%String* %125, %String* %want)
+  br i1 %127, label %then245, label %end242
 
 then245:                                          ; preds = %then238
   %attr246 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 0
   %attr247 = load i32, i32* %attr246, align 4
-  %127 = icmp eq i32 %attr247, 1
-  br i1 %127, label %then249, label %elif250
+  %128 = icmp eq i32 %attr247, 1
+  br i1 %128, label %then249, label %elif250
 
 then249:                                          ; preds = %then245
   %attr251 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %128 = bitcast [4 x i64]* %attr251 to %"Promise<Rows>.ok"*
-  %attr252 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %128, i32 0, i32 0
+  %129 = bitcast [4 x i64]* %attr251 to %"Promise<Rows>.ok"*
+  %attr252 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %129, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr252)
   br label %end248
 
 elif250:                                          ; preds = %then245
-  %129 = icmp eq i32 %attr247, 2
-  br i1 %129, label %then253, label %end248
+  %130 = icmp eq i32 %attr247, 2
+  br i1 %130, label %then253, label %end248
 
 then253:                                          ; preds = %elif250
   %attr254 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %130 = bitcast [4 x i64]* %attr254 to %"Promise<Rows>.fail"*
-  %attr255 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %130, i32 0, i32 0
-  %131 = bitcast %String* %attr255 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %131)
+  %131 = bitcast [4 x i64]* %attr254 to %"Promise<Rows>.fail"*
+  %attr255 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %131, i32 0, i32 0
+  %132 = bitcast %String* %attr255 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %132)
   br label %end248
 
 end248:                                           ; preds = %then253, %elif250, %then249
-  %132 = bitcast %String* %want to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %132)
+  %133 = bitcast %String* %want to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %133)
   call void @operator.clean.7(%"Array<String>"* @os.argv)
   ret i32 10
 
 end242:                                           ; preds = %then238
   %i256 = load i32, i32* %i, align 4
-  %133 = add i32 %i256, 1
-  store i32 %133, i32* %i, align 4
-  %134 = bitcast %String* %want to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %134)
+  %134 = add i32 %i256, 1
+  store i32 %134, i32* %i, align 4
+  %135 = bitcast %String* %want to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %135)
   br label %loop235
 
 end236:                                           ; preds = %loop235
@@ -27327,43 +27383,43 @@ end236:                                           ; preds = %loop235
 end191:                                           ; preds = %end236, %elif208
   %attr257 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 0
   %attr258 = load i32, i32* %attr257, align 4
-  %135 = icmp eq i32 %attr258, 1
-  br i1 %135, label %then260, label %elif261
+  %136 = icmp eq i32 %attr258, 1
+  br i1 %136, label %then260, label %elif261
 
 then260:                                          ; preds = %end191
   %attr262 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %136 = bitcast [4 x i64]* %attr262 to %"Promise<Rows>.ok"*
-  %attr263 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %136, i32 0, i32 0
+  %137 = bitcast [4 x i64]* %attr262 to %"Promise<Rows>.ok"*
+  %attr263 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %137, i32 0, i32 0
   call void @operator.clean.10(%"Array<Strings>"* %attr263)
   br label %end259
 
 elif261:                                          ; preds = %end191
-  %137 = icmp eq i32 %attr258, 2
-  br i1 %137, label %then264, label %end259
+  %138 = icmp eq i32 %attr258, 2
+  br i1 %138, label %then264, label %end259
 
 then264:                                          ; preds = %elif261
   %attr265 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value188, i32 0, i32 1
-  %138 = bitcast [4 x i64]* %attr265 to %"Promise<Rows>.fail"*
-  %attr266 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %138, i32 0, i32 0
-  %139 = bitcast %String* %attr266 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %139)
+  %139 = bitcast [4 x i64]* %attr265 to %"Promise<Rows>.fail"*
+  %attr266 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %139, i32 0, i32 0
+  %140 = bitcast %String* %attr266 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %140)
   br label %end259
 
 end259:                                           ; preds = %then264, %elif261, %then260
-  %140 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
+  %141 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %shutdown.value, align 8
-  store %"Promise<i32>" %140, %"Promise<i32>"* %shutdown.value, align 8
+  store %"Promise<i32>" %141, %"Promise<i32>"* %shutdown.value, align 8
   %attr267 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 0
   %attr268 = load i32, i32* %attr267, align 4
-  %141 = icmp eq i32 %attr268, 2
-  br i1 %141, label %then270, label %end269
+  %142 = icmp eq i32 %attr268, 2
+  br i1 %142, label %then270, label %end269
 
 then270:                                          ; preds = %end259
   %attr271 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 1
-  %142 = bitcast [4 x i64]* %attr271 to %"Promise<i32>.fail"*
-  %attr272 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %142, i32 0, i32 0
-  %143 = bitcast %String* %attr272 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %143)
+  %143 = bitcast [4 x i64]* %attr271 to %"Promise<i32>.fail"*
+  %attr272 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %143, i32 0, i32 0
+  %144 = bitcast %String* %attr272 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %144)
   br label %end269
 
 end269:                                           ; preds = %then270, %end259
@@ -29041,6 +29097,8 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @sqlite.OK = global i32 0
 @sqlite.ROW = global i32 0
@@ -31669,46 +31727,51 @@ entry:
   %shutdown.value = alloca %"Promise<i32>", align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
   store i32 0, i32* @sqlite.OK, align 4
   store i32 100, i32* @sqlite.ROW, align 4
   store i32 101, i32* @sqlite.DONE, align 4
-  %3 = call %Db @Db.create(i32 0)
-  store %Db %3, %Db* %db, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
+  %4 = call %Db @Db.create(i32 0)
+  store %Db %4, %Db* %db, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.66, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %4 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
+  %5 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %connect.value, align 8
-  store %"Promise<i32>" %4, %"Promise<i32>"* %connect.value, align 8
+  store %"Promise<i32>" %5, %"Promise<i32>"* %connect.value, align 8
   %attr = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
-  %5 = icmp eq i32 %attr2, 2
-  br i1 %5, label %then, label %elif
+  %6 = icmp eq i32 %attr2, 2
+  br i1 %6, label %then, label %elif
 
 then:                                             ; preds = %entry
   %attr3 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %6 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
+  %7 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
   store %String* null, %String** %_, align 8
-  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %6, i32 0, i32 0
+  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %7, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
   %attr5 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
-  %7 = icmp eq i32 %attr6, 2
-  br i1 %7, label %then8, label %end7
+  %8 = icmp eq i32 %attr6, 2
+  br i1 %8, label %then8, label %end7
 
 elif:                                             ; preds = %entry
-  %8 = icmp eq i32 %attr2, 0
-  br i1 %8, label %then11, label %elif12
+  %9 = icmp eq i32 %attr2, 0
+  br i1 %9, label %then11, label %elif12
 
 then8:                                            ; preds = %then
   %attr9 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %9 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
-  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %9, i32 0, i32 0
-  %10 = bitcast %String* %attr10 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %10)
+  %10 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
+  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %10, i32 0, i32 0
+  %11 = bitcast %String* %attr10 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %11)
   br label %end7
 
 end7:                                             ; preds = %then8, %then
@@ -31718,19 +31781,19 @@ end7:                                             ; preds = %then8, %then
 then11:                                           ; preds = %elif
   %attr13 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr14 = load i32, i32* %attr13, align 4
-  %11 = icmp eq i32 %attr14, 2
-  br i1 %11, label %then16, label %end15
+  %12 = icmp eq i32 %attr14, 2
+  br i1 %12, label %then16, label %end15
 
 elif12:                                           ; preds = %elif
-  %12 = icmp eq i32 %attr2, 1
-  br i1 %12, label %then19, label %end
+  %13 = icmp eq i32 %attr2, 1
+  br i1 %13, label %then19, label %end
 
 then16:                                           ; preds = %then11
   %attr17 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %13 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
-  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %13, i32 0, i32 0
-  %14 = bitcast %String* %attr18 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %14)
+  %14 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
+  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %14, i32 0, i32 0
+  %15 = bitcast %String* %attr18 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %15)
   br label %end15
 
 end15:                                            ; preds = %then16, %then11
@@ -31739,24 +31802,24 @@ end15:                                            ; preds = %then16, %then11
 
 then19:                                           ; preds = %elif12
   %attr20 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
+  %16 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
   store i32* null, i32** %_21, align 8
-  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %15, i32 0, i32 0
+  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %16, i32 0, i32 0
   store i32* %attr22, i32** %_21, align 8
   br label %end
 
 end:                                              ; preds = %then19, %elif12
   %attr23 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr24 = load i32, i32* %attr23, align 4
-  %16 = icmp eq i32 %attr24, 2
-  br i1 %16, label %then26, label %end25
+  %17 = icmp eq i32 %attr24, 2
+  br i1 %17, label %then26, label %end25
 
 then26:                                           ; preds = %end
   %attr27 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %17 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
-  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %17, i32 0, i32 0
-  %18 = bitcast %String* %attr28 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %18)
+  %18 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
+  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %18, i32 0, i32 0
+  %19 = bitcast %String* %attr28 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %19)
   br label %end25
 
 end25:                                            ; preds = %then26, %end
@@ -31777,46 +31840,46 @@ end25:                                            ; preds = %then26, %end
   %attr38 = getelementptr inbounds %Query, %Query* %attr29, i32 0, i32 7
   store %String %copy37, %String* %attr38, align 8
   %attr39 = load %Query, %Query* %attr29, align 8
-  %19 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
+  %20 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value, align 8
-  store %"Promise<Rows>" %19, %"Promise<Rows>"* %execute.value, align 8
+  store %"Promise<Rows>" %20, %"Promise<Rows>"* %execute.value, align 8
   %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr41 = load i32, i32* %attr40, align 4
-  %20 = icmp eq i32 %attr41, 2
-  br i1 %20, label %then43, label %elif44
+  %21 = icmp eq i32 %attr41, 2
+  br i1 %21, label %then43, label %elif44
 
 then43:                                           ; preds = %end25
   %attr45 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
+  %22 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_46, align 8
-  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %22, i32 0, i32 0
   store %String* %attr47, %String** %_46, align 8
   %attr48 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr49 = load i32, i32* %attr48, align 4
-  %22 = icmp eq i32 %attr49, 1
-  br i1 %22, label %then51, label %elif52
+  %23 = icmp eq i32 %attr49, 1
+  br i1 %23, label %then51, label %elif52
 
 elif44:                                           ; preds = %end25
-  %23 = icmp eq i32 %attr41, 0
-  br i1 %23, label %then58, label %elif59
+  %24 = icmp eq i32 %attr41, 0
+  br i1 %24, label %then58, label %elif59
 
 then51:                                           ; preds = %then43
   %attr53 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %24 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
-  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %24, i32 0, i32 0
+  %25 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
+  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr54)
   br label %end50
 
 elif52:                                           ; preds = %then43
-  %25 = icmp eq i32 %attr49, 2
-  br i1 %25, label %then55, label %end50
+  %26 = icmp eq i32 %attr49, 2
+  br i1 %26, label %then55, label %end50
 
 then55:                                           ; preds = %elif52
   %attr56 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %26 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
-  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %26, i32 0, i32 0
-  %27 = bitcast %String* %attr57 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %27)
+  %27 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
+  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %28 = bitcast %String* %attr57 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %28)
   br label %end50
 
 end50:                                            ; preds = %then55, %elif52, %then51
@@ -31826,30 +31889,30 @@ end50:                                            ; preds = %then55, %elif52, %t
 then58:                                           ; preds = %elif44
   %attr60 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr61 = load i32, i32* %attr60, align 4
-  %28 = icmp eq i32 %attr61, 1
-  br i1 %28, label %then63, label %elif64
+  %29 = icmp eq i32 %attr61, 1
+  br i1 %29, label %then63, label %elif64
 
 elif59:                                           ; preds = %elif44
-  %29 = icmp eq i32 %attr41, 1
-  br i1 %29, label %then70, label %end42
+  %30 = icmp eq i32 %attr41, 1
+  br i1 %30, label %then70, label %end42
 
 then63:                                           ; preds = %then58
   %attr65 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %30 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
-  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %30, i32 0, i32 0
+  %31 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
+  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %31, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr66)
   br label %end62
 
 elif64:                                           ; preds = %then58
-  %31 = icmp eq i32 %attr61, 2
-  br i1 %31, label %then67, label %end62
+  %32 = icmp eq i32 %attr61, 2
+  br i1 %32, label %then67, label %end62
 
 then67:                                           ; preds = %elif64
   %attr68 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %32 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
-  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %32, i32 0, i32 0
-  %33 = bitcast %String* %attr69 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %33)
+  %33 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
+  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %33, i32 0, i32 0
+  %34 = bitcast %String* %attr69 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %34)
   br label %end62
 
 end62:                                            ; preds = %then67, %elif64, %then63
@@ -31858,35 +31921,35 @@ end62:                                            ; preds = %then67, %elif64, %t
 
 then70:                                           ; preds = %elif59
   %attr71 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %34 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
+  %35 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_72, align 8
-  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %34, i32 0, i32 0
+  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %35, i32 0, i32 0
   store %"Array<Strings>"* %attr73, %"Array<Strings>"** %_72, align 8
   br label %end42
 
 end42:                                            ; preds = %then70, %elif59
   %attr74 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr75 = load i32, i32* %attr74, align 4
-  %35 = icmp eq i32 %attr75, 1
-  br i1 %35, label %then77, label %elif78
+  %36 = icmp eq i32 %attr75, 1
+  br i1 %36, label %then77, label %elif78
 
 then77:                                           ; preds = %end42
   %attr79 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %36 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
-  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %36, i32 0, i32 0
+  %37 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
+  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %37, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr80)
   br label %end76
 
 elif78:                                           ; preds = %end42
-  %37 = icmp eq i32 %attr75, 2
-  br i1 %37, label %then81, label %end76
+  %38 = icmp eq i32 %attr75, 2
+  br i1 %38, label %then81, label %end76
 
 then81:                                           ; preds = %elif78
   %attr82 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
-  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  %39 = bitcast %String* %attr83 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %39)
+  %39 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
+  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %39, i32 0, i32 0
+  %40 = bitcast %String* %attr83 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %40)
   br label %end76
 
 end76:                                            ; preds = %then81, %elif78, %then77
@@ -31912,46 +31975,46 @@ end76:                                            ; preds = %then81, %elif78, %t
   %attr96 = getelementptr inbounds %Query, %Query* %attr84, i32 0, i32 4
   store %String %copy95, %String* %attr96, align 8
   %attr97 = load %Query, %Query* %attr84, align 8
-  %40 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
+  %41 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value98, align 8
-  store %"Promise<Rows>" %40, %"Promise<Rows>"* %execute.value98, align 8
+  store %"Promise<Rows>" %41, %"Promise<Rows>"* %execute.value98, align 8
   %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr100 = load i32, i32* %attr99, align 4
-  %41 = icmp eq i32 %attr100, 2
-  br i1 %41, label %then102, label %elif103
+  %42 = icmp eq i32 %attr100, 2
+  br i1 %42, label %then102, label %elif103
 
 then102:                                          ; preds = %end76
   %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %42 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
+  %43 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_105, align 8
-  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %42, i32 0, i32 0
+  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
   store %String* %attr106, %String** %_105, align 8
   %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr108 = load i32, i32* %attr107, align 4
-  %43 = icmp eq i32 %attr108, 1
-  br i1 %43, label %then110, label %elif111
+  %44 = icmp eq i32 %attr108, 1
+  br i1 %44, label %then110, label %elif111
 
 elif103:                                          ; preds = %end76
-  %44 = icmp eq i32 %attr100, 0
-  br i1 %44, label %then117, label %elif118
+  %45 = icmp eq i32 %attr100, 0
+  br i1 %45, label %then117, label %elif118
 
 then110:                                          ; preds = %then102
   %attr112 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %45 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
-  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %45, i32 0, i32 0
+  %46 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
+  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %46, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr113)
   br label %end109
 
 elif111:                                          ; preds = %then102
-  %46 = icmp eq i32 %attr108, 2
-  br i1 %46, label %then114, label %end109
+  %47 = icmp eq i32 %attr108, 2
+  br i1 %47, label %then114, label %end109
 
 then114:                                          ; preds = %elif111
   %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %47 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
-  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %47, i32 0, i32 0
-  %48 = bitcast %String* %attr116 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %48)
+  %48 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
+  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %48, i32 0, i32 0
+  %49 = bitcast %String* %attr116 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %49)
   br label %end109
 
 end109:                                           ; preds = %then114, %elif111, %then110
@@ -31961,30 +32024,30 @@ end109:                                           ; preds = %then114, %elif111, 
 then117:                                          ; preds = %elif103
   %attr119 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr120 = load i32, i32* %attr119, align 4
-  %49 = icmp eq i32 %attr120, 1
-  br i1 %49, label %then122, label %elif123
+  %50 = icmp eq i32 %attr120, 1
+  br i1 %50, label %then122, label %elif123
 
 elif118:                                          ; preds = %elif103
-  %50 = icmp eq i32 %attr100, 1
-  br i1 %50, label %then129, label %end101
+  %51 = icmp eq i32 %attr100, 1
+  br i1 %51, label %then129, label %end101
 
 then122:                                          ; preds = %then117
   %attr124 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
-  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %51, i32 0, i32 0
+  %52 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
+  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %52, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr125)
   br label %end121
 
 elif123:                                          ; preds = %then117
-  %52 = icmp eq i32 %attr120, 2
-  br i1 %52, label %then126, label %end121
+  %53 = icmp eq i32 %attr120, 2
+  br i1 %53, label %then126, label %end121
 
 then126:                                          ; preds = %elif123
   %attr127 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %53 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
-  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %53, i32 0, i32 0
-  %54 = bitcast %String* %attr128 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %54)
+  %54 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
+  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %54, i32 0, i32 0
+  %55 = bitcast %String* %attr128 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %55)
   br label %end121
 
 end121:                                           ; preds = %then126, %elif123, %then122
@@ -31993,35 +32056,35 @@ end121:                                           ; preds = %then126, %elif123, 
 
 then129:                                          ; preds = %elif118
   %attr130 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %55 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
+  %56 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_131, align 8
-  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %55, i32 0, i32 0
+  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
   store %"Array<Strings>"* %attr132, %"Array<Strings>"** %_131, align 8
   br label %end101
 
 end101:                                           ; preds = %then129, %elif118
   %attr133 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr134 = load i32, i32* %attr133, align 4
-  %56 = icmp eq i32 %attr134, 1
-  br i1 %56, label %then136, label %elif137
+  %57 = icmp eq i32 %attr134, 1
+  br i1 %57, label %then136, label %elif137
 
 then136:                                          ; preds = %end101
   %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %57 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
-  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %57, i32 0, i32 0
+  %58 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
+  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %58, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr139)
   br label %end135
 
 elif137:                                          ; preds = %end101
-  %58 = icmp eq i32 %attr134, 2
-  br i1 %58, label %then140, label %end135
+  %59 = icmp eq i32 %attr134, 2
+  br i1 %59, label %then140, label %end135
 
 then140:                                          ; preds = %elif137
   %attr141 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %59 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
-  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %59, i32 0, i32 0
-  %60 = bitcast %String* %attr142 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %60)
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
+  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %60, i32 0, i32 0
+  %61 = bitcast %String* %attr142 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %61)
   br label %end135
 
 end135:                                           ; preds = %then140, %elif137, %then136
@@ -32052,46 +32115,46 @@ end135:                                           ; preds = %then140, %elif137, 
   %attr158 = getelementptr inbounds %Query, %Query* %attr143, i32 0, i32 6
   store %String %copy157, %String* %attr158, align 8
   %attr159 = load %Query, %Query* %attr143, align 8
-  %61 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr159)
+  %62 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr159)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value160, align 8
-  store %"Promise<Rows>" %61, %"Promise<Rows>"* %execute.value160, align 8
+  store %"Promise<Rows>" %62, %"Promise<Rows>"* %execute.value160, align 8
   %attr161 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 0
   %attr162 = load i32, i32* %attr161, align 4
-  %62 = icmp eq i32 %attr162, 2
-  br i1 %62, label %then164, label %elif165
+  %63 = icmp eq i32 %attr162, 2
+  br i1 %63, label %then164, label %elif165
 
 then164:                                          ; preds = %end135
   %attr166 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %63 = bitcast [4 x i64]* %attr166 to %"Promise<Rows>.fail"*
+  %64 = bitcast [4 x i64]* %attr166 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_167, align 8
-  %attr168 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %63, i32 0, i32 0
+  %attr168 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %64, i32 0, i32 0
   store %String* %attr168, %String** %_167, align 8
   %attr169 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 0
   %attr170 = load i32, i32* %attr169, align 4
-  %64 = icmp eq i32 %attr170, 1
-  br i1 %64, label %then172, label %elif173
+  %65 = icmp eq i32 %attr170, 1
+  br i1 %65, label %then172, label %elif173
 
 elif165:                                          ; preds = %end135
-  %65 = icmp eq i32 %attr162, 0
-  br i1 %65, label %then179, label %elif180
+  %66 = icmp eq i32 %attr162, 0
+  br i1 %66, label %then179, label %elif180
 
 then172:                                          ; preds = %then164
   %attr174 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %66 = bitcast [4 x i64]* %attr174 to %"Promise<Rows>.ok"*
-  %attr175 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %66, i32 0, i32 0
+  %67 = bitcast [4 x i64]* %attr174 to %"Promise<Rows>.ok"*
+  %attr175 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %67, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr175)
   br label %end171
 
 elif173:                                          ; preds = %then164
-  %67 = icmp eq i32 %attr170, 2
-  br i1 %67, label %then176, label %end171
+  %68 = icmp eq i32 %attr170, 2
+  br i1 %68, label %then176, label %end171
 
 then176:                                          ; preds = %elif173
   %attr177 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %68 = bitcast [4 x i64]* %attr177 to %"Promise<Rows>.fail"*
-  %attr178 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %68, i32 0, i32 0
-  %69 = bitcast %String* %attr178 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %69)
+  %69 = bitcast [4 x i64]* %attr177 to %"Promise<Rows>.fail"*
+  %attr178 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %69, i32 0, i32 0
+  %70 = bitcast %String* %attr178 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %70)
   br label %end171
 
 end171:                                           ; preds = %then176, %elif173, %then172
@@ -32101,30 +32164,30 @@ end171:                                           ; preds = %then176, %elif173, 
 then179:                                          ; preds = %elif165
   %attr181 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 0
   %attr182 = load i32, i32* %attr181, align 4
-  %70 = icmp eq i32 %attr182, 1
-  br i1 %70, label %then184, label %elif185
+  %71 = icmp eq i32 %attr182, 1
+  br i1 %71, label %then184, label %elif185
 
 elif180:                                          ; preds = %elif165
-  %71 = icmp eq i32 %attr162, 1
-  br i1 %71, label %then191, label %end163
+  %72 = icmp eq i32 %attr162, 1
+  br i1 %72, label %then191, label %end163
 
 then184:                                          ; preds = %then179
   %attr186 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %72 = bitcast [4 x i64]* %attr186 to %"Promise<Rows>.ok"*
-  %attr187 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %72, i32 0, i32 0
+  %73 = bitcast [4 x i64]* %attr186 to %"Promise<Rows>.ok"*
+  %attr187 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %73, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr187)
   br label %end183
 
 elif185:                                          ; preds = %then179
-  %73 = icmp eq i32 %attr182, 2
-  br i1 %73, label %then188, label %end183
+  %74 = icmp eq i32 %attr182, 2
+  br i1 %74, label %then188, label %end183
 
 then188:                                          ; preds = %elif185
   %attr189 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %74 = bitcast [4 x i64]* %attr189 to %"Promise<Rows>.fail"*
-  %attr190 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %74, i32 0, i32 0
-  %75 = bitcast %String* %attr190 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %75)
+  %75 = bitcast [4 x i64]* %attr189 to %"Promise<Rows>.fail"*
+  %attr190 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %75, i32 0, i32 0
+  %76 = bitcast %String* %attr190 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %76)
   br label %end183
 
 end183:                                           ; preds = %then188, %elif185, %then184
@@ -32133,47 +32196,47 @@ end183:                                           ; preds = %then188, %elif185, 
 
 then191:                                          ; preds = %elif180
   %attr192 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %76 = bitcast [4 x i64]* %attr192 to %"Promise<Rows>.ok"*
+  %77 = bitcast [4 x i64]* %attr192 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
-  %attr193 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %76, i32 0, i32 0
+  %attr193 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %77, i32 0, i32 0
   store %"Array<Strings>"* %attr193, %"Array<Strings>"** %rows, align 8
   %rows194 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %77 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows194)
-  %78 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.79, i32 0, i32 0), i32 %77, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.80, i32 0, i32 0))
-  %79 = add i32 %78, 1
-  %80 = sext i32 %79 to i64
-  %81 = call i8* @malloc(i64 %80)
-  %82 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %81, i64 %80, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.79, i32 0, i32 0), i32 %77, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.80, i32 0, i32 0))
-  call void @io.out(i8* %81)
-  call void @free(i8* %81)
+  %78 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows194)
+  %79 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.79, i32 0, i32 0), i32 %78, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.80, i32 0, i32 0))
+  %80 = add i32 %79, 1
+  %81 = sext i32 %80 to i64
+  %82 = call i8* @malloc(i64 %81)
+  %83 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %82, i64 %81, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.79, i32 0, i32 0), i32 %78, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.80, i32 0, i32 0))
+  call void @io.out(i8* %82)
+  call void @free(i8* %82)
   %rows196 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %83 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows196)
-  %84 = icmp ne i32 %83, 2
-  br i1 %84, label %then197, label %end195
+  %84 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows196)
+  %85 = icmp ne i32 %84, 2
+  br i1 %85, label %then197, label %end195
 
 then197:                                          ; preds = %then191
   %attr198 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 0
   %attr199 = load i32, i32* %attr198, align 4
-  %85 = icmp eq i32 %attr199, 1
-  br i1 %85, label %then201, label %elif202
+  %86 = icmp eq i32 %attr199, 1
+  br i1 %86, label %then201, label %elif202
 
 then201:                                          ; preds = %then197
   %attr203 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %86 = bitcast [4 x i64]* %attr203 to %"Promise<Rows>.ok"*
-  %attr204 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %86, i32 0, i32 0
+  %87 = bitcast [4 x i64]* %attr203 to %"Promise<Rows>.ok"*
+  %attr204 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %87, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr204)
   br label %end200
 
 elif202:                                          ; preds = %then197
-  %87 = icmp eq i32 %attr199, 2
-  br i1 %87, label %then205, label %end200
+  %88 = icmp eq i32 %attr199, 2
+  br i1 %88, label %then205, label %end200
 
 then205:                                          ; preds = %elif202
   %attr206 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %88 = bitcast [4 x i64]* %attr206 to %"Promise<Rows>.fail"*
-  %attr207 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %88, i32 0, i32 0
-  %89 = bitcast %String* %attr207 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %89)
+  %89 = bitcast [4 x i64]* %attr206 to %"Promise<Rows>.fail"*
+  %attr207 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %89, i32 0, i32 0
+  %90 = bitcast %String* %attr207 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %90)
   br label %end200
 
 end200:                                           ; preds = %then205, %elif202, %then201
@@ -32182,41 +32245,41 @@ end200:                                           ; preds = %then205, %elif202, 
 
 end195:                                           ; preds = %then191
   %rows209 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %90 = call %"Array<String>"* @"operator[].8"(%"Array<Strings>"* %rows209, i32 0)
-  %91 = load %"Array<String>", %"Array<String>"* %90, align 8
-  %92 = call %String* @"operator[].5"(%"Array<String>"* %90, i32 0)
-  %93 = load %String, %String* %92, align 8
-  %94 = call %String @String.create(i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.81, i32 0, i32 0))
+  %91 = call %"Array<String>"* @"operator[].8"(%"Array<Strings>"* %rows209, i32 0)
+  %92 = load %"Array<String>", %"Array<String>"* %91, align 8
+  %93 = call %String* @"operator[].5"(%"Array<String>"* %91, i32 0)
+  %94 = load %String, %String* %93, align 8
+  %95 = call %String @String.create(i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.81, i32 0, i32 0))
   store %String zeroinitializer, %String* %create.value, align 8
-  store %String %94, %String* %create.value, align 8
-  %95 = call i1 @"operator!="(%String* %92, %String* %create.value)
-  br i1 %95, label %then210, label %end208
+  store %String %95, %String* %create.value, align 8
+  %96 = call i1 @"operator!="(%String* %93, %String* %create.value)
+  br i1 %96, label %then210, label %end208
 
 then210:                                          ; preds = %end195
-  %96 = bitcast %String* %create.value to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %96)
+  %97 = bitcast %String* %create.value to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %97)
   %attr211 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 0
   %attr212 = load i32, i32* %attr211, align 4
-  %97 = icmp eq i32 %attr212, 1
-  br i1 %97, label %then214, label %elif215
+  %98 = icmp eq i32 %attr212, 1
+  br i1 %98, label %then214, label %elif215
 
 then214:                                          ; preds = %then210
   %attr216 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %98 = bitcast [4 x i64]* %attr216 to %"Promise<Rows>.ok"*
-  %attr217 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %98, i32 0, i32 0
+  %99 = bitcast [4 x i64]* %attr216 to %"Promise<Rows>.ok"*
+  %attr217 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %99, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr217)
   br label %end213
 
 elif215:                                          ; preds = %then210
-  %99 = icmp eq i32 %attr212, 2
-  br i1 %99, label %then218, label %end213
+  %100 = icmp eq i32 %attr212, 2
+  br i1 %100, label %then218, label %end213
 
 then218:                                          ; preds = %elif215
   %attr219 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %100 = bitcast [4 x i64]* %attr219 to %"Promise<Rows>.fail"*
-  %attr220 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %100, i32 0, i32 0
-  %101 = bitcast %String* %attr220 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %101)
+  %101 = bitcast [4 x i64]* %attr219 to %"Promise<Rows>.fail"*
+  %attr220 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %101, i32 0, i32 0
+  %102 = bitcast %String* %attr220 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %102)
   br label %end213
 
 end213:                                           ; preds = %then218, %elif215, %then214
@@ -32224,44 +32287,44 @@ end213:                                           ; preds = %then218, %elif215, 
   ret i32 10
 
 end208:                                           ; preds = %end195
-  %102 = bitcast %String* %create.value to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %102)
+  %103 = bitcast %String* %create.value to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %103)
   %rows222 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %103 = call %"Array<String>"* @"operator[].8"(%"Array<Strings>"* %rows222, i32 1)
-  %104 = load %"Array<String>", %"Array<String>"* %103, align 8
-  %105 = call %String* @"operator[].5"(%"Array<String>"* %103, i32 0)
-  %106 = load %String, %String* %105, align 8
-  %107 = call %String @String.create(i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
+  %104 = call %"Array<String>"* @"operator[].8"(%"Array<Strings>"* %rows222, i32 1)
+  %105 = load %"Array<String>", %"Array<String>"* %104, align 8
+  %106 = call %String* @"operator[].5"(%"Array<String>"* %104, i32 0)
+  %107 = load %String, %String* %106, align 8
+  %108 = call %String @String.create(i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.82, i32 0, i32 0))
   store %String zeroinitializer, %String* %create.value223, align 8
-  store %String %107, %String* %create.value223, align 8
-  %108 = call i1 @"operator!="(%String* %105, %String* %create.value223)
-  br i1 %108, label %then224, label %end221
+  store %String %108, %String* %create.value223, align 8
+  %109 = call i1 @"operator!="(%String* %106, %String* %create.value223)
+  br i1 %109, label %then224, label %end221
 
 then224:                                          ; preds = %end208
-  %109 = bitcast %String* %create.value223 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %109)
+  %110 = bitcast %String* %create.value223 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %110)
   %attr225 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 0
   %attr226 = load i32, i32* %attr225, align 4
-  %110 = icmp eq i32 %attr226, 1
-  br i1 %110, label %then228, label %elif229
+  %111 = icmp eq i32 %attr226, 1
+  br i1 %111, label %then228, label %elif229
 
 then228:                                          ; preds = %then224
   %attr230 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %111 = bitcast [4 x i64]* %attr230 to %"Promise<Rows>.ok"*
-  %attr231 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %111, i32 0, i32 0
+  %112 = bitcast [4 x i64]* %attr230 to %"Promise<Rows>.ok"*
+  %attr231 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %112, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr231)
   br label %end227
 
 elif229:                                          ; preds = %then224
-  %112 = icmp eq i32 %attr226, 2
-  br i1 %112, label %then232, label %end227
+  %113 = icmp eq i32 %attr226, 2
+  br i1 %113, label %then232, label %end227
 
 then232:                                          ; preds = %elif229
   %attr233 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %113 = bitcast [4 x i64]* %attr233 to %"Promise<Rows>.fail"*
-  %attr234 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %113, i32 0, i32 0
-  %114 = bitcast %String* %attr234 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %114)
+  %114 = bitcast [4 x i64]* %attr233 to %"Promise<Rows>.fail"*
+  %attr234 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %114, i32 0, i32 0
+  %115 = bitcast %String* %attr234 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %115)
   br label %end227
 
 end227:                                           ; preds = %then232, %elif229, %then228
@@ -32269,50 +32332,50 @@ end227:                                           ; preds = %then232, %elif229, 
   ret i32 11
 
 end221:                                           ; preds = %end208
-  %115 = bitcast %String* %create.value223 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %115)
+  %116 = bitcast %String* %create.value223 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %116)
   br label %end163
 
 end163:                                           ; preds = %end221, %elif180
   %attr235 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 0
   %attr236 = load i32, i32* %attr235, align 4
-  %116 = icmp eq i32 %attr236, 1
-  br i1 %116, label %then238, label %elif239
+  %117 = icmp eq i32 %attr236, 1
+  br i1 %117, label %then238, label %elif239
 
 then238:                                          ; preds = %end163
   %attr240 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %117 = bitcast [4 x i64]* %attr240 to %"Promise<Rows>.ok"*
-  %attr241 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %117, i32 0, i32 0
+  %118 = bitcast [4 x i64]* %attr240 to %"Promise<Rows>.ok"*
+  %attr241 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %118, i32 0, i32 0
   call void @operator.clean.9(%"Array<Strings>"* %attr241)
   br label %end237
 
 elif239:                                          ; preds = %end163
-  %118 = icmp eq i32 %attr236, 2
-  br i1 %118, label %then242, label %end237
+  %119 = icmp eq i32 %attr236, 2
+  br i1 %119, label %then242, label %end237
 
 then242:                                          ; preds = %elif239
   %attr243 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value160, i32 0, i32 1
-  %119 = bitcast [4 x i64]* %attr243 to %"Promise<Rows>.fail"*
-  %attr244 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %119, i32 0, i32 0
-  %120 = bitcast %String* %attr244 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %120)
+  %120 = bitcast [4 x i64]* %attr243 to %"Promise<Rows>.fail"*
+  %attr244 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %120, i32 0, i32 0
+  %121 = bitcast %String* %attr244 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %121)
   br label %end237
 
 end237:                                           ; preds = %then242, %elif239, %then238
-  %121 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
+  %122 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %shutdown.value, align 8
-  store %"Promise<i32>" %121, %"Promise<i32>"* %shutdown.value, align 8
+  store %"Promise<i32>" %122, %"Promise<i32>"* %shutdown.value, align 8
   %attr245 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 0
   %attr246 = load i32, i32* %attr245, align 4
-  %122 = icmp eq i32 %attr246, 2
-  br i1 %122, label %then248, label %end247
+  %123 = icmp eq i32 %attr246, 2
+  br i1 %123, label %then248, label %end247
 
 then248:                                          ; preds = %end237
   %attr249 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 1
-  %123 = bitcast [4 x i64]* %attr249 to %"Promise<i32>.fail"*
-  %attr250 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %123, i32 0, i32 0
-  %124 = bitcast %String* %attr250 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %124)
+  %124 = bitcast [4 x i64]* %attr249 to %"Promise<i32>.fail"*
+  %attr250 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %124, i32 0, i32 0
+  %125 = bitcast %String* %attr250 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %125)
   br label %end247
 
 end247:                                           ; preds = %then248, %end237
@@ -33989,6 +34052,8 @@ declare i8* @malloc(i64)
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
+@cstd.S_IRUSR = global i32 0
+@cstd.S_IWUSR = global i32 0
 @os.argv = global %"Array<String>" zeroinitializer
 @sqlite.OK = global i32 0
 @sqlite.ROW = global i32 0
@@ -36543,46 +36608,51 @@ entry:
   %shutdown.value240 = alloca %"Promise<i32>", align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
+  store i32 256, i32* @cstd.S_IRUSR, align 4
+  store i32 128, i32* @cstd.S_IWUSR, align 4
   %ura.argc = load i32, i32* @ura.argc, align 4
   %2 = call %"Array<String>" @os.args()
   store %"Array<String>" %2, %"Array<String>"* @os.argv, align 8
   store i32 0, i32* @sqlite.OK, align 4
   store i32 100, i32* @sqlite.ROW, align 4
   store i32 101, i32* @sqlite.DONE, align 4
-  %3 = call %Db @Db.create(i32 0)
-  store %Db %3, %Db* %db, align 8
+  %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
+  %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
+  %3 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
+  %4 = call %Db @Db.create(i32 0)
+  store %Db %4, %Db* %db, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.65, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %4 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
+  %5 = call %"Promise<i32>" @Db.connect(%Db* %db, %String %copy1)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %connect.value, align 8
-  store %"Promise<i32>" %4, %"Promise<i32>"* %connect.value, align 8
+  store %"Promise<i32>" %5, %"Promise<i32>"* %connect.value, align 8
   %attr = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
-  %5 = icmp eq i32 %attr2, 2
-  br i1 %5, label %then, label %elif
+  %6 = icmp eq i32 %attr2, 2
+  br i1 %6, label %then, label %elif
 
 then:                                             ; preds = %entry
   %attr3 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %6 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
+  %7 = bitcast [4 x i64]* %attr3 to %"Promise<i32>.fail"*
   store %String* null, %String** %_, align 8
-  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %6, i32 0, i32 0
+  %attr4 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %7, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
   %attr5 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
-  %7 = icmp eq i32 %attr6, 2
-  br i1 %7, label %then8, label %end7
+  %8 = icmp eq i32 %attr6, 2
+  br i1 %8, label %then8, label %end7
 
 elif:                                             ; preds = %entry
-  %8 = icmp eq i32 %attr2, 0
-  br i1 %8, label %then11, label %elif12
+  %9 = icmp eq i32 %attr2, 0
+  br i1 %9, label %then11, label %elif12
 
 then8:                                            ; preds = %then
   %attr9 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %9 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
-  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %9, i32 0, i32 0
-  %10 = bitcast %String* %attr10 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %10)
+  %10 = bitcast [4 x i64]* %attr9 to %"Promise<i32>.fail"*
+  %attr10 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %10, i32 0, i32 0
+  %11 = bitcast %String* %attr10 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %11)
   br label %end7
 
 end7:                                             ; preds = %then8, %then
@@ -36592,19 +36662,19 @@ end7:                                             ; preds = %then8, %then
 then11:                                           ; preds = %elif
   %attr13 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr14 = load i32, i32* %attr13, align 4
-  %11 = icmp eq i32 %attr14, 2
-  br i1 %11, label %then16, label %end15
+  %12 = icmp eq i32 %attr14, 2
+  br i1 %12, label %then16, label %end15
 
 elif12:                                           ; preds = %elif
-  %12 = icmp eq i32 %attr2, 1
-  br i1 %12, label %then19, label %end
+  %13 = icmp eq i32 %attr2, 1
+  br i1 %13, label %then19, label %end
 
 then16:                                           ; preds = %then11
   %attr17 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %13 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
-  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %13, i32 0, i32 0
-  %14 = bitcast %String* %attr18 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %14)
+  %14 = bitcast [4 x i64]* %attr17 to %"Promise<i32>.fail"*
+  %attr18 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %14, i32 0, i32 0
+  %15 = bitcast %String* %attr18 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %15)
   br label %end15
 
 end15:                                            ; preds = %then16, %then11
@@ -36613,24 +36683,24 @@ end15:                                            ; preds = %then16, %then11
 
 then19:                                           ; preds = %elif12
   %attr20 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
+  %16 = bitcast [4 x i64]* %attr20 to %"Promise<i32>.ok"*
   store i32* null, i32** %_21, align 8
-  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %15, i32 0, i32 0
+  %attr22 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %16, i32 0, i32 0
   store i32* %attr22, i32** %_21, align 8
   br label %end
 
 end:                                              ; preds = %then19, %elif12
   %attr23 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 0
   %attr24 = load i32, i32* %attr23, align 4
-  %16 = icmp eq i32 %attr24, 2
-  br i1 %16, label %then26, label %end25
+  %17 = icmp eq i32 %attr24, 2
+  br i1 %17, label %then26, label %end25
 
 then26:                                           ; preds = %end
   %attr27 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value, i32 0, i32 1
-  %17 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
-  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %17, i32 0, i32 0
-  %18 = bitcast %String* %attr28 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %18)
+  %18 = bitcast [4 x i64]* %attr27 to %"Promise<i32>.fail"*
+  %attr28 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %18, i32 0, i32 0
+  %19 = bitcast %String* %attr28 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %19)
   br label %end25
 
 end25:                                            ; preds = %then26, %end
@@ -36651,46 +36721,46 @@ end25:                                            ; preds = %then26, %end
   %attr38 = getelementptr inbounds %Query, %Query* %attr29, i32 0, i32 7
   store %String %copy37, %String* %attr38, align 8
   %attr39 = load %Query, %Query* %attr29, align 8
-  %19 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
+  %20 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr39)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value, align 8
-  store %"Promise<Rows>" %19, %"Promise<Rows>"* %execute.value, align 8
+  store %"Promise<Rows>" %20, %"Promise<Rows>"* %execute.value, align 8
   %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr41 = load i32, i32* %attr40, align 4
-  %20 = icmp eq i32 %attr41, 2
-  br i1 %20, label %then43, label %elif44
+  %21 = icmp eq i32 %attr41, 2
+  br i1 %21, label %then43, label %elif44
 
 then43:                                           ; preds = %end25
   %attr45 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
+  %22 = bitcast [4 x i64]* %attr45 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_46, align 8
-  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr47 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %22, i32 0, i32 0
   store %String* %attr47, %String** %_46, align 8
   %attr48 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr49 = load i32, i32* %attr48, align 4
-  %22 = icmp eq i32 %attr49, 1
-  br i1 %22, label %then51, label %elif52
+  %23 = icmp eq i32 %attr49, 1
+  br i1 %23, label %then51, label %elif52
 
 elif44:                                           ; preds = %end25
-  %23 = icmp eq i32 %attr41, 0
-  br i1 %23, label %then58, label %elif59
+  %24 = icmp eq i32 %attr41, 0
+  br i1 %24, label %then58, label %elif59
 
 then51:                                           ; preds = %then43
   %attr53 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %24 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
-  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %24, i32 0, i32 0
+  %25 = bitcast [4 x i64]* %attr53 to %"Promise<Rows>.ok"*
+  %attr54 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr54)
   br label %end50
 
 elif52:                                           ; preds = %then43
-  %25 = icmp eq i32 %attr49, 2
-  br i1 %25, label %then55, label %end50
+  %26 = icmp eq i32 %attr49, 2
+  br i1 %26, label %then55, label %end50
 
 then55:                                           ; preds = %elif52
   %attr56 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %26 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
-  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %26, i32 0, i32 0
-  %27 = bitcast %String* %attr57 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %27)
+  %27 = bitcast [4 x i64]* %attr56 to %"Promise<Rows>.fail"*
+  %attr57 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %28 = bitcast %String* %attr57 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %28)
   br label %end50
 
 end50:                                            ; preds = %then55, %elif52, %then51
@@ -36700,30 +36770,30 @@ end50:                                            ; preds = %then55, %elif52, %t
 then58:                                           ; preds = %elif44
   %attr60 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr61 = load i32, i32* %attr60, align 4
-  %28 = icmp eq i32 %attr61, 1
-  br i1 %28, label %then63, label %elif64
+  %29 = icmp eq i32 %attr61, 1
+  br i1 %29, label %then63, label %elif64
 
 elif59:                                           ; preds = %elif44
-  %29 = icmp eq i32 %attr41, 1
-  br i1 %29, label %then70, label %end42
+  %30 = icmp eq i32 %attr41, 1
+  br i1 %30, label %then70, label %end42
 
 then63:                                           ; preds = %then58
   %attr65 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %30 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
-  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %30, i32 0, i32 0
+  %31 = bitcast [4 x i64]* %attr65 to %"Promise<Rows>.ok"*
+  %attr66 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %31, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr66)
   br label %end62
 
 elif64:                                           ; preds = %then58
-  %31 = icmp eq i32 %attr61, 2
-  br i1 %31, label %then67, label %end62
+  %32 = icmp eq i32 %attr61, 2
+  br i1 %32, label %then67, label %end62
 
 then67:                                           ; preds = %elif64
   %attr68 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %32 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
-  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %32, i32 0, i32 0
-  %33 = bitcast %String* %attr69 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %33)
+  %33 = bitcast [4 x i64]* %attr68 to %"Promise<Rows>.fail"*
+  %attr69 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %33, i32 0, i32 0
+  %34 = bitcast %String* %attr69 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %34)
   br label %end62
 
 end62:                                            ; preds = %then67, %elif64, %then63
@@ -36732,35 +36802,35 @@ end62:                                            ; preds = %then67, %elif64, %t
 
 then70:                                           ; preds = %elif59
   %attr71 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %34 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
+  %35 = bitcast [4 x i64]* %attr71 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_72, align 8
-  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %34, i32 0, i32 0
+  %attr73 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %35, i32 0, i32 0
   store %"Array<Strings>"* %attr73, %"Array<Strings>"** %_72, align 8
   br label %end42
 
 end42:                                            ; preds = %then70, %elif59
   %attr74 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 0
   %attr75 = load i32, i32* %attr74, align 4
-  %35 = icmp eq i32 %attr75, 1
-  br i1 %35, label %then77, label %elif78
+  %36 = icmp eq i32 %attr75, 1
+  br i1 %36, label %then77, label %elif78
 
 then77:                                           ; preds = %end42
   %attr79 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %36 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
-  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %36, i32 0, i32 0
+  %37 = bitcast [4 x i64]* %attr79 to %"Promise<Rows>.ok"*
+  %attr80 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %37, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr80)
   br label %end76
 
 elif78:                                           ; preds = %end42
-  %37 = icmp eq i32 %attr75, 2
-  br i1 %37, label %then81, label %end76
+  %38 = icmp eq i32 %attr75, 2
+  br i1 %38, label %then81, label %end76
 
 then81:                                           ; preds = %elif78
   %attr82 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
-  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  %39 = bitcast %String* %attr83 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %39)
+  %39 = bitcast [4 x i64]* %attr82 to %"Promise<Rows>.fail"*
+  %attr83 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %39, i32 0, i32 0
+  %40 = bitcast %String* %attr83 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %40)
   br label %end76
 
 end76:                                            ; preds = %then81, %elif78, %then77
@@ -36786,46 +36856,46 @@ end76:                                            ; preds = %then81, %elif78, %t
   %attr96 = getelementptr inbounds %Query, %Query* %attr84, i32 0, i32 4
   store %String %copy95, %String* %attr96, align 8
   %attr97 = load %Query, %Query* %attr84, align 8
-  %40 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
+  %41 = call %"Promise<Rows>" @Db.execute(%Db* %db, %Query %attr97)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value98, align 8
-  store %"Promise<Rows>" %40, %"Promise<Rows>"* %execute.value98, align 8
+  store %"Promise<Rows>" %41, %"Promise<Rows>"* %execute.value98, align 8
   %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr100 = load i32, i32* %attr99, align 4
-  %41 = icmp eq i32 %attr100, 2
-  br i1 %41, label %then102, label %elif103
+  %42 = icmp eq i32 %attr100, 2
+  br i1 %42, label %then102, label %elif103
 
 then102:                                          ; preds = %end76
   %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %42 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
+  %43 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_105, align 8
-  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %42, i32 0, i32 0
+  %attr106 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
   store %String* %attr106, %String** %_105, align 8
   %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr108 = load i32, i32* %attr107, align 4
-  %43 = icmp eq i32 %attr108, 1
-  br i1 %43, label %then110, label %elif111
+  %44 = icmp eq i32 %attr108, 1
+  br i1 %44, label %then110, label %elif111
 
 elif103:                                          ; preds = %end76
-  %44 = icmp eq i32 %attr100, 0
-  br i1 %44, label %then117, label %elif118
+  %45 = icmp eq i32 %attr100, 0
+  br i1 %45, label %then117, label %elif118
 
 then110:                                          ; preds = %then102
   %attr112 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %45 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
-  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %45, i32 0, i32 0
+  %46 = bitcast [4 x i64]* %attr112 to %"Promise<Rows>.ok"*
+  %attr113 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %46, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr113)
   br label %end109
 
 elif111:                                          ; preds = %then102
-  %46 = icmp eq i32 %attr108, 2
-  br i1 %46, label %then114, label %end109
+  %47 = icmp eq i32 %attr108, 2
+  br i1 %47, label %then114, label %end109
 
 then114:                                          ; preds = %elif111
   %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %47 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
-  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %47, i32 0, i32 0
-  %48 = bitcast %String* %attr116 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %48)
+  %48 = bitcast [4 x i64]* %attr115 to %"Promise<Rows>.fail"*
+  %attr116 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %48, i32 0, i32 0
+  %49 = bitcast %String* %attr116 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %49)
   br label %end109
 
 end109:                                           ; preds = %then114, %elif111, %then110
@@ -36835,30 +36905,30 @@ end109:                                           ; preds = %then114, %elif111, 
 then117:                                          ; preds = %elif103
   %attr119 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr120 = load i32, i32* %attr119, align 4
-  %49 = icmp eq i32 %attr120, 1
-  br i1 %49, label %then122, label %elif123
+  %50 = icmp eq i32 %attr120, 1
+  br i1 %50, label %then122, label %elif123
 
 elif118:                                          ; preds = %elif103
-  %50 = icmp eq i32 %attr100, 1
-  br i1 %50, label %then129, label %end101
+  %51 = icmp eq i32 %attr100, 1
+  br i1 %51, label %then129, label %end101
 
 then122:                                          ; preds = %then117
   %attr124 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
-  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %51, i32 0, i32 0
+  %52 = bitcast [4 x i64]* %attr124 to %"Promise<Rows>.ok"*
+  %attr125 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %52, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr125)
   br label %end121
 
 elif123:                                          ; preds = %then117
-  %52 = icmp eq i32 %attr120, 2
-  br i1 %52, label %then126, label %end121
+  %53 = icmp eq i32 %attr120, 2
+  br i1 %53, label %then126, label %end121
 
 then126:                                          ; preds = %elif123
   %attr127 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %53 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
-  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %53, i32 0, i32 0
-  %54 = bitcast %String* %attr128 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %54)
+  %54 = bitcast [4 x i64]* %attr127 to %"Promise<Rows>.fail"*
+  %attr128 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %54, i32 0, i32 0
+  %55 = bitcast %String* %attr128 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %55)
   br label %end121
 
 end121:                                           ; preds = %then126, %elif123, %then122
@@ -36867,89 +36937,89 @@ end121:                                           ; preds = %then126, %elif123, 
 
 then129:                                          ; preds = %elif118
   %attr130 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %55 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
+  %56 = bitcast [4 x i64]* %attr130 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %_131, align 8
-  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %55, i32 0, i32 0
+  %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
   store %"Array<Strings>"* %attr132, %"Array<Strings>"** %_131, align 8
   br label %end101
 
 end101:                                           ; preds = %then129, %elif118
   %attr133 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 0
   %attr134 = load i32, i32* %attr133, align 4
-  %56 = icmp eq i32 %attr134, 1
-  br i1 %56, label %then136, label %elif137
+  %57 = icmp eq i32 %attr134, 1
+  br i1 %57, label %then136, label %elif137
 
 then136:                                          ; preds = %end101
   %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %57 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
-  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %57, i32 0, i32 0
+  %58 = bitcast [4 x i64]* %attr138 to %"Promise<Rows>.ok"*
+  %attr139 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %58, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr139)
   br label %end135
 
 elif137:                                          ; preds = %end101
-  %58 = icmp eq i32 %attr134, 2
-  br i1 %58, label %then140, label %end135
+  %59 = icmp eq i32 %attr134, 2
+  br i1 %59, label %then140, label %end135
 
 then140:                                          ; preds = %elif137
   %attr141 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value98, i32 0, i32 1
-  %59 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
-  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %59, i32 0, i32 0
-  %60 = bitcast %String* %attr142 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %60)
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Rows>.fail"*
+  %attr142 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %60, i32 0, i32 0
+  %61 = bitcast %String* %attr142 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %61)
   br label %end135
 
 end135:                                           ; preds = %then140, %elif137, %then136
-  %61 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
+  %62 = call %"Promise<i32>" @Db.shutdown(%Db* %db)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %shutdown.value, align 8
-  store %"Promise<i32>" %61, %"Promise<i32>"* %shutdown.value, align 8
+  store %"Promise<i32>" %62, %"Promise<i32>"* %shutdown.value, align 8
   %attr143 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 0
   %attr144 = load i32, i32* %attr143, align 4
-  %62 = icmp eq i32 %attr144, 2
-  br i1 %62, label %then146, label %end145
+  %63 = icmp eq i32 %attr144, 2
+  br i1 %63, label %then146, label %end145
 
 then146:                                          ; preds = %end135
   %attr147 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value, i32 0, i32 1
-  %63 = bitcast [4 x i64]* %attr147 to %"Promise<i32>.fail"*
-  %attr148 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %63, i32 0, i32 0
-  %64 = bitcast %String* %attr148 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %64)
+  %64 = bitcast [4 x i64]* %attr147 to %"Promise<i32>.fail"*
+  %attr148 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %64, i32 0, i32 0
+  %65 = bitcast %String* %attr148 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %65)
   br label %end145
 
 end145:                                           ; preds = %then146, %end135
-  %65 = call %Db @Db.create(i32 0)
-  store %Db %65, %Db* %db2, align 8
+  %66 = call %Db @Db.create(i32 0)
+  store %Db %66, %Db* %db2, align 8
   store %String zeroinitializer, %String* %copy149, align 8
   call void @"operator="(%String* %copy149, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.73, i32 0, i32 0))
   %copy150 = load %String, %String* %copy149, align 8
-  %66 = call %"Promise<i32>" @Db.connect(%Db* %db2, %String %copy150)
+  %67 = call %"Promise<i32>" @Db.connect(%Db* %db2, %String %copy150)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %connect.value151, align 8
-  store %"Promise<i32>" %66, %"Promise<i32>"* %connect.value151, align 8
+  store %"Promise<i32>" %67, %"Promise<i32>"* %connect.value151, align 8
   %attr152 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value151, i32 0, i32 0
   %attr153 = load i32, i32* %attr152, align 4
-  %67 = icmp eq i32 %attr153, 2
-  br i1 %67, label %then155, label %elif156
+  %68 = icmp eq i32 %attr153, 2
+  br i1 %68, label %then155, label %elif156
 
 then155:                                          ; preds = %end145
   %attr157 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value151, i32 0, i32 1
-  %68 = bitcast [4 x i64]* %attr157 to %"Promise<i32>.fail"*
+  %69 = bitcast [4 x i64]* %attr157 to %"Promise<i32>.fail"*
   store %String* null, %String** %_158, align 8
-  %attr159 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %68, i32 0, i32 0
+  %attr159 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %69, i32 0, i32 0
   store %String* %attr159, %String** %_158, align 8
   %attr160 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value151, i32 0, i32 0
   %attr161 = load i32, i32* %attr160, align 4
-  %69 = icmp eq i32 %attr161, 2
-  br i1 %69, label %then163, label %end162
+  %70 = icmp eq i32 %attr161, 2
+  br i1 %70, label %then163, label %end162
 
 elif156:                                          ; preds = %end145
-  %70 = icmp eq i32 %attr153, 0
-  br i1 %70, label %then166, label %elif167
+  %71 = icmp eq i32 %attr153, 0
+  br i1 %71, label %then166, label %elif167
 
 then163:                                          ; preds = %then155
   %attr164 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value151, i32 0, i32 1
-  %71 = bitcast [4 x i64]* %attr164 to %"Promise<i32>.fail"*
-  %attr165 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %71, i32 0, i32 0
-  %72 = bitcast %String* %attr165 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %72)
+  %72 = bitcast [4 x i64]* %attr164 to %"Promise<i32>.fail"*
+  %attr165 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %72, i32 0, i32 0
+  %73 = bitcast %String* %attr165 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %73)
   br label %end162
 
 end162:                                           ; preds = %then163, %then155
@@ -36959,19 +37029,19 @@ end162:                                           ; preds = %then163, %then155
 then166:                                          ; preds = %elif156
   %attr168 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value151, i32 0, i32 0
   %attr169 = load i32, i32* %attr168, align 4
-  %73 = icmp eq i32 %attr169, 2
-  br i1 %73, label %then171, label %end170
+  %74 = icmp eq i32 %attr169, 2
+  br i1 %74, label %then171, label %end170
 
 elif167:                                          ; preds = %elif156
-  %74 = icmp eq i32 %attr153, 1
-  br i1 %74, label %then174, label %end154
+  %75 = icmp eq i32 %attr153, 1
+  br i1 %75, label %then174, label %end154
 
 then171:                                          ; preds = %then166
   %attr172 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value151, i32 0, i32 1
-  %75 = bitcast [4 x i64]* %attr172 to %"Promise<i32>.fail"*
-  %attr173 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %75, i32 0, i32 0
-  %76 = bitcast %String* %attr173 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %76)
+  %76 = bitcast [4 x i64]* %attr172 to %"Promise<i32>.fail"*
+  %attr173 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %76, i32 0, i32 0
+  %77 = bitcast %String* %attr173 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %77)
   br label %end170
 
 end170:                                           ; preds = %then171, %then166
@@ -36980,24 +37050,24 @@ end170:                                           ; preds = %then171, %then166
 
 then174:                                          ; preds = %elif167
   %attr175 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value151, i32 0, i32 1
-  %77 = bitcast [4 x i64]* %attr175 to %"Promise<i32>.ok"*
+  %78 = bitcast [4 x i64]* %attr175 to %"Promise<i32>.ok"*
   store i32* null, i32** %_176, align 8
-  %attr177 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %77, i32 0, i32 0
+  %attr177 = getelementptr inbounds %"Promise<i32>.ok", %"Promise<i32>.ok"* %78, i32 0, i32 0
   store i32* %attr177, i32** %_176, align 8
   br label %end154
 
 end154:                                           ; preds = %then174, %elif167
   %attr178 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value151, i32 0, i32 0
   %attr179 = load i32, i32* %attr178, align 4
-  %78 = icmp eq i32 %attr179, 2
-  br i1 %78, label %then181, label %end180
+  %79 = icmp eq i32 %attr179, 2
+  br i1 %79, label %then181, label %end180
 
 then181:                                          ; preds = %end154
   %attr182 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %connect.value151, i32 0, i32 1
-  %79 = bitcast [4 x i64]* %attr182 to %"Promise<i32>.fail"*
-  %attr183 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %79, i32 0, i32 0
-  %80 = bitcast %String* %attr183 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %80)
+  %80 = bitcast [4 x i64]* %attr182 to %"Promise<i32>.fail"*
+  %attr183 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %80, i32 0, i32 0
+  %81 = bitcast %String* %attr183 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %81)
   br label %end180
 
 end180:                                           ; preds = %then181, %end154
@@ -37018,46 +37088,46 @@ end180:                                           ; preds = %then181, %end154
   %attr193 = getelementptr inbounds %Query, %Query* %attr184, i32 0, i32 2
   store %String %copy192, %String* %attr193, align 8
   %attr194 = load %Query, %Query* %attr184, align 8
-  %81 = call %"Promise<Rows>" @Db.execute(%Db* %db2, %Query %attr194)
+  %82 = call %"Promise<Rows>" @Db.execute(%Db* %db2, %Query %attr194)
   store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %execute.value195, align 8
-  store %"Promise<Rows>" %81, %"Promise<Rows>"* %execute.value195, align 8
+  store %"Promise<Rows>" %82, %"Promise<Rows>"* %execute.value195, align 8
   %attr196 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 0
   %attr197 = load i32, i32* %attr196, align 4
-  %82 = icmp eq i32 %attr197, 2
-  br i1 %82, label %then199, label %elif200
+  %83 = icmp eq i32 %attr197, 2
+  br i1 %83, label %then199, label %elif200
 
 then199:                                          ; preds = %end180
   %attr201 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 1
-  %83 = bitcast [4 x i64]* %attr201 to %"Promise<Rows>.fail"*
+  %84 = bitcast [4 x i64]* %attr201 to %"Promise<Rows>.fail"*
   store %String* null, %String** %_202, align 8
-  %attr203 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %83, i32 0, i32 0
+  %attr203 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %84, i32 0, i32 0
   store %String* %attr203, %String** %_202, align 8
   %attr204 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 0
   %attr205 = load i32, i32* %attr204, align 4
-  %84 = icmp eq i32 %attr205, 1
-  br i1 %84, label %then207, label %elif208
+  %85 = icmp eq i32 %attr205, 1
+  br i1 %85, label %then207, label %elif208
 
 elif200:                                          ; preds = %end180
-  %85 = icmp eq i32 %attr197, 0
-  br i1 %85, label %then214, label %elif215
+  %86 = icmp eq i32 %attr197, 0
+  br i1 %86, label %then214, label %elif215
 
 then207:                                          ; preds = %then199
   %attr209 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 1
-  %86 = bitcast [4 x i64]* %attr209 to %"Promise<Rows>.ok"*
-  %attr210 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %86, i32 0, i32 0
+  %87 = bitcast [4 x i64]* %attr209 to %"Promise<Rows>.ok"*
+  %attr210 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %87, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr210)
   br label %end206
 
 elif208:                                          ; preds = %then199
-  %87 = icmp eq i32 %attr205, 2
-  br i1 %87, label %then211, label %end206
+  %88 = icmp eq i32 %attr205, 2
+  br i1 %88, label %then211, label %end206
 
 then211:                                          ; preds = %elif208
   %attr212 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 1
-  %88 = bitcast [4 x i64]* %attr212 to %"Promise<Rows>.fail"*
-  %attr213 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %88, i32 0, i32 0
-  %89 = bitcast %String* %attr213 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %89)
+  %89 = bitcast [4 x i64]* %attr212 to %"Promise<Rows>.fail"*
+  %attr213 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %89, i32 0, i32 0
+  %90 = bitcast %String* %attr213 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %90)
   br label %end206
 
 end206:                                           ; preds = %then211, %elif208, %then207
@@ -37067,30 +37137,30 @@ end206:                                           ; preds = %then211, %elif208, 
 then214:                                          ; preds = %elif200
   %attr216 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 0
   %attr217 = load i32, i32* %attr216, align 4
-  %90 = icmp eq i32 %attr217, 1
-  br i1 %90, label %then219, label %elif220
+  %91 = icmp eq i32 %attr217, 1
+  br i1 %91, label %then219, label %elif220
 
 elif215:                                          ; preds = %elif200
-  %91 = icmp eq i32 %attr197, 1
-  br i1 %91, label %then226, label %end198
+  %92 = icmp eq i32 %attr197, 1
+  br i1 %92, label %then226, label %end198
 
 then219:                                          ; preds = %then214
   %attr221 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 1
-  %92 = bitcast [4 x i64]* %attr221 to %"Promise<Rows>.ok"*
-  %attr222 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %92, i32 0, i32 0
+  %93 = bitcast [4 x i64]* %attr221 to %"Promise<Rows>.ok"*
+  %attr222 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %93, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr222)
   br label %end218
 
 elif220:                                          ; preds = %then214
-  %93 = icmp eq i32 %attr217, 2
-  br i1 %93, label %then223, label %end218
+  %94 = icmp eq i32 %attr217, 2
+  br i1 %94, label %then223, label %end218
 
 then223:                                          ; preds = %elif220
   %attr224 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 1
-  %94 = bitcast [4 x i64]* %attr224 to %"Promise<Rows>.fail"*
-  %attr225 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %94, i32 0, i32 0
-  %95 = bitcast %String* %attr225 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %95)
+  %95 = bitcast [4 x i64]* %attr224 to %"Promise<Rows>.fail"*
+  %attr225 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %95, i32 0, i32 0
+  %96 = bitcast %String* %attr225 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %96)
   br label %end218
 
 end218:                                           ; preds = %then223, %elif220, %then219
@@ -37099,65 +37169,65 @@ end218:                                           ; preds = %then223, %elif220, 
 
 then226:                                          ; preds = %elif215
   %attr227 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 1
-  %96 = bitcast [4 x i64]* %attr227 to %"Promise<Rows>.ok"*
+  %97 = bitcast [4 x i64]* %attr227 to %"Promise<Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
-  %attr228 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %96, i32 0, i32 0
+  %attr228 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %97, i32 0, i32 0
   store %"Array<Strings>"* %attr228, %"Array<Strings>"** %rows, align 8
   %rows229 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
-  %97 = call %"Array<String>"* @"operator[].7"(%"Array<Strings>"* %rows229, i32 0)
-  %98 = load %"Array<String>", %"Array<String>"* %97, align 8
-  %99 = call %String* @"operator[].4"(%"Array<String>"* %97, i32 0)
-  %100 = load %String, %String* %99, align 8
-  %101 = call i8* @"operator$"(%String* %99)
-  %102 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i8* %101, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
-  %103 = add i32 %102, 1
-  %104 = sext i32 %103 to i64
-  %105 = call i8* @malloc(i64 %104)
-  %106 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %105, i64 %104, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i8* %101, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
-  call void @io.out(i8* %105)
-  call void @free(i8* %105)
+  %98 = call %"Array<String>"* @"operator[].7"(%"Array<Strings>"* %rows229, i32 0)
+  %99 = load %"Array<String>", %"Array<String>"* %98, align 8
+  %100 = call %String* @"operator[].4"(%"Array<String>"* %98, i32 0)
+  %101 = load %String, %String* %100, align 8
+  %102 = call i8* @"operator$"(%String* %100)
+  %103 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i8* %102, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
+  %104 = add i32 %103, 1
+  %105 = sext i32 %104 to i64
+  %106 = call i8* @malloc(i64 %105)
+  %107 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %106, i64 %105, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.77, i32 0, i32 0), i8* %102, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.78, i32 0, i32 0))
+  call void @io.out(i8* %106)
+  call void @free(i8* %106)
   br label %end198
 
 end198:                                           ; preds = %then226, %elif215
   %attr230 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 0
   %attr231 = load i32, i32* %attr230, align 4
-  %107 = icmp eq i32 %attr231, 1
-  br i1 %107, label %then233, label %elif234
+  %108 = icmp eq i32 %attr231, 1
+  br i1 %108, label %then233, label %elif234
 
 then233:                                          ; preds = %end198
   %attr235 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 1
-  %108 = bitcast [4 x i64]* %attr235 to %"Promise<Rows>.ok"*
-  %attr236 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %108, i32 0, i32 0
+  %109 = bitcast [4 x i64]* %attr235 to %"Promise<Rows>.ok"*
+  %attr236 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %109, i32 0, i32 0
   call void @operator.clean.8(%"Array<Strings>"* %attr236)
   br label %end232
 
 elif234:                                          ; preds = %end198
-  %109 = icmp eq i32 %attr231, 2
-  br i1 %109, label %then237, label %end232
+  %110 = icmp eq i32 %attr231, 2
+  br i1 %110, label %then237, label %end232
 
 then237:                                          ; preds = %elif234
   %attr238 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value195, i32 0, i32 1
-  %110 = bitcast [4 x i64]* %attr238 to %"Promise<Rows>.fail"*
-  %attr239 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %110, i32 0, i32 0
-  %111 = bitcast %String* %attr239 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %111)
+  %111 = bitcast [4 x i64]* %attr238 to %"Promise<Rows>.fail"*
+  %attr239 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %111, i32 0, i32 0
+  %112 = bitcast %String* %attr239 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %112)
   br label %end232
 
 end232:                                           ; preds = %then237, %elif234, %then233
-  %112 = call %"Promise<i32>" @Db.shutdown(%Db* %db2)
+  %113 = call %"Promise<i32>" @Db.shutdown(%Db* %db2)
   store %"Promise<i32>" zeroinitializer, %"Promise<i32>"* %shutdown.value240, align 8
-  store %"Promise<i32>" %112, %"Promise<i32>"* %shutdown.value240, align 8
+  store %"Promise<i32>" %113, %"Promise<i32>"* %shutdown.value240, align 8
   %attr241 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value240, i32 0, i32 0
   %attr242 = load i32, i32* %attr241, align 4
-  %113 = icmp eq i32 %attr242, 2
-  br i1 %113, label %then244, label %end243
+  %114 = icmp eq i32 %attr242, 2
+  br i1 %114, label %then244, label %end243
 
 then244:                                          ; preds = %end232
   %attr245 = getelementptr inbounds %"Promise<i32>", %"Promise<i32>"* %shutdown.value240, i32 0, i32 1
-  %114 = bitcast [4 x i64]* %attr245 to %"Promise<i32>.fail"*
-  %attr246 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %114, i32 0, i32 0
-  %115 = bitcast %String* %attr246 to %"Array<char>"*
-  call void @operator.clean(%"Array<char>"* %115)
+  %115 = bitcast [4 x i64]* %attr245 to %"Promise<i32>.fail"*
+  %attr246 = getelementptr inbounds %"Promise<i32>.fail", %"Promise<i32>.fail"* %115, i32 0, i32 0
+  %116 = bitcast %String* %attr246 to %"Array<char>"*
+  call void @operator.clean(%"Array<char>"* %116)
   br label %end243
 
 end243:                                           ; preds = %then244, %end232

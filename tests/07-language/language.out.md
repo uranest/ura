@@ -1008,7 +1008,7 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: expected a call after 'Room::'
+error: 'Room' has no pub variable or call 'floor'
 at test.ura:7:26
   |
 7 |     printf("%d\n", Room::floor)
@@ -1020,21 +1020,15 @@ aborting due to 1 error
 1
 ```
 
-## 074 — static: pub inside a struct must be followed by fn
+## 074 — static: a pub variable is one value, shared and read with ::
 
 ```stdout
+10
 ```
 ```stderr
-error: expected 'fn' after 'pub'
-at test.ura:6:5
-  |
-6 |     pub n i32
-  |     ^^^
-help: write it like: pub fn name():
-aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 075 — static: an instance method called with :: instead of .
@@ -2428,7 +2422,7 @@ C
 0
 ```
 
-## 176 — @run: Pool::sync blocks until each job finishes
+## 176 — @run: Pool::thread().wait joins until each job finishes
 
 ```stdout
 one
@@ -2442,7 +2436,7 @@ four
 0
 ```
 
-## 177 — @run: Pool::async job with a capture, then wait
+## 177 — @run: Pool::thread job with a capture, then wait
 
 ```stdout
 1
@@ -2453,10 +2447,10 @@ four
 0
 ```
 
-## 178 — Pool: async and sync report worker size
+## 178 — Pool: thread and process report worker size
 
 ```stdout
-a=4 s=2
+t=4 p=2
 ```
 ```stderr
 ```

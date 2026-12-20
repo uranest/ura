@@ -929,23 +929,45 @@ void ura_install(char *name, char *url, char *version) {
         fprint(stdout, "  installed %s %s\n", name, version);
 }
 
-// After install, beside the package link each dep it uses:
+// A package never links to itself.
+bool ura_dep_is_self(char *pkg_dir, char *dep) {
+    char *base = folder_name(pkg_dir);
+    int size = strlen(dep);
+    if (!strncmp2(base, dep, size))
+        return false;
+    return base[size] == 0 || base[size] == '@';
+}
+
+// After install, put each dep in the package @ folder:
 //
-//     ~/.ura/deps/core@0.0.1/posix -> ../posix
+//     ~/.ura/deps/core@0.0.1/@/cstd -> ../../cstd
 //
-// Real folders inside the package (core/string) stay; only missing
-// names that exist in ~/.ura/deps get a symlink.
+// Real folders stay. A leftover sibling link (core/cstd) is removed.
 void ura_link_one_dep(char *pkg_dir, char *dep) {
+    if (ura_dep_is_self(pkg_dir, dep))
+        return;
     char *cached = fmt("%s/.ura/deps/%s", home2(), dep);
     if (access(cached, F_OK) != 0)
         return;
-    char *local = fmt("%s/%s", pkg_dir, dep);
+
+    char *old = fmt("%s/%s", pkg_dir, dep);
     struct stat st;
+    if (lstat(old, &st) == 0 && S_ISLNK(st.st_mode)) {
+#if WINDOWS_MACHINE
+        DeleteFileA(old);
+#else
+        unlink(old);
+#endif
+    }
+
+    char *folder = fmt("%s/@", pkg_dir);
+    mkdir2(folder);
+    char *local = fmt("%s/%s", folder, dep);
     bool exists = lstat(local, &st) == 0;
     bool is_dir = exists && S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode);
     if (is_dir)
         return;
-    symlink2(fmt("../%s", dep), local);
+    symlink2(fmt("../../%s", dep), local);
 }
 
 void ura_link_uses_in(char *pkg_dir, char *text) {
@@ -977,7 +999,7 @@ void ura_link_pkg_scan(char *pkg_root, char *dir) {
     if (d == NULL)
         return;
     for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
-        if (entry->d_name[0] == '.')
+        if (entry->d_name[0] == '.' || strcmp2(entry->d_name, "@"))
             continue;
         char *path = fmt("%s/%s", dir, entry->d_name);
         struct stat st;
@@ -1019,10 +1041,10 @@ void ura_link_all_pkg_deps(void) {
     closedir(d);
 }
 
-// Project-local node_modules-style folder (gitignored):
+// Project-local folder (gitignored):
 //
-//     hello/deps/core  ->  ~/.ura/deps/core
-//     hello/deps/posix ->  ~/.ura/deps/posix
+//     hello/@/core  ->  ~/.ura/deps/core
+//     hello/@/cstd  ->  ~/.ura/deps/cstd
 //
 // From ura.lock next to main.ura. Editor sees the sources; cache stays global.
 void ura_link_project_deps(char *root) {
@@ -1032,7 +1054,7 @@ void ura_link_project_deps(char *root) {
     ucgFile *lock = open_file(lock_path);
     if (lock == NULL)
         return;
-    char *folder = fmt("%s/deps", root);
+    char *folder = fmt("%s/@", root);
     mkdir2(folder);
     char *cache = fmt("%s/.ura/deps", home2());
     char *at = lock->buff;
@@ -1052,24 +1074,69 @@ void ura_link_project_deps(char *root) {
     }
 }
 
+// Last folder of a path: "/tmp/json" -> "json"
+char *folder_name(char *path) {
+    int size = strlen(path);
+    while (size > 1 && (path[size - 1] == '/' || path[size - 1] == '\\'))
+        size--;
+    int start = size;
+    while (start > 0 && path[start - 1] != '/' && path[start - 1] != '\\')
+        start--;
+    return fmt("%.*s", size - start, path + start);
+}
+
 // ura init [name]
+// ura init --dep [name]
 //
-//     mkdir name/   (or "." when name is missing)
-//     main.ura      hello, <user>  (cstd::getenv USER / USERNAME)
-//     README.md     install + run
-//     ura.lock      core + cstd (lock only; ura install pulls them)
+//     app:  mkdir name/   main.ura  README.md  ura.lock  (core + cstd)
+//     dep:  mkdir name/   _.ura     README.md  ura.lock  (empty)
 //
-// Stops if main.ura is already there.
-void ura_init(char *name) {
+// Stops if the entry file is already there.
+void ura_init(char *name, bool is_dep) {
     if (name == NULL || name[0] == 0)
         name = ".";
-    char *main_path = fmt("%s/main.ura", name);
-    if (access(main_path, F_OK) == 0) {
-        assert_error_at(NULL, 0, 0, fmt("'%s' already exists", main_path), "pick an empty folder");
+    char *entry = is_dep ? "_.ura" : "main.ura";
+    char *entry_path = fmt("%s/%s", name, entry);
+    if (access(entry_path, F_OK) == 0) {
+        assert_error_at(NULL, 0, 0, fmt("'%s' already exists", entry_path), "pick an empty folder");
         return;
     }
     mkdir2(name);
 
+    if (is_dep) {
+        char *pkg = folder_name(strcmp2(name, ".") ? getcwd2() : name);
+        write_file(entry_path, fmt("// %s\n", pkg));
+        write_file(fmt("%s/README.md", name), fmt(
+            "# %s\n"
+            "\n"
+            "```ura\n"
+            "use \"@/%s\"\n"
+            "```\n",
+            pkg, pkg
+        ));
+        write_file(fmt("%s/.gitignore", name), "@/\n");
+        write_file(fmt("%s/ura.lock", name), "");
+
+        char *folder = strcmp2(name, ".") ? "." : name;
+        char *enter = "";
+        if (!strcmp2(name, "."))
+            enter = fmt("  cd %-26s enter the library\n", name);
+        phelp(fmt(
+            "library ready\n"
+            "  %s/                          _.ura + ura.lock\n"
+            "\n"
+            "next\n"
+            "%s"
+            "  ura install core              add a package when you need one\n"
+            "  use \"@/%s\"                    load this library\n",
+            folder,
+            enter,
+            pkg
+        ));
+        return;
+    }
+
+    char *main_path = entry_path;
     // Sandman-flavored hello: String, Array, for-in, Maybe/match, $"...", io:: colors
     char *sample =
         "use \"@/core\"\n"
@@ -1129,7 +1196,7 @@ void ura_init(char *name) {
         strcmp2(name, ".") ? "ura" : name
     );
     write_file(fmt("%s/README.md", name), readme);
-    write_file(fmt("%s/.gitignore", name), "deps/\nmain\n*.ll\n*.o\n");
+    write_file(fmt("%s/.gitignore", name), "@/\nmain\n*.ll\n*.o\n");
 
     char *cwd = getcwd2();
     if (chdir(name) != 0) {
@@ -1151,7 +1218,7 @@ void ura_init(char *name) {
         "\n"
         "next\n"
         "%s"
-        "  ura install                   get packages, link ./deps/\n"
+        "  ura install                   get packages, link ./@/\n"
         "  ura main.ura                  makes ./main from main.ura\n"
         "  ./main                        run it\n",
         folder,
@@ -1203,7 +1270,12 @@ void ura_deps(char *cmd, char **args, int count) {
         }
         read_lock("ura.lock");
         if (ura.locks_count == 0) {
-            assert_error_at(NULL, 0, 0, "ura.lock is empty", "ura install core");
+            phelp(
+                "no packages\n"
+                "\n"
+                "next\n"
+                "  ura install core              add a package\n"
+            );
             return;
         }
         phelp("packages\n");
@@ -1214,12 +1286,20 @@ void ura_deps(char *cmd, char **args, int count) {
             ura_install(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL);
         }
         ura_link_project_deps(".");
-        phelp(
-            "\n"
-            "next\n"
-            "  ura main.ura                  makes ./main from main.ura\n"
-            "  ./main                        run it\n"
-        );
+        if (access("main.ura", F_OK) == 0)
+            phelp(
+                "\n"
+                "next\n"
+                "  ura main.ura                  makes ./main from main.ura\n"
+                "  ./main                        run it\n"
+            );
+        else
+            phelp(fmt(
+                "\n"
+                "next\n"
+                "  use \"@/%s\"                    load this library\n",
+                folder_name(getcwd2())
+            ));
         return;
     }
     if (is_remove && name == NULL) {
@@ -1261,6 +1341,23 @@ void ura_deps(char *cmd, char **args, int count) {
     }
 }
 
+// Walk up from the current file looking for @/<name>/_.ura
+char *ura_find_at(char *from, char *folder) {
+    char *dir = from;
+    while (true) {
+        char *path = fmt("%s/@/%s/_.ura", dir, folder);
+        if (access(path, F_OK) == 0)
+            return path;
+        path = fmt("%s/@/%s.ura", dir, folder);
+        if (access(path, F_OK) == 0)
+            return path;
+        char *up = dirname2(dir);
+        if (strcmp2(up, dir))
+            return NULL;
+        dir = up;
+    }
+}
+
 bool ura_use_path(char *name) {
     ucgFile *prev = ura.file;
     int line = ura.line;
@@ -1271,12 +1368,17 @@ bool ura_use_path(char *name) {
         path = fmt("%s/%s/_.ura", dirname2(prev->path), name);
     if (strncmp2(name, "@/", 2)) {
         char *folder = name + 2;
-        char *version = find_lock(name + 2);
-        if (version)
-            folder = fmt("%s@%s", name + 2, version);
-        path = fmt("%s/.ura/deps/%s/_.ura", home2(), folder);
-        if (access(path, F_OK) != 0)
-            path = fmt("%s/.ura/deps/%s/%s.ura", home2(), folder, name + 2);
+        char *local = ura_find_at(dirname2(prev->path), folder);
+        if (local)
+            path = local;
+        else {
+            char *version = find_lock(folder);
+            if (version)
+                folder = fmt("%s@%s", name + 2, version);
+            path = fmt("%s/.ura/deps/%s/_.ura", home2(), folder);
+            if (access(path, F_OK) != 0)
+                path = fmt("%s/.ura/deps/%s/%s.ura", home2(), folder, name + 2);
+        }
     }
     bool ok = ura_use_file(path);
     for (int i = first; i < ura.tokens_count; i++)
@@ -1723,6 +1825,7 @@ Node *parse_operator(Node *node) {
     is_op = is_op || type == ASSIGN;
     is_op = is_op || type == FORMAT;
     bool is_index = type == LBRACK && peek(1)->type == RBRACK;
+    bool is_index_set = is_index && peek(2)->type == ASSIGN;
     is_op = is_op || is_index;
     if (!is_op) {
         char *fix = "write one, like: operator + (left &Vec, right &Vec) Vec:";
@@ -1731,6 +1834,8 @@ Node *parse_operator(Node *node) {
     }
     Token *last = next();
     if (is_index)
+        last = next();
+    if (is_index_set)
         last = next();
     char *buff = symbol->file->buff;
     char *dot = "";
@@ -2038,13 +2143,20 @@ Node *parse_prime(void) {
     case FN_DEC: case PROTO: return parse_fn(node);
     case OPERATOR: return parse_operator(node);
     case PUB: {
-        if (peek(0)->type != FN_DEC) {
-            char *fix = "write it like: pub fn name():";
-            assert_error(token, "expected 'fn' after 'pub'", fix);
+        // pub fn create():   static method, called as File::create()
+        // pub mode i32 = 1   static variable, one value for the struct
+        node = parse_prime();
+        Node *decl = node;
+        if (node->token->type == ASSIGN)
+            decl = node->left;
+        bool is_fn = decl->token->type == FN_DEC;
+        bool is_var = decl->token->type == DECLARE;
+        if (!is_fn && !is_var) {
+            char *fix = "write it like: pub fn name():   or   pub name i32";
+            assert_error(token, "expected 'fn' or a variable after 'pub'", fix);
             return node;
         }
-        node = parse_prime();
-        node->token->is_pub = true;
+        decl->token->is_pub = true;
         return node;
     }
     case STRUCT: return parse_struct(node);
@@ -2157,7 +2269,7 @@ Node *parse_prime(void) {
         return group;
     }
     case ID: {
-        // ura::line/filename/function public; argc/argv only in core/os.ura
+        // ura::line/filename/function/argc/argv are public
         bool is_source = peek(0)->type == DOUBLE_DOTS && peek(1)->type == ID;
         bool cond2 = is_source && strcmp2(token->name, "ura");
         if (cond2) {
@@ -2168,16 +2280,8 @@ Node *parse_prime(void) {
                 if (strcmp2(sources[i].value, member->name))
                     kind = sources[i].token.type;
             }
-            bool is_args = kind == ARGC || kind == ARGV;
-            bool in_os = token->file && ends_with(token->file->path, "/core/os.ura");
-            if (is_args && !in_os) {
-                char *fix = "use os::argc or os::argv";
-                assert_error(member, fmt("'ura::%s' is private", member->name), fix);
-                token->num = "0";
-                token->bits = 32;
-                kind = INT;
-            } else if (kind == ERR) {
-                char *fix = "use ura::line, ura::filename or ura::function";
+            if (kind == ERR) {
+                char *fix = "use ura::line, ura::filename, ura::function, ura::argc or ura::argv";
                 assert_error(member, fmt("unknown 'ura::%s'", member->name), fix);
                 token->num = "0";
                 token->bits = 32;
@@ -2315,12 +2419,38 @@ Node *parse_expr(int min_op) {
 //     mod config:                 mod config:
 //         width i32 = 80    ->        width i32
 //                                 fn main(): config.width = 80 ...
+// pub mode i32 = 384 inside a struct is one global. The declaration stays
+// on the struct, and the value is set at the start of main, like a mod.
+void move_static_inits(Node *owner, Node *init) {
+    int count = 0;
+    for (int i = 0; i < owner->children_count; i++) {
+        Node *child = owner->children[i];
+        if (child->token->type == STRUCT)
+            move_static_inits(child, init);
+        bool is_static = child->token->type == ASSIGN && child->left;
+        is_static = is_static && child->left->token->type == DECLARE;
+        is_static = is_static && child->left->token->is_pub;
+        if (is_static) {
+            append(init->children, child);
+            child = child->left;
+        } else {
+            bool is_pub = child->token->type == DECLARE && child->token->is_pub;
+            if (is_pub)
+                append(init->cleans, child);
+        }
+        owner->children[count++] = child;
+    }
+    owner->children_count = count;
+}
+
 void move_inits(Node *module, Node *init) {
     int count = 0;
     for (int i = 0; i < module->children_count; i++) {
         Node *child = module->children[i];
         if (child->token->type == MODULE)
             move_inits(child, init);
+        if (child->token->type == STRUCT)
+            move_static_inits(child, init);
         // ASSIGN → main; its DECLARE is cleaned when normalize sees that
         // ASSIGN. Putting it on init->cleans too would clean the global twice.
         if (child->token->type == ASSIGN) {
@@ -3023,6 +3153,11 @@ void ura_parse(void) {
         if (!is_mod)
             append(init->children, marks[i]);
     }
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *child = ura.tree->children[i];
+        if (child->token->type == STRUCT)
+            move_static_inits(child, init);
+    }
 
     Node *entry = find_child(ura.tree, FN_DEC, "main");
     ura.main_found = entry != NULL;
@@ -3172,7 +3307,8 @@ Node *find_scope(Type type) {
 //     main --&count--> outer --&count--> bump
 Node *capture(int at, Node *found) {
     // globals are seen from everywhere, nothing to pass
-    bool is_global = ura.scopes[at]->token->type == MODULE;
+    Type home = ura.scopes[at]->token->type;
+    bool is_global = home == MODULE || home == STRUCT;
     if (is_global)
         return found;
     for (int i = ura.scopes_count - 1; i > at; i--) {
@@ -3217,8 +3353,6 @@ Node *find_declare(char *name) {
     Node *below = NULL;
     for (int i = ura.scopes_count - 1; i >= 0; i--) {
         Node *scope = ura.scopes[i];
-        if (scope->token->type == STRUCT)
-            continue;
         if (scope->token->type == FN_DEC) {
             for (int j = 0; j < scope->params_count; j++) {
                 Node *param = scope->params[j];
@@ -3231,7 +3365,10 @@ Node *find_declare(char *name) {
             if (child->token->type == ASSIGN)
                 child = child->left;
             bool is_same = child->token->type == DECLARE;
-            bool cond0 = is_same && strcmp2(child->token->name, name);
+            // a struct scope holds instance fields; only pub variables are
+            // visible by name, the way a mod variable is
+            bool is_static = scope->token->type != STRUCT || child->token->is_pub;
+            bool cond0 = is_same && is_static && strcmp2(child->token->name, name);
             bool cond1 = cond0 && child->value_type == NULL;
             if (cond1) {
                 if (below == NULL)
@@ -3326,7 +3463,11 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op) {
         if (takes_ref)
             type = type->data_type;
         bool cond2 = fits_literal(args[j], type) || same_type(found, type);
-        ok = cond2 || is_child || can_widen(found, type);
+        // "hi" is an i8[]. A String param takes it through operator =,
+        // the same conversion a call gets after the overload is chosen.
+        bool is_text = !is_op && is_byte_array(found) && type && type->token->name;
+        is_text = is_text && strcmp2(type->token->name, "String");
+        ok = cond2 || is_child || can_widen(found, type) || is_text;
     }
     return ok;
 }
@@ -3532,7 +3673,9 @@ void analyze_scope(Node *node) {
         // clang-format off
         switch (child->token->type) {
         case DECLARE: {
-            child->token->index = count++;
+            // pub variables are one global, not a field of each value
+            if (!child->token->is_pub)
+                child->token->index = count++;
             ura_analyze(child);
             break;
         }
@@ -3640,6 +3783,61 @@ void inject_instance(Node *expr, Node *want) {
     id->token->name = want->token->name;
 }
 
+bool slot_owner(Node *fn, Node *type) {
+    bool has = fn && fn->params_count >= 3 && fn->params[0]->data_type;
+    if (!has)
+        return false;
+    Node *owner = fn->params[0]->data_type;
+    if (owner->token->type == REF)
+        owner = owner->data_type;
+    return same_type(owner, type);
+}
+
+Node *slot_index(Node *index, Node *want) {
+    bool is_enum = index->value_type && index->value_type->token->type == ENUM;
+    bool want_int = want && want->token->type == INT && want->token->bits == 32;
+    want_int = want_int && !want->token->is_uint;
+    if (is_enum && want_int)
+        return new_cast(index, want);
+    set_literal_type(index, want);
+    index = widen(index, want);
+    return analyze_copy(index, want, false);
+}
+
+Node *find_slot_set(Node *type, Node **index, Node **value) {
+    for (int i = ura.scopes_count - 1; i >= -1; i--) {
+        Node *at = ura.tree;
+        if (i >= 0)
+            at = ura.scopes[i];
+        for (int j = 0; j < at->children_count; j++) {
+            Node *fn = at->children[j];
+            bool named = fn->token->type == FN_DEC && fn->token->name;
+            named = named && strcmp2(fn->token->name, "operator[]=");
+            if (!named || !slot_owner(fn, type))
+                continue;
+            Node *want_index = fn->params[1]->data_type;
+            Node *want_value = fn->params[2]->data_type;
+            if (want_index->token->type == REF)
+                want_index = want_index->data_type;
+            if (want_value->token->type == REF)
+                want_value = want_value->data_type;
+            Node *try_index = slot_index(*index, want_index);
+            Node *try_value = *value;
+            set_literal_type(try_value, want_value);
+            try_value = widen(try_value, want_value);
+            try_value = analyze_copy(try_value, want_value, false);
+            bool index_ok = try_index->value_type && same_type(try_index->value_type, want_index);
+            bool value_ok = try_value->value_type && same_type(try_value->value_type, want_value);
+            if (index_ok && value_ok) {
+                *index = try_index;
+                *value = try_value;
+                return fn;
+            }
+        }
+    }
+    return NULL;
+}
+
 void set_literal_type(Node *literal, Node *type) {
     // p Point = if ok: {x: 1} else: {x: 2}
     // nested: if a: if b: {x: 1} else: {x: 2} else: {x: 3}
@@ -3669,6 +3867,51 @@ void set_literal_type(Node *literal, Node *type) {
         return;
     }
     bool is_array = literal->token->type == ARRAY_VALUE;
+    // [ [1] = 10 ] calls the type's operator []=, when it has one.
+    // Array and Map define that operator; the compiler only looks it up.
+    // This runs before a raw T[] fill, which would treat [1] = 10 as a value.
+    bool is_slot = is_array && literal->children_count > 0;
+    bool any_slot = false;
+    bool all_slot = is_slot;
+    for (int i = 0; is_slot && i < literal->children_count; i++) {
+        Node *child = literal->children[i];
+        bool one = child->token->type == ASSIGN && child->left;
+        one = one && child->left->token->type == ARRAY_VALUE;
+        one = one && child->left->children_count == 1;
+        if (one)
+            any_slot = true;
+        else
+            all_slot = false;
+    }
+    bool want_struct = type && type->token->type == STRUCT && type->declared;
+    if (any_slot && !all_slot) {
+        assert_error(literal->token, "indexed and plain items can't mix in one literal", "[ [1] = 10 ]");
+        return;
+    }
+    if (all_slot && want_struct) {
+        bool ok = true;
+        Node *chosen = NULL;
+        for (int i = 0; i < literal->children_count; i++) {
+            Node *child = literal->children[i];
+            Node *fn = find_slot_set(type, &child->left->children[0], &child->right);
+            if (fn == NULL) {
+                char *msg = fmt("'%T' has no operator '[]=' for this index and value", type);
+                assert_error(child->token, msg, "operator []= (list &T, index i32, value V):");
+                ok = false;
+                break;
+            }
+            chosen = fn;
+        }
+        if (ok && chosen) {
+            literal->declared = chosen;
+            literal->value_type = type;
+        }
+        return;
+    }
+    if (all_slot) {
+        assert_error(literal->token, "indexed items need a type with operator '[]='", "[ [1] = 10 ]");
+        return;
+    }
     bool cond0 = is_array && type && type->token->type == ARRAY;
     if (cond0) {
         for (int i = 0; i < literal->children_count; i++)
@@ -3695,6 +3938,9 @@ void set_literal_type(Node *literal, Node *type) {
         Node *child = literal->children[i];
         set_literal_type(child, item);
         child = widen(child, item);
+        // names Array<String> = ["NONE"]: "NONE" is an i8[], and push wants
+        // a String. The same copy or operator = a call argument gets.
+        child = analyze_copy(child, item, false);
         literal->children[i] = child;
         bool has_type = child->value_type != NULL;
         fits = has_type && same_type(child->value_type, item);
@@ -4030,7 +4276,8 @@ Node *new_call(Token *token, Node *fn) {
 Node *analyze_operator_text(Token *token, Node *first) {
     Node *value = first;
     while (true) {
-        bool cond0 = value->value_type && format_of(value->value_type) == NULL;
+        bool is_enum = value->value_type && value->value_type->token->type == ENUM;
+        bool cond0 = value->value_type && (format_of(value->value_type) == NULL || is_enum);
         if (!cond0) break;
         Node *type = value->value_type;
         Node *fn = find_fn(NULL, FORMAT, NULL, &value, 1);
@@ -4038,13 +4285,16 @@ Node *analyze_operator_text(Token *token, Node *first) {
         for (Node *at = value; at != first; at = at->children[0]->left)
             is_again = is_again || at->declared == fn;
         bool is_ref = fn && fn->params[0]->data_type->token->type == REF;
+        bool ok = is_ref && fn->ret_type && !is_again;
+        // An enum with no operator $ still prints as its number.
+        if (is_enum && !ok)
+            break;
         char *msg = fmt("'%T' has no operator '$'", type);
         char *fix = fmt("add it, like: operator $ (value &%T) i8[]:", type);
         if (is_again) {
             msg = fmt("operator $ of '%T' comes back to itself", type);
             fix = "make one of them return something else";
         }
-        bool ok = is_ref && fn->ret_type && !is_again;
         if (!assert_true(ok, token, msg, fix))
             break;
         Node *call = new_call(token, fn);
@@ -4090,7 +4340,7 @@ void analyze_format_value(Node *node, Node *value) {
     char *comma = "";
     for (int i = 0; i < decl->children_count; i++) {
         Node *attr = decl->children[i];
-        if (attr->token->type != DECLARE)
+        if (attr->token->type != DECLARE || attr->token->is_pub)
             continue;
         char *label = fmt("%s%s: ", comma, attr->token->name);
         append(node->children, new_text(node->token, label));
@@ -4602,6 +4852,17 @@ void ura_analyze(Node *node) {
         }
         bool cond1 = owner && member->token->type != FN_CALL;
         if (cond1) {
+            Node *attr = NULL;
+            if (member->token->name)
+                attr = find_child(owner, DECLARE, member->token->name);
+            bool is_static = attr && attr->token->is_pub;
+            if (is_static) {
+                member->declared = attr;
+                if (assert_name(member))
+                    member->value_type = attr->value_type;
+                node[0] = member[0];
+                break;
+            }
             assert_pub(member->token, owner->token->name);
             break;
         }
@@ -4733,8 +4994,19 @@ void ura_analyze(Node *node) {
         break;
     }
     case ARRAY_VALUE: {
-        for (int i = 0; i < node->children_count; i++)
-            ura_analyze(node->children[i]);
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            bool slot = child->token->type == ASSIGN && child->left;
+            slot = slot && child->left->token->type == ARRAY_VALUE;
+            slot = slot && child->left->children_count == 1;
+            if (slot) {
+                ura_analyze(child->left->children[0]);
+                ura_analyze(child->right);
+                child->value_type = child->right->value_type;
+                continue;
+            }
+            ura_analyze(child);
+        }
         Node *array = new_type(ARRAY, 0, false);
         if (node->children_count)
             array->data_type = node->children[0]->value_type;
@@ -5098,8 +5370,12 @@ void ura_normalize(Node *node) {
         break;
     }
     case STRUCT: {
-        for (int i = 0; i < node->children_count; i++)
-            ura_normalize(node->children[i]);
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            bool is_static = child->token->type == DECLARE && child->token->is_pub;
+            if (!is_static)
+                ura_normalize(child);
+        }
         break;
     }
     case ASSIGN: {
@@ -5219,6 +5495,14 @@ void ura_normalize(Node *node) {
                 id->declared = child;
                 id->value_type = child->value_type;
                 node->children[i] = id;
+                continue;
+            }
+            bool slot = kind == ARRAY_VALUE && child->token->type == ASSIGN && child->left;
+            slot = slot && child->left->token->type == ARRAY_VALUE;
+            slot = slot && child->left->children_count == 1;
+            if (slot) {
+                ura_normalize(child->left->children[0]);
+                ura_normalize(child->right);
                 continue;
             }
             ura_normalize(child);
@@ -5504,7 +5788,12 @@ Ucg *codegen_struct(Node *node) {
     node->token->ucg = new;
     for (int i = 0; i < node->children_count; i++) {
         Node *child = node->children[i];
-        if (child->token->type == DECLARE) {
+        if (child->token->type == DECLARE && child->token->is_pub) {
+            child->token->name = fmt("%s.%s", new->name, child->token->name);
+            Ucg *type = codegen_type_of(child->data_type);
+            child->token->ucg = ucg_inst(GLOBAL, child->token->name, type, NULL);
+        }
+        if (child->token->type == DECLARE && !child->token->is_pub) {
             Ucg *attr = ucg_new(VAR);
             attr->name = child->token->name;
             attr->data_type = codegen_type_of(child->data_type);
@@ -5687,7 +5976,8 @@ bool needs_clean(Node *type) {
     }
     for (int i = 0; i < type->declared->children_count; i++) {
         Node *attr = type->declared->children[i];
-        bool cond0 = attr->token->type == DECLARE && needs_clean(attr->data_type);
+        bool cond0 = attr->token->type == DECLARE && !attr->token->is_pub;
+        cond0 = cond0 && needs_clean(attr->data_type);
         if (cond0)
             return true;
     }
@@ -5739,7 +6029,8 @@ void codegen_clean(Ucg *target, Node *type) {
     Node *owner = type->declared;
     for (int i = owner->children_count - 1; i >= 0; i--) {
         Node *attr = owner->children[i];
-        bool cond0 = attr->token->type != DECLARE || !needs_clean(attr->data_type);
+        bool cond0 = attr->token->type != DECLARE || attr->token->is_pub;
+        cond0 = cond0 || !needs_clean(attr->data_type);
         if (cond0)
             continue;
         Node *i32 = new_type(INT, 32, false);
@@ -6168,16 +6459,28 @@ void ura_codegen(Node *node) {
         bool is_list = node->declared && node->value_type;
         is_list = is_list && node->value_type->token->type == STRUCT;
         if (is_list) {
-            for (int i = 0; i < node->children_count; i++)
-                ura_codegen(node->children[i]);
+            bool is_slot = node->declared->token->name != NULL;
+            is_slot = is_slot && strcmp2(node->declared->token->name, "operator[]=");
             Ucg *type = codegen_type_of(node->value_type);
             Ucg *var = ucg_inst(VAR, "list", type, NULL);
             for (int i = 0; i < node->children_count; i++) {
+                Node *child = node->children[i];
+                if (is_slot) {
+                    ura_codegen(child->left->children[0]);
+                    ura_codegen(child->right);
+                } else {
+                    ura_codegen(child);
+                }
                 Ucg *self = ucg_inst(ADDR, NULL, var, NULL);
                 Ucg *fn = node->declared->token->ucg;
                 Ucg *call = ucg_inst(FN_CALL, NULL, fn, NULL);
                 append(call->args, self);
-                append(call->args, node->children[i]->token->ucg);
+                if (is_slot) {
+                    append(call->args, child->left->children[0]->token->ucg);
+                    append(call->args, child->right->token->ucg);
+                } else {
+                    append(call->args, child->token->ucg);
+                }
             }
             node->token->ucg = ucg_inst(DREF, NULL, var, NULL);
             break;
@@ -8179,9 +8482,22 @@ int main(int ac, char **av) {
     bool is_init = strcmp2(cmd, "init");
     if (is_init) {
         char *name = NULL;
-        if (ac > 2)
-            name = av[2];
-        ura_init(name);
+        bool is_dep = false;
+        for (int i = 2; i < ac; i++) {
+            if (strcmp2(av[i], "--dep"))
+                is_dep = true;
+            else if (av[i][0] == '-') {
+                assert_error_at(NULL, 0, 0, fmt("unknown flag %s", av[i]), "ura init --dep [name]");
+                break;
+            } else if (name == NULL)
+                name = av[i];
+            else {
+                assert_error_at(NULL, 0, 0, fmt("unexpected '%s'", av[i]), "ura init [--dep] [name]");
+                break;
+            }
+        }
+        if (ucg.errors_count == 0)
+            ura_init(name, is_dep);
         ucg_report_errors();
         return 0;
     }
@@ -8289,6 +8605,7 @@ int main(int ac, char **av) {
                 "\n"
                 "packages\n"
                 "  ura init [name]               new project (hello to the Dreaming)\n"
+                "  ura init --dep [name]         new library (_.ura + ura.lock)\n"
                 "  ura install                   get every package in ura.lock\n"
                 "  ura install json              get github.com/uranest/json\n"
                 "  ura install json ./my/json 1.2.0\n"
@@ -8299,7 +8616,7 @@ int main(int ac, char **av) {
                 "\n"
                 "  your code:   use \"@/json\"\n"
                 "  ura.lock:    written by ura, keep it in git\n"
-                "  deps/:       symlinks to ~/.ura/deps (gitignored)\n"
+                "  @/:          symlinks to ~/.ura/deps (gitignored)\n"
                 "\n"
                 "more\n"
                 "  ura -version                  print the ura and LLVM versions\n"
@@ -8326,7 +8643,7 @@ int main(int ac, char **av) {
     }
     ucg_report_errors();
 
-    // ./deps/core -> ~/.ura/deps/core  (beside the .ura, for the editor)
+    // ./@/core -> ~/.ura/deps/core  (beside the .ura, for the editor)
     ura_link_project_deps(dirname2(ura.paths[0]));
 
     // TOKENIZE

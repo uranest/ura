@@ -48,7 +48,10 @@ case $state in
           _describe -t packages 'package' names
         fi
         ;;
-      init|list|-help|-version|-h|-v)
+      init)
+        _arguments '--dep[new library]' '*:name:_files -/'
+        ;;
+      list|-help|-version|-h|-v)
         ;;
       *)
         _describe -t flags 'flag' flags

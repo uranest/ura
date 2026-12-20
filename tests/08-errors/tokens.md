@@ -912,7 +912,7 @@ use "@/core"
 
 fn putchar(c char) i32:
     buf char[] = [c, '\0']
-    io::write(1, buf, 1)
+    cstd::write(1, buf, 1)
     return 0
 
 fn main() i32:

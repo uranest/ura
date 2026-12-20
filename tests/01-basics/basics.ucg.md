@@ -3314,6 +3314,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -3883,6 +3885,8 @@ fn enemy_atk() i32:
     return 18 i32
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -3896,81 +3900,84 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare hero_hp i32
     hero_hp = 100 i32
     declare orc_hp i32
     orc_hp = 60 i32
     declare min_hp i32
     min_hp = 100 i32
-    t12 = array "hero_hp == min_hp: "
-    t13 = load hero_hp
-    t14 = load min_hp
-    t15 = eq t13, t14
-    t16 = array "\n"
-    t17 = format "%s%s%s", t12, t15, t16
-    call io.out(t17)
-    free t17
-    t18 = array "hero_hp != orc_hp: "
-    t19 = load hero_hp
-    t20 = load orc_hp
-    t21 = nq t19, t20
-    t22 = array "\n"
-    t23 = format "%s%s%s", t18, t21, t22
-    call io.out(t23)
-    free t23
-    t24 = array "orc_hp < hero_hp:  "
-    t25 = load orc_hp
-    t26 = load hero_hp
-    t27 = lt t25, t26
-    t28 = array "\n"
-    t29 = format "%s%s%s", t24, t27, t28
-    call io.out(t29)
-    free t29
-    t30 = array "orc_hp > hero_hp:  "
-    t31 = load orc_hp
-    t32 = load hero_hp
-    t33 = gt t31, t32
-    t34 = array "\n"
-    t35 = format "%s%s%s", t30, t33, t34
-    call io.out(t35)
-    free t35
-    t36 = array "orc_hp <= 60:      "
-    t37 = load orc_hp
-    t38 = le t37, 60 i32
-    t39 = array "\n"
-    t40 = format "%s%s%s", t36, t38, t39
-    call io.out(t40)
-    free t40
-    t41 = array "hero_hp >= 100:    "
-    t42 = load hero_hp
-    t43 = ge t42, 100 i32
-    t44 = array "\n"
-    t45 = format "%s%s%s", t41, t43, t44
-    call io.out(t45)
-    free t45
+    t15 = array "hero_hp == min_hp: "
+    t16 = load hero_hp
+    t17 = load min_hp
+    t18 = eq t16, t17
+    t19 = array "\n"
+    t20 = format "%s%s%s", t15, t18, t19
+    call io.out(t20)
+    free t20
+    t21 = array "hero_hp != orc_hp: "
+    t22 = load hero_hp
+    t23 = load orc_hp
+    t24 = nq t22, t23
+    t25 = array "\n"
+    t26 = format "%s%s%s", t21, t24, t25
+    call io.out(t26)
+    free t26
+    t27 = array "orc_hp < hero_hp:  "
+    t28 = load orc_hp
+    t29 = load hero_hp
+    t30 = lt t28, t29
+    t31 = array "\n"
+    t32 = format "%s%s%s", t27, t30, t31
+    call io.out(t32)
+    free t32
+    t33 = array "orc_hp > hero_hp:  "
+    t34 = load orc_hp
+    t35 = load hero_hp
+    t36 = gt t34, t35
+    t37 = array "\n"
+    t38 = format "%s%s%s", t33, t36, t37
+    call io.out(t38)
+    free t38
+    t39 = array "orc_hp <= 60:      "
+    t40 = load orc_hp
+    t41 = le t40, 60 i32
+    t42 = array "\n"
+    t43 = format "%s%s%s", t39, t41, t42
+    call io.out(t43)
+    free t43
+    t44 = array "hero_hp >= 100:    "
+    t45 = load hero_hp
+    t46 = ge t45, 100 i32
+    t47 = array "\n"
+    t48 = format "%s%s%s", t44, t46, t47
+    call io.out(t48)
+    free t48
     if:
-        t46 = call enemy_atk()
-        t47 = gt t46, 15 i32
-    then t47:
-        t48 = array "strong enemy\n"
-        call io.out(t48)
+        t49 = call enemy_atk()
+        t50 = gt t49, 15 i32
+    then t50:
+        t51 = array "strong enemy\n"
+        call io.out(t51)
     else:
-        t49 = array "weak enemy\n"
-        call io.out(t49)
+        t52 = array "weak enemy\n"
+        call io.out(t52)
     end
     if:
-        t50 = load hero_hp
-        t51 = eq t50, 100 i32
-        t52 = load orc_hp
         t53 = load hero_hp
-        t54 = lt t52, t53
-        t55 = and t51, t54
-    then t55:
-        t56 = array "hero is at full health and winning\n"
-        call io.out(t56)
+        t54 = eq t53, 100 i32
+        t55 = load orc_hp
+        t56 = load hero_hp
+        t57 = lt t55, t56
+        t58 = and t54, t57
+    then t58:
+        t59 = array "hero is at full health and winning\n"
+        call io.out(t59)
     end
-    t57 = ref os.argv
-    call operator.clean(t57)
+    t60 = ref os.argv
+    call operator.clean(t60)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -4829,6 +4836,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -5395,6 +5404,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -5408,55 +5419,58 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare x i32
     x = 10 i32
-    t12 = load x
-    t13 = add t12, 5 i32
-    x = t13
-    t14 = array ""
     t15 = load x
-    t16 = array "\n"
-    t17 = format "%s%d%s", t14, t15, t16
-    call io.out(t17)
-    free t17
+    t16 = add t15, 5 i32
+    x = t16
+    t17 = array ""
     t18 = load x
-    t19 = sub t18, 3 i32
-    x = t19
-    t20 = array ""
+    t19 = array "\n"
+    t20 = format "%s%d%s", t17, t18, t19
+    call io.out(t20)
+    free t20
     t21 = load x
-    t22 = array "\n"
-    t23 = format "%s%d%s", t20, t21, t22
-    call io.out(t23)
-    free t23
+    t22 = sub t21, 3 i32
+    x = t22
+    t23 = array ""
     t24 = load x
-    t25 = mul t24, 4 i32
-    x = t25
-    t26 = array ""
+    t25 = array "\n"
+    t26 = format "%s%d%s", t23, t24, t25
+    call io.out(t26)
+    free t26
     t27 = load x
-    t28 = array "\n"
-    t29 = format "%s%d%s", t26, t27, t28
-    call io.out(t29)
-    free t29
+    t28 = mul t27, 4 i32
+    x = t28
+    t29 = array ""
     t30 = load x
-    t31 = div t30, 6 i32
-    x = t31
-    t32 = array ""
+    t31 = array "\n"
+    t32 = format "%s%d%s", t29, t30, t31
+    call io.out(t32)
+    free t32
     t33 = load x
-    t34 = array "\n"
-    t35 = format "%s%d%s", t32, t33, t34
-    call io.out(t35)
-    free t35
+    t34 = div t33, 6 i32
+    x = t34
+    t35 = array ""
     t36 = load x
-    t37 = mod t36, 5 i32
-    x = t37
-    t38 = array ""
+    t37 = array "\n"
+    t38 = format "%s%d%s", t35, t36, t37
+    call io.out(t38)
+    free t38
     t39 = load x
-    t40 = array "\n"
-    t41 = format "%s%d%s", t38, t39, t40
-    call io.out(t41)
-    free t41
-    t42 = ref os.argv
-    call operator.clean(t42)
+    t40 = mod t39, 5 i32
+    x = t40
+    t41 = array ""
+    t42 = load x
+    t43 = array "\n"
+    t44 = format "%s%d%s", t41, t42, t43
+    call io.out(t44)
+    free t44
+    t45 = ref os.argv
+    call operator.clean(t45)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -6315,6 +6329,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -6881,6 +6897,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -6894,58 +6912,61 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a i32
     a = 5 i32
     declare b i32
     b = 9 i32
-    t12 = array ""
-    t13 = load a
-    t14 = load b
-    t15 = lt t13, t14
-    t16 = load b
-    t17 = eq t16, 9 i32
-    t18 = and t15, t17
-    t19 = array "\n"
-    t20 = format "%s%s%s", t12, t18, t19
-    call io.out(t20)
-    free t20
-    t21 = array ""
-    t22 = load a
-    t23 = load b
-    t24 = gt t22, t23
-    t25 = load b
-    t26 = eq t25, 9 i32
-    t27 = or t24, t26
-    t28 = array "\n"
-    t29 = format "%s%s%s", t21, t27, t28
-    call io.out(t29)
-    free t29
-    t30 = array ""
-    t31 = load a
-    t32 = load b
-    t33 = lt t31, t32
+    t15 = array ""
+    t16 = load a
+    t17 = load b
+    t18 = lt t16, t17
+    t19 = load b
+    t20 = eq t19, 9 i32
+    t21 = and t18, t20
+    t22 = array "\n"
+    t23 = format "%s%s%s", t15, t21, t22
+    call io.out(t23)
+    free t23
+    t24 = array ""
+    t25 = load a
+    t26 = load b
+    t27 = gt t25, t26
+    t28 = load b
+    t29 = eq t28, 9 i32
+    t30 = or t27, t29
+    t31 = array "\n"
+    t32 = format "%s%s%s", t24, t30, t31
+    call io.out(t32)
+    free t32
+    t33 = array ""
     t34 = load a
     t35 = load b
-    t36 = gt t34, t35
-    t37 = and t33, t36
-    t38 = array "\n"
-    t39 = format "%s%s%s", t30, t37, t38
-    call io.out(t39)
-    free t39
-    t40 = array ""
-    t41 = load a
-    t42 = load b
-    t43 = lt t41, t42
+    t36 = lt t34, t35
+    t37 = load a
+    t38 = load b
+    t39 = gt t37, t38
+    t40 = and t36, t39
+    t41 = array "\n"
+    t42 = format "%s%s%s", t33, t40, t41
+    call io.out(t42)
+    free t42
+    t43 = array ""
     t44 = load a
     t45 = load b
-    t46 = gt t44, t45
-    t47 = or t43, t46
-    t48 = array "\n"
-    t49 = format "%s%s%s", t40, t47, t48
-    call io.out(t49)
-    free t49
-    t50 = ref os.argv
-    call operator.clean(t50)
+    t46 = lt t44, t45
+    t47 = load a
+    t48 = load b
+    t49 = gt t47, t48
+    t50 = or t46, t49
+    t51 = array "\n"
+    t52 = format "%s%s%s", t43, t50, t51
+    call io.out(t52)
+    free t52
+    t53 = ref os.argv
+    call operator.clean(t53)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -7804,6 +7825,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -8370,6 +8393,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -8383,9 +8408,12 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare name i8[]
-    t12 = array "Aldric"
-    name = t12
+    t15 = array "Aldric"
+    name = t15
     declare hp i32
     hp = 100 i32
     declare mp i32
@@ -8394,31 +8422,31 @@ fn main() i32:
     alive = 1 u1
     declare speed f32
     speed = 1.5 f32
-    t13 = array "=== "
-    t14 = load name
-    t15 = array " enters the dungeon ===\n"
-    t16 = format "%s%s%s", t13, t14, t15
-    call io.out(t16)
-    free t16
-    t17 = array "HP: "
-    t18 = load hp
-    t19 = array " | MP: "
-    t20 = load mp
-    t21 = array " | Speed: "
-    t22 = load speed
-    t23 = cast t22 to f64
-    t24 = array "\n"
-    t25 = format "%s%d%s%d%s%f%s", t17, t18, t19, t20, t21, t23, t24
-    call io.out(t25)
-    free t25
-    t26 = array "Alive: "
-    t27 = load alive
-    t28 = array "\n"
-    t29 = format "%s%s%s", t26, t27, t28
-    call io.out(t29)
-    free t29
-    t30 = ref os.argv
-    call operator.clean(t30)
+    t16 = array "=== "
+    t17 = load name
+    t18 = array " enters the dungeon ===\n"
+    t19 = format "%s%s%s", t16, t17, t18
+    call io.out(t19)
+    free t19
+    t20 = array "HP: "
+    t21 = load hp
+    t22 = array " | MP: "
+    t23 = load mp
+    t24 = array " | Speed: "
+    t25 = load speed
+    t26 = cast t25 to f64
+    t27 = array "\n"
+    t28 = format "%s%d%s%d%s%f%s", t20, t21, t22, t23, t24, t26, t27
+    call io.out(t28)
+    free t28
+    t29 = array "Alive: "
+    t30 = load alive
+    t31 = array "\n"
+    t32 = format "%s%s%s", t29, t30, t31
+    call io.out(t32)
+    free t32
+    t33 = ref os.argv
+    call operator.clean(t33)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -9277,6 +9305,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -9843,6 +9873,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -9856,43 +9888,46 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare hp i32
     hp = 100 i32
     declare mp i32
     mp = 50 i32
     declare xp i32
     xp = 0 i32
-    t12 = load hp
-    t13 = sub t12, 12 i32
-    hp = t13
-    t14 = load mp
-    t15 = sub t14, 10 i32
-    mp = t15
-    t16 = load xp
-    t17 = add t16, 50 i32
-    xp = t17
-    t18 = array "After combat:\n"
-    call io.out(t18)
-    t19 = array "HP: "
-    t20 = load hp
-    t21 = array "\n"
-    t22 = format "%s%d%s", t19, t20, t21
-    call io.out(t22)
-    free t22
-    t23 = array "MP: "
-    t24 = load mp
-    t25 = array "\n"
-    t26 = format "%s%d%s", t23, t24, t25
-    call io.out(t26)
-    free t26
-    t27 = array "XP: "
-    t28 = load xp
-    t29 = array "\n"
-    t30 = format "%s%d%s", t27, t28, t29
-    call io.out(t30)
-    free t30
-    t31 = ref os.argv
-    call operator.clean(t31)
+    t15 = load hp
+    t16 = sub t15, 12 i32
+    hp = t16
+    t17 = load mp
+    t18 = sub t17, 10 i32
+    mp = t18
+    t19 = load xp
+    t20 = add t19, 50 i32
+    xp = t20
+    t21 = array "After combat:\n"
+    call io.out(t21)
+    t22 = array "HP: "
+    t23 = load hp
+    t24 = array "\n"
+    t25 = format "%s%d%s", t22, t23, t24
+    call io.out(t25)
+    free t25
+    t26 = array "MP: "
+    t27 = load mp
+    t28 = array "\n"
+    t29 = format "%s%d%s", t26, t27, t28
+    call io.out(t29)
+    free t29
+    t30 = array "XP: "
+    t31 = load xp
+    t32 = array "\n"
+    t33 = format "%s%d%s", t30, t31, t32
+    call io.out(t33)
+    free t33
+    t34 = ref os.argv
+    call operator.clean(t34)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -10751,6 +10786,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -11317,6 +11354,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -11330,70 +11369,73 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare name i8[]
-    t12 = array "Aldric"
-    name = t12
+    t15 = array "Aldric"
+    name = t15
     declare hp i32
     hp = 100 i32
     declare xp i64
-    t13 = cast 999999 i32 to i64
-    xp = t13
+    t16 = cast 999999 i32 to i64
+    xp = t16
     declare level i16
-    t14 = cast 12 i32 to i16
-    level = t14
+    t17 = cast 12 i32 to i16
+    level = t17
     declare grade i8
     grade = 83 i8
     declare alive u1
     alive = 1 u1
     declare ratio f32
     ratio = 0.85 f32
-    t15 = array "name:  "
-    t16 = load name
-    t17 = array "\n"
-    t18 = format "%s%s%s", t15, t16, t17
-    call io.out(t18)
-    free t18
-    t19 = array "hp:    "
-    t20 = load hp
-    t21 = array "\n"
-    t22 = format "%s%d%s", t19, t20, t21
-    call io.out(t22)
-    free t22
-    t23 = array "xp:    "
-    t24 = load xp
-    t25 = array "\n"
-    t26 = format "%s%lld%s", t23, t24, t25
-    call io.out(t26)
-    free t26
-    t27 = array "level: "
-    t28 = load level
-    t29 = cast t28 to i32
-    t30 = array "\n"
-    t31 = format "%s%d%s", t27, t29, t30
-    call io.out(t31)
-    free t31
-    t32 = array "grade: "
-    t33 = load grade
-    t34 = cast t33 to i32
-    t35 = array "\n"
-    t36 = format "%s%c%s", t32, t34, t35
-    call io.out(t36)
-    free t36
-    t37 = array "alive: "
-    t38 = load alive
-    t39 = array "\n"
-    t40 = format "%s%s%s", t37, t38, t39
-    call io.out(t40)
-    free t40
-    t41 = array "ratio: "
-    t42 = load ratio
-    t43 = cast t42 to f64
-    t44 = array "\n"
-    t45 = format "%s%f%s", t41, t43, t44
-    call io.out(t45)
-    free t45
-    t46 = ref os.argv
-    call operator.clean(t46)
+    t18 = array "name:  "
+    t19 = load name
+    t20 = array "\n"
+    t21 = format "%s%s%s", t18, t19, t20
+    call io.out(t21)
+    free t21
+    t22 = array "hp:    "
+    t23 = load hp
+    t24 = array "\n"
+    t25 = format "%s%d%s", t22, t23, t24
+    call io.out(t25)
+    free t25
+    t26 = array "xp:    "
+    t27 = load xp
+    t28 = array "\n"
+    t29 = format "%s%lld%s", t26, t27, t28
+    call io.out(t29)
+    free t29
+    t30 = array "level: "
+    t31 = load level
+    t32 = cast t31 to i32
+    t33 = array "\n"
+    t34 = format "%s%d%s", t30, t32, t33
+    call io.out(t34)
+    free t34
+    t35 = array "grade: "
+    t36 = load grade
+    t37 = cast t36 to i32
+    t38 = array "\n"
+    t39 = format "%s%c%s", t35, t37, t38
+    call io.out(t39)
+    free t39
+    t40 = array "alive: "
+    t41 = load alive
+    t42 = array "\n"
+    t43 = format "%s%s%s", t40, t41, t42
+    call io.out(t43)
+    free t43
+    t44 = array "ratio: "
+    t45 = load ratio
+    t46 = cast t45 to f64
+    t47 = array "\n"
+    t48 = format "%s%f%s", t44, t46, t47
+    call io.out(t48)
+    free t48
+    t49 = ref os.argv
+    call operator.clean(t49)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -12252,6 +12294,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -12818,6 +12862,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -12831,51 +12877,54 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare small u8
     small = 250 u8
-    t12 = load small
-    t13 = add t12, 10 u8
-    small = t13
+    t15 = load small
+    t16 = add t15, 10 u8
+    small = t16
     declare big u32
     big = 4000000000 u32
     declare half u32
-    t14 = load big
-    t15 = div t14, 2 u32
-    half = t15
+    t17 = load big
+    t18 = div t17, 2 u32
+    half = t18
     declare wide u64
     wide = 18000000000 u64
-    t16 = array ""
-    t17 = array "u8"
-    t18 = array " "
-    t19 = load small
-    t20 = cast t19 to i32
+    t19 = array ""
+    t20 = array "u8"
     t21 = array " "
-    t22 = load big
-    t23 = array " "
-    t24 = load half
-    t25 = array " "
-    t26 = load big
-    t27 = gt t26, 100 u32
+    t22 = load small
+    t23 = cast t22 to i32
+    t24 = array " "
+    t25 = load big
+    t26 = array " "
+    t27 = load half
     t28 = array " "
-    t29 = load wide
-    t30 = array "\n"
-    t31 = format "%s%s%s%u%s%u%s%u%s%s%s%llu%s", t16, t17, t18, t20, t21, t22, t23, t24, t25, t27, t28, t29, t30
-    call io.out(t31)
-    free t31
-    t32 = array ""
-    t33 = sizeof u16
-    t34 = array " "
-    t35 = load big
-    t36 = cast t35 to f64
+    t29 = load big
+    t30 = gt t29, 100 u32
+    t31 = array " "
+    t32 = load wide
+    t33 = array "\n"
+    t34 = format "%s%s%s%u%s%u%s%u%s%s%s%llu%s", t19, t20, t21, t23, t24, t25, t26, t27, t28, t30, t31, t32, t33
+    call io.out(t34)
+    free t34
+    t35 = array ""
+    t36 = sizeof u16
     t37 = array " "
-    t38 = cast -1 i32 to u8
-    t39 = cast t38 to i32
-    t40 = array "\n"
-    t41 = format "%s%llu%s%f%s%u%s", t32, t33, t34, t36, t37, t39, t40
-    call io.out(t41)
-    free t41
-    t42 = ref os.argv
-    call operator.clean(t42)
+    t38 = load big
+    t39 = cast t38 to f64
+    t40 = array " "
+    t41 = cast -1 i32 to u8
+    t42 = cast t41 to i32
+    t43 = array "\n"
+    t44 = format "%s%llu%s%f%s%u%s", t35, t36, t37, t39, t40, t42, t43
+    call io.out(t44)
+    free t44
+    t45 = ref os.argv
+    call operator.clean(t45)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -13734,6 +13783,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -14300,6 +14351,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -14313,39 +14366,42 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare x i32
     x = 5 i32
     declare big u1
-    t12 = load x
-    t13 = lt t12, 3 i32
-    t14 = not t13
-    big = t14
+    t15 = load x
+    t16 = lt t15, 3 i32
+    t17 = not t16
+    big = t17
     if:
-        t15 = load big
-        t16 = not t15
-        t17 = load x
-        t18 = eq t17, 0 i32
-        t19 = or t16, t18
-    then t19:
-        t20 = array "no\n"
-        call io.out(t20)
+        t18 = load big
+        t19 = not t18
+        t20 = load x
+        t21 = eq t20, 0 i32
+        t22 = or t19, t21
+    then t22:
+        t23 = array "no\n"
+        call io.out(t23)
     elif:
-        t21 = load x
-        t22 = gt t21, 10 i32
-        t23 = not t22
-        t24 = load big
-        t25 = and t23, t24
-    then t25:
-        t26 = array "yes "
+        t24 = load x
+        t25 = gt t24, 10 i32
+        t26 = not t25
         t27 = load big
-        t28 = not t27
-        t29 = array "\n"
-        t30 = format "%s%s%s", t26, t28, t29
-        call io.out(t30)
-        free t30
+        t28 = and t26, t27
+    then t28:
+        t29 = array "yes "
+        t30 = load big
+        t31 = not t30
+        t32 = array "\n"
+        t33 = format "%s%s%s", t29, t31, t32
+        call io.out(t33)
+        free t33
     end
-    t31 = ref os.argv
-    call operator.clean(t31)
+    t34 = ref os.argv
+    call operator.clean(t34)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -15204,6 +15260,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -15770,6 +15828,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -15783,30 +15843,33 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a f32
-    t12 = neg 2.5 f32
-    a = t12
+    t15 = neg 2.5 f32
+    a = t15
     declare b f32
-    t13 = load a
-    t14 = add 1.5 f32, t13
-    b = t14
+    t16 = load a
+    t17 = add 1.5 f32, t16
+    b = t17
     declare c f32
     c = 0.5 f32
-    t15 = array ""
-    t16 = load a
-    t17 = cast t16 to f64
-    t18 = array " "
-    t19 = load b
+    t18 = array ""
+    t19 = load a
     t20 = cast t19 to f64
     t21 = array " "
-    t22 = load c
+    t22 = load b
     t23 = cast t22 to f64
-    t24 = array "\n"
-    t25 = format "%s%f%s%f%s%f%s", t15, t17, t18, t20, t21, t23, t24
-    call io.out(t25)
-    free t25
-    t26 = ref os.argv
-    call operator.clean(t26)
+    t24 = array " "
+    t25 = load c
+    t26 = cast t25 to f64
+    t27 = array "\n"
+    t28 = format "%s%f%s%f%s%f%s", t18, t20, t21, t23, t24, t26, t27
+    call io.out(t28)
+    free t28
+    t29 = ref os.argv
+    call operator.clean(t29)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -16665,6 +16728,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -17224,6 +17289,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -17237,11 +17304,14 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a f32
-    t12 = neg 2.5 f32
-    a = t12
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t15 = neg 2.5 f32
+    a = t15
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -18100,6 +18170,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -18666,6 +18738,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -18679,9 +18753,12 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a i32[]
-    t12 = array [10 i32, 20 i32, 30 i32, 40 i32]
-    a = t12
+    t15 = array [10 i32, 20 i32, 30 i32, 40 i32]
+    a = t15
     declare i u64
     i = 2 u64
     declare j u8
@@ -18690,32 +18767,32 @@ fn main() i32:
     k = 0 i64
     declare big u8
     big = 3 u8
-    t13 = array ""
-    t14 = load a
-    t15 = load i
-    t16 = access t14, t15
-    t17 = load t16
-    t18 = array " "
-    t19 = load a
-    t20 = load j
-    t21 = access t19, t20
-    t22 = load t21
-    t23 = array " "
-    t24 = load a
-    t25 = load k
-    t26 = access t24, t25
-    t27 = load t26
-    t28 = array " "
-    t29 = load a
-    t30 = load big
-    t31 = access t29, t30
-    t32 = load t31
-    t33 = array "\n"
-    t34 = format "%s%d%s%d%s%d%s%d%s", t13, t17, t18, t22, t23, t27, t28, t32, t33
-    call io.out(t34)
-    free t34
-    t35 = ref os.argv
-    call operator.clean(t35)
+    t16 = array ""
+    t17 = load a
+    t18 = load i
+    t19 = access t17, t18
+    t20 = load t19
+    t21 = array " "
+    t22 = load a
+    t23 = load j
+    t24 = access t22, t23
+    t25 = load t24
+    t26 = array " "
+    t27 = load a
+    t28 = load k
+    t29 = access t27, t28
+    t30 = load t29
+    t31 = array " "
+    t32 = load a
+    t33 = load big
+    t34 = access t32, t33
+    t35 = load t34
+    t36 = array "\n"
+    t37 = format "%s%d%s%d%s%d%s%d%s", t16, t20, t21, t25, t26, t30, t31, t35, t36
+    call io.out(t37)
+    free t37
+    t38 = ref os.argv
+    call operator.clean(t38)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -19575,6 +19652,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Pair(a i32, b i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -20141,6 +20220,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -20154,14 +20235,17 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
-    t12 = array ""
-    t13 = sizeof Pair
-    t14 = array "\n"
-    t15 = format "%s%llu%s", t12, t13, t14
-    call io.out(t15)
-    free t15
-    t16 = ref os.argv
-    call operator.clean(t16)
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
+    t15 = array ""
+    t16 = sizeof Pair
+    t17 = array "\n"
+    t18 = format "%s%llu%s", t15, t16, t17
+    call io.out(t18)
+    free t18
+    t19 = ref os.argv
+    call operator.clean(t19)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -21020,6 +21104,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -21596,6 +21682,8 @@ fn has_key(keys i32) u1:
     return t1
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -21609,6 +21697,9 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare hp i32
     hp = 60 i32
     declare keys i32
@@ -21616,81 +21707,81 @@ fn main() i32:
     declare exhausted u1
     exhausted = 0 u1
     declare can_proceed u1
-    t12 = load hp
-    t13 = call is_alive(t12)
-    t14 = load keys
-    t15 = call has_key(t14)
-    t16 = and t13, t15
-    t17 = load exhausted
-    t18 = not t17
+    t15 = load hp
+    t16 = call is_alive(t15)
+    t17 = load keys
+    t18 = call has_key(t17)
     t19 = and t16, t18
-    can_proceed = t19
-    t20 = array "can_proceed: "
-    t21 = load can_proceed
-    t22 = array "\n"
-    t23 = format "%s%s%s", t20, t21, t22
-    call io.out(t23)
-    free t23
+    t20 = load exhausted
+    t21 = not t20
+    t22 = and t19, t21
+    can_proceed = t22
+    t23 = array "can_proceed: "
+    t24 = load can_proceed
+    t25 = array "\n"
+    t26 = format "%s%s%s", t23, t24, t25
+    call io.out(t26)
+    free t26
     declare escape u1
-    t24 = load hp
-    t25 = lt t24, 10 i32
-    t26 = load keys
-    t27 = eq t26, 0 i32
-    t28 = or t25, t27
-    escape = t28
-    t29 = array "escape:      "
-    t30 = load escape
-    t31 = array "\n"
-    t32 = format "%s%s%s", t29, t30, t31
-    call io.out(t32)
-    free t32
+    t27 = load hp
+    t28 = lt t27, 10 i32
+    t29 = load keys
+    t30 = eq t29, 0 i32
+    t31 = or t28, t30
+    escape = t31
+    t32 = array "escape:      "
+    t33 = load escape
+    t34 = array "\n"
+    t35 = format "%s%s%s", t32, t33, t34
+    call io.out(t35)
+    free t35
     declare blocked u1
-    t33 = load can_proceed
-    t34 = not t33
-    blocked = t34
-    t35 = array "blocked:     "
-    t36 = load blocked
-    t37 = array "\n"
-    t38 = format "%s%s%s", t35, t36, t37
-    call io.out(t38)
-    free t38
+    t36 = load can_proceed
+    t37 = not t36
+    blocked = t37
+    t38 = array "blocked:     "
+    t39 = load blocked
+    t40 = array "\n"
+    t41 = format "%s%s%s", t38, t39, t40
+    call io.out(t41)
+    free t41
     if:
-        t39 = load hp
-        t40 = call is_alive(t39)
-        t41 = load exhausted
-        t42 = not t41
-        t43 = and t40, t42
-    then t43:
-        t44 = array "hero fights\n"
-        call io.out(t44)
+        t42 = load hp
+        t43 = call is_alive(t42)
+        t44 = load exhausted
+        t45 = not t44
+        t46 = and t43, t45
+    then t46:
+        t47 = array "hero fights\n"
+        call io.out(t47)
     end
     if:
-        t45 = load hp
-        t46 = lt t45, 10 i32
-        t47 = load keys
-        t48 = eq t47, 0 i32
-        t49 = or t46, t48
-    then t49:
-        t50 = array "hero retreats\n"
-        call io.out(t50)
+        t48 = load hp
+        t49 = lt t48, 10 i32
+        t50 = load keys
+        t51 = eq t50, 0 i32
+        t52 = or t49, t51
+    then t52:
+        t53 = array "hero retreats\n"
+        call io.out(t53)
     else:
-        t51 = array "hero advances\n"
-        call io.out(t51)
+        t54 = array "hero advances\n"
+        call io.out(t54)
     end
     declare alive u1
-    t52 = load hp
-    t53 = call is_alive(t52)
-    alive = t53
-    t54 = array "!!alive: "
-    t55 = load alive
-    t56 = not t55
-    t57 = not t56
-    t58 = array "\n"
-    t59 = format "%s%s%s", t54, t57, t58
-    call io.out(t59)
-    free t59
-    t60 = ref os.argv
-    call operator.clean(t60)
+    t55 = load hp
+    t56 = call is_alive(t55)
+    alive = t56
+    t57 = array "!!alive: "
+    t58 = load alive
+    t59 = not t58
+    t60 = not t59
+    t61 = array "\n"
+    t62 = format "%s%s%s", t57, t60, t61
+    call io.out(t62)
+    free t62
+    t63 = ref os.argv
+    call operator.clean(t63)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -22599,6 +22690,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -23178,6 +23271,8 @@ fn clamp(t f32) f32:
     return t2
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -23191,6 +23286,9 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare atk i32
     atk = 25 i32
     declare def i32
@@ -23203,165 +23301,165 @@ fn main() i32:
     count = 4 i32
     declare xp_cap i32
     xp_cap = 70 i32
-    t12 = array "atk + def:       "
-    t13 = load atk
-    t14 = load def
-    t15 = add t13, t14
-    t16 = array "\n"
-    t17 = format "%s%d%s", t12, t15, t16
-    call io.out(t17)
-    free t17
-    t18 = array "atk - def:       "
-    t19 = load atk
-    t20 = load def
-    t21 = sub t19, t20
-    t22 = array "\n"
-    t23 = format "%s%d%s", t18, t21, t22
-    call io.out(t23)
-    free t23
-    t24 = array "kills * 50:      "
-    t25 = load kills
-    t26 = mul t25, 50 i32
-    t27 = array "\n"
-    t28 = format "%s%d%s", t24, t26, t27
-    call io.out(t28)
-    free t28
-    t29 = array "total / count:   "
-    t30 = load total
-    t31 = load count
-    t32 = div t30, t31
-    t33 = array "\n"
-    t34 = format "%s%d%s", t29, t32, t33
-    call io.out(t34)
-    free t34
-    t35 = array "atk % xp_cap:    "
-    t36 = load atk
-    t37 = load xp_cap
-    t38 = mod t36, t37
-    t39 = array "\n"
-    t40 = format "%s%d%s", t35, t38, t39
-    call io.out(t40)
-    free t40
-    t41 = array "10 + 5:          "
-    t42 = add 10 i32, 5 i32
-    t43 = array "\n"
-    t44 = format "%s%d%s", t41, t42, t43
-    call io.out(t44)
-    free t44
-    t45 = array "base_atk + atk:  "
-    t46 = call base_atk()
-    t47 = load atk
-    t48 = add t46, t47
-    t49 = array "\n"
-    t50 = format "%s%d%s", t45, t48, t49
-    call io.out(t50)
-    free t50
-    t51 = array "2 + 3 * 4:       "
-    t52 = mul 3 i32, 4 i32
-    t53 = add 2 i32, t52
-    t54 = array "\n"
-    t55 = format "%s%d%s", t51, t53, t54
-    call io.out(t55)
-    free t55
-    t56 = array "(2 + 3) * 4:     "
-    t57 = add 2 i32, 3 i32
-    t58 = mul t57, 4 i32
-    t59 = array "\n"
-    t60 = format "%s%d%s", t56, t58, t59
-    call io.out(t60)
-    free t60
+    t15 = array "atk + def:       "
+    t16 = load atk
+    t17 = load def
+    t18 = add t16, t17
+    t19 = array "\n"
+    t20 = format "%s%d%s", t15, t18, t19
+    call io.out(t20)
+    free t20
+    t21 = array "atk - def:       "
+    t22 = load atk
+    t23 = load def
+    t24 = sub t22, t23
+    t25 = array "\n"
+    t26 = format "%s%d%s", t21, t24, t25
+    call io.out(t26)
+    free t26
+    t27 = array "kills * 50:      "
+    t28 = load kills
+    t29 = mul t28, 50 i32
+    t30 = array "\n"
+    t31 = format "%s%d%s", t27, t29, t30
+    call io.out(t31)
+    free t31
+    t32 = array "total / count:   "
+    t33 = load total
+    t34 = load count
+    t35 = div t33, t34
+    t36 = array "\n"
+    t37 = format "%s%d%s", t32, t35, t36
+    call io.out(t37)
+    free t37
+    t38 = array "atk % xp_cap:    "
+    t39 = load atk
+    t40 = load xp_cap
+    t41 = mod t39, t40
+    t42 = array "\n"
+    t43 = format "%s%d%s", t38, t41, t42
+    call io.out(t43)
+    free t43
+    t44 = array "10 + 5:          "
+    t45 = add 10 i32, 5 i32
+    t46 = array "\n"
+    t47 = format "%s%d%s", t44, t45, t46
+    call io.out(t47)
+    free t47
+    t48 = array "base_atk + atk:  "
+    t49 = call base_atk()
+    t50 = load atk
+    t51 = add t49, t50
+    t52 = array "\n"
+    t53 = format "%s%d%s", t48, t51, t52
+    call io.out(t53)
+    free t53
+    t54 = array "2 + 3 * 4:       "
+    t55 = mul 3 i32, 4 i32
+    t56 = add 2 i32, t55
+    t57 = array "\n"
+    t58 = format "%s%d%s", t54, t56, t57
+    call io.out(t58)
+    free t58
+    t59 = array "(2 + 3) * 4:     "
+    t60 = add 2 i32, 3 i32
+    t61 = mul t60, 4 i32
+    t62 = array "\n"
+    t63 = format "%s%d%s", t59, t61, t62
+    call io.out(t63)
+    free t63
     declare a f32
     a = 1.5 f32
     declare b f32
     b = 0.3 f32
-    t61 = array "add:  "
-    t62 = load a
-    t63 = load b
-    t64 = add t62, t63
-    t65 = cast t64 to f64
-    t66 = array "\n"
-    t67 = format "%s%f%s", t61, t65, t66
-    call io.out(t67)
-    free t67
-    t68 = array "sub:  "
-    t69 = load a
-    t70 = load b
-    t71 = sub t69, t70
-    t72 = cast t71 to f64
-    t73 = array "\n"
-    t74 = format "%s%f%s", t68, t72, t73
-    call io.out(t74)
-    free t74
-    t75 = array "mul:  "
-    t76 = load a
-    t77 = load b
-    t78 = mul t76, t77
-    t79 = cast t78 to f64
-    t80 = array "\n"
-    t81 = format "%s%f%s", t75, t79, t80
-    call io.out(t81)
-    free t81
-    t82 = array "div:  "
-    t83 = load a
-    t84 = load b
-    t85 = div t83, t84
-    t86 = cast t85 to f64
-    t87 = array "\n"
-    t88 = format "%s%f%s", t82, t86, t87
-    call io.out(t88)
-    free t88
-    t89 = array "lt:   "
-    t90 = load a
-    t91 = load b
-    t92 = lt t90, t91
-    t93 = array "\n"
-    t94 = format "%s%s%s", t89, t92, t93
-    call io.out(t94)
-    free t94
-    t95 = array "gt:   "
-    t96 = load a
-    t97 = load b
-    t98 = gt t96, t97
-    t99 = array "\n"
-    t100 = format "%s%s%s", t95, t98, t99
-    call io.out(t100)
-    free t100
-    t101 = array "lte:  "
-    t102 = load a
-    t103 = load b
-    t104 = le t102, t103
-    t105 = array "\n"
-    t106 = format "%s%s%s", t101, t104, t105
-    call io.out(t106)
-    free t106
-    t107 = array "gte:  "
-    t108 = load a
-    t109 = load b
-    t110 = ge t108, t109
-    t111 = array "\n"
-    t112 = format "%s%s%s", t107, t110, t111
-    call io.out(t112)
-    free t112
+    t64 = array "add:  "
+    t65 = load a
+    t66 = load b
+    t67 = add t65, t66
+    t68 = cast t67 to f64
+    t69 = array "\n"
+    t70 = format "%s%f%s", t64, t68, t69
+    call io.out(t70)
+    free t70
+    t71 = array "sub:  "
+    t72 = load a
+    t73 = load b
+    t74 = sub t72, t73
+    t75 = cast t74 to f64
+    t76 = array "\n"
+    t77 = format "%s%f%s", t71, t75, t76
+    call io.out(t77)
+    free t77
+    t78 = array "mul:  "
+    t79 = load a
+    t80 = load b
+    t81 = mul t79, t80
+    t82 = cast t81 to f64
+    t83 = array "\n"
+    t84 = format "%s%f%s", t78, t82, t83
+    call io.out(t84)
+    free t84
+    t85 = array "div:  "
+    t86 = load a
+    t87 = load b
+    t88 = div t86, t87
+    t89 = cast t88 to f64
+    t90 = array "\n"
+    t91 = format "%s%f%s", t85, t89, t90
+    call io.out(t91)
+    free t91
+    t92 = array "lt:   "
+    t93 = load a
+    t94 = load b
+    t95 = lt t93, t94
+    t96 = array "\n"
+    t97 = format "%s%s%s", t92, t95, t96
+    call io.out(t97)
+    free t97
+    t98 = array "gt:   "
+    t99 = load a
+    t100 = load b
+    t101 = gt t99, t100
+    t102 = array "\n"
+    t103 = format "%s%s%s", t98, t101, t102
+    call io.out(t103)
+    free t103
+    t104 = array "lte:  "
+    t105 = load a
+    t106 = load b
+    t107 = le t105, t106
+    t108 = array "\n"
+    t109 = format "%s%s%s", t104, t107, t108
+    call io.out(t109)
+    free t109
+    t110 = array "gte:  "
+    t111 = load a
+    t112 = load b
+    t113 = ge t111, t112
+    t114 = array "\n"
+    t115 = format "%s%s%s", t110, t113, t114
+    call io.out(t115)
+    free t115
     declare t f32
-    t113 = sub 0.8 f32, 0.28 f32
-    t = t113
-    t114 = array "clamp(0.52): "
-    t115 = load t
-    t116 = call clamp(t115)
-    t117 = cast t116 to f64
-    t118 = array "\n"
-    t119 = format "%s%f%s", t114, t117, t118
-    call io.out(t119)
-    free t119
-    t120 = array "clamp(0.01): "
-    t121 = call clamp(0.01 f32)
-    t122 = cast t121 to f64
-    t123 = array "\n"
-    t124 = format "%s%f%s", t120, t122, t123
-    call io.out(t124)
-    free t124
-    t125 = ref os.argv
-    call operator.clean(t125)
+    t116 = sub 0.8 f32, 0.28 f32
+    t = t116
+    t117 = array "clamp(0.52): "
+    t118 = load t
+    t119 = call clamp(t118)
+    t120 = cast t119 to f64
+    t121 = array "\n"
+    t122 = format "%s%f%s", t117, t120, t121
+    call io.out(t122)
+    free t122
+    t123 = array "clamp(0.01): "
+    t124 = call clamp(0.01 f32)
+    t125 = cast t124 to f64
+    t126 = array "\n"
+    t127 = format "%s%f%s", t123, t125, t126
+    call io.out(t127)
+    free t127
+    t128 = ref os.argv
+    call operator.clean(t128)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -24220,6 +24318,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -24779,6 +24879,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -24792,20 +24894,23 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a u1
     a = 1 u1
     declare b u1
-    t12 = load a
-    b = t12
+    t15 = load a
+    b = t15
     if:
-        t13 = load b
-    then t13:
-        t14 = ref os.argv
-        call operator.clean(t14)
+        t16 = load b
+    then t16:
+        t17 = ref os.argv
+        call operator.clean(t17)
         return 2 i32
     end
-    t15 = ref os.argv
-    call operator.clean(t15)
+    t18 = ref os.argv
+    call operator.clean(t18)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -25662,10 +25767,12 @@ struct Heap(chunks Array<HeapChunk>, chunk_bytes i32, is_arena u1)
 struct Maybe<&Heap>.some(value &Heap)
 spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Array<i32>(data i32[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Array<i32>(data i32[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<Array<i32>>(data Array<i32>[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -26232,6 +26339,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -26245,90 +26354,93 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a i32
     a = 6 i32
     declare b i32
     b = 3 i32
-    t12 = array ""
-    t13 = load a
-    t14 = load b
-    t15 = and t13, t14
-    t16 = array " "
-    t17 = load a
-    t18 = load b
-    t19 = or t17, t18
-    t20 = array " "
-    t21 = load a
-    t22 = load b
-    t23 = xor t21, t22
-    t24 = array " "
-    t25 = shl 1 i32, 4 i32
-    t26 = array " "
-    t27 = shr -16 i32, 2 i32
-    t28 = array "\n"
-    t29 = format "%s%d%s%d%s%d%s%d%s%d%s", t12, t15, t16, t19, t20, t23, t24, t25, t26, t27, t28
-    call io.out(t29)
-    free t29
+    t15 = array ""
+    t16 = load a
+    t17 = load b
+    t18 = and t16, t17
+    t19 = array " "
+    t20 = load a
+    t21 = load b
+    t22 = or t20, t21
+    t23 = array " "
+    t24 = load a
+    t25 = load b
+    t26 = xor t24, t25
+    t27 = array " "
+    t28 = shl 1 i32, 4 i32
+    t29 = array " "
+    t30 = shr -16 i32, 2 i32
+    t31 = array "\n"
+    t32 = format "%s%d%s%d%s%d%s%d%s%d%s", t15, t18, t19, t22, t23, t26, t27, t28, t29, t30, t31
+    call io.out(t32)
+    free t32
     declare u u32
     u = 4294967280 u32
-    t30 = array ""
-    t31 = load u
-    t32 = shr t31, 28 u32
-    t33 = array "\n"
-    t34 = format "%s%u%s", t30, t32, t33
-    call io.out(t34)
-    free t34
+    t33 = array ""
+    t34 = load u
+    t35 = shr t34, 28 u32
+    t36 = array "\n"
+    t37 = format "%s%u%s", t33, t35, t36
+    call io.out(t37)
+    free t37
     declare c i32
     c = 1 i32
-    t35 = load c
-    t36 = shl t35, 3 i32
-    c = t36
-    t37 = load c
-    t38 = or t37, 1 i32
-    c = t38
-    t39 = load c
-    t40 = and t39, 13 i32
-    c = t40
-    t41 = load c
-    t42 = xor t41, 4 i32
-    c = t42
-    t43 = load c
-    t44 = shr t43, 1 i32
-    c = t44
-    t45 = array ""
+    t38 = load c
+    t39 = shl t38, 3 i32
+    c = t39
+    t40 = load c
+    t41 = or t40, 1 i32
+    c = t41
+    t42 = load c
+    t43 = and t42, 13 i32
+    c = t43
+    t44 = load c
+    t45 = xor t44, 4 i32
+    c = t45
     t46 = load c
-    t47 = array " "
-    t48 = add 1 i32, 2 i32
-    t49 = shl t48, 1 i32
+    t47 = shr t46, 1 i32
+    c = t47
+    t48 = array ""
+    t49 = load c
     t50 = array " "
-    t51 = load a
-    t52 = load b
-    t53 = and t51, t52
-    t54 = eq t53, 2 i32
-    t55 = array "\n"
-    t56 = format "%s%d%s%d%s%s%s", t45, t46, t47, t49, t50, t54, t55
-    call io.out(t56)
-    free t56
+    t51 = add 1 i32, 2 i32
+    t52 = shl t51, 1 i32
+    t53 = array " "
+    t54 = load a
+    t55 = load b
+    t56 = and t54, t55
+    t57 = eq t56, 2 i32
+    t58 = array "\n"
+    t59 = format "%s%d%s%d%s%s%s", t48, t49, t50, t52, t53, t57, t58
+    call io.out(t59)
+    free t59
     declare r &i32
-    t57 = ref a
-    r = t57
-    t58 = load r
-    t58 = 9 i32
+    t60 = ref a
+    r = t60
+    t61 = load r
+    t61 = 9 i32
     declare grid Array<Array<i32>>
-    t59 = array ""
-    t60 = load a
-    t61 = array " "
-    t62 = ref grid
-    t63 = call Array<Array<i32>>.size(t62)
-    t64 = add t63, 1 i32
-    t65 = array "\n"
-    t66 = format "%s%d%s%d%s", t59, t60, t61, t64, t65
-    call io.out(t66)
-    free t66
-    t67 = ref grid
-    call operator.clean(t67)
-    t68 = ref os.argv
-    call operator.clean(t68)
+    t62 = array ""
+    t63 = load a
+    t64 = array " "
+    t65 = ref grid
+    t66 = call Array<Array<i32>>.size(t65)
+    t67 = add t66, 1 i32
+    t68 = array "\n"
+    t69 = format "%s%d%s%d%s", t62, t63, t64, t67, t68
+    call io.out(t69)
+    free t69
+    t70 = ref grid
+    call operator.clean(t70)
+    t71 = ref os.argv
+    call operator.clean(t71)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -26635,6 +26747,55 @@ fn operator[](list &Array<HeapChunk>, index i32) &HeapChunk:
     t5 = ref t4
     return t5
 end
+fn Array<i32>.clear(self &Array<i32>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator.clean(list &Array<i32>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<i32>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 3 i32
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr t3, 1 i32
+        t8 = cast t7 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t9 = attr t8, 0 i32
+        h = t9
+        t10 = load h
+        t11 = load t10
+        t12 = load list
+        t13 = attr t12, 0 i32
+        t14 = load t13
+        t15 = cast t14 to i8[]
+        call Heap.free(t11, t15)
+    elif:
+        t16 = eq t5, 0 i32
+    then t16:
+        t17 = load list
+        t18 = attr t17, 0 i32
+        t19 = load t18
+        t20 = cast t19 to i8[]
+        call free(t20)
+    end
+    return
+end
 fn Array<String>.push(self &Array<String>, value String) void:
     if:
         t0 = load self
@@ -26868,55 +27029,6 @@ fn operator.clean(list &Array<String>) void:
     t0 = load list
     t1 = ref t0
     call Array<String>.clear(t1)
-    t2 = load list
-    t3 = attr t2, 3 i32
-    t4 = attr t3, 0 i32
-    t5 = load t4
-    if:
-        t6 = eq t5, 1 i32
-    then t6:
-        t7 = attr t3, 1 i32
-        t8 = cast t7 to &Maybe<&Heap>.some
-        declare h &&Heap
-        t9 = attr t8, 0 i32
-        h = t9
-        t10 = load h
-        t11 = load t10
-        t12 = load list
-        t13 = attr t12, 0 i32
-        t14 = load t13
-        t15 = cast t14 to i8[]
-        call Heap.free(t11, t15)
-    elif:
-        t16 = eq t5, 0 i32
-    then t16:
-        t17 = load list
-        t18 = attr t17, 0 i32
-        t19 = load t18
-        t20 = cast t19 to i8[]
-        call free(t20)
-    end
-    return
-end
-fn Array<i32>.clear(self &Array<i32>) void:
-    while:
-        t0 = load self
-        t1 = attr t0, 1 i32
-        t2 = load t1
-        t3 = gt t2, 0 i32
-    then t3:
-        t4 = load self
-        t5 = attr t4, 1 i32
-        t6 = load t5
-        t7 = sub t6, 1 i32
-        t5 = t7
-    end
-    return
-end
-fn operator.clean(list &Array<i32>) void:
-    t0 = load list
-    t1 = ref t0
-    call Array<i32>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -27301,6 +27413,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -27883,6 +27997,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -27896,47 +28012,50 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare a String
-    t12 = array "hello world\n"
+    t15 = array "hello world\n"
     declare copy String
-    t13 = ref copy
-    call operator=(t13, t12)
-    t14 = load copy
-    a = t14
-    t15 = array ""
-    t16 = ref a
-    t17 = call operator$(t16)
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    a = t17
     t18 = array ""
-    t19 = format "%s%s%s", t15, t17, t18
-    call io.out(t19)
-    free t19
+    t19 = ref a
+    t20 = call operator$(t19)
+    t21 = array ""
+    t22 = format "%s%s%s", t18, t20, t21
+    call io.out(t22)
+    free t22
     declare b String
-    t20 = array "hello again\n"
+    t23 = array "hello again\n"
     declare copy String
-    t21 = ref copy
-    call operator=(t21, t20)
-    t22 = load copy
-    b = t22
-    t23 = array ""
-    t24 = ref b
-    t25 = call operator$(t24)
+    t24 = ref copy
+    call operator=(t24, t23)
+    t25 = load copy
+    b = t25
     t26 = array ""
-    t27 = format "%s%s%s", t23, t25, t26
-    call io.out(t27)
-    free t27
-    t28 = array "line "
-    t29 = array "\n"
-    t30 = format "%s%d%s", t28, 13 i32, t29
+    t27 = ref b
+    t28 = call operator$(t27)
+    t29 = array ""
+    t30 = format "%s%s%s", t26, t28, t29
     call io.out(t30)
     free t30
-    t31 = ref b
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t33 = ref a
-    t34 = cast t33 to &Array<char>
-    call operator.clean(t34)
-    t35 = ref os.argv
+    t31 = array "line "
+    t32 = array "\n"
+    t33 = format "%s%d%s", t31, 13 i32, t32
+    call io.out(t33)
+    free t33
+    t34 = ref b
+    t35 = cast t34 to &Array<char>
     call operator.clean(t35)
+    t36 = ref a
+    t37 = cast t36 to &Array<char>
+    call operator.clean(t37)
+    t38 = ref os.argv
+    call operator.clean(t38)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -28795,6 +28914,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -29390,6 +29511,8 @@ fn show(text String) void:
     return
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -29403,14 +29526,17 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
-    t12 = array "one two\nthree\n"
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
+    t15 = array "one two\nthree\n"
     declare copy String
-    t13 = ref copy
-    call operator=(t13, t12)
-    t14 = load copy
-    call show(t14)
-    t15 = ref os.argv
-    call operator.clean(t15)
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    call show(t17)
+    t18 = ref os.argv
+    call operator.clean(t18)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -30269,6 +30395,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -30835,6 +30963,8 @@ fn os.args() Array<String>:
     return t11
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -30848,10 +30978,13 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
-    t12 = array "name: \"ura\"\n\ttab\n"
-    call io.out(t12)
-    t13 = ref os.argv
-    call operator.clean(t13)
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
+    t15 = array "name: \"ura\"\n\ttab\n"
+    call io.out(t15)
+    t16 = ref os.argv
+    call operator.clean(t16)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -31715,6 +31848,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -32286,6 +32421,8 @@ fn pick(n i32) i32:
     return t1
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -32299,57 +32436,60 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare x i32
     x = 1 i32
     if:
-        t12 = lt 1 i32, 2 i32
-    then t12:
-        t13 = array "outer "
-        t14 = load x
-        t15 = array "\n"
-        t16 = format "%s%d%s", t13, t14, t15
-        call io.out(t16)
-        free t16
+        t15 = lt 1 i32, 2 i32
+    then t15:
+        t16 = array "outer "
+        t17 = load x
+        t18 = array "\n"
+        t19 = format "%s%d%s", t16, t17, t18
+        call io.out(t19)
+        free t19
         declare x i32
         x = 2 i32
-        t17 = array "inner "
-        t18 = load x
-        t19 = array "\n"
-        t20 = format "%s%d%s", t17, t18, t19
-        call io.out(t20)
-        free t20
+        t20 = array "inner "
+        t21 = load x
+        t22 = array "\n"
+        t23 = format "%s%d%s", t20, t21, t22
+        call io.out(t23)
+        free t23
     end
-    t21 = array "after "
-    t22 = load x
-    t23 = array "\n"
-    t24 = format "%s%d%s", t21, t22, t23
-    call io.out(t24)
-    free t24
+    t24 = array "after "
+    t25 = load x
+    t26 = array "\n"
+    t27 = format "%s%d%s", t24, t25, t26
+    call io.out(t27)
+    free t27
     declare y i32
-    t25 = call pick(3 i32)
-    y = t25
+    t28 = call pick(3 i32)
+    y = t28
     while:
-        t26 = load y
-        t27 = gt t26, 0 i32
-    then t27:
-        t28 = array "loop y "
         t29 = load y
-        t30 = array "\n"
-        t31 = format "%s%d%s", t28, t29, t30
-        call io.out(t31)
-        free t31
+        t30 = gt t29, 0 i32
+    then t30:
+        t31 = array "loop y "
+        t32 = load y
+        t33 = array "\n"
+        t34 = format "%s%d%s", t31, t32, t33
+        call io.out(t34)
+        free t34
         declare y i32
         y = 0 i32
-        t32 = array "shadow y "
-        t33 = load y
-        t34 = array "\n"
-        t35 = format "%s%d%s", t32, t33, t34
-        call io.out(t35)
-        free t35
+        t35 = array "shadow y "
+        t36 = load y
+        t37 = array "\n"
+        t38 = format "%s%d%s", t35, t36, t37
+        call io.out(t38)
+        free t38
         break
     end
-    t36 = ref os.argv
-    call operator.clean(t36)
+    t39 = ref os.argv
+    call operator.clean(t39)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
@@ -33213,6 +33353,8 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
 global os.argv Array<String>
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
@@ -33801,6 +33943,8 @@ fn first(values &i32) i32:
     return t1
 end
 fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
     t0 = array "[0m"
     t1 = array "[1m"
     t2 = array "[2m"
@@ -33814,44 +33958,47 @@ fn main() i32:
     t10 = load ura.argc
     t11 = call os.args()
     os.argv = t11
+    t12 = load cstd.S_IRUSR
+    t13 = load cstd.S_IWUSR
+    t14 = or t12, t13
     declare c i8
     declare line String
     while:
-        t12 = ref c
-        t13 = cast t12 to i8[]
-        t14 = call read(0 i32, t13, 1 i64)
-        t15 = eq t14, 1 i64
-        t16 = load c
-        t17 = nq t16, 10 i8
-        t18 = and t15, t17
-    then t18:
-        t19 = ref line
-        t20 = load c
-        call String.push(t19, t20)
+        t15 = ref c
+        t16 = cast t15 to i8[]
+        t17 = call read(0 i32, t16, 1 i64)
+        t18 = eq t17, 1 i64
+        t19 = load c
+        t20 = nq t19, 10 i8
+        t21 = and t18, t20
+    then t21:
+        t22 = ref line
+        t23 = load c
+        call String.push(t22, t23)
     end
-    t21 = array ""
-    t22 = ref line
-    t23 = call operator$(t22)
-    t24 = array "\n"
-    t25 = format "%s%s%s", t21, t23, t24
-    call io.out(t25)
-    free t25
+    t24 = array ""
+    t25 = ref line
+    t26 = call operator$(t25)
+    t27 = array "\n"
+    t28 = format "%s%s%s", t24, t26, t27
+    call io.out(t28)
+    free t28
     declare numbers i32[]
-    t26 = array [7 i32, 8 i32]
-    numbers = t26
-    t27 = array ""
-    t28 = load numbers
-    t29 = cast t28 to &i32
-    t30 = call first(t29)
-    t31 = array "\n"
-    t32 = format "%s%d%s", t27, t30, t31
-    call io.out(t32)
-    free t32
-    t33 = ref line
-    t34 = cast t33 to &Array<char>
-    call operator.clean(t34)
-    t35 = ref os.argv
-    call operator.clean(t35)
+    t29 = array [7 i32, 8 i32]
+    numbers = t29
+    t30 = array ""
+    t31 = load numbers
+    t32 = cast t31 to &i32
+    t33 = call first(t32)
+    t34 = array "\n"
+    t35 = format "%s%d%s", t30, t33, t34
+    call io.out(t35)
+    free t35
+    t36 = ref line
+    t37 = cast t36 to &Array<char>
+    call operator.clean(t37)
+    t38 = ref os.argv
+    call operator.clean(t38)
     return 0 i32
 end
 fn Array<char>.clear(self &Array<char>) void:
