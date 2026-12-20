@@ -13,17 +13,13 @@ fn main() i32:
     match client.post("/x", raw):
         case fail(_):
         case pending():
-        case ok(_):
     match client.post("/x", node):
         case fail(_):
         case pending():
-        case ok(_):
     match client.call("PUT", "/x", raw):
         case fail(_):
         case pending():
-        case ok(_):
     match client.call("PUT", "/x", node):
         case fail(_):
         case pending():
-        case ok(_):
     return 0
