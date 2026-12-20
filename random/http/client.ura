@@ -1,0 +1,15 @@
+use "@/core"
+use "@/http"
+
+fn main() i32:
+    host String = "127.0.0.1"
+    client Client = Client::tcp(host, 18080)
+    match client.get("/"):
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case pending():
+            return 1
+        case ok(reply):
+            io::out($"{reply.status} {reply.body}\n")
+    return 0

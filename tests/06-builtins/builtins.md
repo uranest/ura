@@ -51,7 +51,7 @@
 - 047 — builtins: sizeof with two arguments
 - 048 — builtin: typeof and sizeof on chars, bool, and a literal
 - 049 — input: read two lines from stdin
-- 050 — io: io::out, io::err and io::input from ura-core
+- 050 — io: io::out, io::err and io::readline from ura-core
 - 051 — assert: a true check keeps going
 - 052 — assert: a false check prints the file and the line
 - 053 — assert: a false check can print a message
@@ -1096,16 +1096,16 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    name String = io::input("name? ")
+    name String = io::readline("name? ")
     io::out($"hello {name}\n")
-    age String = io::input("age? ")
+    age String = io::readline("age? ")
     io::out($"you said {age}\n")
     return 0
 ```
 
 ---
 
-## 050 — io: io::out, io::err and io::input from ura-core
+## 050 — io: io::out, io::err and io::readline from ura-core
 
 ```ura
 // stdin: Aldric
@@ -1114,7 +1114,7 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    name String = io::input("name? ")
+    name String = io::readline("name? ")
     io::out($"hello {name}\n")
     io::err("this goes to stderr\n")
     io::out($"3 letters? no, {name.len()}\n")

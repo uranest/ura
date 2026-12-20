@@ -85,6 +85,8 @@
 - 083 — array: heap array with a runtime size via calloc
 - 084 — array: fill a heap char buffer by index, print it, free it
 - 085 — array: array literals: one element, expressions, and strings
+- 086 — array: indexed literal with holes, an enum index, and a u32 index
+- 087 — array: indexed literal as an argument, a return, and an assignment
 
 ---
 
@@ -1355,7 +1357,7 @@ fn main() i32:
 ## 079 — lexer: :: must be followed by a name
 
 ```ura
-// error: expected a call after 'String::'
+// error: 'String' has no pub variable or call ''
 use "@/core"
 
 fn main() i32:
@@ -1511,6 +1513,69 @@ fn main() i32:
         io::out($"{names[i]}")
         i += 1
     io::out("\n")
+    return 0
+```
+
+---
+
+## 086 — array: indexed literal with holes, an enum index, and a u32 index
+
+```ura
+// stdout: 4 0 10 0 40
+// stdout: 3 add (null) mul
+// stdout: 3 7
+// expect: 0
+use "@/core"
+
+enum Slot:
+    ADD, SUB, MUL
+
+fn main() i32:
+    nums Array<i32> = [
+        [1] = 10,
+        [3] = 40
+    ]
+    io::out($"{nums.size()} {nums[0]} {nums[1]} {nums[2]} {nums[3]}\n")
+
+    words Array<String> = [
+        [Slot::ADD] = "add",
+        [Slot::MUL] = "mul"
+    ]
+    io::out($"{words.size()} {words[0].chars()} {words[1].chars()} {words[2].chars()}\n")
+
+    wide Array<i32> = [
+        [2 as u32] = 7
+    ]
+    io::out($"{wide.size()} {wide[2]}\n")
+    return 0
+```
+
+---
+
+## 087 — array: indexed literal as an argument, a return, and an assignment
+
+```ura
+// stdout: 3 4 9
+// stdout: 2 0 8
+// expect: 0
+use "@/core"
+
+fn show(nums Array<i32>):
+    io::out($"{nums.size()} {nums[0]} {nums[2]}\n")
+
+fn make() Array<i32>:
+    return [
+        [0] = 4,
+        [2] = 9
+    ]
+
+fn main() i32:
+    show(make())
+    nums Array<i32>
+    nums = [
+        [1] = 8
+    ]
+    io::out($"{nums.size()} {nums[0]} {nums[1]}\n")
     return 0
 ```
 

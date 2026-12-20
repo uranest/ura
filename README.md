@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" width="112" alt="Ura">
+  <img src="assets/logo.png" width="112" alt="Ura">
 </p>
 
 <h1 align="center">Ura</h1>
@@ -36,14 +36,14 @@ Each program below is complete. Later sections reuse earlier ideas and add one m
 | 04 | [Strings](#04--strings) | `String` · `+` · `size` |
 | 05 | [Loops](#05--loops) | `while` |
 | 06 | [Ranges](#06--ranges) | `for` · `Range` |
-| 07 | [Arrays](#07--arrays) | `Array` · index |
+| 07 | [Arrays](#07--arrays) | `Array` · `resize` · index |
 | 08 | [Iteration](#08--iteration) | `for in` · `upper` |
 | 09 | [Structs](#09--structs) | fields |
 | 10 | [Methods](#10--methods) | `self` |
 | 11 | [Copy](#11--copy) | `operator =` |
 | 12 | [Nesting](#12--nesting) | struct in struct |
 | 13 | [Results](#13--results) | `spec` · `match` |
-| 14 | [Maps](#14--maps) | `Map` · `Maybe` |
+| 14 | [Maps](#14--maps) | `Map` · `put` · `get` |
 | 15 | [Sets](#15--sets) | `Set` |
 | 16 | [Inheritance](#16--inheritance) | `from` |
 | 17 | [References](#17--references) | `&T` |
@@ -182,6 +182,12 @@ fn main() i32:
     io::out($"first: {scores[0]}\n")
     io::out($"last:  {scores[2]}\n")
     io::out($"count: {scores.size()}\n")
+
+    slots Array<i32>  // resize, then write a slot
+    slots.resize(4)
+    slots[1] = 20
+    slots[3] = 40
+    io::out($"slot:  {slots[1]} hole: {slots[2]} size: {slots.size()}\n")
     return 0
 ```
 
@@ -189,6 +195,7 @@ fn main() i32:
 first: 10
 last:  30
 count: 3
+slot:  20 hole: 0 size: 4
 ```
 
 ---
@@ -363,7 +370,7 @@ missing
 use "@/core"
 
 fn main() i32:
-    ports Map<String, i32> = Map::create()
+    ports Map<String, i32>
     ports.put("http", 80)
     ports.put("https", 443)
 
@@ -501,9 +508,9 @@ use "@/http"
 fn main() i32:
     app Http
     app.get("/", req &Request) Response:
-        return Response::status(200).html("<h1>ura</h1>")
+        return Response::status(HttpStatus::ok).html("<h1>ura</h1>")
     app.get("/health", req &Request) Response:
-        return Response::status(200).text("ok")
+        return Response::status(HttpStatus::ok).text("ok")
     match app.listen(8080):
         case fail(e):
             io::err(e.chars())
@@ -600,8 +607,7 @@ Libraries and apps live in their own repositories.
 | Package | Role |
 |---|---|
 | [core](https://github.com/uranest/core) | `String`, `Array`, `Map`, `Set`, `io`, `Pool` |
-| [cstd](https://github.com/uranest/cstd) | C standard library |
-| [math](https://github.com/uranest/math) | vectors, angles |
+| [cstd](https://github.com/uranest/cstd) | C standard library, `libm` |
 | [posix](https://github.com/uranest/posix) | fs, net, process, time |
 | [graphics](https://github.com/uranest/graphics) | SDL2, raylib, OpenGL |
 | [http](https://github.com/uranest/http) | listen, route, respond |
@@ -635,4 +641,6 @@ lua config/main.lua build
 lua config/main.lua tests
 ```
 
-`bin/ura` compiles Ura to native code. Intermediate IR is Ura's own text form, then LLVM.
+`make dev` clones uranest packages into `~/.ura/deps`, links those packages in `projects/libs/`, and clones the other uranest repos into `projects/apps/`.
+
+`bin/ura` is the C compiler in `src/c/`. The Ura rewrite lives in `src/ura/` and uses packages with `use "@/..."`, including `@/llvm`. Intermediate IR is Ura's own text form, then LLVM.

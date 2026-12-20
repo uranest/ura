@@ -121,7 +121,7 @@
 - 117 — operator: a binary operator with mismatched scalar types
 - 118 — operator: bitwise operator overloads, and one returning a scalar
 - 119 — operator: bitwise and shift overloads taking a ref parameter
-- 120 — struct: pub inside struct must be followed by fn
+- 120 — struct: a pub variable is static and shared by every value
 - 121 — struct: instance method called via :: instead of .
 - 122 — operator: adding two structs without an operator + overload
 - 123 — crazy: builder: a method returns a ref to self, chained
@@ -3412,19 +3412,25 @@ fn main() i32:
 
 ---
 
-## 120 — struct: pub inside struct must be followed by fn
+## 120 — struct: a pub variable is static and shared by every value
 
 ```ura
-// error: expected 'fn' after 'pub'
+// stdout: 6
+// expect: 0
 use "@/core"
 
 struct Counter:
     n i32
 
-    pub n i32
+    pub total i32 = 1
 
 fn main() i32:
-    io::out("hi\n")
+    a Counter
+    b Counter
+    a.n = 2
+    b.n = 3
+    Counter::total = Counter::total + a.n + b.n
+    io::out($"{Counter::total}\n")
     return 0
 ```
 

@@ -1,0 +1,40 @@
+use "@/docker"
+
+fn main() i32:
+    box Container = Container::create("alpine:3.20")
+    box.name = "ura-box"
+    box.cmd("sleep 30")
+    match box.start():
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case pending():
+            return 1
+        case ok(_):
+    match box.ready():
+        case fail(e):
+            io::err(e.chars())
+            box.stop()
+            return 1
+        case pending():
+            box.stop()
+            return 1
+        case ok(_):
+    match box.exec("echo hi"):
+        case fail(e):
+            io::err(e.chars())
+            box.stop()
+            return 1
+        case pending():
+            box.stop()
+            return 1
+        case ok(out):
+            io::out(out.chars())
+    match box.stop():
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case pending():
+            return 1
+        case ok(_):
+    return 0

@@ -27,6 +27,7 @@
 - 023 — set: LCG churn add/remove
 - 024 — map: remove root path via successive mids
 - 025 — map+set: adversarial mirror under LCG
+- 026 — map: indexed literal with String keys and i32 keys
 
 ---
 
@@ -883,6 +884,41 @@ fn main() i32:
     if m.size() != s.size():
         return 3
     io::out("ok\n")
+    return 0
+```
+
+---
+
+## 026 — map: indexed literal with String keys and i32 keys
+
+```ura
+// stdout: https 443
+// stdout: entries: 2
+// stdout: grace 2
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    ports Map<String, i32> = [
+        ["http"] = 80,
+        ["https"] = 443
+    ]
+    match ports.get("https"):
+        case some(n):
+            io::out($"https {n}\n")
+        case none():
+            io::out("missing\n")
+    io::out($"entries: {ports.size()}\n")
+
+    ages Map<i32, String> = [
+        [36] = "ada",
+        [45] = "grace"
+    ]
+    match ages.get(45):
+        case some(name):
+            io::out($"{name.chars()} {ages.size()}\n")
+        case none():
+            io::out("missing\n")
     return 0
 ```
 

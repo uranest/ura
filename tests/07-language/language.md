@@ -75,7 +75,7 @@
 - 071 — static: calling a non-pub method with ::
 - 072 — static: :: on a name that does not exist
 - 073 — static: :: on a struct needs a call
-- 074 — static: pub inside a struct must be followed by fn
+- 074 — static: a pub variable is one value, shared and read with ::
 - 075 — static: an instance method called with :: instead of .
 - 076 — static: a pub fn called with . instead of ::
 - 077 — static: pub may only be used inside a struct
@@ -1868,7 +1868,7 @@ fn main() i32:
 
 ---
 
-## 074 — static: pub inside a struct must be followed by fn
+## 074 — static: a pub variable is one value, shared and read with ::
 
 ```ura
 proto printf(fmt i8[], ...) i32
@@ -1876,10 +1876,20 @@ proto printf(fmt i8[], ...) i32
 struct Counter:
     n i32
 
-    pub n i32
+    pub total i32 = 1
+
+    fn bump():
+        total += self.n
 
 fn main() i32:
-    printf("hi\n")
+    a Counter
+    b Counter
+    a.n = 2
+    b.n = 3
+    a.bump()
+    b.bump()
+    Counter::total += 4
+    printf("%d\n", Counter::total)
     return 0
 ```
 

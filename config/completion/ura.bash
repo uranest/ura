@@ -33,6 +33,8 @@ _ura() {
         fi
         ;;
     init)
+        COMPREPLY=( $(compgen -W "--dep" -- "${cur}") )
+        COMPREPLY+=( $(compgen -d -- "${cur}") )
         ;;
     list|-help|-version|-h|-v)
         ;;

@@ -703,12 +703,18 @@ aborting due to 1 error
 ```
 ```stderr
 error: 'String' has no case 'create'
+at /home/mhrima/.ura/deps/core@0.0.1/core/spec.ura:16:29
+   |
+16 |     reason String = String::create(cstd::strerror(cstd::errno()))
+   |                             ^^^^^^
+help: add it: spec String: create()
+error: 'String' has no case 'create'
 at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:8:30
   |
 8 |             res.push(String::create(ura::argv[i]))
   |                              ^^^^^^
 help: add it: spec String: create()
-aborting due to 1 error
+aborting due to 2 errors
 ```
 ```status
 1
@@ -720,12 +726,18 @@ aborting due to 1 error
 ```
 ```stderr
 error: enum 'String' has no variant 'create'
+at /home/mhrima/.ura/deps/core@0.0.1/core/spec.ura:16:29
+   |
+16 |     reason String = String::create(cstd::strerror(cstd::errno()))
+   |                             ^^^^^^
+help: declare it first, like: enum String: create
+error: enum 'String' has no variant 'create'
 at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:8:30
   |
 8 |             res.push(String::create(ura::argv[i]))
   |                              ^^^^^^
 help: declare it first, like: enum String: create
-aborting due to 1 error
+aborting due to 2 errors
 ```
 ```status
 1
@@ -758,7 +770,7 @@ at test.ura:4:10
   |
 4 |     @run 1:
   |          ^
-help: p Pool = Pool::async(4)
+help: p Pool = Pool::thread(4)
 aborting due to 1 error
 ```
 ```status
