@@ -10,7 +10,6 @@ fn main() i32:
             return 1
         case pending():
             return 1
-        case ok(_):
     match box.ready():
         case fail(e):
             io::err(e.chars())
@@ -19,7 +18,6 @@ fn main() i32:
         case pending():
             box.stop()
             return 1
-        case ok(_):
     match box.exec("echo hi"):
         case fail(e):
             io::err(e.chars())
@@ -36,5 +34,4 @@ fn main() i32:
             return 1
         case pending():
             return 1
-        case ok(_):
     return 0

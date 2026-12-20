@@ -112,19 +112,16 @@ fn main() i32:
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "id integer primary key, n integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
     match db.execute({cmd: "insert", table: "t", cols: "n", values: "(10), (20)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
     match db.execute({cmd: "select", table: "t", cols: "n", order: "n"}):
         case fail(_):
             return 7
@@ -156,25 +153,21 @@ fn main() i32:
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "id integer primary key, n integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
     match db.execute({cmd: "insert", table: "t", cols: "id, n", values: "(1, 5)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
     match db.execute({cmd: "update", table: "t", set: "n = 99", where: "id = 1"}):
         case fail(_):
             return 7
         case pending():
             return 8
-        case ok(_):
     match db.execute({cmd: "select", table: "t", cols: "n", where: "id = 1"}):
         case fail(_):
             return 9
@@ -204,25 +197,21 @@ fn main() i32:
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "id integer primary key"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
     match db.execute({cmd: "insert", table: "t", cols: "id", values: "(1), (2)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
     match db.execute({cmd: "delete", table: "t", where: "id > 0"}):
         case fail(_):
             return 7
         case pending():
             return 8
-        case ok(_):
     match db.execute({cmd: "select", table: "t", cols: "id"}):
         case fail(_):
             return 9
@@ -252,13 +241,11 @@ fn main() i32:
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "n integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
     i i32 = 50
     while i > 0:
         q Query = {cmd: "insert", table: "t", cols: "n", values: $"({i})"}
@@ -267,7 +254,6 @@ fn main() i32:
                 return 5
             case pending():
                 return 6
-            case ok(_):
         i -= 1
     match db.execute({cmd: "select", table: "t", cols: "n", order: "n"}):
         case fail(_):
@@ -306,19 +292,16 @@ fn main() i32:
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "slots", body: "id integer, taken integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
     match db.execute({cmd: "insert", table: "slots", cols: "id, taken", values: "(1, 0), (2, 1), (3, 0), (4, 1)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
     match db.execute({cmd: "select", table: "slots", cols: "id", where: "taken = 0", order: "id"}):
         case fail(_):
             return 7
@@ -354,19 +337,16 @@ fn main() i32:
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "n integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
     match db.execute({cmd: "insert", table: "t", cols: "n", values: "(42)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
     db.shutdown()
 
     db2 Db = Db::create(Driver::SQLITE)
@@ -375,7 +355,6 @@ fn main() i32:
             return 7
         case pending():
             return 8
-        case ok(_):
     match db2.execute({cmd: "select", table: "t", cols: "n"}):
         case fail(_):
             return 9

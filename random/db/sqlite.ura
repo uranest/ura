@@ -10,7 +10,6 @@ fn main() i32:
             return 1
         case pending():
             return 1
-        case ok(_):
     match db.exec("create table if not exists t(x integer)"):
         case fail(e):
             io::err(e.chars())
@@ -19,7 +18,6 @@ fn main() i32:
         case pending():
             db.shutdown()
             return 1
-        case ok(_):
     match db.execute(q):
         case fail(e):
             io::err(e.chars())
