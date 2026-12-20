@@ -11,5 +11,4 @@ fn main() i32:
             return 1
         case pending():
             return 1
-        case ok(_):
     return 0

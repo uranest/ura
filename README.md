@@ -515,7 +515,6 @@ fn main() i32:
         case fail(e):
             io::err(e.chars())
             return 1
-        case ok(_):
     return 0
 ```
 

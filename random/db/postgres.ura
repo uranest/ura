@@ -28,7 +28,14 @@ fn main() i32:
         case ok(ready):
 
     db Db = Db::create(Driver::POSTGRES)
-    info String = "host=127.0.0.1 port=55432 user=ura password=ura dbname=ura connect_timeout=2"
+    info Login = {
+        host: "127.0.0.1",
+        port: 55432,
+        user: "ura",
+        password: "ura",
+        name: "ura",
+        timeout: 2
+    }
     tries i32 = 0
     opened bool = False
     while tries < 30:

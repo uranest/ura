@@ -136,15 +136,14 @@ Open in one step. The name says what happens to the path.
 use "@/core"
 
 fn main() i32:
-    file File
-    match File::open("notes.txt"):
-        case ok(got):
-            file = got
-        case fail(why):
-            io::err(why.chars())
-            return 1
-        case pending():
-            return 1
+    file File = match File::open("notes.txt"):
+                case ok(got):
+                    got
+                case fail(why):
+                    io::err(why.chars())
+                    return 1
+                case pending():
+                    return 1
 
     match file.readfull():
         case ok(text):
