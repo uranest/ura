@@ -223,6 +223,7 @@
 - 220 — ref: &T and T[] are the same pointer, passed across with as
 - 221 — literal: underscores in an integer
 - 222 — literal: spaces in an integer
+- 223 — joined numbers: digits on later lines are one number
 
 ---
 
@@ -3681,6 +3682,32 @@ fn main() i32:
     if m != 1000:
         return 2
     io::out($"{n} {m}\n")
+    return 0
+```
+
+---
+
+## 223 — joined numbers: digits on later lines are one number
+
+```ura
+// stdout: 123456789101
+// stdout: 1000000
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    n i64 = 123
+        456
+        789
+        101
+    m i32 = 1_000
+        000
+    io::out($"{n}\n")
+    io::out($"{m}\n")
+    if n != 123456789101:
+        return 1
+    if m != 1000000:
+        return 2
     return 0
 ```
 

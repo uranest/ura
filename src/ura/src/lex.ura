@@ -417,15 +417,42 @@ struct Lexer:
         self.add(Type::RPARENT, e1 - 1, e1)
         return e1
 
+    // The same digits with `_`, spaces and joined newlines dropped.
+    fn plain_number(s i32, e2 i32) String:
+        text String
+        for i in Range::new(s, e2):
+            c char = self.ch(i)
+            drop bool = c == '_' or is_space(c)
+            if not drop: text.push(c)
+        return text
+
+    fn bump_line(s i32, e1 i32):
+        for k in Range::new(s, e1):
+            if self.ch(k) == '\n': self.line += 1
+
     //     42        INT
     //     42u       unsigned
     //     1.5       FLOAT f64
     //     1.5f      f32         1.5f16   f16
+    //     123
+    //         456   same as 123456
     fn tokenize_number(s i32, e i32) i32:
         e1 i32 = s
         e1 += 1
         while e1 < e and is_digit(self.ch(e1)):
             e1 += 1
+        // later-line digits continue the integer, like joined strings
+        while True:
+            next i32 = e1
+            below bool = False
+            while next < e and is_space(self.ch(next)):
+                if self.ch(next) == '\n': below = True
+                next += 1
+            joins bool = below and next < e and is_digit(self.ch(next))
+            if not joins: break
+            e1 = next
+            while e1 < e and is_digit(self.ch(e1)):
+                e1 += 1
 
         has_dot bool = e1 + 1 < e and self.ch(e1) == '.'
         is_float bool = has_dot and is_digit(self.ch(e1 + 1))
@@ -462,7 +489,7 @@ struct Lexer:
         kind Type = Type::INT
         if is_float: kind = Type::FLOAT
         at i32 = self.add(kind, s, e1)
-        self.tokens[at].num = self.src.substr(s, e2 - s)
+        self.tokens[at].num = self.plain_number(s, e2)
         self.tokens[at].is_uint = is_uint
 
         if is_float:
@@ -473,6 +500,7 @@ struct Lexer:
             is_wide bool = bits == 80 or bits == 128
             if not is_common and not is_wide:
                 self.error(s, $"invalid float width f{bits}", "use f16, f32, f64, f80 or f128")
+            self.bump_line(s, e1)
             return e1
 
         table Array<Keyword> = self.keywords()
@@ -493,9 +521,11 @@ struct Lexer:
                 power += 1
             if digits_below(digits, limit):
                 self.tokens[at].bits = width
+                self.bump_line(s, e1)
                 return e1
             width *= 2
         self.error(s, $"integer {self.tokens[at].num} is too big", $"the biggest integer is {max_bits} bits")
+        self.bump_line(s, e1)
         return e1
 
     //     use "./math"      USE  "./math"
