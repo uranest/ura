@@ -9,7 +9,7 @@
 - 005 — request: reject bad request line
 - 006 — router: find exact and strip query
 - 007 — router: method mismatch is miss
-- 008 — router: mount merges routes
+- 008 — router: mount merges one or more routers
 - 009 — router: many routes last wins index
 - 010 — response: large body content-length
 - 011 — request: parse versions and paths stress
@@ -193,10 +193,10 @@ fn main() i32:
 
 ---
 
-## 008 — router: mount merges routes
+## 008 — router: mount merges one or more routers
 
 ```ura
-// stdout: 0 1 2
+// stdout: 0 1 2 3
 // expect: 0
 use "@/core"
 use "@/http"
@@ -208,13 +208,16 @@ fn main() i32:
     sub Http
     sub.get("/a", hi)
     sub.post("/b", hi)
+    extra Http
+    extra.get("/c", hi)
     app Http
     app.get("/", hi)
-    app.mount(sub)
+    app.mount(sub, extra)
     a i32 = app.find("GET", "/")
     b i32 = app.find("GET", "/a")
     c i32 = app.find("POST", "/b")
-    io::out($"{a} {b} {c}\n")
+    d i32 = app.find("GET", "/c")
+    io::out($"{a} {b} {c} {d}\n")
     return 0
 ```
 

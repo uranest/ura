@@ -22,7 +22,7 @@ ura install
 ura run
 ```
 
-That is one project. `ura init` also writes `tests/_.ura`. `ura tests` sees the folder and compiles that file. `ura init --agent` is optional, and it runs inside the project: it locks [agent](https://github.com/uranest/agent) and copies `AGENTS.md` plus the other guides from that package. `ura install` refreshes the same files. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
+That is one project. `ura init` also writes `tests/_.ura`. `ura tests` sees the folder and compiles that file. `ura init --backend` writes the booking HTTP layout: `backend/app.ura`, `settings`, `shared`, and a `health` module. `ura init --agent` is optional, and it runs inside the project: it locks [agent](https://github.com/uranest/agent) and copies `AGENTS.md` plus the other guides from that package. `ura install` refreshes the same files. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
 
 Each program below is complete. Later sections reuse earlier ideas and add one more feature.
 
@@ -615,7 +615,7 @@ Reusable libraries stay in [uranest](https://github.com/uranest). Apps, games, d
 | [http](https://github.com/uranest/http) | listen, route, respond |
 | [db](https://github.com/uranest/db) | query builder |
 | [sqlite](https://github.com/uranest/sqlite) | SQLite driver |
-| [vscode](https://github.com/uranest/vscode) | editor extension |
+| [Quill](https://github.com/uranest/vscode) | editor extension for VS Code and Cursor |
 
 Demos and sample apps: [mohammedhrima](https://github.com/mohammedhrima) — donut, raytracer, chatroom, booking, calc, and the games.
 
