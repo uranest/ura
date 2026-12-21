@@ -313,6 +313,11 @@ void assert_unique(Node *node) {
     Node *scope = ura.tree;
     if (ura.scopes_count)
         scope = ura.scopes[ura.scopes_count - 1];
+    // a mod global is declared in the mod. main only stores its first value,
+    // so max::i32Type and min::i32Type can share the field name.
+    bool skip_mod = token->is_mod && includes(scope->token->type, FN_DEC, PROTO, NULL);
+    if (skip_mod)
+        return;
     int params = 0;
     if (includes(scope->token->type, FN_DEC, PROTO, NULL))
         params = scope->params_count;
@@ -330,6 +335,8 @@ void assert_unique(Node *node) {
             other = other->left;
         if (other == node)
             return;
+        if (other->token->is_mod)
+            continue;
 
         Type type = other->token->type;
         bool is_kind = type == token->type;
@@ -542,7 +549,7 @@ bool assert_receiver(Node *node) {
 
 // Point::x is not a call and not a pub variable.
 bool assert_pub(Token *token, char *owner) {
-    char *fix = fmt("call a pub fn, like: %s::create()", owner);
+    char *fix = fmt("call a pub fn, like: %s::new()", owner);
     char *name = token->name;
     if (name == NULL)
         name = "";

@@ -1,34 +1,33 @@
 use "@/core"
-use "@/cstd"
 use "./src/lex"
 use "./src/token"
 
 fn slurp(path String) Maybe<String>:
-    file i8[] = cstd::fopen(path.chars(), "r")
-    if file == []: return Maybe::none()
-    cstd::fseek(file, 0, 2)
-    n i64 = cstd::ftell(file)
-    cstd::fseek(file, 0, 0)
-    text String
-    if n > 0:
-        buf i8[] = cstd::malloc(n as u64 + 1)
-        cstd::fread(buf as char[], 1, n as u64, file)
-        i i64 = 0
-        while i < n:
-            text.push(buf[i] as char)
-            i += 1
-        cstd::free(buf)
-    cstd::fclose(file)
+    file File = match File::open(path):
+                case fail(_):
+                    return Maybe::none()
+                case pending():
+                    return Maybe::none()
+                case ok(got):
+                    got
+    text String = match file.readfull():
+                  case fail(_):
+                      file.close()
+                      return Maybe::none()
+                  case pending():
+                      file.close()
+                      return Maybe::none()
+                  case ok(raw):
+                      raw
+    file.close()
     return Maybe::some(text)
 
 fn stem(path String) String:
     text String = path
-    i i32 = text.size - 1
-    while i >= 0:
+    for i in Range::new(text.size - 1, -1):
         if text.data[i] == '/':
             text = text.substr(i + 1, text.size - i - 1)
             break
-        i -= 1
     if text.endsWith(".ura"):
         text = text.substr(0, text.size - 4)
     return text
@@ -43,42 +42,37 @@ fn line_width(line i32) i32:
 
 fn print_num(width i32, line i32):
     if line == 0:
-        i i32 = 0
-        while i < width:
+        for i in Range::new(0, width):
             io::out(" ")
-            i += 1
         io::out(" │ ")
         return
     text String = $"{line}"
-    i i32 = text.size
-    while i < width:
+    for i in Range::new(text.size, width):
         io::out("0")
-        i += 1
     io::out(text.chars())
     io::out(" │ ")
 
 fn main() i32:
     if os::argc < 2:
-        io::fatal("usage: compiler file.ura")
+        io::err("usage: compiler file.ura\n")
+        return 1
 
     loaded Maybe<String> = slurp(os::argv[1])
     src String = match loaded:
                  case some(text): text
-                 case none(): io::fatal("can't read file")
+                 case none():
+                     io::err("can't read file\n")
+                     return 1
 
     lexer Lexer = tokenize(src)
-    i i32 = 0
-    while i < lexer.errors.size:
+    for i in Range::new(0, lexer.errors.size):
         io::err(lexer.errors[i].chars())
-        i += 1
 
     name String = stem(os::argv[1])
     io::out($"TOKENS   {name}.ura\n")
     head String = $"TOKENS   {name}.ura"
-    i = 0
-    while i < head.size:
+    for i in Range::new(0, head.size):
         io::out("─")
-        i += 1
     io::out("\n")
 
     last_line i32 = 1
@@ -86,8 +80,7 @@ fn main() i32:
         last_line = lexer.tokens[lexer.tokens.size - 1].line
     width i32 = line_width(last_line)
 
-    i = 0
-    while i < lexer.tokens.size:
+    for i in Range::new(0, lexer.tokens.size):
         token Token = lexer.tokens[i]
         shown i32 = 0
         if i == 0 or token.line != lexer.tokens[i - 1].line:
@@ -95,7 +88,6 @@ fn main() i32:
         print_num(width, shown)
         io::out(token_text(&token).chars())
         io::out("\n")
-        i += 1
     io::out("\n")
     if lexer.failed: return 1
     return 0

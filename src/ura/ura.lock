@@ -1,4 +1,2 @@
 dep core 0.0.1 https://github.com/uranest/core 09009bb
-dep posix 0.0.1 https://github.com/uranest/posix 51b2cc5
-dep cstd 0.0.1 https://github.com/uranest/cstd b3e7683
 dep llvm 0.0.1 https://github.com/uranest/llvm 4db3057

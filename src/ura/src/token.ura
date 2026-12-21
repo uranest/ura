@@ -92,8 +92,7 @@ fn type_char(token &Token) char:
 fn quote_text(text String) String:
     out String
     out.push('"')
-    i i32 = 0
-    while i < text.size:
+    for i in Range::new(0, text.size):
         c char = text.data[i]
         if c == '\n':
             out.join("\\n")
@@ -104,7 +103,6 @@ fn quote_text(text String) String:
             out.push(c)
         else:
             out.push(c)
-        i += 1
     out.push('"')
     return out
 

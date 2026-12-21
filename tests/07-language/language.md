@@ -134,8 +134,8 @@
 - 130 — spec: a match inside a match, the inner one handles its error
 - 131 — loop: continue: skip wall tiles '#', count open spaces
 - 132 — loop: loop (infinite) with break + continue
-- 133 — loop: for over Range::create in both directions
-- 134 — loop: Range::create with a step
+- 133 — loop: for over Range::new in both directions
+- 134 — loop: Range::new with a step
 - 135 — loop: break and continue inside a for
 - 136 — loop: array-for iterates elements by value
 - 137 — loop: change array elements through an index
@@ -163,12 +163,12 @@
 - 159 — string: empty, assign, size and at
 - 160 — string: reverse mutates in place
 - 161 — string: assign, push, pop, join and clear
-- 162 — string: find, contains, starts_with and ends_with
+- 162 — string: find, contains, startsWith and endsWith
 - 163 — string: transforms: upper, lower, substr, trim, replace, repeat, reverse
 - 164 — string: operators: + += == != < > against String and against a literal
-- 165 — string: to_int, compare and chained transformations
-- 166 — string: String::create empty literal int and at
-- 167 — string: trim find ops transforms to_int typeof
+- 165 — string: to<i32>, compare and chained transformations
+- 166 — string: String::new empty literal int and at
+- 167 — string: trim find ops transforms to<i32> typeof
 - 168 — string: compare with == and continue drops temps
 - 169 — operator: heap Buffer deep-copy = and clean
 - 170 — operator: growable String2 join and clean
@@ -933,7 +933,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -947,7 +947,7 @@ operator in (value &Range, i &i32, x &i32) bool:
     return True
 
 fn main() i32:
-    r Range = create(0, 5)
+    r Range = new(0, 5)
     for a in r:
         printf("%d ", a)
     printf("\n")
@@ -965,7 +965,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -979,7 +979,7 @@ operator in (value &Range, i &i32, x &i32) bool:
     return True
 
 fn main() i32:
-    for a in create(3, 6):
+    for a in new(3, 6):
         printf("%d ", a)
     printf("\n")
     return 0
@@ -996,7 +996,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -1010,7 +1010,7 @@ operator in (value &Range, i &i32, x &i32) bool:
     return True
 
 fn main() i32:
-    for a in create(0, 10):
+    for a in new(0, 10):
         if a == 2:
             continue
         if a == 5:
@@ -1031,7 +1031,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -1045,8 +1045,8 @@ operator in (value &Range, i &i32, x &i32) bool:
     return True
 
 fn main() i32:
-    for i in create(0, 2):
-        for j in create(0, 3):
+    for i in new(0, 2):
+        for j in new(0, 3):
             printf("%d%d ", i, j)
     printf("\n")
     return 0
@@ -1063,7 +1063,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -1078,7 +1078,7 @@ operator in (value &Range, i &i32, x &i64) bool:
 
 fn main() i32:
     big i64 = 0
-    for a in create(0, 4):
+    for a in new(0, 4):
         big = big + a * 1000000000
     printf("%ld\n", big)
     return 0
@@ -1095,7 +1095,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -1126,7 +1126,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -1140,7 +1140,7 @@ operator in (value &Range, i &i32, x &i32) bool:
     return True
 
 fn main() i32:
-    for in create(0, 3):
+    for in new(0, 3):
         printf("x")
     return 0
 ```
@@ -1156,7 +1156,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -1170,7 +1170,7 @@ operator in (value &Range, i &i32, x &i32) bool:
     return True
 
 fn main() i32:
-    for a create(0, 3):
+    for a new(0, 3):
         printf("x")
     return 0
 ```
@@ -1186,14 +1186,14 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
     return r
 
 fn main() i32:
-    r Range = create(0, 3)
+    r Range = new(0, 3)
     for a in r:
         printf("x")
     return 0
@@ -1210,7 +1210,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -1220,7 +1220,7 @@ operator in (value &Range, i &i32, x i32) bool:
     return False
 
 fn main() i32:
-    r Range = create(0, 3)
+    r Range = new(0, 3)
     for a in r:
         printf("x")
     return 0
@@ -1237,7 +1237,7 @@ struct Range:
     start i32
     end i32
 
-fn create(start i32, end i32) Range:
+fn new(start i32, end i32) Range:
     r Range
     r.start = start
     r.end = end
@@ -1247,7 +1247,7 @@ operator + (left &Range, right &Range) Range:
     return left
 
 fn main() i32:
-    r Range = create(0, 3)
+    r Range = new(0, 3)
     c Range = r + zz
     return 0
 ```
@@ -1268,14 +1268,14 @@ struct Tag:
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
 
 fn main() i32:
-    a Tag = create(1)
-    b Tag = create(2)
+    a Tag = new(1)
+    b Tag = new(2)
     printf("body\n")
     return 0
 ```
@@ -1296,20 +1296,20 @@ struct Tag:
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
 
 fn early() i32:
-    a Tag = create(1)
+    a Tag = new(1)
     if 1 < 2:
-        b Tag = create(10)
+        b Tag = new(10)
         return 7
     return 0
 
 fn giveback() Tag:
-    t Tag = create(99)
+    t Tag = new(99)
     return t
 
 fn main() i32:
@@ -1336,7 +1336,7 @@ struct Tag:
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
@@ -1344,7 +1344,7 @@ fn create(n i32) Tag:
 fn main() i32:
     i i32 = 0
     while i < 3:
-        h Tag = create(20 + i)
+        h Tag = new(20 + i)
         i = i + 1
         if i == 2:
             continue
@@ -1371,13 +1371,13 @@ struct Tag:
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
 
 fn main() i32:
-    create(5)
+    new(5)
     printf("after\n")
     return 0
 ```
@@ -1398,17 +1398,17 @@ struct Tag:
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
 
 operator + (left &Tag, right &Tag) Tag:
-    return create(left.id + right.id)
+    return new(left.id + right.id)
 
 fn main() i32:
-    a Tag = create(1)
-    b Tag = create(2)
+    a Tag = new(1)
+    b Tag = new(2)
     (a + b).show()
     printf("--\n")
     (a + b + a).show()
@@ -1478,7 +1478,7 @@ struct Tag:
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
@@ -1487,10 +1487,10 @@ fn main() i32:
     n i32 = 2
     match n:
         case 2:
-            a Tag = create(2)
+            a Tag = new(2)
             printf("case\n")
         default:
-            b Tag = create(3)
+            b Tag = new(3)
     printf("end\n")
     return 0
 ```
@@ -1511,7 +1511,7 @@ struct Tag:
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
@@ -1524,8 +1524,8 @@ operator in (value &Tag, i &i32, x &i32) bool:
     return True
 
 fn main() i32:
-    for n in create(4):
-        t Tag = create(n + 100)
+    for n in new(4):
+        t Tag = new(n + 100)
         if n == 2:
             break
     printf("end\n")
@@ -1636,13 +1636,13 @@ operator = (left &Tag, right &Tag):
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
 
 fn main() i32:
-    b Tag = create(1)
+    b Tag = new(1)
     printf("b %d\n", b.id)
     return 0
 ```
@@ -1664,7 +1664,7 @@ operator = (left &Tag, right &Tag):
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
@@ -1674,10 +1674,10 @@ fn take(t Tag) i32:
     return t.id
 
 fn main() i32:
-    a Tag = create(1)
+    a Tag = new(1)
     n i32 = take(a)
     printf("after %d\n", n)
-    m i32 = take(create(2))
+    m i32 = take(new(2))
     printf("end %d\n", m)
     return 0
 ```
@@ -1739,7 +1739,7 @@ operator = (left &Tag, right &Tag):
 operator clean (value &Tag):
     printf("drop %d\n", value.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     t Tag
     t.id = n
     return t
@@ -1787,13 +1787,13 @@ proto printf(fmt i8[], ...) i32
 struct Room:
     floor i32
 
-    pub fn create(f i32) Room:
+    pub fn new(f i32) Room:
         r Room
         r.floor = f
         return r
 
     pub fn zero() Room:
-        return Room::create(0)
+        return Room::new(0)
 
     pub fn level(f i32) i32:
         return f * 10
@@ -1804,19 +1804,19 @@ struct Room:
 struct Tower:
     height i32
 
-    pub fn create(h i32) Tower:
+    pub fn new(h i32) Tower:
         t Tower
         t.height = h
         return t
 
 fn main() i32:
-    a Room = Room::create(3)
-    b Tower = Tower::create(9)
+    a Room = Room::new(3)
+    b Tower = Tower::new(9)
     printf("room %d tower %d\n", a.floor, b.height)
     printf("zero %d\n", Room::zero().floor)
     printf("level %d\n", Room::level(4))
-    printf("method %d\n", Room::create(5).depth())
-    n i32 = Room::create(2).depth() + Tower::create(1).height
+    printf("method %d\n", Room::new(5).depth())
+    n i32 = Room::new(2).depth() + Tower::new(1).height
     printf("mixed %d\n", n)
     return 0
 ```
@@ -1847,7 +1847,7 @@ fn main() i32:
 proto printf(fmt i8[], ...) i32
 
 fn main() i32:
-    printf("%d\n", Nope::create())
+    printf("%d\n", Nope::new())
     return 0
 ```
 
@@ -1923,7 +1923,7 @@ proto printf(fmt i8[], ...) i32
 struct Maker:
     n i32
 
-    pub fn create() Maker:
+    pub fn new() Maker:
         m Maker
         m.n = 1
         return m
@@ -1931,7 +1931,7 @@ struct Maker:
 fn main() i32:
     m Maker
     m.n = 0
-    m.create()
+    m.new()
     return 0
 ```
 
@@ -2636,7 +2636,7 @@ fn main() i32:
 // error: expected a name after 'for'
 use "@/core"
 fn main() i32:
-    for in Range::create(0, 5):
+    for in Range::new(0, 5):
         io::out($"{1}")
     return 0
 ```
@@ -3487,7 +3487,7 @@ fn main() i32:
 
 ---
 
-## 133 — loop: for over Range::create in both directions
+## 133 — loop: for over Range::new in both directions
 
 ```ura
 // stdout: 0 1 2 3 4 | 5 4 3 2 1 
@@ -3495,10 +3495,10 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    for i in Range::create(0, 5):
+    for i in Range::new(0, 5):
         io::out($"{i} ")
     io::out("| ")
-    for i in Range::create(5, 0):
+    for i in Range::new(5, 0):
         io::out($"{i} ")
     io::out("\n")
     return 0
@@ -3506,7 +3506,7 @@ fn main() i32:
 
 ---
 
-## 134 — loop: Range::create with a step
+## 134 — loop: Range::new with a step
 
 ```ura
 // stdout: 0 3 6 9 
@@ -3517,18 +3517,18 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    for i in Range::create(0, 10, 3):
+    for i in Range::new(0, 10, 3):
         io::out($"{i} ")
     io::out("\n")
-    for i in Range::create(10, 0, -3):
+    for i in Range::new(10, 0, -3):
         io::out($"{i} ")
     io::out("\n")
     n i32 = 4
-    for i in Range::create(0, 20, n):
+    for i in Range::new(0, 20, n):
         io::out($"{i} ")
     io::out("\n")
     // a step wider than the span yields the start only
-    for i in Range::create(0, 3, 10):
+    for i in Range::new(0, 3, 10):
         io::out($"{i} ")
     io::out("\n")
     return 0
@@ -3547,21 +3547,21 @@ use "@/core"
 
 fn main() i32:
     io::out("break:    ")
-    for i in Range::create(0, 10):
+    for i in Range::new(0, 10):
         if i == 4:
             break
         io::out($"{i} ")
 
     io::out("\ncontinue: ")
-    for i in Range::create(0, 8):
+    for i in Range::new(0, 8):
         if i % 2 == 0:
             continue
         io::out($"{i} ")
 
     // break leaves only the inner for
     io::out("\nnested:   ")
-    for i in Range::create(0, 3):
-        for j in Range::create(0, 3):
+    for i in Range::new(0, 3):
+        for j in Range::new(0, 3):
             if j == 2:
                 break
             io::out($"{i}{j} ")
@@ -3598,7 +3598,7 @@ use "@/core"
 
 fn main() i32:
     nums Array<i32> = [1, 2, 3, 4]
-    for i in Range::create(0, nums.size()):
+    for i in Range::new(0, nums.size()):
         nums[i] = nums[i] * 2
     for x in nums:
         io::out($"{x} ")
@@ -3625,11 +3625,11 @@ struct World:
     grid  Array<Array<i32>>
     rooms Array<Room>
 
-    pub fn create() World:
+    pub fn new() World:
         w World
         w.grid.push([0, 0, 0])
         w.grid.push([0, 0, 9])
-        for i in Range::create(0, 3):
+        for i in Range::new(0, 3):
             r Room
             r.floor = i
             w.rooms.push(r)
@@ -3647,14 +3647,14 @@ struct World:
         for r in self.rooms:
             io::out($"{r.floor} ")
         io::out("\n")
-        for i in Range::create(0, self.rooms.size()):
+        for i in Range::new(0, self.rooms.size()):
             self.rooms[i].floor = self.rooms[i].floor * 10
         for r in self.rooms:
             io::out($"{r.floor} ")
         io::out("\n")
 
 fn main() i32:
-    w World = World::create()
+    w World = World::new()
     w.show_grid()
     w.bump()
     return 0
@@ -3688,13 +3688,13 @@ use "@/core"
 mod g:
     struct Point:
         x i32
-        pub fn create(v i32) Point:
+        pub fn new(v i32) Point:
             p Point
             p.x = v
             return p
 
 fn main() i32:
-    p g::Point = g::Point::create(3)
+    p g::Point = g::Point::new(3)
     io::out($"{p.x}\n")
     return 0
 ```
@@ -3818,10 +3818,10 @@ use "@/core"
 
 fn main() i32:
     s String
-    io::out($"{s.size()} {s.is_empty()}\n")
+    io::out($"{s.size()} {s.isEmpty()}\n")
 
     s = "hello"
-    io::out($"{s} {s.size()} {s.is_empty()}\n")
+    io::out($"{s} {s.size()} {s.isEmpty()}\n")
 
     s.push('!')
     io::out($"{s} {s.size()}\n")
@@ -3830,7 +3830,7 @@ fn main() i32:
     io::out($"{s} {s.size()}\n")
 
     s.clear()
-    io::out($"{s.size()} {s.is_empty()}\n")
+    io::out($"{s.size()} {s.isEmpty()}\n")
     return 0
 ```
 
@@ -4228,9 +4228,9 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     s1 String
-    io::out($"{s1.size()} {s1.is_empty()}\n")
+    io::out($"{s1.size()} {s1.isEmpty()}\n")
     s2 String = "hello"
-    io::out($"{s2} {s2.size()} {s2.is_empty()}\n")
+    io::out($"{s2} {s2.size()} {s2.isEmpty()}\n")
     io::out($"{s2.at(0)} {s2.at(4)} {s2.at(-1) as i32} {s2.at(99) as i32}\n")
     return 0
 ```
@@ -4275,7 +4275,7 @@ fn main() i32:
     io::out($"{s}\n")
 
     s = ""
-    io::out($"{s.size()} {s.is_empty()}\n")
+    io::out($"{s.size()} {s.isEmpty()}\n")
 
     s2 String = ""
     s2.push('X')
@@ -4296,13 +4296,13 @@ fn main() i32:
     io::out($"{s3}\n")
 
     s3.clear()
-    io::out($"{s3.size()} {s3.is_empty()}\n")
+    io::out($"{s3.size()} {s3.isEmpty()}\n")
     return 0
 ```
 
 ---
 
-## 162 — string: find, contains, starts_with and ends_with
+## 162 — string: find, contains, startsWith and endsWith
 
 ```ura
 // stdout: 6
@@ -4337,19 +4337,19 @@ fn main() i32:
     io::out($"{s.contains("world")}\n")
     io::out($"{s.contains("xyz")}\n")
 
-    io::out($"{s.starts_with("hello")}\n")
-    io::out($"{s.starts_with("world")}\n")
-    io::out($"{s.starts_with("")}\n")
+    io::out($"{s.startsWith("hello")}\n")
+    io::out($"{s.startsWith("world")}\n")
+    io::out($"{s.startsWith("")}\n")
 
-    io::out($"{s.ends_with("world")}\n")
-    io::out($"{s.ends_with("hello")}\n")
-    io::out($"{s.ends_with("d")}\n")
+    io::out($"{s.endsWith("world")}\n")
+    io::out($"{s.endsWith("hello")}\n")
+    io::out($"{s.endsWith("d")}\n")
 
     empty String = ""
     io::out($"{empty.find("x")}\n")
     io::out($"{empty.contains("x")}\n")
-    io::out($"{empty.starts_with("")}\n")
-    io::out($"{empty.ends_with("")}\n")
+    io::out($"{empty.startsWith("")}\n")
+    io::out($"{empty.endsWith("")}\n")
     return 0
 ```
 
@@ -4378,7 +4378,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    s String = String::create("Hello World")
+    s String = String::new("Hello World")
 
     u String = s.upper()
     io::out($"{u}\n")
@@ -4398,19 +4398,19 @@ fn main() i32:
     sub4 String = s.substr(-1, 5)
     io::out($"{sub4.size()}\n")
 
-    t1 String = String::create("   hello   ")
+    t1 String = String::new("   hello   ")
     t2 String = t1.trim()
     io::out($"{t2}\n")
 
-    t3 String = String::create("hello")
+    t3 String = String::new("hello")
     t4 String = t3.trim()
     io::out($"{t4}\n")
 
-    t5 String = String::create("   ")
+    t5 String = String::new("   ")
     t6 String = t5.trim()
     io::out($"{t6.size()}\n")
 
-    r1 String = String::create("foo bar foo baz")
+    r1 String = String::new("foo bar foo baz")
     r2 String = r1.replace("foo", "qux")
     io::out($"{r2}\n")
 
@@ -4420,19 +4420,19 @@ fn main() i32:
     r4 String = r1.replace("", "qux")
     io::out($"{r4}\n")
 
-    rep String = String::create("ab")
+    rep String = String::new("ab")
     rep2 String = rep.repeat(3)
     io::out($"{rep2}\n")
 
     rep3 String = rep.repeat(0)
     io::out($"{rep3.size()}\n")
 
-    rev String = String::create("abcde")
+    rev String = String::new("abcde")
     rev2 String = rev
     rev2.reverse()
     io::out($"{rev2}\n")
 
-    rev3 String = String::create("a")
+    rev3 String = String::new("a")
     rev4 String = rev3
     rev4.reverse()
     io::out($"{rev4}\n")
@@ -4465,8 +4465,8 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    a String = String::create("hello")
-    b String = String::create(" world")
+    a String = String::new("hello")
+    b String = String::new(" world")
     c String = a + b
     io::out($"{c}\n")
 
@@ -4476,13 +4476,13 @@ fn main() i32:
     a += b
     io::out($"{a}\n")
 
-    e String = String::create("test")
+    e String = String::new("test")
     e += "ing"
     io::out($"{e}\n")
 
-    x String = String::create("abc")
-    y String = String::create("abc")
-    z String = String::create("xyz")
+    x String = String::new("abc")
+    y String = String::new("abc")
+    z String = String::new("xyz")
 
     io::out($"{x == y}\n")
     io::out($"{x == z}\n")
@@ -4498,8 +4498,8 @@ fn main() i32:
     io::out($"{x != "xyz"}\n")
     io::out($"{x != "abc"}\n")
 
-    f String = String::create("")
-    g String = String::create("")
+    f String = String::new("")
+    g String = String::new("")
     f = y
     io::out($"{f} {f == y}\n")
     return 0
@@ -4507,7 +4507,7 @@ fn main() i32:
 
 ---
 
-## 165 — string: to_int, compare and chained transformations
+## 165 — string: to<i32>, compare and chained transformations
 
 ```ura
 // stdout: 12345
@@ -4524,45 +4524,45 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    s1 String = String::create("12345")
-    io::out($"{s1.to_int()}\n")
+    s1 String = String::new("12345")
+    io::out($"{s1.to<i32>()}\n")
 
-    s2 String = String::create("-99")
-    io::out($"{s2.to_int()}\n")
+    s2 String = String::new("-99")
+    io::out($"{s2.to<i32>()}\n")
 
-    s3 String = String::create("0")
-    io::out($"{s3.to_int()}\n")
+    s3 String = String::new("0")
+    io::out($"{s3.to<i32>()}\n")
 
-    a String = String::create("apple")
-    b String = String::create("banana")
+    a String = String::new("apple")
+    b String = String::new("banana")
     io::out($"{a.compare(&b)}\n")
     io::out($"{b.compare(&a)}\n")
     io::out($"{a.compare(&a)}\n")
 
-    s String = String::create("Hello World")
+    s String = String::new("Hello World")
     r String = s.upper()
     r2 String = r
     r2.reverse()
     io::out($"{r2}\n")
 
-    big String = String::create("aaaa")
+    big String = String::new("aaaa")
     i i32 = 0
     while i < 5:
         big.join("bbbb")
         i += 1
     io::out($"{big.size()}\n")
 
-    n1 String = String::create(1000000)
+    n1 String = String::new(1000000)
     io::out($"{n1}\n")
 
-    n2 String = String::create(-2000000)
+    n2 String = String::new(-2000000)
     io::out($"{n2}\n")
     return 0
 ```
 
 ---
 
-## 166 — string: String::create empty literal int and at
+## 166 — string: String::new empty literal int and at
 
 ```ura
 // stdout: 0 True
@@ -4577,22 +4577,22 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    s1 String = String::create("")
-    io::out($"{s1.size()} {s1.is_empty()}\n")
+    s1 String = String::new("")
+    io::out($"{s1.size()} {s1.isEmpty()}\n")
 
-    s2 String = String::create("hello")
-    io::out($"{s2} {s2.size()} {s2.is_empty()}\n")
+    s2 String = String::new("hello")
+    io::out($"{s2} {s2.size()} {s2.isEmpty()}\n")
 
-    s3 String = String::create("")
-    io::out($"{s3.size()} {s3.is_empty()}\n")
+    s3 String = String::new("")
+    io::out($"{s3.size()} {s3.isEmpty()}\n")
 
-    s4 String = String::create(42)
+    s4 String = String::new(42)
     io::out($"{s4}\n")
 
-    s5 String = String::create(-123)
+    s5 String = String::new(-123)
     io::out($"{s5}\n")
 
-    s6 String = String::create(0)
+    s6 String = String::new(0)
     io::out($"{s6}\n")
 
     io::out($"{s2.at(0)} {s2.at(4)} {s2.at(-1) as i32} {s2.at(99) as i32}\n")
@@ -4602,7 +4602,7 @@ fn main() i32:
 
 ---
 
-## 167 — string: trim find ops transforms to_int typeof
+## 167 — string: trim find ops transforms to<i32> typeof
 
 ```ura
 // stdout: [Hello World] 11
@@ -4623,7 +4623,7 @@ fn main() i32:
     rev String = t
     rev.reverse()
     io::out($"{u} {l} {rev}\n")
-    io::out($"{t.find("World")} {t.contains("lo W")} {t.starts_with("Hell")} {t.ends_with("ld")} {t.find("xyz")}\n")
+    io::out($"{t.find("World")} {t.contains("lo W")} {t.startsWith("Hell")} {t.endsWith("ld")} {t.find("xyz")}\n")
     r String = t.replace("World", "ura")
     io::out($"{r} {r.substr(1, 3)} {r.repeat(2)}\n")
     a String = "abc"
@@ -4632,7 +4632,7 @@ fn main() i32:
     c += "!"
     io::out($"{c} {a < b} {a == "abc"} {a != b} {c.size()}\n")
     n String = "42"
-    io::out($"{n.to_int() + 1} {typeof(n)}\n")
+    io::out($"{n.to<i32>() + 1} {typeof(n)}\n")
     return 0
 ```
 
@@ -4654,12 +4654,12 @@ fn kind(s String) i32:
     return 0
 
 fn main() i32:
-    name String = String::create("test")
-    io::out($"{kind(String::create("hello"))}{kind(name)}{kind(String::create("stop"))}{kind(String::create("x"))}\n")
+    name String = String::new("test")
+    io::out($"{kind(String::new("hello"))}{kind(name)}{kind(String::new("stop"))}{kind(String::new("x"))}\n")
     i i32 = 0
     while i < 3:
         i += 1
-        tmp String = String::create("abc")
+        tmp String = String::new("abc")
         if tmp == "abc":
             continue
         io::out("never\n")
@@ -4680,7 +4680,7 @@ use "@/core"
 struct Buffer:
     value i8[]
 
-    pub fn create() Buffer:
+    pub fn new() Buffer:
         b Buffer
         b.value = cstd::calloc(64, 1)
         return b
@@ -4698,10 +4698,10 @@ operator = (left &Buffer, b &Buffer):
     cstd::strcpy(left.value, b.value)
 
 fn main() i32:
-    b1 Buffer = Buffer::create()
+    b1 Buffer = Buffer::new()
     b1 = "hello"
 
-    b2 Buffer = Buffer::create()
+    b2 Buffer = Buffer::new()
     b2 = b1
 
     cstd::strcpy(b2.value, "world")
@@ -4727,7 +4727,7 @@ struct String2:
     count i32
     size  i32
 
-    pub fn create() String2:
+    pub fn new() String2:
         s String2
         s.size  = 10
         s.value = cstd::calloc(10, 1)
@@ -4770,19 +4770,19 @@ operator = (left &String2, v &String2):
     left.assign(v.value)
 
 fn add(v &String2, w &String2) String2:
-    res String2 = String2::create()
+    res String2 = String2::new()
     res = v
     res.join(w.value)
     return res
 
 fn main() i32:
-    s0 String2 = String2::create()
+    s0 String2 = String2::new()
     s0 = "1x2345"
 
-    s1 String2 = String2::create()
+    s1 String2 = String2::new()
     s1 = "6x789"
 
-    s2 String2 = String2::create()
+    s2 String2 = String2::new()
     s2 = add(&s0, &s1)
 
     io::out($"s0:    {s0.value} ({s0.count})\n")
@@ -4807,7 +4807,7 @@ struct Hero:
     name  i8[]
     title i8[]
 
-    pub fn create() Hero:
+    pub fn new() Hero:
         h Hero
         h.name  = cstd::calloc(32, 1)
         h.title = cstd::calloc(32, 1)
@@ -4833,11 +4833,11 @@ operator clean(value &Hero):
     value.title = []
 
 fn main() i32:
-    hero Hero = Hero::create()
+    hero Hero = Hero::new()
     hero.setup("Aldric", "The Bold")
     hero.announce()
 
-    other Hero = Hero::create()
+    other Hero = Hero::new()
     other.setup("Borin", "The Grim")
     hero = other
     hero.announce()
@@ -4958,13 +4958,16 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    @run Pool::thread(2).wait():
+    pool Pool = Pool::thread(2)
+    @run pool:
     io::out("one\n")
     @end
+    pool.wait()
     io::out("two\n")
-    @run Pool::thread(2).wait():
+    @run pool:
     io::out("three\n")
     @end
+    pool.wait()
     io::out("four\n")
     return 0
 ```
@@ -5051,7 +5054,7 @@ fn main() i32:
         case none():
             io::out("b=none\n")
     s Strings
-    s.push(String::create("hi"))
+    s.push(String::new("hi"))
     io::out($"{s[0]}\n")
     return 0
 ```
@@ -5125,10 +5128,14 @@ fn main() i32:
 // expect: 1
 use "@/core"
 
+fn halt() i32:
+    exit(1)
+    return 1
+
 fn main() i32:
     n i32 = match Maybe<i32>::none():
             case some(v): v
-            case none(): io::fatal("none")
+            case none(): halt()
     io::out($"{n}\n")
     return 0
 ```
@@ -5150,7 +5157,7 @@ fn node_text(t &Token) String:
     hold Maybe<&Token> = Maybe::some(&t)
     return match hold:
            case some(item): item.text
-           case none(): String::create("")
+           case none(): String::new("")
 
 fn set_text(t &Token, text String):
     hold Maybe<&Token> = Maybe::some(&t)
@@ -5165,7 +5172,7 @@ fn main() i32:
     io::out($"{t.text}\n")
     none String = match Maybe<&Token>::none():
                   case some(item): item.text
-                  case none(): String::create("none")
+                  case none(): String::new("none")
     io::out($"{none}\n")
     return 0
 ```
@@ -5179,9 +5186,11 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    @run Pool::process(2).wait():
+    pool Pool = Pool::process(2)
+    @run pool:
     io::out("job\n")
     @end
+    pool.wait()
     return 0
 ```
 

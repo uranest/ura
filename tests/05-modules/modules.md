@@ -28,6 +28,7 @@
 - 032 — macro: @if on something it can't check
 - 033 — macros: @if / @elif / @else on os and has()
 - 034 — os: argc and argv from mod os
+- 035 — mod: two modules may share a global name
 
 ---
 
@@ -490,6 +491,27 @@ use "@/core"
 fn main() i32:
     io::out($"argc: {os::argc}\n")
     io::out($"argv: {os::argv.len()}\n")
+    return 0
+```
+
+---
+
+## 035 — mod: two modules may share a global name
+
+```ura
+// stdout: 2147483647 -2147483648
+// expect: 0
+use "@/core"
+
+mod high:
+    i32Type i32 = 7
+
+mod low:
+    i32Type i32 = 3
+
+fn main() i32:
+    io::out($"{max::i32Type} {min::i32Type}\n")
+    high::i32Type = high::i32Type + low::i32Type
     return 0
 ```
 

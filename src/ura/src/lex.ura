@@ -70,19 +70,15 @@ fn escape_of(c char) Maybe<char>:
 fn double_digits(text String) String:
     out String
     carry i32 = 0
-    i i32 = text.size - 1
-    while i >= 0:
+    for i in Range::new(text.size - 1, -1):
         sum i32 = (text.data[i] as i32 - '0' as i32) * 2 + carry
         out.push(('0' as i32 + sum % 10) as char)
         carry = sum / 10
-        i -= 1
     if carry > 0:
         out.push(('0' as i32 + carry) as char)
     result String
-    i = out.size - 1
-    while i >= 0:
+    for i in Range::new(out.size - 1, -1):
         result.push(out.data[i])
-        i -= 1
     return result
 
 fn digits_below(digits String, limit String) bool:
@@ -95,12 +91,10 @@ fn digits_below(digits String, limit String) bool:
 
 fn max_int_bits(table Array<Keyword>) i32:
     bits i32 = 0
-    i i32 = 0
-    while i < table.size:
+    for i in Range::new(0, table.size):
         item Keyword = table[i]
         if item.type == Type::INT and item.is_type and item.bits > bits:
             bits = item.bits
-        i += 1
     return bits
 
 // Reads one quoted thing, starting on its quote:
@@ -137,7 +131,12 @@ struct Lexer:
 
     fn starts(at i32, text i8[]) bool:
         n i32 = cstd_len(text)
-        return self.src.compare(at, at + n, text)
+        if at < 0 or at + n > self.src.size:
+            return False
+        for i in Range::new(0, n):
+            if self.src.data[at + i] != (text[i] as char):
+                return False
+        return True
 
     fn error(s i32, msg String, fix String):
         self.failed = True
@@ -322,10 +321,8 @@ struct Lexer:
                 next += 1
             is_quote_next bool = next < e and self.ch(next) == '"'
             is_below bool = False
-            k i32 = e1 + 1
-            while k < next:
+            for k in Range::new(e1 + 1, next):
                 if self.ch(k) == '\n': is_below = True
-                k += 1
             joins bool = quote == '"' and is_quote_next and is_below
             if not joins:
                 e1 += 1
@@ -386,10 +383,8 @@ struct Lexer:
                 if length > 1: self.tokens[at].bits = 21
                 self.tokens[at].is_char = length == 1
 
-        k i32 = s
-        while k < e1:
+        for k in Range::new(s, e1):
             if self.ch(k) == '\n': self.line += 1
-            k += 1
         return e1
 
     fn byte_of(text String, at i32) i32:
@@ -534,9 +529,8 @@ struct Lexer:
         at i32 = self.add(Type::ID, s, e1)
         text String = self.src.substr(s, e1 - s)
         table Array<Keyword> = self.keywords()
-        i i32 = 0
         found bool = False
-        while i < table.size:
+        for i in Range::new(0, table.size):
             if table[i].text == text:
                 self.tokens[at].type = table[i].type
                 self.tokens[at].is_type = table[i].is_type
@@ -546,7 +540,6 @@ struct Lexer:
                 self.tokens[at].num = table[i].num
                 found = True
                 break
-            i += 1
         if not found:
             self.tokens[at].name = text
 
@@ -565,14 +558,12 @@ struct Lexer:
         found i32 = -1
         found_size i32 = 0
         table Array<Symbol> = self.specials()
-        i i32 = 0
-        while i < table.size:
+        for i in Range::new(0, table.size):
             size i32 = table[i].text.size
             longer bool = size > found_size and size <= e - s
-            if longer and self.src.compare(s, s + size, table[i].text.chars()):
+            if longer and self.starts(s, table[i].text.chars()):
                 found = i
                 found_size = size
-            i += 1
 
         if found < 0:
             self.error(s, $"unexpected '{self.ch(s)}'", "")
