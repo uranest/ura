@@ -1,0 +1,26 @@
+use "@/core"
+use "@/json"
+
+fn main() i32:
+    arena Heap = Heap::arena(256)
+    arena.cap(4096)
+    i i32 = 0
+    while i < 200:
+        arena.reset()
+        @heap arena:
+        node Json = Json::object()
+        node.put("n", Json::num(i as i64))
+        text String = node.encode()
+        heads Map<String, String> = Map::new()
+        heads.put("k", text)
+        @end
+        i += 1
+    if arena.held > 4096:
+        return 2
+    big Heap = Heap::arena(64)
+    big.cap(64)
+    miss i8[] = big.alloc(128)
+    if miss != []:
+        return 3
+    io::out($"held {arena.held}\n")
+    return 0

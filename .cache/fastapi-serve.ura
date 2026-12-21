@@ -1,0 +1,29 @@
+use "@/core"
+use "@/http"
+
+fn ping(req &Request) Response:
+    return Response::ok().json("{\"ok\":true}")
+
+fn echo(req &Request) Response:
+    keys Array<String>
+    keys.push("text")
+    doc Json = match req.need(keys):
+               case fail(_):
+                   return Response::invalid(keys)
+               case pending():
+                   return Response::internalError().text("pending\n")
+               case ok(got):
+                   got
+    return Response::ok().json(doc)
+
+fn main() i32:
+    app Http
+    app.get("/ping", ping)
+    app.post("/echo", echo)
+    match app.listen(18080):
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case pending():
+            return 1
+    return 0

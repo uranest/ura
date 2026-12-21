@@ -18,6 +18,8 @@ The owner is Mohammed Hrima (`mohammedhrima`, `mohammedxhrima@gmail.com`). Commi
 
 Libraries do **not** live in this repo. They live in `~/.ura/deps/<name>@0.0.1` and are cloned from `https://github.com/uranest/<name>`. Apps live in `projects/apps/`, which is gitignored here because each app has its own GitHub repo.
 
+There is no `math` package. `libm` lives in cstd (`cstd::sin`, `cstd::sqrt`, `cstd::PI`). GitHub `uranest/math` does not exist.
+
 `ura install` links `@/` inside a project to those deps.
 
 ## Setup on another PC
@@ -65,7 +67,6 @@ This old machine used `/goinfre/mhrima/workspace/ura-lang`. Do not assume that p
 | ai | https://github.com/uranest/ai |
 | llama | https://github.com/uranest/llama |
 | agent | https://github.com/uranest/agent |
-| math | local `~/.ura/deps/math@0.0.1`; GitHub `uranest/math` was not reachable on 21 Dec 2026 |
 | test | https://github.com/uranest/test |
 | docker | https://github.com/uranest/docker |
 | llvm | https://github.com/uranest/llvm |
