@@ -71,19 +71,19 @@ void assert_fit(Node *literal, Node *type) {
     if (kind->bits > 64)
         return;
     int bits = kind->bits;
-    if (!kind->is_uint)
+    if (!(kind->flags & TOKEN_UINT))
         bits--;
     unsigned long long max = bits == 64 ? ~0ULL : (1ULL << bits) - 1;
     unsigned long long limit = max;
     char *digits = token->num;
     if (digits[0] == '-') {
         digits++;
-        limit = kind->is_uint ? 0 : max + 1;
+        limit = (kind->flags & TOKEN_UINT) ? 0 : max + 1;
     }
     unsigned long long number = strtoull(digits, NULL, 10);
     if (number <= limit)
         return;
-    long long min = kind->is_uint ? 0 : -(long long)max - 1;
+    long long min = (kind->flags & TOKEN_UINT) ? 0 : -(long long)max - 1;
     char *fix = fmt("%T goes from %lld to %llu", type, min, max);
     assert_error(token, fmt("%s doesn't fit in %T", token->num, type), fix);
 }
@@ -242,7 +242,7 @@ void assert_attrs(Node *node) {
         Token *child = item->token;
         bool is_static = child->type == ASSIGN && item->left;
         is_static = is_static && item->left->token->type == DECLARE;
-        is_static = is_static && item->left->token->is_pub;
+        is_static = is_static && (item->left->token->flags & TOKEN_PUB);
         bool is_known = includes(child->type, DECLARE, FN_DEC, STRUCT, PUB, NULL);
         is_known = is_known || is_static;
         bool is_id = child->type == ID;
@@ -264,7 +264,7 @@ bool assert_member(Node *node) {
 
 bool assert_value(Node *value, Token *after) {
     Token *token = value->token;
-    bool is_match = token->type == MATCH && value->token->is_value;
+    bool is_match = token->type == MATCH && (value->token->flags & TOKEN_VALUE);
     bool is_value = !includes(token->type, RETURN, BRK, CNT, LOOP, FOR, MATCH, NULL);
     is_value = is_value || is_match;
     if (is_value)
@@ -315,7 +315,7 @@ void assert_unique(Node *node) {
         scope = ura.scopes[ura.scopes_count - 1];
     // a mod global is declared in the mod. main only stores its first value,
     // so max::i32Type and min::i32Type can share the field name.
-    bool skip_mod = token->is_mod && includes(scope->token->type, FN_DEC, PROTO, NULL);
+    bool skip_mod = (token->flags & TOKEN_MOD) && includes(scope->token->type, FN_DEC, PROTO, NULL);
     if (skip_mod)
         return;
     int params = 0;
@@ -335,7 +335,7 @@ void assert_unique(Node *node) {
             other = other->left;
         if (other == node)
             return;
-        if (other->token->is_mod)
+        if ((other->token->flags & TOKEN_MOD))
             continue;
 
         Type type = other->token->type;
@@ -419,7 +419,7 @@ bool holds_struct(Node *seen, Node *outer, Node *inner) {
     for (int i = 0; i < outer->children_count; i++) {
         Node *attr = outer->children[i];
         Node *type = attr->data_type;
-        bool is_attr = attr->token->type == DECLARE && !attr->token->is_pub;
+        bool is_attr = attr->token->type == DECLARE && !(attr->token->flags & TOKEN_PUB);
         bool is_struct = is_attr && type && type->token->type == STRUCT;
         bool cond0 = !is_struct || type->declared == NULL;
         if (cond0)
@@ -524,7 +524,7 @@ bool assert_case(Node *node, Node *spec, bool is_match) {
 // p.z or {z: 1} on a struct with no z
 bool assert_attr(Node *decl, Token *name, Node *attr) {
     char *owner = decl->token->name;
-    if (attr && attr->token->is_pub) {
+    if (attr && (attr->token->flags & TOKEN_PUB)) {
         char *fix = fmt("read it like: %s::%s", owner, name->name);
         assert_error(name, fmt("'%s' is a static variable", name->name), fix);
         return false;
@@ -571,10 +571,10 @@ bool assert_pub(Token *token, char *owner) {
 bool assert_call(Node *node, Node *scope) {
     Token *token = node->token;
     int self = 0;
-    if (token->is_method)
+    if ((token->flags & TOKEN_METHOD))
         self = 1;
     Node *fn = node->declared;
-    bool is_static = fn && fn->token->is_pub;
+    bool is_static = fn && (fn->token->flags & TOKEN_PUB);
     bool is_instance = fn && scope && scope->token->type == STRUCT && !is_static;
     if (is_instance) {
         char *owner = scope->token->name;
@@ -582,7 +582,7 @@ bool assert_call(Node *node, Node *scope) {
         assert_error(token, fmt("'%s::%s' needs a receiver", owner, token->name), fix);
         return false;
     }
-    bool cond0 = is_static && token->is_method;
+    bool cond0 = is_static && (token->flags & TOKEN_METHOD);
     if (cond0) {
         Node *type = node->children[0]->value_type->data_type;
         char *owner = type->declared->token->name;
@@ -590,7 +590,7 @@ bool assert_call(Node *node, Node *scope) {
         char *msg = fmt("'%s' is a 'pub fn', so it is static", token->name);
         return assert_error(token, msg, fix);
     }
-    bool cond1 = node->declared == NULL && token->is_method;
+    bool cond1 = node->declared == NULL && (token->flags & TOKEN_METHOD);
     if (cond1) {
         Node *type = node->children[0]->value_type->data_type;
         char *owner = type->declared->token->name;
@@ -608,8 +608,8 @@ bool assert_call(Node *node, Node *scope) {
         return assert_error(token, fmt("undeclared function '%s'", token->name), fix);
     }
     int expected = node->declared->params_count;
-    bool is_varg = node->declared->token->is_varg;
-    bool is_pack = node->declared->token->is_pack;
+    bool is_varg = (node->declared->token->flags & TOKEN_VARG);
+    bool is_pack = (node->declared->token->flags & TOKEN_PACK);
     int least = expected;
     if (is_pack && least > 0)
         least -= 1;
@@ -656,7 +656,7 @@ bool assert_address(Node *node) {
     Type type = node->left->token->type;
     if (node->left->value_type == NULL)
         return false;
-    bool is_written = type == FN_CALL && !token->is_method;
+    bool is_written = type == FN_CALL && !(token->flags & TOKEN_METHOD);
     bool cond0 = !is_written && includes(type, ID, ACCESS, DOT, FN_CALL, NULL);
     if (cond0)
         return true;
@@ -780,7 +780,7 @@ void ura_assert(Node *node) {
         bool cond0 = is_struct || is_fn || is_spec;
         if (cond0)
             assert_unique(node);
-        bool cond1 = is_fn && token->is_pub;
+        bool cond1 = is_fn && (token->flags & TOKEN_PUB);
         if (cond1) {
             Node *scope = NULL;
             if (ura.scopes_count)
@@ -827,7 +827,7 @@ void ura_assert(Node *node) {
             Token *name = node->children[i]->token;
             Node *value = node->children[i]->left;
             bool is_int = value && value->token->type == INT;
-            is_int = is_int && !value->token->is_type;
+            is_int = is_int && !(value->token->flags & TOKEN_TYPE);
             Token *at = name;
             if (value)
                 at = value->token;
@@ -844,7 +844,7 @@ void ura_assert(Node *node) {
     }
     case DECLARE: {
         assert_unique(node);
-        if (token->is_pub) {
+        if ((token->flags & TOKEN_PUB)) {
             bool is_inside = pub_in_struct(ura.tree, node);
             char *fix = "move it into a struct, or remove 'pub'";
             char *msg = "'pub' is only for a fn or a variable inside a struct";
@@ -903,7 +903,7 @@ void ura_assert(Node *node) {
         if (cond6) {
             Node *want = node->left->value_type;
             // r = &b moves the ref r: the right side must be a &T too
-            if (token->is_rebind)
+            if ((token->flags & TOKEN_REBIND))
                 want = node->left->declared->value_type;
             assert_type(node->right, want);
         }

@@ -25,40 +25,40 @@ GlobalUcg ucg;
 // TABLES
 Keyword keywords[] = {
     // clang-format off
-    { "void",     { .type = VOID,  .is_type = true } },
+    { "void",     { .type = VOID,  .flags = TOKEN_TYPE } },
 
     // signed ints
-    { "bool",     { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
-    { "i1",       { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
-    { "char",     { .type = INT,   .is_type = true, .bits = 8, .is_char = true } },
-    { "i8",       { .type = INT,   .is_type = true, .bits = 8 } },
-    { "i16",      { .type = INT,   .is_type = true, .bits = 16 } },
-    { "i32",      { .type = INT,   .is_type = true, .bits = 32 } },
-    { "i64",      { .type = INT,   .is_type = true, .bits = 64 } },
-    { "i128",     { .type = INT,   .is_type = true, .bits = 128 } },
-    { "i256",     { .type = INT,   .is_type = true, .bits = 256 } },
+    { "bool",     { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 1 } },
+    { "i1",       { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 1 } },
+    { "char",     { .type = INT,   .flags = TOKEN_TYPE | TOKEN_CHAR, .bits = 8 } },
+    { "i8",       { .type = INT,   .flags = TOKEN_TYPE, .bits = 8 } },
+    { "i16",      { .type = INT,   .flags = TOKEN_TYPE, .bits = 16 } },
+    { "i32",      { .type = INT,   .flags = TOKEN_TYPE, .bits = 32 } },
+    { "i64",      { .type = INT,   .flags = TOKEN_TYPE, .bits = 64 } },
+    { "i128",     { .type = INT,   .flags = TOKEN_TYPE, .bits = 128 } },
+    { "i256",     { .type = INT,   .flags = TOKEN_TYPE, .bits = 256 } },
 
     // unsigned ints
-    { "u8",       { .type = INT,   .is_type = true, .bits = 8,   .is_uint = true } },
-    { "u16",      { .type = INT,   .is_type = true, .bits = 16,  .is_uint = true } },
-    { "u32",      { .type = INT,   .is_type = true, .bits = 32,  .is_uint = true } },
-    { "u64",      { .type = INT,   .is_type = true, .bits = 64,  .is_uint = true } },
-    { "u128",     { .type = INT,   .is_type = true, .bits = 128, .is_uint = true } },
-    { "u256",     { .type = INT,   .is_type = true, .bits = 256, .is_uint = true } },
+    { "u8",       { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 8 } },
+    { "u16",      { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 16 } },
+    { "u32",      { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 32 } },
+    { "u64",      { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 64 } },
+    { "u128",     { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 128 } },
+    { "u256",     { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 256 } },
 
     // unicode
-    { "unic",     { .type = INT,   .is_type = true, .bits = 21 } },
+    { "unic",     { .type = INT,   .flags = TOKEN_TYPE, .bits = 21 } },
 
     // floats
-    { "f16",      { .type = FLOAT, .is_type = true, .bits = 16 } },
-    { "f32",      { .type = FLOAT, .is_type = true, .bits = 32 } },
-    { "f64",      { .type = FLOAT, .is_type = true, .bits = 64 } },
-    { "f80",      { .type = FLOAT, .is_type = true, .bits = 80 } },
-    { "f128",     { .type = FLOAT, .is_type = true, .bits = 128 } },
+    { "f16",      { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 16 } },
+    { "f32",      { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 32 } },
+    { "f64",      { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 64 } },
+    { "f80",      { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 80 } },
+    { "f128",     { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 128 } },
 
     // bool values
-    { "True",     { .type = INT,   .is_uint = true, .bits = 1, .num = "1" } },
-    { "False",    { .type = INT,   .is_uint = true, .bits = 1, .num = "0" } },
+    { "True",     { .type = INT,   .flags = TOKEN_UINT, .bits = 1, .num = "1" } },
+    { "False",    { .type = INT,   .flags = TOKEN_UINT, .bits = 1, .num = "0" } },
 
     // declarations
     { "struct",   { .type = STRUCT } }, { "enum",     { .type = ENUM } },
@@ -99,7 +99,6 @@ Keyword keywords[] = {
     { "@run", { .type = RUN } },
     { "@else",    { .type = MACRO_ELSE } },
     { "@end",     { .type = MACRO_END } },
-    { "@error",   { .type = MACRO_ERROR } },
     { "@name",    { .type = MACRO_NAME } },
     { "@version", { .type = MACRO_VERSION } },
     { "@entry",   { .type = MACRO_ENTRY } },
@@ -416,7 +415,7 @@ closed:
     token->bits = 8;
     if (length > 1)
         token->bits = 21;
-    token->is_char = length == 1;
+    FLAG_PUT(token->flags, TOKEN_CHAR, length == 1);
 
 done:
     for (int k = s; k < e1; k++)
@@ -577,7 +576,7 @@ int tokenize_number(char *buff, int s, int e) {
         type = FLOAT;
     Token *token = new_token(type, s, e1);
     token->num = plain_number(buff, s, e2);
-    token->is_uint = is_uint;
+    FLAG_PUT(token->flags, TOKEN_UINT, is_uint);
 
     if (is_float) {
         // a bare 'f' is f32, no suffix at all is f64
@@ -611,7 +610,7 @@ int tokenize_number(char *buff, int s, int e) {
     int max_bits = 0;
     for (int i = 0; keywords[i].value; i++) {
         Token kind = keywords[i].token;
-        bool cond3 = kind.type == INT && kind.is_type && kind.bits > max_bits;
+        bool cond3 = kind.type == INT && (kind.flags & TOKEN_TYPE) && kind.bits > max_bits;
         if (cond3)
             max_bits = kind.bits;
     }
@@ -841,9 +840,9 @@ bool ura_use_file(char *path) {
     ucgFile *file = open_file(path);
     if (file == NULL)
         return false;
-    if (file->parsed)
+    if ((file->flags & FILE_PARSED))
         return true;
-    file->parsed = true;
+    file->flags |= FILE_PARSED;
 
     ura.file = file;
     ura.line = 1;
@@ -1024,7 +1023,7 @@ void ura_install_ex(char *name, char *url, char *version, bool pin) {
     ura_install_deps(dir);
     // link this package only; nested installs already linked themselves
     ura_link_pkg_deps(dir);
-    if (ura.colors)
+    if ((ura.flags & URA_COLORS))
         fprint(stdout, "  %s %s %s\n", GREEN("installed"), name, version);
     else
         fprint(stdout, "  installed %s %s\n", name, version);
@@ -1398,27 +1397,253 @@ void prepare_agent(char *root) {
     chdir(cwd);
 }
 
+void mkdir_tree(char *path) {
+    char *copy = fmt("%s", path);
+    for (int i = 1; copy[i]; i++) {
+        if (copy[i] != '/')
+            continue;
+        copy[i] = 0;
+        mkdir2(copy);
+        copy[i] = '/';
+    }
+    mkdir2(copy);
+}
+
+void write_tree(char *path, char *text) {
+    char *dir = fmt("%s", path);
+    int cut = -1;
+    for (int i = 0; dir[i]; i++) {
+        if (dir[i] == '/')
+            cut = i;
+    }
+    if (cut > 0) {
+        dir[cut] = 0;
+        mkdir_tree(dir);
+    }
+    write_file(path, text);
+}
+
+// ura init --backend [name]
+//
+//     backend/app.ura
+//     backend/settings/settings.ura
+//     backend/shared/{_.ura,body.ura,ui.ura}
+//     backend/modules/health/{_.ura,model.ura,service.ura,router.ura}
+void ura_init_backend(char *name, int flags) {
+    if (name == NULL || name[0] == 0)
+        name = ".";
+    char *entry_path = fmt("%s/backend/app.ura", name);
+    if (access(entry_path, F_OK) == 0) {
+        assert_error_at(NULL, 0, 0, fmt("'%s' already exists", entry_path), "pick an empty folder");
+        return;
+    }
+    mkdir2(name);
+    write_tree(fmt("%s/backend/settings/settings.ura", name),
+        "PORT i32 = 8080\n"
+    );
+    write_tree(fmt("%s/backend/shared/body.ura", name),
+        "fn readDoc(req &Request) Promise<Json>:\n"
+        "    doc Json = match req.json():\n"
+        "               case fail(e):\n"
+        "                   return Promise::fail(e)\n"
+        "               case pending():\n"
+        "                   return Promise::pending()\n"
+        "               case ok(got):\n"
+        "                   got\n"
+        "    if doc.kind != JsonKind::MAP:\n"
+        "        return Promise::fail(\"input wants an object\\n\")\n"
+        "    return Promise::ok(doc)\n"
+    );
+    write_tree(fmt("%s/backend/shared/ui.ura", name),
+        "fn isApi(path String) bool:\n"
+        "    if path.size < 4:\n"
+        "        return False\n"
+        "    return path.substr(0, 4) == \"/api\"\n"
+        "\n"
+        "fn serveUi(req &Request) Response:\n"
+        "    path String = req.route()\n"
+        "    if isApi(path):\n"
+        "        fail JsonReply = JsonReply::fail(\"not found\")\n"
+        "        return Response::notFound().reply(&fail)\n"
+        "    return Response::notFound().html(\"not found\\n\")\n"
+    );
+    write_tree(fmt("%s/backend/shared/_.ura", name),
+        "use \"./body\"\n"
+        "use \"./ui\"\n"
+    );
+    write_tree(fmt("%s/backend/modules/health/model.ura", name),
+        "struct HealthDTO from DTO:\n"
+        "    status String\n"
+        "\n"
+        "    fn json() Json:\n"
+        "        node Json = Json::object()\n"
+        "        node.put(\"status\", Json::text(self.status))\n"
+        "        return node\n"
+        "\n"
+        "operator = (left &HealthDTO, right &HealthDTO):\n"
+        "    left.status = right.status\n"
+    );
+    write_tree(fmt("%s/backend/modules/health/service.ura", name),
+        "fn check() HealthDTO:\n"
+        "    health HealthDTO\n"
+        "    health.status = \"ok\"\n"
+        "    return health\n"
+    );
+    write_tree(fmt("%s/backend/modules/health/router.ura", name),
+        "fn routes() Http:\n"
+        "    app Http\n"
+        "\n"
+        "    app.get(\"/api/health\", req &Request) Response:\n"
+        "        health HealthDTO = check()\n"
+        "        return Response::ok().json(health.json())\n"
+        "\n"
+        "    app.docGet<HealthDTO>(\"/api/health\")\n"
+        "    return app\n"
+    );
+    write_tree(fmt("%s/backend/modules/health/_.ura", name),
+        "use \"./model\"\n"
+        "\n"
+        "mod health:\n"
+        "    use \"./service\"\n"
+        "    use \"./router\"\n"
+    );
+    write_tree(fmt("%s/backend/app.ura", name),
+        "use \"@/core\"\n"
+        "use \"@/http\"\n"
+        "use \"@/json\"\n"
+        "use \"@/orm\"\n"
+        "\n"
+        "use \"./settings/settings\"\n"
+        "use \"./shared\"\n"
+        "use \"./modules/health\"\n"
+        "\n"
+        "app Http\n"
+        "app = app.mount(health::routes()).fallback(serveUi)\n"
+        "\n"
+        "match app.listen(PORT):\n"
+        "    case fail(e):\n"
+        "        io::err(e.chars())\n"
+        "        return 1\n"
+        "    case pending():\n"
+        "        return 1\n"
+        "return 0\n"
+    );
+    write_tree(fmt("%s/tests/_.ura", name),
+        "use \"@/core\"\n"
+        "use \"@/test\"\n"
+        "\n"
+        "test::same(\"health\", \"ok\", \"ok\")\n"
+        "return test::finish()\n"
+    );
+    write_tree(fmt("%s/Makefile", name),
+        ".PHONY: backend run test clean\n"
+        "\n"
+        "PORT ?= 8080\n"
+        "URL  := http://127.0.0.1:$(PORT)\n"
+        "\n"
+        "backend:\n"
+        "\tura backend/app.ura -o app\n"
+        "\n"
+        "run: backend\n"
+        "\t@echo \"open  $(URL)\"\n"
+        "\t@echo \"docs  $(URL)/docs\"\n"
+        "\t./app\n"
+        "\n"
+        "test: backend\n"
+        "\tura tests\n"
+        "\t./check\n"
+        "\n"
+        "clean:\n"
+        "\trm -f app check\n"
+    );
+    char *pkg = folder_name(strcmp2(name, ".") ? getcwd2() : name);
+    write_tree(fmt("%s/README.md", name), fmt(
+        "# %s\n"
+        "\n"
+        "HTTP backend in the booking layout.\n"
+        "\n"
+        "```\n"
+        "backend/app.ura\n"
+        "backend/settings/\n"
+        "backend/shared/\n"
+        "backend/modules/health/\n"
+        "```\n"
+        "\n"
+        "```\n"
+        "ura install\n"
+        "make run\n"
+        "```\n"
+        "\n"
+        "`GET /api/health` and `/docs`.\n",
+        pkg
+    ));
+    write_tree(fmt("%s/.gitignore", name), "@/\napp\ncheck\n*.ll\n*.o\n");
+
+    char *cwd = getcwd2();
+    if (chdir(name) != 0) {
+        assert_error_at(NULL, 0, 0, fmt("can't enter '%s'", name), NULL);
+        return;
+    }
+    write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
+    write_lock("http", "dep http 0.0.1 https://github.com/uranest/http");
+    write_lock("json", "dep json 0.0.1 https://github.com/uranest/json");
+    write_lock("orm", "dep orm 0.0.1 https://github.com/uranest/orm");
+    write_lock("test", "dep test 0.0.1 https://github.com/uranest/test");
+    chdir(cwd);
+    if (flags & INIT_AGENT)
+        prepare_agent(name);
+
+    char *folder = strcmp2(name, ".") ? "." : name;
+    char *enter = "";
+    if (!strcmp2(name, "."))
+        enter = fmt("  cd %-26s enter the project\n", name);
+    phelp(fmt(
+        "backend ready\n"
+        "  %s/                          backend/app.ura + modules/health\n"
+        "\n"
+        "next\n"
+        "%s"
+        "  ura install                   get packages, link ./@/\n"
+        "  ura backend/app.ura -o app    compile the server\n"
+        "  ./app                         listen on 8080\n"
+        "  /api/health                   health route\n"
+        "  /docs                         route docs\n",
+        folder,
+        enter
+    ));
+}
+
 // ura init [name]
 // ura init --dep [name]
+// ura init --backend [name]
 // ura init --agent [name]
 //
 //     app:  mkdir name/   main.ura  tests/_.ura  README.md  ura.lock  (core, test)
 //     dep:  mkdir name/   _.ura     tests/_.ura  README.md  ura.lock  (empty)
+//     backend: booking layout under backend/
 //     --agent copies the uranest/agent guides into the project
 //     ura init --agent in an existing project refreshes those guides
 //
 // Stops if the entry file is already there, unless --agent is preparing it.
-void ura_init(char *name, bool is_dep, bool is_agent) {
+void ura_init(char *name, int flags) {
+    if (flags & INIT_BACKEND) {
+        if (flags & INIT_DEP) {
+            assert_error_at(NULL, 0, 0, "use --backend or --dep", "pick one project kind");
+            return;
+        }
+        ura_init_backend(name, flags);
+        return;
+    }
     if (name == NULL || name[0] == 0)
         name = ".";
-    char *entry = is_dep ? "_.ura" : "main.ura";
+    char *entry = (flags & INIT_DEP) ? "_.ura" : "main.ura";
     char *entry_path = fmt("%s/%s", name, entry);
     char *tests_path = fmt("%s/tests/_.ura", name);
     bool has_entry = access(entry_path, F_OK) == 0;
     bool has_lib = access(fmt("%s/_.ura", name), F_OK) == 0;
     bool has_app = access(fmt("%s/main.ura", name), F_OK) == 0;
     bool has_tests = access(tests_path, F_OK) == 0;
-    if (is_agent && (has_lib || has_app)) {
+    if ((flags & INIT_AGENT) && (has_lib || has_app)) {
         prepare_agent(name);
         phelp(fmt(
             "agent ready\n"
@@ -1449,7 +1674,7 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
         );
     }
 
-    if (is_dep) {
+    if (flags & INIT_DEP) {
         char *pkg = folder_name(strcmp2(name, ".") ? getcwd2() : name);
         write_file(entry_path, fmt("// %s\n", pkg));
         write_file(fmt("%s/README.md", name), fmt(
@@ -1462,7 +1687,7 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
         ));
         write_file(fmt("%s/.gitignore", name), "@/\ncheck\n");
         write_file(fmt("%s/ura.lock", name), "");
-        if (is_agent)
+        if (flags & INIT_AGENT)
             prepare_agent(name);
 
         char *folder = strcmp2(name, ".") ? "." : name;
@@ -1544,7 +1769,7 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
     write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
     write_lock("test", "dep test 0.0.1 https://github.com/uranest/test");
     chdir(cwd);
-    if (is_agent)
+    if (flags & INIT_AGENT)
         prepare_agent(name);
 
     char *folder = strcmp2(name, ".") ? "." : name;
@@ -1582,9 +1807,9 @@ void lock_words(char *line, char *words[4]) {
 // open_file keeps the lock; parsed means this process already walked it.
 void ura_install_deps(char *dir) {
     ucgFile *lock = open_file(fmt("%s/ura.lock", dir));
-    if (lock == NULL || lock->parsed)
+    if (lock == NULL || (lock->flags & FILE_PARSED))
         return;
-    lock->parsed = true;
+    lock->flags |= FILE_PARSED;
     char *at = lock->buff;
     while (at[0]) {
         int size = strcspn(at, "\n");
@@ -1619,13 +1844,18 @@ void ura_deps(char *cmd, char **args, int count) {
     if (count > 1) url = args[1];
     if (count > 2) version = args[2];
     // clang-format on
-    bool is_install = strcmp2(cmd, "install");
-    bool is_update = strcmp2(cmd, "update");
-    bool is_list = strcmp2(cmd, "list");
-    bool is_remove = strcmp2(cmd, "remove");
+    int flags = 0;
+    if (strcmp2(cmd, "install"))
+        flags |= DEP_INSTALL;
+    if (strcmp2(cmd, "update"))
+        flags |= DEP_UPDATE;
+    if (strcmp2(cmd, "list"))
+        flags |= DEP_LIST;
+    if (strcmp2(cmd, "remove"))
+        flags |= DEP_REMOVE;
 
     // ura install  ->  every line of ura.lock in the current folder
-    if (is_install && name == NULL) {
+    if ((flags & DEP_INSTALL) && name == NULL) {
         if (access("ura.lock", F_OK) != 0) {
             assert_error_at(NULL, 0, 0, "no ura.lock here", "ura init   or   ura install core");
             return;
@@ -1656,6 +1886,13 @@ void ura_deps(char *cmd, char **args, int count) {
                 "  ura main.ura                  makes ./main from main.ura\n"
                 "  ./main                        run it\n"
             );
+        else if (access("backend/app.ura", F_OK) == 0)
+            phelp(
+                "\n"
+                "next\n"
+                "  ura backend/app.ura -o app    compile the server\n"
+                "  ./app                         listen on 8080\n"
+            );
         else
             phelp(fmt(
                 "\n"
@@ -1665,17 +1902,17 @@ void ura_deps(char *cmd, char **args, int count) {
             ));
         return;
     }
-    if (is_remove && name == NULL) {
+    if ((flags & DEP_REMOVE) && name == NULL) {
         assert_error_at(NULL, 0, 0, "expected a name", "ura remove core");
         return;
     }
-    if (is_install) {
+    if (flags & DEP_INSTALL) {
         ura_install(name, url, version);
         ura_link_project_deps(".");
         sync_agent_guide_here();
         return;
     }
-    if (is_remove) {
+    if (flags & DEP_REMOVE) {
         write_lock(name, NULL);
         ura_unlink_project_dep(name);
         fprint(stdout, "removed %s\n", name);
@@ -1685,7 +1922,7 @@ void ura_deps(char *cmd, char **args, int count) {
     read_lock("ura.lock");
     for (int i = 0; i < ura.locks_count; i++) {
         char *line = ura.locks[i] + strlen("dep ");
-        if (is_list) {
+        if (flags & DEP_LIST) {
             fprint(stdout, "%s\n", line);
             continue;
         }
@@ -1704,7 +1941,7 @@ void ura_deps(char *cmd, char **args, int count) {
         }
         ura_install(words[0], words[2], tag);
     }
-    if (is_update) {
+    if (flags & DEP_UPDATE) {
         ura_link_project_deps(".");
         sync_agent_guide_here();
     }
@@ -1867,7 +2104,7 @@ void find_types(void) {
         for (int j = 0; j < ura.tokens_count; j++) {
             bool is_name = tokens[j]->type == ID && strcmp2(tokens[j]->name, name);
             if (is_name)
-                tokens[j]->is_type = true;
+                tokens[j]->flags |= TOKEN_TYPE;
         }
     }
 }
@@ -1879,7 +2116,7 @@ int find_type_at(void) {
         if (!cond0) break;
         at += 2;
     }
-    if (peek(at)->is_type)
+    if ((peek(at)->flags & TOKEN_TYPE))
         return at;
     return -1;
 }
@@ -1902,7 +2139,7 @@ Node *parse_decl_type(void) {
 // fn(i32, i32) i32 — children are param types, data_type is the result
 Node *parse_fn_type(Token *token) {
     token->type = FN_TYPE;
-    token->is_type = true;
+    token->flags |= TOKEN_TYPE;
     token->name = "fn";
     Node *node = new_node(token);
     next(); // (
@@ -1950,8 +2187,8 @@ Node *parse_type(void) {
         return type;
     }
     // one & only: &i32. &&i32 and & &i32 are a ref to a ref.
-    bool is_and = peek(0)->type == AND && peek(1)->is_type;
-    bool is_one = peek(0)->type == REF && peek(1)->is_type;
+    bool is_and = peek(0)->type == AND && (peek(1)->flags & TOKEN_TYPE);
+    bool is_one = peek(0)->type == REF && (peek(1)->flags & TOKEN_TYPE);
     bool is_two = peek(0)->type == REF && peek(1)->type == REF;
     bool is_error = is_and || is_two;
     if (is_error) {
@@ -2014,7 +2251,7 @@ void parse_params(Node *node) {
     }
     if (peek(0)->type == VARIADIC) {
         Token *dots = next();
-        node->token->is_varg = true;
+        node->token->flags |= TOKEN_VARG;
         // f(..., a i32): the rest can't be named after the ...
         if (peek(0)->type != RPARENT) {
             char *msg = "'...' must be the last parameter";
@@ -2026,26 +2263,6 @@ void parse_params(Node *node) {
         if (is_fn)
             assert_error(dots, "a Ura fn packs extras with '...args'", "write proto for C '...'");
     }
-}
-
-Node *parse_macro_error(Node *node) {
-    Token *token = node->token;
-    Token *at = token;
-    char *msg = "@error reached";
-    char *help = NULL;
-    bool cond0 = peek(0)->type == STRING_VALUE && peek(0)->line == token->line;
-    if (cond0) {
-        at = next();
-        msg = at->string;
-    }
-    bool cond1 = peek(0)->type == STRING_VALUE && peek(0)->line == token->line;
-    if (cond1)
-        help = next()->string;
-    assert_error_at(token->file, token->s, at->e, msg, help);
-    token->type = INT;
-    token->num = "0";
-    token->bits = 32;
-    return node;
 }
 
 Node *parse_items(Node *node, Type close, char *msg, char *fix) {
@@ -2364,7 +2581,7 @@ void add_self(Node *node) {
             Node *method = node->children[i];
             bool is_fn = method->token->type == FN_DEC;
             bool is_op = is_fn && is_operator(method->token);
-            bool is_pub = is_fn && method->token->is_pub;
+            bool is_pub = is_fn && (method->token->flags & TOKEN_PUB);
             bool skip = !is_fn || is_op || is_pub;
             if (skip)
                 continue;
@@ -2393,10 +2610,10 @@ Node *add_receiver(Node *node) {
     bool is_call = is_dot && node->right && node->right->token->type == FN_CALL;
     if (is_call) {
         Node *call = node->right;
-        call->token->is_method = true;
+        call->token->flags |= TOKEN_METHOD;
         Node *receiver = new_node(copy_token(node->token, ADDR));
         receiver->left = add_receiver(node->left);
-        receiver->token->is_method = true;
+        receiver->token->flags |= TOKEN_METHOD;
         append(call->children, receiver);
         for (int i = call->children_count - 1; i > 0; i--)
             call->children[i] = call->children[i - 1];
@@ -2510,7 +2727,7 @@ Node *parse_prime(void) {
         token->type = TYPE_ALIAS;
         return parse_type_alias(node);
     }
-    if (token->is_type) {
+    if ((token->flags & TOKEN_TYPE)) {
         Node *declare = parse_type_first();
         if (declare)
             return declare;
@@ -2534,7 +2751,7 @@ Node *parse_prime(void) {
             assert_error(token, "expected 'fn' or a variable after 'pub'", fix);
             return node;
         }
-        decl->token->is_pub = true;
+        decl->token->flags |= TOKEN_PUB;
         return node;
     }
     case STRUCT: return parse_struct(node);
@@ -2553,7 +2770,7 @@ Node *parse_prime(void) {
         // an if in the middle of a line is a value:  x = if a: 1 else: 2
         Token *prev = ura.tokens[ura.exe_pos - 2];
         bool sameFile = prev->file == token->file;
-        node->token->is_value = sameFile && prev->line == token->line && prev->type != DOTS;
+        FLAG_PUT(node->token->flags, TOKEN_VALUE, sameFile && prev->line == token->line && prev->type != DOTS);
         return parse_branch(node);
     }
     case LOOP: case CASE: case DEFAULT: return parse_branch(node);
@@ -2561,7 +2778,7 @@ Node *parse_prime(void) {
     case MATCH: {
         Token *prev = ura.tokens[ura.exe_pos - 2];
         bool sameFile = prev->file == token->file;
-        node->token->is_value = sameFile && prev->line == token->line && prev->type != DOTS;
+        FLAG_PUT(node->token->flags, TOKEN_VALUE, sameFile && prev->line == token->line && prev->type != DOTS);
         node->left = parse_expr(0);
         expect(DOTS, "expected ':' after the value to match", ":");
         Token *dots = ura.tokens[ura.exe_pos - 1];
@@ -2578,7 +2795,6 @@ Node *parse_prime(void) {
         }
         break;
     }
-    case MACRO_ERROR: return parse_macro_error(node);
     case SIZEOF: case TYPEOF: {
         char *word = "sizeof";
         if (token->type == TYPEOF)
@@ -2623,7 +2839,7 @@ Node *parse_prime(void) {
         // -5 becomes one number, not neg(5): the size check of i32 needs it
         // (2147483648 is too big for i32, -2147483648 is fine)
         Token *number = peek(0);
-        bool cond0 = number->type == INT && !number->is_type;
+        bool cond0 = number->type == INT && !(number->flags & TOKEN_TYPE);
         bool cond1 = cond0 && number->line == token->line;
         if (!cond1) {
             token->type = NEG;
@@ -2634,7 +2850,7 @@ Node *parse_prime(void) {
         Token *negative = copy_token(number, INT);
         negative->s = token->s;
         negative->bits = number->bits;
-        negative->is_uint = number->is_uint;
+        FLAG_PUT(negative->flags, TOKEN_UINT, (number->flags & TOKEN_UINT));
         negative->num = fmt("-%s", number->num);
         return new_node(negative);
     }
@@ -2703,9 +2919,9 @@ Node *parse_prime(void) {
         if (is_call)
             return parse_call(node);
         // a name followed by a type is a declaration:  x i32,  p &Point
-        bool is_one = peek(0)->type == REF && peek(1)->is_type;
+        bool is_one = peek(0)->type == REF && (peek(1)->flags & TOKEN_TYPE);
         bool is_two = peek(0)->type == REF && peek(1)->type == REF;
-        bool is_and = peek(0)->type == AND && peek(1)->is_type;
+        bool is_and = peek(0)->type == AND && (peek(1)->flags & TOKEN_TYPE);
         bool is_ref = is_one || is_two || is_and;
         // fn(i32) i32 is a type here, not a nested fn declaration
         bool is_fn_type = peek(0)->type == FN_DEC && peek(1)->type == LPARENT;
@@ -2809,12 +3025,12 @@ void move_static_inits(Node *owner, Node *init) {
             move_static_inits(child, init);
         bool is_static = child->token->type == ASSIGN && child->left;
         is_static = is_static && child->left->token->type == DECLARE;
-        is_static = is_static && child->left->token->is_pub;
+        is_static = is_static && (child->left->token->flags & TOKEN_PUB);
         if (is_static) {
             append(init->children, child);
             child = child->left;
         } else {
-            bool is_pub = child->token->type == DECLARE && child->token->is_pub;
+            bool is_pub = child->token->type == DECLARE && (child->token->flags & TOKEN_PUB);
             if (is_pub)
                 append(init->cleans, child);
         }
@@ -2836,12 +3052,12 @@ void move_inits(Node *module, Node *init) {
         if (child->token->type == ASSIGN) {
             append(init->children, child);
             child = child->left;
-            child->token->is_mod = true;
+            child->token->flags |= TOKEN_MOD;
             module->children[count++] = child;
             continue;
         }
         if (child->token->type == DECLARE) {
-            child->token->is_mod = true;
+            child->token->flags |= TOKEN_MOD;
             append(init->cleans, child);
         }
         module->children[count++] = child;
@@ -2868,6 +3084,16 @@ char *macro_text(Node *node) {
     if (cond1) {
 #if defined(__aarch64__) || defined(__arm64__)
         return "arm64";
+#elif defined(__riscv) && defined(__riscv_xlen) && __riscv_xlen == 64
+        return "riscv64";
+#elif defined(__i386__)
+        return "i686";
+#elif defined(__arm__)
+        return "arm";
+#elif defined(__ppc64__)
+        return "ppc64le";
+#elif defined(__s390x__)
+        return "s390x";
 #else
         return "x86_64";
 #endif
@@ -2917,17 +3143,33 @@ bool macro_cond(Node *cond) {
 //     tokens:   a b [c d e] f g          replace_tokens(2, 5, {x, y}, 2)
 //     after:    a b  x y    f g
 void replace_tokens(int at, int end, Token **items, int count) {
-    expand(Token *, tokens);
-    zero_init(tokens);
-    for (int i = 0; i < at; i++)
-        append(tokens, ura.tokens[i]);
+    int removed = end - at;
+    int next_count = ura.tokens_count - removed + count;
+    // parse_macro hands a slice of ura.tokens; copy it before the list moves
+    bool overlap = count > 0 && items && ura.tokens;
+    if (overlap)
+        overlap = items < ura.tokens + ura.tokens_size && items + count > ura.tokens;
+    if (overlap) {
+        Token **copy = arena_alloc(count, sizeof(Token *));
+        memcpy(copy, items, count * sizeof(Token *));
+        items = copy;
+    }
+    if (ura.tokens_size == 0)
+        ura.tokens = arena_alloc((ura.tokens_size = 10), sizeof(Token *));
+    while (next_count + 2 >= ura.tokens_size) {
+        long size = ura.tokens_size * 2;
+        Token **tmp = arena_alloc(size, sizeof(Token *));
+        memcpy(tmp, ura.tokens, ura.tokens_count * sizeof(Token *));
+        ura.tokens = tmp;
+        ura.tokens_size = size;
+    }
+    int tail = ura.tokens_count - end;
+    bool moved = count != removed && tail > 0;
+    if (moved)
+        memmove(ura.tokens + at + count, ura.tokens + end, tail * sizeof(Token *));
     for (int i = 0; i < count; i++)
-        append(tokens, items[i]);
-    for (int i = end; i < ura.tokens_count; i++)
-        append(tokens, ura.tokens[i]);
-    ura.tokens = tokens;
-    ura.tokens_count = tokens_count;
-    ura.tokens_size = tokens_size;
+        ura.tokens[at + i] = items[i];
+    ura.tokens_count = next_count;
 }
 
 // Runs parse on each token of that type. parse removes or replaces it, so
@@ -3084,7 +3326,7 @@ void parse_from(int at) {
                 break;
             Token *copy = copy_token(src, src->type);
             copy->space = src->space - space + child->space;
-            copy->is_inherited = true;
+            copy->flags |= TOKEN_INHERITED;
             bool is_name = src->type == ID && strcmp2(src->name, name);
             if (is_name)
                 copy->name = child->name;
@@ -3107,7 +3349,7 @@ void parse_from(int at) {
 // Inherited methods are pasted first, so the child's own one is always later.
 bool is_overridden(Node *scope, int at) {
     Node *method = scope->children[at];
-    bool cond0 = method->token->type != FN_DEC || !method->token->is_inherited;
+    bool cond0 = method->token->type != FN_DEC || !(method->token->flags & TOKEN_INHERITED);
     if (cond0)
         return false;
     for (int i = at + 1; i < scope->children_count; i++) {
@@ -3183,24 +3425,26 @@ void parse_template(int at) {
         append(template->children, new_node(curr));
     }
     append(ura.templates, template);
-    replace_tokens(at, ura.exe_pos, NULL, 0);
-}
-
-Node *find_template(char *name) {
-    for (int i = 0; i < ura.templates_count; i++) {
-        Node *template = ura.templates[i];
-        if (template->children_count == 0)
-            continue;
-        int space = template->children[0]->token->space;
+    if (template->children_count) {
+        int decl_space = template->children[0]->token->space;
         for (int j = 0; j + 1 < template->children_count; j++) {
             Token *head = template->children[j]->token;
             Token *declared = template->children[j + 1]->token;
             bool is_decl = includes(head->type, STRUCT, SPEC, FN_DEC, MODULE, NULL);
-            bool cond0 = is_decl && head->space == space && declared->type == ID;
-            bool cond1 = cond0 && strcmp2(declared->name, name);
-            if (cond1)
-                return template;
+            bool named = is_decl && head->space == decl_space && declared->type == ID;
+            if (!named)
+                continue;
+            append(ura.template_names, declared->name);
+            append(ura.template_nodes, template);
         }
+    }
+    replace_tokens(at, ura.exe_pos, NULL, 0);
+}
+
+Node *find_template(char *name) {
+    for (int i = 0; i < ura.template_names_count; i++) {
+        if (strcmp2(ura.template_names[i], name))
+            return ura.template_nodes[i];
     }
     return NULL;
 }
@@ -3625,7 +3869,7 @@ void inject_any(void) {
         bool is_fn = fn && includes(fn->type, FN_DEC, OPERATOR, NULL);
         if (!is_fn)
             continue;
-        fn->is_pack = true;
+        fn->flags |= TOKEN_PACK;
         need = true;
         Token *name = ura.tokens[i + 1];
         Token *array = copy_token(name, ID);
@@ -3705,10 +3949,10 @@ void ura_parse(void) {
     }
 
     Node *entry = find_child(ura.tree, FN_DEC, "main");
-    ura.main_found = entry != NULL;
+    FLAG_PUT(ura.flags, URA_MAIN, entry != NULL);
     bool has_return = tops_count > 0;
     bool is_clean = ucg.errors_count == 0;
-    bool is_error = ura.main_found && has_return && is_clean;
+    bool is_error = (ura.flags & URA_MAIN) && has_return && is_clean;
     if (is_error) {
         char *fix = "top-level code returns only in a file without main";
         for (int i = 0; i < tops_count; i++)
@@ -3735,8 +3979,8 @@ void ura_parse(void) {
 Node *new_type(Type type, int bits, bool is_uint) {
     Token *token = copy_token(NULL, type);
     token->bits = bits;
-    token->is_type = true;
-    token->is_uint = is_uint;
+    token->flags |= TOKEN_TYPE;
+    FLAG_PUT(token->flags, TOKEN_UINT, is_uint);
     return new_node(token);
 }
 
@@ -3785,7 +4029,7 @@ bool same_type(Node *left, Node *right) {
     }
     bool is_same = first->type == second->type;
     bool is_bits = first->bits == second->bits;
-    bool is_sign = first->is_uint == second->is_uint;
+    bool is_sign = (first->flags & TOKEN_UINT) == (second->flags & TOKEN_UINT);
     return is_same && is_bits && is_sign;
 }
 
@@ -3793,7 +4037,7 @@ bool same_type(Node *left, Node *right) {
 Node *fn_type_of(Node *fn) {
     Node *type = new_type(FN_TYPE, 0, false);
     type->token->name = "fn";
-    type->token->is_type = true;
+    type->token->flags |= TOKEN_TYPE;
     type->data_type = fn->ret_type;
     if (type->data_type == NULL)
         type->data_type = new_type(VOID, 0, false);
@@ -3912,7 +4156,7 @@ Node *find_declare(char *name) {
             bool is_same = child->token->type == DECLARE;
             // a struct scope holds instance fields; only pub variables are
             // visible by name, the way a mod variable is
-            bool is_static = scope->token->type != STRUCT || child->token->is_pub;
+            bool is_static = scope->token->type != STRUCT || (child->token->flags & TOKEN_PUB);
             bool cond0 = is_same && is_static && strcmp2(child->token->name, name);
             bool cond1 = cond0 && child->value_type == NULL;
             if (cond1) {
@@ -3992,10 +4236,10 @@ bool fits_child(Node *type, Node *found, bool takes_value) {
 bool fits_types(Node *fn, Node **args, int count, bool is_op) {
     int expected = fn->params_count;
     int fixed = expected;
-    if (fn->token->is_pack && fixed > 0)
+    if ((fn->token->flags & TOKEN_PACK) && fixed > 0)
         fixed -= 1;
-    bool cond0 = fn->token->is_varg && count >= expected;
-    bool is_pack = fn->token->is_pack && count >= fixed;
+    bool cond0 = (fn->token->flags & TOKEN_VARG) && count >= expected;
+    bool is_pack = (fn->token->flags & TOKEN_PACK) && count >= fixed;
     bool ok = is_op || cond0 || is_pack || expected == count;
     for (int j = 0; ; j++) {
         bool cond1 = ok && j < fixed && j < count;
@@ -4101,7 +4345,7 @@ Node *find_fn(Node *scope, Type symbol, char *name, Node **args, int count) {
 Node *find_owner(Node *call) {
     Token *token = call->token;
     for (int i = ura.scopes_count - 1; ; i--) {
-        bool cond0 = i >= 0 && !token->is_method;
+        bool cond0 = i >= 0 && !(token->flags & TOKEN_METHOD);
         if (!cond0) break;
         Node *scope = ura.scopes[i];
         bool is_local = scope->token->type != STRUCT;
@@ -4111,7 +4355,7 @@ Node *find_owner(Node *call) {
         if (cond1)
             return scope;
     }
-    if (!token->is_method)
+    if (!(token->flags & TOKEN_METHOD))
         return ura.tree;
     if (!assert_receiver(call))
         return NULL;
@@ -4219,7 +4463,7 @@ void analyze_scope(Node *node) {
         switch (child->token->type) {
         case DECLARE: {
             // pub variables are one global, not a field of each value
-            if (!child->token->is_pub)
+            if (!(child->token->flags & TOKEN_PUB))
                 child->token->index = count++;
             ura_analyze(child);
             break;
@@ -4237,7 +4481,7 @@ bool fits_literal(Node *value, Node *type) {
     Node *found = value->value_type;
     Type kind = value->token->type;
     bool is_number = includes(kind, INT, FLOAT, NULL);
-    bool is_literal = is_number && !value->token->is_type;
+    bool is_literal = is_number && !(value->token->flags & TOKEN_TYPE);
     bool cond0 = !is_literal || !found || !type;
     if (cond0)
         return false;
@@ -4341,7 +4585,7 @@ bool slot_owner(Node *fn, Node *type) {
 Node *slot_index(Node *index, Node *want) {
     bool is_enum = index->value_type && index->value_type->token->type == ENUM;
     bool want_int = want && want->token->type == INT && want->token->bits == 32;
-    want_int = want_int && !want->token->is_uint;
+    want_int = want_int && !(want->token->flags & TOKEN_UINT);
     if (is_enum && want_int)
         return new_cast(index, want);
     set_literal_type(index, want);
@@ -4389,7 +4633,7 @@ void set_literal_type(Node *literal, Node *type) {
     // the inner if sits after ':', so the parser left is_value false
     bool is_if = literal->token->type == IF;
     if (is_if) {
-        literal->token->is_value = true;
+        literal->token->flags |= TOKEN_VALUE;
         for (Node *branch = literal; branch; branch = branch->next) {
             Node *value = branch_value(branch);
             if (value)
@@ -4400,7 +4644,7 @@ void set_literal_type(Node *literal, Node *type) {
     }
     bool is_match = literal->token->type == MATCH;
     if (is_match) {
-        literal->token->is_value = true;
+        literal->token->flags |= TOKEN_VALUE;
         for (int i = 0; i < literal->children_count; i++) {
             Node *value = branch_value(literal->children[i]);
             bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
@@ -4541,7 +4785,7 @@ bool can_widen(Node *from, Node *to) {
     bool is_int = from->token->type == INT && to->token->type == INT;
     bool is_bool = from->token->bits == 1;
     bool is_wider = !is_bool && to->token->bits > from->token->bits;
-    bool is_safe = from->token->is_uint == to->token->is_uint || from->token->is_uint;
+    bool is_safe = (from->token->flags & TOKEN_UINT) == (to->token->flags & TOKEN_UINT) || (from->token->flags & TOKEN_UINT);
     return is_int && is_wider && is_safe;
 }
 
@@ -4624,12 +4868,12 @@ void pack_args(Node *node, int fixed) {
 void convert_args(Node *node) {
     Node *fn = node->declared;
     int fixed = fn->params_count;
-    if (fn->token->is_pack && fixed > 0)
+    if ((fn->token->flags & TOKEN_PACK) && fixed > 0)
         fixed -= 1;
     for (int i = 0; i < node->children_count; i++) {
         Node *arg = node->children[i];
         bool is_extra = i >= fn->params_count;
-        bool is_c = fn->token->is_varg && is_extra;
+        bool is_c = (fn->token->flags & TOKEN_VARG) && is_extra;
         if (is_c) {
             node->children[i] = cast_vararg(arg);
             continue;
@@ -4651,7 +4895,7 @@ void convert_args(Node *node) {
             arg = new_cast(arg, type);
         node->children[i] = arg;
     }
-    if (fn->token->is_pack)
+    if ((fn->token->flags & TOKEN_PACK))
         pack_args(node, fixed);
 }
 
@@ -4800,14 +5044,14 @@ char *format_of(Node *type) {
         return NULL;
     if (token->bits == 1)
         return "%s";
-    if (token->is_char)
+    if ((token->flags & TOKEN_CHAR))
         return "%c";
     // unic is the code point. $"..." prints the letter, so the arg is text.
     if (token->bits == 21)
         return "%s";
     if (token->bits > 32)
-        return token->is_uint ? "%llu" : "%lld";
-    return token->is_uint ? "%u" : "%d";
+        return (token->flags & TOKEN_UINT) ? "%llu" : "%lld";
+    return (token->flags & TOKEN_UINT) ? "%u" : "%d";
 }
 
 Node *new_call(Token *token, Node *fn) {
@@ -4885,7 +5129,7 @@ void analyze_format_value(Node *node, Node *value) {
     char *comma = "";
     for (int i = 0; i < decl->children_count; i++) {
         Node *attr = decl->children[i];
-        if (attr->token->type != DECLARE || attr->token->is_pub)
+        if (attr->token->type != DECLARE || (attr->token->flags & TOKEN_PUB))
             continue;
         char *label = fmt("%s%s: ", comma, attr->token->name);
         append(node->children, new_text(node->token, label));
@@ -5020,7 +5264,7 @@ void analyze_match_spec(Node *branch, Node *spec) {
 void analyze_call(Node *node, Node *scope) {
     // a.next.show() -> show(&a.next); next is already &T, drop the extra &
     // before find_owner / assert_receiver (those need &Struct, not &&Struct)
-    bool is_method = node->token->is_method && node->children_count > 0;
+    bool is_method = (node->token->flags & TOKEN_METHOD) && node->children_count > 0;
     int start = 0;
     if (is_method) {
         ura_analyze(node->children[0]);
@@ -5081,7 +5325,7 @@ void analyze_call(Node *node, Node *scope) {
         if (node->children[i]->token->type == FN_DEC)
             continue;
         bool is_slot = i < fn->params_count;
-        bool is_pack = fn->token->is_pack && i == fn->params_count - 1;
+        bool is_pack = (fn->token->flags & TOKEN_PACK) && i == fn->params_count - 1;
         if (is_slot && !is_pack)
             inject_instance(node->children[i], fn->params[i]->data_type);
         ura_analyze(node->children[i]);
@@ -5347,7 +5591,7 @@ void ura_analyze(Node *node) {
             if (assert_found(name, variant, kind, fix)) {
                 Token *value = copy_token(name, INT);
                 value->name = NULL;
-                value->is_type = false;
+                value->flags &= ~TOKEN_TYPE;
                 value->bits = 32;
                 value->num = fmt("%d", variant->token->index);
                 Node *type = new_type(ENUM, 32, false);
@@ -5400,7 +5644,7 @@ void ura_analyze(Node *node) {
             Node *attr = NULL;
             if (member->token->name)
                 attr = find_child(owner, DECLARE, member->token->name);
-            bool is_static = attr && attr->token->is_pub;
+            bool is_static = attr && (attr->token->flags & TOKEN_PUB);
             if (is_static) {
                 member->declared = attr;
                 if (assert_name(member))
@@ -5510,13 +5754,13 @@ void ura_analyze(Node *node) {
     }
     case ARGC: {
         // ura::argc: filled from main's first C argument
-        ura.needs_args = true;
+        ura.flags |= URA_ARGS;
         node->value_type = new_type(INT, 32, false);
         break;
     }
     case ARGV: {
         // ura::argv: i8[][], filled from main's second C argument
-        ura.needs_args = true;
+        ura.flags |= URA_ARGS;
         Node *item = new_type(ARRAY, 0, false);
         item->data_type = new_type(INT, 8, false);
         Node *list = new_type(ARRAY, 0, false);
@@ -5526,8 +5770,8 @@ void ura_analyze(Node *node) {
     }
     case INT: {
         Token *token = node->token;
-        node->value_type = new_type(INT, token->bits, token->is_uint);
-        node->value_type->token->is_char = token->is_char;
+        node->value_type = new_type(INT, token->bits, (token->flags & TOKEN_UINT));
+        FLAG_PUT(node->value_type->token->flags, TOKEN_CHAR, (token->flags & TOKEN_CHAR));
         break;
     }
     case FLOAT: node->value_type = new_type(FLOAT, node->token->bits, false); break;
@@ -5703,7 +5947,7 @@ void ura_analyze(Node *node) {
         // r &i32 = &x;  r = &y      both sides are &: r now points to y
         // (without this, r = 5 writes 5 into x)
         if (cond10) {
-            node->token->is_rebind = true;
+            node->token->flags |= TOKEN_REBIND;
             want = node->left->declared->value_type;
         }
         set_literal_type(node->right, want);
@@ -5721,7 +5965,7 @@ void ura_analyze(Node *node) {
         exit_scope();
         if (node->next)
             ura_analyze(node->next);
-        bool cond11 = node->token->is_value && assert_value_if(node);
+        bool cond11 = (node->token->flags & TOKEN_VALUE) && assert_value_if(node);
         if (cond11) {
             node->value_type = branch_value(node)->value_type;
             for (Node *branch = node; branch; branch = branch->next) {
@@ -5789,7 +6033,7 @@ void ura_analyze(Node *node) {
             exit_scope();
         }
         exit_scope();
-        bool typed = node->token->is_value && assert_value_match(node);
+        bool typed = (node->token->flags & TOKEN_VALUE) && assert_value_match(node);
         for (int i = 0; typed && i < node->children_count; i++) {
             Node *value = branch_value(node->children[i]);
             bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
@@ -5917,7 +6161,7 @@ void ura_normalize(Node *node) {
     case STRUCT: {
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
-            bool is_static = child->token->type == DECLARE && child->token->is_pub;
+            bool is_static = child->token->type == DECLARE && (child->token->flags & TOKEN_PUB);
             if (!is_static)
                 ura_normalize(child);
         }
@@ -5929,7 +6173,7 @@ void ura_normalize(Node *node) {
         // goes through operator [] (&T), so it still gets a CLEAN child.
         ura_normalize(node->left);
         ura_normalize(node->right);
-        bool is_first = node->left->token->type == DECLARE || node->token->is_rebind;
+        bool is_first = node->left->token->type == DECLARE || (node->token->flags & TOKEN_REBIND);
         bool is_raw = node->left->token->type == ACCESS && node->left->left;
         Node *base = is_raw ? node->left->left->value_type : NULL;
         is_raw = is_raw && base && base->token->type == ARRAY;
@@ -6270,7 +6514,7 @@ Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint) {
         type = ASSIGN;
     }
     Ucg *new = ucg_inst(type, NULL, left, right);
-    new->is_uint = is_uint;
+    FLAG_PUT(new->flags, UCG_UINT, is_uint);
     return new;
 }
 
@@ -6316,7 +6560,7 @@ Ucg *codegen_type_of(Node *type) {
         kind = FLOAT;
     Ucg *new = ucg_new(kind);
     new->bits = type->token->bits;
-    new->is_uint = type->token->is_uint;
+    FLAG_PUT(new->flags, UCG_UINT, (type->token->flags & TOKEN_UINT));
     return new;
 }
 
@@ -6333,12 +6577,12 @@ Ucg *codegen_struct(Node *node) {
     node->token->ucg = new;
     for (int i = 0; i < node->children_count; i++) {
         Node *child = node->children[i];
-        if (child->token->type == DECLARE && child->token->is_pub) {
+        if (child->token->type == DECLARE && (child->token->flags & TOKEN_PUB)) {
             child->token->name = fmt("%s.%s", new->name, child->token->name);
             Ucg *type = codegen_type_of(child->data_type);
             child->token->ucg = ucg_inst(GLOBAL, child->token->name, type, NULL);
         }
-        if (child->token->type == DECLARE && !child->token->is_pub) {
+        if (child->token->type == DECLARE && !(child->token->flags & TOKEN_PUB)) {
             Ucg *attr = ucg_new(VAR);
             attr->name = child->token->name;
             attr->data_type = codegen_type_of(child->data_type);
@@ -6406,7 +6650,7 @@ Ucg *codegen_decl(Node *node) {
         param->token->ucg = ucg_param(fn, param->token->name, type);
     }
     fn->type = node->token->type;
-    fn->is_varg = node->token->is_varg;
+    FLAG_PUT(fn->flags, UCG_VARG, (node->token->flags & TOKEN_VARG));
     return fn;
 }
 
@@ -6521,7 +6765,7 @@ bool needs_clean(Node *type) {
     }
     for (int i = 0; i < type->declared->children_count; i++) {
         Node *attr = type->declared->children[i];
-        bool cond0 = attr->token->type == DECLARE && !attr->token->is_pub;
+        bool cond0 = attr->token->type == DECLARE && !(attr->token->flags & TOKEN_PUB);
         cond0 = cond0 && needs_clean(attr->data_type);
         if (cond0)
             return true;
@@ -6574,7 +6818,7 @@ void codegen_clean(Ucg *target, Node *type) {
     Node *owner = type->declared;
     for (int i = owner->children_count - 1; i >= 0; i--) {
         Node *attr = owner->children[i];
-        bool cond0 = attr->token->type != DECLARE || attr->token->is_pub;
+        bool cond0 = attr->token->type != DECLARE || (attr->token->flags & TOKEN_PUB);
         cond0 = cond0 || !needs_clean(attr->data_type);
         if (cond0)
             continue;
@@ -6633,7 +6877,7 @@ void codegen_clean_spec(Ucg *target, Node *spec) {
 // @heap / @run: push saves old *.current in a local ("prev" link); pop restores LIFO.
 void codegen_current_push(Ucg *gb, Node *node, Ucg *addr, char *save_name) {
     Ucg *save = ucg_inst(VAR, save_name, gb->data_type, NULL);
-    save->is_set = true;
+    save->flags |= UCG_SET;
     Ucg *old = ucg_inst(DREF, NULL, gb, NULL);
     ucg_inst(ASSIGN, NULL, save, old);
     ucg_inst(ASSIGN, NULL, gb, addr);
@@ -6750,7 +6994,7 @@ Ucg *codegen_unic(Ucg *code) {
     return text;
 }
 
-// Array<T> and String (from Array) borrow alloc.current when it is set.
+// Array<T>, String, Map, and struct fields of those types borrow alloc.current.
 // A zero Maybe is none(), so Heap.chunks keeps using Raw.
 bool name_is_array(char *name) {
     char *head = "Array";
@@ -6773,12 +7017,26 @@ bool type_is_array(Node *type) {
     return false;
 }
 
-void stamp_array(Node *decl) {
-    if (!ura.alloc_type || ucg.alloc_gb == NULL)
+Node *type_owner(Node *type) {
+    if (type == NULL)
+        return NULL;
+    if (type->declared)
+        return type->declared;
+    return type;
+}
+
+bool type_has_heap(Node *type) {
+    Node *owner = type_owner(type);
+    if (owner == NULL)
+        return false;
+    Node *heap = find_child(owner, DECLARE, "heap");
+    return heap && heap->data_type && heap->data_type->token->type == SPEC;
+}
+
+void stamp_heap_slot(Ucg *base, Node *type) {
+    Node *owner = type_owner(type);
+    if (base == NULL || owner == NULL)
         return;
-    if (!type_is_array(decl->data_type))
-        return;
-    Node *owner = decl->data_type->declared;
     Node *heap = find_child(owner, DECLARE, "heap");
     bool is_spec = heap && heap->data_type && heap->data_type->token->type == SPEC;
     if (!is_spec)
@@ -6794,9 +7052,8 @@ void stamp_array(Node *decl) {
     Ucg *head = ucg_bloc(IF, NULL);
     Ucg *then = ucg_bloc(THEN, head);
     then->cond = live;
-    // heap = Maybe<&Heap>::some(alloc.current): tag, then the pointer in the room
     Ucg *at = codegen_value(i32, fmt("%d", heap->token->index));
-    Ucg *slot = ucg_inst(DOT, "heap", decl->token->ucg, at);
+    Ucg *slot = ucg_inst(DOT, "heap", base, at);
     Ucg *tag = ucg_inst(DOT, "attr", slot, codegen_value(i32, "0"));
     char *number = fmt("%d", some->token->index);
     ucg_inst(ASSIGN, NULL, tag, codegen_value(i32, number));
@@ -6807,6 +7064,35 @@ void stamp_array(Node *decl) {
     Ucg *value = ucg_inst(DOT, "attr", data, codegen_value(i32, "0"));
     ucg_inst(ASSIGN, NULL, value, cur);
     ucg_bloc(ENDIF, head);
+}
+
+void stamp_value(Ucg *base, Node *type, int depth) {
+    if (!ura.alloc_type || ucg.alloc_gb == NULL || base == NULL || type == NULL)
+        return;
+    if (depth > 6)
+        return;
+    if (type_is_array(type) || type_has_heap(type))
+        stamp_heap_slot(base, type);
+    if (type_is_array(type))
+        return;
+    Node *owner = type_owner(type);
+    if (owner == NULL || owner->token->type != STRUCT)
+        return;
+    Node *i32 = new_type(INT, 32, false);
+    for (int i = 0; i < owner->children_count; i++) {
+        Node *field = owner->children[i];
+        if (field->token->type != DECLARE || (field->token->flags & TOKEN_PUB))
+            continue;
+        if (field->data_type == NULL)
+            continue;
+        Ucg *at = codegen_value(i32, fmt("%d", field->token->index));
+        Ucg *slot = ucg_inst(DOT, field->token->name, base, at);
+        stamp_value(slot, field->data_type, depth + 1);
+    }
+}
+
+void stamp_array(Node *decl) {
+    stamp_value(decl->token->ucg, decl->data_type, 0);
 }
 
 // Turns the checked tree into ucg instructions. No lookups and no checks
@@ -7079,7 +7365,7 @@ void ura_codegen(Node *node) {
         ura_codegen(node->right);
         Ucg *left = node->left->token->ucg;
         Ucg *right = node->right->token->ucg;
-        bool is_uint = node->left->value_type->token->is_uint;
+        bool is_uint = (node->left->value_type->token->flags & TOKEN_UINT);
         node->token->ucg = ucg_op(node->token->type, left, right, is_uint);
         break;
     }
@@ -7135,8 +7421,8 @@ void ura_codegen(Node *node) {
         ura_codegen(node->left);
         Ucg *to = codegen_type_of(node->value_type);
         Ucg *cast = ucg_inst(CAST, NULL, node->left->token->ucg, to);
-        bool from_uint = node->left->value_type && node->left->value_type->token->is_uint;
-        cast->is_uint = from_uint;
+        bool from_uint = node->left->value_type && (node->left->value_type->token->flags & TOKEN_UINT);
+        FLAG_PUT(cast->flags, UCG_UINT, from_uint);
         if (is_any(node->left->value_type)) {
             cast->value = "Any";
             cast->name = fmt("%T", node->value_type);
@@ -7239,12 +7525,12 @@ void ura_codegen(Node *node) {
     }
     case ASSIGN: {
         Ucg *dest = NULL;
-        if (node->token->is_rebind)
+        if ((node->token->flags & TOKEN_REBIND))
             dest = node->left->declared->token->ucg;
         else
             dest = codegen_dest(node->left);
         if (node->left->token->type == DECLARE)
-            dest->is_set = true;
+            dest->flags |= UCG_SET;
         ura_codegen(node->right);
         // normalize put CLEAN children on reassignment; emit after RHS
         for (int i = 0; i < node->children_count; i++)
@@ -7258,7 +7544,7 @@ void ura_codegen(Node *node) {
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
         Ucg *dest = codegen_dest(node->left);
         ura_codegen(node->right);
-        bool is_uint = node->left->value_type->token->is_uint;
+        bool is_uint = (node->left->value_type->token->flags & TOKEN_UINT);
         ucg_op(node->token->type, dest, node->right->token->ucg, is_uint);
         break;
     }
@@ -7273,7 +7559,7 @@ void ura_codegen(Node *node) {
         // An if used as a value writes each branch result into one hidden
         // variable, "if.N", and the if reads as that variable.
         Ucg *result = NULL;
-        if (node->token->is_value) {
+        if ((node->token->flags & TOKEN_VALUE)) {
             char *name = fmt("if.%zu", ucg.insts_count);
             result = ucg_inst(VAR, name, codegen_type_of(node->value_type), NULL);
         }
@@ -7387,7 +7673,7 @@ void ura_codegen(Node *node) {
         //     case rect(w, h):  ->  if s.tag == 1:  w = &(s.room as Shape.rect).w
         // A match used as a value writes each case into "match.N".
         Ucg *result = NULL;
-        bool as_value = node->token->is_value && node->value_type;
+        bool as_value = (node->token->flags & TOKEN_VALUE) && node->value_type;
         if (as_value) {
             char *name = fmt("match.%zu", ucg.insts_count);
             result = ucg_inst(VAR, name, codegen_type_of(node->value_type), NULL);
@@ -7659,7 +7945,7 @@ void llvm_op(Ucg *inst) {
         [LE] = LLVMRealOLE, [EQ] = LLVMRealOEQ, [NQ] = LLVMRealUNE,
     };
     // clang-format on
-    if (inst->is_uint) {
+    if ((inst->flags & UCG_UINT)) {
         opcodes[DIV] = LLVMUDiv;
         opcodes[MOD] = LLVMURem;
         opcodes[RSHIFT] = LLVMLShr;
@@ -7711,7 +7997,7 @@ bool same_ucg(Ucg *left, Ucg *right) {
         return same_ucg(left->to_ref, right->to_ref);
     bool is_num = left->type == INT || left->type == FLOAT;
     if (is_num)
-        return left->bits == right->bits && left->is_uint == right->is_uint;
+        return left->bits == right->bits && (left->flags & UCG_UINT) == (right->flags & UCG_UINT);
     return true;
 }
 
@@ -7823,6 +8109,21 @@ void llvm_copy_string(Value dest, Value src) {
     LLVMBuildCall2(ucg.builder, fn->lltype, fn->elem, args, 2, "");
 }
 
+void llvm_copy_struct(Value dest, Value src, Ucg *type) {
+    Ucg *ref = ucg_new(REF);
+    ref->to_ref = type;
+    Ucg *fn = find_assign(ref);
+    if (fn == NULL)
+        fn = find_assign(type);
+    if (fn) {
+        Value args[] = { dest, src };
+        LLVMBuildCall2(ucg.builder, fn->lltype, fn->elem, args, 2, "");
+        return;
+    }
+    Value size = LLVMSizeOf(llvm_type(type));
+    llvm_memcpy(dest, src, size);
+}
+
 void llvm_any_copy(Ucg *inst) {
     Builder lmb = ucg.builder;
     Ucg *any = find_struct_ucg("Any");
@@ -7929,10 +8230,8 @@ void llvm_any_cast(Ucg *inst) {
         bool is_str = inst->to_type->name && strcmp2(inst->to_type->name, "String");
         if (is_str)
             llvm_copy_string(dest, typed);
-        else {
-            Value size = LLVMSizeOf(to);
-            llvm_memcpy(dest, typed, size);
-        }
+        else
+            llvm_copy_struct(dest, typed, inst->to_type);
         inst->elem = LLVMBuildLoad2(lmb, to, dest, "");
         return;
     }
@@ -7959,7 +8258,7 @@ void llvm_cast(Ucg *inst) {
     int bits = 0;
     if (!from_float)
         bits = LLVMGetIntTypeWidth(LLVMTypeOf(value));
-    bool from_uint = bits == 1 || inst->is_uint;
+    bool from_uint = bits == 1 || (inst->flags & UCG_UINT);
     bool to_bool = to->bits == 1 && bits != 1;
 
     bool cond0 = to_bool && from_float;
@@ -7973,7 +8272,7 @@ void llvm_cast(Ucg *inst) {
     } else if (cond1) {
         inst->elem = LLVMBuildFPCast(lmb, value, type, "");
     } else if (from_float) {
-        OpCode op = to->is_uint ? LLVMFPToUI : LLVMFPToSI;
+        OpCode op = (to->flags & UCG_UINT) ? LLVMFPToUI : LLVMFPToSI;
         inst->elem = LLVMBuildCast(lmb, op, value, type, "");
     } else if (to_float) {
         OpCode op = from_uint ? LLVMUIToFP : LLVMSIToFP;
@@ -8000,14 +8299,13 @@ void llvm_start(void) {
     ucg.ctx = LLVMContextCreate();
     ucg.module = LLVMModuleCreateWithNameInContext("ura", ucg.ctx);
     ucg.builder = LLVMCreateBuilderInContext(ucg.ctx);
-    CodeGenOptLevel level = LLVMCodeGenLevelDefault;
-    if (ura.opt == '0')
-        level = LLVMCodeGenLevelNone;
-    else if (ura.opt == '1')
+    // unset / -O0: fast default binary. -O / -O2 / -Os / -Oz turn codegen up.
+    CodeGenOptLevel level = LLVMCodeGenLevelNone;
+    if (ura.opt == '1')
         level = LLVMCodeGenLevelLess;
     else if (ura.opt == '3')
         level = LLVMCodeGenLevelAggressive;
-    else if (strchr2("2sz", ura.opt))
+    else if (ura.opt && strchr2("2sz", ura.opt))
         level = LLVMCodeGenLevelDefault;
     RelocMode reloc = LLVMRelocPIC;
     CodeModel model = LLVMCodeModelDefault;
@@ -8018,7 +8316,7 @@ void llvm_start(void) {
     LLVMSetModuleDataLayout(ucg.module, layout);
     LLVMDisposeTargetData(layout);
     LLVMDisposeMessage(triple);
-    if (ura.san)
+    if ((ura.flags & URA_SAN))
         llvm_debug();
 }
 
@@ -8056,7 +8354,7 @@ void llvm_debug(void) {
 }
 
 void llvm_loc(Ucg *inst) {
-    if (!ura.san || ucg.debug == NULL || inst->file == NULL || inst->line <= 0)
+    if (!(ura.flags & URA_SAN) || ucg.debug == NULL || inst->file == NULL || inst->line <= 0)
         return;
     ucgFile *file = inst->file;
     if (file->debug == NULL) {
@@ -8319,7 +8617,7 @@ void llvm_compile(void) {
             types[j] = llvm_type(fn->params[j]->data_type);
         // C main(argc, argv) when the program reads ura::argc / ura::argv
         bool is_main = fn->name && strcmp2(fn->name, "main");
-        bool wants_args = is_main && ura.needs_args && count == 0;
+        bool wants_args = is_main && (ura.flags & URA_ARGS) && count == 0;
         if (wants_args) {
             TypeRef i8 = LLVMInt8TypeInContext(ctx);
             types = arena_alloc(3, sizeof(TypeRef));
@@ -8327,7 +8625,7 @@ void llvm_compile(void) {
             types[1] = LLVMPointerType(LLVMPointerType(i8, 0), 0);
             count = 2;
         }
-        fn->lltype = LLVMFunctionType(llvm_type(fn->ret), types, count, fn->is_varg);
+        fn->lltype = LLVMFunctionType(llvm_type(fn->ret), types, count, (fn->flags & UCG_VARG));
         fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
     }
 
@@ -8390,7 +8688,7 @@ void llvm_compile(void) {
             }
             // ura::argc / ura::argv: store C main's args into the globals
             bool is_main = inst->name && strcmp2(inst->name, "main");
-            bool wants_args = is_main && ura.needs_args && inst->params_count == 0;
+            bool wants_args = is_main && (ura.flags & URA_ARGS) && inst->params_count == 0;
             if (wants_args) {
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 0), ucg.argc_gb->elem);
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 1), ucg.argv_gb->elem);
@@ -8424,13 +8722,15 @@ void llvm_compile(void) {
             TypeRef type = llvm_type(inst->data_type);
             inst->elem = LLVMAddGlobal(mod, type, inst->name);
             LLVMSetInitializer(inst->elem, LLVMConstNull(type));
+            if (inst->flags & UCG_TLS)
+                LLVMSetThreadLocal(inst->elem, 1);
             break;
         }
         case VAR: {
             TypeRef type = llvm_type(inst->data_type);
             inst->elem = llvm_alloc(type, inst->name);
             // "x i32" with no value starts at 0
-            if (!inst->is_set)
+            if (!(inst->flags & UCG_SET))
                 LLVMBuildStore(lmb, LLVMConstNull(type), inst->elem);
             break;
         }
@@ -8594,20 +8894,25 @@ void llvm_verify(void) {
         LLVMDisposeMessage(err);
 }
 
+bool ucg_lib_file(char *file, char *name) {
+    char *prefix = fmt("lib%s", name);
+    size_t len = strlen(prefix);
+    size_t nlen = strlen(name);
+    bool named = strncmp2(file, prefix, len) && (file[len] == '.' || file[len] == '-');
+    bool bare = strncmp2(file, name, nlen) && (file[nlen] == '.' || file[nlen] == '-');
+    if (!named && !bare)
+        return false;
+    return strstr(file, ".so") || strstr(file, ".dylib") || strstr(file, ".dll");
+}
+
 char *ucg_find_lib_in(char *dir, char *name) {
     DIR *d = dir ? opendir(dir) : NULL;
     if (d == NULL)
         return NULL;
-    char *prefix = fmt("lib%s", name);
-    size_t len = strlen(prefix);
     char *found = NULL;
     for (struct dirent *entry = readdir(d); entry && !found; entry = readdir(d)) {
         char *file = entry->d_name;
-        if (!strncmp2(file, prefix, len))
-            continue;
-        if (file[len] != '.' && file[len] != '-')
-            continue;
-        if (!strstr(file, ".so") && !strstr(file, ".dylib"))
+        if (!ucg_lib_file(file, name))
             continue;
         found = fmt("%s/%s", dir, file);
     }
@@ -8615,18 +8920,66 @@ char *ucg_find_lib_in(char *dir, char *name) {
     return found;
 }
 
+char *ucg_find_lib_path(char *spec, char *name) {
+    if (spec == NULL || spec[0] == 0)
+        return NULL;
+    char *start = spec;
+    for (char *p = spec; ; p++) {
+        bool split = *p == ':' || *p == ';' || *p == 0;
+        if (!split)
+            continue;
+        size_t n = (size_t)(p - start);
+        if (n > 0) {
+            char *dir = arena_alloc(n + 1, 1);
+            memcpy(dir, start, n);
+            dir[n] = 0;
+            char *path = ucg_find_lib_in(dir, name);
+            if (path)
+                return path;
+        }
+        if (*p == 0)
+            break;
+        start = p + 1;
+    }
+    return NULL;
+}
+
 char *ucg_find_lib(char *name) {
+    char *path = ucg_find_lib_path(getenv("URA_LIBC"), name);
+    if (path)
+        return path;
     char *dirs[] = {
-        getenv("URA_LIBC"),
+        "native",
+        "./native",
         "/usr/local/lib",
         "/opt/homebrew/lib",
+        "/usr/local/opt/llvm/lib",
+        "/opt/homebrew/opt/llvm/lib",
         "/usr/lib/x86_64-linux-gnu",
         "/usr/lib/aarch64-linux-gnu",
+        "/usr/lib/arm-linux-gnueabihf",
+        "/usr/lib/i386-linux-gnu",
+        "/usr/lib/riscv64-linux-gnu",
+        "/usr/lib/ppc64le-linux-gnu",
+        "/usr/lib/s390x-linux-gnu",
         "/usr/lib64",
         "/usr/lib",
+        "/usr/lib/llvm-18/lib",
+        "/usr/lib/llvm-17/lib",
+        "/usr/lib/llvm-16/lib",
+        "/usr/lib/llvm-15/lib",
+        "/usr/lib/llvm-14/lib",
+        "/usr/lib/llvm-12/lib",
+        "/usr/local/cuda/lib64",
+        "/usr/local/cuda/lib",
+        "/opt/cuda/lib64",
+        "/Library/Frameworks",
+        "C:/Windows/System32",
+        "/mingw64/bin",
+        "/mingw64/lib",
     };
     for (size_t i = 0; i < sizeof(dirs) / sizeof(*dirs); i++) {
-        char *path = ucg_find_lib_in(dirs[i], name);
+        path = ucg_find_lib_in(dirs[i], name);
         if (path)
             return path;
     }
@@ -8646,7 +8999,7 @@ void llvm_link(char *name) {
     TargetMachine machine = ucg.machine;
 
     // -san: emit .ll and let clang instrument (ASan/UBSan need its frontend)
-    if (ura.san) {
+    if ((ura.flags & URA_SAN)) {
         bool failed = LLVMPrintModuleToFile(mod, ir, &error);
         if (failed) {
             assert_error_at(NULL, 0, 0, fmt("can't write %s: %s", ir, error), NULL);
@@ -8665,7 +9018,7 @@ void llvm_link(char *name) {
     char **argv = arena_alloc(ucg.libs_count + 20, sizeof(char *));
     int argc = 0;
     argv[argc++] = "clang";
-    if (ura.san) {
+    if ((ura.flags & URA_SAN)) {
         argv[argc++] = "-g";
         argv[argc++] = "-fsanitize=address,undefined";
         argv[argc++] = "-fno-sanitize-recover=undefined";
@@ -8694,7 +9047,7 @@ void llvm_link(char *name) {
     int status;
     waitpid(pid, &status, 0);
     remove(object);
-    if (ura.san)
+    if ((ura.flags & URA_SAN))
         remove(ir);
 
     bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 0;
@@ -8782,11 +9135,12 @@ void ura_output(int flag, char *title, char *(*make)(void), bool is_code) {
             print("%s", make());
         print("\n");
     }
-    bool colors = ura.colors;
-    ura.colors = false;
+    bool colors = (ura.flags & URA_COLORS);
+    ura.flags &= ~URA_COLORS;
     if (ura.flags & (flag << count))
         save(stages[stage][2], make());
-    ura.colors = colors;
+    if (colors)
+        ura.flags |= URA_COLORS;
 }
 
 char *ast_text(void) {
@@ -9017,8 +9371,9 @@ void ucg_optimize(void) {
 int main(int ac, char **av) {
     atexit(arena_free);
     atexit(llvm_finish);
-    ura.colors = isatty(STDOUT_FILENO);
-    arena_reserve(10000);
+    if (isatty(STDOUT_FILENO))
+        ura.flags |= URA_COLORS;
+    arena_reserve(64 * 1024 * 1024);
 
     // PACKAGES
     char *cmd = "";
@@ -9027,25 +9382,26 @@ int main(int ac, char **av) {
     bool is_init = strcmp2(cmd, "init");
     if (is_init) {
         char *name = NULL;
-        bool is_dep = false;
-        bool is_agent = false;
+        int flags = 0;
         for (int i = 2; i < ac; i++) {
             if (flag_is(av[i], "dep"))
-                is_dep = true;
+                flags |= INIT_DEP;
             else if (flag_is(av[i], "agent"))
-                is_agent = true;
+                flags |= INIT_AGENT;
+            else if (flag_is(av[i], "backend"))
+                flags |= INIT_BACKEND;
             else if (av[i][0] == '-') {
-                assert_error_at(NULL, 0, 0, fmt("unknown flag %s", av[i]), "ura init -dep -agent [name]");
+                assert_error_at(NULL, 0, 0, fmt("unknown flag %s", av[i]), "ura init -dep -backend -agent [name]");
                 break;
             } else if (name == NULL)
                 name = av[i];
             else {
-                assert_error_at(NULL, 0, 0, fmt("unexpected '%s'", av[i]), "ura init [-dep] [-agent] [name]");
+                assert_error_at(NULL, 0, 0, fmt("unexpected '%s'", av[i]), "ura init [-dep] [-backend] [-agent] [name]");
                 break;
             }
         }
         if (ucg.errors_count == 0)
-            ura_init(name, is_dep, is_agent);
+            ura_init(name, flags);
         ucg_report_errors();
         return 0;
     }
@@ -9060,13 +9416,13 @@ int main(int ac, char **av) {
     // keep av intact so -live can re-exec the same command line
     int arg0 = 1;
     if (strcmp2(cmd, "run")) {
-        ura.do_run = true;
+        ura.flags |= URA_RUN;
         arg0 = 2;
     }
 
     // PARSE ARGS
     char *none[] = { av[0], "-help", NULL };
-    if (ac <= arg0 && ura.do_run) {
+    if (ac <= arg0 && (ura.flags & URA_RUN)) {
         append(ura.paths, "main.ura");
     } else if (ac == 1) {
         av = none;
@@ -9142,9 +9498,9 @@ int main(int ac, char **av) {
             ura.exe = av[++i];
         }
         if (is_san)
-            ura.san = true;
+            ura.flags |= URA_SAN;
         if (is_live)
-            ura.live = true;
+            ura.flags |= URA_LIVE;
         if (is_help) {
             phelp(fmt(
                 "build a program\n"
@@ -9166,6 +9522,7 @@ int main(int ac, char **av) {
                 "packages\n"
                 "  ura init [name]               new project (hello from Amestris)\n"
                 "  ura init --dep [name]         new library (also -dep)\n"
+                "  ura init --backend [name]     new HTTP backend (also -backend)\n"
                 "  ura init --agent              add AI guides here; refresh them (also -agent)\n"
                 "  ura install                   get every package in ura.lock\n"
                 "  ura install json              get github.com/uranest/json\n"
@@ -9268,7 +9625,7 @@ int main(int ac, char **av) {
     ura_normalize(ura.tree);
 
     // CODEGEN
-    if (ura.needs_args) {
+    if ((ura.flags & URA_ARGS)) {
         // ura.argc / ura.argv sit before the rest so LLVM builds them first
         Ucg *i32t = ucg_new(INT);
         i32t->bits = 32;
@@ -9295,6 +9652,7 @@ int main(int ac, char **av) {
         ucg.alloc_gb = ucg_new(GLOBAL);
         ucg.alloc_gb->name = "alloc.current";
         ucg.alloc_gb->data_type = ref;
+        ucg.alloc_gb->flags |= UCG_TLS;
         append(ucg.insts, ucg.alloc_gb);
     }
     if (ura.thread_type) {
@@ -9303,6 +9661,7 @@ int main(int ac, char **av) {
         ucg.thread_gb = ucg_new(GLOBAL);
         ucg.thread_gb->name = "pool.current";
         ucg.thread_gb->data_type = ref;
+        ucg.thread_gb->flags |= UCG_TLS;
         append(ucg.insts, ucg.thread_gb);
     }
     ura_codegen(ura.tree);
@@ -9320,9 +9679,9 @@ int main(int ac, char **av) {
     llvm_link(exe);
     ucg_report_errors();
     int code = 0;
-    if (ura.do_run)
+    if ((ura.flags & URA_RUN))
         code = ura_run_program(exe);
-    if (ura.live)
+    if ((ura.flags & URA_LIVE))
         ura_live_watch(av);
     return code;
 }
@@ -9357,7 +9716,7 @@ void ura_live_watch(char **av) {
             stamps[i] = st.st_mtime;
     }
     fprint(stdout, "%s watching %d file(s) — edit a .ura to rebuild\n",
-        ura.colors ? CYAN("live") : "live", ucg.files_count);
+        (ura.flags & URA_COLORS) ? CYAN("live") : "live", ucg.files_count);
     while (true) {
         sleep(1);
         bool changed = false;
@@ -9373,7 +9732,7 @@ void ura_live_watch(char **av) {
         if (!changed)
             continue;
         fprint(stdout, "%s change — rebuilding\n",
-            ura.colors ? CYAN("live") : "live");
+            (ura.flags & URA_COLORS) ? CYAN("live") : "live");
         char self[PATH_MAX];
         ssize_t n = readlink("/proc/self/exe", self, sizeof(self) - 1);
         if (n < 0) {
@@ -9402,9 +9761,9 @@ void new_arena(size_t size) {
         eprint("%s:%d calloc failed\n", HERE, LINE);
         exit(1);
     }
-    new->buff = calloc(size, 1);
+    new->buff = malloc(size);
     if (new->buff == NULL) {
-        eprint("%s:%d calloc failed\n", HERE, LINE);
+        eprint("%s:%d malloc failed\n", HERE, LINE);
         exit(1);
     }
     new->size = size;
@@ -9440,6 +9799,7 @@ void *arena_alloc(size_t asked_count, size_t asked_size) {
         new_arena(size);
     }
     void *memory = arena_curr->buff + arena_curr->used;
+    memset(memory, 0, asked);
     arena_curr->used += asked;
     return memory;
 }
@@ -9742,13 +10102,13 @@ int line_width(int last_line) {
 }
 
 void fnum(ioFile out, int width, int line) {
-    if (ura.colors)
+    if ((ura.flags & URA_COLORS))
         fputs("\033[2m", out);
     if (line == 0)
         fprintf(out, "%*s │ ", width, "");
     else
         fprintf(out, "%0*d │ ", width, line);
-    if (ura.colors)
+    if ((ura.flags & URA_COLORS))
         fputs(RESET, out);
 }
 
@@ -9761,7 +10121,7 @@ void fnum(ioFile out, int width, int line) {
 //       ura install <name> [url]          yellow   (<...> and [...])
 //       ./main              run it        plain    (anything else)
 void phelp(char *text) {
-    if (!ura.colors) {
+    if (!(ura.flags & URA_COLORS)) {
         fputs(text, stdout);
         return;
     }
@@ -9809,12 +10169,12 @@ void phelp(char *text) {
 void ptitle(char *title) {
     char *file = file_stem(ura.paths[0]);
     char *head = fmt("%s   %s.ura", title, file);
-    if (ura.colors)
+    if ((ura.flags & URA_COLORS))
         print(CYAN("%s") DIM("   %s.ura\n"), title, file);
     else
         print("%s\n", head);
     for (int i = 0; head[i]; i++)
-        print(ura.colors ? DIM("─") : "─");
+        print((ura.flags & URA_COLORS) ? DIM("─") : "─");
     print("\n");
 }
 
@@ -9871,7 +10231,7 @@ char *ucg_text(void) {
                 char *sep = j ? ", " : "";
                 params = fmt("%s%s%s %U", params, sep, param->name, param->data_type);
             }
-            if (inst->is_varg) {
+            if ((inst->flags & UCG_VARG)) {
                 char *sep = inst->params_count ? ", " : "";
                 params = fmt("%s%s...", params, sep);
             }
@@ -9906,7 +10266,10 @@ char *ucg_text(void) {
         }
         case GLOBAL: {
             char *vtype = fmt("%U", inst->data_type);
-            fprintf(out, "global %s %s\n", inst->name, vtype);
+            if (inst->flags & UCG_TLS)
+                fprintf(out, "thread_local global %s %s\n", inst->name, vtype);
+            else
+                fprintf(out, "global %s %s\n", inst->name, vtype);
             break;
         }
         case VAR: {
@@ -10031,7 +10394,7 @@ int pline(char *line, int width, int number) {
     fnum(stdout, width, number);
 
     int size = strcspn(line, "\n");
-    if (!ura.colors)
+    if (!(ura.flags & URA_COLORS))
         fwrite(line, 1, size, stdout);
 
     char *names = "abcdefghijklmnopqrstuvwxyz"
@@ -10039,7 +10402,7 @@ int pline(char *line, int width, int number) {
                   "0123456789_.";
     int i = 0;
     while (true) {
-        bool cond0 = ura.colors && i < size;
+        bool cond0 = (ura.flags & URA_COLORS) && i < size;
         if (!cond0) break;
         char *at = line + i;
         bool cond1 = at[0] == '@' || at[0] == '%';
@@ -10082,7 +10445,7 @@ void fucg(ioFile out, Ucg *ucg) {
     case FLOAT:  fprintf(out, "f%d", ucg->bits); return;
     case STRUCT: case SPEC: fputs(ucg->name, out); return;
     case REF:    fputc('&', out); fucg(out, ucg->to_ref); return;
-    case INT:    fprintf(out, "%c%d", ucg->is_uint ? 'u' : 'i', ucg->bits); return;
+    case INT:    fprintf(out, "%c%d", (ucg->flags & UCG_UINT) ? 'u' : 'i', ucg->bits); return;
     // clang-format on
     case ARRAY: {
         fucg(out, ucg->item_type);
@@ -10126,7 +10489,7 @@ void fstring(ioFile out, char *text) {
 char type_char(Token *token) {
     char kind = 'i';
     // clang-format off
-    if (token->is_uint) kind = 'u';
+    if ((token->flags & TOKEN_UINT)) kind = 'u';
     if (token->type == FLOAT) kind = 'f';
     // clang-format on
     return kind;
@@ -10144,7 +10507,7 @@ void ftoken(ioFile out, Token *token, int pad) {
         return;
     }
     bool is_number = includes(type, INT, FLOAT, NULL);
-    bool cond0 = is_number && token->is_type;
+    bool cond0 = is_number && (token->flags & TOKEN_TYPE);
     if (cond0) {
         fprintf(out, " %c%d", type_char(token), token->bits);
         return;
@@ -10189,7 +10552,7 @@ void ftype(ioFile out, Node *type) {
         fputs(token->name, out);
         return;
     }
-    bool cond0 = token->type == INT && token->bits == 1 && token->is_uint;
+    bool cond0 = token->type == INT && token->bits == 1 && (token->flags & TOKEN_UINT);
     if (cond0) {
         fputs("bool", out);
         return;
@@ -10230,7 +10593,7 @@ void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) 
         append(kids, node->children[i]);
     bool is_link = includes(token->type, ID, FN_CALL, COPY, BRK, CNT, NULL);
     is_link = is_link || includes(token->type, CLEAN, FOR, NULL);
-    bool cond0 = node->right && !is_fn && !is_link && !token->is_type;
+    bool cond0 = node->right && !is_fn && !is_link && !(token->flags & TOKEN_TYPE);
     if (cond0)
         append(kids, node->right);
 

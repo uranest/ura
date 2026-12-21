@@ -247,7 +247,13 @@ typedef struct GlobalUcg GlobalUcg;
 /*  ENUMS                                                       */
 /* ============================================================ */
 
+#define FLAG_HAS(bits, flag) (((bits) & (flag)) != 0)
+#define FLAG_ON(bits, flag)  ((bits) |= (flag))
+#define FLAG_OFF(bits, flag) ((bits) &= ~(flag))
+#define FLAG_PUT(bits, flag, on) ((on) ? FLAG_ON(bits, flag) : FLAG_OFF(bits, flag))
+
 // a save flag is its print flag shifted by the number of stages in stages[]
+// each flags field keeps its own bits, so several names share the same value
 enum Flag {
     PRINT_TOKENS = 1 << 0,
     PRINT_AST = 1 << 1,
@@ -258,7 +264,41 @@ enum Flag {
     SAVE_LL = 1 << 7,
     OUTPUT_EXE = 1 << 8,
     OUTPUT_SHARED = 1 << 9,
-    OUTPUT_STATIC = 1 << 10
+    OUTPUT_STATIC = 1 << 10,
+    URA_SAN = 1 << 16,
+    URA_RUN = 1 << 17,
+    URA_LIVE = 1 << 18,
+    URA_COLORS = 1 << 19,
+    URA_MAIN = 1 << 20,
+    URA_ARGS = 1 << 21,
+
+    INIT_DEP = 1 << 0,
+    INIT_AGENT = 1 << 1,
+    INIT_BACKEND = 1 << 2,
+
+    DEP_INSTALL = 1 << 0,
+    DEP_UPDATE = 1 << 1,
+    DEP_LIST = 1 << 2,
+    DEP_REMOVE = 1 << 3,
+
+    TOKEN_TYPE = 1 << 0,
+    TOKEN_UINT = 1 << 1,
+    TOKEN_CHAR = 1 << 2,
+    TOKEN_VARG = 1 << 3,
+    TOKEN_PACK = 1 << 4,
+    TOKEN_VALUE = 1 << 5,
+    TOKEN_REBIND = 1 << 6,
+    TOKEN_METHOD = 1 << 7,
+    TOKEN_PUB = 1 << 8,
+    TOKEN_INHERITED = 1 << 9,
+    TOKEN_MOD = 1 << 10,
+
+    UCG_SET = 1 << 0,
+    UCG_UINT = 1 << 1,
+    UCG_VARG = 1 << 2,
+    UCG_TLS = 1 << 3,
+
+    FILE_PARSED = 1 << 0
 };
 
 // clang-format off
@@ -357,17 +397,7 @@ struct Token {
     int s;
     int e;
 
-    bool is_type;
-    bool is_uint;
-    bool is_char;
-    bool is_varg;
-    bool is_pack;
-    bool is_value;
-    bool is_rebind;
-    bool is_method;
-    bool is_pub;
-    bool is_inherited;
-    bool is_mod;
+    int flags;
     char *parent;
 
     Ucg *ucg;
@@ -395,8 +425,7 @@ struct Ucg {
 
     Type type;
     int bits;
-    bool is_set;
-    bool is_uint;
+    int flags;
     int used;
     ucgFile *file;
     int line;
@@ -448,7 +477,6 @@ struct Ucg {
             expand(Ucg *, args);
         };
         struct { // FN_DEC, PROTO
-            bool is_varg;
             Ucg *ret;
             expand(Ucg *, params);
         };
@@ -468,7 +496,7 @@ struct ucgFile {
     char *buff;
     int len;
     expand(Token *, tokens);
-    bool parsed;
+    int flags;
     MetadataRef debug;
 };
 
@@ -519,6 +547,8 @@ struct GlobalUra {
     expand(char *, locks);
     Node *scope;
     expand(Node *, templates);
+    expand(char *, template_names);
+    expand(Node *, template_nodes);
     expand(char *, instances);
 
     int exe_pos;
@@ -528,19 +558,13 @@ struct GlobalUra {
 
     // -san / -O0..-O3 / -Os / -Oz  (link + LLVM codegen)
     // opt: 0 = unset, else '0'..'3' / 's' / 'z'
-    bool san;
     char opt;
     char *exe; // -o / --o, else the first file stem
 
     // ura run / -live
-    bool do_run;
-    bool live;
     expand(char *, run_args);
 
-    int line_width; 
-    bool colors;
-    bool main_found;
-    bool needs_args;
+    int line_width;
     Node *alloc_type;
     Node *thread_type;
 };
@@ -622,7 +646,6 @@ Node *parse_fn(Node *node);
 Node *parse_fn_type(Token *token);
 Node *parse_for(Node *node);
 Node *parse_items(Node *node, Type close, char *msg, char *fix);
-Node *parse_macro_error(Node *node);
 Node *parse_operator(Node *node);
 Node *parse_prime(void);
 Node *parse_scope(Node *node, char *kind);
@@ -633,6 +656,7 @@ Node *parse_type(void);
 Node *parse_type_alias(Node *node);
 Node *parse_type_first(void);
 Node *slot_index(Node *index, Node *want);
+Node *type_owner(Node *type);
 Node *widen(Node *value, Node *type);
 Token *copy_token(Token *from, Type type);
 Token *instance_host(char *name);
@@ -698,7 +722,9 @@ bool slot_owner(Node *fn, Node *type);
 bool strchr2(char *str, int to_find);
 bool strcmp2(char *left, char *right);
 bool strncmp2(char *left, char *right, size_t count);
+bool type_has_heap(Node *type);
 bool type_is_array(Node *type);
+bool ucg_lib_file(char *file, char *name);
 bool ura_dep_is_self(char *pkg_dir, char *dep);
 bool ura_pkg_uses_at(char *pkg_root, char *dir, char *dep);
 bool ura_text_uses_at(char *text, char *dep);
@@ -728,6 +754,7 @@ char *shell_line(char *cmd);
 char *to_string(Type type);
 char *ucg_find_lib(char *name);
 char *ucg_find_lib_in(char *dir, char *name);
+char *ucg_find_lib_path(char *spec, char *name);
 char *ucg_text(void);
 char *ura_cache_dep_version(char *dep);
 char *ura_compile_path(char *path);
@@ -802,6 +829,7 @@ void llvm_assert(Ucg *inst);
 void llvm_cast(Ucg *inst);
 void llvm_compile(void);
 void llvm_copy_string(Value dest, Value src);
+void llvm_copy_struct(Value dest, Value src, Ucg *type);
 void llvm_debug(void);
 void llvm_fail(char *form, Value a, Value b);
 void llvm_finish(void);
@@ -818,6 +846,7 @@ void llvm_start(void);
 void llvm_verify(void);
 void lock_words(char *line, char *words[4]);
 void mkdir2(char *path);
+void mkdir_tree(char *path);
 void move_inits(Node *module, Node *init);
 void move_static_inits(Node *owner, Node *init);
 void new_arena(size_t size);
@@ -840,6 +869,8 @@ void replace_tokens(int at, int end, Token **items, int count);
 void save(char *ext, char *text);
 void set_literal_type(Node *literal, Node *type);
 void stamp_array(Node *decl);
+void stamp_heap_slot(Ucg *base, Node *type);
+void stamp_value(Ucg *base, Node *type, int depth);
 void symlink2(char *src, char *dest);
 void sync_agent_guide(char *root);
 void sync_agent_guide_here(void);
@@ -851,7 +882,8 @@ void ucg_report_errors(void);
 void ura_analyze(Node *node);
 void ura_codegen(Node *node);
 void ura_deps(char *cmd, char **args, int count);
-void ura_init(char *name, bool is_dep, bool is_agent);
+void ura_init(char *name, int flags);
+void ura_init_backend(char *name, int flags);
 void ura_install(char *name, char *url, char *version);
 void ura_install_deps(char *dir);
 void ura_install_ex(char *name, char *url, char *version, bool pin);
@@ -870,6 +902,7 @@ void ura_unlink_project_dep(char *name);
 void ura_unlink_symlink(char *path);
 void write_file(char *path, char *text);
 void write_lock(char *name, char *line);
+void write_tree(char *path, char *text);
 Node *assert_struct_type(Node *expr);
 bool assert_access(Node *node);
 bool assert_address(Node *node);

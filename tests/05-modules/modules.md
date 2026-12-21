@@ -24,7 +24,7 @@
 - 023 — mod: a struct attribute with the name of a module global
 - 024 — ura::line, ura::filename, ura::function
 - 030 — macro: has() is false for a library that is not there
-- 031 — macro: @error stops the build with a message
+- 031 — macro: a missing library reports at run time with io::err
 - 032 — macro: @if on something it can't check
 - 033 — macros: @if / @elif / @else on os and has()
 - 034 — os: argc and argv from mod os
@@ -427,16 +427,19 @@ fn main() i32:
 
 ---
 
-## 031 — macro: @error stops the build with a message
+## 031 — macro: a missing library reports at run time with io::err
 
 ```ura
-// error: nothing_like_this is not installed
+// stderr: nothing_like_this is not installed
+// expect: 1
+use "@/core"
+
 @if not has("nothing_like_this"):
-    @error "nothing_like_this is not installed" "linux: sudo apt install libnothing-dev"
+    io::err("nothing_like_this is not installed\n")
 @end
 
 fn main() i32:
-    return 0
+    return 1
 ```
 
 ---
@@ -466,7 +469,7 @@ use "@/core"
 @elif os == "windows":
     name i8[] = "windows"
 @else:
-    @error "unsupported platform"
+    io::err("unsupported platform\n")
 @end
 
 fn main() i32:

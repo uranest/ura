@@ -79,10 +79,10 @@ fail
 0
 ```
 
-## 008 — router: mount merges routes
+## 008 — router: mount merges one or more routers
 
 ```stdout
-0 1 2
+0 1 2 3
 ```
 ```stderr
 ```
