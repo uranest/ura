@@ -3005,3 +3005,15 @@ hi
 0
 ```
 
+## 223 — joined numbers: digits on later lines are one number
+
+```stdout
+123456789101
+1000000
+```
+```stderr
+```
+```status
+0
+```
+

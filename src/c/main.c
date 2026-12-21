@@ -487,12 +487,14 @@ int scan_digits(char *buff, int e1, int e) {
     return e1;
 }
 
-// The same digits with every `_` and grouping space dropped, so later passes see 100000000.
+// The same digits with every `_`, grouping space and joined newline dropped,
+// so later passes see 100000000.
 char *plain_number(char *buff, int s, int e2) {
     char *text = arena_alloc(e2 - s + 1, sizeof(char));
     int n = 0;
     for (int i = s; i < e2; i++) {
-        if (buff[i] != '_' && buff[i] != ' ')
+        bool drop = buff[i] == '_' || isspace((unsigned char)buff[i]);
+        if (!drop)
             text[n++] = buff[i];
     }
     text[n] = 0;
@@ -508,8 +510,23 @@ char *plain_number(char *buff, int s, int e2) {
 //     1e10      FLOAT (an exponent makes a float)
 //     100_000   same as 100000
 //     100 000   same as 100000
+//     123
+//         456   same as 123456
 int tokenize_number(char *buff, int s, int e) {
     int e1 = scan_digits(buff, s + 1, e);
+    // later-line digits continue the integer, like joined strings
+    while (true) {
+        int next = e1;
+        bool below = false;
+        while (next < e && isspace((unsigned char)buff[next])) {
+            below = below || buff[next] == '\n';
+            next++;
+        }
+        bool joins = below && next < e && isdigit((unsigned char)buff[next]);
+        if (!joins)
+            break;
+        e1 = scan_digits(buff, next, e);
+    }
 
     bool has_dot = e1 + 1 < e && buff[e1] == '.';
     bool is_float = has_dot && isdigit((unsigned char)buff[e1 + 1]);
@@ -578,6 +595,8 @@ int tokenize_number(char *buff, int s, int e) {
             char *msg = fmt("invalid float width f%d", bits);
             assert_error_at(ura.file, s, e1, msg, fix);
         }
+        for (int k = s; k < e1; k++)
+            ura.line += buff[k] == '\n';
         return e1;
     }
 
@@ -627,11 +646,15 @@ int tokenize_number(char *buff, int s, int e) {
         bool cond4 = is_shorter || is_lower;
         if (cond4) {
             token->bits = width;
+            for (int k = s; k < e1; k++)
+                ura.line += buff[k] == '\n';
             return e1;
         }
     }
     char *fix = fmt("the biggest integer is %d bits", max_bits);
     assert_error_at(ura.file, s, e1, fmt("integer %s is too big", token->num), fix);
+    for (int k = s; k < e1; k++)
+        ura.line += buff[k] == '\n';
     return e1;
 }
 
@@ -1379,8 +1402,8 @@ void prepare_agent(char *root) {
 // ura init --dep [name]
 // ura init --agent [name]
 //
-//     app:  mkdir name/   main.ura  README.md  ura.lock  (core)
-//     dep:  mkdir name/   _.ura     README.md  ura.lock  (empty)
+//     app:  mkdir name/   main.ura  tests/_.ura  README.md  ura.lock  (core, test)
+//     dep:  mkdir name/   _.ura     tests/_.ura  README.md  ura.lock  (empty)
 //     --agent copies the uranest/agent guides into the project
 //     ura init --agent in an existing project refreshes those guides
 //
@@ -1390,9 +1413,11 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
         name = ".";
     char *entry = is_dep ? "_.ura" : "main.ura";
     char *entry_path = fmt("%s/%s", name, entry);
+    char *tests_path = fmt("%s/tests/_.ura", name);
     bool has_entry = access(entry_path, F_OK) == 0;
     bool has_lib = access(fmt("%s/_.ura", name), F_OK) == 0;
     bool has_app = access(fmt("%s/main.ura", name), F_OK) == 0;
+    bool has_tests = access(tests_path, F_OK) == 0;
     if (is_agent && (has_lib || has_app)) {
         prepare_agent(name);
         phelp(fmt(
@@ -1413,6 +1438,16 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
         return;
     }
     mkdir2(name);
+    mkdir2(fmt("%s/tests", name));
+    if (!has_tests) {
+        write_file(tests_path,
+            "use \"@/core\"\n"
+            "use \"@/test\"\n"
+            "\n"
+            "test::same(\"hello\", \"ura\", \"ura\")\n"
+            "return test::finish()\n"
+        );
+    }
 
     if (is_dep) {
         char *pkg = folder_name(strcmp2(name, ".") ? getcwd2() : name);
@@ -1425,7 +1460,7 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
             "```\n",
             pkg, pkg
         ));
-        write_file(fmt("%s/.gitignore", name), "@/\n");
+        write_file(fmt("%s/.gitignore", name), "@/\ncheck\n");
         write_file(fmt("%s/ura.lock", name), "");
         if (is_agent)
             prepare_agent(name);
@@ -1436,11 +1471,13 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
             enter = fmt("  cd %-26s enter the library\n", name);
         phelp(fmt(
             "library ready\n"
-            "  %s/                          _.ura + ura.lock\n"
+            "  %s/                          _.ura + tests/_.ura + ura.lock\n"
             "\n"
             "next\n"
             "%s"
             "  ura install core              add a package when you need one\n"
+            "  ura install test              checks for ura tests\n"
+            "  ura tests                     compile tests/_.ura\n"
             "  use \"@/%s\"                    load this library\n",
             folder,
             enter,
@@ -1496,7 +1533,7 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
         strcmp2(name, ".") ? "ura" : name
     );
     write_file(fmt("%s/README.md", name), readme);
-    write_file(fmt("%s/.gitignore", name), "@/\nmain\n*.ll\n*.o\n");
+    write_file(fmt("%s/.gitignore", name), "@/\nmain\ncheck\n*.ll\n*.o\n");
 
     char *cwd = getcwd2();
     if (chdir(name) != 0) {
@@ -1505,6 +1542,7 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
     }
     // lock only — ura install pulls ~/.ura/deps from this file
     write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
+    write_lock("test", "dep test 0.0.1 https://github.com/uranest/test");
     chdir(cwd);
     if (is_agent)
         prepare_agent(name);
@@ -1515,12 +1553,13 @@ void ura_init(char *name, bool is_dep, bool is_agent) {
         enter = fmt("  cd %-26s enter the project\n", name);
     phelp(fmt(
         "project ready\n"
-        "  %s/                          main.ura + ura.lock\n"
+        "  %s/                          main.ura + tests/_.ura + ura.lock\n"
         "\n"
         "next\n"
         "%s"
         "  ura install                   get packages, link ./@/\n"
         "  ura main.ura                  makes ./main from main.ura\n"
+        "  ura tests                     compile tests/_.ura to ./check\n"
         "  ./main                        run it\n",
         folder,
         enter
@@ -2513,14 +2552,16 @@ Node *parse_prime(void) {
     case IF: {
         // an if in the middle of a line is a value:  x = if a: 1 else: 2
         Token *prev = ura.tokens[ura.exe_pos - 2];
-        node->token->is_value = prev->line == token->line && prev->type != DOTS;
+        bool sameFile = prev->file == token->file;
+        node->token->is_value = sameFile && prev->line == token->line && prev->type != DOTS;
         return parse_branch(node);
     }
     case LOOP: case CASE: case DEFAULT: return parse_branch(node);
     case FOR: return parse_for(node);
     case MATCH: {
         Token *prev = ura.tokens[ura.exe_pos - 2];
-        node->token->is_value = prev->line == token->line && prev->type != DOTS;
+        bool sameFile = prev->file == token->file;
+        node->token->is_value = sameFile && prev->line == token->line && prev->type != DOTS;
         node->left = parse_expr(0);
         expect(DOTS, "expected ':' after the value to match", ":");
         Token *dots = ura.tokens[ura.exe_pos - 1];
@@ -9109,6 +9150,7 @@ int main(int ac, char **av) {
                 "build a program\n"
                 "  ura main.ura                  makes ./main from main.ura\n"
                 "  ura main.ura math.ura         more files, one program\n"
+                "  ura tests                     folder: compile tests/_.ura\n"
                 "  flags take - or --            -san and --san are the same\n"
                 "  ura main.ura -O2              optimize (also --O2, -O0..-O3 -Os -Oz)\n"
                 "  ura main.ura -san             sanitizers, with file and line\n"
@@ -9162,8 +9204,12 @@ int main(int ac, char **av) {
     }
     ucg_report_errors();
 
+    for (int i = 0; i < ura.paths_count; i++)
+        ura.paths[i] = ura_compile_path(ura.paths[i]);
+    ucg_report_errors();
+
     // ./@/core -> ~/.ura/deps/core  (beside the .ura, for the editor)
-    ura_link_project_deps(dirname2(ura.paths[0]));
+    ura_link_project_deps(ura_lock_root(dirname2(ura.paths[0])));
 
     // TOKENIZE
     for (int i = 0; i < ura.paths_count; i++) {
@@ -9270,7 +9316,7 @@ int main(int ac, char **av) {
     llvm_verify();
     ucg_report_errors();
     ura_output(PRINT_LL, "LLVM", llvm_text, true);
-    char *exe = ura.exe ? ura.exe : file_stem(ura.paths[0]);
+    char *exe = ura.exe ? ura.exe : ura_exe_name();
     llvm_link(exe);
     ucg_report_errors();
     int code = 0;
@@ -9460,6 +9506,50 @@ char *file_stem(char *path) {
     return fmt("%.*s", (int)(dot - path), path);
 }
 
+bool is_dir(char *path) {
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+// A folder compiles its _.ura, the same entry use already opens.
+char *ura_compile_path(char *path) {
+    if (!is_dir(path))
+        return path;
+    int size = strlen(path);
+    while (size > 1 && (path[size - 1] == '/' || path[size - 1] == '\\'))
+        size--;
+    char *dir = fmt("%.*s", size, path);
+    char *entry = fmt("%s/_.ura", dir);
+    if (access(entry, F_OK) != 0) {
+        assert_error_at(NULL, 0, 0, fmt("%s has no _.ura", dir), "put the program in _.ura");
+        return path;
+    }
+    return entry;
+}
+
+char *ura_lock_root(char *from) {
+    char *dir = from;
+    while (true) {
+        if (access(fmt("%s/ura.lock", dir), F_OK) == 0)
+            return dir;
+        char *up = dirname2(dir);
+        if (strcmp2(up, dir))
+            return from;
+        dir = up;
+    }
+}
+
+// _.ura would name the binary `_`. A folder that already exists cannot be the exe.
+char *ura_exe_name(void) {
+    char *path = ura.paths[0];
+    char *stem = file_stem(path);
+    if (strcmp2(stem, "_"))
+        stem = folder_name(dirname2(path));
+    if (is_dir(stem))
+        return "check";
+    return stem;
+}
+
 void save(char *ext, char *text) {
     char *path = fmt("%s.%s", file_stem(ura.paths[0]), ext);
     ioFile out = fopen(path, "w");
@@ -9597,6 +9687,8 @@ ucgFile *open_file(char *path) {
         if (strcmp2(ucg.files[i]->path, real))
             return ucg.files[i];
     }
+    if (is_dir(real))
+        return NULL;
 
     ioFile fp = fopen(real, "r");
     if (fp == NULL)
