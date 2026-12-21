@@ -22,7 +22,7 @@ ura install
 ura run
 ```
 
-That is one project. `ura init --agent` is optional, and it runs inside the project: it locks [agent](https://github.com/uranest/agent) and copies `AGENTS.md` plus the other guides from that package. `ura install` refreshes the same files. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
+That is one project. `ura init` also writes `tests/_.ura`. `ura tests` sees the folder and compiles that file. `ura init --agent` is optional, and it runs inside the project: it locks [agent](https://github.com/uranest/agent) and copies `AGENTS.md` plus the other guides from that package. `ura install` refreshes the same files. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
 
 Each program below is complete. Later sections reuse earlier ideas and add one more feature.
 
