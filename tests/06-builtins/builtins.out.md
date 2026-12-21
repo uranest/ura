@@ -795,38 +795,35 @@ aborting due to 1 error
 1
 ```
 
-## 058 — io: debug info warn and error print a tag
+## 058 — io: out and err write to the two streams
 
 ```stdout
 ok
 ```
 ```stderr
-[2m[debug][0m lex
-[36m[info][0m ready
-[33m[warn][0m slow
-[31m[error][0m skip
+skip
 ```
 ```status
 0
 ```
 
-## 059 — io: fatal prints and exits 1
+## 059 — io: err then exit 1
 
 ```stdout
 ```
 ```stderr
-[31m[fatal][0m no file
+no file
 ```
 ```status
 1
 ```
 
-## 060 — io: fatal can take an exit code
+## 060 — io: exit can take a status code
 
 ```stdout
 ```
 ```stderr
-[31m[fatal][0m no file
+no file
 ```
 ```status
 2

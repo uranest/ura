@@ -288,3 +288,16 @@ grace 2
 0
 ```
 
+## 027 — map: assignment copies independently
+
+```stdout
+2 36
+3 1
+3
+```
+```stderr
+```
+```status
+0
+```
+

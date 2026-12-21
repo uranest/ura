@@ -72,11 +72,14 @@ Rules:
 ```text
 core/          _.ura  types/ memory/ container/ sys/
 cstd/          _.ura  iso/ unix/ windows/
-posix/         _.ura  fs/ net/ process/ time/
-               net: address/ socket/ server/
-                    socket: bind.ura io.ura
-                    server: create.ura
-               process: life.ura run.ura env/
+               iso: base.ura errno.ura text/ lib/
+                    text: char.ura string.ura wchar.ura
+                    lib: stdio.ura stdlib.ura math.ura time.ura
+               unix: fs/ sys/ net/
+                    fs: io.ura stat.ura dir.ura mem.ura
+                    sys: proc.ura thread.ura load.ura
+                    net: socket.ura dns.ura
+               windows: crt.ura load.ura net/
 json/          _.ura  node/
 http/          _.ura  request/ response/ conn/ client/ server/
 docker/        _.ura  engine/ container/
@@ -87,6 +90,12 @@ docker/        _.ura  engine/ container/
                     container: body.ura create.ura life.ura exec.ura
                container: run.ura port.ura wait.ura
 db/            _.ura  query/ driver/
+orm/           _.ura  col/ query/ store/ table/ schema/ join/
+               query: ident.ura quote.ura mark.ura pack.ura sql/ json/
+               store: open.ura add.ura migrate.ura
+               table: col.ura copy.ura out.ura read/ write/
+               schema: new.ura copy.ura type.ura read.ura
+               join: new.ura sql.ura read.ura out.ura
 sqlite/        _.ura  bindings/ conn/
 postgres/      _.ura  bindings/ conn/
 graphics/      _.ura  common/ sdl2/ raylib/ opengl/
@@ -99,7 +108,6 @@ vulkan/        _.ura  bindings/ adapter/ device/ session/
                adapter: list.ura read.ura rank.ura
 gpu/           _.ura  device/
                device: open.ura life.ura
-ui/            _.ura  view/ theme/ host/
 ```
 
 ## Core
@@ -107,7 +115,7 @@ ui/            _.ura  view/ theme/ host/
 ```text
 core/
   _.ura
-  types/                 Maybe, Promise, Mem, errnoText
+  types/                 Maybe, Promise, Status, Mem, errnoText
   memory/
     raw/
     heap/
@@ -121,7 +129,12 @@ core/
     io/
     os/
     pool/
-    fs/                  File, open.ura io.ura
+    fs/                  File, Stat, open.ura io.ura, mod fs
+    net/                 Address, Socket, Server
+                         socket: bind.ura io.ura
+                         server: setup.ura
+    time/                Clock, sleep, now
+    process/             Process, life.ura run.ura env/
 ```
 
 `use "@/core"` imports the whole package.
@@ -158,7 +171,7 @@ fn main() i32:
 | Call | Does |
 |---|---|
 | `File::open(path)` | open an existing file for read |
-| `File::create(path)` | create or replace, then write |
+| `File::new(path)` | create or replace, then write |
 | `File::append(path)` | open for write at the end |
 | `file.read(size)` | read up to `size` bytes |
 | `file.readline()` | read one line |
@@ -166,4 +179,8 @@ fn main() i32:
 | `file.write(text)` | write, or add at the end if opened with `append` |
 | `file.close()` | close the file |
 
-Directory work stays off `File`: `exists`, `mkdir`, `remove`, `rename` live in `@/posix`.
+Directory work stays off `File`: `fs::exists`, `fs::mkdir`, `fs::remove`, `fs::rename` live in `mod fs`.
+
+## After
+
+When this work is finished, return to the Ura rewrite in `src/ura`.

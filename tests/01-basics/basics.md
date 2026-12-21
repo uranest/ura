@@ -221,6 +221,8 @@
 - 218 — variable: a use before a shadowing declaration binds to the outer one
 - 219 — variables: the type written before the name
 - 220 — ref: &T and T[] are the same pointer, passed across with as
+- 221 — literal: underscores in an integer
+- 222 — literal: spaces in an integer
 
 ---
 
@@ -3641,6 +3643,44 @@ fn main() i32:
     io::out($"{line}\n")
     numbers i32[] = [7, 8]
     io::out($"{first(numbers as &i32)}\n")
+    return 0
+```
+
+---
+
+## 221 — literal: underscores in an integer
+
+```ura
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    n i32 = 100_000_000
+    if n != 100000000:
+        return 1
+    m i32 = 1_000
+    if m != 1000:
+        return 2
+    io::out($"{n} {m}\n")
+    return 0
+```
+
+---
+
+## 222 — literal: spaces in an integer
+
+```ura
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    n i32 = 100 000 000
+    if n != 100000000:
+        return 1
+    m i32 = 1 000
+    if m != 1000:
+        return 2
+    io::out($"{n} {m}\n")
     return 0
 ```
 

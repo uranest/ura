@@ -50,7 +50,7 @@ _ura_link_libs() {
     local name ver src link dest url
     ver=0.0.1
     mkdir -p "$HOME/.ura/deps" "$URA_REPO/projects/libs" "$URA_REPO/projects/apps"
-    for name in core cstd posix graphics http db sqlite cuda gpu opencl vulkan ui llvm; do
+    for name in core cstd graphics http json docker db orm sqlite postgres cuda gpu opencl vulkan llvm; do
         src="$HOME/.ura/deps/${name}@${ver}"
         link="$HOME/.ura/deps/$name"
         dest="$URA_REPO/projects/libs/$name"

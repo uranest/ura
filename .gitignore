@@ -13,6 +13,7 @@ bin/
 # test logs, like tests > build-tests.log
 *.log
 # scratch: drafts and manual tests
+random/
 src/c/tmp.md
 src/c/main.ura
 # npm packages and compiled output of the vscode extension
