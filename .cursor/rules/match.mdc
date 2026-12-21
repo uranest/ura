@@ -1,0 +1,33 @@
+---
+description: Keep match statements flat; never nest a match inside another match case
+alwaysApply: true
+---
+
+# Match
+
+A nested `match` is a `match` inside a `case` of another `match`. Keep every `match` at the same level as its caller.
+
+A `match` inside `while`, `for`, or `if` is fine. A helper that owns a `Window` loop is fine.
+
+Bind the value from the match, then match the next call. Types with `operator clean` and no move (`Window`) stay in the `ok` case; pass `&window` into a helper.
+
+```ura
+// GOOD
+file File = match File::open(path):
+            case fail(e):   return Promise::fail(e)
+            case pending(): return Promise::pending()
+            case ok(got):   got
+
+raw String = match file.readfull():
+             case fail(e):   return Promise::fail(e)
+             case pending(): return Promise::pending()
+             case ok(text):  text
+return Promise::ok(raw)
+
+// BAD
+match File::open(path):
+    case ok(file):
+        match file.readfull():
+            case ok(raw):
+                return Promise::ok(raw)
+```

@@ -233,7 +233,6 @@ struct Lexer:
             {text: "@run", type: Type::RUN},
             {text: "@else", type: Type::MACRO_ELSE},
             {text: "@end", type: Type::MACRO_END},
-            {text: "@error", type: Type::MACRO_ERROR},
             {text: "@name", type: Type::MACRO_NAME},
             {text: "@version", type: Type::MACRO_VERSION},
             {text: "@entry", type: Type::MACRO_ENTRY},

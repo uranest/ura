@@ -23,7 +23,10 @@ _extension/out/
 # Claude Code leftovers, including the empty folder the Linux sandbox recreates
 .claude/
 # full chat dumps live outside the repo
-.cursor/
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
+!.cursor/HANDOFF.md
 AGENTS.md
 TODO.md
 LLVM_RAPPORT.md

@@ -9,7 +9,7 @@
 #   record [target] [number]    (re)write ucg.md, llvm.md and output.md of the tests
 #   copy <ura_file> <file> <description>
 #   run <target> <number>       compile one test and run it
-#   extension                   install the VS Code extension from projects/apps/vscode
+#   extension                   install the Quill extension from projects/apps/quill
 #   set-llvm [version]          list the LLVMs, or use one in this shell (LLVM_VERSION)
 #   update                      re-source this file
 #
@@ -75,9 +75,18 @@ _ura_link_libs() {
         fi
         ln -sfn "$link" "$dest"
     done
-    for name in 42libft agent booking calc chatroom donut Raytracer pacman snake tetris vscode website; do
+    for name in 42libft agent booking calc chatroom donut Raytracer pacman snake tetris quill website lantern study speed; do
         dest="$URA_REPO/projects/apps/$name"
         url="git@github.com:uranest/${name}.git"
+        if [ "$name" = quill ]; then
+            url="git@github.com:uranest/vscode.git"
+        fi
+        if [ "$name" = lantern ] || [ "$name" = study ]; then
+            url="git@github.com:mohammedhrima/${name}.git"
+        fi
+        if [ "$name" = speed ]; then
+            url="git@github.com:mohammedhrima/ura-speed.git"
+        fi
         if [ -e "$dest" ]; then
             printf 'skip %s\n' "$name"
             continue
