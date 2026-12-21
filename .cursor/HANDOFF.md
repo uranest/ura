@@ -65,7 +65,7 @@ This old machine used `/goinfre/mhrima/workspace/ura-lang`. Do not assume that p
 | ai | https://github.com/uranest/ai |
 | llama | https://github.com/uranest/llama |
 | agent | https://github.com/uranest/agent |
-| math | https://github.com/uranest/math |
+| math | local `~/.ura/deps/math@0.0.1`; GitHub `uranest/math` was not reachable on 21 Dec 2026 |
 | test | https://github.com/uranest/test |
 | docker | https://github.com/uranest/docker |
 | llvm | https://github.com/uranest/llvm |
@@ -80,7 +80,8 @@ This old machine used `/goinfre/mhrima/workspace/ura-lang`. Do not assume that p
 | lantern | https://github.com/mohammedhrima/lantern | `8092`, Mongo `27017`, Ollama `11434` |
 | study | https://github.com/mohammedhrima/study | `8090`, Mongo, llama.cpp model |
 | speed | https://github.com/mohammedhrima/ura-speed | notes API bench vs other stacks |
-| calc, chatroom, donut, snake, tetris, pacman, Raytracer | mohammedhrima and/or uranest | demos |
+| calc, chatroom, donut, snake, tetris, pacman | mohammedhrima and/or uranest | demos |
+| Ura Raytracer | https://github.com/uranest/Raytracer `main`, and https://github.com/mohammedhrima/Raytracer branch `ura` | `mohammedhrima/Raytracer` `main` is the older C++ path tracer; do not overwrite it |
 | quill | https://github.com/uranest/vscode | editor extension; folder is `projects/apps/quill` |
 | website | https://github.com/uranest/website | docs site |
 | agent app | https://github.com/uranest/agent | also the guides package |
