@@ -861,12 +861,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't find '@/posix/string'
+error: can't find '@/missing/string'
 at test.ura:1:5
   |
-1 | use "@/posix/string"
-  |     ^^^^^^^^^^^^^^^^
-help: install it first, like: ura install posix/string
+1 | use "@/missing/string"
+  |     ^^^^^^^^^^^^^^^^^^
+help: install it first, like: ura install missing/string
 aborting due to 1 error
 ```
 ```status
@@ -925,7 +925,7 @@ at test.ura:6:5
   |
 6 |     return 0
   |     ^^^^^^
-help: call a pub fn, like: String::create()
+help: call a pub fn, like: String::new()
 aborting due to 1 error
 ```
 ```status

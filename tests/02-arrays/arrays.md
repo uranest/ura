@@ -1281,7 +1281,7 @@ fn main() i32:
 ## 075 — use: an error after a use points at the user's file and line
 
 ```ura
-use "@/posix/string"
+use "@/missing/string"
 
 fn main() i32:
     a Array<i32>
@@ -1410,12 +1410,12 @@ fn main() i32:
     y i32 = a.pop(0)
     z i32 = a.pop(1)
     a.last() = 9
-    io::out($"{x} {y} {z} {a.first()} {a.last()} {a.size()} {a.is_empty()}\n")
+    io::out($"{x} {y} {z} {a.first()} {a.last()} {a.size()} {a.isEmpty()}\n")
     a.resize(4)
     a.reverse()
     io::out($"{a[0]} {a[1]} {a[2]} {a[3]} cap {a.capacity}\n")
     a.clear()
-    io::out($"{a.size()} {a.is_empty()}\n")
+    io::out($"{a.size()} {a.isEmpty()}\n")
     c Array<i8>
     c.push('h')
     c.push('i')

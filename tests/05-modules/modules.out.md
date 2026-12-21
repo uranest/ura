@@ -339,3 +339,14 @@ argv: 1
 0
 ```
 
+## 035 — mod: two modules may share a global name
+
+```stdout
+2147483647 -2147483648
+```
+```stderr
+```
+```status
+0
+```
+

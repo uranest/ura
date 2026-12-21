@@ -455,6 +455,50 @@ int tokenize_format(char *buff, int s, int e) {
     return e1;
 }
 
+// Digits of a number. `_` may sit between two digits. A space may group
+// thousands when the next three letters are digits:
+//
+//     100_000_000     100 000 000     1_000.000_5     1 000.5
+int scan_digits(char *buff, int e1, int e) {
+    while (true) {
+        bool is_digit = e1 < e && isdigit((unsigned char)buff[e1]);
+        if (is_digit) {
+            e1++;
+            continue;
+        }
+        bool is_sep = e1 < e && buff[e1] == '_';
+        bool prev_digit = is_sep && isdigit((unsigned char)buff[e1 - 1]);
+        bool next_digit = is_sep && e1 + 1 < e && isdigit((unsigned char)buff[e1 + 1]);
+        bool cond0 = prev_digit && next_digit;
+        if (cond0) {
+            e1++;
+            continue;
+        }
+        bool spaced = e1 + 3 < e && buff[e1] == ' ';
+        bool group = spaced
+            && isdigit((unsigned char)buff[e1 + 1])
+            && isdigit((unsigned char)buff[e1 + 2])
+            && isdigit((unsigned char)buff[e1 + 3]);
+        bool more = group && e1 + 4 < e && isdigit((unsigned char)buff[e1 + 4]);
+        if (!group || more)
+            break;
+        e1 += 4;
+    }
+    return e1;
+}
+
+// The same digits with every `_` and grouping space dropped, so later passes see 100000000.
+char *plain_number(char *buff, int s, int e2) {
+    char *text = arena_alloc(e2 - s + 1, sizeof(char));
+    int n = 0;
+    for (int i = s; i < e2; i++) {
+        if (buff[i] != '_' && buff[i] != ' ')
+            text[n++] = buff[i];
+    }
+    text[n] = 0;
+    return text;
+}
+
 // Reads a number and picks its type from how it is written:
 //
 //     42        INT, the smallest of i32, i64, i128, ... that holds it
@@ -462,19 +506,15 @@ int tokenize_format(char *buff, int s, int e) {
 //     1.5       FLOAT f64
 //     1.5f      f32         1.5f16   f16
 //     1e10      FLOAT (an exponent makes a float)
+//     100_000   same as 100000
+//     100 000   same as 100000
 int tokenize_number(char *buff, int s, int e) {
-    int e1 = s;
-    do {
-        e1++;
-    } while (e1 < e && isdigit((unsigned char)buff[e1]));
+    int e1 = scan_digits(buff, s + 1, e);
 
     bool has_dot = e1 + 1 < e && buff[e1] == '.';
     bool is_float = has_dot && isdigit((unsigned char)buff[e1 + 1]);
-    if (is_float) {
-        do {
-            e1++;
-        } while (e1 < e && isdigit((unsigned char)buff[e1]));
-    }
+    if (is_float)
+        e1 = scan_digits(buff, e1 + 2, e);
 
     bool has_sign = e1 + 1 < e && strchr2("+-", buff[e1 + 1]);
     int digit_at = e1 + 1;
@@ -485,12 +525,18 @@ int tokenize_number(char *buff, int s, int e) {
     bool cond0 = is_exponent && has_digit;
     if (cond0) {
         is_float = true;
-        e1 = digit_at;
-        do {
-            e1++;
-        } while (e1 < e && isdigit((unsigned char)buff[e1]));
+        e1 = scan_digits(buff, digit_at + 1, e);
     }
     int e2 = e1;
+    bool bad_sep = e2 < e && buff[e2] == '_';
+    if (bad_sep) {
+        do {
+            e1++;
+        } while (e1 < e && (isdigit((unsigned char)buff[e1]) || buff[e1] == '_'));
+        e2 = e1;
+        char *fix = "write it like 100_000";
+        assert_error_at(ura.file, s, e2, "underscore in a number must sit between digits", fix);
+    }
 
     bool has_u = e1 < e && buff[e1] == 'u';
     bool is_uint = !is_float && has_u;
@@ -513,7 +559,7 @@ int tokenize_number(char *buff, int s, int e) {
     if (is_float)
         type = FLOAT;
     Token *token = new_token(type, s, e1);
-    token->num = fmt("%.*s", e2 - s, buff + s);
+    token->num = plain_number(buff, s, e2);
     token->is_uint = is_uint;
 
     if (is_float) {
@@ -783,6 +829,32 @@ bool ura_use_file(char *path) {
     return true;
 }
 
+// Read a file as bytes. Lock files and agent guides must not go through
+// the compiler cache: that cache keeps the first version of a path.
+char *read_raw_file(char *path) {
+    ioFile in = fopen(path, "rb");
+    if (in == NULL)
+        return NULL;
+    if (fseek(in, 0, SEEK_END) != 0) {
+        fclose(in);
+        return NULL;
+    }
+    long size = ftell(in);
+    if (size < 0) {
+        fclose(in);
+        return NULL;
+    }
+    rewind(in);
+    char *buff = arena_alloc(size + 1, sizeof(char));
+    if (fread(buff, 1, size, in) != (size_t)size) {
+        fclose(in);
+        return NULL;
+    }
+    fclose(in);
+    buff[size] = 0;
+    return buff;
+}
+
 // ura.lock is written by ura, never by hand. One line per package:
 //
 //     dep core 0.0.3 https://github.com/uranest/core fe64c1d
@@ -791,12 +863,11 @@ bool ura_use_file(char *path) {
 // We read it once into ura.locks. After that everybody works on the list,
 // and write_lock puts the whole list back into the file.
 void read_lock(char *path) {
-    ucgFile *lock = NULL;
+    char *at = NULL;
     if (ura.locks_size == 0)
-        lock = open_file(path);
-    if (lock == NULL)
+        at = read_raw_file(path);
+    if (at == NULL)
         return;
-    char *at = lock->buff;
     while (at[0]) {
         int size = strcspn(at, "\n");
         if (size)
@@ -887,12 +958,14 @@ char *newest_tag(char *dir, char *version) {
 // ura install core
 //
 //     git clone https://github.com/uranest/core  ~/.ura/deps/core@0.0.1
-//     git checkout 0.0.1          (only when that tag exists)
+//     git checkout 0.0.1          (only on a fresh clone, and only when that tag exists)
 //     ura.lock  +=  dep core 0.0.1 <url> <commit>
+//     then fetch every package in core/ura.lock
 //
 // Each version gets its own folder, so two projects can use two versions.
-// A folder that is already there is not cloned again.
-void ura_install(char *name, char *url, char *version) {
+// A folder that is already there is left as it is.
+// pin writes the package into the project's ura.lock. Nested deps stay in the cache.
+void ura_install_ex(char *name, char *url, char *version, bool pin) {
     if (url == NULL)
         url = fmt("https://github.com/uranest/%s", name);
     if (version == NULL)
@@ -902,9 +975,10 @@ void ura_install(char *name, char *url, char *version) {
     mkdir2(fmt("%s/.ura", home2()));
     mkdir2(deps);
 
-    bool ok = access(dir, F_OK) == 0;
+    bool cloned = access(dir, F_OK) != 0;
+    bool ok = !cloned;
     // the url goes into the shell between '...': a url with a ' in it breaks this
-    if (!ok)
+    if (cloned)
         ok = system(fmt("git clone -q '%s' '%s'", url, dir)) == 0;
     if (!ok) {
         char *fix = fmt("check the url: ura install %s <url> [version]", name);
@@ -912,21 +986,29 @@ void ura_install(char *name, char *url, char *version) {
         return;
     }
 
-    char *tag = fmt("git -C '%s' rev-parse -q --verify 'refs/tags/%s'", dir, version);
-    bool has_tag = system(fmt("%s >/dev/null", tag)) == 0;
-    if (has_tag)
-        system(fmt("git -C '%s' checkout -q '%s'", dir, version));
+    if (cloned) {
+        char *tag = fmt("git -C '%s' rev-parse -q --verify 'refs/tags/%s'", dir, version);
+        bool has_tag = system(fmt("%s >/dev/null", tag)) == 0;
+        if (has_tag)
+            system(fmt("git -C '%s' checkout -q '%s'", dir, version));
+    }
 
     char *commit = shell_line(fmt("git -C '%s' rev-parse --short HEAD", dir));
-    write_lock(name, fmt("dep %s %s %s %s", name, version, url, commit));
+    if (pin)
+        write_lock(name, fmt("dep %s %s %s %s", name, version, url, commit));
     // ~/.ura/deps/core -> core@0.0.1  (editor + @/ without a lock)
     symlink2(fmt("%s@%s", name, version), fmt("%s/%s", deps, name));
-    // node_modules-style links for every installed package (order-safe)
-    ura_link_all_pkg_deps();
+    ura_install_deps(dir);
+    // link this package only; nested installs already linked themselves
+    ura_link_pkg_deps(dir);
     if (ura.colors)
         fprint(stdout, "  %s %s %s\n", GREEN("installed"), name, version);
     else
         fprint(stdout, "  installed %s %s\n", name, version);
+}
+
+void ura_install(char *name, char *url, char *version) {
+    ura_install_ex(name, url, version, true);
 }
 
 // A package never links to itself.
@@ -938,36 +1020,92 @@ bool ura_dep_is_self(char *pkg_dir, char *dep) {
     return base[size] == 0 || base[size] == '@';
 }
 
+// Version of `dep` in this package's ura.lock, or "" when the lock has no line.
+char *ura_pkg_lock_version(char *pkg_dir, char *dep) {
+    char *at = read_raw_file(fmt("%s/ura.lock", pkg_dir));
+    if (at == NULL)
+        return "";
+    while (at[0]) {
+        int size = strcspn(at, "\n");
+        bool is_dep = size > 4 && strncmp2(at, "dep ", 4);
+        if (is_dep) {
+            char *words[4];
+            lock_words(fmt("%.*s", size - 4, at + 4), words);
+            if (strcmp2(words[0], dep))
+                return words[1];
+        }
+        at += size;
+        if (at[0])
+            at++;
+    }
+    return "";
+}
+
+// Version behind ~/.ura/deps/name -> name@version, or "".
+char *ura_cache_dep_version(char *dep) {
+    char *short_path = fmt("%s/.ura/deps/%s", home2(), dep);
+    if (access(short_path, F_OK) != 0)
+        return "";
+    char *base = folder_name(realpath2(short_path));
+    int size = strlen(dep);
+    if (strncmp2(base, dep, size) && base[size] == '@' && base[size + 1])
+        return base + size + 1;
+    return "";
+}
+
+// Lock version first. A package with no lock still pins the cache version
+// that is current at link time, so a later install cannot steal the folder.
+char *ura_dep_version(char *pkg_dir, char *dep) {
+    char *version = ura_pkg_lock_version(pkg_dir, dep);
+    if (version[0])
+        return version;
+    return ura_cache_dep_version(dep);
+}
+
+void ura_unlink_symlink(char *path) {
+    struct stat st;
+    if (lstat(path, &st) != 0 || !S_ISLNK(st.st_mode))
+        return;
+#if WINDOWS_MACHINE
+    DeleteFileA(path);
+#else
+    unlink(path);
+#endif
+}
+
 // After install, put each dep in the package @ folder:
 //
-//     ~/.ura/deps/core@0.0.1/@/cstd -> ../../cstd
+//     ~/.ura/deps/core@0.0.1/@/cstd -> ../../cstd@0.0.1
 //
 // Real folders stay. A leftover sibling link (core/cstd) is removed.
 void ura_link_one_dep(char *pkg_dir, char *dep) {
     if (ura_dep_is_self(pkg_dir, dep))
         return;
-    char *cached = fmt("%s/.ura/deps/%s", home2(), dep);
+    char *version = ura_dep_version(pkg_dir, dep);
+    char *versioned = version[0]
+        ? fmt("%s/.ura/deps/%s@%s", home2(), dep, version)
+        : "";
+    bool have_versioned = version[0] && access(versioned, F_OK) == 0;
+    char *cached = have_versioned
+        ? versioned
+        : fmt("%s/.ura/deps/%s", home2(), dep);
     if (access(cached, F_OK) != 0)
         return;
 
-    char *old = fmt("%s/%s", pkg_dir, dep);
-    struct stat st;
-    if (lstat(old, &st) == 0 && S_ISLNK(st.st_mode)) {
-#if WINDOWS_MACHINE
-        DeleteFileA(old);
-#else
-        unlink(old);
-#endif
-    }
+    ura_unlink_symlink(fmt("%s/%s", pkg_dir, dep));
 
     char *folder = fmt("%s/@", pkg_dir);
     mkdir2(folder);
     char *local = fmt("%s/%s", folder, dep);
+    struct stat st;
     bool exists = lstat(local, &st) == 0;
     bool is_dir = exists && S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode);
     if (is_dir)
         return;
-    symlink2(fmt("../../%s", dep), local);
+    char *target = have_versioned
+        ? fmt("../../%s@%s", dep, version)
+        : fmt("../../%s", dep);
+    symlink2(target, local);
 }
 
 void ura_link_uses_in(char *pkg_dir, char *text) {
@@ -980,18 +1118,27 @@ void ura_link_uses_in(char *pkg_dir, char *text) {
         char *end = strchr(path, '"');
         if (end == NULL)
             break;
-        char *name = NULL;
-        if (strncmp2(path, "@/", 2))
-            name = path + 2;
-        else if (strncmp2(path, "./", 2))
-            name = path + 2;
-        if (name) {
+        if (strncmp2(path, "@/", 2)) {
+            char *name = path + 2;
             int size = strcspn(name, "/\"");
             if (size)
                 ura_link_one_dep(pkg_dir, fmt("%.*s", size, name));
         }
         at = end + 1;
     }
+}
+
+// Drop a project @/name symlink. Real folders stay.
+void ura_unlink_project_dep(char *name) {
+    char *path = fmt("@/%s", name);
+    struct stat st;
+    if (lstat(path, &st) != 0 || !S_ISLNK(st.st_mode))
+        return;
+#if WINDOWS_MACHINE
+    DeleteFileA(path);
+#else
+    unlink(path);
+#endif
 }
 
 void ura_link_pkg_scan(char *pkg_root, char *dir) {
@@ -1020,51 +1167,122 @@ void ura_link_pkg_scan(char *pkg_root, char *dir) {
     closedir(d);
 }
 
-void ura_link_pkg_deps(char *pkg_dir) {
-    ura_link_pkg_scan(pkg_dir, pkg_dir);
+bool ura_text_uses_at(char *text, char *dep) {
+    char *at = text;
+    int size = strlen(dep);
+    while (true) {
+        char *use = strstr(at, "use \"");
+        if (use == NULL)
+            return false;
+        char *path = use + 5;
+        if (strncmp2(path, "@/", 2) && strncmp2(path + 2, dep, size)) {
+            char next = path[2 + size];
+            if (next == '"' || next == '/')
+                return true;
+        }
+        char *end = strchr(path, '"');
+        if (end == NULL)
+            return false;
+        at = end + 1;
+    }
 }
 
-void ura_link_all_pkg_deps(void) {
-    char *deps = fmt("%s/.ura/deps", home2());
-    DIR *d = opendir(deps);
+bool ura_pkg_uses_at(char *pkg_root, char *dir, char *dep) {
+    DIR *d = opendir(dir);
+    if (d == NULL)
+        return false;
+    for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
+        if (entry->d_name[0] == '.' || strcmp2(entry->d_name, "@"))
+            continue;
+        char *path = fmt("%s/%s", dir, entry->d_name);
+        struct stat st;
+        if (lstat(path, &st) != 0)
+            continue;
+        if (S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode)) {
+            if (ura_pkg_uses_at(pkg_root, path, dep)) {
+                closedir(d);
+                return true;
+            }
+            continue;
+        }
+        int len = strlen(entry->d_name);
+        bool is_ura = len > 4 && strcmp2(entry->d_name + len - 4, ".ura");
+        if (!is_ura)
+            continue;
+        char *text = read_raw_file(path);
+        if (text && ura_text_uses_at(text, dep)) {
+            closedir(d);
+            return true;
+        }
+    }
+    closedir(d);
+    return false;
+}
+
+// Drop @/name links the package no longer names in ura.lock or use "@/name".
+void ura_pkg_drop_stale(char *pkg_dir) {
+    char *folder = fmt("%s/@", pkg_dir);
+    DIR *d = opendir(folder);
     if (d == NULL)
         return;
     for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
-        if (entry->d_name[0] == '.' || strchr(entry->d_name, '@') == NULL)
+        if (entry->d_name[0] == '.')
             continue;
-        char *path = fmt("%s/%s", deps, entry->d_name);
-        struct stat st;
-        if (lstat(path, &st) != 0 || !S_ISDIR(st.st_mode))
+        char *dep = entry->d_name;
+        if (ura_pkg_lock_version(pkg_dir, dep)[0])
             continue;
-        ura_link_pkg_deps(path);
+        if (ura_pkg_uses_at(pkg_dir, pkg_dir, dep))
+            continue;
+        ura_unlink_symlink(fmt("%s/%s", folder, dep));
     }
     closedir(d);
 }
 
+void ura_link_pkg_deps(char *pkg_dir) {
+    char *at = read_raw_file(fmt("%s/ura.lock", pkg_dir));
+    if (at != NULL) {
+        while (at[0]) {
+            int size = strcspn(at, "\n");
+            bool is_dep = size > 4 && strncmp2(at, "dep ", 4);
+            if (is_dep) {
+                char *words[4];
+                lock_words(fmt("%.*s", size - 4, at + 4), words);
+                ura_link_one_dep(pkg_dir, words[0]);
+            }
+            at += size;
+            if (at[0])
+                at++;
+        }
+    }
+    // packages with no lock still get links from their use "@/..." lines
+    ura_link_pkg_scan(pkg_dir, pkg_dir);
+    ura_pkg_drop_stale(pkg_dir);
+}
+
 // Project-local folder (gitignored):
 //
-//     hello/@/core  ->  ~/.ura/deps/core
-//     hello/@/cstd  ->  ~/.ura/deps/cstd
+//     hello/@/core  ->  ~/.ura/deps/core@0.0.1
 //
-// From ura.lock next to main.ura. Editor sees the sources; cache stays global.
+// From ura.lock next to main.ura. The lock version is the folder that opens.
 void ura_link_project_deps(char *root) {
     char *lock_path = fmt("%s/ura.lock", root);
     if (access(lock_path, F_OK) != 0)
         return;
-    ucgFile *lock = open_file(lock_path);
-    if (lock == NULL)
+    char *at = read_raw_file(lock_path);
+    if (at == NULL)
         return;
     char *folder = fmt("%s/@", root);
     mkdir2(folder);
     char *cache = fmt("%s/.ura/deps", home2());
-    char *at = lock->buff;
     while (at[0]) {
         int size = strcspn(at, "\n");
         bool is_dep = size > 4 && strncmp2(at, "dep ", 4);
         if (is_dep) {
             char *words[4];
             lock_words(fmt("%.*s", size - 4, at + 4), words);
-            char *src = fmt("%s/%s", cache, words[0]);
+            char *src = fmt("%s/%s@%s", cache, words[0], words[1]);
+            if (access(src, F_OK) != 0)
+                src = fmt("%s/%s", cache, words[0]);
             if (access(src, F_OK) == 0)
                 symlink2(src, fmt("%s/%s", folder, words[0]));
         }
@@ -1085,19 +1303,112 @@ char *folder_name(char *path) {
     return fmt("%.*s", size - start, path + start);
 }
 
+// Copy a file without rewriting tabs, so the project copy matches the package.
+bool copy_raw_file(char *src, char *dest) {
+    char *buff = read_raw_file(src);
+    if (buff == NULL)
+        return false;
+    write_file(dest, buff);
+    return true;
+}
+
+// The installed agent package: project link first, then the cache.
+char *agent_pkg_dir(char *root) {
+    char *local = fmt("%s/@/agent", root);
+    if (access(fmt("%s/AGENTS.md", local), F_OK) == 0)
+        return local;
+    char *cache = fmt("%s/.ura/deps/agent", home2());
+    if (access(fmt("%s/AGENTS.md", cache), F_OK) == 0)
+        return cache;
+    return NULL;
+}
+
+// Copy the uranest/agent guides into the project so they stay in sync.
+void sync_agent_guide(char *root) {
+    if (root == NULL || root[0] == 0)
+        root = ".";
+    char *dir = agent_pkg_dir(root);
+    if (dir != NULL) {
+        char *files[] = { "AGENTS.md", "LANGUAGE.md", "PACKAGES.md", "CLI.md", "STYLE.md", NULL };
+        bool wrote_agents = false;
+        for (int i = 0; files[i] != NULL; i++) {
+            char *src = fmt("%s/%s", dir, files[i]);
+            if (access(src, F_OK) != 0)
+                continue;
+            if (copy_raw_file(src, fmt("%s/%s", root, files[i])) && strcmp2(files[i], "AGENTS.md"))
+                wrote_agents = true;
+        }
+        if (wrote_agents)
+            return;
+    }
+    write_file(fmt("%s/AGENTS.md", root),
+        "# AGENTS\n"
+        "\n"
+        "Read [uranest/agent](https://github.com/uranest/agent) before writing Ura.\n"
+        "After `ura install`, the same guides are in `@/agent`.\n"
+    );
+}
+
+// After install or update, refresh the guides when this project uses agent.
+void sync_agent_guide_here(void) {
+    if (access("@/agent/AGENTS.md", F_OK) == 0)
+        sync_agent_guide(".");
+}
+
+// ura init --agent [name]
+//
+//     lock uranest/agent, install it, copy its guides into the project
+void prepare_agent(char *root) {
+    if (root == NULL || root[0] == 0)
+        root = ".";
+    char *cwd = getcwd2();
+    if (chdir(root) != 0) {
+        assert_error_at(NULL, 0, 0, fmt("can't enter '%s'", root), NULL);
+        return;
+    }
+    if (access("ura.lock", F_OK) != 0)
+        write_file("ura.lock", "");
+    write_lock("agent", "dep agent 0.0.1 https://github.com/uranest/agent");
+    ura_install("agent", NULL, NULL);
+    ura_link_project_deps(".");
+    sync_agent_guide(".");
+    chdir(cwd);
+}
+
 // ura init [name]
 // ura init --dep [name]
+// ura init --agent [name]
 //
-//     app:  mkdir name/   main.ura  README.md  ura.lock  (core + cstd)
+//     app:  mkdir name/   main.ura  README.md  ura.lock  (core)
 //     dep:  mkdir name/   _.ura     README.md  ura.lock  (empty)
+//     --agent copies the uranest/agent guides into the project
+//     ura init --agent in an existing project refreshes those guides
 //
-// Stops if the entry file is already there.
-void ura_init(char *name, bool is_dep) {
+// Stops if the entry file is already there, unless --agent is preparing it.
+void ura_init(char *name, bool is_dep, bool is_agent) {
     if (name == NULL || name[0] == 0)
         name = ".";
     char *entry = is_dep ? "_.ura" : "main.ura";
     char *entry_path = fmt("%s/%s", name, entry);
-    if (access(entry_path, F_OK) == 0) {
+    bool has_entry = access(entry_path, F_OK) == 0;
+    bool has_lib = access(fmt("%s/_.ura", name), F_OK) == 0;
+    bool has_app = access(fmt("%s/main.ura", name), F_OK) == 0;
+    if (is_agent && (has_lib || has_app)) {
+        prepare_agent(name);
+        phelp(fmt(
+            "agent ready\n"
+            "  %s/AGENTS.md                   copied from uranest/agent\n"
+            "  LANGUAGE.md PACKAGES.md        the rest of those guides\n"
+            "  CLI.md STYLE.md\n"
+            "\n"
+            "next\n"
+            "  read AGENTS.md                 language rules for the agent\n"
+            "  ura install                    refresh the guides with the package\n",
+            strcmp2(name, ".") ? "." : name
+        ));
+        return;
+    }
+    if (has_entry) {
         assert_error_at(NULL, 0, 0, fmt("'%s' already exists", entry_path), "pick an empty folder");
         return;
     }
@@ -1116,6 +1427,8 @@ void ura_init(char *name, bool is_dep) {
         ));
         write_file(fmt("%s/.gitignore", name), "@/\n");
         write_file(fmt("%s/ura.lock", name), "");
+        if (is_agent)
+            prepare_agent(name);
 
         char *folder = strcmp2(name, ".") ? "." : name;
         char *enter = "";
@@ -1137,48 +1450,35 @@ void ura_init(char *name, bool is_dep) {
     }
 
     char *main_path = entry_path;
-    // Sandman-flavored hello: String, Array, for-in, Maybe/match, $"...", io:: colors
+    // Brotherhood-flavored hello: String, Array, for-in, Maybe/match, $"...", io:: colors
     char *sample =
         "use \"@/core\"\n"
-        "use \"@/cstd\"\n"
         "\n"
-        "fn env_name(key char[]) String:\n"
-        "    raw char[] = cstd::getenv(key)\n"
-        "    if raw == []:\n"
-        "        return \"\"\n"
-        "    return String::create(raw as i8[])\n"
-        "\n"
-        "fn dreamer() String:\n"
-        "    who String = \"\"\n"
+        "fn alchemist() String:\n"
+        "    key String = \"USER\"\n"
         "    @if os == \"windows\":\n"
-        "        who = env_name(\"USERNAME\")\n"
-        "    @else:\n"
-        "        who = env_name(\"USER\")\n"
+        "        key = \"USERNAME\"\n"
         "    @end\n"
-        "    if who.size == 0:\n"
-        "        return \"stranger\"\n"
+        "    who String = \"stranger\"\n"
+        "    match env::get(key):\n"
+        "        case some(name):\n"
+        "            who = name\n"
+        "        case none():\n"
         "    return who\n"
         "\n"
         "fn main() i32:\n"
-        "    who String = dreamer()\n"
-        "    endless Array<String>\n"
-        "    endless.push(\"Dream\")\n"
-        "    endless.push(\"Death\")\n"
-        "    endless.push(\"Desire\")\n"
-        "    endless.push(\"Despair\")\n"
-        "    endless.push(\"Delirium\")\n"
-        "    endless.push(\"Destruction\")\n"
-        "    endless.push(\"Destiny\")\n"
+        "    who String = alchemist()\n"
+        "    sins Array<String> = [\"Lust\", \"Gluttony\", \"Envy\", \"Greed\", \"Wrath\", \"Sloth\", \"Pride\"]\n"
         "\n"
         "    io::out($\"hello, {io::cyan}{who}{io::reset}\\n\")\n"
-        "    io::out($\"{io::dim}you stand at the gates of the Dreaming.{io::reset}\\n\")\n"
-        "    io::out($\"\\n{io::bold}{io::mag}the Endless:{io::reset}\\n\")\n"
-        "    for name in endless:\n"
+        "    io::out($\"{io::dim}equivalent exchange: a road through Amestris.{io::reset}\\n\")\n"
+        "    io::out($\"\\n{io::bold}{io::mag}the Homunculi:{io::reset}\\n\")\n"
+        "    for name in sins:\n"
         "        io::out($\"  {io::dim}·{io::reset} {io::yellow}{name}{io::reset}\\n\")\n"
         "\n"
-        "    match Maybe<i32>::some(endless.size):\n"
+        "    match Maybe<i32>::some(sins.size):\n"
         "        case some(n):\n"
-        "            io::out($\"\\n{io::green}{n}{io::reset} stories wait inside.\\n\")\n"
+        "            io::out($\"\\n{io::green}{n}{io::reset} names wait beyond the Gate.\\n\")\n"
         "        case none():\n"
         "    return 0\n";
     write_file(main_path, sample);
@@ -1186,7 +1486,7 @@ void ura_init(char *name, bool is_dep) {
     char *readme = fmt(
         "# %s\n"
         "\n"
-        "A small door into the Dreaming — `Array`, `for`, `Maybe`, `$\"...\"`, `io::` colors.\n"
+        "A small transmutation — `Array`, `for`, `Maybe`, `$\"...\"`, `io::` colors.\n"
         "\n"
         "```\n"
         "ura install\n"
@@ -1204,9 +1504,10 @@ void ura_init(char *name, bool is_dep) {
         return;
     }
     // lock only — ura install pulls ~/.ura/deps from this file
-    write_lock("cstd", "dep cstd 0.0.1 https://github.com/uranest/cstd");
     write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
     chdir(cwd);
+    if (is_agent)
+        prepare_agent(name);
 
     char *folder = strcmp2(name, ".") ? "." : name;
     char *enter = "";
@@ -1235,6 +1536,28 @@ void lock_words(char *line, char *words[4]) {
         line += size;
         if (line[0] == ' ')
             line++;
+    }
+}
+
+// Fetch every package named in a library's ura.lock. Those lines stay off the app lock.
+// open_file keeps the lock; parsed means this process already walked it.
+void ura_install_deps(char *dir) {
+    ucgFile *lock = open_file(fmt("%s/ura.lock", dir));
+    if (lock == NULL || lock->parsed)
+        return;
+    lock->parsed = true;
+    char *at = lock->buff;
+    while (at[0]) {
+        int size = strcspn(at, "\n");
+        bool is_dep = size > 4 && strncmp2(at, "dep ", 4);
+        if (is_dep) {
+            char *words[4];
+            lock_words(fmt("%.*s", size - 4, at + 4), words);
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, false);
+        }
+        at += size;
+        if (at[0])
+            at++;
     }
 }
 
@@ -1283,9 +1606,10 @@ void ura_deps(char *cmd, char **args, int count) {
             char *line = ura.locks[i] + strlen("dep ");
             char *words[4];
             lock_words(line, words);
-            ura_install(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL);
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, true);
         }
         ura_link_project_deps(".");
+        sync_agent_guide_here();
         if (access("main.ura", F_OK) == 0)
             phelp(
                 "\n"
@@ -1309,10 +1633,12 @@ void ura_deps(char *cmd, char **args, int count) {
     if (is_install) {
         ura_install(name, url, version);
         ura_link_project_deps(".");
+        sync_agent_guide_here();
         return;
     }
     if (is_remove) {
         write_lock(name, NULL);
+        ura_unlink_project_dep(name);
         fprint(stdout, "removed %s\n", name);
         return;
     }
@@ -1338,6 +1664,10 @@ void ura_deps(char *cmd, char **args, int count) {
             continue;
         }
         ura_install(words[0], words[2], tag);
+    }
+    if (is_update) {
+        ura_link_project_deps(".");
+        sync_agent_guide_here();
     }
 }
 
@@ -1722,15 +2052,24 @@ Node *parse_struct_value(Node *node) {
 }
 
 // app.get("/x", req Req) Res: body
-// After the call's ')', a return type and ':' make a trailing handler:
-// the last DECLARE arg becomes its param; the fn value is the last arg.
+// After the call's ')', a return type and ':' on the same line make a
+// trailing handler: the last DECLARE arg becomes its param; the fn value
+// is the last arg. A type on the next line is the next declaration:
+//     bar()
+//     fn () i32:
 Node *parse_call(Node *node) {
     node->token->type = FN_CALL;
     next();
     parse_items(node, RPARENT, "expected ')' after the arguments", ")");
     int save = ura.exe_pos;
+    Token *close = ura.tokens[save - 1];
+    // parse_type turns fn( into a type, so only look when the return
+    // type sits on the call's line. The next line is a new declaration.
+    bool same_line = peek(0)->line == close->line;
+    if (!same_line)
+        return node;
     Node *ret = parse_type();
-    bool is_handler = ret && peek(0)->type == DOTS;
+    bool is_handler = ret && peek(0)->type == DOTS && peek(0)->line == close->line;
     if (!is_handler) {
         ura.exe_pos = save;
         return node;
@@ -2143,7 +2482,7 @@ Node *parse_prime(void) {
     case FN_DEC: case PROTO: return parse_fn(node);
     case OPERATOR: return parse_operator(node);
     case PUB: {
-        // pub fn create():   static method, called as File::create()
+        // pub fn new():   static method, called as File::new()
         // pub mode i32 = 1   static variable, one value for the struct
         node = parse_prime();
         Node *decl = node;
@@ -2456,11 +2795,14 @@ void move_inits(Node *module, Node *init) {
         if (child->token->type == ASSIGN) {
             append(init->children, child);
             child = child->left;
+            child->token->is_mod = true;
             module->children[count++] = child;
             continue;
         }
-        if (child->token->type == DECLARE)
+        if (child->token->type == DECLARE) {
+            child->token->is_mod = true;
             append(init->cleans, child);
+        }
         module->children[count++] = child;
     }
     module->children_count = count;
@@ -2738,6 +3080,31 @@ bool is_overridden(Node *scope, int at) {
     return false;
 }
 
+// A template written in a struct belongs to that struct:
+//
+//     struct Text:              template_host -> struct Text
+//         template<T>:
+//             fn to() T:
+//
+// A template in a fn, a mod, or at the top of the file has no host.
+Token *template_host(int at) {
+    int space = ura.tokens[at]->space;
+    for (int i = at - 1; i >= 0; i--) {
+        Token *token = ura.tokens[i];
+        bool left = token->space < space;
+        if (!left)
+            continue;
+        if (token->type == STRUCT)
+            return token;
+        bool is_scope = includes(token->type, FN_DEC, PROTO, OPERATOR, MODULE, NULL);
+        is_scope = is_scope || includes(token->type, ENUM, SPEC, IF, MATCH, NULL);
+        is_scope = is_scope || includes(token->type, FOR, LOOP, ELSE, NULL);
+        if (is_scope)
+            return NULL;
+    }
+    return NULL;
+}
+
 // A template is cut out of the token list and kept aside, untouched:
 //
 //     template<T>:              ura.templates += { params: [T],
@@ -2748,6 +3115,7 @@ void parse_template(int at) {
     ura.exe_pos = at;
     Token *token = next();
     Node *template = new_node(token);
+    template->host = template_host(at);
     expect(LT, "expected '<' after 'template'", "<T>");
     while (!includes(peek(0)->type, GT, DOTS, LAST, NULL)) {
         Token *param = next();
@@ -2804,8 +3172,9 @@ Node *find_template(char *name) {
 //             fn get() T: ...
 //
 // The copy goes at the end of the token list, so it is parsed like code the
-// user wrote. Inside the template, a bare Box means this Box, so it becomes
-// Box<i32> too.
+// user wrote. A copy whose template lived in a struct is moved back into that
+// struct after every instance is made (plant_instances). Inside the template,
+// a bare Box means this Box, so it becomes Box<i32> too.
 void new_instance(Node *template, Node *args, char *suffix) {
     expand(Token *, items);
     zero_init(items);
@@ -3003,11 +3372,145 @@ void find_instances(void) {
     ura.exe_pos = 0;
 }
 
+bool hosted_instance(Node *template, char *name) {
+    bool has_body = template->host && template->children_count;
+    if (!has_body)
+        return false;
+    int space = template->children[0]->token->space;
+    for (int j = 0; j + 1 < template->children_count; j++) {
+        Token *head = template->children[j]->token;
+        Token *declared = template->children[j + 1]->token;
+        bool is_decl = includes(head->type, STRUCT, SPEC, FN_DEC, MODULE, NULL);
+        bool cond0 = is_decl && head->space == space && declared->type == ID;
+        if (!cond0)
+            continue;
+        int n = (int)strlen(declared->name);
+        bool same = strncmp(name, declared->name, n) == 0 && name[n] == '<';
+        if (same)
+            return true;
+    }
+    return false;
+}
+
+Token *instance_host(char *name) {
+    for (int i = 0; i < ura.templates_count; i++) {
+        Node *template = ura.templates[i];
+        if (hosted_instance(template, name))
+            return template->host;
+    }
+    return NULL;
+}
+
+char *decl_name(int at) {
+    Token *head = ura.tokens[at];
+    int name_at = at + 1;
+    Type kind = head->type;
+    bool is_pub = head->type == PUB && at + 2 < ura.tokens_count;
+    if (is_pub) {
+        kind = ura.tokens[at + 1]->type;
+        name_at = at + 2;
+    }
+    bool is_decl = includes(kind, STRUCT, SPEC, FN_DEC, PROTO, MODULE, NULL);
+    bool has_name = is_decl && name_at < ura.tokens_count;
+    has_name = has_name && ura.tokens[name_at]->type == ID;
+    if (!has_name)
+        return NULL;
+    return ura.tokens[name_at]->name;
+}
+
+int host_index(Token *host) {
+    for (int i = 0; i < ura.tokens_count; i++) {
+        if (ura.tokens[i] == host)
+            return i;
+    }
+    return -1;
+}
+
+int host_end(int at) {
+    Token *host = ura.tokens[at];
+    int end = find_dots(at) + 1;
+    while (end < ura.tokens_count) {
+        Token *token = ura.tokens[end];
+        bool done = token->type == LAST || token->space <= host->space;
+        if (done)
+            break;
+        end++;
+    }
+    return end;
+}
+
+int instance_end(int start) {
+    Token *head = ura.tokens[start];
+    int end = start + 1;
+    bool seen_body = false;
+    while (end < ura.tokens_count) {
+        Token *token = ura.tokens[end];
+        bool is_last = token->type == LAST;
+        if (is_last)
+            break;
+        bool deeper = token->space > head->space;
+        if (deeper) {
+            seen_body = true;
+            end++;
+            continue;
+        }
+        bool next_decl = seen_body || decl_name(end) || token->type == OPERATOR;
+        if (next_decl)
+            break;
+        end++;
+    }
+    return end;
+}
+
+// Instantiated methods go back into the struct that declared the template:
+//
+//     struct Text:                 struct Text:
+//         size i32          ->         size i32
+//     fn to<i32>() i32: ...            fn to<i32>() i32: ...
+//
+// add_self then sees to<i32> as a method and gives it self.
+void plant_instances(void) {
+    int i = 0;
+    while (i < ura.tokens_count) {
+        Token *token = ura.tokens[i];
+        char *name = NULL;
+        bool top = token->space == 0;
+        if (top)
+            name = decl_name(i);
+        Token *host = NULL;
+        if (name)
+            host = instance_host(name);
+        if (host == NULL) {
+            i++;
+            continue;
+        }
+        int start = i;
+        int end = instance_end(start);
+        int count = end - start;
+        Token **items = arena_alloc(count, sizeof(Token *));
+        int add = host->space + 1;
+        for (int k = 0; k < count; k++) {
+            items[k] = ura.tokens[start + k];
+            items[k]->space += add;
+        }
+        int at = host_index(host);
+        replace_tokens(start, end, NULL, 0);
+        bool found = at >= 0;
+        if (found) {
+            int insert = host_end(at);
+            replace_tokens(insert, insert, items, count);
+        }
+        i = 0;
+    }
+    ura.exe_pos = 0;
+}
+
 // First the token passes, each one rewrites the token list:
 //
 //     @if        keep one branch             parse_macro
 //     template   cut out, kept aside         parse_template
 //     Box<i32>   copy of the template        find_instances
+//     methods    put copies back in struct   plant_instances
 //     names      mark struct / enum names    find_types
 //     from       paste the parent body       parse_from
 //
@@ -3106,6 +3609,7 @@ void ura_parse(void) {
     find_tokens(TEMPLATE, parse_template);
     inject_any();
     find_instances();
+    plant_instances();
     find_types();
     find_tokens(FROM, parse_from);
     Token *main_token = copy_token(NULL, FN_DEC);
@@ -4767,10 +5271,10 @@ void ura_analyze(Node *node) {
     case DOUBLE_DOTS: {
         // three meanings for a::b, and the same three inside a mod
         //     Color::red           enum variant  ->  its number
-        //     Point::create()      a pub fn of a struct
+        //     Point::new()      a pub fn of a struct
         //     math::add()          a member of a mod
         //     col::Color::RED      Color is an enum in mod col
-        //     g::Point::create()   Point is a struct in mod g
+        //     g::Point::new()   Point is a struct in mod g
         Token *left = node->left->token;
         bool is_path = left->type == DOUBLE_DOTS;
         Node *module = NULL;
@@ -8483,21 +8987,24 @@ int main(int ac, char **av) {
     if (is_init) {
         char *name = NULL;
         bool is_dep = false;
+        bool is_agent = false;
         for (int i = 2; i < ac; i++) {
-            if (strcmp2(av[i], "--dep"))
+            if (flag_is(av[i], "dep"))
                 is_dep = true;
+            else if (flag_is(av[i], "agent"))
+                is_agent = true;
             else if (av[i][0] == '-') {
-                assert_error_at(NULL, 0, 0, fmt("unknown flag %s", av[i]), "ura init --dep [name]");
+                assert_error_at(NULL, 0, 0, fmt("unknown flag %s", av[i]), "ura init -dep -agent [name]");
                 break;
             } else if (name == NULL)
                 name = av[i];
             else {
-                assert_error_at(NULL, 0, 0, fmt("unexpected '%s'", av[i]), "ura init [--dep] [name]");
+                assert_error_at(NULL, 0, 0, fmt("unexpected '%s'", av[i]), "ura init [-dep] [-agent] [name]");
                 break;
             }
         }
         if (ucg.errors_count == 0)
-            ura_init(name, is_dep);
+            ura_init(name, is_dep, is_agent);
         ucg_report_errors();
         return 0;
     }
@@ -8547,7 +9054,7 @@ int main(int ac, char **av) {
     char *save = fmt("-o%s", stages[last][0]);
     char *to = fmt("save it to main.%s (same for%s)", stages[last][2], others);
     flags = fmt("%s  ura main.ura %-16s %s\n", flags, save, to);
-    all = fmt("%s -san -O -O0 -O1 -O2 -O3 -Os -Oz -live -help -version", all);
+    all = fmt("%s -san -O -O0 -O1 -O2 -O3 -Os -Oz -live -help -version -o", all);
 
     for (int i = arg0; i < ac; i++) {
         char *arg = av[i];
@@ -8560,29 +9067,38 @@ int main(int ac, char **av) {
             append(ura.paths, arg);
             continue;
         }
-        bool is_help = strcmp2(arg, "-help") || strcmp2(arg, "-h");
-        bool is_version = strcmp2(arg, "-version") || strcmp2(arg, "-v");
-        bool is_san = strcmp2(arg, "-san");
-        bool is_live = strcmp2(arg, "-live");
+        char *name = flag_name(arg);
+        bool is_help = flag_is(arg, "help") || flag_is(arg, "h");
+        bool is_version = flag_is(arg, "version") || flag_is(arg, "v");
+        bool is_san = flag_is(arg, "san");
+        bool is_live = flag_is(arg, "live");
+        bool is_out = flag_is(arg, "o");
         bool is_opt = false;
-        if (arg[1] == 'O' && arg[2] == 0) {
+        if (name[0] == 'O' && name[1] == 0) {
             is_opt = true;
             ura.opt = '2';
-        } else if (arg[1] == 'O' && arg[3] == 0 && strchr2("0123sz", arg[2])) {
+        } else if (name[0] == 'O' && name[2] == 0 && strchr2("0123sz", name[1])) {
             is_opt = true;
-            ura.opt = arg[2];
+            ura.opt = name[1];
         }
-        bool is_flag = is_help || is_version || is_san || is_opt || is_live;
+        bool is_flag = is_help || is_version || is_san || is_opt || is_live || is_out;
         for (int j = 0; j < stage_count; j++) {
-            char *print = fmt("-%s", stages[j][0]);
-            char *osave = stages[j][2] ? fmt("-o%s", stages[j][0]) : NULL;
-            bool is_print = strcmp2(arg, print);
-            bool is_save = osave && strcmp2(arg, osave);
+            char *osave = stages[j][2] ? fmt("o%s", stages[j][0]) : NULL;
+            bool is_print = flag_is(arg, stages[j][0]);
+            bool is_save = osave && flag_is(arg, osave);
             if (is_print)
                 ura.flags |= 1 << j;
             if (is_save)
                 ura.flags |= 1 << (j + stage_count);
             is_flag = is_flag || is_print || is_save;
+        }
+        if (is_out) {
+            bool missing = i + 1 >= ac || av[i + 1][0] == '-';
+            if (missing) {
+                assert_error_at(NULL, 0, 0, fmt("expected a name after %s", arg), "ura main.ura -o hello");
+                break;
+            }
+            ura.exe = av[++i];
         }
         if (is_san)
             ura.san = true;
@@ -8593,8 +9109,10 @@ int main(int ac, char **av) {
                 "build a program\n"
                 "  ura main.ura                  makes ./main from main.ura\n"
                 "  ura main.ura math.ura         more files, one program\n"
-                "  ura main.ura -O2              optimize (also -O0..-O3 -Os -Oz)\n"
+                "  flags take - or --            -san and --san are the same\n"
+                "  ura main.ura -O2              optimize (also --O2, -O0..-O3 -Os -Oz)\n"
                 "  ura main.ura -san             sanitizers, with file and line\n"
+                "  ura main.ura -o hello         write ./hello (also --o hello)\n"
                 "  ura run main.ura              compile then run ./main\n"
                 "  ura run main.ura -- a b       pass a b to the program\n"
                 "  ura main.ura -live            recompile when .ura files change\n"
@@ -8604,8 +9122,9 @@ int main(int ac, char **av) {
                 "%s"
                 "\n"
                 "packages\n"
-                "  ura init [name]               new project (hello to the Dreaming)\n"
-                "  ura init --dep [name]         new library (_.ura + ura.lock)\n"
+                "  ura init [name]               new project (hello from Amestris)\n"
+                "  ura init --dep [name]         new library (also -dep)\n"
+                "  ura init --agent              add AI guides here; refresh them (also -agent)\n"
                 "  ura install                   get every package in ura.lock\n"
                 "  ura install json              get github.com/uranest/json\n"
                 "  ura install json ./my/json 1.2.0\n"
@@ -8620,7 +9139,7 @@ int main(int ac, char **av) {
                 "\n"
                 "more\n"
                 "  ura -version                  print the ura and LLVM versions\n"
-                "  ura -help                     show this help\n"
+                "  ura -help                     show this help (also --help)\n"
                 "\n"
                 "shell completion is installed with the build (bash + zsh under\n"
                 "~/.local/share). zsh: add that site-functions dir to fpath once.\n",
@@ -8634,7 +9153,7 @@ int main(int ac, char **av) {
         if (is_flag)
             continue;
         char *fix = fmt("ura main.ura%s", all);
-        if (arg[1] == 'O')
+        if (flag_name(arg)[0] == 'O')
             fix = "use -O -O0 -O1 -O2 -O3 -Os -Oz";
         assert_error_at(NULL, 0, 0, fmt("unknown flag %s", arg), fix);
     }
@@ -8751,7 +9270,7 @@ int main(int ac, char **av) {
     llvm_verify();
     ucg_report_errors();
     ura_output(PRINT_LL, "LLVM", llvm_text, true);
-    char *exe = file_stem(ura.paths[0]);
+    char *exe = ura.exe ? ura.exe : file_stem(ura.paths[0]);
     llvm_link(exe);
     ucg_report_errors();
     int code = 0;
@@ -8765,7 +9284,8 @@ int main(int ac, char **av) {
 // ura run: exec the linked binary; args after -- are already in ura.run_args
 int ura_run_program(char *name) {
     char **argv = arena_alloc(ura.run_args_count + 2, sizeof(char *));
-    argv[0] = fmt("./%s", name);
+    bool has_slash = strchr(name, '/') != NULL;
+    argv[0] = has_slash ? name : fmt("./%s", name);
     for (int i = 0; i < ura.run_args_count; i++)
         argv[i + 1] = ura.run_args[i];
     argv[ura.run_args_count + 1] = NULL;
@@ -8897,6 +9417,21 @@ size_t arena_size() {
 // STRING
 bool strcmp2(char *left, char *right) {
     return strcmp(left, right) == 0;
+}
+
+// -san and --san both name "san". "--" is the run-arg separator, not a flag.
+char *flag_name(char *arg) {
+    if (arg[0] != '-')
+        return arg;
+    if (arg[1] == '-')
+        return arg + 2;
+    return arg + 1;
+}
+
+bool flag_is(char *arg, char *name) {
+    if (arg[0] != '-')
+        return false;
+    return strcmp2(flag_name(arg), name);
 }
 
 bool strncmp2(char *left, char *right, size_t count) {

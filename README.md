@@ -22,6 +22,8 @@ ura install
 ura run
 ```
 
+That is one project. `ura init --agent` is optional, and it runs inside the project: it locks [agent](https://github.com/uranest/agent) and copies `AGENTS.md` plus the other guides from that package. `ura install` refreshes the same files. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
+
 Each program below is complete. Later sections reuse earlier ideas and add one more feature.
 
 ---
@@ -87,6 +89,8 @@ fn main() i32:
 payroll: 1050
 ```
 
+`_` or a thousands space may sit between digits: `1_000` and `1 000` are the same as `1000`.
+
 ---
 
 ## 03 — Branches
@@ -116,7 +120,7 @@ use "@/core"
 
 fn main() i32:
     city String = "Osaka"
-    line String = String::create("next: ") + city
+    line String = String::new("next: ") + city
     io::out($"{line}\n")
     io::out($"chars: {line.size}\n")
     return 0
@@ -158,7 +162,7 @@ done
 use "@/core"
 
 fn main() i32:
-    for i in Range::create(1, 5):
+    for i in Range::new(1, 5):
         io::out($"slot {i}\n")
     return 0
 ```
@@ -207,9 +211,9 @@ use "@/core"
 
 fn main() i32:
     names Array<String>
-    names.push(String::create("ada"))
-    names.push(String::create("grace"))
-    names.push(String::create("linus"))
+    names.push(String::new("ada"))
+    names.push(String::new("grace"))
+    names.push(String::new("linus"))
     for name in names:
         io::out($"{name.upper()}\n")
     return 0
@@ -397,7 +401,7 @@ entries: 2
 use "@/core"
 
 fn main() i32:
-    seen Set<String> = Set::create()
+    seen Set<String> = Set::new()
     seen.add("core")
     seen.add("http")
     seen.add("core")
@@ -601,20 +605,19 @@ board
 
 ## Ecosystem
 
-Libraries and apps live in their own repositories.
+Reusable libraries stay in [uranest](https://github.com/uranest). Apps, games, demos, and other projects live on [mohammedhrima](https://github.com/mohammedhrima).
 
 | Package | Role |
 |---|---|
-| [core](https://github.com/uranest/core) | `String`, `Array`, `Map`, `Set`, `io`, `Pool` |
+| [core](https://github.com/uranest/core) | `String`, `Array`, `Map`, `Set`, `io`, `Pool`, `fs`, `net`, `time` |
 | [cstd](https://github.com/uranest/cstd) | C standard library, `libm` |
-| [posix](https://github.com/uranest/posix) | fs, net, process, time |
 | [graphics](https://github.com/uranest/graphics) | SDL2, raylib, OpenGL |
 | [http](https://github.com/uranest/http) | listen, route, respond |
 | [db](https://github.com/uranest/db) | query builder |
 | [sqlite](https://github.com/uranest/sqlite) | SQLite driver |
 | [vscode](https://github.com/uranest/vscode) | editor extension |
 
-Demos: [donut](https://github.com/uranest/donut) · [raytracer](https://github.com/uranest/raytracer) · [chatroom](https://github.com/uranest/chatroom) · [booking](https://github.com/uranest/booking) · [calc](https://github.com/uranest/calc)
+Demos and sample apps: [mohammedhrima](https://github.com/mohammedhrima) — donut, raytracer, chatroom, booking, calc, and the games.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/uranest/donut/main/assets/ura-donut.gif" width="320" alt="donut demo">

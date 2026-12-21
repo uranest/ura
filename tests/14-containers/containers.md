@@ -28,6 +28,7 @@
 - 024 — map: remove root path via successive mids
 - 025 — map+set: adversarial mirror under LCG
 - 026 — map: indexed literal with String keys and i32 keys
+- 027 — map: assignment copies independently
 
 ---
 
@@ -39,7 +40,7 @@
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     m.put(1, 10)
     m.put(2, 20)
     m.put(3, 30)
@@ -63,7 +64,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     m.put(5, 1)
     m.put(5, 99)
     v i32 = 0
@@ -86,7 +87,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     m.put(4, 40)
     gone bool = m.remove(4)
     again bool = m.remove(4)
@@ -111,7 +112,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     hit bool = False
     match m.get(1):
         case some(_):
@@ -120,7 +121,7 @@ fn main() i32:
     gone bool = m.remove(1)
     m.put(2, 2)
     m.clear()
-    io::out($"none {hit} {gone} {m.is_empty()}\n")
+    io::out($"none {hit} {gone} {m.isEmpty()}\n")
     return 0
 ```
 
@@ -134,7 +135,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     i i32 = 0
     while i < 100:
         m.put(i, i * 3)
@@ -155,7 +156,7 @@ fn main() i32:
         if not m.remove(i):
             return 4
         i += 1
-    io::out($"100 {m.size()} {m.is_empty()}\n")
+    io::out($"100 {m.size()} {m.isEmpty()}\n")
     return 0
 ```
 
@@ -169,7 +170,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     i i32 = 79
     while i >= 0:
         m.put(i, i + 1)
@@ -204,7 +205,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     i i32 = 0
     while i < 50:
         m.put(i, i)
@@ -235,7 +236,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     i i32 = 0
     while i < 40:
         m.put(i, i)
@@ -265,18 +266,18 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<String, i32> = Map::create()
-    m.put(String::create("ada"), 1)
-    m.put(String::create("grace"), 2)
-    m.put(String::create("linus"), 3)
-    m.remove(String::create("ada"))
+    m Map<String, i32> = Map::new()
+    m.put(String::new("ada"), 1)
+    m.put(String::new("grace"), 2)
+    m.put(String::new("linus"), 3)
+    m.remove(String::new("ada"))
     v i32 = 0
-    match m.get(String::create("grace")):
+    match m.get(String::new("grace")):
         case some(x):
             v = x
         case none():
             return 1
-    has_ada bool = m.contains(String::create("ada"))
+    has_ada bool = m.contains(String::new("ada"))
     io::out($"{m.size()} {v} {has_ada}\n")
     if v != 2:
         return 2
@@ -293,7 +294,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     seed u32 = 1
     n i32 = 0
     while n < 400:
@@ -326,7 +327,7 @@ fn main() i32:
         i += 1
 
     m.clear()
-    if not m.is_empty():
+    if not m.isEmpty():
         return 4
     io::out("ok\n")
     return 0
@@ -342,7 +343,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     i i32 = 0
     while i < 200:
         m.put(i, i)
@@ -381,7 +382,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    s Set<i32> = Set::create()
+    s Set<i32> = Set::new()
     s.add(1)
     s.add(2)
     s.add(3)
@@ -400,7 +401,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    s Set<i32> = Set::create()
+    s Set<i32> = Set::new()
     s.add(10)
     s.add(20)
     miss bool = s.remove(99)
@@ -419,15 +420,15 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    s Set<String> = Set::create()
-    a String = String::create("alpha")
-    b String = String::create("beta")
+    s Set<String> = Set::new()
+    a String = String::new("alpha")
+    b String = String::new("beta")
     s.add(a)
     s.add(b)
-    s.add(String::create("alpha"))
+    s.add(String::new("alpha"))
     s.remove(b)
-    has_a bool = s.contains(String::create("alpha"))
-    has_b bool = s.contains(String::create("beta"))
+    has_a bool = s.contains(String::new("alpha"))
+    has_b bool = s.contains(String::new("beta"))
     io::out($"{s.size()} {has_a} {has_b}\n")
     return 0
 ```
@@ -442,8 +443,8 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
-    s Set<i32> = Set::create()
+    m Map<i32, i32> = Map::new()
+    s Set<i32> = Set::new()
     i i32 = 0
     while i < 60:
         m.put(i, i)
@@ -484,7 +485,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     n i32 = 300
     i i32 = 0
     while i < n:
@@ -519,13 +520,13 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     i i32 = 0
     while i < 250:
         m.put(i, i)
         i += 1
     expect i32 = 0
-    while not m.is_empty():
+    while not m.isEmpty():
         if not m.contains(expect):
             return 1
         if not m.remove(expect):
@@ -547,13 +548,13 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     i i32 = 0
     while i < 250:
         m.put(i, i)
         i += 1
     expect i32 = 249
-    while not m.is_empty():
+    while not m.isEmpty():
         if not m.contains(expect):
             return 1
         if not m.remove(expect):
@@ -575,7 +576,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     round i32 = 0
     while round < 40:
         k i32 = 0
@@ -602,7 +603,7 @@ fn main() i32:
             k += 1
         round += 1
     m.clear()
-    if not m.is_empty():
+    if not m.isEmpty():
         return 4
     io::out("ok\n")
     return 0
@@ -627,7 +628,7 @@ fn brev(x i32) i32:
     return r
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     i i32 = 0
     while i < 256:
         k i32 = brev(i)
@@ -669,22 +670,22 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<String, String> = Map::create()
-    m.put(String::create("one"), String::create("alpha"))
-    m.put(String::create("two"), String::create("beta"))
-    m.put(String::create("three"), String::create("gamma"))
-    m.put(String::create("two"), String::create("BETA"))
+    m Map<String, String> = Map::new()
+    m.put(String::new("one"), String::new("alpha"))
+    m.put(String::new("two"), String::new("beta"))
+    m.put(String::new("three"), String::new("gamma"))
+    m.put(String::new("two"), String::new("BETA"))
 
-    match m.get(String::create("two")):
+    match m.get(String::new("two")):
         case some(v):
-            if v != String::create("BETA"):
+            if v != String::new("BETA"):
                 return 1
         case none():
             return 2
 
-    if not m.remove(String::create("one")):
+    if not m.remove(String::new("one")):
         return 3
-    if m.contains(String::create("one")):
+    if m.contains(String::new("one")):
         return 4
     if m.size() != 2:
         return 5
@@ -702,7 +703,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     truth Array<i32>
     i i32 = 0
     while i < 300:
@@ -764,7 +765,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    s Set<i32> = Set::create()
+    s Set<i32> = Set::new()
     flag Array<bool>
     i i32 = 0
     while i < 120:
@@ -809,7 +810,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
+    m Map<i32, i32> = Map::new()
     i i32 = 1
     while i <= 127:
         m.put(i, i)
@@ -835,7 +836,7 @@ fn main() i32:
             return 2
         j += 1
 
-    if not m.is_empty():
+    if not m.isEmpty():
         return 3
     io::out("ok\n")
     return 0
@@ -851,8 +852,8 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    m Map<i32, i32> = Map::create()
-    s Set<i32> = Set::create()
+    m Map<i32, i32> = Map::new()
+    s Set<i32> = Set::new()
     seed u32 = 99
     n i32 = 0
     while n < 1800:
@@ -919,6 +920,46 @@ fn main() i32:
             io::out($"{name.chars()} {ages.size()}\n")
         case none():
             io::out("missing\n")
+    return 0
+```
+
+---
+
+## 027 — map: assignment copies independently
+
+```ura
+// stdout: 2 36
+// stdout: 3 1
+// stdout: 3
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    src Map<String, i32> = Map::new()
+    src.put("ada", 36)
+    src.put("grace", 45)
+
+    dst Map<String, i32> = src
+    src.put("ada", 1)
+    src.put("hopper", 3)
+
+    n i32 = 0
+    match dst.get("ada"):
+        case some(v):
+            n = v
+        case none():
+            return 1
+    io::out($"{dst.size()} {n}\n")
+
+    match src.get("ada"):
+        case some(v):
+            n = v
+        case none():
+            return 2
+    io::out($"{src.size()} {n}\n")
+
+    dst = src
+    io::out($"{dst.size()}\n")
     return 0
 ```
 

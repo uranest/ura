@@ -1446,7 +1446,7 @@ aborting due to 1 error
 error: unknown module or type 'Nope'
 at test.ura:5:16
   |
-5 |     io::out($"{Nope::create()}\n")
+5 |     io::out($"{Nope::new()}\n")
   |                ^^^^
 help: declare it first, like: mod Nope:
 aborting due to 1 error

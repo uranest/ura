@@ -59,9 +59,9 @@
 - 055 — assert: the message must be a string
 - 056 — pack: `...args` holds mixed extras as `Any`
 - 057 — pack: a Ura fn with bare `...` is rejected
-- 058 — io: debug info warn and error print a tag
-- 059 — io: fatal prints and exits 1
-- 060 — io: fatal can take an exit code
+- 058 — io: out and err write to the two streams
+- 059 — io: err then exit 1
+- 060 — io: exit can take a status code
 
 ---
 
@@ -1096,9 +1096,11 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    name String = io::readline("name? ")
+    io::out("name? ")
+    name String = io::readline()
     io::out($"hello {name}\n")
-    age String = io::readline("age? ")
+    io::out("age? ")
+    age String = io::readline()
     io::out($"you said {age}\n")
     return 0
 ```
@@ -1114,10 +1116,11 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    name String = io::readline("name? ")
+    io::out("name? ")
+    name String = io::readline()
     io::out($"hello {name}\n")
     io::err("this goes to stderr\n")
-    io::out($"3 letters? no, {name.len()}\n")
+    io::out($"3 letters? no, {name.size()}\n")
     return 0
 ```
 
@@ -1225,44 +1228,43 @@ fn main() i32:
 
 ---
 
-## 058 — io: debug info warn and error print a tag
+## 058 — io: out and err write to the two streams
 
 ```ura
 // stdout: ok
 // expect: 0
 use "@/core"
 fn main() i32:
-    io::debug("lex")
-    io::info("ready")
-    io::warn("slow")
-    io::error("skip")
+    io::err("skip\n")
     io::out("ok\n")
     return 0
 ```
 
 ---
 
-## 059 — io: fatal prints and exits 1
+## 059 — io: err then exit 1
 
 ```ura
 // leaks: ok
 // expect: 1
 use "@/core"
 fn main() i32:
-    io::fatal("no file")
+    io::err("no file\n")
+    exit(1)
     return 0
 ```
 
 ---
 
-## 060 — io: fatal can take an exit code
+## 060 — io: exit can take a status code
 
 ```ura
 // leaks: ok
 // expect: 2
 use "@/core"
 fn main() i32:
-    io::fatal("no file", 2)
+    io::err("no file\n")
+    exit(2)
     return 0
 ```
 
