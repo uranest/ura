@@ -510,15 +510,19 @@ use "@/core"
 use "@/http"
 
 fn main() i32:
-    app Http
-    app.get("/", req &Request) Response:
-        return Response::status(HttpStatus::ok).html("<h1>ura</h1>")
-    app.get("/health", req &Request) Response:
-        return Response::status(HttpStatus::ok).text("ok")
+    app Http = Http::new()
+    app.get("/", req &Http::Request) Http::Response:
+        return Http::Response::status(Http::Status::ok).html("<h1>ura</h1>")
+    app.get("/health", req &Http::Request) Http::Response:
+        return Http::Response::status(Http::Status::ok).text("ok")
     match app.listen(8080):
         case fail(e):
             io::err(e.chars())
             return 1
+        case pending():
+            return 1
+        case ok():
+            return 0
     return 0
 ```
 
@@ -615,7 +619,7 @@ Reusable libraries stay in [uranest](https://github.com/uranest). Apps, games, d
 | [http](https://github.com/uranest/http) | listen, route, respond |
 | [db](https://github.com/uranest/db) | query builder |
 | [sqlite](https://github.com/uranest/sqlite) | SQLite driver |
-| [Quill](https://github.com/uranest/vscode) | editor extension for VS Code and Cursor |
+| [ura-extension](https://github.com/uranest/vscode) | editor extension for VS Code and Cursor |
 
 Demos and sample apps: [mohammedhrima](https://github.com/mohammedhrima) — donut, raytracer, chatroom, booking, calc, and the games.
 

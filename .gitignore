@@ -42,9 +42,11 @@ compile_flags.txt
 src/c/main.ast
 # Ura rewrite and llvm binding build output
 src/ura/main
+src/ura/urac
 src/ura/*.ll
 src/ura/tests/*
 !src/ura/tests/*.ura
 /ura.lock
+src/test
 
 

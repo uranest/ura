@@ -515,13 +515,25 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't assign to a value
-at test.ura:5:5
+error: undeclared variable 'a'
+at test.ura:5:9
   |
 5 |     1 = a
-  |     ^
+  |         ^
+help: declare it first, like: a i32 = 0
+error: can't assign to a value
+at test.ura:4:11
+  |
+4 |     a i32 = 1
+  |           ^
 help: assign to a variable, an attribute or an item
-aborting due to 1 error
+error: undeclared variable 'a'
+at test.ura:6:12
+  |
+6 |     return a
+  |            ^
+help: declare it first, like: a i32 = 0
+aborting due to 3 errors
 ```
 ```status
 1

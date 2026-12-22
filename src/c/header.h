@@ -292,6 +292,7 @@ enum Flag {
     TOKEN_PUB = 1 << 8,
     TOKEN_INHERITED = 1 << 9,
     TOKEN_MOD = 1 << 10,
+    TOKEN_UNPACK = 1 << 11,
 
     UCG_SET = 1 << 0,
     UCG_UINT = 1 << 1,
@@ -628,6 +629,7 @@ Node *find_scope(Type type);
 Node *find_slot_set(Node *type, Node **index, Node **value);
 Node *find_template(char *name);
 Node *fn_type_of(Node *fn);
+Node *intern_unnamed(Node *decl);
 Node *new_addr(Node *arg);
 Node *new_any(Node *value);
 Node *new_call(Token *token, Node *fn);
@@ -655,6 +657,7 @@ Node *parse_struct_value(Node *node);
 Node *parse_type(void);
 Node *parse_type_alias(Node *node);
 Node *parse_type_first(void);
+Node *parse_unnamed_type(void);
 Node *slot_index(Node *index, Node *want);
 Node *type_owner(Node *type);
 Node *widen(Node *value, Node *type);
@@ -709,6 +712,7 @@ bool is_open_template(Node *type);
 bool is_operator(Token *token);
 bool is_overridden(Node *scope, int at);
 bool is_parent(Node *type, Node *found);
+bool is_unpack(Node *node);
 bool leaves(Node *node);
 bool llvm_is_float(Value value);
 bool macro_cond(Node *cond);
@@ -752,10 +756,12 @@ char *realpath2(char *path);
 char *relative_path(ucgFile *file);
 char *shell_line(char *cmd);
 char *to_string(Type type);
+char *type_sig(Node *type);
 char *ucg_find_lib(char *name);
 char *ucg_find_lib_in(char *dir, char *name);
 char *ucg_find_lib_path(char *spec, char *name);
 char *ucg_text(void);
+char *unnamed_sig(Node *decl);
 char *ura_cache_dep_version(char *dep);
 char *ura_compile_path(char *path);
 char *ura_dep_version(char *pkg_dir, char *dep);
@@ -769,6 +775,7 @@ int capture_from(Node **list, Node *fn);
 int find_dots(int at);
 int find_struct(char *name);
 int find_type_at(void);
+int find_type_from(int start);
 int host_end(int at);
 int host_index(Token *host);
 int instance_end(int start);
@@ -797,6 +804,7 @@ void analyze_operator(Node *node);
 void analyze_scope(Node *node);
 void analyze_spec_value(Node *node, Node *spec);
 void analyze_type(Node *type);
+void analyze_unpack(Node *node);
 void arena_free();
 void arena_reserve(size_t size);
 void codegen_body(Node *node, int start);

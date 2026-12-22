@@ -1,0 +1,126 @@
+fn llvmCast(at &Ucg):
+    if at.value == "Any":
+        self.llvmAnyCast(at)
+        return
+    value LLVMValue = asValue(self.llvmValueOf(at.left()))
+    want &Ucg = match at.to_type():
+                case none():    return
+                case some(got): got
+    ty LLVMType = asType(self.llvmTypeOf(want))
+    if self.llvm.kind(self.llvm.type(value)) == 12:
+        at.elem = self.llvm.cast(value, ty).raw
+        return
+    fromFloat bool = self.llvmIsFloat(value.raw)
+    toFloat bool = want.type == Type::FLOAT
+    bits i32 = 0
+    if not fromFloat:
+        bits = self.llvm.bits(self.llvm.type(value)) as i32
+    fromUint bool = bits == 1 or at.isUint()
+    toBool bool = want.bits == 1
+    if toBool:
+        toBool = bits != 1
+    if toBool:
+        if fromFloat:
+            zero LLVMValue = self.llvm.zero(self.llvm.type(value))
+            at.elem = self.llvm.fcmp(14, value, zero).raw
+            return
+        zero LLVMValue = self.llvm.zero(self.llvm.type(value))
+        at.elem = self.llvm.icmp(33, value, zero).raw
+        return
+    if fromFloat:
+        if toFloat:
+            at.elem = self.llvm.fp(value, ty).raw
+            return
+        op i32 = 34
+        if want.isUint():
+            op = 33
+        at.elem = self.llvm.cast(op, value, ty).raw
+        return
+    if toFloat:
+        op i32 = 36
+        if fromUint:
+            op = 35
+        at.elem = self.llvm.cast(op, value, ty).raw
+        return
+    signed bool = True
+    if fromUint:
+        signed = False
+    at.elem = self.llvm.cast(value, ty, signed).raw
+
+fn llvmFormat(at &Ucg):
+    i32Ty LLVMType = self.llvm.int(32)
+    i64Ty LLVMType = self.llvm.int(64)
+    text LLVMType = self.llvm.ptr(self.llvm.int(8))
+    params Array<LLVMType>
+    params.push(text)
+    params.push(i64Ty)
+    params.push(text)
+    printType LLVMType = self.llvm.func(i32Ty, params, True)
+    allocParams Array<LLVMType>
+    allocParams.push(i64Ty)
+    allocType LLVMType = self.llvm.func(text, allocParams, False)
+    printFn i8[] = self.llvmExtern("snprintf", printType.raw)
+    allocFn i8[] = self.llvmExtern("malloc", allocType.raw)
+    args Array<i8[]>
+    args.push(self.llvm.zero(text).raw)
+    args.push(self.llvm.int(i64Ty, 0).raw)
+    args.push(self.llvm.text(at.value).raw)
+    for i in Range::new(0, at.args.size):
+        value LLVMValue = asValue(self.llvmValueOf(at.args[i]))
+        if self.llvm.type(value).raw == self.llvm.int(1).raw:
+            yes LLVMValue = self.llvm.text("True")
+            no LLVMValue = self.llvm.text("False")
+            value = self.llvm.pick(value, yes, no)
+        args.push(value.raw)
+    size LLVMValue = asValue(self.llvmCall(printType.raw, printFn, args))
+    size = self.llvm.add(size, self.llvm.int(i32Ty, 1))
+    args[1] = self.llvm.sext(size, i64Ty).raw
+    one Array<i8[]>
+    one.push(args[1])
+    args[0] = self.llvmCall(allocType.raw, allocFn, one)
+    self.llvmCall(printType.raw, printFn, args)
+    at.elem = args[0]
+
+fn llvmFree(at &Ucg):
+    text LLVMType = self.llvm.ptr(self.llvm.int(8))
+    params Array<LLVMType>
+    params.push(text)
+    ty LLVMType = self.llvm.func(self.llvm.voidType(), params, False)
+    value i8[] = self.llvmValueOf(at.left())
+    args Array<i8[]>
+    args.push(value)
+    self.llvmCall(ty.raw, self.llvmExtern("free", ty.raw), args)
+
+fn llvmAssert(at &Ucg):
+    fnAt LLVMValue = self.llvm.parent()
+    ok LLVMBlock = self.llvm.block(fnAt, "assert.ok")
+    bad LLVMBlock = self.llvm.block(fnAt, "assert.bad")
+    self.llvm.br(asValue(self.llvmValueOf(at.left())), ok, bad)
+    self.llvm.at(bad)
+    i32Ty LLVMType = self.llvm.int(32)
+    text LLVMType = self.llvm.ptr(self.llvm.int(8))
+    params Array<LLVMType>
+    params.push(i32Ty)
+    params.push(text)
+    printType LLVMType = self.llvm.func(i32Ty, params, True)
+    printFn i8[] = self.llvmExtern("dprintf", printType.raw)
+    file LLVMValue = self.llvm.text(self.path)
+    line LLVMValue = self.llvm.int(i32Ty, 0)
+    form String = "%s:%d: assertion failed\n"
+    if at.value.size > 0:
+        form = "%s:%d: assertion failed: %s\n"
+    fmtVal LLVMValue = self.llvm.text(form)
+    args Array<i8[]>
+    args.push(self.llvm.int(i32Ty, 2).raw)
+    args.push(fmtVal.raw)
+    args.push(file.raw)
+    args.push(line.raw)
+    if at.value.size > 0:
+        args.push(self.llvm.text(at.value).raw)
+    self.llvmCall(printType.raw, printFn, args)
+    noneTypes Array<LLVMType>
+    abortType LLVMType = self.llvm.func(self.llvm.voidType(), noneTypes, False)
+    none Array<i8[]>
+    self.llvmCall(abortType.raw, self.llvmExtern("abort", abortType.raw), none)
+    self.llvm.stop()
+    self.llvm.at(ok)

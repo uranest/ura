@@ -1,0 +1,541 @@
+fn convertArgs(node &Node):
+    fnGot Maybe<&Node> = node.declared()
+    hasFn bool = match fnGot:
+                 case some(_): True
+                 case none():  False
+    if not hasFn:
+        return
+    fnAt &Node = node
+    match fnGot:
+        case some(got): fnAt = &got
+        case none():
+    fixed i32 = fnAt.params.size
+    if fnAt.token.isPack():
+        if fixed > 0:
+            fixed -= 1
+    for i in Range::new(0, node.children.size):
+        arg &Node = node.children[i]
+        isExtra bool = i >= fnAt.params.size
+        isC bool = fnAt.token.isVarg()
+        if isC:
+            isC = isExtra
+        if isC:
+            typeAt Maybe<&Node> = arg.value_type
+            hasType bool = match typeAt:
+                           case some(_): True
+                           case none():  False
+            if hasType:
+                typeLive &Node = arg
+                match typeAt:
+                    case some(got): typeLive = &got
+                    case none():
+                isSmallInt bool = self.kindOf(typeLive) == Type::INT
+                if isSmallInt:
+                    isSmallInt = typeLive.token.bits < 32
+                isSmallFloat bool = self.kindOf(typeLive) == Type::FLOAT
+                if isSmallFloat:
+                    isSmallFloat = typeLive.token.bits < 64
+                if isSmallInt:
+                    self.setChild(node, i, self.newCast(arg, self.newType(Type::INT, 32, False)))
+                elif isSmallFloat:
+                    self.setChild(node, i, self.newCast(arg, self.newType(Type::FLOAT, 64, False)))
+            continue
+        if i >= fixed:
+            break
+        typeAt Maybe<&Node> = fnAt.params[i].data_type()
+        copied Maybe<&Node> = self.analyzeCopy(arg, typeAt, False)
+        arg = &node.children[i]
+        match copied:
+            case some(got): arg = &got
+            case none():
+        wantRef bool = match typeAt:
+                       case some(_): True
+                       case none():  False
+        if wantRef:
+            typeLive &Node = arg
+            match typeAt:
+                case some(got): typeLive = &got
+                case none():
+            wantRef = self.kindOf(typeLive) == Type::REF
+        isName bool = self.kindOf(arg) == Type::ID
+        if isName:
+            isName = match arg.declared():
+                     case some(_): True
+                     case none():  False
+        sameRef bool = wantRef and isName
+        if sameRef:
+            sameRef = self.hasRefType(arg)
+        if sameRef:
+            declAt &Node = arg
+            match arg.declared():
+                case some(got): declAt = &got
+                case none():
+            held Maybe<&Node> = declAt.value_type
+            sameRef = self.sameType(held, typeAt)
+        if sameRef:
+            declAt &Node = arg
+            match arg.declared():
+                case some(got): declAt = &got
+                case none():
+            arg.value_type = declAt.value_type
+        callRef bool = wantRef and self.returnsRef(arg)
+        if callRef:
+            declAt &Node = arg
+            match arg.declared():
+                case some(got): declAt = &got
+                case none():
+            callRef = self.sameType(declAt.ret_type(), typeAt)
+        if callRef:
+            declAt &Node = arg
+            match arg.declared():
+                case some(got): declAt = &got
+                case none():
+            arg.value_type = declAt.ret_type()
+        self.setLiteralType(arg, typeAt)
+        arg = &arg
+        match self.widen(arg, typeAt):
+            case some(got): arg = &got
+            case none():
+        if self.fitsChild(typeAt, arg.value_type, False):
+            typeLive &Node = arg
+            match typeAt:
+                case some(got): typeLive = &got
+                case none():
+            arg = self.newCast(arg, typeLive)
+        self.setChild(node, i, arg)
+    if fnAt.token.isPack():
+        list &Node = self.addNode(self.tokenOf(node))
+        list.token.type = Type::ARRAY_VALUE
+        want Maybe<&Node> = fnAt.params[fnAt.params.size - 1].data_type()
+        i i32 = fixed
+        while i < node.children.size:
+            any &Node = self.addNode(self.tokenOf(node.children[i]))
+            any.token.type = Type::ANY
+            any.left(node.children[i])
+            anyType &Node = self.newType(Type::STRUCT, 0, False)
+            anyType.token.name = "Any"
+            anyType.declared(self.findNamed(Type::STRUCT, "Any"))
+            any.value_type = Maybe<&Node>::some(anyType)
+            self.addChild(list, any)
+            i += 1
+        self.setLiteralType(list, want)
+        while node.children.size > fixed:
+            node.children.size -= 1
+        self.addChild(node, list)
+
+fn analyzeOperator(node &Node):
+    args Array<&Node>
+    leftGot Maybe<&Node> = node.left()
+    hasLeft bool = match leftGot:
+                   case some(_): True
+                   case none():  False
+    if hasLeft:
+        leftAt &Node = node
+        match leftGot:
+            case some(got): leftAt = &got
+            case none():
+        args.push(leftAt)
+    rightGot Maybe<&Node> = node.right()
+    hasRight bool = match rightGot:
+                    case some(_): True
+                    case none():  False
+    if hasRight:
+        rightAt &Node = node
+        match rightGot:
+            case some(got): rightAt = &got
+            case none():
+        args.push(rightAt)
+        hasRightType bool = match rightAt.value_type:
+                            case some(_): True
+                            case none():  False
+        if not hasRightType:
+            return
+    if not hasLeft:
+        return
+    if not hasRight:
+        return
+    fnGot Maybe<&Node> = self.findFn(Maybe<&Node>::none(), node.token.type, "", args, 2)
+    hasFn bool = match fnGot:
+                 case some(_): True
+                 case none():  False
+    if not hasFn:
+        self.fail(self.tokenOf(node), "no operator for these types", "")
+        return
+    fnAt &Node = node
+    match fnGot:
+        case some(got): fnAt = &got
+        case none():
+    node.token.type = Type::FN_CALL
+    node.token.name = fnAt.token.name
+    node.right(Maybe<&Node>::none())
+    node.declared(fnAt)
+    for i in Range::new(0, 2):
+        arg &Node = args[i]
+        typeAt Maybe<&Node> = fnAt.params[i].data_type()
+        isRef bool = match typeAt:
+                     case some(_): True
+                     case none():  False
+        if isRef:
+            typeLive &Node = arg
+            match typeAt:
+                case some(got): typeLive = &got
+                case none():
+            isRef = self.kindOf(typeLive) == Type::REF
+        takesRef bool = isRef
+        if takesRef:
+            takesRef = match arg.value_type:
+                       case some(_): True
+                       case none():  False
+        if takesRef:
+            takesRef = self.kindOf(arg.value_type) != Type::REF
+        if takesRef:
+            arg = self.newAddr(arg)
+        self.addChild(node, arg)
+    self.convertArgs(node)
+    node.value_type = fnAt.ret_type()
+
+fn analyzeOperands(node &Node) bool:
+    self.analyzeNode(node.left())
+    self.analyzeNode(node.right())
+    leftGot Maybe<&Node> = node.left()
+    rightGot Maybe<&Node> = node.right()
+    hasLeft bool = match leftGot:
+                   case some(_): True
+                   case none():  False
+    hasRight bool = match rightGot:
+                    case some(_): True
+                    case none():  False
+    if not hasLeft:
+        return False
+    if not hasRight:
+        return False
+    leftAt &Node = node
+    match leftGot:
+        case some(got): leftAt = &got
+        case none():
+    rightAt &Node = node
+    match rightGot:
+        case some(got): rightAt = &got
+        case none():
+    typeAt Maybe<&Node> = leftAt.value_type
+    hasType bool = match typeAt:
+                   case some(_): True
+                   case none():  False
+    if hasType:
+        typeLive &Node = leftAt
+        match typeAt:
+            case some(got): typeLive = &got
+            case none():
+        if self.kindOf(typeLive) == Type::STRUCT:
+            self.analyzeOperator(node)
+            return False
+    ltype Maybe<&Node> = leftAt.value_type
+    rtype Maybe<&Node> = rightAt.value_type
+    isPair bool = self.fitsLiteral(leftAt, rtype)
+    if isPair:
+        isPair = self.fitsLiteral(rightAt, ltype)
+    if isPair:
+        hasL bool = match ltype:
+                    case some(_): True
+                    case none():  False
+        hasR bool = match rtype:
+                    case some(_): True
+                    case none():  False
+        if hasL:
+            if hasR:
+                lLive &Node = leftAt
+                match ltype:
+                    case some(got): lLive = &got
+                    case none():
+                rLive &Node = rightAt
+                match rtype:
+                    case some(got): rLive = &got
+                    case none():
+                if lLive.token.bits < rLive.token.bits:
+                    self.setLiteralType(leftAt, rtype)
+    self.setLiteralType(rightAt, leftAt.value_type)
+    self.setLiteralType(leftAt, rightAt.value_type)
+    node.left(self.widen(leftAt, rightAt.value_type))
+    node.right(self.widen(rightAt, leftAt.value_type))
+    leftGot = node.left()
+    rightGot = node.right()
+    leftAt = &node
+    match leftGot:
+        case some(got): leftAt = &got
+        case none():
+    rightAt = &node
+    match rightGot:
+        case some(got): rightAt = &got
+        case none():
+    ltype = leftAt.value_type
+    rtype = rightAt.value_type
+    if not self.sameType(ltype, rtype):
+        self.fail(self.tokenOf(node), $"can't apply operator to '{self.typeSig(ltype)}' and '{self.typeSig(rtype)}'", "")
+        return False
+    return True
+
+fn analyzeCall(node &Node, scope Maybe<&Node>):
+    isMethod bool = node.token.isMethod()
+    if isMethod:
+        isMethod = node.children.size > 0
+    start i32 = 0
+    if isMethod:
+        start = 1
+        recv &Node = node.children[0]
+        isAddr bool = self.kindOf(recv) == Type::ADDR
+        if isAddr:
+            isAddr = match recv.left():
+                     case some(_): True
+                     case none():  False
+        if isAddr:
+            self.analyzeNode(recv.left())
+        cond bool = isAddr
+        if cond:
+            leftAt &Node = recv
+            match recv.left():
+                case some(got): leftAt = &got
+                case none():
+            leftType Maybe<&Node> = leftAt.value_type
+            cond = match leftType:
+                   case some(_): True
+                   case none():  False
+            if cond:
+                cond = self.kindOf(leftType) == Type::REF
+        if cond:
+            leftAt &Node = recv
+            match recv.left():
+                case some(got): leftAt = &got
+                case none():
+            self.setChild(node, 0, leftAt)
+        isEnum bool = isAddr and not cond
+        if isEnum:
+            leftAt &Node = recv
+            match recv.left():
+                case some(got): leftAt = &got
+                case none():
+            leftType Maybe<&Node> = leftAt.value_type
+            isEnum = match leftType:
+                     case some(_): True
+                     case none():  False
+            if isEnum:
+                isEnum = self.kindOf(leftType) == Type::ENUM
+        if isEnum:
+            leftAt &Node = recv
+            match recv.left():
+                case some(got): leftAt = &got
+                case none():
+            self.setChild(node, 0, leftAt)
+        keepAddr bool = isAddr and not cond
+        if keepAddr:
+            keepAddr = not isEnum
+        if keepAddr:
+            leftAt &Node = recv
+            match recv.left():
+                case some(got): leftAt = &got
+                case none():
+            held Maybe<&Node> = leftAt.value_type
+            isRef bool = match held:
+                         case some(_): True
+                         case none():  False
+            if isRef:
+                isRef = self.kindOf(held) == Type::REF
+            if isRef:
+                recv.value_type = held
+            else:
+                ref &Node = self.newType(Type::REF, 0, False)
+                ref.data_type(held)
+                recv.value_type = Maybe<&Node>::some(ref)
+        if not isAddr:
+            self.analyzeNode(recv)
+    owner Maybe<&Node> = scope
+    hasOwner bool = match owner:
+                    case some(_): True
+                    case none():  False
+    if not hasOwner:
+        owner = self.findOwner(node)
+    name String = node.token.name
+    args Array<&Node>
+    for i in Range::new(0, node.children.size):
+        args.push(node.children[i])
+    fnAt Maybe<&Node> = Maybe<&Node>::none()
+    for i in Range::new(start, node.children.size):
+        arg &Node = node.children[i]
+        if self.kindOf(arg) != Type::FN_DEC:
+            continue
+        self.analyzeFn(arg)
+        self.analyzeNode(arg)
+        arg.value_type = Maybe<&Node>::some(self.fnTypeOf(arg))
+    fnVar Maybe<&Node> = Maybe<&Node>::none()
+    if not isMethod:
+        var Maybe<&Node> = self.findDeclare(name)
+        vt Maybe<&Node> = Maybe<&Node>::none()
+        hasVar bool = match var:
+                      case some(_): True
+                      case none():  False
+        if hasVar:
+            varAt &Node = node
+            match var:
+                case some(got): varAt = &got
+                case none():
+            vt = varAt.value_type
+        hasVt bool = match vt:
+                     case some(_): True
+                     case none():  False
+        if hasVt:
+            vtAt &Node = node
+            match vt:
+                case some(got): vtAt = &got
+                case none():
+            if self.kindOf(vtAt) == Type::REF:
+                vt = vtAt.data_type()
+        if hasVar:
+            hasVt = match vt:
+                    case some(_): True
+                    case none():  False
+            if hasVt:
+                vtAt &Node = node
+                match vt:
+                    case some(got): vtAt = &got
+                    case none():
+                if self.kindOf(vtAt) == Type::FN_TYPE:
+                    fnVar = var
+    hasFnVar bool = match fnVar:
+                    case some(_): True
+                    case none():  False
+    if hasFnVar:
+        fnVarAt &Node = node
+        match fnVar:
+            case some(got): fnVarAt = &got
+            case none():
+        vt Maybe<&Node> = fnVarAt.value_type
+        hasVt bool = match vt:
+                     case some(_): True
+                     case none():  False
+        if hasVt:
+            vtAt &Node = fnVarAt
+            match vt:
+                case some(got): vtAt = &got
+                case none():
+            if self.kindOf(vtAt) == Type::REF:
+                vt = vtAt.data_type()
+        vtAt &Node = fnVarAt
+        match vt:
+            case some(got): vtAt = &got
+            case none():
+        sig &Node = self.addNode(self.tokenOf(fnVarAt))
+        sig.token.type = Type::FN_DEC
+        sig.ret_type(vtAt.data_type())
+        for i in Range::new(0, vtAt.children.size):
+            param &Node = self.addNode(self.tokenOf(fnVarAt))
+            param.token.type = Type::PARAM
+            param.token.name = $"arg{i}"
+            param.data_type(vtAt.children[i])
+            param.value_type = param.data_type()
+            self.addParam(sig, param)
+        node.left(fnVar)
+        node.declared(sig)
+        fnAt = Maybe<&Node>::some(sig)
+    hasOwner = match owner:
+               case some(_): True
+               case none():  False
+    if hasOwner:
+        hasFn bool = match fnAt:
+                     case some(_): True
+                     case none():  False
+        if not hasFn:
+            ownerAt &Node = node
+            match owner:
+                case some(got): ownerAt = &got
+                case none():
+            fnAt = self.findFn(ownerAt, Type::NONE, name, args, args.size)
+    for i in Range::new(start, node.children.size):
+        if self.kindOf(node.children[i]) == Type::FN_DEC:
+            continue
+        hasFn bool = match fnAt:
+                     case some(_): True
+                     case none():  False
+        if hasFn:
+            fnLive &Node = node
+            match fnAt:
+                case some(got): fnLive = &got
+                case none():
+            isSlot bool = i < fnLive.params.size
+            isPack bool = fnLive.token.isPack()
+            if isPack:
+                isPack = i == fnLive.params.size - 1
+            if isSlot:
+                if not isPack:
+                    self.injectInstance(Maybe<&Node>::some(node.children[i]), fnLive.params[i].data_type())
+        self.analyzeNode(node.children[i])
+    hasOwner = match owner:
+               case some(_): True
+               case none():  False
+    if hasOwner:
+        hasFnVar = match fnVar:
+                   case some(_): True
+                   case none():  False
+        if not hasFnVar:
+            ownerAt &Node = node
+            match owner:
+                case some(got): ownerAt = &got
+                case none():
+            node.declared(self.findFn(ownerAt, Type::NONE, name, args, args.size))
+    ok bool = match owner:
+              case some(_): True
+              case none():  False
+    if ok:
+        ok = match node.declared():
+             case some(_): True
+             case none():  False
+    if not ok:
+        self.fail(self.tokenOf(node), $"unknown function '{name}'", "")
+        return
+    self.convertArgs(node)
+    fnLive &Node = node
+    match node.declared():
+        case some(got): fnLive = &got
+        case none():
+    node.value_type = fnLive.ret_type()
+    if self.returnsRef(node):
+        retAt Maybe<&Node> = node.value_type
+        hasRet bool = match retAt:
+                      case some(_): True
+                      case none():  False
+        if hasRet:
+            retLive &Node = node
+            match retAt:
+                case some(got): retLive = &got
+                case none():
+            node.value_type = retLive.data_type()
+
+fn analyzeCall(node &Node, scope &Node):
+    self.analyzeCall(node, Maybe<&Node>::some(scope))
+
+fn branchValue(branchGot Maybe<&Node>) Maybe<&Node>:
+    hasBranch bool = match branchGot:
+                     case some(_): True
+                     case none():  False
+    if not hasBranch:
+        return Maybe<&Node>::none()
+    branch &Node = match branchGot:
+                   case none():    return Maybe<&Node>::none()
+                   case some(got): got
+    last i32 = branch.children.size - 1
+    while True:
+        more bool = last >= 0
+        if more:
+            child &Node = branch.children[last]
+            more = self.kindOf(child) == Type::CLEAN
+            if more:
+                more = match child.declared():
+                       case some(_): True
+                       case none():  False
+        if not more:
+            break
+        last -= 1
+    if last < 0:
+        return Maybe<&Node>::none()
+    return Maybe<&Node>::some(branch.children[last])
+
+fn branchValue(branch &Node) Maybe<&Node>:
+    return self.branchValue(Maybe<&Node>::some(branch))

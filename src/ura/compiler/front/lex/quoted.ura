@@ -1,0 +1,131 @@
+fn tokenizeQuoted(s i32, e i32) i32:
+    quote char = self.ch(s)
+    isFormat bool = quote == '}' or (s > 0 and self.ch(s - 1) == '$')
+    if isFormat:
+        quote = '"'
+    e1 i32 = s + 1
+    closed bool = False
+
+    while e1 < e and self.ch(e1) != 0 as char and self.ch(e1) != '\n':
+        if e1 + 1 < e and self.ch(e1) == '\\':
+            e1 += 2
+            continue
+        if isFormat and self.ch(e1) == '{':
+            e1 += 1
+            closed = True
+            break
+        if self.ch(e1) != quote:
+            e1 += 1
+            continue
+
+        next i32 = e1 + 1
+        while next < e and cstd::isspace(charCode(self.ch(next))) != 0:
+            next += 1
+        isQuoteNext bool = next < e and self.ch(next) == '"'
+        isBelow bool = False
+        for k in Range::new(e1 + 1, next):
+            if self.ch(k) == '\n':
+                isBelow = True
+        joins bool = quote == '"' and isQuoteNext and isBelow
+        if not joins:
+            e1 += 1
+            closed = True
+            break
+        e1 = next + 1
+
+    if not closed:
+        stop i32 = e1
+        if stop <= s:
+            stop = self.src.size
+        self.error(s, stop, $"unterminated {quote}", $"close it with {quote} on the same line")
+
+    text String
+    if closed:
+        i i32 = s + 1
+        e2 i32 = e1 - 1
+        while i < e2:
+            if self.ch(i) == '"' and i + 1 < e2:
+                i += 1
+                while i < e2 and self.ch(i) != '"':
+                    i += 1
+                i += 1
+                continue
+            if self.ch(i) != '\\' or i + 1 == e2:
+                text.push(self.ch(i))
+                i += 1
+                continue
+            mapped Maybe<char> = escapeOf(self.ch(i + 1))
+            match mapped:
+                case some(letter): text.push(letter)
+                case none(): self.error(i, i + 2, $"unknown escape '\\{self.ch(i + 1)}'", "")
+            i += 2
+
+        if quote == '"':
+            at i32 = self.add(Type::STRING_VALUE, s, e1)
+            self.tokens[at].string(text)
+        else:
+            length i32 = 1
+            value i32 = self.byteOf(text, 0)
+            first i32 = value
+            if first >= 192:
+                length = 2
+                value = first % 32
+            if first >= 224:
+                length = 3
+                value = first % 16
+            if first >= 240:
+                length = 4
+                value = first % 8
+            k i32 = 1
+            while k < length and k < text.size:
+                value = value * 64 + (self.byteOf(text, k) % 64)
+                k += 1
+            if text.size > length:
+                self.error(s, e1, $"a character holds one letter, found '{text}'", $"use \"{text}\" for a string")
+            at i32 = self.add(Type::INT, s, e1)
+            self.tokens[at].num($"{value}")
+            self.tokens[at].bits(8)
+            if length > 1:
+                self.tokens[at].bits(21)
+            self.tokens[at].setFlag(Flag::TOKEN_CHAR, length == 1)
+
+    for k in Range::new(s, e1):
+        if self.ch(k) == '\n':
+            self.line += 1
+    return e1
+
+fn byteOf(text String, at i32) i32:
+    if at < 0:
+        return 0
+    if at >= text.size:
+        return 0
+    value i32 = text.data[at] as i32
+    if value < 0:
+        value += 256
+    return value
+
+// A format string is cut into pieces here, in the tokenizer:
+//
+//     $"x is {x}"
+//
+//     FORMAT ( STRING  ,  x  ,  STRING )
+fn tokenizeFormat(s i32, e i32) i32:
+    self.add(Type::FORMAT, s, s + 1)
+    self.add(Type::LPARENT, s, s + 1)
+    e1 i32 = self.tokenizeQuoted(s + 1, e)
+    while e1 > 0 and self.ch(e1 - 1) == '{':
+        close i32 = e1
+        while close < e and self.ch(close) != '}' and self.ch(close) != '\n':
+            close += 1
+        if self.ch(close) != '}':
+            self.error(e1 - 1, e1, "expected '}'", "close it on the same line, or write \\{ for a brace")
+            e1 = close
+            break
+        self.add(Type::COMA, e1 - 1, e1)
+        self.tokenizeRange(e1, close)
+        self.add(Type::COMA, close, close + 1)
+        e1 = self.tokenizeQuoted(close, e)
+    self.add(Type::RPARENT, e1 - 1, e1)
+    return e1
+
+// The same digits with `_`, spaces and joined newlines dropped.

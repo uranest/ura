@@ -1,0 +1,375 @@
+fn analyzeNodeAssign(at &Node, kind Type):
+    isAssign bool = includes(kind, Type::ASSIGN, Type::ADD_ASSIGN, Type::SUB_ASSIGN, Type::MUL_ASSIGN, Type::DIV_ASSIGN, Type::MOD_ASSIGN, Type::BAND_ASSIGN, Type::BOR_ASSIGN, Type::BXOR_ASSIGN, Type::LSHIFT_ASSIGN, Type::RSHIFT_ASSIGN)
+    if not isAssign:
+        return
+    self.analyzeNode(at.left())
+    leftAt &Node = match at.left():
+                   case none():    return
+                   case some(got): got
+    open bool = self.kindOf(leftAt) == Type::DECLARE
+    if open:
+        open = self.isOpenTemplate(leftAt.data_type())
+    if open:
+        self.analyzeNode(at.right())
+        rightAt &Node = match at.right():
+                        case none():    return
+                        case some(got): got
+        if not self.fillTemplateDecl(at.left(), rightAt.value_type):
+            return
+    else:
+        self.injectInstance(at.right(), leftAt.value_type)
+        self.analyzeNode(at.right())
+    want Maybe<&Node> = leftAt.value_type
+    self.keepRefValue(at.right(), want)
+    wantRef bool = match want:
+                   case some(_): True
+                   case none():  False
+    if wantRef:
+        wantAt &Node = at
+        match want:
+            case some(got): wantAt = &got
+            case none():
+        wantRef = self.kindOf(wantAt) == Type::REF
+    already bool = False
+    rightGot0 Maybe<&Node> = at.right()
+    hasRight0 bool = match rightGot0:
+                     case some(_): True
+                     case none():  False
+    if hasRight0:
+        rightAt0 &Node = at
+        match rightGot0:
+            case some(got): rightAt0 = &got
+            case none():
+        already = match rightAt0.value_type:
+                  case some(_): True
+                  case none():  False
+        if already:
+            already = self.kindOf(rightAt0.value_type) == Type::REF
+    condAddr bool = wantRef
+    if condAddr:
+        condAddr = self.returnsRef(at.right())
+    if condAddr:
+        condAddr = not already
+    if condAddr:
+        rightAddr &Node = at
+        match at.right():
+            case some(got): rightAddr = &got
+            case none():
+        at.right(self.newAddr(rightAddr))
+    isStruct bool = match want:
+                    case some(_): True
+                    case none():  False
+    if isStruct:
+        wantAt &Node = at
+        match want:
+            case some(got): wantAt = &got
+            case none():
+        isStruct = self.kindOf(wantAt) == Type::STRUCT
+    if isStruct:
+        if kind != Type::ASSIGN:
+            self.analyzeOperator(at)
+            return
+
+    isId bool = self.kindOf(leftAt) == Type::ID
+    if isId:
+        isId = match leftAt.declared():
+               case some(_): True
+               case none():  False
+    leftRef bool = isId and self.hasRefType(leftAt)
+    rightGot Maybe<&Node> = at.right()
+    rightRef bool = self.kindOf(rightGot) == Type::ADDR
+    if not rightRef:
+        hasRight bool = match rightGot:
+                        case some(_): True
+                        case none():  False
+        if hasRight:
+            rightAt &Node = at
+            match rightGot:
+                case some(got): rightAt = &got
+                case none():
+            rightRef = match rightAt.value_type:
+                       case some(_): True
+                       case none():  False
+            if rightRef:
+                rightRef = self.kindOf(rightAt.value_type) == Type::REF
+            if not rightRef:
+                rightRef = self.returnsRef(rightAt)
+    rebind bool = kind == Type::ASSIGN and leftRef and rightRef
+    if rebind:
+        at.token.setFlag(Flag::TOKEN_REBIND, True)
+        declAt &Node = leftAt
+        match leftAt.declared():
+            case some(got): declAt = &got
+            case none():
+        want = declAt.value_type
+        rightAt &Node = at
+        match at.right():
+            case some(got): rightAt = &got
+            case none():
+        rightAt.value_type = want
+    if kind == Type::ASSIGN:
+        if not rebind:
+            at.right(self.analyzeCopy(at.right(), want, False))
+    self.setLiteralType(at.right(), want)
+    at.right(self.widen(at.right(), want))
+    leftAt = &at
+    match at.left():
+        case some(got): leftAt = &got
+        case none():
+    at.value_type = leftAt.value_type
+
+fn analyzeNodeIf(at &Node, kind Type):
+    if not includes(kind, Type::IF, Type::ELIF, Type::ELSE, Type::LOOP):
+        return
+    hasCond bool = match at.cond():
+                   case some(_): True
+                   case none():  False
+    if hasCond:
+        self.analyzeNode(at.cond())
+    self.enterScope(at)
+    for i in Range::new(0, at.children.size):
+        self.analyzeNode(at.children[i])
+    self.exitScope()
+    hasNext bool = match at.next():
+                   case some(_): True
+                   case none():  False
+    if hasNext:
+        self.analyzeNode(at.next())
+    if kind != Type::IF:
+        return
+    if not at.token.isValue():
+        return
+    first Maybe<&Node> = self.branchValue(at)
+    hasFirst bool = match first:
+                    case some(_): True
+                    case none():  False
+    if hasFirst:
+        firstAt &Node = at
+        match first:
+            case some(got): firstAt = &got
+            case none():
+        at.value_type = firstAt.value_type
+    branch Maybe<&Node> = Maybe<&Node>::some(at)
+    while True:
+        hasBranch bool = match branch:
+                         case some(_): True
+                         case none():  False
+        if not hasBranch:
+            break
+        branchAt &Node = at
+        match branch:
+            case some(got): branchAt = &got
+            case none():
+        self.copyBranchValue(branchAt, at.value_type)
+        branch = branchAt.next()
+
+fn analyzeNodeFor(at &Node, kind Type):
+    if kind != Type::FOR:
+        return
+    self.analyzeNode(at.left())
+    iter &Node = match at.left():
+                 case none():    return
+                 case some(got): got
+    item &Node = at.children[0]
+    args Array<&Node>
+    args.push(iter)
+    inn Maybe<&Node> = Maybe<&Node>::none()
+    hasIterType bool = match iter.value_type:
+                       case some(_): True
+                       case none():  False
+    if hasIterType:
+        inn = self.findFn(Maybe<&Node>::none(), Type::IN, "", args, 1)
+    item.data_type(self.newType(Type::INT, 32, False))
+    hasInn bool = match inn:
+                  case some(_): True
+                  case none():  False
+    if hasInn:
+        innAt &Node = at
+        match inn:
+            case some(got): innAt = &got
+            case none():
+        at.left(self.newAddr(iter))
+        at.declared(inn)
+        p Maybe<&Node> = innAt.params[2].data_type()
+        hasP bool = match p:
+                    case some(_): True
+                    case none():  False
+        if hasP:
+            pAt &Node = at
+            match p:
+                case some(got): pAt = &got
+                case none():
+            item.data_type(pAt.data_type())
+    self.enterScope(at)
+    for i in Range::new(0, at.children.size):
+        self.analyzeNode(at.children[i])
+    self.exitScope()
+
+fn analyzeNodeMatch(at &Node, kind Type):
+    if kind != Type::MATCH:
+        return
+    self.analyzeNode(at.left())
+    leftAt &Node = match at.left():
+                   case none():    return
+                   case some(got): got
+    subject Maybe<&Node> = leftAt.value_type
+    isSpec bool = match subject:
+                  case some(_): True
+                  case none():  False
+    if isSpec:
+        subjectAt &Node = at
+        match subject:
+            case some(got): subjectAt = &got
+            case none():
+        isSpec = self.kindOf(subjectAt) == Type::SPEC
+    self.enterScope(at)
+    for p in Range::new(0, at.children.size):
+        branch &Node = at.children[p]
+        if isSpec:
+            subjectAt &Node = at
+            match subject:
+                case some(got): subjectAt = &got
+                case none():
+            self.analyzeMatchSpec(branch, subjectAt.declared())
+        if not isSpec:
+            for j in Range::new(0, branch.params.size):
+                value &Node = branch.params[j]
+                self.analyzeNode(value)
+                self.setLiteralType(value, subject)
+                widened Maybe<&Node> = self.widen(value, subject)
+                widenedAt &Node = value
+                match widened:
+                    case some(got): widenedAt = &got
+                    case none():
+                self.setParam(branch, j, widenedAt)
+        self.enterScope(branch)
+        for i in Range::new(0, branch.children.size):
+            self.analyzeNode(branch.children[i])
+        self.exitScope()
+    self.exitScope()
+    if not at.token.isValue():
+        return
+    for p in Range::new(0, at.children.size):
+        got Maybe<&Node> = self.branchValue(at.children[p])
+        gone bool = match got:
+                    case some(_): True
+                    case none():  False
+        if gone:
+            gotAt &Node = at
+            match got:
+                case some(item): gotAt = &item
+                case none():
+            gk Type = self.kindOf(gotAt)
+            gone = includes(gk, Type::RETURN, Type::BRK, Type::CNT, Type::DECLARE)
+            if not gone:
+                gone = self.leaves(got)
+        take bool = match got:
+                    case some(_): True
+                    case none():  False
+        if take:
+            gotAt &Node = at
+            match got:
+                case some(item): gotAt = &item
+                case none():
+            take = match gotAt.value_type:
+                   case some(_): True
+                   case none():  False
+        if take:
+            take = not gone
+        if take:
+            gotAt &Node = at
+            match got:
+                case some(item): gotAt = &item
+                case none():
+            at.value_type = gotAt.value_type
+            break
+    hasValueType bool = match at.value_type:
+                        case some(_): True
+                        case none():  False
+    if not hasValueType:
+        return
+    for p in Range::new(0, at.children.size):
+        self.copyBranchValue(at.children[p], at.value_type)
+
+fn copyBranchValue(branchGot Maybe<&Node>, wantGot Maybe<&Node>):
+    branch &Node = match branchGot:
+                   case none():    return
+                   case some(got): got
+    hasWant bool = match wantGot:
+                   case some(_): True
+                   case none():  False
+    if not hasWant:
+        return
+    got Maybe<&Node> = self.branchValue(branch)
+    gone bool = match got:
+                case some(_): True
+                case none():  False
+    if gone:
+        gotAt &Node = branch
+        match got:
+            case some(item): gotAt = &item
+            case none():
+        gk Type = self.kindOf(gotAt)
+        gone = includes(gk, Type::RETURN, Type::BRK, Type::CNT, Type::DECLARE)
+        if not gone:
+            gone = self.leaves(got)
+    take bool = match got:
+                case some(_): True
+                case none():  False
+    if take:
+        gotAt &Node = branch
+        match got:
+            case some(item): gotAt = &item
+            case none():
+        take = match gotAt.value_type:
+               case some(_): True
+               case none():  False
+    if take:
+        take = not gone
+    if not take:
+        return
+    gotAt &Node = branch
+    match got:
+        case some(item): gotAt = &item
+        case none():
+    copied Maybe<&Node> = self.analyzeCopy(got, wantGot, False)
+    copiedAt &Node = gotAt
+    match copied:
+        case some(item): copiedAt = &item
+        case none():
+    if copiedAt == gotAt:
+        return
+    for j in Range::new(0, branch.children.size):
+        child &Node = branch.children[j]
+        if child == gotAt:
+            self.setChild(branch, j, copiedAt)
+
+fn copyBranchValue(branch &Node, want Maybe<&Node>):
+    self.copyBranchValue(Maybe<&Node>::some(branch), want)
+
+fn analyzeNodeBrk(at &Node, kind Type):
+    if not includes(kind, Type::BRK, Type::CNT):
+        return
+    i i32 = self.scopeStack.size - 1
+    while True:
+        more bool = i >= 0
+        if more:
+            more = match at.declared():
+                   case none():  True
+                   case some(_): False
+        if not more:
+            break
+        scope &Node = self.scopeStack[i]
+        sk Type = self.kindOf(scope)
+        isMatch bool = sk == Type::MATCH
+        if isMatch:
+            isMatch = kind == Type::BRK
+        isLoop bool = includes(sk, Type::LOOP, Type::FOR) or isMatch
+        if isLoop:
+            at.declared(scope)
+        i -= 1
+
+fn analyzeNodeFnCall(at &Node, kind Type):
+    if kind != Type::FN_CALL:
+        return
+    self.analyzeCall(at, Maybe<&Node>::none())

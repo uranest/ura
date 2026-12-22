@@ -1,0 +1,146 @@
+fn slurpFile(path String) Maybe<String>:
+    file File = match File::open(path):
+                case fail(_):   return Maybe::none()
+                case pending(): return Maybe::none()
+                case ok(got):   got
+    text String = match file.readfull():
+                  case fail(_):
+                      file.close()
+                      return Maybe::none()
+                  case pending():
+                      file.close()
+                      return Maybe::none()
+                  case ok(raw): raw
+    file.close()
+    return Maybe::some(text)
+
+fn findAt(srcAt String, folder String) String:
+    dir String = srcAt
+    while True:
+        path String = fs::join(fs::join(dir, "@"), $"{folder}/_.ura")
+        if fs::exists(path):
+            return path
+        path = fs::join(fs::join(dir, "@"), $"{folder}.ura")
+        if fs::exists(path):
+            return path
+        up String = fs::dirName(dir)
+        if up == dir:
+            return ""
+        dir = up
+    return ""
+
+fn resolveUse(fromFile String, name String) String:
+    dir String = fs::dirName(fromFile)
+    path String = fs::join(dir, $"{name}.ura")
+    if fs::exists(path):
+        return path
+    path = fs::join(dir, $"{name}/_.ura")
+    if fs::exists(path):
+        return path
+    if not name.startsWith("@/"):
+        return ""
+    folder String = name.substr(2, name.size - 2)
+    local String = self.findAt(dir, folder)
+    if local.size > 0:
+        return local
+    home String = env::home()
+    path = fs::join(home, $".ura/deps/{folder}/_.ura")
+    if fs::exists(path):
+        return path
+    path = fs::join(home, $".ura/deps/{folder}/{folder}.ura")
+    if fs::exists(path):
+        return path
+    return ""
+
+fn alreadyLoaded(path String) bool: return self.loaded.contains(path)
+
+fn loadFile(path String) bool:
+    real String = fs::real(path)
+    if self.alreadyLoaded(real):
+        return True
+
+    src Maybe<String> = self.slurpFile(real)
+    text String = match src:
+                  case some(got): got
+                  case none():
+                      self.failText($"can't open {real}")
+                      self.errors[self.errors.size - 1].help = "check the path"
+                      return False
+
+    self.loaded.add(real)
+    file &ucgFile = heapFile()
+    file = { path: real, buff: text, len: text.size }
+    if self.sourceFile.path.size == 0:
+        self.sourceFile.path = real
+        self.sourceFile.buff = text
+        self.sourceFile.len = text.size
+
+    lexer Lexer = tokenizeFile(text, real)
+    for i in Range::new(0, lexer.errors.size):
+        item UcgError = lexer.errors[i]
+        item.file = file
+        self.errors.push(item)
+    if lexer.failed:
+        self.failed = True
+
+    for i in Range::new(0, lexer.tokens.size):
+        if lexer.tokens[i].type == Type::LAST:
+            continue
+        lexer.tokens[i].file = file
+        self.tokens.push(lexer.tokens[i])
+    return True
+
+fn pasteUses():
+    i i32 = 0
+    while i < self.tokens.size:
+        isUse bool = self.tokens[i].type == Type::USE
+        isPath bool = False
+        if i + 1 < self.tokens.size:
+            if isUse:
+                isPath = self.tokens[i + 1].type == Type::STRING_VALUE
+        if not isPath:
+            i += 1
+            continue
+        token Token = self.tokens[i]
+        pathTok Token = self.tokens[i + 1]
+        found String = self.resolveUse(token.filePath(), pathTok.string)
+        if found.size == 0:
+            help String
+            if pathTok.string.startsWith("@/"):
+                rest String = pathTok.string.substr(2, pathTok.string.size - 2)
+                help = $"install it first, like: ura install {rest}"
+            self.fail(pathTok, $"can't find '{pathTok.string}'", help)
+            empty Array<Token>
+            self.replaceTokens(i, i + 2, empty)
+            continue
+        first i32 = self.tokens.size
+        self.loadFile(found)
+        items Array<Token>
+        for k in Range::new(first, self.tokens.size):
+            item Token = self.tokens[k]
+            item.space += token.space
+            items.push(item)
+        while self.tokens.size > first:
+            self.tokens.pop()
+        self.replaceTokens(i, i + 2, items)
+
+fn regionEnd(s i32) i32:
+    e i32 = s
+    depth i32 = 0
+    while e < self.tokens.size:
+        kind Type = self.tokens[e].type
+        if kind == Type::LAST:
+            break
+        stop bool = False
+        if depth == 0:
+            stop = includes(kind, Type::MACRO_ELIF, Type::MACRO_ELSE, Type::MACRO_END)
+        if stop:
+            break
+
+        if kind == Type::MACRO_IF:
+            depth += 1
+
+        elif kind == Type::MACRO_END:
+            depth -= 1
+        e += 1
+    return e

@@ -1,0 +1,163 @@
+fn sameUcg(leftGot Maybe<&Ucg>, rightGot Maybe<&Ucg>) bool:
+    leftNone bool = match leftGot:
+                    case none():  True
+                    case some(_): False
+    rightNone bool = match rightGot:
+                     case none():  True
+                     case some(_): False
+    if leftNone or rightNone:
+        return leftNone and rightNone
+    left &Ucg = match leftGot:
+                case none():    return False
+                case some(got): got
+    right &Ucg = match rightGot:
+                 case none():    return False
+                 case some(got): got
+    if left.type != right.type:
+        return False
+    kind Type = left.type
+    if includes(kind, Type::STRUCT, Type::SPEC):
+        return left.name == right.name
+
+    if kind == Type::ARRAY:
+        return self.sameUcg(left.item_type(), right.item_type())
+
+    if kind == Type::REF:
+        return self.sameUcg(left.to_ref(), right.to_ref())
+    isNum bool = kind == Type::INT or kind == Type::FLOAT
+    if isNum:
+        sameBits bool = left.bits == right.bits
+        sameSign bool = left.isUint() == right.isUint()
+        return sameBits and sameSign
+    return True
+
+fn sameUcg(left &Ucg, right Maybe<&Ucg>) bool:
+    return self.sameUcg(Maybe<&Ucg>::some(left), right)
+
+fn sameUcg(left Maybe<&Ucg>, right &Ucg) bool:
+    return self.sameUcg(left, Maybe<&Ucg>::some(right))
+
+fn sameUcg(left &Ucg, right &Ucg) bool:
+    return self.sameUcg(Maybe<&Ucg>::some(left), Maybe<&Ucg>::some(right))
+
+fn llvmSlot(value i8[]) i8[]:
+    ty LLVMType = self.llvm.type(asValue(value))
+    slot LLVMValue = asValue(self.llvmAlloc(ty.raw, ""))
+    self.llvm.store(asValue(value), slot)
+    return slot.raw
+
+fn llvmSlotAt(got Maybe<&Ucg>) i8[]:
+    value i8[] = self.llvmValueOf(got)
+    pointed Maybe<&Ucg> = self.ucgPointed(got)
+    isStruct bool = match pointed:
+                    case some(_): True
+                    case none():  False
+    if isStruct:
+        pointedAt &Ucg = match pointed:
+                         case none():     return self.llvmSlot(value)
+                         case some(item): item
+        isStruct = includes(pointedAt.type, Type::STRUCT, Type::SPEC)
+    if isStruct:
+        if self.llvm.kind(self.llvm.type(asValue(value))) == 12:
+            return value
+    return self.llvmSlot(value)
+
+fn llvmSlotAt(at &Ucg) i8[]:
+    return self.llvmSlotAt(Maybe<&Ucg>::some(at))
+
+fn llvmMalloc(size i8[]) i8[]:
+    i64Ty LLVMType = self.llvm.int(64)
+    text LLVMType = self.llvm.ptr(self.llvm.int(8))
+    params Array<LLVMType>
+    params.push(i64Ty)
+    allocType LLVMType = self.llvm.func(text, params, False)
+    allocFn i8[] = self.llvmExtern("malloc", allocType.raw)
+    wide LLVMValue = asValue(size)
+    ty LLVMType = self.llvm.type(wide)
+    if self.llvm.kind(ty) == 8:
+        bits u32 = self.llvm.bits(ty)
+        if bits < 64:
+            wide = self.llvm.zext(wide, i64Ty)
+    args Array<i8[]>
+    args.push(wide.raw)
+    return self.llvmCall(allocType.raw, allocFn, args)
+
+fn llvmMemcpy(dest i8[], src i8[], size i8[]): self.llvm.memcpy(asValue(dest), asValue(src), asValue(size))
+
+fn llvmStringText(strPtr i8[]) i8[]:
+    body LLVMType = self.llvm.type(asValue(strPtr))
+    found Maybe<&Ucg> = self.llvmFindStruct("String")
+    hasFound bool = match found:
+                    case some(_): True
+                    case none():  False
+    if hasFound:
+        body = asType(self.llvmTypeOf(found))
+    zero LLVMValue = self.llvm.int(self.llvm.int(32), 0)
+    path Array<LLVMValue>
+    path.push(zero)
+    path.push(zero)
+    data LLVMValue = self.llvm.gep(body, asValue(strPtr), path)
+    arr LLVMType = self.llvm.ptr(self.llvm.int(8))
+    return self.llvm.load(arr, data).raw
+
+fn llvmSetString(strPtr i8[], text i8[]):
+    bytes &Ucg = self.ucgNew(Type::ARRAY)
+    item &Ucg = self.ucgNew(Type::INT)
+    item.bits = 8
+    bytes.item_type(item)
+    fnGot Maybe<&Ucg> = self.llvmFindAssign(bytes)
+    fnAt &Ucg = match fnGot:
+                case none():    return
+                case some(got): got
+    args Array<i8[]>
+    args.push(strPtr)
+    args.push(text)
+    self.llvmCall(fnAt.lltype, fnAt.elem, args)
+
+fn llvmCopyString(dest i8[], src i8[]):
+    strGot Maybe<&Ucg> = self.llvmFindStruct("String")
+    str &Ucg = match strGot:
+               case none():    return
+               case some(got): got
+    ref &Ucg = self.ucgNew(Type::REF)
+    ref.to_ref(str)
+    fnGot Maybe<&Ucg> = self.llvmFindAssign(ref)
+    hasFn bool = match fnGot:
+                 case some(_): True
+                 case none():  False
+    if not hasFn:
+        fnGot = self.llvmFindAssign(str)
+    fnAt &Ucg = match fnGot:
+                case none():    return
+                case some(got): got
+    args Array<i8[]>
+    args.push(dest)
+    args.push(src)
+    self.llvmCall(fnAt.lltype, fnAt.elem, args)
+
+fn llvmCopyStruct(dest i8[], src i8[], typeAt Maybe<&Ucg>):
+    ref &Ucg = self.ucgNew(Type::REF)
+    ref.to_ref(typeAt)
+    fnGot Maybe<&Ucg> = self.llvmFindAssign(ref)
+    hasFn bool = match fnGot:
+                 case some(_): True
+                 case none():  False
+    if not hasFn:
+        fnGot = self.llvmFindAssign(typeAt)
+    hasFn = match fnGot:
+            case some(_): True
+            case none():  False
+    if hasFn:
+        fnAt &Ucg = match fnGot:
+                    case none():    return
+                    case some(got): got
+        args Array<i8[]>
+        args.push(dest)
+        args.push(src)
+        self.llvmCall(fnAt.lltype, fnAt.elem, args)
+        return
+    size LLVMValue = self.llvm.size(asType(self.llvmTypeOf(typeAt)))
+    self.llvmMemcpy(dest, src, size.raw)
+
+fn llvmCopyStruct(dest i8[], src i8[], typeAt &Ucg):
+    self.llvmCopyStruct(dest, src, Maybe<&Ucg>::some(typeAt))

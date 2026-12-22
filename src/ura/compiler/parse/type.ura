@@ -1,0 +1,347 @@
+fn expect(kind Type, msg String, fix String) bool:
+    if self.peek(0).type == kind:
+        self.next()
+        return True
+    prev Token = self.peek(0)
+    if self.pos > 0:
+        prev = self.tokens[self.pos - 1]
+    at Token = prev
+    if self.peek(0).line == prev.line:
+        at = self.peek(0)
+    buff String = prev.file.buff
+    s i32 = prev.s
+    while s > 0:
+        if s > buff.size:
+            break
+        if buff.data[s - 1] == '\n':
+            break
+        s -= 1
+    while s < buff.size:
+        if buff.data[s] != ' ':
+            break
+        s += 1
+    e1 i32 = prev.e
+    e2 i32 = e1
+    while e2 < buff.size:
+        if buff.data[e2] == '\n':
+            break
+        e2 += 1
+    left String
+    if e1 > s:
+        if e1 > buff.size:
+            e1 = buff.size
+        if e1 > s:
+            left = buff.substr(s, e1 - s)
+    right String
+    if e2 > e1:
+        right = buff.substr(e1, e2 - e1)
+    help String = $"use {left}{fix}{right}"
+    self.fail(at, msg, help)
+    return False
+
+fn findTypeFrom(start i32) i32:
+    at i32 = start
+    while True:
+        isPath bool = self.peek(at).type == Type::ID
+        if isPath:
+            isPath = self.peek(at + 1).type == Type::DOUBLE_DOTS
+        if not isPath:
+            break
+        at += 2
+    if self.peek(at).isType():
+        return at
+    return None::NONE as i32
+
+fn findTypeAt() i32:
+    at i32 = self.findTypeFrom(0)
+    return at
+
+fn parseFnType() Maybe<&Node>:
+    token Token = self.next()
+    token.type = Type::FN_TYPE
+    token.setFlag(Flag::TOKEN_TYPE, True)
+    token.name = "fn"
+    node &Node = self.addNode(token)
+    self.next()
+    while True:
+        kind Type = self.peek(0).type
+        stop bool = includes(kind, Type::RPARENT, Type::LAST)
+        if stop:
+            break
+        param Maybe<&Node> = self.parseType()
+        hasParam bool = match param:
+                        case some(_): True
+                        case none():  False
+        if not hasParam:
+            break
+        paramAt &Node = node
+        match param:
+            case some(got): paramAt = &got
+            case none():
+        self.addChild(node, paramAt)
+        if self.peek(0).type != Type::COMA:
+            break
+        self.next()
+    self.expect(Type::RPARENT, "expected ')' after fn parameter types", ")")
+    retAt Maybe<&Node> = self.parseType()
+    node.data_type(retAt)
+    hasRet bool = match node.data_type():
+                  case some(_): True
+                  case none():  False
+    if not hasRet:
+        voidAt &Node = self.newKind(Type::VOID, 0, False)
+        node.data_type(voidAt)
+    return Maybe<&Node>::some(node)
+
+fn internUnnamed(decl &Node) &Node:
+    sig String = self.unnamedSig(decl)
+    count i32 = 0
+    hasTree bool = match self.tree:
+                   case some(_): True
+                   case none():  False
+    if hasTree:
+        treeAt &Node = decl
+        match self.tree:
+            case some(got): treeAt = &got
+            case none():
+        for i in Range::new(0, treeAt.children.size):
+            isStruct bool = self.kindOf(treeAt.children[i]) == Type::STRUCT
+            if isStruct:
+                if treeAt.children[i].token.string == sig:
+                    return treeAt.children[i]
+            isUnnamed bool = isStruct
+            if isUnnamed:
+                isUnnamed = treeAt.children[i].token.name.startsWith("unnamed")
+            if isUnnamed:
+                count += 1
+    decl.token.name = $"unnamed{count}"
+    decl.token.string(sig)
+    if hasTree:
+        treeAt &Node = decl
+        match self.tree:
+            case some(got): treeAt = &got
+            case none():
+        self.addChild(treeAt, decl)
+    return decl
+
+fn unnamedSig(decl &Node) String:
+    sig String = "{"
+    for i in Range::new(0, decl.children.size):
+        field &Node = decl.children[i]
+        if i > 0:
+            sig = $"{sig}, "
+        sig = $"{sig}{field.token.name} {self.typeSig(field.data_type())}"
+    sig.push('}')
+    return sig
+
+fn typeSig(got Maybe<&Node>) String:
+    hasAt bool = match got:
+                 case some(_): True
+                 case none():  False
+    if not hasAt:
+        return "?"
+    at &Node = match got:
+               case none():     return "?"
+               case some(item): item
+    kind Type = self.kindOf(at)
+    if kind == Type::REF:
+        return $"&{self.typeSig(at.data_type())}"
+
+    if kind == Type::ARRAY:
+        return $"{self.typeSig(at.data_type())}[]"
+
+    if kind == Type::FN_TYPE:
+        text String = "fn("
+        for i in Range::new(0, at.children.size):
+            if i > 0:
+                text = $"{text}, "
+            text = $"{text}{self.typeSig(at.children[i])}"
+        text = $"{text})"
+        hasData bool = match at.data_type():
+                       case some(_): True
+                       case none():  False
+        if hasData:
+            dataAt &Node = at
+            match at.data_type():
+                case some(item): dataAt = &item
+                case none():
+            if self.kindOf(dataAt) != Type::VOID:
+                text = $"{text} {self.typeSig(at.data_type())}"
+        return text
+    if at.token.name.size > 0:
+        return at.token.name
+
+    if kind == Type::VOID:
+        return "void"
+    isBool bool = kind == Type::INT
+    if isBool:
+        isBool = at.token.bits == 1
+    if isBool:
+        isBool = at.token.isUint()
+    if isBool:
+        return "bool"
+
+    if kind == Type::FLOAT:
+        return $"f{at.token.bits}"
+
+    if kind == Type::INT:
+        letter String = "i"
+        if at.token.isUint():
+            letter = "u"
+        return $"{letter}{at.token.bits}"
+    return $"{at.token.bits}"
+
+fn typeSig(at &Node) String:
+    return self.typeSig(Maybe<&Node>::some(at))
+
+fn parseUnnamedType() Maybe<&Node>:
+    openTok Token = self.next()
+    openTok.type = Type::STRUCT
+    decl &Node = self.addNode(openTok)
+    while self.peek(0).type == Type::ID:
+        name Token = self.next()
+        name.type = Type::DECLARE
+        field &Node = self.addNode(name)
+        fieldType Maybe<&Node> = self.parseDeclType()
+        field.data_type(fieldType)
+        hasFieldType bool = match field.data_type():
+                            case some(_): True
+                            case none():  False
+        if not hasFieldType:
+            self.fail(name, $"expected a type after '{name.name}'", "")
+        self.addChild(decl, field)
+        if self.peek(0).type != Type::COMA:
+            break
+        self.next()
+    self.expect(Type::RCBRACK, "expected '}' to close the unnamed struct type", "}")
+    found &Node = self.internUnnamed(decl)
+    token Token = self.tokenOf(found)
+    token.type = Type::STRUCT
+    token.setFlag(Flag::TOKEN_TYPE, True)
+    typeAt &Node = self.addNode(token)
+    typeAt.declared(found)
+    while True:
+        isArray bool = self.peek(0).type == Type::LBRACK
+        if isArray:
+            isArray = self.peek(1).type == Type::RBRACK
+        if not isArray:
+            break
+        array &Node = self.newKind(Type::ARRAY, 0, False)
+        array.token.s = self.next().s
+        array.token.e = self.next().e
+        array.data_type(typeAt)
+        typeAt = &array
+    return Maybe<&Node>::some(typeAt)
+
+fn parseType() Maybe<&Node>:
+    isFn bool = self.peek(0).type == Type::FN_DEC
+    if isFn:
+        isFn = self.peek(1).type == Type::LPARENT
+    if isFn:
+        return self.parseFnType()
+    if self.peek(0).type == Type::LCBRACK:
+        return self.parseUnnamedType()
+    if self.peek(0).type == Type::LPARENT:
+        at i32 = self.pos
+        self.next()
+        inner Maybe<&Node> = self.parseType()
+        closed bool = match inner:
+                      case some(_): True
+                      case none():  False
+        if closed:
+            closed = self.peek(0).type == Type::RPARENT
+        if not closed:
+            self.pos = at
+            return Maybe<&Node>::none()
+        self.next()
+        typeAt &Node = match inner:
+                       case none():    return Maybe<&Node>::none()
+                       case some(got): got
+        while True:
+            isArray bool = self.peek(0).type == Type::LBRACK
+            if isArray:
+                isArray = self.peek(1).type == Type::RBRACK
+            if not isArray:
+                break
+            array &Node = self.newKind(Type::ARRAY, 0, False)
+            array.token.s = self.next().s
+            array.token.e = self.next().e
+            array.data_type(typeAt)
+            typeAt = &array
+        return Maybe<&Node>::some(typeAt)
+    nextIsType bool = self.findTypeFrom(1) >= 0
+    isAnd bool = self.peek(0).type == Type::AND
+    if isAnd:
+        isAnd = nextIsType
+    isOne bool = self.peek(0).type == Type::REF
+    if isOne:
+        isOne = nextIsType
+    isTwo bool = self.peek(0).type == Type::REF
+    if isTwo:
+        isTwo = self.peek(1).type == Type::REF
+    isError bool = isAnd or isTwo
+    if isError:
+        bad Token = self.next()
+        endTok Token = bad
+        if isTwo:
+            endTok = self.next()
+        ref &Node = self.newKind(Type::REF, 0, False)
+        ref.token.file = bad.file
+        ref.token.s = bad.s
+        ref.token.e = endTok.e
+        self.fail(bad, "a ref can't point to a ref", "write one &: &i32")
+        innerType Maybe<&Node> = self.parseType()
+        ref.data_type(innerType)
+        return Maybe<&Node>::some(ref)
+    if isOne:
+        ref &Node = self.newKind(Type::REF, 0, False)
+        amp Token = self.next()
+        ref.token.s = amp.s
+        ref.token.e = amp.e
+        innerType Maybe<&Node> = self.parseType()
+        ref.data_type(innerType)
+        return Maybe<&Node>::some(ref)
+    at i32 = self.findTypeAt()
+    if at < 0:
+        return Maybe<&Node>::none()
+    typeAt &Node = self.addNode(self.peek(at))
+    for i in Range::new(0, at):
+        if i % 2 == 0:
+            self.addChild(typeAt, self.addNode(self.next()))
+        else:
+            self.next()
+    self.next()
+    if typeAt.token.type == Type::ID:
+        typeAt.token.type = Type::STRUCT
+    while True:
+        isArray bool = self.peek(0).type == Type::LBRACK
+        if isArray:
+            isArray = self.peek(1).type == Type::RBRACK
+        if not isArray:
+            break
+        array &Node = self.newKind(Type::ARRAY, 0, False)
+        array.token.s = self.next().s
+        array.token.e = self.next().e
+        array.data_type(typeAt)
+        typeAt = &array
+    return Maybe<&Node>::some(typeAt)
+
+fn parseDeclType() Maybe<&Node>:
+    typeAt Maybe<&Node> = self.parseType()
+    prev Token = self.peek(0)
+    if self.pos > 0:
+        prev = self.tokens[self.pos - 1]
+    isName bool = self.peek(0).type == Type::ID
+    if isName:
+        isName = self.peek(1).type != Type::DOUBLE_DOTS
+    hasType bool = match typeAt:
+                   case some(_): True
+                   case none():  False
+    if not hasType:
+        if isName:
+            if self.peek(0).line == prev.line:
+                token Token = self.next()
+                token.type = Type::STRUCT
+                token.setFlag(Flag::TOKEN_TYPE, True)
+                return Maybe<&Node>::some(self.addNode(token))
+    return typeAt

@@ -1,0 +1,92 @@
+use "@/core"
+use "@/cstd"
+use "../front"
+use "./ucg"
+use "./addr"
+
+struct Node:
+    token &Token
+    host &Token
+    value_type Maybe<&Node>
+    left Maybe<&Node>
+    data_type Maybe<&Node>
+    ret_type Maybe<&Node>
+    cond Maybe<&Node>
+    right Maybe<&Node>
+    next Maybe<&Node>
+    declared Maybe<&Node>
+    children Array<&Node>
+    params Array<&Node>
+    cleans Array<&Node>
+
+    fn left() Maybe<&Node>: return self.left
+    fn data_type() Maybe<&Node>: return self.left
+    fn ret_type() Maybe<&Node>: return self.left
+    fn cond() Maybe<&Node>: return self.left
+    fn right() Maybe<&Node>: return self.right
+    fn next() Maybe<&Node>: return self.right
+    fn declared() Maybe<&Node>: return self.right
+
+    fn putLeft(got Maybe<&Node>):
+        self.left = got
+        self.data_type = got
+        self.ret_type = got
+        self.cond = got
+
+    fn putRight(got Maybe<&Node>):
+        self.right = got
+        self.next = got
+        self.declared = got
+
+    fn left(at &Node): self.putLeft(Maybe<&Node>::some(at))
+    fn left(got Maybe<&Node>): self.putLeft(got)
+    fn data_type(at &Node): self.putLeft(Maybe<&Node>::some(at))
+    fn data_type(got Maybe<&Node>): self.putLeft(got)
+    fn ret_type(at &Node): self.putLeft(Maybe<&Node>::some(at))
+    fn ret_type(got Maybe<&Node>): self.putLeft(got)
+    fn cond(at &Node): self.putLeft(Maybe<&Node>::some(at))
+    fn cond(got Maybe<&Node>): self.putLeft(got)
+    fn right(at &Node): self.putRight(Maybe<&Node>::some(at))
+    fn right(got Maybe<&Node>): self.putRight(got)
+    fn next(at &Node): self.putRight(Maybe<&Node>::some(at))
+    fn next(got Maybe<&Node>): self.putRight(got)
+    fn declared(at &Node): self.putRight(Maybe<&Node>::some(at))
+    fn declared(got Maybe<&Node>): self.putRight(got)
+
+operator clean (node &Node):
+    return
+
+operator = (left &Node, right &Node):
+    left.token = right.token
+    left.host = right.host
+    left.value_type = right.value_type
+    left.left = right.left
+    left.data_type = right.data_type
+    left.ret_type = right.ret_type
+    left.cond = right.cond
+    left.right = right.right
+    left.next = right.next
+    left.declared = right.declared
+    left.children = right.children
+    left.params = right.params
+    left.cleans = right.cleans
+
+deadNode Node
+
+fn heapNode() &Node:
+    got Maybe<&Node> = Raw<Node>::one()
+    node &Node = match got:
+                 case none():
+                     fatal("out of memory")
+                     dead &Node = &deadNode
+                     return dead
+                 case some(item): item
+    node.value_type = Maybe<&Node>::none()
+    node.left = Maybe<&Node>::none()
+    node.data_type = Maybe<&Node>::none()
+    node.ret_type = Maybe<&Node>::none()
+    node.cond = Maybe<&Node>::none()
+    node.right = Maybe<&Node>::none()
+    node.next = Maybe<&Node>::none()
+    node.declared = Maybe<&Node>::none()
+    return node

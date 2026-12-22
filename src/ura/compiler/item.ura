@@ -1,0 +1,16 @@
+use "@/core"
+use "./front"
+
+struct Template:
+    host String
+    space i32
+    params Array<String>
+    names Array<String>
+    body Array<Token>
+
+operator = (left &Template, right &Template):
+    left.host = right.host
+    left.space = right.space
+    left.params = right.params
+    left.names = right.names
+    left.body = right.body

@@ -1,0 +1,132 @@
+fn tokenizePath(keyword i32, e i32) i32:
+    s i32 = self.tokens[keyword].e
+    word String = self.src.substr(self.tokens[keyword].s, self.tokens[keyword].e - self.tokens[keyword].s)
+    while s < e and self.ch(s) == ' ':
+        s += 1
+    if self.ch(s) != '"':
+        self.error(self.tokens[keyword].s, self.tokens[keyword].e, $"expected '\"' after '{word}'", $"write the path in quotes, like: {word} \"name\"")
+        while s < e and self.ch(s) != '\n':
+            s += 1
+        return s
+    close i32 = s + 1
+    while close < e and self.ch(close) != '"' and self.ch(close) != '\n':
+        close += 1
+    if self.ch(close) != '"':
+        self.error(s, close, $"unterminated '{word}' path, expected closing '\"'", "")
+        return close
+    text String = self.src.substr(s + 1, close - s - 1)
+    at i32 = self.add(Type::STRING_VALUE, s, close + 1)
+    self.tokens[at].string(text)
+    return close + 1
+
+fn tokenizeId(s i32, e i32) i32:
+    e1 i32 = s + 1
+    while e1 < e and (cstd::isalnum(charCode(self.ch(e1))) != 0 or self.ch(e1) == '_'):
+        e1 += 1
+
+    at i32 = self.add(Type::ID, s, e1)
+    text String = self.src.substr(s, e1 - s)
+    found bool = False
+    for n in Range::new(0, keywords.size):
+        if keywords[n].value == text:
+            self.tokens[at].type = keywords[n].token.type
+            self.tokens[at].setFlag(Flag::TOKEN_TYPE, keywords[n].token.isType())
+            self.tokens[at].setFlag(Flag::TOKEN_UINT, keywords[n].token.isUint())
+            self.tokens[at].setFlag(Flag::TOKEN_CHAR, keywords[n].token.isChar())
+            self.tokens[at].bits(keywords[n].token.bits)
+            self.tokens[at].num(keywords[n].token.num)
+            found = True
+            break
+    if not found:
+        self.tokens[at].name = text
+
+    self.tokens[at].line = self.line
+    self.tokens[at].space = self.space
+    self.tokens[at].s = s
+    self.tokens[at].e = e1
+
+    if self.tokens[at].type == Type::USE or self.tokens[at].type == Type::LINK:
+        return self.tokenizePath(at, e)
+    return e1
+
+// Longest match: "<<=" wins over "<<" and "<".
+// After ':' the rest of the line is one level deeper.
+fn tokenizeSpecial(s i32, e i32) i32:
+    found i32 = -1
+    foundSize i32 = 0
+    for i in Range::new(0, specials.size):
+        size i32 = specials[i].text.size
+        longer bool = size > foundSize and size <= e - s
+        if longer and self.starts(s, specials[i].text.chars()):
+            found = i
+            foundSize = size
+
+    if found < 0:
+        self.error(s, s + 1, $"unexpected '{self.ch(s)}'", "")
+        return s + 1
+
+    kind Type = specials[found].type
+    self.add(kind, s, s + foundSize)
+
+    if kind == Type::DOTS:
+        self.space += 1
+    return s + foundSize
+
+fn tokenizeRange(s i32, e i32):
+    while s < e and self.ch(s) != 0 as char:
+        c char = self.ch(s)
+
+        if c == '\n':
+            indent i32 = 0
+            while s + 1 + indent < e and self.ch(s + 1 + indent) == ' ':
+                indent += 1
+            self.line += 1
+            self.space = (indent + TAB - 1) / TAB
+            s += 1 + indent
+            continue
+        if cstd::isspace(charCode(c)) != 0:
+            s += 1
+            continue
+        if self.starts(s, "//"):
+            while s < e and self.ch(s) != '\n':
+                s += 1
+            continue
+
+        isBlock bool = self.starts(s, "/*")
+        if isBlock:
+            close i32 = s + 2
+            found bool = False
+            while close + 1 < e:
+                if self.ch(close) == '*' and self.ch(close + 1) == '/':
+                    found = True
+                    break
+                close += 1
+            if not found:
+                self.error(s, s + 2, "unterminated comment", "close it with */")
+                s = e
+                continue
+            while s < close:
+                if self.ch(s) == '\n':
+                    self.line += 1
+                s += 1
+            s += 2
+            continue
+
+        if self.starts(s, "$\""):
+            s = self.tokenizeFormat(s, e)
+            continue
+        if c == '"' or c == '\'':
+            s = self.tokenizeQuoted(s, e)
+            continue
+        if cstd::isdigit(charCode(c)) != 0:
+            s = self.tokenizeNumber(s, e)
+            continue
+        isLetter bool = cstd::isalpha(charCode(c)) != 0 or c == '_'
+        isAt bool = False
+        if c == '@':
+            isAt = cstd::isalpha(charCode(self.ch(s + 1))) != 0
+        if isLetter or isAt:
+            s = self.tokenizeId(s, e)
+            continue
+        s = self.tokenizeSpecial(s, e)
+

@@ -1,0 +1,241 @@
+fn codegenNodeOp(at &Node, kind Type):
+    isOp bool = includes(kind, Type::ADD, Type::SUB, Type::MUL, Type::DIV, Type::MOD, Type::BAND, Type::BOR, Type::BXOR, Type::LSHIFT, Type::RSHIFT, Type::EQ, Type::NQ, Type::GT, Type::LT, Type::GE, Type::LE, Type::AND, Type::OR)
+    if not isOp:
+        return
+    self.codegenNode(at.left())
+    self.codegenNode(at.right())
+    leftAt &Node = match at.left():
+                   case none():    return
+                   case some(got): got
+    rightAt &Node = match at.right():
+                    case none():    return
+                    case some(got): got
+    left Maybe<&Ucg> = leftAt.token.ucg
+    right Maybe<&Ucg> = rightAt.token.ucg
+    isUint bool = False
+    vt Maybe<&Node> = leftAt.value_type
+    hasVt bool = match vt:
+                 case some(_): True
+                 case none():  False
+    if hasVt:
+        vtAt &Node = at
+        match vt:
+            case some(got): vtAt = &got
+            case none():
+        isUint = vtAt.token.isUint()
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgOp(kind, left, right, isUint))
+
+fn codegenNodeNot(at &Node, kind Type):
+    if not includes(kind, Type::NOT, Type::NEG, Type::BNOT):
+        return
+    self.codegenNode(at.left())
+    leftAt &Node = match at.left():
+                   case none():    return
+                   case some(got): got
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(kind, "", leftAt.token.ucg, Maybe<&Ucg>::none()))
+
+fn codegenNodeAssert(at &Node, kind Type):
+    if kind != Type::ASSERT:
+        return
+    self.codegenNode(at.children[0])
+    check &Ucg = self.ucgInst(Type::ASSERT, "", at.children[0].token.ucg, Maybe<&Ucg>::none())
+    if at.children.size > 1:
+        check.value = at.children[1].token.string
+    at.token.ucg = Maybe<&Ucg>::some(check)
+
+fn codegenNodeCast(at &Node, kind Type):
+    if kind != Type::CAST:
+        return
+    self.codegenNode(at.left())
+    want &Ucg = self.codegenTypeOf(at.value_type)
+    leftAt &Node = match at.left():
+                   case none():    return
+                   case some(got): got
+    cast &Ucg = self.ucgInst(Type::CAST, "", leftAt.token.ucg, want)
+    fromUint bool = match leftAt.value_type:
+                    case some(_): True
+                    case none():  False
+    if fromUint:
+        typeAt &Node = at
+        match leftAt.value_type:
+            case some(got): typeAt = &got
+            case none():
+        fromUint = typeAt.token.isUint()
+    cast.flags = Flag::UCG_UINT.put(cast.flags, fromUint)
+    if self.isAnyType(leftAt.value_type):
+        cast.value = "Any"
+        cast.name = self.typeSig(at.value_type)
+    at.token.ucg = Maybe<&Ucg>::some(cast)
+
+fn codegenNodeAny(at &Node, kind Type):
+    if kind != Type::ANY:
+        return
+    self.codegenNode(at.left())
+    leftAt &Node = match at.left():
+                   case none():    return
+                   case some(got): got
+    pack &Ucg = self.ucgInst(Type::ANY, "", leftAt.token.ucg, self.codegenTypeOf(leftAt.value_type))
+    pack.value = self.typeSig(leftAt.value_type)
+    at.token.ucg = Maybe<&Ucg>::some(pack)
+
+fn codegenNodeAllocator(at &Node, kind Type):
+    if kind != Type::ALLOCATOR:
+        return
+    expr &Node = match at.left():
+                 case none():    return
+                 case some(got): got
+    isRef bool = match expr.value_type:
+                 case some(_): True
+                 case none():  False
+    if isRef:
+        isRef = self.kindOf(expr.value_type) == Type::REF
+    addr Maybe<&Ucg> = Maybe<&Ucg>::none()
+    if isRef:
+        self.codegenNode(expr)
+        addr = expr.token.ucg
+    else:
+        place bool = includes(self.kindOf(expr), Type::ID, Type::DOT, Type::ACCESS)
+        if place:
+            addr = Maybe<&Ucg>::some(self.ucgInst(Type::ADDR, "", self.codegenDest(expr), Maybe<&Ucg>::none()))
+        else:
+            self.codegenNode(expr)
+            typeAt &Ucg = self.codegenTypeOf(expr.value_type)
+            slot &Ucg = self.ucgInst(Type::VAR, "alloc", typeAt, Maybe<&Ucg>::none())
+            self.ucgInst(Type::ASSIGN, "", slot, expr.token.ucg)
+            addr = Maybe<&Ucg>::some(self.ucgInst(Type::ADDR, "", slot, Maybe<&Ucg>::none()))
+    self.codegenCurrentPush(self.alloc_gb, at, addr, "allocSave")
+    self.enterScope(at)
+    left bool = False
+    for i in Range::new(0, at.children.size):
+        self.codegenNode(at.children[i])
+        left = includes(self.kindOf(at.children[i]), Type::RETURN, Type::BRK, Type::CNT)
+        if left:
+            break
+    self.exitScope()
+    if not left:
+        self.codegenCurrentPop(self.alloc_gb, at)
+
+fn codegenNodeRun(at &Node, kind Type):
+    if kind != Type::RUN:
+        return
+    expr &Node = match at.left():
+                 case none():    return
+                 case some(got): got
+    isRef bool = match expr.value_type:
+                 case some(_): True
+                 case none():  False
+    if isRef:
+        isRef = self.kindOf(expr.value_type) == Type::REF
+    addr Maybe<&Ucg> = Maybe<&Ucg>::none()
+    if isRef:
+        self.codegenNode(expr)
+        addr = expr.token.ucg
+    else:
+        place bool = includes(self.kindOf(expr), Type::ID, Type::DOT, Type::ACCESS, Type::HOLD)
+        if place:
+            addr = Maybe<&Ucg>::some(self.ucgInst(Type::ADDR, "", self.codegenDest(expr), Maybe<&Ucg>::none()))
+        else:
+            self.codegenNode(expr)
+            typeAt &Ucg = self.codegenTypeOf(expr.value_type)
+            slot &Ucg = self.ucgInst(Type::VAR, "thread", typeAt, Maybe<&Ucg>::none())
+            self.ucgInst(Type::ASSIGN, "", slot, expr.token.ucg)
+            addr = Maybe<&Ucg>::some(self.ucgInst(Type::ADDR, "", slot, Maybe<&Ucg>::none()))
+    self.codegenCurrentPush(self.thread_gb, at, addr, "threadSave")
+    self.enterScope(at)
+    call Maybe<&Node> = Maybe<&Node>::none()
+    job Maybe<&Node> = Maybe<&Node>::none()
+    if at.children.size == 1:
+        call = Maybe<&Node>::some(at.children[0])
+    hasCall bool = match call:
+                   case some(_): True
+                   case none():  False
+    if hasCall:
+        callAt &Node = at
+        match call:
+            case some(got): callAt = &got
+            case none():
+        if self.kindOf(callAt) == Type::FN_CALL:
+            job = callAt.declared()
+    poolTy Maybe<&Node> = expr.value_type
+    hasPool bool = match poolTy:
+                   case some(_): True
+                   case none():  False
+    if hasPool:
+        poolAt &Node = at
+        match poolTy:
+            case some(got): poolAt = &got
+            case none():
+        if self.kindOf(poolAt) == Type::REF:
+            poolTy = poolAt.data_type()
+    sub Maybe<&Node> = Maybe<&Node>::none()
+    hasPool = match poolTy:
+              case some(_): True
+              case none():  False
+    if hasPool:
+        poolAt &Node = at
+        match poolTy:
+            case some(got): poolAt = &got
+            case none():
+        hasDecl bool = match poolAt.declared():
+                       case some(_): True
+                       case none():  False
+        if hasDecl:
+            declAt &Node = at
+            match poolAt.declared():
+                case some(got): declAt = &got
+                case none():
+            sub = self.findChild(declAt, Type::FN_DEC, "submit")
+    canSubmit bool = match job:
+                     case some(_): True
+                     case none():  False
+    if canSubmit:
+        canSubmit = match sub:
+                    case some(_): True
+                    case none():  False
+    if canSubmit:
+        jobAt &Node = at
+        match job:
+            case some(got): jobAt = &got
+            case none():
+        canSubmit = jobAt.params.size == 0
+    if canSubmit:
+        jobAt &Node = at
+        match job:
+            case some(got): jobAt = &got
+            case none():
+        canSubmit = match jobAt.token.ucg:
+                    case some(_): True
+                    case none():  False
+    if canSubmit:
+        subAt &Node = at
+        match sub:
+            case some(got): subAt = &got
+            case none():
+        canSubmit = match subAt.token.ucg:
+                    case some(_): True
+                    case none():  False
+    if canSubmit:
+        subAt &Node = at
+        match sub:
+            case some(got): subAt = &got
+            case none():
+        jobAt &Node = at
+        match job:
+            case some(got): jobAt = &got
+            case none():
+        run &Ucg = self.ucgInst(Type::FN_CALL, "", subAt.token.ucg, Maybe<&Ucg>::none())
+        addrAt &Ucg = run
+        match addr:
+            case some(got): addrAt = &got
+            case none():
+        run.args.push(addrAt)
+        jobUcg &Ucg = run
+        match jobAt.token.ucg:
+            case some(got): jobUcg = &got
+            case none():
+        run.args.push(jobUcg)
+    else:
+        for i in Range::new(0, at.children.size):
+            self.codegenNode(at.children[i])
+    self.exitScope()
+    self.codegenCurrentPop(self.thread_gb, at)

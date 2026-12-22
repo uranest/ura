@@ -1,0 +1,269 @@
+sources Array<Keyword> = [
+    { value: "line", token: { type: Type::LINE_NUMBER } },
+    { value: "filename", token: { type: Type::FILE_NAME } },
+    { value: "function", token: { type: Type::FN_NAME } },
+    { value: "argc", token: { type: Type::ARGC } },
+    { value: "argv", token: { type: Type::ARGV } }
+]
+
+codeNames Array<String> = [
+    "fn", "return", "end", "declare", "to", "load", "cast",
+    "add", "sub", "mul", "div", "mod", "eq", "nq", "gt", "lt", "ge", "le",
+    "and", "or", "xor", "shl", "shr", "not", "neg",
+    "if", "then", "elif", "else", "while", "break", "continue",
+    "call", "proto", "define", "ret", "array", "access", "ref", "global",
+    "struct", "attr"
+]
+
+precedence Array<i32> = [
+    [Type::ASSIGN] = 1,
+    [Type::ADD_ASSIGN] = 1, [Type::SUB_ASSIGN] = 1, [Type::MUL_ASSIGN] = 1,
+    [Type::DIV_ASSIGN] = 1, [Type::MOD_ASSIGN] = 1,
+    [Type::BAND_ASSIGN] = 1, [Type::BOR_ASSIGN] = 1, [Type::BXOR_ASSIGN] = 1,
+    [Type::LSHIFT_ASSIGN] = 1, [Type::RSHIFT_ASSIGN] = 1,
+    [Type::OR] = 11, [Type::AND] = 12,
+    [Type::EQ] = 21, [Type::NQ] = 21,
+    [Type::GT] = 22, [Type::LT] = 22, [Type::GE] = 22, [Type::LE] = 22,
+    [Type::BOR] = 23, [Type::BXOR] = 24, [Type::BAND] = 25,
+    [Type::LSHIFT] = 28, [Type::RSHIFT] = 28,
+    [Type::ADD] = 30, [Type::SUB] = 30,
+    [Type::MUL] = 31, [Type::DIV] = 31, [Type::MOD] = 31,
+    [Type::CAST] = 35,
+    [Type::DOT] = 51, [Type::DOUBLE_DOTS] = 51, [Type::LBRACK] = 51
+]
+
+specials Array<Symbol> = [
+    { text: "(", type: Type::LPARENT }, { text: ")", type: Type::RPARENT },
+    { text: "[", type: Type::LBRACK }, { text: "]", type: Type::RBRACK },
+    { text: "{", type: Type::LCBRACK }, { text: "}", type: Type::RCBRACK },
+    { text: "::", type: Type::DOUBLE_DOTS }, { text: ":", type: Type::DOTS },
+    { text: "...", type: Type::VARIADIC }, { text: ".", type: Type::DOT },
+    { text: ",", type: Type::COMA },
+
+    { text: "=", type: Type::ASSIGN },
+    { text: "+=", type: Type::ADD_ASSIGN }, { text: "-=", type: Type::SUB_ASSIGN },
+    { text: "*=", type: Type::MUL_ASSIGN }, { text: "/=", type: Type::DIV_ASSIGN },
+    { text: "%=", type: Type::MOD_ASSIGN },
+    { text: "<<=", type: Type::LSHIFT_ASSIGN },
+    { text: ">>=", type: Type::RSHIFT_ASSIGN },
+    { text: "&=", type: Type::BAND_ASSIGN }, { text: "|=", type: Type::BOR_ASSIGN },
+    { text: "^=", type: Type::BXOR_ASSIGN },
+
+    { text: "+", type: Type::ADD }, { text: "-", type: Type::SUB },
+    { text: "*", type: Type::MUL }, { text: "/", type: Type::DIV },
+    { text: "%", type: Type::MOD },
+
+    { text: "==", type: Type::EQ }, { text: "!=", type: Type::NQ },
+    { text: ">=", type: Type::GE }, { text: "<=", type: Type::LE },
+    { text: ">", type: Type::GT }, { text: "<", type: Type::LT },
+
+    { text: "&&", type: Type::AND }, { text: "||", type: Type::OR },
+    { text: "&", type: Type::REF }, { text: "|", type: Type::BOR },
+    { text: "^", type: Type::BXOR },
+    { text: "<<", type: Type::LSHIFT }, { text: ">>", type: Type::RSHIFT },
+    { text: "!", type: Type::NOT }, { text: "~", type: Type::BNOT },
+
+    { text: "$", type: Type::FORMAT }
+]
+
+keywords Array<Keyword> = [
+    { value: "void", token: { type: Type::VOID, flags: typeFlag } },
+
+    { value: "bool", token: { type: Type::INT, flags: typeFlag | uintFlag, bits: 1 } },
+    { value: "i1", token: { type: Type::INT, flags: typeFlag | uintFlag, bits: 1 } },
+    { value: "char", token: { type: Type::INT, flags: typeFlag | charFlag, bits: 8 } },
+    { value: "i8", token: { type: Type::INT, flags: typeFlag, bits: 8 } },
+    { value: "i16", token: { type: Type::INT, flags: typeFlag, bits: 16 } },
+    { value: "i32", token: { type: Type::INT, flags: typeFlag, bits: 32 } },
+    { value: "i64", token: { type: Type::INT, flags: typeFlag, bits: 64 } },
+    { value: "i128", token: { type: Type::INT, flags: typeFlag, bits: 128 } },
+    { value: "i256", token: { type: Type::INT, flags: typeFlag, bits: 256 } },
+
+    { value: "u8", token: { type: Type::INT, flags: typeFlag | uintFlag, bits: 8 } },
+    { value: "u16", token: { type: Type::INT, flags: typeFlag | uintFlag, bits: 16 } },
+    { value: "u32", token: { type: Type::INT, flags: typeFlag | uintFlag, bits: 32 } },
+    { value: "u64", token: { type: Type::INT, flags: typeFlag | uintFlag, bits: 64 } },
+    { value: "u128", token: { type: Type::INT, flags: typeFlag | uintFlag, bits: 128 } },
+    { value: "u256", token: { type: Type::INT, flags: typeFlag | uintFlag, bits: 256 } },
+
+    { value: "unic", token: { type: Type::INT, flags: typeFlag, bits: 21 } },
+
+    { value: "f16", token: { type: Type::FLOAT, flags: typeFlag, bits: 16 } },
+    { value: "f32", token: { type: Type::FLOAT, flags: typeFlag, bits: 32 } },
+    { value: "f64", token: { type: Type::FLOAT, flags: typeFlag, bits: 64 } },
+    { value: "f80", token: { type: Type::FLOAT, flags: typeFlag, bits: 80 } },
+    { value: "f128", token: { type: Type::FLOAT, flags: typeFlag, bits: 128 } },
+
+    { value: "True", token: { type: Type::INT, flags: uintFlag, bits: 1, num: "1" } },
+    { value: "False", token: { type: Type::INT, flags: uintFlag, bits: 1, num: "0" } },
+
+    { value: "struct", token: { type: Type::STRUCT } },
+    { value: "enum", token: { type: Type::ENUM } },
+    { value: "spec", token: { type: Type::SPEC } },
+    { value: "fn", token: { type: Type::FN_DEC } },
+    { value: "proto", token: { type: Type::PROTO } },
+    { value: "operator", token: { type: Type::OPERATOR } },
+    { value: "template", token: { type: Type::TEMPLATE } },
+    { value: "pub", token: { type: Type::PUB } },
+    { value: "use", token: { type: Type::USE } },
+    { value: "link", token: { type: Type::LINK } },
+    { value: "mod", token: { type: Type::MODULE } },
+
+    { value: "and", token: { type: Type::AND } },
+    { value: "or", token: { type: Type::OR } },
+    { value: "not", token: { type: Type::NOT } },
+    { value: "is", token: { type: Type::EQ } },
+    { value: "as", token: { type: Type::CAST } },
+    { value: "sizeof", token: { type: Type::SIZEOF } },
+    { value: "typeof", token: { type: Type::TYPEOF } },
+    { value: "assert", token: { type: Type::ASSERT } },
+
+    { value: "if", token: { type: Type::IF } },
+    { value: "elif", token: { type: Type::ELIF } },
+    { value: "else", token: { type: Type::ELSE } },
+    { value: "while", token: { type: Type::LOOP } },
+    { value: "for", token: { type: Type::FOR } },
+    { value: "in", token: { type: Type::IN } },
+    { value: "break", token: { type: Type::BRK } },
+    { value: "continue", token: { type: Type::CNT } },
+    { value: "match", token: { type: Type::MATCH } },
+    { value: "case", token: { type: Type::CASE } },
+    { value: "default", token: { type: Type::DEFAULT } },
+    { value: "return", token: { type: Type::RETURN } },
+
+    { value: "from", token: { type: Type::FROM } },
+
+    { value: "@if", token: { type: Type::MACRO_IF } },
+    { value: "@elif", token: { type: Type::MACRO_ELIF } },
+    { value: "@heap", token: { type: Type::ALLOCATOR } },
+    { value: "@run", token: { type: Type::RUN } },
+    { value: "@else", token: { type: Type::MACRO_ELSE } },
+    { value: "@end", token: { type: Type::MACRO_END } },
+    { value: "@name", token: { type: Type::MACRO_NAME } },
+    { value: "@version", token: { type: Type::MACRO_VERSION } },
+    { value: "@entry", token: { type: Type::MACRO_ENTRY } },
+    { value: "@script", token: { type: Type::MACRO_SCRIPT } },
+    { value: "@dep", token: { type: Type::MACRO_DEPENDENCY } },
+    { value: "@url", token: { type: Type::MACRO_URL } },
+    { value: "@cmd", token: { type: Type::MACRO_CMD } },
+    { value: "@path", token: { type: Type::MACRO_PATH } }
+]
+
+types Map<Type, String> = [
+    [Type::NONE] = "NONE", [Type::ERR] = "ERR", [Type::SCOPE] = "SCOPE",
+    [Type::URA] = "URA",
+
+    [Type::ID] = "ID", [Type::VAR] = "VAR", [Type::PARAM] = "PARAM",
+    [Type::GLOBAL] = "GLOBAL",
+    [Type::DECLARE] = "DECLARE", [Type::INIT_VAR] = "INIT_VAR",
+    [Type::DREF] = "DREF", [Type::ARG] = "ARG",
+    [Type::VAL_CREATE] = "VAL_CREATE",
+
+    [Type::TEMPLATE] = "TEMPLATE", [Type::TYPES] = "TYPES",
+    [Type::TEMPLATE_TYPE] = "TEMPLATE_TYPE",
+    [Type::ANY] = "ANY", [Type::VOID] = "VOID", [Type::FN_TYPE] = "FN_TYPE",
+    [Type::INT] = "INT", [Type::FLOAT] = "FLOAT",
+    [Type::STRING_VALUE] = "STRING_VALUE",
+    [Type::REF] = "REF", [Type::ADDR] = "ADDR", [Type::POINT_TO] = "POINT_TO",
+
+    [Type::STRUCT] = "STRUCT", [Type::STRUCT_CALL] = "STRUCT_CALL",
+    [Type::STRUCT_VALUE] = "STRUCT_VALUE", [Type::SPEC] = "SPEC",
+    [Type::SPEC_VALUE] = "SPEC_VALUE", [Type::DOT] = "DOT",
+    [Type::ATTR] = "ATTR",
+    [Type::ENUM] = "ENUM", [Type::OWN] = "OWN",
+    [Type::TYPE_ALIAS] = "TYPE_ALIAS",
+
+    [Type::LPARENT] = "LPARENT", [Type::RPARENT] = "RPARENT",
+    [Type::DOTS] = "DOTS", [Type::DOUBLE_DOTS] = "DOUBLE_DOTS",
+    [Type::COMA] = "COMA",
+    [Type::OPERATOR] = "OPERATOR", [Type::PUB] = "PUB",
+
+    [Type::LBRACK] = "LBRACK", [Type::RBRACK] = "RBRACK",
+    [Type::LCBRACK] = "LCBRACK", [Type::RCBRACK] = "RCBRACK",
+    [Type::ARRAY] = "ARRAY", [Type::ARRAY_VALUE] = "ARRAY_VALUE",
+    [Type::ACCESS] = "ACCESS",
+
+    [Type::ASSIGN] = "ASSIGN",
+    [Type::ADD_ASSIGN] = "ADD_ASSIGN", [Type::SUB_ASSIGN] = "SUB_ASSIGN",
+    [Type::MUL_ASSIGN] = "MUL_ASSIGN", [Type::DIV_ASSIGN] = "DIV_ASSIGN",
+    [Type::MOD_ASSIGN] = "MOD_ASSIGN",
+    [Type::BAND_ASSIGN] = "BAND_ASSIGN", [Type::BOR_ASSIGN] = "BOR_ASSIGN",
+    [Type::BXOR_ASSIGN] = "BXOR_ASSIGN",
+    [Type::LSHIFT_ASSIGN] = "LSHIFT_ASSIGN",
+    [Type::RSHIFT_ASSIGN] = "RSHIFT_ASSIGN",
+
+    [Type::ADD] = "ADD", [Type::SUB] = "SUB", [Type::MUL] = "MUL",
+    [Type::DIV] = "DIV", [Type::MOD] = "MOD",
+    [Type::BAND] = "BAND", [Type::BOR] = "BOR", [Type::BXOR] = "BXOR",
+    [Type::LSHIFT] = "LSHIFT", [Type::RSHIFT] = "RSHIFT",
+
+    [Type::GT] = "GT", [Type::LT] = "LT", [Type::GE] = "GE",
+    [Type::LE] = "LE", [Type::EQ] = "EQ", [Type::NQ] = "NQ",
+
+    [Type::AND] = "AND", [Type::OR] = "OR", [Type::NOT] = "NOT",
+    [Type::NEG] = "NEG", [Type::BNOT] = "BNOT",
+
+    [Type::PROTO] = "PROTO",
+    [Type::FN_DEC] = "FN_DEC", [Type::ARGS] = "ARGS",
+    [Type::PARAMS] = "PARAMS", [Type::VARIADIC] = "VARIADIC",
+    [Type::FN_CALL] = "FN_CALL",
+    [Type::RETURN] = "RETURN", [Type::FORMAT] = "FORMAT",
+    [Type::FN_ENTRY] = "FN_ENTRY",
+
+    [Type::LINK] = "LINK", [Type::USE] = "USE",
+    [Type::MACRO_IF] = "MACRO_IF", [Type::MACRO_ELIF] = "MACRO_ELIF",
+    [Type::MACRO_ELSE] = "MACRO_ELSE", [Type::MACRO_END] = "MACRO_END",
+    [Type::MACRO_ERROR] = "MACRO_ERROR",
+    [Type::ALLOCATOR] = "ALLOCATOR", [Type::RUN] = "RUN",
+    [Type::MACRO_NAME] = "MACRO_NAME",
+    [Type::MACRO_VERSION] = "MACRO_VERSION",
+    [Type::MACRO_ENTRY] = "MACRO_ENTRY",
+    [Type::MACRO_SCRIPT] = "MACRO_SCRIPT",
+    [Type::MACRO_DEPENDENCY] = "MACRO_DEPENDENCY",
+    [Type::MACRO_URL] = "MACRO_URL", [Type::MACRO_PATH] = "MACRO_PATH",
+    [Type::MACRO_CMD] = "MACRO_CMD",
+
+    [Type::SIZEOF] = "SIZEOF", [Type::TYPEOF] = "TYPEOF",
+    [Type::CLEAN] = "CLEAN", [Type::ASSERT] = "ASSERT",
+    [Type::HOLD] = "HOLD", [Type::CAPTURE] = "CAPTURE",
+    [Type::COPY] = "COPY",
+    [Type::IS_ZERO] = "IS_ZERO",
+    [Type::STACK_ALLOC] = "STACK_ALLOC",
+    [Type::HEAP_ALLOC] = "HEAP_ALLOC", [Type::MEMCPY] = "MEMCPY",
+    [Type::FREE] = "FREE",
+
+    [Type::CAST] = "CAST", [Type::FROM] = "FROM", [Type::SELF] = "SELF",
+    [Type::FOR] = "FOR",
+    [Type::IN] = "IN", [Type::MODULE] = "MODULE",
+    [Type::ARGC] = "ARGC", [Type::ARGV] = "ARGV",
+    [Type::LINE_NUMBER] = "LINE_NUMBER", [Type::FILE_NAME] = "FILE_NAME",
+    [Type::FN_NAME] = "FN_NAME",
+
+    [Type::BLOC] = "BLOC",
+    [Type::IF] = "IF", [Type::ELIF] = "ELIF", [Type::ELSE] = "ELSE",
+    [Type::THEN] = "THEN", [Type::ENDIF] = "ENDIF",
+    [Type::LOOP] = "LOOP", [Type::ENDLOOP] = "ENDLOOP",
+    [Type::BRK] = "BRK", [Type::CNT] = "CNT",
+    [Type::MATCH] = "MATCH", [Type::CASE] = "CASE",
+    [Type::DEFAULT] = "DEFAULT",
+
+    [Type::END] = "END",
+    [Type::LAST] = "LAST"
+]
+
+ops Map<Type, String> = [
+    [Type::BAND] = "&", [Type::LBRACK] = "[]",
+    [Type::CLEAN] = "clean", [Type::IN] = "in",
+    [Type::ADD] = "+", [Type::SUB] = "-", [Type::MUL] = "*",
+    [Type::DIV] = "/", [Type::MOD] = "%", [Type::ASSIGN] = "=",
+    [Type::EQ] = "==", [Type::NQ] = "!=",
+    [Type::GT] = ">", [Type::LT] = "<", [Type::GE] = ">=", [Type::LE] = "<=",
+    [Type::BOR] = "|", [Type::BXOR] = "^",
+    [Type::LSHIFT] = "<<", [Type::RSHIFT] = ">>",
+    [Type::ADD_ASSIGN] = "+=", [Type::SUB_ASSIGN] = "-=",
+    [Type::MUL_ASSIGN] = "*=", [Type::DIV_ASSIGN] = "/=",
+    [Type::MOD_ASSIGN] = "%=", [Type::BAND_ASSIGN] = "&=",
+    [Type::BOR_ASSIGN] = "|=", [Type::BXOR_ASSIGN] = "^=",
+    [Type::LSHIFT_ASSIGN] = "<<=", [Type::RSHIFT_ASSIGN] = ">>=",
+    [Type::FORMAT] = "$"
+]

@@ -1,0 +1,64 @@
+fn codegenNodeId(at &Node, kind Type):
+    if kind != Type::ID:
+        return
+    decl Maybe<&Node> = at.declared()
+    declAt &Node = match decl:
+                   case none():    return
+                   case some(got): got
+    isFn bool = includes(self.kindOf(declAt), Type::FN_DEC, Type::PROTO)
+    if isFn:
+        at.token.ucg = declAt.token.ucg
+        return
+    value &Ucg = self.ucgInst(Type::DREF, "", declAt.token.ucg, Maybe<&Ucg>::none())
+    kept bool = self.hasRefType(at)
+    if kept:
+        kept = match at.value_type:
+               case some(_): True
+               case none():  False
+    if kept:
+        kept = self.sameType(at.value_type, declAt.value_type)
+    peel bool = self.hasRefType(at)
+    if peel:
+        peel = not kept
+    if peel:
+        value = self.ucgInst(Type::DREF, "", value, Maybe<&Ucg>::none())
+    at.token.ucg = Maybe<&Ucg>::some(value)
+
+fn codegenNodeAccess(at &Node, kind Type):
+    if not includes(kind, Type::ACCESS, Type::DOT):
+        return
+    kept bool = kind == Type::ACCESS
+    if kept:
+        kept = match at.right():
+               case none():  True
+               case some(_): False
+    if kept:
+        kept = match at.value_type:
+               case some(_): True
+               case none():  False
+    if kept:
+        kept = self.kindOf(at.value_type) == Type::REF
+    dest Maybe<&Ucg> = self.codegenDest(at)
+    if kept:
+        at.token.ucg = dest
+        return
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", dest, Maybe<&Ucg>::none()))
+
+fn codegenNodeAddr(at &Node, kind Type):
+    if kind != Type::ADDR:
+        return
+    leftAt &Node = match at.left():
+                   case none():    return
+                   case some(got): got
+    held Maybe<&Node> = leftAt.value_type
+    kept bool = match held:
+                case some(_): True
+                case none():  False
+    if kept:
+        kept = self.kindOf(held) == Type::REF
+    if kept:
+        self.codegenNode(at.left())
+        at.token.ucg = leftAt.token.ucg
+        return
+    dest Maybe<&Ucg> = self.codegenDest(at.left())
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::ADDR, "", dest, Maybe<&Ucg>::none()))

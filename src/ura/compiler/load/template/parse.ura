@@ -1,0 +1,81 @@
+fn findTemplate(name String) i32:
+    for i in Range::new(0, self.templates.size):
+        for j in Range::new(0, self.templates[i].names.size):
+            if self.templates[i].names[j] == name:
+                return i
+    return None::NONE as i32
+
+fn templateHost(at i32) String:
+    space i32 = self.tokens[at].space
+    i i32 = at - 1
+    while i >= 0:
+        token Token = self.tokens[i]
+        if token.space < space:
+            if token.type == Type::STRUCT:
+                if i + 1 < self.tokens.size:
+                    return self.tokens[i + 1].name
+                return ""
+            scope bool = includes(token.type, Type::FN_DEC, Type::PROTO, Type::OPERATOR, Type::MODULE, Type::ENUM, Type::SPEC, Type::IF, Type::MATCH, Type::FOR, Type::LOOP)
+            if scope:
+                return ""
+        i -= 1
+    return ""
+
+fn parseTemplate(at i32):
+    self.pos = at
+    token Token = self.next()
+    item Template = {space: token.space, host: self.templateHost(at)}
+    self.expect(Type::LT, "expected '<' after 'template'", "<T>")
+    while True:
+        kind Type = self.peek(0).type
+        stop bool = includes(kind, Type::GT, Type::DOTS, Type::LAST)
+        if stop:
+            break
+        param Token = self.next()
+        if param.type != Type::ID:
+            self.fail(param, "expected names after template", "use template<T, V>")
+        else:
+            item.params.push(param.name)
+        if self.peek(0).type != Type::COMA:
+            break
+        self.next()
+    self.expect(Type::GT, "expected '>' after the template names", ">")
+    self.expect(Type::DOTS, "expected ':' after 'template'", ":")
+    space i32 = self.peek(0).space
+    while self.inside(token.space):
+        prev Token = self.tokens[self.pos - 1]
+        curr Token = self.next()
+        isHead bool = curr.space == space
+        if isHead:
+            isHead = curr.line != prev.line
+        isDecl bool = includes(curr.type, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::PROTO, Type::PUB, Type::OPERATOR, Type::MODULE)
+        if isHead:
+            if not isDecl:
+                self.fail(curr, "expected struct, mod or fn after template", "")
+        item.body.push(curr)
+    if item.body.size > 0:
+        declSpace i32 = item.body[0].space
+        for j in Range::new(0, item.body.size - 1):
+            head Token = item.body[j]
+            declared Token = item.body[j + 1]
+            isDecl bool = includes(head.type, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::MODULE)
+            named bool = isDecl
+            if named:
+                named = head.space == declSpace
+            if named:
+                named = declared.type == Type::ID
+            if named:
+                item.names.push(declared.name)
+    self.templates.push(item)
+    empty Array<Token>
+    self.replaceTokens(at, self.pos, empty)
+
+fn takeTemplates():
+    i i32 = 0
+    while i < self.tokens.size:
+        if self.tokens[i].type == Type::TEMPLATE:
+            self.parseTemplate(i)
+        else:
+            i += 1
+    self.pos = 0
+

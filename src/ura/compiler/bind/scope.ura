@@ -1,0 +1,10 @@
+use "@/core"
+use "."
+
+struct Scope:
+    binds Array<Bind>
+    parent i32
+
+operator = (left &Scope, right &Scope):
+    left.parent = right.parent
+    left.binds = right.binds

@@ -136,6 +136,11 @@
 - 132 — heap: operator clean frees the nodes a tree owns
 - 133 — ref: ref return create a node on the heap
 - 134 — struct: read and write through a & attribute, call a method on it
+- 135 — unnamed struct: a fn returns {name String, age i32} and {name, age} unpacks it
+- 136 — unnamed struct: unpack writes names that already exist
+- 137 — unnamed struct: a local and a parameter use {x i32, y i32}
+- 138 — struct: unpack a named struct with {name, age}
+- 139 — unnamed struct error: unpack asks for a field the type does not have
 
 ---
 
@@ -3762,5 +3767,95 @@ fn main() i32:
     head.show()
     head.next.show()
     return 0
+```
+
+---
+
+## 135 — unnamed struct: a fn returns {name String, age i32} and {name, age} unpacks it
+
+```ura
+// stdout: abc 123
+// expect: 0
+use "@/core"
+
+fn foo() {name String, age i32}:
+    return {name: "abc", age: 123}
+
+fn main() i32:
+    {name, age} = foo()
+    io::out($"{name} {age}\n")
+    return 0
+```
+
+---
+
+## 136 — unnamed struct: unpack writes names that already exist
+
+```ura
+// stdout: abc 123
+// expect: 0
+use "@/core"
+
+fn foo() {name String, age i32}:
+    return {name: "abc", age: 123}
+
+fn main() i32:
+    name String = "old"
+    age i32 = 0
+    {name, age} = foo()
+    io::out($"{name} {age}\n")
+    return 0
+```
+
+---
+
+## 137 — unnamed struct: a local and a parameter use {x i32, y i32}
+
+```ura
+// stdout: 3 4 7
+// expect: 0
+use "@/core"
+
+fn take(p {x i32, y i32}) i32:
+    return p.x + p.y
+
+fn main() i32:
+    p {x i32, y i32} = {x: 3, y: 4}
+    io::out($"{p.x} {p.y} {take(p)}\n")
+    return 0
+```
+
+---
+
+## 138 — struct: unpack a named struct with {name, age}
+
+```ura
+// stdout: xyz 9
+// expect: 0
+use "@/core"
+
+struct Person:
+    name String
+    age i32
+
+fn named() Person:
+    return {name: "xyz", age: 9}
+
+fn main() i32:
+    {name, age} = named()
+    io::out($"{name} {age}\n")
+    return 0
+```
+
+---
+
+## 139 — unnamed struct error: unpack asks for a field the type does not have
+
+```ura
+// error: '{name String, age i32}' has no attribute 'nope'
+use "@/core"
+fn foo() {name String, age i32}:
+    return {name: "abc", age: 123}
+{name, nope} = foo()
 ```
 

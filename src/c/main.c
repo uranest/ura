@@ -2109,8 +2109,8 @@ void find_types(void) {
     }
 }
 
-int find_type_at(void) {
-    int at = 0;
+int find_type_from(int start) {
+    int at = start;
     while (true) {
         bool cond0 = peek(at)->type == ID && peek(at + 1)->type == DOUBLE_DOTS;
         if (!cond0) break;
@@ -2119,6 +2119,10 @@ int find_type_at(void) {
     if ((peek(at)->flags & TOKEN_TYPE))
         return at;
     return -1;
+}
+
+int find_type_at(void) {
+    return find_type_from(0);
 }
 
 // Where a type must come (after a declared name, a param, a return type),
@@ -2163,6 +2167,9 @@ Node *parse_type(void) {
     // fn(i32) i32 as a type (not a fn declaration)
     if (peek(0)->type == FN_DEC && peek(1)->type == LPARENT)
         return parse_fn_type(next());
+    // {name String, age i32}  unnamed struct, the tuple form
+    if (peek(0)->type == LCBRACK)
+        return parse_unnamed_type();
     // (&Node)[]  array of refs.  &Node[] stays a ref to Node[]
     // (a + b) is a group, not a type: rewind and let the value parser take it
     if (peek(0)->type == LPARENT) {
@@ -2187,8 +2194,10 @@ Node *parse_type(void) {
         return type;
     }
     // one & only: &i32. &&i32 and & &i32 are a ref to a ref.
-    bool is_and = peek(0)->type == AND && (peek(1)->flags & TOKEN_TYPE);
-    bool is_one = peek(0)->type == REF && (peek(1)->flags & TOKEN_TYPE);
+    // &cstd::pollfd is a ref too: skip the module path, then the type.
+    bool next_is_type = find_type_from(1) >= 0;
+    bool is_and = peek(0)->type == AND && next_is_type;
+    bool is_one = peek(0)->type == REF && next_is_type;
     bool is_two = peek(0)->type == REF && peek(1)->type == REF;
     bool is_error = is_and || is_two;
     if (is_error) {
@@ -2285,6 +2294,7 @@ Node *parse_items(Node *node, Type close, char *msg, char *fix) {
 //                     └── ATTR y   left: 2
 //
 // {x = 1, y = 2} is the same value.
+// {name, age} is an unpack: each ATTR has no value.
 // No type here: the value takes the one its place wants (set_literal_type).
 Node *parse_struct_value(Node *node) {
     node->token->type = STRUCT_VALUE;
@@ -2293,11 +2303,16 @@ Node *parse_struct_value(Node *node) {
         attr->token->type = ATTR;
         Token *sep = peek(0);
         bool is_sep = includes(sep->type, DOTS, ASSIGN, NULL);
-        if (!is_sep)
-            expect(DOTS, "expected ':' or '=' after the attribute name", ":");
-        if (is_sep)
-            next();
-        attr->left = parse_expr(0);
+        bool is_bare = includes(sep->type, COMA, RCBRACK, NULL);
+        if (!is_bare) {
+            if (!is_sep)
+                expect(DOTS, "expected ':' or '=' after the attribute name", ":");
+            if (is_sep)
+                next();
+            bool has_value = !includes(peek(0)->type, COMA, RCBRACK, LAST, NULL);
+            if (has_value)
+                attr->left = parse_expr(0);
+        }
         append(node->children, attr);
         if (peek(0)->type != COMA)
             break;
@@ -2305,6 +2320,106 @@ Node *parse_struct_value(Node *node) {
     }
     expect(RCBRACK, "expected '}' to close the struct value", "}");
     return node;
+}
+
+char *type_sig(Node *type) {
+    if (type == NULL)
+        return "?";
+    Token *token = type->token;
+    if (token->type == REF)
+        return fmt("&%s", type_sig(type->data_type));
+    if (token->type == ARRAY)
+        return fmt("%s[]", type_sig(type->data_type));
+    if (token->type == FN_TYPE) {
+        char *text = "fn(";
+        for (int i = 0; i < type->children_count; i++) {
+            if (i)
+                text = fmt("%s, ", text);
+            text = fmt("%s%s", text, type_sig(type->children[i]));
+        }
+        text = fmt("%s)", text);
+        if (type->data_type && type->data_type->token->type != VOID)
+            text = fmt("%s %s", text, type_sig(type->data_type));
+        return text;
+    }
+    if (token->name)
+        return token->name;
+    if (token->type == VOID)
+        return "void";
+    bool is_bool = token->type == INT && token->bits == 1 && (token->flags & TOKEN_UINT);
+    if (is_bool)
+        return "bool";
+    if (token->type == FLOAT)
+        return fmt("f%d", token->bits);
+    if (token->type == INT)
+        return fmt("%c%d", type_char(token), token->bits);
+    return fmt("%d", token->bits);
+}
+
+char *unnamed_sig(Node *decl) {
+    char *sig = "{";
+    for (int i = 0; i < decl->children_count; i++) {
+        Node *field = decl->children[i];
+        if (i)
+            sig = fmt("%s, ", sig);
+        sig = fmt("%s%s %s", sig, field->token->name, type_sig(field->data_type));
+    }
+    return fmt("%s}", sig);
+}
+
+// {name String, age i32} is one struct type, shared by every place that
+// writes the same fields. The LLVM name is unnamed0, unnamed1, ...
+Node *intern_unnamed(Node *decl) {
+    char *sig = unnamed_sig(decl);
+    int count = 0;
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *child = ura.tree->children[i];
+        bool is_struct = child->token->type == STRUCT;
+        bool is_same = is_struct && child->token->string && strcmp2(child->token->string, sig);
+        if (is_same)
+            return child;
+        bool is_unnamed = is_struct && child->token->name && strncmp(child->token->name, "unnamed", 7) == 0;
+        if (is_unnamed)
+            count++;
+    }
+    decl->token->name = fmt("unnamed%d", count);
+    decl->token->string = sig;
+    assert_attrs(decl);
+    append(ura.tree->children, decl);
+    return decl;
+}
+
+Node *parse_unnamed_type(void) {
+    Token *open = next();
+    Node *decl = new_node(copy_token(open, STRUCT));
+    while (peek(0)->type == ID) {
+        Token *name = next();
+        name->type = DECLARE;
+        Node *field = new_node(name);
+        field->data_type = parse_decl_type();
+        if (field->data_type == NULL)
+            assert_error(name, fmt("expected a type after '%s'", name->name), NULL);
+        append(decl->children, field);
+        if (peek(0)->type != COMA)
+            break;
+        next();
+    }
+    expect(RCBRACK, "expected '}' to close the unnamed struct type", "}");
+    Node *found = intern_unnamed(decl);
+    Node *type = new_node(copy_token(found->token, STRUCT));
+    type->token->flags |= TOKEN_TYPE;
+    type->declared = found;
+    while (true) {
+        bool is_array = peek(0)->type == LBRACK && peek(1)->type == RBRACK;
+        if (!is_array)
+            break;
+        Node *array = new_type(ARRAY, 0, false);
+        array->token->s = next()->s;
+        array->token->e = next()->e;
+        array->data_type = type;
+        type = array;
+    }
+    return type;
 }
 
 // app.get("/x", req Req) Res: body
@@ -2479,6 +2594,9 @@ Node *parse_enum(Node *node) {
         if (peek(0)->type == COMA)
             next();
     }
+    // methods live under the enum, the same way they live under a struct
+    while (inside(token->space))
+        append(node->children, parse_expr(0));
     return node;
 }
 
@@ -2576,7 +2694,8 @@ void drop_overridden(Node *node) {
 //         fn move(dx i32): ...      ->
 void add_self(Node *node) {
     bool is_struct = node->token->type == STRUCT;
-    if (is_struct) {
+    bool is_enum = node->token->type == ENUM;
+    if (is_struct || is_enum) {
         for (int i = 0; i < node->children_count; i++) {
             Node *method = node->children[i];
             bool is_fn = method->token->type == FN_DEC;
@@ -2587,11 +2706,17 @@ void add_self(Node *node) {
                 continue;
             Token *name = copy_token(method->token, PARAM);
             name->name = "self";
+            // named types start as STRUCT; analyze_type turns Flag into ENUM
             Node *type = new_type(STRUCT, 0, false);
             type->token->name = node->token->name;
             Node *self = new_node(name);
-            self->data_type = new_type(REF, 0, false);
-            self->data_type->data_type = type;
+            // an enum variant is a number, so self is the value, not &Flag
+            if (is_enum)
+                self->data_type = type;
+            if (is_struct) {
+                self->data_type = new_type(REF, 0, false);
+                self->data_type->data_type = type;
+            }
             append(method->params, self);
             for (int j = method->params_count - 1; j > 0; j--)
                 method->params[j] = method->params[j - 1];
@@ -2919,15 +3044,17 @@ Node *parse_prime(void) {
         if (is_call)
             return parse_call(node);
         // a name followed by a type is a declaration:  x i32,  p &Point
-        bool is_one = peek(0)->type == REF && (peek(1)->flags & TOKEN_TYPE);
+        bool next_is_type = find_type_from(1) >= 0;
+        bool is_one = peek(0)->type == REF && next_is_type;
         bool is_two = peek(0)->type == REF && peek(1)->type == REF;
-        bool is_and = peek(0)->type == AND && (peek(1)->flags & TOKEN_TYPE);
+        bool is_and = peek(0)->type == AND && next_is_type;
         bool is_ref = is_one || is_two || is_and;
         // fn(i32) i32 is a type here, not a nested fn declaration
         bool is_fn_type = peek(0)->type == FN_DEC && peek(1)->type == LPARENT;
         // a second name is a type too, known or not:  x Foo  ->  unknown type 'Foo'
         bool is_paren = peek(0)->type == LPARENT;
-        bool is_type = find_type_at() >= 0 || peek(0)->type == ID || is_fn_type || is_paren;
+        bool is_unnamed = peek(0)->type == LCBRACK;
+        bool is_type = find_type_at() >= 0 || peek(0)->type == ID || is_fn_type || is_paren || is_unnamed;
         bool cond3 = (is_type || is_ref) && peek(0)->line == token->line;
         if (cond3) {
             token->type = DECLARE;
@@ -3286,6 +3413,7 @@ int find_dots(int at) {
 //         fn grow(): ...          ->      fn grow(): ...      <- from Animal
 //     struct Dog from Animal:             fn bark(): ...
 //         fn bark(): ...
+//     struct Note from Orm::DTO:          parent is DTO
 //
 // In the copy the word Animal becomes Dog, so a method that took &Animal
 // now takes &Dog. Copied tokens are is_inherited, so a method the child
@@ -3296,9 +3424,19 @@ void parse_from(int at) {
     int end = find_dots(at);
     expand(Token *, parents);
     zero_init(parents);
-    for (int i = at + 1; i < end; i++) {
-        if (ura.tokens[i]->type == ID)
-            append(parents, ura.tokens[i]);
+    int i = at + 1;
+    while (i < end) {
+        if (ura.tokens[i]->type != ID) {
+            i++;
+            continue;
+        }
+        Token *name = ura.tokens[i];
+        i++;
+        while (i + 1 < end && ura.tokens[i]->type == DOUBLE_DOTS && ura.tokens[i + 1]->type == ID) {
+            name = ura.tokens[i + 1];
+            i += 2;
+        }
+        append(parents, name);
     }
     replace_tokens(at, end, NULL, 0);
 
@@ -4252,11 +4390,19 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op) {
         if (takes_ref)
             type = type->data_type;
         bool cond2 = fits_literal(args[j], type) || same_type(found, type);
+        // T=&Node: a name of that ref reads as Node, and still fits &Node
+        bool is_name = args[j]->token->type == ID && args[j]->declared;
+        bool same_ref = is_ref && is_name && has_ref_type(args[j]);
+        same_ref = same_ref && same_type(args[j]->declared->value_type, type);
+        // a call that returns &Node also reads as Node
+        bool is_call = returns_ref(args[j]);
+        bool call_ref = is_ref && is_call && same_type(args[j]->declared->ret_type, type);
+        same_ref = same_ref || call_ref;
         // "hi" is an i8[]. A String param takes it through operator =,
         // the same conversion a call gets after the overload is chosen.
         bool is_text = !is_op && is_byte_array(found) && type && type->token->name;
         is_text = is_text && strcmp2(type->token->name, "String");
-        ok = cond2 || is_child || can_widen(found, type) || is_text;
+        ok = cond2 || same_ref || is_child || can_widen(found, type) || is_text;
     }
     return ok;
 }
@@ -4359,7 +4505,12 @@ Node *find_owner(Node *call) {
         return ura.tree;
     if (!assert_receiver(call))
         return NULL;
-    return call->children[0]->value_type->data_type->declared;
+    Node *type = call->children[0]->value_type;
+    if (type && type->token->type == REF)
+        type = type->data_type;
+    if (type == NULL)
+        return NULL;
+    return type->declared;
 }
 
 Node *find_named(Type type, char *name) {
@@ -4401,6 +4552,10 @@ void analyze_type(Node *type) {
     }
     if (token->type != STRUCT)
         return;
+    // unnamed struct: intern already pointed declared at the shared decl
+    bool is_unnamed = type->declared && token->name && strncmp(token->name, "unnamed", 7) == 0;
+    if (is_unnamed)
+        return;
     // type Opt = Maybe<i32>: Opt is the target type
     bool is_bare = type->children_count == 0 && token->name;
     Node *alias = NULL;
@@ -4417,6 +4572,12 @@ void analyze_type(Node *type) {
     bool cond0 = type->declared == NULL && type->children_count == 0;
     if (cond0)
         named = find_named(ENUM, token->name);
+    // a nested enum must not hide a spec of the same name: Status stays the
+    // core spec, Http::Status is the nested enum
+    bool nested_enum = named && find_child(ura.tree, ENUM, token->name) == NULL;
+    nested_enum = nested_enum && find_child(ura.tree, SPEC, token->name);
+    if (nested_enum)
+        named = NULL;
     bool cond1 = cond0 && named == NULL;
     if (cond1)
         named = find_named(SPEC, token->name);
@@ -4435,8 +4596,28 @@ void analyze_type(Node *type) {
             module = find_child(module, MODULE, type->children[i]->token->name);
         }
         type->declared = NULL;
-        if (module)
-            type->declared = find_child(module, STRUCT, token->name);
+        Node *named = NULL;
+        if (module) {
+            named = find_child(module, STRUCT, token->name);
+            if (named == NULL)
+                named = find_child(module, ENUM, token->name);
+            if (named == NULL)
+                named = find_child(module, SPEC, token->name);
+            if (named == NULL)
+                named = find_child(module, TYPE_ALIAS, token->name);
+        }
+        if (named && named->token->type == TYPE_ALIAS && named->data_type) {
+            analyze_type(named->data_type);
+            type[0] = named->data_type[0];
+            return;
+        }
+        if (named) {
+            token->type = named->token->type;
+            if (token->type == ENUM)
+                token->bits = 32;
+            type->declared = named;
+            return;
+        }
     }
     // a Maybe = Maybe<i32>::some(5): leave open, ASSIGN fills from the RHS
     bool is_open = type->declared == NULL && token->name;
@@ -4468,7 +4649,8 @@ void analyze_scope(Node *node) {
             ura_analyze(child);
             break;
         }
-        case STRUCT: case MODULE: analyze_scope(child); break;
+        case STRUCT: case MODULE: case ENUM: analyze_scope(child); break;
+        case SPEC: ura_analyze(child); break;
         case FN_DEC: case PROTO: analyze_fn(child); break;
         default: break;
         }
@@ -4758,6 +4940,11 @@ void set_literal_type(Node *literal, Node *type) {
             Node *want = found->data_type;
             attr->declared = found;
             name->index = found->token->index;
+            if (attr->left == NULL) {
+                char *msg = fmt("'{%s}' unpacks only on the left of '='", name->name);
+                assert_error(name, msg, "write it like: {name, age} = value");
+                continue;
+            }
             attr->left = analyze_copy(attr->left, want, false);
             set_literal_type(attr->left, want);
             attr->left = widen(attr->left, want);
@@ -4889,6 +5076,10 @@ void convert_args(Node *node) {
         bool same_ref = cond0 && same_type(arg->declared->value_type, type);
         if (same_ref)
             arg->value_type = arg->declared->value_type;
+        bool is_call = want_ref && returns_ref(arg);
+        bool call_ref = is_call && same_type(arg->declared->ret_type, type);
+        if (call_ref)
+            arg->value_type = arg->declared->ret_type;
         set_literal_type(arg, type);
         arg = widen(arg, type);
         if (fits_child(type, arg->value_type, false))
@@ -5010,11 +5201,6 @@ bool leaves(Node *node) {
     if (!is_call)
         return false;
     Node *fn = node->declared;
-    char *name = fn->token->name;
-    bool is_proto = fn->token->type == PROTO && name;
-    bool is_exit = is_proto && (strcmp2(name, "exit") || ends_with(name, ".exit"));
-    if (is_exit)
-        return true;
     bool is_fn = fn->token->type == FN_DEC;
     if (!is_fn)
         return false;
@@ -5267,14 +5453,36 @@ void analyze_call(Node *node, Node *scope) {
     bool is_method = (node->token->flags & TOKEN_METHOD) && node->children_count > 0;
     int start = 0;
     if (is_method) {
-        ura_analyze(node->children[0]);
         start = 1;
         Node *recv = node->children[0];
-        bool cond_ref = recv->token->type == ADDR && recv->left;
-        cond_ref = cond_ref && recv->left->value_type;
+        bool is_addr = recv->token->type == ADDR && recv->left;
+        if (is_addr)
+            ura_analyze(recv->left);
+        // a.next.show() -> show(&a.next); next is already &T, drop the extra &
+        bool cond_ref = is_addr && recv->left->value_type;
         cond_ref = cond_ref && recv->left->value_type->token->type == REF;
         if (cond_ref)
             node->children[0] = recv->left;
+        // enum methods take the value: Flag::TOKEN_TYPE.has(bits)
+        bool is_enum = is_addr && !cond_ref && recv->left->value_type;
+        is_enum = is_enum && recv->left->value_type->token->type == ENUM;
+        if (is_enum)
+            node->children[0] = recv->left;
+        // left is already analyzed: finish &recv without analyzing left again
+        bool keep_addr = is_addr && !cond_ref && !is_enum;
+        if (keep_addr && assert_address(recv)) {
+            Node *held = recv->left->value_type;
+            bool is_ref = held && held->token->type == REF;
+            if (is_ref)
+                recv->value_type = held;
+            if (!is_ref) {
+                Node *ref = new_type(REF, 0, false);
+                ref->data_type = held;
+                recv->value_type = ref;
+            }
+        }
+        if (!is_addr)
+            ura_analyze(recv);
     }
     Node *owner = scope;
     if (owner == NULL)
@@ -5367,6 +5575,111 @@ void analyze_call(Node *node, Node *scope) {
     }
 }
 
+bool is_unpack(Node *node) {
+    if (node == NULL || node->token->type != STRUCT_VALUE)
+        return false;
+    if (node->children_count == 0)
+        return false;
+    for (int i = 0; i < node->children_count; i++) {
+        if (node->children[i]->left)
+            return false;
+    }
+    return true;
+}
+
+// {name, age} = foo()
+//     got0 unnamed = foo()
+//     name = got0.name
+//     age = got0.age
+void analyze_unpack(Node *node) {
+    Node *pat = node->left;
+    ura_analyze(node->right);
+    Node *from = node->right->value_type;
+    bool is_ref = from && from->token->type == REF;
+    if (is_ref)
+        from = from->data_type;
+    bool is_struct = from && from->token->type == STRUCT && from->declared;
+    if (!is_struct) {
+        char *msg = "unpack wants a struct";
+        if (from)
+            msg = fmt("can't unpack '%T'", from);
+        assert_error(pat->token, msg, "use {name, age} = value");
+        return;
+    }
+    Node *decl = from->declared;
+    Token *tok = copy_token(pat->token, DECLARE);
+    tok->name = fmt("got%d", pat->token->line);
+    Node *got = new_node(tok);
+    got->data_type = from;
+    got->value_type = from;
+    node->left = got;
+    node->token->flags |= TOKEN_UNPACK;
+    int insert_at = -1;
+    if (ura.scope) {
+        for (int j = 0; j < ura.scope->children_count; j++) {
+            if (ura.scope->children[j] == node)
+                insert_at = j;
+        }
+    }
+    for (int i = 0; i < pat->children_count; i++) {
+        Node *attr = pat->children[i];
+        Token *name = attr->token;
+        Node *field = find_child(decl, DECLARE, name->name);
+        if (!assert_attr(decl, name, field))
+            continue;
+        Node *found = find_declare(name->name);
+        Node *dest = NULL;
+        bool known = found && found->value_type;
+        if (known) {
+            dest = new_node(copy_token(name, ID));
+            dest->declared = found;
+            dest->value_type = found->value_type;
+            if (found->value_type->token->type == REF)
+                dest->value_type = found->value_type->data_type;
+            assert_type(dest, field->data_type);
+        } else if (found) {
+            Node *id = new_node(copy_token(name, ID));
+            id->declared = found;
+            assert_name(id);
+            continue;
+        } else {
+            dest = new_node(copy_token(name, DECLARE));
+            dest->data_type = field->data_type;
+            dest->value_type = field->data_type;
+            if (ura.scope) {
+                append(ura.scope->children, dest);
+                bool can_insert = insert_at >= 0;
+                if (can_insert) {
+                    insert_at++;
+                    Node *last = ura.scope->children[ura.scope->children_count - 1];
+                    int tail = ura.scope->children_count - 1 - insert_at;
+                    Node **from = ura.scope->children + insert_at;
+                    memmove(from + 1, from, tail * sizeof(Node *));
+                    ura.scope->children[insert_at] = last;
+                }
+            }
+        }
+        Node *base = new_node(copy_token(got->token, ID));
+        base->token->name = got->token->name;
+        base->declared = got;
+        base->value_type = from;
+        Node *dot = new_node(copy_token(name, DOT));
+        dot->left = base;
+        dot->right = new_node(copy_token(name, ID));
+        dot->token->index = field->token->index;
+        dot->value_type = field->data_type;
+        Token *asg_tok = copy_token(node->token, ASSIGN);
+        asg_tok->flags &= ~TOKEN_UNPACK;
+        Node *asg = new_node(asg_tok);
+        asg->left = dest;
+        asg->right = analyze_copy(dot, field->data_type, false);
+        append(node->children, asg);
+    }
+    node->right = analyze_copy(node->right, from, false);
+    set_literal_type(node->right, from);
+    node->value_type = from;
+}
+
 // Gives every node its type (value_type) and finds what every name points
 // to (declared). Errors are reported here, codegen trusts the tree after.
 //
@@ -5395,7 +5708,7 @@ void ura_analyze(Node *node) {
             // aliases before structs: attributes may name them
             if (includes(child->token->type, SPEC, TYPE_ALIAS, NULL))
                 ura_analyze(child);
-            if (includes(child->token->type, STRUCT, MODULE, NULL))
+            if (includes(child->token->type, STRUCT, MODULE, ENUM, NULL))
                 analyze_scope(child);
             if (includes(child->token->type, FN_DEC, PROTO, NULL))
                 analyze_fn(child);
@@ -5407,12 +5720,12 @@ void ura_analyze(Node *node) {
         }
         break;
     }
-    case STRUCT: case MODULE: {
+    case STRUCT: case MODULE: case ENUM: {
         analyze_scope(node);
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
-            if (includes(child->token->type, FN_DEC, STRUCT, MODULE, NULL))
+            if (includes(child->token->type, FN_DEC, STRUCT, MODULE, SPEC, ENUM, TYPE_ALIAS, NULL))
                 ura_analyze(child);
         }
         exit_scope();
@@ -5504,6 +5817,10 @@ void ura_analyze(Node *node) {
             bool same_ref = cond14 && same_type(node->left->declared->value_type, ret);
             if (same_ref)
                 node->left->value_type = node->left->declared->value_type;
+            bool is_call = ret_ref && returns_ref(node->left);
+            bool call_ref = is_call && same_type(node->left->declared->ret_type, ret);
+            if (call_ref)
+                node->left->value_type = node->left->declared->ret_type;
             set_literal_type(node->left, fn->ret_type);
             node->left = widen(node->left, fn->ret_type);
         }
@@ -5583,12 +5900,16 @@ void ura_analyze(Node *node) {
         bool is_enum = inside && inside->token->type == ENUM;
         if (en == NULL && is_enum)
             en = inside;
-        if (en) {
+        // Status::ok() is a spec value when a spec of that name is in scope
+        bool is_call = node->right->token->type == FN_CALL;
+        Node *same_spec = NULL;
+        if (left->type == ID)
+            same_spec = find_named(SPEC, left->name);
+        bool spec_call = is_call && same_spec;
+        if (en && !spec_call) {
             Token *name = node->right->token;
             Node *variant = find_child(en, ID, name->name);
-            char *kind = fmt("enum '%s' has no variant", en->token->name);
-            char *fix = fmt("enum %s: %s", en->token->name, name->name);
-            if (assert_found(name, variant, kind, fix)) {
+            if (variant) {
                 Token *value = copy_token(name, INT);
                 value->name = NULL;
                 value->flags &= ~TOKEN_TYPE;
@@ -5600,8 +5921,14 @@ void ura_analyze(Node *node) {
                 Node *literal = new_node(value);
                 literal->value_type = type;
                 node[0] = literal[0];
+                break;
             }
-            break;
+            if (same_spec == NULL) {
+                char *kind = fmt("enum '%s' has no variant", en->token->name);
+                char *fix = fmt("enum %s: %s", en->token->name, name->name);
+                assert_found(name, variant, kind, fix);
+                break;
+            }
         }
         Node *spec = NULL;
         if (left->type == ID)
@@ -5813,8 +6140,10 @@ void ura_analyze(Node *node) {
     }
     case STRUCT_VALUE: {
         // the type comes later, from the place: set_literal_type
-        for (int i = 0; i < node->children_count; i++)
-            ura_analyze(node->children[i]->left);
+        for (int i = 0; i < node->children_count; i++) {
+            if (node->children[i]->left)
+                ura_analyze(node->children[i]->left);
+        }
         break;
     }
     case ADD: case SUB: case MUL: case DIV: case MOD:
@@ -5891,6 +6220,11 @@ void ura_analyze(Node *node) {
     case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN:
     case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
+        bool unpack = node->token->type == ASSIGN && is_unpack(node->left);
+        if (unpack) {
+            analyze_unpack(node);
+            break;
+        }
         ura_analyze(node->left);
         bool open = node->left->token->type == DECLARE;
         open = open && is_open_template(node->left->data_type);
@@ -5923,6 +6257,10 @@ void ura_analyze(Node *node) {
         bool same_ref = cond11 && same_type(held, want);
         if (same_ref)
             node->right->value_type = held;
+        bool is_call = want_ref && returns_ref(node->right);
+        bool call_ref = is_call && same_type(node->right->declared->ret_type, want);
+        if (call_ref)
+            node->right->value_type = node->right->declared->ret_type;
         // q &i32 = same(&a): the call reads as i32, q binds to its address
         bool is_ref = want && want->token->type == REF;
         bool already = node->right->value_type != NULL;
@@ -5938,18 +6276,21 @@ void ura_analyze(Node *node) {
             analyze_operator(node);
             break;
         }
-        if (node->token->type == ASSIGN)
-            node->right = analyze_copy(node->right, want, false);
         bool is_id = node->left->token->type == ID && node->left->declared;
-        bool cond8 = is_id && node->token->type == ASSIGN && node->right->value_type;
-        bool cond9 = cond8 && node->right->value_type->token->type == REF;
-        bool cond10 = cond9 && node->left->declared->value_type->token->type == REF;
-        // r &i32 = &x;  r = &y      both sides are &: r now points to y
-        // (without this, r = 5 writes 5 into x)
-        if (cond10) {
+        bool left_ref = is_id && has_ref_type(node->left);
+        bool right_ref = node->right->token->type == ADDR;
+        right_ref = right_ref || (node->right->value_type && node->right->value_type->token->type == REF);
+        right_ref = right_ref || returns_ref(node->right);
+        bool rebind = node->token->type == ASSIGN && left_ref && right_ref;
+        // r &i32 = &x;  r = &y      the right side is still a &: r now points to y
+        // p1 = p2 copies the pointed value: a ref name reads as the value
+        if (rebind) {
             node->token->flags |= TOKEN_REBIND;
             want = node->left->declared->value_type;
+            node->right->value_type = want;
         }
+        if (node->token->type == ASSIGN && !rebind)
+            node->right = analyze_copy(node->right, want, false);
         set_literal_type(node->right, want);
         node->right = widen(node->right, want);
         node->value_type = node->left->value_type;
@@ -6158,7 +6499,7 @@ void ura_normalize(Node *node) {
         }
         break;
     }
-    case STRUCT: {
+    case STRUCT: case ENUM: {
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
             bool is_static = child->token->type == DECLARE && (child->token->flags & TOKEN_PUB);
@@ -6171,6 +6512,13 @@ void ura_normalize(Node *node) {
         // a = make(): clean the old a after the RHS runs, before the store.
         // First write (DECLARE / rebind) and raw T[] ACCESS skip. Array[i]
         // goes through operator [] (&T), so it still gets a CLEAN child.
+        bool unpack = (node->token->flags & TOKEN_UNPACK);
+        if (unpack) {
+            ura_normalize(node->right);
+            for (int i = 0; i < node->children_count; i++)
+                ura_normalize(node->children[i]);
+            break;
+        }
         ura_normalize(node->left);
         ura_normalize(node->right);
         bool is_first = node->left->token->type == DECLARE || (node->token->flags & TOKEN_REBIND);
@@ -6196,7 +6544,8 @@ void ura_normalize(Node *node) {
         break;
     }
     case NOT: case NEG: case BNOT: case CAST: case ATTR: case ANY: {
-        ura_normalize(node->left);
+        if (node->left)
+            ura_normalize(node->left);
         break;
     }
     case ALLOCATOR: {
@@ -6525,12 +6874,16 @@ Ucg *codegen_type_of(Node *type) {
         return ucg_new(VOID);
     if (type->token->type == STRUCT) {
         Node *decl = type->declared;
+        if (decl == NULL)
+            return ucg_new(VOID);
         if (decl->token->ucg == NULL)
             codegen_struct(decl);
         return decl->token->ucg;
     }
     if (type->token->type == SPEC) {
         Node *decl = type->declared;
+        if (decl == NULL)
+            return ucg_new(VOID);
         if (decl->token->ucg == NULL)
             codegen_spec(decl);
         return decl->token->ucg;
@@ -6669,7 +7022,8 @@ void ucg_end(Ucg *fn) {
 }
 
 bool has_ref_type(Node *id) {
-    return id->declared->value_type->token->type == REF;
+    bool ok = id && id->declared && id->declared->value_type;
+    return ok && id->declared->value_type->token->type == REF;
 }
 
 // declared is the fn only on a call; on an ID it is a DECLARE
@@ -6692,7 +7046,10 @@ Ucg *codegen_dest(Node *left) {
         // a.next.value: next is &Node, load it before the next attr gep
         Ucg *base = codegen_dest(left->left);
         Node *base_type = left->left->value_type;
-        if (base_type && base_type->token->type == REF)
+        bool is_ref = base_type && base_type->token->type == REF;
+        // list[i] with T=&Node: [] already yields the pointer
+        bool kept = left->left->token->type == ACCESS && is_ref;
+        if (is_ref && !kept)
             base = ucg_inst(DREF, NULL, base, NULL);
         Node *i32 = new_type(INT, 32, false);
         Ucg *index = codegen_value(i32, fmt("%d", left->token->index));
@@ -7120,6 +7477,17 @@ void ura_codegen(Node *node) {
                 ucg.line = child->token->line;
                 codegen_struct(child);
             }
+            if (child->token->type == ENUM) {
+                ucg.file = child->token->file;
+                ucg.line = child->token->line;
+                for (int j = 0; j < child->children_count; j++) {
+                    Node *method = child->children[j];
+                    if (method->token->type != FN_DEC)
+                        continue;
+                    method->token->ucg = codegen_decl(method);
+                    method->token->ucg->name = fmt("%s.%s", child->token->name, method->token->name);
+                }
+            }
         }
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
@@ -7153,6 +7521,19 @@ void ura_codegen(Node *node) {
                 continue;
             // a struct written inside a fn: its methods can't be emitted in
             // the middle of that fn, they wait until it ends
+            if (ucg.fn_depth) {
+                append(ucg.pending, child);
+            } else {
+                ura_codegen(child);
+            }
+        }
+        break;
+    }
+    case ENUM: {
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            if (child->token->type != FN_DEC)
+                continue;
             if (ucg.fn_depth) {
                 append(ucg.pending, child);
             } else {
@@ -7349,6 +7730,8 @@ void ura_codegen(Node *node) {
         }
         for (int i = 0; i < node->children_count; i++) {
             Node *attr = node->children[i];
+            if (attr->left == NULL)
+                continue;
             ura_codegen(attr->left);
             Ucg *index = codegen_value(i32, fmt("%d", attr->token->index));
             Ucg *dest = ucg_inst(DOT, "attr", base, index);
@@ -7524,6 +7907,17 @@ void ura_codegen(Node *node) {
         break;
     }
     case ASSIGN: {
+        bool unpack = (node->token->flags & TOKEN_UNPACK);
+        if (unpack) {
+            ura_codegen(node->left);
+            ura_codegen(node->right);
+            Ucg *dest = node->left->token->ucg;
+            dest->flags |= UCG_SET;
+            ucg_inst(ASSIGN, NULL, dest, node->right->token->ucg);
+            for (int i = 0; i < node->children_count; i++)
+                ura_codegen(node->children[i]);
+            break;
+        }
         Ucg *dest = NULL;
         if ((node->token->flags & TOKEN_REBIND))
             dest = node->left->declared->token->ucg;
@@ -10546,6 +10940,19 @@ void ftype(ioFile out, Node *type) {
             fputc(' ', out);
             ftype(out, type->data_type);
         }
+        return;
+    }
+    if (token->type == STRUCT && type->declared && token->name && strncmp(token->name, "unnamed", 7) == 0) {
+        Node *decl = type->declared;
+        fputc('{', out);
+        for (int i = 0; i < decl->children_count; i++) {
+            Node *field = decl->children[i];
+            if (i)
+                fputs(", ", out);
+            fprintf(out, "%s ", field->token->name);
+            ftype(out, field->data_type);
+        }
+        fputc('}', out);
         return;
     }
     if (token->name) {

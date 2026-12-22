@@ -1,0 +1,325 @@
+fn parseParams(node &Node):
+    while self.peek(0).type == Type::ID:
+        name Token = self.next()
+        name.type = Type::PARAM
+        param &Node = self.addNode(name)
+        paramType Maybe<&Node> = self.parseDeclType()
+        param.data_type(paramType)
+        hasParamType bool = match param.data_type():
+                            case some(_): True
+                            case none():  False
+        if not hasParamType:
+            self.fail(name, $"expected a type after '{name.name}'", "")
+        self.addParam(node, param)
+        if self.peek(0).type != Type::COMA:
+            break
+        self.next()
+    if self.peek(0).type != Type::VARIADIC:
+        return
+    dots Token = self.next()
+    node.token.setFlag(Flag::TOKEN_VARG, True)
+    if self.peek(0).type != Type::RPARENT:
+        self.fail(dots, "'...' must be the last parameter", "move it to the end")
+        while True:
+            kind Type = self.peek(0).type
+            stop bool = includes(kind, Type::RPARENT, Type::LAST)
+            if stop:
+                break
+            self.next()
+    if node.token.type == Type::FN_DEC:
+        self.fail(dots, "a Ura fn packs extras with '...args'", "write proto for C '...'")
+
+fn parseItems(node &Node, close Type, msg String, fix String) &Node:
+    isCall bool = node.token.type == Type::FN_CALL
+    while True:
+        kind Type = self.peek(0).type
+        stop bool = includes(kind, close, Type::LAST)
+        if stop:
+            break
+        self.addChild(node, self.parseExpr(0))
+        if self.peek(0).type != Type::COMA:
+            break
+        comma Token = self.next()
+        if isCall:
+            if self.peek(0).type == close:
+                self.fail(comma, "expected an argument after ','", "remove the ','")
+    self.expect(close, msg, fix)
+    return node
+
+fn parseStructValue(node &Node) &Node:
+    node.token.type = Type::STRUCT_VALUE
+    while self.peek(0).type == Type::ID:
+        attr &Node = self.addNode(self.next())
+        attr.token.type = Type::ATTR
+        sep Type = self.peek(0).type
+        isSep bool = includes(sep, Type::DOTS, Type::ASSIGN)
+        isBare bool = includes(sep, Type::COMA, Type::RCBRACK)
+        if not isBare:
+            if not isSep:
+                self.expect(Type::DOTS, "expected ':' or '=' after the attribute name", ":")
+            if isSep:
+                self.next()
+            hasValue bool = self.peek(0).type != Type::COMA
+            if hasValue:
+                hasValue = self.peek(0).type != Type::RCBRACK
+            if hasValue:
+                hasValue = self.peek(0).type != Type::LAST
+            if hasValue:
+                attrValue &Node = self.parseExpr(0)
+                attr.left(attrValue)
+        self.addChild(node, attr)
+        if self.peek(0).type != Type::COMA:
+            break
+        self.next()
+    self.expect(Type::RCBRACK, "expected '}' to close the struct value", "}")
+    return node
+
+fn parseCall(node &Node) &Node:
+    node.token.type = Type::FN_CALL
+    self.next()
+    self.parseItems(node, Type::RPARENT, "expected ')' after the arguments", ")")
+    save i32 = self.pos
+    closeTok Token = self.tokens[save - 1]
+    if self.peek(0).line != closeTok.line:
+        return node
+    ret Maybe<&Node> = self.parseType()
+    isHandler bool = match ret:
+                     case some(_): True
+                     case none():  False
+    if isHandler:
+        isHandler = self.peek(0).type == Type::DOTS
+    if isHandler:
+        isHandler = self.peek(0).line == closeTok.line
+    if not isHandler:
+        self.pos = save
+        return node
+    self.next()
+    last Maybe<&Node> = Maybe<&Node>::none()
+    if node.children.size > 0:
+        last = Maybe<&Node>::some(node.children[node.children.size - 1])
+    isParam bool = self.kindOf(last) == Type::DECLARE
+    if not isParam:
+        self.fail(self.tokenOf(node), "expected a parameter before ')' for the handler", "app.get(\"/x\", req Req) Res:")
+        return node
+    lastAt &Node = node
+    match last:
+        case some(got): lastAt = &got
+        case none():
+    tok Token = self.tokenOf(node)
+    tok.type = Type::FN_DEC
+    tok.name = "handler"
+    fnAt &Node = self.addNode(tok)
+    retAt &Node = node
+    match ret:
+        case some(got): retAt = &got
+        case none():
+    if self.kindOf(retAt) != Type::VOID:
+        fnAt.ret_type(retAt)
+    lastAt.token.type = Type::PARAM
+    self.addParam(fnAt, lastAt)
+    node.children.size -= 1
+    while self.inside(tok.space):
+        self.addChild(fnAt, self.parseExpr(0))
+    self.addChild(node, fnAt)
+    return node
+
+fn parseFn(node &Node) &Node:
+    if self.peek(0).type == Type::ID:
+        node.token.name = self.next().name
+    if node.token.name.size == 0:
+        self.fail(self.tokenOf(node), "expected a name after 'fn'", "use fn name() i32:")
+        node.token.name = "?"
+    if self.expect(Type::LPARENT, "expected '(' after the function name", "()"):
+        self.parseParams(node)
+        self.expect(Type::RPARENT, "expected ')' after the parameters", ")")
+    retParsed Maybe<&Node> = self.parseDeclType()
+    node.ret_type(retParsed)
+    ret Maybe<&Node> = node.ret_type()
+    hasRet bool = match ret:
+                  case some(_): True
+                  case none():  False
+    if hasRet:
+        retAt &Node = node
+        match ret:
+            case some(got): retAt = &got
+            case none():
+        if self.kindOf(retAt) == Type::VOID:
+            node.ret_type(Maybe<&Node>::none())
+    if node.token.type == Type::PROTO:
+        return node
+    self.expect(Type::DOTS, "expected ':' after the function header", ":")
+    while self.inside(node.token.space):
+        self.addChild(node, self.parseExpr(0))
+    return node
+
+fn parseFor(node &Node) &Node:
+    name Token = {
+        type: Type::DECLARE,
+        name: "x",
+        file: node.token.file,
+        line: node.token.line
+    }
+    isName bool = self.peek(0).type == Type::ID
+    if not isName:
+        self.expect(Type::ID, "expected a name after 'for'", " x")
+    if isName:
+        name = self.next()
+        name.type = Type::DECLARE
+    self.addChild(node, self.addNode(name))
+    self.expect(Type::IN, "expected 'in' after the loop name", " in")
+    iterAt &Node = self.parseExpr(0)
+    node.left(iterAt)
+    self.expect(Type::DOTS, "expected ':' after the for line", ":")
+    while self.inside(node.token.space):
+        self.addChild(node, self.parseExpr(0))
+    return node
+
+fn parseOperator(node &Node) &Node:
+    node.token.type = Type::FN_DEC
+    node.token.name = "operator"
+    symbol Token = self.peek(0)
+    kind Type = symbol.type
+    if kind == Type::REF:
+        kind = Type::BAND
+    if kind == Type::ID:
+        if symbol.name == "clean":
+            kind = Type::CLEAN
+    prec i32 = self.precedence(kind)
+    isBinary bool = prec > 1
+    if isBinary:
+        isBinary = prec < self.precedence(Type::CAST)
+    isLogic bool = includes(kind, Type::AND, Type::OR)
+    isWord bool = includes(kind, Type::IN, Type::CLEAN)
+    isOp bool = isBinary
+    if isLogic:
+        isOp = False
+    if isOp:
+        isOp = not isLogic
+    base bool = includes(kind, Type::ADD_ASSIGN, Type::SUB_ASSIGN, Type::MUL_ASSIGN, Type::DIV_ASSIGN, Type::MOD_ASSIGN, Type::BAND_ASSIGN, Type::BOR_ASSIGN, Type::BXOR_ASSIGN, Type::LSHIFT_ASSIGN, Type::RSHIFT_ASSIGN)
+    isOp = isOp or base or isWord or includes(kind, Type::ASSIGN, Type::FORMAT)
+    isIndex bool = kind == Type::LBRACK
+    if isIndex:
+        isIndex = self.peek(1).type == Type::RBRACK
+    isIndexSet bool = isIndex
+    if isIndexSet:
+        isIndexSet = self.peek(2).type == Type::ASSIGN
+    isOp = isOp or isIndex
+    if not isOp:
+        self.fail(self.tokenOf(node), "expected an operator after 'operator'", "write one, like: operator + (left &Vec, right &Vec) Vec:")
+        return self.parseFn(node)
+    self.next()
+    if isIndex:
+        self.next()
+    if isIndexSet:
+        self.next()
+    name String = opWord(kind)
+    if isIndexSet:
+        name = "operator[]="
+    node.token.name = name
+    return self.parseFn(node)
+
+fn parseScope(node &Node, kind String) &Node:
+    if self.peek(0).type == Type::ID:
+        node.token.name = self.next().name
+    if node.token.name.size == 0:
+        self.fail(self.tokenOf(node), $"expected a {kind} name after '{kind}'", $"use {kind} Name:")
+        node.token.name = "?"
+    self.expect(Type::DOTS, $"expected ':' after the {kind} name", ":")
+    while self.inside(node.token.space):
+        self.addChild(node, self.parseExpr(0))
+    return node
+
+fn parseEnum(node &Node) &Node:
+    if self.peek(0).type == Type::ID:
+        node.token.name = self.next().name
+    self.expect(Type::DOTS, "expected ':' after the enum name", ":")
+    value i32 = 0
+    while True:
+        name Token = self.peek(0)
+        isNear bool = name.line == node.token.line
+        if not isNear:
+            isNear = self.inside(node.token.space)
+        stop bool = name.type != Type::ID
+        if not stop:
+            stop = not isNear
+        if stop:
+            break
+        variant &Node = self.addNode(self.next())
+        if self.peek(0).type == Type::ASSIGN:
+            self.next()
+            variantValue &Node = self.parsePrime()
+            variant.left(variantValue)
+            if self.kindOf(variant.left()) == Type::INT:
+                leftAt &Node = variant
+                match variant.left():
+                    case some(got): leftAt = &got
+                    case none():
+                digits String = leftAt.token.num
+                value = digits.to<i32>()
+        variant.token.index(value)
+        value += 1
+        self.addChild(node, variant)
+        if self.peek(0).type == Type::COMA:
+            self.next()
+    while self.inside(node.token.space):
+        heldEnum &Node = self.parseExpr(0)
+        self.addChild(node, heldEnum)
+    return node
+
+fn parseSpec(node &Node) &Node:
+    if self.peek(0).type == Type::ID:
+        node.token.name = self.next().name
+    self.expect(Type::DOTS, "expected ':' after the spec name", ":")
+    tag i32 = 0
+    while True:
+        name Token = self.peek(0)
+        stop bool = name.type != Type::ID
+        if not stop:
+            stop = not self.inside(node.token.space)
+        if stop:
+            break
+        one &Node = self.addNode(self.next())
+        one.token.type = Type::CASE
+        one.token.index(tag)
+        tag += 1
+        if self.expect(Type::LPARENT, "expected '(' after the case name", "()"):
+            self.parseParams(one)
+            self.expect(Type::RPARENT, "expected ')' after the case data", ")")
+        self.addChild(node, one)
+    return node
+
+fn parseTypeAlias(node &Node) &Node:
+    if self.peek(0).type == Type::ID:
+        node.token.name = self.next().name
+    else:
+        self.fail(self.tokenOf(node), "expected a name after 'type'", "type Name = T")
+    self.expect(Type::ASSIGN, "expected '=' after the type name", "=")
+    aliasType Maybe<&Node> = self.parseType()
+    node.data_type(aliasType)
+    hasAliasType bool = match node.data_type():
+                        case some(_): True
+                        case none():  False
+    if not hasAliasType:
+        self.fail(self.peek(0), "expected a type after '='", "type Name = T")
+    return node
+
+fn isOperatorName(name String) bool:
+    if name.size < 9:
+        return False
+    if not name.startsWith("operator"):
+        return False
+    c char = name.data[8]
+    letter bool = cstd::isalnum(c as i32) != 0
+    return not letter
+
+fn parseStruct(node &Node) &Node:
+    self.parseScope(node, "struct")
+    for i in Range::new(0, node.children.size):
+        isOp bool = self.kindOf(node.children[i]) == Type::FN_DEC
+        if isOp:
+            isOp = self.isOperatorName(node.children[i].token.name)
+        if not isOp:
+            continue
+        name String = node.token.name
+        self.fail(self.tokenOf(node.children[i]), "'operator' must be declared outside the struct", $"move it out, like: operator + (left &{name}, right &{name}) {name}:")
+    return node

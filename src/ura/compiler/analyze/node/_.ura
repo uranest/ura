@@ -1,0 +1,55 @@
+use "./decl"
+use "./value"
+use "./name"
+use "./op"
+use "./flow"
+
+fn analyzeNode(got Maybe<&Node>):
+    at &Node = match got:
+               case none():     return
+               case some(item): item
+    self.analyzeNode(at)
+
+fn analyzeNode(at &Node):
+    kind Type = self.kindOf(at)
+    self.analyzeNodeScope(at, kind)
+    self.analyzeNodeStruct(at, kind)
+    self.analyzeNodeFnDec(at, kind)
+    self.analyzeNodeFnCall(at, kind)
+    self.analyzeNodeReturn(at, kind)
+    self.analyzeNodeDeclare(at, kind)
+    self.analyzeNodeId(at, kind)
+    self.analyzeNodeDot(at, kind)
+    self.analyzeNodeDoubleDots(at, kind)
+    self.analyzeNodeAccess(at, kind)
+    self.analyzeNodeAddr(at, kind)
+    self.analyzeNodeInt(at, kind)
+    self.analyzeNodeFloat(at, kind)
+    self.analyzeNodeStringValue(at, kind)
+    self.analyzeNodeArrayValue(at, kind)
+    self.analyzeNodeSpec(at, kind)
+    self.analyzeNodeTypeAlias(at, kind)
+    self.analyzeNodeStructValue(at, kind)
+    self.analyzeNodeAdd(at, kind)
+    self.analyzeNodeEq(at, kind)
+    self.analyzeNodeAnd(at, kind)
+    self.analyzeNodeNeg(at, kind)
+    self.analyzeNodeNot(at, kind)
+    self.analyzeNodeFormat(at, kind)
+    self.analyzeNodeClean(at, kind)
+    self.analyzeNodeAssert(at, kind)
+    self.analyzeNodeCast(at, kind)
+    self.analyzeNodeAny(at, kind)
+    self.analyzeNodeSizeof(at, kind)
+    self.analyzeNodeAssign(at, kind)
+    self.analyzeNodeIf(at, kind)
+    self.analyzeNodeFor(at, kind)
+    self.analyzeNodeMatch(at, kind)
+    self.analyzeNodeBrk(at, kind)
+    self.analyzeNodeLink(at, kind)
+    self.analyzeNodeLineNumber(at, kind)
+    self.analyzeNodeFileName(at, kind)
+    self.analyzeNodeFnName(at, kind)
+    self.analyzeNodeArgc(at, kind)
+    self.analyzeNodeArgv(at, kind)
+    self.analyzeNodeAllocator(at, kind)

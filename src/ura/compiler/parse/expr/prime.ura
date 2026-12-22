@@ -1,0 +1,299 @@
+fn parsePrime() &Node:
+    token Token = self.next()
+    node &Node = self.addNode(token)
+    isAlias bool = token.type == Type::ID
+    if isAlias:
+        isAlias = token.name == "type"
+    if isAlias:
+        isAlias = self.peek(0).type == Type::ID
+    if isAlias:
+        isAlias = self.peek(1).type == Type::ASSIGN
+    if isAlias:
+        node.token.type = Type::TYPE_ALIAS
+        return self.parseTypeAlias(node)
+    if token.isType():
+        declare Maybe<&Node> = self.parseTypeFirst()
+        hasDeclare bool = match declare:
+                          case some(_): True
+                          case none():  False
+        if hasDeclare:
+            declareAt &Node = node
+            match declare:
+                case some(got): declareAt = &got
+                case none():
+            return declareAt
+    kind Type = token.type
+    if includes(kind, Type::INT, Type::FLOAT, Type::STRING_VALUE):
+        return node
+
+    if includes(kind, Type::BRK, Type::CNT):
+        return node
+
+    if includes(kind, Type::FN_DEC, Type::PROTO):
+        return self.parseFn(node)
+
+    if kind == Type::OPERATOR:
+        return self.parseOperator(node)
+
+    if kind == Type::PUB:
+        inner &Node = self.parsePrime()
+        decl &Node = inner
+        if self.kindOf(inner) == Type::ASSIGN:
+            leftGot Maybe<&Node> = inner.left()
+            decl = &inner
+            match leftGot:
+                case some(got): decl = &got
+                case none():
+        isFn bool = self.kindOf(decl) == Type::FN_DEC
+        isVar bool = self.kindOf(decl) == Type::DECLARE
+        if not isFn:
+            if not isVar:
+                self.fail(token, "expected 'fn' or a variable after 'pub'", "write it like: pub fn name():   or   pub name &Node")
+                return inner
+        decl.token.setFlag(Flag::TOKEN_PUB, True)
+        return inner
+
+    if kind == Type::STRUCT:
+        return self.parseStruct(node)
+
+    if kind == Type::ENUM:
+        return self.parseEnum(node)
+
+    if kind == Type::SPEC:
+        return self.parseSpec(node)
+
+    if kind == Type::TYPE_ALIAS:
+        return self.parseTypeAlias(node)
+
+    if kind == Type::MODULE:
+        return self.parseScope(node, "mod")
+
+    if kind == Type::LINK:
+        if self.peek(0).type == Type::STRING_VALUE:
+            node.token.name = self.next().string
+        else:
+            self.expect(Type::STRING_VALUE, "expected a library name after 'link'", " \"name\"")
+        return node
+
+    if kind == Type::IF:
+        prev Token = token
+        if self.pos > 1:
+            prev = self.tokens[self.pos - 2]
+        sameFile bool = prev.filePath() == token.filePath()
+        isValue bool = sameFile
+        if isValue:
+            isValue = prev.line == token.line
+        if isValue:
+            isValue = prev.type != Type::DOTS
+        node.token.setFlag(Flag::TOKEN_VALUE, isValue)
+        return self.parseBranch(node)
+
+    if includes(kind, Type::LOOP, Type::CASE, Type::DEFAULT):
+        return self.parseBranch(node)
+
+    if kind == Type::FOR:
+        return self.parseFor(node)
+
+    if kind == Type::MATCH:
+        prev Token = token
+        if self.pos > 1:
+            prev = self.tokens[self.pos - 2]
+        sameFile bool = prev.filePath() == token.filePath()
+        isValue bool = sameFile
+        if isValue:
+            isValue = prev.line == token.line
+        if isValue:
+            isValue = prev.type != Type::DOTS
+        node.token.setFlag(Flag::TOKEN_VALUE, isValue)
+        matchAt &Node = self.parseExpr(0)
+        node.left(matchAt)
+        self.expect(Type::DOTS, "expected ':' after the value to match", ":")
+        dots Token = self.peek(0)
+        if self.pos > 0:
+            dots = self.tokens[self.pos - 1]
+        while True:
+            head Token = self.peek(0)
+            indented bool = self.inside(token.space)
+            same bool = head.line == dots.line
+            isBranch bool = includes(head.type, Type::CASE, Type::DEFAULT)
+            inlineCase bool = same
+            if inlineCase:
+                inlineCase = isBranch
+            stop bool = not indented
+            if stop:
+                stop = not inlineCase
+            if stop:
+                break
+            self.addChild(node, self.parseExpr(0))
+        return node
+
+    if includes(kind, Type::SIZEOF, Type::TYPEOF):
+        word String = "sizeof"
+
+        if kind == Type::TYPEOF:
+            word = "typeof"
+        self.expect(Type::LPARENT, $"expected '(' after '{word}'", "(")
+        sizeType Maybe<&Node> = self.parseType()
+        node.right(sizeType)
+        hasSizeType bool = match node.right():
+                           case some(_): True
+                           case none():  False
+        if not hasSizeType:
+            sizeValue &Node = self.parseExpr(0)
+            node.left(sizeValue)
+        self.expect(Type::RPARENT, "expected ')' after the type or value", ")")
+        return node
+
+    if kind == Type::ASSERT:
+        self.expect(Type::LPARENT, "expected '(' after 'assert'", "(")
+        self.parseItems(node, Type::RPARENT, "expected ')' after the arguments", ")")
+        return node
+
+    if kind == Type::NOT:
+        notAt &Node = self.parseExpr(self.precedence(Type::AND))
+        node.left(notAt)
+        return node
+
+    if kind == Type::BNOT:
+        bnotAt &Node = self.parseExpr(self.precedence(Type::MUL))
+        node.left(bnotAt)
+        return node
+
+    if kind == Type::FORMAT:
+        if self.peek(0).type != Type::LPARENT:
+            self.addChild(node, self.parseExpr(self.precedence(Type::MUL)))
+            return node
+        self.parseCall(node)
+        node.token.type = Type::FORMAT
+        return node
+
+    if kind == Type::REF:
+        node.token.type = Type::ADDR
+        addrAt &Node = self.parseExpr(self.precedence(Type::CAST))
+        node.left(addrAt)
+        return node
+
+    if kind == Type::ADD:
+        return self.parseExpr(self.precedence(Type::MUL))
+
+    if kind == Type::SUB:
+        number Token = self.peek(0)
+        isNum bool = number.type == Type::INT
+        if isNum:
+            isNum = not number.isType()
+        if isNum:
+            isNum = number.line == token.line
+        if not isNum:
+            node.token.type = Type::NEG
+            negAt &Node = self.parseExpr(self.precedence(Type::MUL))
+            node.left(negAt)
+            return node
+        self.next()
+        negative Token = number
+        negative.type = Type::INT
+        negative.s = token.s
+        negative.bits(number.bits)
+        negative.setFlag(Flag::TOKEN_UINT, number.isUint())
+        negative.num($"-{number.num}")
+        return self.addNode(negative)
+
+    if kind == Type::LBRACK:
+        node.token.type = Type::ARRAY_VALUE
+        return self.parseItems(node, Type::RBRACK, "expected ']' after the items", "]")
+
+    if kind == Type::LCBRACK:
+        return self.parseStructValue(node)
+
+    if kind == Type::LPARENT:
+        group &Node = self.parseExpr(0)
+        self.expect(Type::RPARENT, "expected ')' to close the group", ")")
+        return group
+
+    if kind == Type::ID:
+        isSource bool = self.peek(0).type == Type::DOUBLE_DOTS
+        if isSource:
+            isSource = self.peek(1).type == Type::ID
+        if isSource:
+            isSource = token.name == "ura"
+        if isSource:
+            self.next()
+            member Token = self.next()
+            found Type = Type::ERR
+            for i in Range::new(0, sources.size):
+                if sources[i].value == member.name:
+                    found = sources[i].token.type
+                    break
+            if found == Type::ERR:
+                self.fail(member, $"unknown 'ura::{member.name}'", "use ura::line, ura::filename, ura::function, ura::argc or ura::argv")
+                node.token.num("0")
+                node.token.bits(32)
+                found = Type::INT
+            node.token.type = found
+            return node
+        isCall bool = self.peek(0).type == Type::LPARENT
+        if isCall:
+            isCall = self.peek(0).line == token.line
+        look i32 = 0
+        depth i32 = 0
+        if isCall:
+            while True:
+                k Type = self.peek(look).type
+                if k == Type::LPARENT:
+                    depth += 1
+                if k == Type::RPARENT:
+                    depth -= 1
+                done bool = depth == 0 or k == Type::LAST
+                if done:
+                    break
+                look += 1
+            after bool = self.peek(look).type == Type::RPARENT
+            if after:
+                after = self.peek(look + 1).type == Type::LBRACK
+            if after:
+                isCall = False
+        before Type = Type::NONE
+        if self.pos > 1:
+            before = self.tokens[self.pos - 2].type
+        isMember bool = includes(before, Type::DOT, Type::DOUBLE_DOTS)
+        isClean bool = isCall
+        if isClean:
+            isClean = not isMember
+        if isClean:
+            isClean = token.name == "clean"
+        if isClean:
+            self.parseCall(node)
+            node.token.type = Type::CLEAN
+            return node
+        if isCall:
+            return self.parseCall(node)
+        nextIsType bool = self.findTypeFrom(1) >= 0
+        isOne bool = self.peek(0).type == Type::REF
+        if isOne:
+            isOne = nextIsType
+        isTwo bool = self.peek(0).type == Type::REF
+        if isTwo:
+            isTwo = self.peek(1).type == Type::REF
+        isAnd bool = self.peek(0).type == Type::AND
+        if isAnd:
+            isAnd = nextIsType
+        isRef bool = isOne or isTwo or isAnd
+        isFnType bool = self.peek(0).type == Type::FN_DEC
+        if isFnType:
+            isFnType = self.peek(1).type == Type::LPARENT
+        isParen bool = self.peek(0).type == Type::LPARENT
+        isUnnamed bool = self.peek(0).type == Type::LCBRACK
+        isType bool = self.findTypeAt() >= 0
+        if not isType:
+            isType = self.peek(0).type == Type::ID
+        isType = isType or isFnType or isParen or isUnnamed
+        isDecl bool = isType or isRef
+        if isDecl:
+            isDecl = self.peek(0).line == token.line
+        if isDecl:
+            node.token.type = Type::DECLARE
+            declType Maybe<&Node> = self.parseDeclType()
+            node.data_type(declType)
+        return node
+
+    return self.parsePrimeTail(node, token, kind)
+

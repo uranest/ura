@@ -1,0 +1,182 @@
+fn plainNumber(s i32, e2 i32) String:
+    text String
+    for i in Range::new(s, e2):
+        c char = self.ch(i)
+        drop bool = c == '_' or cstd::isspace(charCode(c)) != 0
+        if not drop:
+            text.push(c)
+    return text
+
+fn bumpLine(s i32, e1 i32):
+    for k in Range::new(s, e1):
+        if self.ch(k) == '\n':
+            self.line += 1
+
+// Digits of a number. `_` may sit between two digits. A space may group
+// thousands when the next three letters are digits:
+//
+//     100_000_000     100 000 000     1_000.000_5     1 000.5
+fn scanDigits(start i32, e i32) i32:
+    e1 i32 = start
+    while True:
+        isDigit bool = False
+        if e1 < e:
+            isDigit = cstd::isdigit(charCode(self.ch(e1))) != 0
+        if isDigit:
+            e1 += 1
+            continue
+        isSep bool = False
+        if e1 < e:
+            isSep = self.ch(e1) == '_'
+        prevDigit bool = False
+        if isSep:
+            if e1 > 0:
+                prevDigit = cstd::isdigit(charCode(self.ch(e1 - 1))) != 0
+        nextDigit bool = False
+        if isSep:
+            if e1 + 1 < e:
+                nextDigit = cstd::isdigit(charCode(self.ch(e1 + 1))) != 0
+        if prevDigit:
+            if nextDigit:
+                e1 += 1
+                continue
+        spaced bool = False
+        if e1 + 3 < e:
+            spaced = self.ch(e1) == ' '
+        group bool = spaced
+        if group:
+            group = cstd::isdigit(charCode(self.ch(e1 + 1))) != 0
+        if group:
+            group = cstd::isdigit(charCode(self.ch(e1 + 2))) != 0
+        if group:
+            group = cstd::isdigit(charCode(self.ch(e1 + 3))) != 0
+        more bool = False
+        if group:
+            if e1 + 4 < e:
+                more = cstd::isdigit(charCode(self.ch(e1 + 4))) != 0
+        stop bool = not group
+        if more:
+            stop = True
+        if stop:
+            break
+        e1 += 4
+    return e1
+
+//     42        INT
+//     42u       unsigned
+//     1.5       FLOAT f64
+//     1.5f      f32         1.5f16   f16
+//     100_000   same as 100000
+//     123
+//         456   same as 123456
+fn tokenizeNumber(s i32, e i32) i32:
+    e1 i32 = self.scanDigits(s + 1, e)
+    // later-line digits continue the integer, like joined strings
+    while True:
+        next i32 = e1
+        below bool = False
+        while next < e and cstd::isspace(charCode(self.ch(next))) != 0:
+            if self.ch(next) == '\n':
+                below = True
+            next += 1
+        joins bool = below and next < e and cstd::isdigit(charCode(self.ch(next))) != 0
+        if not joins:
+            break
+        e1 = self.scanDigits(next, e)
+
+    hasDot bool = e1 + 1 < e and self.ch(e1) == '.'
+    isFloat bool = False
+    if hasDot:
+        isFloat = cstd::isdigit(charCode(self.ch(e1 + 1))) != 0
+    if isFloat:
+        e1 = self.scanDigits(e1 + 2, e)
+
+    hasSign bool = e1 + 1 < e and (self.ch(e1 + 1) == '+' or self.ch(e1 + 1) == '-')
+    digitAt i32 = e1 + 1
+    if hasSign:
+        digitAt = e1 + 2
+    isExponent bool = e1 < e and (self.ch(e1) == 'e' or self.ch(e1) == 'E')
+    hasDigit bool = False
+    if digitAt < e:
+        hasDigit = cstd::isdigit(charCode(self.ch(digitAt))) != 0
+    if isExponent and hasDigit:
+        isFloat = True
+        e1 = self.scanDigits(digitAt + 1, e)
+    e2 i32 = e1
+    badSep bool = e2 < e and self.ch(e2) == '_'
+    if badSep:
+        e1 += 1
+        while e1 < e:
+            digit bool = cstd::isdigit(charCode(self.ch(e1))) != 0
+            sep bool = self.ch(e1) == '_'
+            if not digit:
+                if not sep:
+                    break
+            e1 += 1
+        e2 = e1
+        self.error(s, e2, "underscore in a number must sit between digits", "write it like 100_000")
+
+    hasU bool = e1 < e and self.ch(e1) == 'u'
+    isUint bool = (not isFloat) and hasU
+    if isUint:
+        e1 += 1
+
+    hasWidth bool = e1 < e and self.ch(e1) == 'f'
+    bits i32 = 0
+    if hasWidth:
+        isFloat = True
+        e1 += 1
+        while e1 < e and cstd::isdigit(charCode(self.ch(e1))) != 0:
+            bits = bits * 10 + (self.ch(e1) as i32 - '0' as i32)
+            e1 += 1
+
+    kind Type = Type::INT
+    if isFloat:
+        kind = Type::FLOAT
+    at i32 = self.add(kind, s, e1)
+    self.tokens[at].num(self.plainNumber(s, e2))
+    self.tokens[at].setFlag(Flag::TOKEN_UINT, isUint)
+
+    if isFloat:
+        if bits == 0:
+            bits = 32
+        if not hasWidth:
+            bits = 64
+        self.tokens[at].bits(bits)
+        isCommon bool = bits == 16 or bits == 32 or bits == 64
+        isWide bool = bits == 80 or bits == 128
+        if not isCommon and not isWide:
+            self.error(s, e1, $"invalid float width f{bits}", "use f16, f32, f64, f80 or f128")
+        self.bumpLine(s, e1)
+        return e1
+
+    maxBits i32 = maxIntBits(keywords)
+    digits String = self.tokens[at].num
+    while digits.size > 0:
+        if digits.data[0] != '0':
+            break
+        digits = digits.substr(1, digits.size - 1)
+    if digits.size == 0:
+        digits = "0"
+
+    limit String = "1"
+    power i32 = 0
+    width i32 = 32
+    while width <= maxBits:
+        target i32 = width
+        if not isUint:
+            target -= 1
+        while power < target:
+            limit = doubleDigits(limit)
+            power += 1
+        if digitsBelow(digits, limit):
+            self.tokens[at].bits(width)
+            self.bumpLine(s, e1)
+            return e1
+        width *= 2
+    self.error(s, e1, $"integer {self.tokens[at].num} is too big", $"the biggest integer is {maxBits} bits")
+    self.bumpLine(s, e1)
+    return e1
+
+//     use "./math"      USE  "./math"
+//     link "SDL2"       LINK "SDL2"

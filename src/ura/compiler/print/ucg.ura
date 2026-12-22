@@ -1,0 +1,221 @@
+fn ucgText() String:
+    out String
+    depth i32 = 0
+    for n in Range::new(0, self.code.size):
+        inst &Ucg = self.code[n]
+        kind Type = inst.type
+        close bool = includes(kind, Type::THEN, Type::ELIF, Type::ELSE, Type::ENDIF, Type::ENDLOOP, Type::END)
+        if close:
+            depth -= 1
+        d i32 = 0
+        while d < depth:
+            out.join("    ")
+            d += 1
+
+        if kind == Type::STRUCT:
+            attrs String
+            for j in Range::new(0, inst.attrs.size):
+                attr &Ucg = inst.attrs[j]
+                if j > 0:
+                    attrs.join(", ")
+                attrs.join(attr.name.chars())
+                attrs.push(' ')
+                typed String = fucgText(attr.data_type())
+                attrs.join(typed.chars())
+            out.join($"struct {inst.name}({attrs})\n")
+
+        elif kind == Type::SPEC:
+            cases String
+            for j in Range::new(0, inst.attrs.size):
+                if j > 0:
+                    cases.join(", ")
+                cases.join(inst.attrs[j].name.chars())
+            out.join($"spec {inst.name}({cases})\n")
+
+        elif includes(kind, Type::FN_DEC, Type::PROTO):
+            params String
+            for j in Range::new(0, inst.params.size):
+                param &Ucg = inst.params[j]
+                if j > 0:
+                    params.join(", ")
+                params.join(param.name.chars())
+                params.push(' ')
+                typed String = fucgText(param.data_type())
+                params.join(typed.chars())
+            if inst.isVarg():
+                if inst.params.size > 0:
+                    params.join(", ")
+                params.join("...")
+            ret String = fucgText(inst.ret())
+            word String = "fn"
+            tail String = ":"
+
+            if kind == Type::PROTO:
+                word = "proto"
+                tail = ""
+            out.join($"{word} {inst.name}({params}) {ret}{tail}\n")
+
+        elif kind == Type::FN_CALL:
+            args String
+            for j in Range::new(0, inst.args.size):
+                if j > 0:
+                    args.join(", ")
+                piece String = fucgText(inst.args[j])
+                args.join(piece.chars())
+            dest String
+            ret Maybe<&Ucg> = Maybe<&Ucg>::none()
+            hasCall bool = match inst.to_call():
+                           case some(_): True
+                           case none():  False
+            if hasCall:
+                callAt &Ucg = inst
+                match inst.to_call():
+                    case some(got): callAt = &got
+                    case none():
+                ret = callAt.ret()
+            hasRet bool = match ret:
+                          case some(_): True
+                          case none():  False
+            if hasRet:
+                retAt &Ucg = inst
+                match ret:
+                    case some(got): retAt = &got
+                    case none():
+                if retAt.type != Type::VOID:
+                    dest = $"t{inst.inst_index} = "
+            name String = ""
+            if hasCall:
+                callAt &Ucg = inst
+                match inst.to_call():
+                    case some(got): callAt = &got
+                    case none():
+                name = callAt.name
+            out.join($"{dest}call {name}({args})\n")
+
+        elif kind == Type::RETURN:
+            hasRet bool = match inst.to_ret():
+                          case some(_): True
+                          case none():  False
+            if hasRet:
+                value String = fucgText(inst.to_ret())
+                out.join($"return {value}\n")
+            else:
+                hasLeft bool = match inst.left():
+                               case some(_): True
+                               case none():  False
+                if hasLeft:
+                    value String = fucgText(inst.left())
+                    out.join($"return {value}\n")
+                else:
+                    out.join("return\n")
+
+        elif kind == Type::GLOBAL:
+            vtype String = fucgText(inst.data_type())
+            if inst.isTls():
+                out.join($"thread_local global {inst.name} {vtype}\n")
+            else:
+                out.join($"global {inst.name} {vtype}\n")
+
+        elif kind == Type::VAR:
+            vtype String = fucgText(inst.data_type())
+            out.join($"declare {inst.name} {vtype}\n")
+
+        elif kind == Type::ARRAY_VALUE:
+            out.join($"t{inst.inst_index} = array ")
+            if inst.value.size > 0:
+                quoted String = quoteText(inst.value)
+                out.join(quoted.chars())
+            else:
+                items String
+                for j in Range::new(0, inst.items.size):
+                    if j > 0:
+                        items.join(", ")
+                    piece String = fucgText(inst.items[j])
+                    items.join(piece.chars())
+                out.push('[')
+                out.join(items.chars())
+                out.push(']')
+            out.push('\n')
+
+        elif kind == Type::FORMAT:
+            args String
+            for i in Range::new(0, inst.args.size):
+                args.join(", ")
+                piece String = fucgText(inst.args[i])
+                args.join(piece.chars())
+            quoted String = quoteText(inst.value)
+            out.join($"t{inst.inst_index} = format {quoted}{args}\n")
+
+        elif kind == Type::FREE:
+            value String = fucgText(inst.left())
+            out.join($"free {value}\n")
+
+        elif kind == Type::ASSERT:
+            value String = fucgText(inst.left())
+            out.join($"assert {value}")
+            if inst.value.size > 0:
+                out.push(' ')
+                quoted String = quoteText(inst.value)
+                out.join(quoted.chars())
+            out.push('\n')
+
+        elif kind == Type::CAST:
+            fromText String = fucgText(inst.left())
+            toText String = fucgText(inst.to_type())
+            out.join($"t{inst.inst_index} = cast {fromText} to {toText}\n")
+
+        elif kind == Type::ANY:
+            fromText String = fucgText(inst.left())
+            out.join($"t{inst.inst_index} = any {fromText}\n")
+
+        elif kind == Type::ASSIGN:
+            src String = fucgText(inst.right())
+            dest String = fucgText(inst.left())
+            out.join($"{dest} = {src}\n")
+
+        elif kind == Type::IF:
+            out.join("if:\n")
+
+        elif kind == Type::THEN:
+            cond String = fucgText(inst.cond())
+            out.join($"then {cond}:\n")
+
+        elif kind == Type::ELIF:
+            out.join("elif:\n")
+
+        elif kind == Type::ELSE:
+            out.join("else:\n")
+
+        elif kind == Type::ENDIF:
+            out.join("end\n")
+
+        elif kind == Type::LOOP:
+            out.join("while:\n")
+
+        elif kind == Type::ENDLOOP:
+            out.join("end\n")
+
+        elif kind == Type::BRK:
+            out.join("break\n")
+
+        elif kind == Type::CNT:
+            out.join("continue\n")
+
+        elif kind == Type::END:
+            out.join("end\n")
+        else:
+            word String = ucgWordOf(kind)
+            if word.size > 0:
+                left String = fucgText(inst.left())
+                right String
+                hasRight bool = match inst.right():
+                                case some(_): True
+                                case none():  False
+                if hasRight:
+                    piece String = fucgText(inst.right())
+                    right = $", {piece}"
+                out.join($"t{inst.inst_index} = {word} {left}{right}\n")
+        open bool = includes(kind, Type::FN_DEC, Type::IF, Type::LOOP, Type::THEN, Type::ELIF, Type::ELSE)
+        if open:
+            depth += 1
+    return out

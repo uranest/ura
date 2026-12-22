@@ -1,0 +1,239 @@
+fn llvmEmpty(ptr i8[]) bool: return ptr == []
+
+fn llvmName(text String) i8[]:
+    if text.size == 0:
+        return "\0"
+    return text.chars()
+
+fn llvmFnTypeOf(at &Ucg) i8[]:
+    types Array<LLVMType>
+    for i in Range::new(0, at.params.size):
+        types.push(asType(self.llvmTypeOf(at.params[i].data_type())))
+    ret LLVMType = asType(self.llvmTypeOf(at.ret()))
+    return self.llvm.func(ret, types, False).raw
+
+fn llvmTypeOf(got Maybe<&Ucg>) i8[]:
+    at &Ucg = match got:
+              case none():     return self.llvm.voidType().raw
+              case some(item): item
+    kind Type = at.type
+    if kind == Type::VOID:
+        return self.llvm.voidType().raw
+
+    if kind == Type::ARRAY:
+        return self.llvm.ptr(asType(self.llvmTypeOf(at.item_type()))).raw
+
+    if kind == Type::REF:
+        return self.llvm.ptr(asType(self.llvmTypeOf(at.to_ref()))).raw
+
+    if kind == Type::FN_TYPE:
+        return self.llvm.ptr(asType(self.llvmFnTypeOf(at))).raw
+
+    if includes(kind, Type::STRUCT, Type::SPEC):
+        if self.llvmEmpty(at.lltype):
+            at.lltype = self.llvm.named(at.name).raw
+        return at.lltype
+
+    if kind == Type::FLOAT:
+        return self.llvm.float(at.bits).raw
+    bits i32 = at.bits
+    if bits <= 0:
+        bits = 32
+    return self.llvm.int(bits as u32).raw
+
+fn llvmTypeOf(at &Ucg) i8[]:
+    return self.llvmTypeOf(Maybe<&Ucg>::some(at))
+
+fn ucgDerefType(typeGot Maybe<&Ucg>) Maybe<&Ucg>:
+    typeAt &Ucg = match typeGot:
+                  case none():    return Maybe<&Ucg>::none()
+                  case some(got): got
+    kind Type = typeAt.type
+    if kind == Type::REF:
+        return typeAt.to_ref()
+
+    if kind == Type::ARRAY:
+        return typeAt.item_type()
+    return Maybe<&Ucg>::some(typeAt)
+
+fn ucgDerefType(typeAt &Ucg) Maybe<&Ucg>:
+    return self.ucgDerefType(Maybe<&Ucg>::some(typeAt))
+
+fn ucgLoadedType(got Maybe<&Ucg>) Maybe<&Ucg>:
+    at &Ucg = match got:
+              case none():     return Maybe<&Ucg>::none()
+              case some(item): item
+    kind Type = at.type
+    if includes(kind, Type::VAR, Type::PARAM, Type::GLOBAL):
+        return at.data_type()
+
+    if kind == Type::DREF:
+        return self.ucgPointed(at.to_dref())
+
+    if kind == Type::FN_CALL:
+        fnGot Maybe<&Ucg> = at.to_call()
+        fnAt &Ucg = match fnGot:
+                    case none():     return Maybe<&Ucg>::none()
+                    case some(item): item
+        return fnAt.ret()
+
+    if kind == Type::VAL_CREATE:
+        return at.data_type()
+
+    if kind == Type::CAST:
+        return at.to_type()
+
+    if kind == Type::ADDR:
+        return self.ucgLoadedType(at.left())
+
+    if kind == Type::DOT:
+        return self.ucgPointed(Maybe<&Ucg>::some(at))
+
+    if kind == Type::ACCESS:
+        return self.ucgPointed(Maybe<&Ucg>::some(at))
+
+    if kind == Type::ARRAY_VALUE:
+        return at.item_type()
+    hasData bool = match at.data_type():
+                   case some(_): True
+                   case none():  False
+    if hasData:
+        return at.data_type()
+    left Maybe<&Ucg> = at.left()
+    hasLeft bool = match left:
+                   case some(_): True
+                   case none():  False
+    if hasLeft:
+        return self.ucgLoadedType(left)
+    return Maybe<&Ucg>::none()
+
+fn ucgLoadedType(at &Ucg) Maybe<&Ucg>:
+    return self.ucgLoadedType(Maybe<&Ucg>::some(at))
+
+fn ucgPointed(got Maybe<&Ucg>) Maybe<&Ucg>:
+    at &Ucg = match got:
+              case none():     return Maybe<&Ucg>::none()
+              case some(item): item
+    kind Type = at.type
+    if includes(kind, Type::VAR, Type::PARAM, Type::GLOBAL):
+        return at.data_type()
+
+    if kind == Type::DREF:
+        return self.ucgDerefType(self.ucgLoadedType(Maybe<&Ucg>::some(at)))
+
+    if kind == Type::FN_CALL:
+        return self.ucgDerefType(self.ucgLoadedType(Maybe<&Ucg>::some(at)))
+
+    if kind == Type::ADDR:
+        left Maybe<&Ucg> = at.left()
+        pointed Maybe<&Ucg> = self.ucgPointed(left)
+        hasPointed bool = match pointed:
+                          case some(_): True
+                          case none():  False
+        if hasPointed:
+            return pointed
+        return self.ucgLoadedType(left)
+
+    if kind == Type::DOT:
+        base Maybe<&Ucg> = self.ucgPointed(at.left())
+        baseAt &Ucg = match base:
+                      case none():     return Maybe<&Ucg>::none()
+                      case some(item): item
+        if baseAt.type == Type::REF:
+            peeled Maybe<&Ucg> = baseAt.to_ref()
+            baseAt = &baseAt
+            match peeled:
+                case some(item): baseAt = &item
+                case none():
+        index i32 = 0
+        right Maybe<&Ucg> = at.right()
+        hasRight bool = match right:
+                        case some(_): True
+                        case none():  False
+        if hasRight:
+            rightAt &Ucg = at
+            match right:
+                case some(item): rightAt = &item
+                case none():
+            if rightAt.value.size > 0:
+                digits String = rightAt.value
+                index = digits.to<i32>()
+        if index >= 0:
+            if index < baseAt.attrs.size:
+                return baseAt.attrs[index].data_type()
+        return Maybe<&Ucg>::none()
+
+    if kind == Type::ACCESS:
+        loaded Maybe<&Ucg> = self.ucgLoadedType(at.left())
+        hasLoaded bool = match loaded:
+                         case some(_): True
+                         case none():  False
+        if hasLoaded:
+            loadedAt &Ucg = at
+            match loaded:
+                case some(item): loadedAt = &item
+                case none():
+            if loadedAt.type == Type::ARRAY:
+                return loadedAt.item_type()
+        base Maybe<&Ucg> = self.ucgPointed(at.left())
+        hasBase bool = match base:
+                       case some(_): True
+                       case none():  False
+        if not hasBase:
+            base = loaded
+        return self.ucgDerefType(base)
+
+    if kind == Type::CAST:
+        return self.ucgDerefType(at.to_type())
+
+    if kind == Type::ARRAY_VALUE:
+        return at.item_type()
+
+    if kind == Type::VAL_CREATE:
+        return self.ucgDerefType(at.data_type())
+    return self.ucgDerefType(self.ucgLoadedType(Maybe<&Ucg>::some(at)))
+
+fn ucgPointed(at &Ucg) Maybe<&Ucg>:
+    return self.ucgPointed(Maybe<&Ucg>::some(at))
+
+fn llvmPointedType(got Maybe<&Ucg>) i8[]:
+    pointed Maybe<&Ucg> = self.ucgPointed(got)
+    hasPointed bool = match pointed:
+                      case some(_): True
+                      case none():  False
+    if hasPointed:
+        return self.llvmTypeOf(pointed)
+    return self.llvm.int(32).raw
+
+fn llvmPointedType(at &Ucg) i8[]:
+    return self.llvmPointedType(Maybe<&Ucg>::some(at))
+
+fn llvmValueOf(got Maybe<&Ucg>) i8[]:
+    at &Ucg = match got:
+              case none():     return []
+              case some(item): item
+    if at.type != Type::VAL_CREATE:
+        return at.elem
+    typeGot Maybe<&Ucg> = at.data_type()
+    ty LLVMType = asType(self.llvmTypeOf(typeGot))
+    other bool = True
+    hasType bool = match typeGot:
+                   case some(_): True
+                   case none():  False
+    if hasType:
+        typeAt &Ucg = at
+        match typeGot:
+            case some(item): typeAt = &item
+            case none():
+        other = typeAt.type != Type::INT
+        if other:
+            other = typeAt.type != Type::FLOAT
+        if other:
+            return self.llvm.zero(ty).raw
+        if typeAt.type == Type::FLOAT:
+            return self.llvm.real(ty, at.value).raw
+        return self.llvm.int(ty, at.value).raw
+    return self.llvm.zero(ty).raw
+
+fn llvmValueOf(at &Ucg) i8[]:
+    return self.llvmValueOf(Maybe<&Ucg>::some(at))
