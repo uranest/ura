@@ -275,3 +275,29 @@ ok
 0
 ```
 
+## 026 — map: indexed literal with String keys and i32 keys
+
+```stdout
+https 443
+entries: 2
+grace 2
+```
+```stderr
+```
+```status
+0
+```
+
+## 027 — map: assignment copies independently
+
+```stdout
+2 36
+3 1
+3
+```
+```stderr
+```
+```status
+0
+```
+

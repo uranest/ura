@@ -1,0 +1,227 @@
+fn codegenNodeMatch(at &Node, kind Type):
+    if kind != Type::MATCH:
+        return
+    result Maybe<&Ucg> = Maybe<&Ucg>::none()
+    asValue bool = at.token.isValue()
+    if asValue:
+        asValue = match at.value_type:
+                  case some(_): True
+                  case none():  False
+    if asValue:
+        //     match as a value     match.N     N is dump list size
+        name String = $"match.{self.code.size}"
+        result = Maybe<&Ucg>::some(self.ucgInst(Type::VAR, name, self.codegenTypeOf(at.value_type), Maybe<&Ucg>::none()))
+    leftAt &Node = match at.left():
+                   case none():    return
+                   case some(got): got
+    typeAt Maybe<&Node> = leftAt.value_type
+    isSpec bool = match typeAt:
+                  case some(_): True
+                  case none():  False
+    if isSpec:
+        typeLive &Node = at
+        match typeAt:
+            case some(got): typeLive = &got
+            case none():
+        isSpec = self.kindOf(typeLive) == Type::SPEC
+    i32t &Node = self.newType(Type::INT, 32, False)
+    base Maybe<&Ucg> = Maybe<&Ucg>::none()
+    subject Maybe<&Ucg> = Maybe<&Ucg>::none()
+    if isSpec:
+        base = self.codegenDest(at.left())
+        tag &Ucg = self.ucgInst(Type::DOT, "attr", base, self.codegenValue(i32t, "0"))
+        subject = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", tag, Maybe<&Ucg>::none()))
+    else:
+        self.codegenNode(at.left())
+        subject = leftAt.token.ucg
+    self.enterScope(at)
+    head &Ucg = self.ucgBloc(Type::IF, Maybe<&Ucg>::none())
+    at.token.ucg = Maybe<&Ucg>::some(head)
+    then Maybe<&Ucg> = Maybe<&Ucg>::none()
+    for i in Range::new(0, at.children.size):
+        branch &Node = at.children[i]
+        isCase bool = self.kindOf(branch) == Type::CASE
+        if i > 0:
+            kindBr Type = Type::ELIF
+            if not isCase:
+                kindBr = Type::ELSE
+            next &Ucg = self.ucgBloc(kindBr, head)
+            thenAt &Ucg = head
+            match then:
+                case some(got): thenAt = &got
+                case none():
+            thenAt.next(next)
+        cond Maybe<&Ucg> = Maybe<&Ucg>::none()
+        for j in Range::new(0, branch.params.size):
+            value Maybe<&Ucg> = Maybe<&Ucg>::none()
+            if isSpec:
+                paramDecl &Node = branch
+                match branch.params[j].declared():
+                    case some(got): paramDecl = &got
+                    case none():
+                value = Maybe<&Ucg>::some(self.codegenValue(i32t, $"{paramDecl.token.index}"))
+            else:
+                self.codegenNode(branch.params[j])
+                value = branch.params[j].token.ucg
+            same &Ucg = self.ucgInst(Type::EQ, "", subject, value)
+            hasCond bool = match cond:
+                           case some(_): True
+                           case none():  False
+            if not hasCond:
+                cond = Maybe<&Ucg>::some(same)
+            else:
+                cond = Maybe<&Ucg>::some(self.ucgInst(Type::OR, "", cond, same))
+        if isCase:
+            madeThen &Ucg = self.ucgBloc(Type::THEN, head)
+            madeThen.cond(cond)
+            then = Maybe<&Ucg>::some(madeThen)
+        if isSpec:
+            for j in Range::new(0, branch.params.size):
+                if branch.params[j].children.size == 0:
+                    continue
+                room &Ucg = self.ucgInst(Type::DOT, "attr", base, self.codegenValue(i32t, "1"))
+                ref &Ucg = self.ucgNew(Type::REF)
+                paramDecl &Node = branch
+                match branch.params[j].declared():
+                    case some(got): paramDecl = &got
+                    case none():
+                ref.to_ref(paramDecl.token.ucg)
+                data &Ucg = self.ucgInst(Type::CAST, "", room, ref)
+                for k in Range::new(0, branch.params[j].children.size):
+                    decl &Node = branch.params[j].children[k]
+                    self.codegenNode(decl)
+                    dest &Ucg = self.ucgInst(Type::DOT, "attr", data, self.codegenValue(i32t, $"{k}"))
+                    self.ucgInst(Type::ASSIGN, "", decl.token.ucg, dest)
+        hasResult bool = match result:
+                         case some(_): True
+                         case none():  False
+        if not hasResult:
+            self.codegenBody(branch, 0)
+        else:
+            self.enterScope(branch)
+            last i32 = branch.children.size - 1
+            while True:
+                more bool = last >= 0
+                if more:
+                    more = self.kindOf(branch.children[last]) == Type::CLEAN
+                if more:
+                    more = match branch.children[last].declared():
+                           case some(_): True
+                           case none():  False
+                if not more:
+                    break
+                last -= 1
+            isDone bool = False
+            j i32 = 0
+            while True:
+                more bool = j <= last
+                if more:
+                    more = not isDone
+                if not more:
+                    break
+                child &Node = branch.children[j]
+                self.codegenNode(child)
+                isDone = includes(self.kindOf(child), Type::RETURN, Type::BRK, Type::CNT)
+                isDone = isDone or self.leaves(child)
+                j += 1
+            got Maybe<&Node> = Maybe<&Node>::none()
+            if last >= 0:
+                got = Maybe<&Node>::some(branch.children[last])
+            gone bool = match got:
+                        case some(_): True
+                        case none():  False
+            if gone:
+                gotAt &Node = branch
+                match got:
+                    case some(item): gotAt = &item
+                    case none():
+                gk Type = self.kindOf(gotAt)
+                gone = includes(gk, Type::RETURN, Type::BRK, Type::CNT, Type::DECLARE)
+                gone = gone or self.leaves(got)
+            give bool = match got:
+                        case some(_): True
+                        case none():  False
+            if give:
+                gotAt &Node = branch
+                match got:
+                    case some(item): gotAt = &item
+                    case none():
+                give = match gotAt.token.ucg:
+                       case some(_): True
+                       case none():  False
+            if give:
+                give = not gone
+            if give:
+                give = not isDone
+            if give:
+                gotAt &Node = branch
+                match got:
+                    case some(item): gotAt = &item
+                    case none():
+                src Maybe<&Ucg> = gotAt.token.ucg
+                if self.kindOf(gotAt) == Type::HOLD:
+                    src = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", src, Maybe<&Ucg>::none()))
+                self.ucgInst(Type::ASSIGN, "", result, src)
+            moved Maybe<&Node> = Maybe<&Node>::none()
+            hasGot bool = match got:
+                          case some(_): True
+                          case none():  False
+            if hasGot:
+                gotAt &Node = branch
+                match got:
+                    case some(item): gotAt = &item
+                    case none():
+                if self.kindOf(gotAt) == Type::HOLD:
+                    moved = got
+            j = last + 1
+            while True:
+                more bool = not isDone
+                if more:
+                    more = j < branch.children.size
+                if not more:
+                    break
+                child &Node = branch.children[j]
+                skip bool = self.kindOf(child) == Type::CLEAN
+                if skip:
+                    childDecl Maybe<&Node> = child.declared()
+                    sameDecl bool = match childDecl:
+                                    case some(_): True
+                                    case none():  False
+                    sameMoved bool = match moved:
+                                     case some(_): True
+                                     case none():  False
+                    skip = sameDecl and sameMoved
+                    if skip:
+                        declAt &Node = child
+                        match childDecl:
+                            case some(gotDecl): declAt = &gotDecl
+                            case none():
+                        movedAt &Node = child
+                        match moved:
+                            case some(item): movedAt = &item
+                            case none():
+                        skip = declAt == movedAt
+                if not skip:
+                    self.codegenNode(child)
+                j += 1
+            j = branch.children.size - 1
+            while True:
+                more bool = not isDone
+                if more:
+                    more = j >= 0
+                if not more:
+                    break
+                t Type = self.kindOf(branch.children[j])
+                if t == Type::ALLOCATOR:
+                    self.codegenCurrentPop(self.alloc_gb, branch.children[j])
+                if t == Type::RUN:
+                    self.codegenCurrentPop(self.thread_gb, branch.children[j])
+                j -= 1
+            self.exitScope()
+    self.exitScope()
+    self.ucgBloc(Type::ENDIF, head)
+    hasResult bool = match result:
+                     case some(_): True
+                     case none():  False
+    if hasResult:
+        at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", result, Maybe<&Ucg>::none()))

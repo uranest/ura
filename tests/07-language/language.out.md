@@ -611,9 +611,9 @@ aborting due to 1 error
 error: expected a name after 'for'
 at test.ura:21:9
    |
-21 |     for in create(0, 3):
+21 |     for in new(0, 3):
    |         ^^
-help: use for x in create(0, 3):
+help: use for x in new(0, 3):
 aborting due to 1 error
 ```
 ```status
@@ -628,9 +628,9 @@ aborting due to 1 error
 error: expected 'in' after the loop name
 at test.ura:21:11
    |
-21 |     for a create(0, 3):
-   |           ^^^^^^
-help: use for a in create(0, 3):
+21 |     for a new(0, 3):
+   |           ^^^
+help: use for a in new(0, 3):
 aborting due to 1 error
 ```
 ```status
@@ -994,7 +994,7 @@ aborting due to 1 error
 error: unknown module or type 'Nope'
 at test.ura:4:20
   |
-4 |     printf("%d\n", Nope::create())
+4 |     printf("%d\n", Nope::new())
   |                    ^^^^
 help: declare it first, like: mod Nope:
 aborting due to 1 error
@@ -1008,33 +1008,27 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: expected a call after 'Room::'
+error: 'Room' has no pub variable or call 'floor'
 at test.ura:7:26
   |
 7 |     printf("%d\n", Room::floor)
   |                          ^^^^^
-help: call a pub fn, like: Room::create()
+help: call a pub fn, like: Room::new()
 aborting due to 1 error
 ```
 ```status
 1
 ```
 
-## 074 — static: pub inside a struct must be followed by fn
+## 074 — static: a pub variable is one value, shared and read with ::
 
 ```stdout
+10
 ```
 ```stderr
-error: expected 'fn' after 'pub'
-at test.ura:6:5
-  |
-6 |     pub n i32
-  |     ^^^
-help: write it like: pub fn name():
-aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 075 — static: an instance method called with :: instead of .
@@ -1059,12 +1053,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: 'create' is a 'pub fn', so it is static
+error: 'new' is a 'pub fn', so it is static
 at test.ura:14:7
    |
-14 |     m.create()
-   |       ^^^^^^
-help: call it with ::, like: Maker::create()
+14 |     m.new()
+   |       ^^^
+help: call it with ::, like: Maker::new()
 aborting due to 1 error
 ```
 ```status
@@ -1396,9 +1390,9 @@ clean Base 7
 error: expected a name after 'for'
 at test.ura:4:9
   |
-4 |     for in Range::create(0, 5):
+4 |     for in Range::new(0, 5):
   |         ^^
-help: use for x in Range::create(0, 5):
+help: use for x in Range::new(0, 5):
 aborting due to 1 error
 ```
 ```status
@@ -1860,7 +1854,7 @@ Open tiles: 6
 0
 ```
 
-## 133 — loop: for over Range::create in both directions
+## 133 — loop: for over Range::new in both directions
 
 ```stdout
 0 1 2 3 4 | 5 4 3 2 1 
@@ -1871,7 +1865,7 @@ Open tiles: 6
 0
 ```
 
-## 134 — loop: Range::create with a step
+## 134 — loop: Range::new with a step
 
 ```stdout
 0 3 6 9 
@@ -2196,7 +2190,7 @@ hello world
 0
 ```
 
-## 162 — string: find, contains, starts_with and ends_with
+## 162 — string: find, contains, startsWith and endsWith
 
 ```stdout
 6
@@ -2276,7 +2270,7 @@ abc True
 0
 ```
 
-## 165 — string: to_int, compare and chained transformations
+## 165 — string: to<i32>, compare and chained transformations
 
 ```stdout
 12345
@@ -2296,7 +2290,7 @@ DLROW OLLEH
 0
 ```
 
-## 166 — string: String::create empty literal int and at
+## 166 — string: String::new empty literal int and at
 
 ```stdout
 0 True
@@ -2314,7 +2308,7 @@ hello
 0
 ```
 
-## 167 — string: trim find ops transforms to_int typeof
+## 167 — string: trim find ops transforms to<i32> typeof
 
 ```stdout
 [Hello World] 11
@@ -2428,7 +2422,7 @@ C
 0
 ```
 
-## 176 — @run: Pool::sync blocks until each job finishes
+## 176 — @run: Pool::thread().wait joins until each job finishes
 
 ```stdout
 one
@@ -2442,7 +2436,7 @@ four
 0
 ```
 
-## 177 — @run: Pool::async job with a capture, then wait
+## 177 — @run: Pool::thread job with a capture, then wait
 
 ```stdout
 1
@@ -2453,10 +2447,10 @@ four
 0
 ```
 
-## 178 — Pool: async and sync report worker size
+## 178 — Pool: thread and process report worker size
 
 ```stdout
-a=4 s=2
+t=4 p=2
 ```
 ```stderr
 ```
@@ -2493,6 +2487,71 @@ hi
 
 ```stdout
 200 hello
+```
+```stderr
+```
+```status
+0
+```
+
+## 182 — match: a match used as a value
+
+```stdout
+7
+```
+```stderr
+```
+```status
+0
+```
+
+## 183 — match: a value match case can return
+
+```stdout
+```
+```stderr
+```
+```status
+1
+```
+
+## 184 — match: a value match case can fatal
+
+```stdout
+```
+```stderr
+```
+```status
+1
+```
+
+## 185 — match: a value match copies a String field
+
+```stdout
+dprintf...
+none
+```
+```stderr
+```
+```status
+0
+```
+
+## 186 — @run: Pool::process().wait joins the child
+
+```stdout
+job
+```
+```stderr
+```
+```status
+0
+```
+
+## 187 — Pool: process() starts one worker
+
+```stdout
+1
 ```
 ```stderr
 ```

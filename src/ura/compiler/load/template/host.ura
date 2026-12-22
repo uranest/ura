@@ -1,0 +1,122 @@
+fn hostedInstance(templateAt i32, name String) bool:
+    item &Template = &self.templates[templateAt]
+    if item.host.size == 0:
+        return False
+    if item.body.size == 0:
+        return False
+    space i32 = item.body[0].space
+    for j in Range::new(0, item.body.size - 1):
+        head Token = item.body[j]
+        declared Token = item.body[j + 1]
+        isDecl bool = includes(head.type, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::MODULE)
+        named bool = isDecl
+        if named:
+            named = head.space == space
+        if named:
+            named = declared.type == Type::ID
+        if not named:
+            continue
+        n i32 = declared.name.size
+        if name.size > n:
+            same bool = name.substr(0, n) == declared.name
+            if same:
+                if name.data[n] == '<':
+                    return True
+    return False
+
+fn instanceHost(name String) String:
+    for i in Range::new(0, self.templates.size):
+        if self.hostedInstance(i, name):
+            return self.templates[i].host
+    return ""
+
+fn declName(at i32) String:
+    head Token = self.tokens[at]
+    nameAt i32 = at + 1
+    kind Type = head.type
+    if head.type == Type::PUB:
+        if at + 2 < self.tokens.size:
+            nameAt = at + 2
+            kind = self.tokens[at + 1].type
+    isDecl bool = includes(kind, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::PROTO, Type::MODULE)
+    if not isDecl:
+        return ""
+    if nameAt >= self.tokens.size:
+        return ""
+    if self.tokens[nameAt].type != Type::ID:
+        return ""
+    return self.tokens[nameAt].name
+
+fn hostIndex(host String) i32:
+    for i in Range::new(0, self.tokens.size):
+        if self.tokens[i].type == Type::STRUCT:
+            if i + 1 < self.tokens.size:
+                if self.tokens[i + 1].name == host:
+                    if self.tokens[i + 1].type == Type::ID:
+                        return i
+    return None::NONE as i32
+
+fn hostEnd(at i32) i32:
+    host Token = self.tokens[at]
+    end i32 = self.findDots(at) + 1
+    while end < self.tokens.size:
+        token Token = self.tokens[end]
+        done bool = token.type == Type::LAST or token.space <= host.space
+        if done:
+            break
+        end += 1
+    return end
+
+fn instanceEnd(start i32) i32:
+    head Token = self.tokens[start]
+    end i32 = start + 1
+    seen bool = False
+    while end < self.tokens.size:
+        token Token = self.tokens[end]
+        if token.type == Type::LAST:
+            break
+        if token.space > head.space:
+            seen = True
+            end += 1
+            continue
+        nextDecl bool = seen
+        if self.declName(end).size > 0:
+            nextDecl = True
+        if token.type == Type::OPERATOR:
+            nextDecl = True
+        if nextDecl:
+            break
+        end += 1
+    return end
+
+fn plantInstances():
+    i i32 = 0
+    while i < self.tokens.size:
+        name String
+        if self.tokens[i].space == 0:
+            name = self.declName(i)
+        host String
+        if name.size > 0:
+            host = self.instanceHost(name)
+        if host.size == 0:
+            i += 1
+            continue
+        start i32 = i
+        end i32 = self.instanceEnd(start)
+        items Array<Token>
+        add i32 = 1
+        hostAt i32 = self.hostIndex(host)
+        if hostAt >= 0:
+            add = self.tokens[hostAt].space + 1
+        for k in Range::new(start, end):
+            item Token = self.tokens[k]
+            item.space += add
+            items.push(item)
+        empty Array<Token>
+        self.replaceTokens(start, end, empty)
+        hostAt = self.hostIndex(host)
+        if hostAt >= 0:
+            insert i32 = self.hostEnd(hostAt)
+            self.replaceTokens(insert, insert, items)
+        i = 0
+    self.pos = 0

@@ -1,0 +1,22 @@
+fn llvmOptimize():
+    if self.opt == 0:
+        return
+    level u32 = 2
+    size u32 = 0
+    if self.opt == 1:
+        level = 1
+    elif self.opt == 3:
+        level = 3
+    elif self.opt == 115:
+        size = 1
+    elif self.opt == 122:
+        size = 2
+    self.llvm.optimize(level, size)
+
+fn llvmVerify():
+    msg String = self.llvm.check()
+    if msg.size > 0:
+        self.failText($"LLVM verify failed: {msg}")
+
+fn llvmText() String: return self.llvm.print()
+

@@ -9,7 +9,7 @@
 - 005 — request: reject bad request line
 - 006 — router: find exact and strip query
 - 007 — router: method mismatch is miss
-- 008 — router: mount merges routes
+- 008 — router: mount merges one or more routers
 - 009 — router: many routes last wins index
 - 010 — response: large body content-length
 - 011 — request: parse versions and paths stress
@@ -28,11 +28,11 @@ use "@/core"
 use "@/http"
 
 fn main() i32:
-    a Response = Response::status(200).text(String::create("hi"))
+    a Http::Response = Http::Response::status(Http::Status::ok).text(String::new("hi"))
     io::out($"{a.status} {a.mime} {a.data}\n")
-    b Response = Response::status(201).html(String::create("<p>x</p>"))
+    b Http::Response = Http::Response::status(Http::Status::created).html(String::new("<p>x</p>"))
     io::out($"{b.status} {b.mime} {b.data}\n")
-    c Response = Response::status(200).json(String::create("{}"))
+    c Http::Response = Http::Response::status(Http::Status::ok).json(String::new("{}"))
     io::out($"{c.status} {c.mime} {c.data}\n")
     return 0
 ```
@@ -51,20 +51,20 @@ fn has(wire &String, part i8[]) bool:
     return wire.find(part) >= 0
 
 fn main() i32:
-    ok Response = Response::status(200).text(String::create("ok"))
+    ok Http::Response = Http::Response::status(Http::Status::ok).text(String::new("ok"))
     w200 String = ok.bytes()
     if not has(&w200, "HTTP/1.1 200 OK"):
         return 1
     if not has(&w200, "Content-Length: 2"):
         return 2
 
-    nf Response = Response::status(404).text(String::create("no"))
+    nf Http::Response = Http::Response::status(Http::Status::notFound).text(String::new("no"))
     w404 String = nf.bytes()
     if not has(&w404, "HTTP/1.1 404 Not Found"):
         return 3
 
     // non-empty body: empty String.data is null and join/strlen UB under valgrind
-    re Response = Response::status(302).text(String::create("go"))
+    re Http::Response = Http::Response::status(Http::Status::found).text(String::new("go"))
     w302 String = re.bytes()
     if not has(&w302, "HTTP/1.1 302 Found"):
         return 4
@@ -86,8 +86,8 @@ use "@/http"
 
 fn main() i32:
     sock Socket
-    raw String = String::create("GET /hi?x=1 HTTP/1.1\r\nHost: a\r\n\r\nbody")
-    match Request::parse(raw, sock):
+    raw String = String::new("GET /hi?x=1 HTTP/1.1\r\nHost: a\r\n\r\nbody")
+    match Http::Request::parse(raw, sock):
         case ok(r):
             io::out($"{r.method} {r.path} {r.version} {r.body}\n")
         case fail(_):
@@ -109,8 +109,8 @@ use "@/http"
 
 fn main() i32:
     sock Socket
-    raw String = String::create("POST /book HTTP/1.1\r\nContent-Length: 8\r\n\r\nname=ada")
-    match Request::parse(raw, sock):
+    raw String = String::new("POST /book HTTP/1.1\r\nContent-Length: 8\r\n\r\nname=ada")
+    match Http::Request::parse(raw, sock):
         case ok(r):
             io::out($"{r.method} {r.path} {r.body}\n")
         case fail(_):
@@ -132,8 +132,8 @@ use "@/http"
 
 fn main() i32:
     sock Socket
-    raw String = String::create("NOTAVALID\r\n\r\n")
-    match Request::parse(raw, sock):
+    raw String = String::new("NOTAVALID\r\n\r\n")
+    match Http::Request::parse(raw, sock):
         case ok(_):
             return 1
         case fail(_):
@@ -153,8 +153,8 @@ fn main() i32:
 use "@/core"
 use "@/http"
 
-fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+fn hi(req &Http::Request) Http::Response:
+    return Http::Response::status(Http::Status::ok).text(String::new("hi"))
 
 fn main() i32:
     app Http
@@ -177,8 +177,8 @@ fn main() i32:
 use "@/core"
 use "@/http"
 
-fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+fn hi(req &Http::Request) Http::Response:
+    return Http::Response::status(Http::Status::ok).text(String::new("hi"))
 
 fn main() i32:
     app Http
@@ -193,28 +193,31 @@ fn main() i32:
 
 ---
 
-## 008 — router: mount merges routes
+## 008 — router: mount merges one or more routers
 
 ```ura
-// stdout: 0 1 2
+// stdout: 0 1 2 3
 // expect: 0
 use "@/core"
 use "@/http"
 
-fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+fn hi(req &Http::Request) Http::Response:
+    return Http::Response::status(Http::Status::ok).text(String::new("hi"))
 
 fn main() i32:
     sub Http
     sub.get("/a", hi)
     sub.post("/b", hi)
+    extra Http
+    extra.get("/c", hi)
     app Http
     app.get("/", hi)
-    app.mount(sub)
+    app.mount(sub, extra)
     a i32 = app.find("GET", "/")
     b i32 = app.find("GET", "/a")
     c i32 = app.find("POST", "/b")
-    io::out($"{a} {b} {c}\n")
+    d i32 = app.find("GET", "/c")
+    io::out($"{a} {b} {c} {d}\n")
     return 0
 ```
 
@@ -228,8 +231,8 @@ fn main() i32:
 use "@/core"
 use "@/http"
 
-fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+fn hi(req &Http::Request) Http::Response:
+    return Http::Response::status(Http::Status::ok).text(String::new("hi"))
 
 fn main() i32:
     app Http
@@ -267,7 +270,7 @@ fn main() i32:
     while i < 500:
         body.join("abcdefghij")
         i += 1
-    res Response = Response::status(200).text(body)
+    res Http::Response = Http::Response::status(Http::Status::ok).text(body)
     wire String = res.bytes()
     want String = $"Content-Length: {body.size}"
     if wire.find(want.chars()) < 0:
@@ -291,14 +294,14 @@ use "@/http"
 fn main() i32:
     sock Socket
     cases Array<String>
-    cases.push(String::create("GET / HTTP/1.0\r\n\r\n"))
-    cases.push(String::create("HEAD /x HTTP/1.1\r\n\r\n"))
-    cases.push(String::create("DELETE /a/b/c HTTP/1.1\r\nHost: z\r\n\r\n"))
-    cases.push(String::create("PUT /q?a=1&b=2 HTTP/1.1\r\n\r\npayload"))
+    cases.push(String::new("GET / HTTP/1.0\r\n\r\n"))
+    cases.push(String::new("HEAD /x HTTP/1.1\r\n\r\n"))
+    cases.push(String::new("DELETE /a/b/c HTTP/1.1\r\nHost: z\r\n\r\n"))
+    cases.push(String::new("PUT /q?a=1&b=2 HTTP/1.1\r\n\r\npayload"))
 
     i i32 = 0
     while i < cases.size():
-        match Request::parse(cases[i], sock):
+        match Http::Request::parse(cases[i], sock):
             case fail(_):
                 return 1
             case pending():
@@ -308,7 +311,7 @@ fn main() i32:
                     return 3
         i += 1
 
-    match Request::parse(String::create("GET"), sock):
+    match Http::Request::parse(String::new("GET"), sock):
         case fail(_):
         case ok(_):
             return 4
@@ -328,8 +331,8 @@ fn main() i32:
 use "@/core"
 use "@/http"
 
-fn hi(req &Request) Response:
-    return Response::status(200).text(String::create("hi"))
+fn hi(req &Http::Request) Http::Response:
+    return Http::Response::status(Http::Status::ok).text(String::new("hi"))
 
 fn main() i32:
     app Http

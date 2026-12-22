@@ -1,0 +1,325 @@
+use "./kind"
+
+fn newClean(targetGot Maybe<&Node>) Maybe<&Node>:
+    target &Node = match targetGot:
+                   case none():    return Maybe<&Node>::none()
+                   case some(got): got
+    isFormat bool = self.kindOf(target) == Type::FORMAT
+    need bool = isFormat
+    if not need:
+        need = self.needsClean(target.value_type)
+    if not need:
+        return Maybe<&Node>::none()
+    clean &Node = self.newKind(Type::CLEAN, 0, False)
+    clean.declared(target)
+    return Maybe<&Node>::some(clean)
+
+fn newClean(target &Node) Maybe<&Node>:
+    return self.newClean(Maybe<&Node>::some(target))
+
+fn newHold(value &Node) &Node:
+    hold &Node = self.newKind(Type::HOLD, 0, False)
+    self.addChild(hold, value)
+    hold.value_type = value.value_type
+    self.holds.push(hold)
+    return hold
+
+fn captureFrom(fnAt &Node) Array<&Node>:
+    list Array<&Node>
+    for i in Range::new(0, self.captures.size):
+        savedLeft Maybe<&Node> = self.captures[i].left()
+        same bool = False
+        match savedLeft:
+            case some(got):
+                held &Node = got
+                same = held == fnAt
+            case none():
+        if same:
+            savedDecl &Node = fnAt
+            match self.captures[i].declared():
+                case some(got): savedDecl = &got
+                case none():
+            list.push(savedDecl)
+    return list
+
+fn leaves(got Maybe<&Node>) bool:
+    at &Node = match got:
+               case none():     return False
+               case some(item): item
+    isCall bool = self.kindOf(at) == Type::FN_CALL
+    if isCall:
+        isCall = match at.declared():
+                 case some(_): True
+                 case none():  False
+    if not isCall:
+        return False
+    fnAt &Node = at
+    match at.declared():
+        case some(item): fnAt = &item
+        case none():
+    isFn bool = self.kindOf(fnAt) == Type::FN_DEC
+    if not isFn:
+        return False
+    last Maybe<&Node> = self.branchValue(fnAt)
+    return self.leaves(last)
+
+fn leaves(at &Node) bool:
+    return self.leaves(Maybe<&Node>::some(at))
+
+fn normalizeNode(got Maybe<&Node>):
+    at &Node = match got:
+               case none():     return
+               case some(item): item
+    self.normalizeNode(at)
+
+fn normalizeNode(at &Node):
+    kind Type = self.kindOf(at)
+    isExit bool = False
+    untilHold Maybe<&Node> = Maybe<&Node>::none()
+    movedHold Maybe<&Node> = Maybe<&Node>::none()
+    isBody bool = includes(kind, Type::FN_DEC, Type::IF, Type::ELIF, Type::ELSE, Type::LOOP, Type::FOR, Type::CASE, Type::DEFAULT)
+
+    if self.normalizeNodeScope(at, kind):
+        return
+    if self.normalizeNodeModule(at, kind):
+        return
+    if self.normalizeNodeStruct(at, kind):
+        return
+    if self.normalizeNodeAssign(at, kind):
+        return
+    if self.normalizeNodeOp(at, kind):
+        return
+    if self.normalizeNodeNot(at, kind):
+        return
+    if self.normalizeNodeCast(at, kind):
+        return
+    if self.normalizeNodeAllocator(at, kind):
+        return
+    if self.normalizeNodeRun(at, kind):
+        return
+    if self.normalizeNodeAccess(at, kind):
+        return
+    if self.normalizeNodeAddr(at, kind):
+        return
+    if self.normalizeNodeId(at, kind):
+        return
+    if self.normalizeNodeFnCall(at, kind):
+        return
+    if self.normalizeNodeMatch(at, kind):
+        return
+    if includes(kind, Type::RETURN, Type::BRK, Type::CNT):
+        isExit = True
+        untilHold = at.declared()
+
+        if kind == Type::RETURN:
+            untilHold = self.findScope(Type::FN_DEC)
+            self.normalizeNode(at.left())
+            i i32 = self.holds.size - 1
+            while i >= 0:
+                clean Maybe<&Node> = self.newClean(self.holds[i])
+                hasClean bool = match clean:
+                                case some(_): True
+                                case none():  False
+                if hasClean:
+                    cleanAt &Node = at
+                    match clean:
+                        case some(got): cleanAt = &got
+                        case none():
+                    self.addChild(at, cleanAt)
+                i -= 1
+        isName bool = kind == Type::RETURN
+        if isName:
+            isName = match at.left():
+                     case some(_): True
+                     case none():  False
+        if isName:
+            isName = self.kindOf(at.left()) == Type::ID
+        if isName:
+            leftAt &Node = at
+            match at.left():
+                case some(got): leftAt = &got
+                case none():
+            movedHold = leftAt.declared()
+    if isBody:
+        isTest bool = includes(kind, Type::IF, Type::ELIF, Type::LOOP)
+        if isTest:
+            self.normalizeNode(at.cond())
+
+        if kind == Type::FOR:
+            self.normalizeNode(at.left())
+
+        if kind == Type::CASE:
+            for i in Range::new(0, at.params.size):
+                self.normalizeNode(at.params[i])
+        self.enterScope(at)
+
+        if kind == Type::FN_DEC:
+            list Array<&Node> = self.captureFrom(at)
+            for n in Range::new(0, list.size):
+                typeHold Maybe<&Node> = list[n].value_type
+                hasType bool = match typeHold:
+                               case some(_): True
+                               case none():  False
+                if hasType:
+                    if self.kindOf(typeHold) != Type::REF:
+                        ref &Node = self.newType(Type::REF, 0, False)
+                        ref.data_type(typeHold)
+                        typeHold = Maybe<&Node>::some(ref)
+                param &Node = self.addNode(self.tokenOf(list[n]))
+                param.token.type = Type::PARAM
+                param.data_type(typeHold)
+                param.value_type = typeHold
+                self.addParam(at, param)
+            for n in Range::new(0, at.params.size):
+                at.cleans.push(at.params[n])
+        start i32 = 0
+
+        if kind == Type::FOR:
+            start = 1
+        isDone bool = False
+        i i32 = start
+        while True:
+            more bool = i < at.children.size
+            if more:
+                more = not isDone
+            if not more:
+                break
+            before i32 = self.holds.size
+            child &Node = at.children[i]
+            isLocal bool = includes(self.kindOf(child), Type::FN_DEC, Type::PROTO)
+            if isLocal:
+                outer Maybe<&Node> = self.findScope(Type::FN_DEC)
+                if self.kindOf(child) == Type::FN_DEC:
+                    hasOuter bool = match outer:
+                                    case some(_): True
+                                    case none():  False
+                    if hasOuter:
+                        outerAt &Node = child
+                        match outer:
+                            case some(got): outerAt = &got
+                            case none():
+                        child.token.name = $"{outerAt.token.name}.{child.token.name}"
+                treeAt &Node = at
+                match self.tree:
+                    case some(got): treeAt = &got
+                    case none():
+                self.addChild(treeAt, child)
+                kept Array<&Node>
+                for k in Range::new(0, at.children.size):
+                    if k != i:
+                        kept.push(at.children[k])
+                at.children.clear()
+                for k in Range::new(0, kept.size):
+                    at.children.push(kept[k])
+                continue
+            self.normalizeNode(child)
+            isCall bool = self.kindOf(child) == Type::FN_CALL
+            if isCall:
+                isCall = match child.value_type:
+                         case some(_): True
+                         case none():  False
+            if isCall:
+                isCall = not self.returnsRef(child)
+            if isCall:
+                if self.needsClean(child.value_type):
+                    heldChild Maybe<&Node> = Maybe<&Node>::some(self.newHold(child))
+                    heldAt &Node = child
+                    match heldChild:
+                        case some(got): heldAt = &got
+                        case none():
+                    self.setChild(at, i, heldAt)
+            childHold2 Maybe<&Node> = Maybe<&Node>::some(at.children[i])
+            declHold Maybe<&Node> = childHold2
+            childHoldAt &Node = at
+            match childHold2:
+                case some(got): childHoldAt = &got
+                case none():
+            if self.kindOf(childHoldAt) == Type::ASSIGN:
+                declHold = childHoldAt.left()
+            if self.kindOf(childHoldAt) == Type::FOR:
+                declHold = Maybe<&Node>::some(childHoldAt.children[0])
+            decl &Node = childHoldAt
+            match declHold:
+                case some(got): decl = &got
+                case none():
+            if self.kindOf(decl) == Type::DECLARE:
+                at.cleans.push(decl)
+            isDone = includes(self.kindOf(childHoldAt), Type::RETURN, Type::BRK, Type::CNT)
+            made Array<&Node>
+            k i32 = self.holds.size - 1
+            while k >= before:
+                clean Maybe<&Node> = self.newClean(self.holds[k])
+                hasClean bool = match clean:
+                                case some(_): True
+                                case none():  False
+                if hasClean:
+                    cleanAt &Node = at
+                    match clean:
+                        case some(got): cleanAt = &got
+                        case none():
+                    made.push(cleanAt)
+                k -= 1
+            for k in Range::new(0, made.size):
+                at.children.push(at.children[at.children.size - 1])
+            tail Array<&Node>
+            for k in Range::new(i + 1, at.children.size - made.size):
+                tail.push(at.children[k])
+            for k in Range::new(0, made.size):
+                self.setChild(at, i + 1 + k, made[k])
+            for k in Range::new(0, tail.size):
+                self.setChild(at, i + 1 + made.size + k, tail[k])
+            i += made.size
+            while self.holds.size > before:
+                self.holds.size -= 1
+            i += 1
+        isExit = not isDone
+        untilHold = Maybe<&Node>::some(at)
+    top i32 = self.scopeStack.size - 1
+    if not isExit:
+        top = -1
+    i i32 = top
+    while i >= 0:
+        scope &Node = self.scopeStack[i]
+        j i32 = scope.cleans.size - 1
+        while j >= 0:
+            item &Node = scope.cleans[j]
+            clean Maybe<&Node> = self.newClean(item)
+            skip bool = False
+            movedAt Maybe<&Node> = movedHold
+            hasMoved bool = match movedAt:
+                            case some(_): True
+                            case none():  False
+            if hasMoved:
+                movedLive &Node = item
+                match movedAt:
+                    case some(got): movedLive = &got
+                    case none():
+                skip = item == movedLive
+            if not skip:
+                skip = match clean:
+                       case none():  True
+                       case some(_): False
+            if not skip:
+                cleanAt &Node = item
+                match clean:
+                    case some(got): cleanAt = &got
+                    case none():
+                self.addChild(at, cleanAt)
+            j -= 1
+        untilLive Maybe<&Node> = untilHold
+        sameUntil bool = match untilLive:
+                         case none():    False
+                         case some(got): scope == got
+        if sameUntil:
+            break
+        i -= 1
+    if isBody:
+        self.exitScope()
+    isBranch bool = includes(kind, Type::IF, Type::ELIF)
+    if isBranch:
+        self.normalizeNode(at.next())
+
+fn normalizeTree():
+    self.scopeStack.clear()
+    self.holds.clear()
+    self.normalizeNode(self.tree)

@@ -17,3 +17,25 @@ aborting due to 1 error
 1
 ```
 
+## 002 — literal: underscores in floats and unsigned
+
+```stdout
+1000.000500 120000000000.000000 1000
+```
+```stderr
+```
+```status
+0
+```
+
+## 003 — literal: spaces in floats and unsigned
+
+```stdout
+1000.500000 1000
+```
+```stderr
+```
+```status
+0
+```
+

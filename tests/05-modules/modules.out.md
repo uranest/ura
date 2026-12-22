@@ -282,18 +282,12 @@ no nothing
 0
 ```
 
-## 031 — macro: @error stops the build with a message
+## 031 — macro: a missing library reports at run time with io::err
 
 ```stdout
 ```
 ```stderr
-error: nothing_like_this is not installed
-at test.ura:3:5
-  |
-3 |     @error "nothing_like_this is not installed" "linux: sudo apt install libnothing-dev"
-  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-help: linux: sudo apt install libnothing-dev
-aborting due to 1 error
+nothing_like_this is not installed
 ```
 ```status
 1
@@ -332,6 +326,28 @@ other
 ```stdout
 argc: 1
 argv: 1
+```
+```stderr
+```
+```status
+0
+```
+
+## 035 — mod: two modules may share a global name
+
+```stdout
+2147483647 -2147483648
+```
+```stderr
+```
+```status
+0
+```
+
+## 017 — mod: an enum declared in a module, used as mod::Enum
+
+```stdout
+2
 ```
 ```stderr
 ```

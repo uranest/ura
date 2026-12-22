@@ -397,8 +397,7 @@ True
 ```stdout
 ```
 ```stderr
-timeout: the monitored command dumped core
-Segmentation fault
+Segmentation fault (core dumped)
 ```
 ```status
 139
@@ -683,7 +682,7 @@ age? you said 30
 0
 ```
 
-## 050 — io: io::out, io::err and io::input from ura-core
+## 050 — io: io::out, io::err and io::readline from ura-core
 
 ```stdout
 name? hello Aldric
@@ -694,5 +693,136 @@ this goes to stderr
 ```
 ```status
 0
+```
+
+## 051 — assert: a true check keeps going
+
+```stdout
+ok
+```
+```stderr
+```
+```status
+0
+```
+
+## 052 — assert: a false check prints the file and the line
+
+```stdout
+```
+```stderr
+test.ura:4: assertion failed
+Aborted (core dumped)
+```
+```status
+134
+```
+
+## 053 — assert: a false check can print a message
+
+```stdout
+```
+```stderr
+test.ura:5: assertion failed: n is 0
+Aborted (core dumped)
+```
+```status
+134
+```
+
+## 054 — assert: the condition must be a bool
+
+```stdout
+```
+```stderr
+error: expected 'bool', found 'i32'
+at test.ura:4:12
+  |
+4 |     assert(1)
+  |            ^
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 055 — assert: the message must be a string
+
+```stdout
+```
+```stderr
+error: the assert message is a string
+at test.ura:4:18
+  |
+4 |     assert(True, 1)
+  |                  ^
+help: write it like: assert(n > 0, "n is 0")
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 056 — pack: `...args` holds mixed extras as `Any`
+
+```stdout
+i32 4 7
+String 32 hi
+```
+```stderr
+```
+```status
+0
+```
+
+## 057 — pack: a Ura fn with bare `...` is rejected
+
+```stdout
+```
+```stderr
+error: a Ura fn packs extras with '...args'
+at test.ura:2:9
+  |
+2 | fn dump(...):
+  |         ^^^
+help: write proto for C '...'
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 058 — io: out and err write to the two streams
+
+```stdout
+ok
+```
+```stderr
+skip
+```
+```status
+0
+```
+
+## 059 — io: err then exit 1
+
+```stdout
+```
+```stderr
+no file
+```
+```status
+1
+```
+
+## 060 — io: exit can take a status code
+
+```stdout
+```
+```stderr
+no file
+```
+```status
+2
 ```
 

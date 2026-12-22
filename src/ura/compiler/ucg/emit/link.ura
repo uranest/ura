@@ -1,0 +1,53 @@
+fn llvmLink(name String) bool:
+    object String = $"{name}.o"
+    ir String = $"{name}.ll"
+    why String = self.llvm.emitText(self.machine, object, 1)
+    if why.size > 0:
+        self.failText($"can't write {object}: {why}")
+        wrote i32 = 0
+        if self.llvm.write(ir):
+            wrote = 1
+        if wrote == 0:
+            return False
+        cmd String = $"clang {ir} -o {name}"
+        if self.opt != 0:
+            cmd = $"clang -O2 {ir} -o {name}"
+        for i in Range::new(0, self.libs.size):
+            if self.libs[i].startsWith("-"):
+                cmd = $"{cmd} {self.libs[i]}"
+            else:
+                cmd = $"{cmd} -l{self.libs[i]}"
+        ran Promise<i32> = run(cmd)
+        code i32 = match ran:
+                   case ok(got):   got
+                   case fail(_):   1
+                   case pending(): 1
+        fs::remove(ir)
+        return code == 0
+    cmd String = $"clang {object} -o {name}"
+    if self.opt == 1:
+        cmd = $"clang -O1 {object} -o {name}"
+    elif self.opt == 2:
+        cmd = $"clang -O2 {object} -o {name}"
+    elif self.opt == 3:
+        cmd = $"clang -O3 {object} -o {name}"
+    elif self.opt == 115:
+        cmd = $"clang -Os {object} -o {name}"
+    elif self.opt == 122:
+        cmd = $"clang -Oz {object} -o {name}"
+    for i in Range::new(0, self.libs.size):
+        if self.libs[i].startsWith("-"):
+            cmd = $"{cmd} {self.libs[i]}"
+        else:
+            cmd = $"{cmd} -l{self.libs[i]}"
+    ran Promise<i32> = run(cmd)
+    code i32 = match ran:
+               case ok(got):   got
+               case fail(_):   1
+               case pending(): 1
+    fs::remove(object)
+    if code != 0:
+        self.failText($"linking {name} failed")
+        return False
+    return True
+

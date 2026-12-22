@@ -1,0 +1,196 @@
+fn hasRefType(id &Node) bool:
+    decl Maybe<&Node> = id.declared()
+    hasDecl bool = match decl:
+                   case some(_): True
+                   case none():  False
+    if not hasDecl:
+        return False
+    declAt &Node = id
+    match decl:
+        case some(got): declAt = &got
+        case none():
+    typeAt Maybe<&Node> = declAt.value_type
+    hasType bool = match typeAt:
+                   case some(_): True
+                   case none():  False
+    if not hasType:
+        return False
+    return self.kindOf(typeAt) == Type::REF
+
+fn returnsRef(got Maybe<&Node>) bool:
+    hasCall bool = match got:
+                   case some(_): True
+                   case none():  False
+    if not hasCall:
+        return False
+    call &Node = match got:
+                 case none():     return False
+                 case some(item): item
+    if self.kindOf(call) != Type::FN_CALL:
+        return False
+    fnAt Maybe<&Node> = call.declared()
+    hasFn bool = match fnAt:
+                 case some(_): True
+                 case none():  False
+    if not hasFn:
+        return False
+    fnLive &Node = call
+    match fnAt:
+        case some(item): fnLive = &item
+        case none():
+    ret Maybe<&Node> = fnLive.ret_type()
+    hasRet bool = match ret:
+                  case some(_): True
+                  case none():  False
+    if not hasRet:
+        return False
+    return self.kindOf(ret) == Type::REF
+
+fn returnsRef(call &Node) bool:
+    return self.returnsRef(Maybe<&Node>::some(call))
+
+fn keepRefValue(valueGot Maybe<&Node>, wantGot Maybe<&Node>):
+    wantRef bool = match wantGot:
+                   case some(_): True
+                   case none():  False
+    if wantRef:
+        wantAt &Node = match wantGot:
+                       case none():    return
+                       case some(got): got
+        wantRef = self.kindOf(wantAt) == Type::REF
+    if not wantRef:
+        return
+    hasValue bool = match valueGot:
+                    case some(_): True
+                    case none():  False
+    if not hasValue:
+        return
+    value &Node = match valueGot:
+                  case none():    return
+                  case some(got): got
+    isName bool = self.kindOf(value) == Type::ID
+    if isName:
+        isName = match value.declared():
+                 case some(_): True
+                 case none():  False
+    sameRef bool = isName
+    if sameRef:
+        sameRef = self.hasRefType(value)
+    if sameRef:
+        declAt &Node = value
+        match value.declared():
+            case some(got): declAt = &got
+            case none():
+        sameRef = self.sameType(declAt.value_type, wantGot)
+    if sameRef:
+        declAt &Node = value
+        match value.declared():
+            case some(got): declAt = &got
+            case none():
+        value.value_type = declAt.value_type
+    callRef bool = self.returnsRef(value)
+    if callRef:
+        declAt &Node = value
+        match value.declared():
+            case some(got): declAt = &got
+            case none():
+        callRef = self.sameType(declAt.ret_type(), wantGot)
+    if callRef:
+        declAt &Node = value
+        match value.declared():
+            case some(got): declAt = &got
+            case none():
+        value.value_type = declAt.ret_type()
+
+fn findOwner(call &Node) Maybe<&Node>:
+    isMethod bool = call.token.isMethod()
+    i i32 = self.scopeStack.size - 1
+    while True:
+        more bool = i >= 0
+        if more:
+            more = not isMethod
+        if not more:
+            break
+        scope &Node = self.scopeStack[i]
+        isLocal bool = self.kindOf(scope) != Type::STRUCT
+        if isLocal:
+            found Maybe<&Node> = self.findFn(scope, Type::NONE, call.token.name, call.children, call.children.size)
+            hasFound bool = match found:
+                            case some(_): True
+                            case none():  False
+            if hasFound:
+                return Maybe<&Node>::some(scope)
+        i -= 1
+    if not isMethod:
+        return self.tree
+    if call.children.size == 0:
+        return Maybe<&Node>::none()
+    recv Maybe<&Node> = call.children[0].value_type
+    hasRecv bool = match recv:
+                   case some(_): True
+                   case none():  False
+    if not hasRecv:
+        return Maybe<&Node>::none()
+    recvAt &Node = call
+    match recv:
+        case some(got): recvAt = &got
+        case none():
+    if self.kindOf(recvAt) == Type::REF:
+        recv = recvAt.data_type()
+    hasRecv = match recv:
+              case some(_): True
+              case none():  False
+    if not hasRecv:
+        return Maybe<&Node>::none()
+    recvAt = &call
+    match recv:
+        case some(got): recvAt = &got
+        case none():
+    return recvAt.declared()
+
+fn findModule(pathGot Maybe<&Node>) Maybe<&Node>:
+    hasPath bool = match pathGot:
+                   case some(_): True
+                   case none():  False
+    if not hasPath:
+        return Maybe<&Node>::none()
+    path &Node = match pathGot:
+                 case none():    return Maybe<&Node>::none()
+                 case some(got): got
+    kind Type = self.kindOf(path)
+    module Maybe<&Node> = Maybe<&Node>::none()
+
+    if kind == Type::ID:
+        module = self.findNamed(Type::MODULE, path.token.name)
+
+    if kind == Type::DOUBLE_DOTS:
+        outer Maybe<&Node> = self.findModule(path.left())
+        hasOuter bool = match outer:
+                        case some(_): True
+                        case none():  False
+        if not hasOuter:
+            return Maybe<&Node>::none()
+        outerAt &Node = path
+        match outer:
+            case some(got): outerAt = &got
+            case none():
+        rightAt Maybe<&Node> = path.right()
+        hasRight bool = match rightAt:
+                        case some(_): True
+                        case none():  False
+        if not hasRight:
+            return Maybe<&Node>::none()
+        rightLive &Node = path
+        match rightAt:
+            case some(got): rightLive = &got
+            case none():
+        module = self.findChild(outerAt, Type::MODULE, rightLive.token.name)
+    hasModule bool = match module:
+                     case some(_): True
+                     case none():  False
+    if not hasModule:
+        self.fail(self.tokenOf(path), "unknown module or type", "")
+    return module
+
+fn findModule(path &Node) Maybe<&Node>:
+    return self.findModule(Maybe<&Node>::some(path))

@@ -1,0 +1,346 @@
+fn llvmCompile():
+    //     dump list order     same fn / struct order as C insts
+    for j in Range::new(0, self.code.size):
+        isFn bool = includes(self.code[j].type, Type::FN_DEC, Type::PROTO)
+        if not isFn:
+            continue
+        types Array<LLVMType>
+        for i in Range::new(0, self.code[j].params.size):
+            types.push(asType(self.llvmTypeOf(self.code[j].params[i].data_type())))
+        isMain bool = self.code[j].name == "main"
+        wantsArgs bool = isMain
+        if wantsArgs:
+            wantsArgs = self.wantsArgs
+        if wantsArgs:
+            wantsArgs = self.code[j].params.size == 0
+        if wantsArgs:
+            types.clear()
+            types.push(self.llvm.int(32))
+            types.push(self.llvm.ptr(self.llvm.ptr(self.llvm.int(8))))
+        ret LLVMType = asType(self.llvmTypeOf(self.code[j].ret()))
+        self.code[j].lltype = self.llvm.func(ret, types, self.code[j].isVarg()).raw
+        //     operator.clean     LLVMAddFunction uniquifies the name
+        fnName String = self.code[j].name
+        if fnName.size == 0:
+            fnName = "fn"
+        self.code[j].elem = LLVMAddFunction(self.llvm.module, fnName.chars(), self.code[j].lltype)
+    for j in Range::new(0, self.code.size):
+        if self.code[j].type != Type::STRUCT:
+            continue
+        fields Array<LLVMType>
+        for i in Range::new(0, self.code[j].attrs.size):
+            fields.push(asType(self.llvmTypeOf(self.code[j].attrs[i].data_type())))
+        self.llvm.body(asType(self.llvmTypeOf(self.code[j])), fields)
+    for j in Range::new(0, self.code.size):
+        if self.code[j].type != Type::SPEC:
+            continue
+        size u64 = 0
+        align u32 = 1
+        for i in Range::new(0, self.code[j].attrs.size):
+            one LLVMType = asType(self.llvmTypeOf(self.code[j].attrs[i]))
+            bytes u64 = self.llvm.bytes(one)
+            need u32 = self.llvm.align(one)
+            if bytes > size:
+                size = bytes
+            if need > align:
+                align = need
+        word LLVMType = self.llvm.int(align * 8)
+        room LLVMType = self.llvm.array(word, ((size + (align as u64) - 1) / (align as u64)) as u32)
+        fields Array<LLVMType>
+        fields.push(self.llvm.int(32))
+        fields.push(room)
+        self.llvm.body(asType(self.llvmTypeOf(self.code[j])), fields)
+    for n in Range::new(0, self.code.size):
+        kind Type = self.code[n].type
+        if includes(kind, Type::STRUCT, Type::SPEC):
+            continue
+
+        if kind == Type::FN_DEC:
+            entry LLVMBlock = self.llvm.block(asValue(self.code[n].elem), "entry")
+            self.llvm.at(entry)
+            for j in Range::new(0, self.code[n].params.size):
+                param &Ucg = self.code[n].params[j]
+                ty i8[] = self.llvmTypeOf(param.data_type())
+                param.elem = self.llvmAlloc(ty, param.name)
+                self.llvm.store(self.llvm.param(asValue(self.code[n].elem), j as u32), asValue(param.elem))
+            isMain bool = self.code[n].name == "main"
+            wantsArgs bool = isMain
+            if wantsArgs:
+                wantsArgs = self.wantsArgs
+            if wantsArgs:
+                wantsArgs = self.code[n].params.size == 0
+            if wantsArgs:
+                argcAt &Ucg = self.code[n]
+                match self.argc_gb:
+                    case some(got): argcAt = &got
+                    case none():
+                argvAt &Ucg = self.code[n]
+                match self.argv_gb:
+                    case some(got): argvAt = &got
+                    case none():
+                self.llvm.store(self.llvm.param(asValue(self.code[n].elem), 0), asValue(argcAt.elem))
+                self.llvm.store(self.llvm.param(asValue(self.code[n].elem), 1), asValue(argvAt.elem))
+            continue
+
+        if kind == Type::FN_CALL:
+            fnAt &Ucg = self.code[n]
+            match self.code[n].to_call():
+                case some(got): fnAt = &got
+                case none():
+            args Array<i8[]>
+            for i in Range::new(0, self.code[n].args.size):
+                args.push(self.llvmValueOf(self.code[n].args[i]))
+            fty i8[] = fnAt.lltype
+            callee i8[] = fnAt.elem
+            if fnAt.type == Type::FN_TYPE:
+                fty = self.llvmFnTypeOf(fnAt)
+                fnVal &Ucg = fnAt
+                match self.code[n].fn_val:
+                    case some(got): fnVal = &got
+                    case none():
+                callee = fnVal.elem
+            self.code[n].elem = self.llvmCall(fty, callee, args)
+            continue
+
+        if kind == Type::RETURN:
+            hasLeft bool = match self.code[n].left():
+                           case some(_): True
+                           case none():  False
+            if hasLeft:
+                self.llvm.ret(asValue(self.llvmValueOf(self.code[n].left())))
+            else:
+                self.llvm.ret()
+            continue
+
+        if kind == Type::GLOBAL:
+            ty LLVMType = asType(self.llvmTypeOf(self.code[n].data_type()))
+            glob LLVMValue = self.llvm.global(ty, self.code[n].name)
+            self.code[n].elem = glob.raw
+            self.llvm.init(glob, self.llvm.zero(ty))
+            if self.code[n].isTls():
+                self.llvm.local(glob, True)
+            continue
+
+        if kind == Type::VAR:
+            ty LLVMType = asType(self.llvmTypeOf(self.code[n].data_type()))
+            self.code[n].elem = self.llvmAlloc(ty.raw, self.code[n].name)
+            if not self.code[n].isSet():
+                self.llvm.store(self.llvm.zero(ty), asValue(self.code[n].elem))
+            continue
+
+        if kind == Type::DREF:
+            slot &Ucg = self.code[n]
+            match self.code[n].to_dref():
+                case some(got): slot = &got
+                case none():
+            ty LLVMType = asType(self.llvmPointedType(slot))
+            //     load p     named after the variable
+            //     load load p     the inner load already took the name
+            self.code[n].name = slot.name
+            if slot.name.size == 0:
+                self.code[n].elem = self.llvm.load(ty, asValue(slot.elem)).raw
+            else:
+                self.code[n].elem = self.llvm.load(ty, asValue(slot.elem), slot.name).raw
+            continue
+
+        if kind == Type::DOT:
+            base LLVMValue = asValue(self.llvmValueOf(self.code[n].left()))
+            ty LLVMType = asType(self.llvmPointedType(self.code[n].left()))
+            zero LLVMValue = self.llvm.int(self.llvm.int(32), 0)
+            path Array<LLVMValue>
+            path.push(zero)
+            path.push(asValue(self.llvmValueOf(self.code[n].right())))
+            if self.code[n].name.size == 0:
+                self.code[n].elem = self.llvm.gep(ty, base, path).raw
+            else:
+                self.code[n].elem = self.llvm.gep(ty, base, path, self.code[n].name).raw
+            continue
+
+        if kind == Type::ACCESS:
+            base LLVMValue = asValue(self.llvmValueOf(self.code[n].left()))
+            at LLVMValue = asValue(self.llvmValueOf(self.code[n].right()))
+            loaded Maybe<&Ucg> = self.ucgLoadedType(self.code[n].left())
+            itemAt Maybe<&Ucg> = Maybe<&Ucg>::none()
+            hasLoaded bool = match loaded:
+                             case some(_): True
+                             case none():  False
+            if hasLoaded:
+                loadedAt &Ucg = self.code[n]
+                match loaded:
+                    case some(got): loadedAt = &got
+                    case none():
+                if loadedAt.type == Type::ARRAY:
+                    itemAt = loadedAt.item_type()
+            hasItem bool = match itemAt:
+                           case some(_): True
+                           case none():  False
+            if not hasItem:
+                itemAt = self.ucgDerefType(self.ucgPointed(self.code[n].left()))
+            item LLVMType = asType(self.llvmTypeOf(itemAt))
+            path Array<LLVMValue>
+            path.push(at)
+            if self.code[n].name.size == 0:
+                self.code[n].elem = self.llvm.gep(item, base, path).raw
+            else:
+                self.code[n].elem = self.llvm.gep(item, base, path, self.code[n].name).raw
+            continue
+
+        if kind == Type::ADDR:
+            self.code[n].elem = self.llvmValueOf(self.code[n].left())
+            continue
+
+        if kind == Type::ARRAY_VALUE:
+            item LLVMType = asType(self.llvmTypeOf(self.code[n].item_type()))
+            if self.code[n].items.size == 0:
+                self.code[n].elem = self.llvm.zero(self.llvm.ptr(item)).raw
+                continue
+            if self.code[n].isText():
+                bytes LLVMValue = self.llvm.chars(self.code[n].value, False)
+                glob LLVMValue = self.llvm.global(self.llvm.type(bytes), "str")
+                self.llvm.init(glob, bytes)
+                //     @str = private global
+                self.llvm.bind(glob, 9)
+                self.code[n].elem = self.llvm.ptr(glob, self.llvm.ptr(item)).raw
+                continue
+            ty LLVMType = self.llvm.array(item, self.code[n].items.size as u32)
+            slot LLVMValue = asValue(self.llvmAlloc(ty.raw, ""))
+            int32 LLVMType = self.llvm.int(32)
+            zero LLVMValue = self.llvm.int(int32, 0)
+            for j in Range::new(0, self.code[n].items.size):
+                path Array<LLVMValue>
+                path.push(zero)
+                path.push(self.llvm.int(int32, j as u64))
+                at LLVMValue = self.llvm.gep(ty, slot, path)
+                got i8[] = self.llvmValueOf(self.code[n].items[j])
+                self.llvm.store(asValue(got), at)
+            path Array<LLVMValue>
+            path.push(zero)
+            path.push(zero)
+            self.code[n].elem = self.llvm.gep(ty, slot, path).raw
+            continue
+        isOp bool = includes(kind, Type::ADD, Type::SUB, Type::MUL, Type::DIV, Type::MOD, Type::BAND, Type::BOR, Type::BXOR, Type::LSHIFT, Type::RSHIFT, Type::EQ, Type::NQ, Type::GT, Type::LT, Type::GE, Type::LE, Type::AND, Type::OR, Type::ASSIGN)
+        if isOp:
+            self.llvmOp(self.code[n])
+            continue
+
+        if kind == Type::NEG:
+            value LLVMValue = asValue(self.llvmValueOf(self.code[n].left()))
+            if self.llvmIsFloat(value.raw):
+                self.code[n].elem = self.llvm.fneg(value).raw
+            else:
+                self.code[n].elem = self.llvm.neg(value).raw
+            continue
+
+        if includes(kind, Type::NOT, Type::BNOT):
+            self.code[n].elem = self.llvm.bnot(asValue(self.llvmValueOf(self.code[n].left()))).raw
+            continue
+
+        if kind == Type::SIZEOF:
+            self.code[n].elem = self.llvm.size(asType(self.llvmTypeOf(self.code[n].left()))).raw
+            continue
+
+        if kind == Type::CAST:
+            self.llvmCast(self.code[n])
+            continue
+
+        if kind == Type::ANY:
+            self.llvmAny(self.code[n])
+            continue
+
+        if kind == Type::FORMAT:
+            self.llvmFormat(self.code[n])
+            continue
+
+        if kind == Type::FREE:
+            self.llvmFree(self.code[n])
+            continue
+
+        if kind == Type::ASSERT:
+            self.llvmAssert(self.code[n])
+            continue
+
+        if kind == Type::IF:
+            fnAt LLVMValue = self.llvm.parent()
+            self.code[n].bloc = self.llvm.block(fnAt, "end").raw
+            continue
+
+        if kind == Type::THEN:
+            head &Ucg = self.code[n]
+            match self.code[n].base():
+                case some(got): head = &got
+                case none():
+            fnAt LLVMValue = self.llvm.parent()
+            then LLVMBlock = self.llvm.block(fnAt, "then")
+            other LLVMBlock = asBlock(head.bloc)
+            next Maybe<&Ucg> = self.code[n].next()
+            hasNext bool = match next:
+                           case some(_): True
+                           case none():  False
+            if hasNext:
+                nextAt &Ucg = self.code[n]
+                match next:
+                    case some(got): nextAt = &got
+                    case none():
+                name String = "else"
+                if nextAt.type == Type::ELIF:
+                    name = "elif"
+                nextAt.bloc = self.llvm.block(fnAt, name).raw
+                other = asBlock(nextAt.bloc)
+            self.llvm.br(asValue(self.llvmValueOf(self.code[n].cond())), then, other)
+            self.llvm.at(then)
+            continue
+
+        if includes(kind, Type::ELIF, Type::ELSE):
+            head &Ucg = self.code[n]
+            match self.code[n].base():
+                case some(got): head = &got
+                case none():
+            self.llvmLeave(head.bloc)
+            self.llvm.at(asBlock(self.code[n].bloc))
+            continue
+
+        if kind == Type::ENDIF:
+            head &Ucg = self.code[n]
+            match self.code[n].base():
+                case some(got): head = &got
+                case none():
+            end LLVMBlock = asBlock(head.bloc)
+            self.llvmLeave(end.raw)
+            self.llvm.move(end, self.llvm.here())
+            self.llvm.at(end)
+            continue
+
+        if kind == Type::LOOP:
+            fnAt LLVMValue = self.llvm.parent()
+            loop LLVMBlock = self.llvm.block(fnAt, "loop")
+            self.code[n].bloc = self.llvm.block(fnAt, "end").raw
+            self.code[n].caller_bloc = loop.raw
+            self.llvm.br(loop)
+            self.llvm.at(loop)
+            continue
+
+        if kind == Type::ENDLOOP:
+            head &Ucg = self.code[n]
+            match self.code[n].base():
+                case some(got): head = &got
+                case none():
+            self.llvmLeave(head.caller_bloc)
+            self.llvm.move(asBlock(head.bloc), self.llvm.here())
+            self.llvm.at(asBlock(head.bloc))
+            continue
+
+        if kind == Type::BRK:
+            head &Ucg = self.code[n]
+            match self.code[n].base():
+                case some(got): head = &got
+                case none():
+            self.llvm.br(asBlock(head.bloc))
+            continue
+
+        if kind == Type::CNT:
+            head &Ucg = self.code[n]
+            match self.code[n].base():
+                case some(got): head = &got
+                case none():
+            self.llvm.br(asBlock(head.caller_bloc))
+            continue

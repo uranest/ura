@@ -1,0 +1,289 @@
+fn nameIsArray(name String) bool:
+    if name.size < 5:
+        return False
+    if name.substr(0, 5) != "Array":
+        return False
+    if name.size == 5:
+        return True
+    return name.data[5] == '<'
+
+fn typeIsArray(typeGot Maybe<&Node>) bool:
+    typeAt &Node = match typeGot:
+                   case none():    return False
+                   case some(got): got
+    if self.kindOf(typeAt) != Type::STRUCT:
+        return False
+    up Maybe<&Node> = typeAt.declared()
+    while True:
+        hasUp bool = match up:
+                     case some(_): True
+                     case none():  False
+        if not hasUp:
+            break
+        upAt &Node = typeAt
+        match up:
+            case some(got): upAt = &got
+            case none():
+        if self.nameIsArray(upAt.token.name):
+            return True
+        up = self.findParent(upAt)
+    return False
+
+fn typeOwner(typeGot Maybe<&Node>) Maybe<&Node>:
+    typeAt &Node = match typeGot:
+                   case none():    return Maybe<&Node>::none()
+                   case some(got): got
+    hasDecl bool = match typeAt.declared():
+                   case some(_): True
+                   case none():  False
+    if hasDecl:
+        return typeAt.declared()
+    return Maybe<&Node>::some(typeAt)
+
+fn typeHasHeap(typeGot Maybe<&Node>) bool:
+    owner Maybe<&Node> = self.typeOwner(typeGot)
+    ownerAt &Node = match owner:
+                    case none():    return False
+                    case some(got): got
+    heap Maybe<&Node> = self.findChild(ownerAt, Type::DECLARE, "heap")
+    heapAt &Node = match heap:
+                   case none():    return False
+                   case some(got): got
+    data Maybe<&Node> = heapAt.data_type()
+    dataAt &Node = match data:
+                   case none():    return False
+                   case some(got): got
+    return self.kindOf(dataAt) == Type::SPEC
+
+fn stampHeapSlot(base Maybe<&Ucg>, typeGot Maybe<&Node>):
+    owner Maybe<&Node> = self.typeOwner(typeGot)
+    hasBase bool = match base:
+                   case some(_): True
+                   case none():  False
+    if not hasBase:
+        return
+    ownerAt &Node = match owner:
+                    case none():    return
+                    case some(got): got
+    heap Maybe<&Node> = self.findChild(ownerAt, Type::DECLARE, "heap")
+    isSpec bool = match heap:
+                  case some(_): True
+                  case none():  False
+    if isSpec:
+        heapAt &Node = ownerAt
+        match heap:
+            case some(got): heapAt = &got
+            case none():
+        data Maybe<&Node> = heapAt.data_type()
+        isSpec = match data:
+                 case some(_): True
+                 case none():  False
+        if isSpec:
+            dataAt &Node = ownerAt
+            match data:
+                case some(got): dataAt = &got
+                case none():
+            isSpec = self.kindOf(dataAt) == Type::SPEC
+    if not isSpec:
+        return
+    heapAt &Node = ownerAt
+    match heap:
+        case some(got): heapAt = &got
+        case none():
+    self.codegenTypeOf(heapAt.data_type())
+    dataAt &Node = match heapAt.data_type():
+                   case none():    return
+                   case some(got): got
+    declAt &Node = match dataAt.declared():
+                   case none():    return
+                   case some(got): got
+    some Maybe<&Node> = self.findChild(declAt, Type::CASE, "some")
+    someAt &Node = match some:
+                   case none():    return
+                   case some(got): got
+    hasUcg bool = match someAt.token.ucg:
+                  case some(_): True
+                  case none():  False
+    if not hasUcg:
+        return
+    i32t &Node = self.newType(Type::INT, 32, False)
+    cur &Ucg = self.ucgInst(Type::DREF, "", self.alloc_gb, Maybe<&Ucg>::none())
+    nullp &Ucg = self.ucgInst(Type::ARRAY_VALUE, "", self.codegenTypeOf(self.alloc_type), Maybe<&Ucg>::none())
+    nullp.item_type(self.codegenTypeOf(self.alloc_type))
+    live &Ucg = self.ucgInst(Type::NQ, "", cur, nullp)
+    head &Ucg = self.ucgBloc(Type::IF, Maybe<&Ucg>::none())
+    then &Ucg = self.ucgBloc(Type::THEN, head)
+    then.cond(live)
+    slot &Ucg = self.ucgInst(Type::DOT, "heap", base, self.codegenValue(i32t, $"{heapAt.token.index}"))
+    tag &Ucg = self.ucgInst(Type::DOT, "attr", slot, self.codegenValue(i32t, "0"))
+    someIndex &Ucg = self.codegenValue(i32t, $"{someAt.token.index}")
+    self.ucgInst(Type::ASSIGN, "", tag, someIndex)
+    room &Ucg = self.ucgInst(Type::DOT, "attr", slot, self.codegenValue(i32t, "1"))
+    ref &Ucg = self.ucgNew(Type::REF)
+    ref.to_ref(someAt.token.ucg)
+    dataCast &Ucg = self.ucgInst(Type::CAST, "", room, ref)
+    value &Ucg = self.ucgInst(Type::DOT, "attr", dataCast, self.codegenValue(i32t, "0"))
+    self.ucgInst(Type::ASSIGN, "", value, cur)
+    self.ucgBloc(Type::ENDIF, head)
+
+fn stampValue(base Maybe<&Ucg>, typeGot Maybe<&Node>, depth i32):
+    hasAlloc bool = match self.alloc_type:
+                    case some(_): True
+                    case none():  False
+    if not hasAlloc:
+        return
+    hasGb bool = match self.alloc_gb:
+                 case some(_): True
+                 case none():  False
+    if not hasGb:
+        return
+    hasBase bool = match base:
+                   case some(_): True
+                   case none():  False
+    if not hasBase:
+        return
+    hasType bool = match typeGot:
+                   case some(_): True
+                   case none():  False
+    if not hasType:
+        return
+    if depth > 6:
+        return
+    if self.typeIsArray(typeGot) or self.typeHasHeap(typeGot):
+        self.stampHeapSlot(base, typeGot)
+    if self.typeIsArray(typeGot):
+        return
+    owner Maybe<&Node> = self.typeOwner(typeGot)
+    ownerAt &Node = match owner:
+                    case none():    return
+                    case some(got): got
+    if self.kindOf(ownerAt) != Type::STRUCT:
+        return
+    i32t &Node = self.newType(Type::INT, 32, False)
+    for i in Range::new(0, ownerAt.children.size):
+        field &Node = ownerAt.children[i]
+        if self.kindOf(field) != Type::DECLARE:
+            continue
+        if field.token.isPub():
+            continue
+        hasData bool = match field.data_type():
+                       case some(_): True
+                       case none():  False
+        if not hasData:
+            continue
+        slot &Ucg = self.ucgInst(Type::DOT, field.token.name, base, self.codegenValue(i32t, $"{field.token.index}"))
+        self.stampValue(Maybe<&Ucg>::some(slot), field.data_type(), depth + 1)
+
+fn stampArray(decl &Node): self.stampValue(decl.token.ucg, decl.data_type(), 0)
+
+fn codegenValueBranch(branch &Node, result Maybe<&Ucg>):
+    self.enterScope(branch)
+    last i32 = branch.children.size - 1
+    while True:
+        more bool = last >= 0
+        if more:
+            more = self.kindOf(branch.children[last]) == Type::CLEAN
+        if more:
+            more = match branch.children[last].declared():
+                   case some(_): True
+                   case none():  False
+        if not more:
+            break
+        last -= 1
+    isDone bool = False
+    j i32 = 0
+    while True:
+        more bool = j <= last
+        if more:
+            more = not isDone
+        if not more:
+            break
+        child &Node = branch.children[j]
+        self.codegenNode(child)
+        isDone = includes(self.kindOf(child), Type::RETURN, Type::BRK, Type::CNT)
+        isDone = isDone or self.leaves(child)
+        j += 1
+    got Maybe<&Node> = Maybe<&Node>::none()
+    if last >= 0:
+        got = Maybe<&Node>::some(branch.children[last])
+    give bool = match got:
+                case some(_): True
+                case none():  False
+    if give:
+        gotAt &Node = branch
+        match got:
+            case some(item): gotAt = &item
+            case none():
+        give = match gotAt.token.ucg:
+               case some(_): True
+               case none():  False
+    if give:
+        give = not isDone
+    if give:
+        gotAt &Node = branch
+        match got:
+            case some(item): gotAt = &item
+            case none():
+        src Maybe<&Ucg> = gotAt.token.ucg
+        if self.kindOf(gotAt) == Type::HOLD:
+            src = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", src, Maybe<&Ucg>::none()))
+        self.ucgInst(Type::ASSIGN, "", result, src)
+    moved Maybe<&Node> = Maybe<&Node>::none()
+    hasGot bool = match got:
+                  case some(_): True
+                  case none():  False
+    if hasGot:
+        gotAt &Node = branch
+        match got:
+            case some(item): gotAt = &item
+            case none():
+        if self.kindOf(gotAt) == Type::HOLD:
+            moved = got
+    j = last + 1
+    while True:
+        more bool = not isDone
+        if more:
+            more = j < branch.children.size
+        if not more:
+            break
+        child &Node = branch.children[j]
+        skip bool = self.kindOf(child) == Type::CLEAN
+        if skip:
+            childDecl Maybe<&Node> = child.declared()
+            sameDecl bool = match childDecl:
+                            case none():        False
+                            case some(gotDecl): True
+            sameMoved bool = match moved:
+                             case some(_): True
+                             case none():  False
+            skip = sameDecl and sameMoved
+            if skip:
+                declAt &Node = child
+                match childDecl:
+                    case some(gotDecl): declAt = &gotDecl
+                    case none():
+                movedAt &Node = child
+                match moved:
+                    case some(item): movedAt = &item
+                    case none():
+                skip = declAt == movedAt
+        if not skip:
+            self.codegenNode(child)
+        j += 1
+    j = branch.children.size - 1
+    while True:
+        more bool = not isDone
+        if more:
+            more = j >= 0
+        if not more:
+            break
+        t Type = self.kindOf(branch.children[j])
+        if t == Type::ALLOCATOR:
+            self.codegenCurrentPop(self.alloc_gb, branch.children[j])
+        if t == Type::RUN:
+            self.codegenCurrentPop(self.thread_gb, branch.children[j])
+        j -= 1
+    self.exitScope()
+
+fn codegenValueBranch(branch &Node, result &Ucg):
+    self.codegenValueBranch(branch, Maybe<&Ucg>::some(result))

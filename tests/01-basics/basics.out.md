@@ -2983,3 +2983,37 @@ hi
 0
 ```
 
+## 221 — literal: underscores in an integer
+
+```stdout
+100000000 1000
+```
+```stderr
+```
+```status
+0
+```
+
+## 222 — literal: spaces in an integer
+
+```stdout
+100000000 1000
+```
+```stderr
+```
+```status
+0
+```
+
+## 223 — joined numbers: digits on later lines are one number
+
+```stdout
+123456789101
+1000000
+```
+```stderr
+```
+```status
+0
+```
+

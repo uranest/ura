@@ -1,0 +1,75 @@
+fn phelp(text String):
+    on bool = io::isTerm(1)
+    if not on:
+        io::out(text.chars())
+        return
+    lineAt i32 = 0
+    while lineAt < text.size:
+        size i32 = 0
+        while lineAt + size < text.size and text.data[lineAt + size] != '\n':
+            size += 1
+        indent i32 = 0
+        while indent < size and text.data[lineAt + indent] == ' ':
+            indent += 1
+        at i32 = lineAt + indent
+        isTitle bool = size > 0 and indent == 0
+        isCmd bool = False
+        if indent < size:
+            isCmd = text.data[at] == '-'
+        if not isCmd:
+            if size - indent >= 4:
+                isCmd = text.substr(at, 4) == "ura "
+        end i32 = 0
+        if isCmd:
+            end = size - indent
+        gap i32 = -1
+        i i32 = 0
+        while i + 1 < end:
+            if text.data[at + i] == ' ' and text.data[at + i + 1] == ' ':
+                gap = i
+                break
+            i += 1
+        if isCmd and gap >= 0:
+            end = gap
+        k i32 = 0
+        while k < indent:
+            io::out(" ")
+            k += 1
+        i = 0
+        while i < end:
+            isArg bool = text.data[at + i] == '<' or text.data[at + i] == '['
+            step i32 = 0
+            if isArg:
+                while i + step < end:
+                    c char = text.data[at + i + step]
+                    step += 1
+                    if c == '>' or c == ']':
+                        break
+            else:
+                while i + step < end:
+                    c char = text.data[at + i + step]
+                    if c == '<' or c == '[':
+                        break
+                    step += 1
+            if i + step > end:
+                step = end - i
+            piece String = text.substr(at + i, step)
+            if isArg:
+                painted String = io::paint(True, io::yellow, piece)
+                io::out(painted.chars())
+            else:
+                painted String = io::paint(True, io::cyan, piece)
+                io::out(painted.chars())
+            i += step
+        rest i32 = size - indent - end
+        if isTitle:
+            titleRaw String = text.substr(at, size - indent)
+            titleText String = io::paint(True, io::green, titleRaw)
+            io::out(titleText.chars())
+        elif rest > 0:
+            tail String = text.substr(at + end, rest)
+            io::out(tail.chars())
+        io::out("\n")
+        lineAt += size
+        if lineAt < text.size:
+            lineAt += 1

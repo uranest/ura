@@ -121,7 +121,7 @@
 - 117 — operator: a binary operator with mismatched scalar types
 - 118 — operator: bitwise operator overloads, and one returning a scalar
 - 119 — operator: bitwise and shift overloads taking a ref parameter
-- 120 — struct: pub inside struct must be followed by fn
+- 120 — struct: a pub variable is static and shared by every value
 - 121 — struct: instance method called via :: instead of .
 - 122 — operator: adding two structs without an operator + overload
 - 123 — crazy: builder: a method returns a ref to self, chained
@@ -136,6 +136,11 @@
 - 132 — heap: operator clean frees the nodes a tree owns
 - 133 — ref: ref return create a node on the heap
 - 134 — struct: read and write through a & attribute, call a method on it
+- 135 — unnamed struct: a fn returns {name String, age i32} and {name, age} unpacks it
+- 136 — unnamed struct: unpack writes names that already exist
+- 137 — unnamed struct: a local and a parameter use {x i32, y i32}
+- 138 — struct: unpack a named struct with {name, age}
+- 139 — unnamed struct error: unpack asks for a field the type does not have
 
 ---
 
@@ -1880,14 +1885,14 @@ operator clean (value &Tag):
 fn show(t Tag):
     printf("show %d\n", t.id)
 
-fn create(n i32) Tag:
+fn new(n i32) Tag:
     return {id: n}
 
 fn main() i32:
     a Tag = {id: 1}
     a = {id: 2}
     show({id: 3})
-    b Tag = create(4)
+    b Tag = new(4)
     printf("end\n")
     return 0
 ```
@@ -2019,13 +2024,13 @@ use "@/core"
 struct Room:
     floor i32
 
-    pub fn create(f i32) Room:
+    pub fn new(f i32) Room:
         r Room
         r.floor = f
         return r
 
 fn main() i32:
-    r Room = Room::create(7)
+    r Room = Room::new(7)
     io::out($"floor = {r.floor}\n")
     return 0
 ```
@@ -2046,13 +2051,13 @@ use "@/core"
 struct Room:
     floor i32
 
-    pub fn create(f i32) Room:
+    pub fn new(f i32) Room:
         r Room
         r.floor = f
         return r
 
     pub fn zero() Room:
-        return Room::create(0)
+        return Room::new(0)
 
     pub fn level(f i32) i32:
         return f * 10
@@ -2063,19 +2068,19 @@ struct Room:
 struct Tower:
     height i32
 
-    pub fn create(h i32) Tower:
+    pub fn new(h i32) Tower:
         t Tower
         t.height = h
         return t
 
 fn main() i32:
-    a Room  = Room::create(3)
-    b Tower = Tower::create(9)
+    a Room  = Room::new(3)
+    b Tower = Tower::new(9)
     io::out($"room {a.floor} tower {b.height}\n")
     io::out($"zero {Room::zero().floor}\n")
     io::out($"level {Room::level(4)}\n")
-    io::out($"method {Room::create(5).depth()}\n")
-    n i32 = Room::create(2).depth() + Tower::create(1).height
+    io::out($"method {Room::new(5).depth()}\n")
+    n i32 = Room::new(2).depth() + Tower::new(1).height
     io::out($"mixed {n}\n")
     return 0
 ```
@@ -2093,18 +2098,18 @@ struct Vec:
     x i32
     y i32
 
-    pub fn create(a i32, b i32) Vec:
+    pub fn new(a i32, b i32) Vec:
         v Vec
         v.x = a
         v.y = b
         return v
 
 operator +(left &Vec, other Vec) Vec:
-    return Vec::create(left.x + other.x, left.y + other.y)
+    return Vec::new(left.x + other.x, left.y + other.y)
 
 fn main() i32:
-    a Vec = Vec::create(1, 2)
-    b Vec = Vec::create(10, 20)
+    a Vec = Vec::new(1, 2)
+    b Vec = Vec::new(10, 20)
     c Vec = a + b
     io::out($"{c.x} {c.y}\n")
     return 0
@@ -2122,20 +2127,20 @@ use "@/core"
 struct Vec:
     x i32
 
-    pub fn create(a i32) Vec:
+    pub fn new(a i32) Vec:
         v Vec
         v.x = a
         return v
 
 operator +(left &Vec, other Vec) Vec:
-    return Vec::create(left.x + other.x)
+    return Vec::new(left.x + other.x)
 
 operator +(left &Vec, n i32) Vec:
-    return Vec::create(left.x + n)
+    return Vec::new(left.x + n)
 
 fn main() i32:
-    a Vec = Vec::create(1)
-    b Vec = Vec::create(10)
+    a Vec = Vec::new(1)
+    b Vec = Vec::new(10)
     io::out($"{(a + b).x} {(a + 5).x}\n")
     return 0
 ```
@@ -2152,7 +2157,7 @@ use "@/core"
 struct Vec:
     x i32
 
-    pub fn create(a i32) Vec:
+    pub fn new(a i32) Vec:
         v Vec
         v.x = a
         return v
@@ -2161,9 +2166,9 @@ operator ==(left &Vec, other Vec) bool:
     return left.x == other.x
 
 fn main() i32:
-    a Vec = Vec::create(3)
-    b Vec = Vec::create(3)
-    c Vec = Vec::create(9)
+    a Vec = Vec::new(3)
+    b Vec = Vec::new(3)
+    c Vec = Vec::new(9)
     io::out($"{a == b} {a == c}\n")
     return 0
 ```
@@ -2198,7 +2203,7 @@ struct Vec:
     x i32
     y i32
 
-    pub fn create(a i32, b i32) Vec:
+    pub fn new(a i32, b i32) Vec:
         v Vec
         v.x = a
         v.y = b
@@ -2208,14 +2213,14 @@ struct Vec:
         io::out($"({self.x}, {self.y})\n")
 
 operator +(left &Vec, other Vec) Vec:
-    return Vec::create(left.x + other.x, left.y + other.y)
+    return Vec::new(left.x + other.x, left.y + other.y)
 
 operator ==(left &Vec, other Vec) bool:
     return left.x == other.x and left.y == other.y
 
 fn main() i32:
-    a Vec = Vec::create(1, 2)
-    b Vec = Vec::create(10, 20)
+    a Vec = Vec::new(1, 2)
+    b Vec = Vec::new(10, 20)
 
     c Vec = a + b
     c.show()
@@ -2334,7 +2339,7 @@ struct Vec:
     y i32
     tag i32
 
-    pub fn create(a i32, b i32) Vec:
+    pub fn new(a i32, b i32) Vec:
         v Vec
         v.x = a
         v.y = b
@@ -2344,10 +2349,10 @@ struct Vec:
         io::out($"({self.x}, {self.y}) tag {self.tag}\n")
 
 operator +(left &Vec, other Vec) Vec:
-    return Vec::create(left.x + other.x, left.y + other.y)
+    return Vec::new(left.x + other.x, left.y + other.y)
 
 operator +(left &Vec, n i32) Vec:
-    return Vec::create(left.x + n, left.y + n)
+    return Vec::new(left.x + n, left.y + n)
 
 operator ==(left &Vec, other Vec) bool:
     return left.x == other.x and left.y == other.y
@@ -2366,8 +2371,8 @@ operator -=(left &Vec, n i32) void:
     left.y = left.y - n
 
 fn main() i32:
-    a Vec = Vec::create(1, 2)
-    b Vec = Vec::create(10, 20)
+    a Vec = Vec::new(1, 2)
+    b Vec = Vec::new(10, 20)
 
     c Vec = a + b
     c.show()
@@ -2390,7 +2395,7 @@ fn main() i32:
     f = a
     f.show()
 
-    g Vec = Vec::create(10, 10)
+    g Vec = Vec::new(10, 10)
     g += b
     g.show()
     g -= 3
@@ -2426,7 +2431,7 @@ struct Vec2:
     x i32
     y i32
 
-    pub fn create(a i32, b i32) Vec2:
+    pub fn new(a i32, b i32) Vec2:
         v Vec2
         v.x = a
         v.y = b
@@ -2444,19 +2449,19 @@ struct Vec2:
         io::out($"{label}({self.x}, {self.y})\n")
 
 operator +(left &Vec2, other Vec2) Vec2:
-    return Vec2::create(left.x + other.x, left.y + other.y)
+    return Vec2::new(left.x + other.x, left.y + other.y)
 
 operator -(left &Vec2, other Vec2) Vec2:
-    return Vec2::create(left.x - other.x, left.y - other.y)
+    return Vec2::new(left.x - other.x, left.y - other.y)
 
 operator *(left &Vec2, n i32) Vec2:
-    return Vec2::create(left.x * n, left.y * n)
+    return Vec2::new(left.x * n, left.y * n)
 
 operator /(left &Vec2, n i32) Vec2:
-    return Vec2::create(left.x / n, left.y / n)
+    return Vec2::new(left.x / n, left.y / n)
 
 operator %(left &Vec2, n i32) Vec2:
-    return Vec2::create(left.x % n, left.y % n)
+    return Vec2::new(left.x % n, left.y % n)
 
 operator ==(left &Vec2, other Vec2) bool:
     return left.x == other.x and left.y == other.y
@@ -2501,8 +2506,8 @@ operator %=(left &Vec2, n i32) void:
     left.y = left.y % n
 
 fn main() i32:
-    a Vec2 = Vec2::create(9, 12)
-    b Vec2 = Vec2::create(2, 3)
+    a Vec2 = Vec2::new(9, 12)
+    b Vec2 = Vec2::new(2, 3)
 
     (a + b).show("a + b   ")
     (a - b).show("a - b   ")
@@ -2514,7 +2519,7 @@ fn main() i32:
     io::out($"<  {a < b}  >  {a > b}\n")
     io::out($"<= {a <= b}  >= {a >= b}\n")
 
-    c Vec2 = Vec2::create(0, 0)
+    c Vec2 = Vec2::new(0, 0)
     c = a
     c.show("c = a    ")
     c += b
@@ -2532,7 +2537,7 @@ fn main() i32:
     if a > b:
         io::out("a is longer\n")
     n i32 = 0
-    d Vec2 = Vec2::create(1, 1)
+    d Vec2 = Vec2::new(1, 1)
     while d < a:
         d += b
         n += 1
@@ -2649,7 +2654,7 @@ use "@/core"
 struct Tag:
     id i32
 
-    pub fn create(n i32) Tag:
+    pub fn new(n i32) Tag:
         t Tag
         t.id = n
         return t
@@ -2663,7 +2668,7 @@ operator clean(value &Tag):
 fn main() i32:
     i i32 = 0
     while i < 3:
-        b Tag = Tag::create(100 + i)
+        b Tag = Tag::new(100 + i)
         if i == 1:
             break
         i = i + 1
@@ -2671,7 +2676,7 @@ fn main() i32:
 
     k i32 = 0
     while k < 2:
-        c Tag = Tag::create(200 + k)
+        c Tag = Tag::new(200 + k)
         k = k + 1
         continue
     io::out("after continue\n")
@@ -2699,7 +2704,7 @@ use "@/core"
 struct Tag:
     id i32
 
-    pub fn create(n i32) Tag:
+    pub fn new(n i32) Tag:
         t Tag
         t.id = n
         return t
@@ -2712,18 +2717,18 @@ operator clean(value &Tag):
 
 fn main() i32:
     if 1 < 2:
-        x Tag = Tag::create(1)
+        x Tag = Tag::new(1)
         io::out("inside\n")
     io::out("after if\n")
 
     i i32 = 0
     while i < 3:
-        y Tag = Tag::create(10 + i)
+        y Tag = Tag::new(10 + i)
         i += 1
     io::out("after loop\n")
 
-    p Tag = Tag::create(7)
-    q Tag = Tag::create(8)
+    p Tag = Tag::new(7)
+    q Tag = Tag::new(8)
     io::out("end of main\n")
     return 0
 ```
@@ -2743,7 +2748,7 @@ use "@/core"
 struct Res:
     id i32
 
-    pub fn create(n i32) Res:
+    pub fn new(n i32) Res:
         r Res
         r.id = n
         return r
@@ -2766,15 +2771,15 @@ struct Owner:
     also Res
     borrowed &Res
 
-    pub fn create() Owner:
+    pub fn new() Owner:
         o Owner
-        o.mid.inner.res = Res::create(3)
-        o.also          = Res::create(1)
+        o.mid.inner.res = Res::new(3)
+        o.also          = Res::new(1)
         return o
 
 fn main() i32:
-    lent Res = Res::create(9)
-    o Owner = Owner::create()
+    lent Res = Res::new(9)
+    o Owner = Owner::new()
     o.borrowed = &lent
     io::out("built\n")
     return 0
@@ -2794,7 +2799,7 @@ use "@/core"
 struct Counter:
     hits i32
 
-    pub fn create(n i32) Counter:
+    pub fn new(n i32) Counter:
         c Counter
         c.hits = n
         return c
@@ -2808,7 +2813,7 @@ operator =(left &Counter, other &Counter) void:
 operator clean(value &Counter):
     io::out($"DROP at {value.hits}\n")
 
-tally Counter = Counter::create(10)
+tally Counter = Counter::new(10)
 
 fn touch():
     tally.bump()
@@ -2836,7 +2841,7 @@ use "@/core"
 struct Res:
     id i32
 
-    pub fn create(n i32) Res:
+    pub fn new(n i32) Res:
         r Res
         r.id = n
         return r
@@ -2847,8 +2852,8 @@ operator =(left &Res, other &Res) void:
 operator clean(value &Res):
     io::out($"DROP {value.id}\n")
 
-a Res = Res::create(1)
-b Res = Res::create(2)
+a Res = Res::new(1)
+b Res = Res::new(2)
 
 fn main() i32:
     io::out("body\n")
@@ -2875,7 +2880,7 @@ use "@/core"
 struct Tag:
     id i32
 
-    pub fn create(n i32) Tag:
+    pub fn new(n i32) Tag:
         t Tag
         t.id = n
         return t
@@ -2887,14 +2892,14 @@ operator clean(value &Tag):
     io::out($"drop {value.id}\n")
 
 fn early() i32:
-    a Tag = Tag::create(1)
+    a Tag = Tag::new(1)
     if 1 < 2:
-        b Tag = Tag::create(10)
+        b Tag = Tag::new(10)
         return 7
     return 0
 
 fn giveback() Tag:
-    t Tag = Tag::create(99)
+    t Tag = Tag::new(99)
     return t
 
 fn main() i32:
@@ -2950,7 +2955,7 @@ use "@/core"
 struct Plain:
     x i32
 
-    pub fn create(n i32) Plain:
+    pub fn new(n i32) Plain:
         p Plain
         p.x = n
         return p
@@ -2958,7 +2963,7 @@ struct Plain:
 struct R:
     id i32
 
-    pub fn create(n i32) R:
+    pub fn new(n i32) R:
         r R
         r.id = n
         return r
@@ -2970,7 +2975,7 @@ operator =(left &R, other &R) void:
     left.id = other.id
 
 operator +(left &R, other R) R:
-    return R::create(left.id + other.id)
+    return R::new(left.id + other.id)
 
 operator clean(value &R):
     io::out($"DROP {value.id}\n")
@@ -2979,8 +2984,8 @@ fn via_return(a R, b R) i32:
     return (a + b).id
 
 fn main() i32:
-    a R = R::create(1)
-    b R = R::create(2)
+    a R = R::new(1)
+    b R = R::new(2)
     (a + b).show()
     io::out("--\n")
     io::out($"{(a + b).id}\n")
@@ -2996,10 +3001,10 @@ fn main() i32:
     // dropped before the ret, not after it
     io::out($"{via_return(a, b)}\n")
     io::out("--\n")
-    io::out($"{R::create(9).id}\n")
+    io::out($"{R::new(9).id}\n")
     io::out("--\n")
     // a struct with no destructor is never recorded as a temporary
-    io::out($"{Plain::create(7).x}\n")
+    io::out($"{Plain::new(7).x}\n")
     io::out("end\n")
     return 0
 ```
@@ -3238,7 +3243,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    io::out($"{Nope::create()}\n")
+    io::out($"{Nope::new()}\n")
     return 0
 ```
 
@@ -3291,31 +3296,31 @@ use "@/core"
 struct Flags:
     bits i32
 
-    pub fn create(n i32) Flags:
+    pub fn new(n i32) Flags:
         f Flags
         f.bits = n
         return f
 
 operator &(left &Flags, other Flags) Flags:
-    return Flags::create(left.bits & other.bits)
+    return Flags::new(left.bits & other.bits)
 
 operator |(left &Flags, other Flags) Flags:
-    return Flags::create(left.bits | other.bits)
+    return Flags::new(left.bits | other.bits)
 
 operator ^(left &Flags, other Flags) Flags:
-    return Flags::create(left.bits ^ other.bits)
+    return Flags::new(left.bits ^ other.bits)
 
 operator <<(left &Flags, n i32) Flags:
-    return Flags::create(left.bits << n)
+    return Flags::new(left.bits << n)
 
 operator >>(left &Flags, n i32) Flags:
-    return Flags::create(left.bits >> n)
+    return Flags::new(left.bits >> n)
 
 struct Vec2:
     x i32
     y i32
 
-    pub fn create(a i32, b i32) Vec2:
+    pub fn new(a i32, b i32) Vec2:
         v Vec2
         v.x = a
         v.y = b
@@ -3327,14 +3332,14 @@ operator *(left &Vec2, other Vec2) i32:
     return left.x * other.x + left.y * other.y
 
 fn main() i32:
-    a Flags = Flags::create(12)
-    b Flags = Flags::create(10)
+    a Flags = Flags::new(12)
+    b Flags = Flags::new(10)
     io::out($"and {(a & b).bits}  or {(a | b).bits}")
     io::out($"  xor {(a ^ b).bits}\n")
     io::out($"shl {(a << 2).bits}  shr {(a >> 2).bits}\n")
 
-    p Vec2 = Vec2::create(2, 3)
-    q Vec2 = Vec2::create(4, 5)
+    p Vec2 = Vec2::new(2, 3)
+    q Vec2 = Vec2::new(4, 5)
     io::out($"dot {p * q}\n")
     return 0
 ```
@@ -3412,19 +3417,25 @@ fn main() i32:
 
 ---
 
-## 120 — struct: pub inside struct must be followed by fn
+## 120 — struct: a pub variable is static and shared by every value
 
 ```ura
-// error: expected 'fn' after 'pub'
+// stdout: 6
+// expect: 0
 use "@/core"
 
 struct Counter:
     n i32
 
-    pub n i32
+    pub total i32 = 1
 
 fn main() i32:
-    io::out("hi\n")
+    a Counter
+    b Counter
+    a.n = 2
+    b.n = 3
+    Counter::total = Counter::total + a.n + b.n
+    io::out($"{Counter::total}\n")
     return 0
 ```
 
@@ -3538,7 +3549,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    for i in Range::create(0, 2):
+    for i in Range::new(0, 2):
         struct Tick:
             n i32
 
@@ -3673,7 +3684,7 @@ struct Node:
     right i32
 struct Tree:
     nodes Node[]
-    pub fn create() Tree:
+    pub fn new() Tree:
         t Tree
         t.nodes = cstd::calloc(3 as u64, sizeof(Node) as u64) as Node[]
         return t
@@ -3681,7 +3692,7 @@ operator clean(value &Tree):
     cstd::free(value.nodes as i8[])
     io::out("freed\n")
 fn main() i32:
-    tree Tree = Tree::create()
+    tree Tree = Tree::new()
     tree.nodes[0].value = 1
     tree.nodes[1].value = 2
     tree.nodes[2].value = 3
@@ -3756,5 +3767,95 @@ fn main() i32:
     head.show()
     head.next.show()
     return 0
+```
+
+---
+
+## 135 — unnamed struct: a fn returns {name String, age i32} and {name, age} unpacks it
+
+```ura
+// stdout: abc 123
+// expect: 0
+use "@/core"
+
+fn foo() {name String, age i32}:
+    return {name: "abc", age: 123}
+
+fn main() i32:
+    {name, age} = foo()
+    io::out($"{name} {age}\n")
+    return 0
+```
+
+---
+
+## 136 — unnamed struct: unpack writes names that already exist
+
+```ura
+// stdout: abc 123
+// expect: 0
+use "@/core"
+
+fn foo() {name String, age i32}:
+    return {name: "abc", age: 123}
+
+fn main() i32:
+    name String = "old"
+    age i32 = 0
+    {name, age} = foo()
+    io::out($"{name} {age}\n")
+    return 0
+```
+
+---
+
+## 137 — unnamed struct: a local and a parameter use {x i32, y i32}
+
+```ura
+// stdout: 3 4 7
+// expect: 0
+use "@/core"
+
+fn take(p {x i32, y i32}) i32:
+    return p.x + p.y
+
+fn main() i32:
+    p {x i32, y i32} = {x: 3, y: 4}
+    io::out($"{p.x} {p.y} {take(p)}\n")
+    return 0
+```
+
+---
+
+## 138 — struct: unpack a named struct with {name, age}
+
+```ura
+// stdout: xyz 9
+// expect: 0
+use "@/core"
+
+struct Person:
+    name String
+    age i32
+
+fn named() Person:
+    return {name: "xyz", age: 9}
+
+fn main() i32:
+    {name, age} = named()
+    io::out($"{name} {age}\n")
+    return 0
+```
+
+---
+
+## 139 — unnamed struct error: unpack asks for a field the type does not have
+
+```ura
+// error: '{name String, age i32}' has no attribute 'nope'
+use "@/core"
+fn foo() {name String, age i32}:
+    return {name: "abc", age: 123}
+{name, nope} = foo()
 ```
 

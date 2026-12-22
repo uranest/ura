@@ -1,0 +1,147 @@
+fn analyzeNodeInt(at &Node, kind Type):
+    if kind != Type::INT:
+        return
+    typeAt &Node = self.newType(Type::INT, at.token.bits, at.token.isUint())
+    typeAt.token.setFlag(Flag::TOKEN_CHAR, at.token.isChar())
+    at.value_type = Maybe<&Node>::some(typeAt)
+
+fn analyzeNodeFloat(at &Node, kind Type):
+    if kind != Type::FLOAT:
+        return
+    at.value_type = Maybe<&Node>::some(self.newType(Type::FLOAT, at.token.bits, False))
+
+fn analyzeNodeStringValue(at &Node, kind Type):
+    if kind != Type::STRING_VALUE:
+        return
+    array &Node = self.newType(Type::ARRAY, 0, False)
+    array.data_type(self.newType(Type::INT, 8, False))
+    at.value_type = Maybe<&Node>::some(array)
+
+fn analyzeNodeArrayValue(at &Node, kind Type):
+    if kind != Type::ARRAY_VALUE:
+        return
+    for i in Range::new(0, at.children.size):
+        child &Node = at.children[i]
+        slot bool = self.kindOf(child) == Type::ASSIGN
+        if slot:
+            slot = match child.left():
+                   case some(_): True
+                   case none():  False
+        if slot:
+            leftAt &Node = child
+            match child.left():
+                case some(got): leftAt = &got
+                case none():
+            slot = self.kindOf(leftAt) == Type::ARRAY_VALUE
+        if slot:
+            leftAt &Node = child
+            match child.left():
+                case some(got): leftAt = &got
+                case none():
+            slot = leftAt.children.size == 1
+        if slot:
+            leftAt &Node = child
+            match child.left():
+                case some(got): leftAt = &got
+                case none():
+            self.analyzeNode(leftAt.children[0])
+            self.analyzeNode(child.right())
+            rightAt &Node = child
+            match child.right():
+                case some(got): rightAt = &got
+                case none():
+            child.value_type = rightAt.value_type
+            continue
+        self.analyzeNode(child)
+    array &Node = self.newType(Type::ARRAY, 0, False)
+    if at.children.size > 0:
+        array.data_type(at.children[0].value_type)
+    at.value_type = Maybe<&Node>::some(array)
+
+fn analyzeNodeStructValue(at &Node, kind Type):
+    if kind != Type::STRUCT_VALUE:
+        return
+    for i in Range::new(0, at.children.size):
+        hasLeft bool = match at.children[i].left():
+                       case some(_): True
+                       case none():  False
+        if hasLeft:
+            self.analyzeNode(at.children[i].left())
+
+fn analyzeNodeFormat(at &Node, kind Type):
+    if kind != Type::FORMAT:
+        return
+    self.analyzeFormat(at)
+
+fn analyzeNodeSizeof(at &Node, kind Type):
+    if not includes(kind, Type::SIZEOF, Type::TYPEOF):
+        return
+    hasLeft bool = match at.left():
+                   case some(_): True
+                   case none():  False
+    if hasLeft:
+        self.analyzeNode(at.left())
+        leftAt &Node = at
+        match at.left():
+            case some(got): leftAt = &got
+            case none():
+        at.right(leftAt.value_type)
+    self.analyzeType(at.right())
+    if kind != Type::TYPEOF:
+        at.value_type = Maybe<&Node>::some(self.newType(Type::INT, 64, True))
+        return
+    at.token.type = Type::STRING_VALUE
+    at.token.string(self.typeSig(at.right()))
+    self.analyzeNode(at)
+
+fn analyzeNodeArgc(at &Node, kind Type):
+    if kind != Type::ARGC:
+        return
+    self.wantsArgs = True
+    at.value_type = Maybe<&Node>::some(self.newType(Type::INT, 32, False))
+
+fn analyzeNodeArgv(at &Node, kind Type):
+    if kind != Type::ARGV:
+        return
+    self.wantsArgs = True
+    item &Node = self.newType(Type::ARRAY, 0, False)
+    item.data_type(self.newType(Type::INT, 8, False))
+    list &Node = self.newType(Type::ARRAY, 0, False)
+    list.data_type(item)
+    at.value_type = Maybe<&Node>::some(list)
+
+fn analyzeNodeFileName(at &Node, kind Type):
+    if kind != Type::FILE_NAME:
+        return
+    at.token.type = Type::STRING_VALUE
+    at.token.string(fs::relative(at.token.filePath()))
+    self.analyzeNode(at)
+
+fn analyzeNodeLineNumber(at &Node, kind Type):
+    if kind != Type::LINE_NUMBER:
+        return
+    at.token.type = Type::INT
+    at.token.num($"{at.token.line}")
+    at.token.bits(32)
+    self.analyzeNode(at)
+
+fn analyzeNodeFnName(at &Node, kind Type):
+    if kind != Type::FN_NAME:
+        return
+    fnAt Maybe<&Node> = self.findScope(Type::FN_DEC)
+    at.token.type = Type::STRING_VALUE
+    at.token.string("")
+    hasFn bool = match fnAt:
+                 case some(_): True
+                 case none():  False
+    if hasFn:
+        fnLive &Node = at
+        match fnAt:
+            case some(got): fnLive = &got
+            case none():
+        at.token.string(fnLive.token.name)
+    self.analyzeNode(at)
+
+fn analyzeNodeLink(at &Node, kind Type):
+    if kind != Type::LINK:
+        return

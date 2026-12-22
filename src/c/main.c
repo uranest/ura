@@ -25,40 +25,40 @@ GlobalUcg ucg;
 // TABLES
 Keyword keywords[] = {
     // clang-format off
-    { "void",     { .type = VOID,  .is_type = true } },
+    { "void",     { .type = VOID,  .flags = TOKEN_TYPE } },
 
     // signed ints
-    { "bool",     { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
-    { "i1",       { .type = INT,   .is_type = true, .is_uint = true, .bits = 1 } },
-    { "char",     { .type = INT,   .is_type = true, .bits = 8, .is_char = true } },
-    { "i8",       { .type = INT,   .is_type = true, .bits = 8 } },
-    { "i16",      { .type = INT,   .is_type = true, .bits = 16 } },
-    { "i32",      { .type = INT,   .is_type = true, .bits = 32 } },
-    { "i64",      { .type = INT,   .is_type = true, .bits = 64 } },
-    { "i128",     { .type = INT,   .is_type = true, .bits = 128 } },
-    { "i256",     { .type = INT,   .is_type = true, .bits = 256 } },
+    { "bool",     { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 1 } },
+    { "i1",       { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 1 } },
+    { "char",     { .type = INT,   .flags = TOKEN_TYPE | TOKEN_CHAR, .bits = 8 } },
+    { "i8",       { .type = INT,   .flags = TOKEN_TYPE, .bits = 8 } },
+    { "i16",      { .type = INT,   .flags = TOKEN_TYPE, .bits = 16 } },
+    { "i32",      { .type = INT,   .flags = TOKEN_TYPE, .bits = 32 } },
+    { "i64",      { .type = INT,   .flags = TOKEN_TYPE, .bits = 64 } },
+    { "i128",     { .type = INT,   .flags = TOKEN_TYPE, .bits = 128 } },
+    { "i256",     { .type = INT,   .flags = TOKEN_TYPE, .bits = 256 } },
 
     // unsigned ints
-    { "u8",       { .type = INT,   .is_type = true, .bits = 8,   .is_uint = true } },
-    { "u16",      { .type = INT,   .is_type = true, .bits = 16,  .is_uint = true } },
-    { "u32",      { .type = INT,   .is_type = true, .bits = 32,  .is_uint = true } },
-    { "u64",      { .type = INT,   .is_type = true, .bits = 64,  .is_uint = true } },
-    { "u128",     { .type = INT,   .is_type = true, .bits = 128, .is_uint = true } },
-    { "u256",     { .type = INT,   .is_type = true, .bits = 256, .is_uint = true } },
+    { "u8",       { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 8 } },
+    { "u16",      { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 16 } },
+    { "u32",      { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 32 } },
+    { "u64",      { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 64 } },
+    { "u128",     { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 128 } },
+    { "u256",     { .type = INT,   .flags = TOKEN_TYPE | TOKEN_UINT, .bits = 256 } },
 
     // unicode
-    { "unic",     { .type = INT,   .is_type = true, .bits = 21 } },
+    { "unic",     { .type = INT,   .flags = TOKEN_TYPE, .bits = 21 } },
 
     // floats
-    { "f16",      { .type = FLOAT, .is_type = true, .bits = 16 } },
-    { "f32",      { .type = FLOAT, .is_type = true, .bits = 32 } },
-    { "f64",      { .type = FLOAT, .is_type = true, .bits = 64 } },
-    { "f80",      { .type = FLOAT, .is_type = true, .bits = 80 } },
-    { "f128",     { .type = FLOAT, .is_type = true, .bits = 128 } },
+    { "f16",      { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 16 } },
+    { "f32",      { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 32 } },
+    { "f64",      { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 64 } },
+    { "f80",      { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 80 } },
+    { "f128",     { .type = FLOAT, .flags = TOKEN_TYPE, .bits = 128 } },
 
     // bool values
-    { "True",     { .type = INT,   .is_uint = true, .bits = 1, .num = "1" } },
-    { "False",    { .type = INT,   .is_uint = true, .bits = 1, .num = "0" } },
+    { "True",     { .type = INT,   .flags = TOKEN_UINT, .bits = 1, .num = "1" } },
+    { "False",    { .type = INT,   .flags = TOKEN_UINT, .bits = 1, .num = "0" } },
 
     // declarations
     { "struct",   { .type = STRUCT } }, { "enum",     { .type = ENUM } },
@@ -78,6 +78,7 @@ Keyword keywords[] = {
     { "as",       { .type = CAST } },
     { "sizeof",   { .type = SIZEOF } },
     { "typeof",   { .type = TYPEOF } },
+    { "assert",   { .type = ASSERT } },
 
     // control flow
     { "if",       { .type = IF } },      { "elif",     { .type = ELIF } },
@@ -98,7 +99,6 @@ Keyword keywords[] = {
     { "@run", { .type = RUN } },
     { "@else",    { .type = MACRO_ELSE } },
     { "@end",     { .type = MACRO_END } },
-    { "@error",   { .type = MACRO_ERROR } },
     { "@name",    { .type = MACRO_NAME } },
     { "@version", { .type = MACRO_VERSION } },
     { "@entry",   { .type = MACRO_ENTRY } },
@@ -226,12 +226,9 @@ Type base_op[LAST + 1] = {
     [RSHIFT_ASSIGN] = RSHIFT,
 };
 
-// The word ucg_text prints for an instruction that makes a value:
-//
 //     t3 = add t1, t2
 //          ^^^
-// Two ura ops can share a word: the keyword and, and the bit op &, are both
-// "and" (on a bool, an i1, they do the same thing).
+//     a and b     a & b      both print "and"
 char *ucg_words[LAST + 1] = {
     // clang-format off
     [ADD] = "add", [SUB] = "sub", [MUL] = "mul", [DIV] = "div", [MOD] = "mod",
@@ -241,7 +238,7 @@ char *ucg_words[LAST + 1] = {
     [BXOR] = "xor", [LSHIFT] = "shl", [RSHIFT] = "shr",
     [NOT] = "not", [BNOT] = "not", [NEG] = "neg",
     [DREF] = "load", [DOT] = "attr", [ACCESS] = "access", [ADDR] = "ref",
-    [SIZEOF] = "sizeof",
+    [SIZEOF] = "sizeof", [ANY] = "any",
     // clang-format on
 };
 
@@ -283,19 +280,14 @@ Token *copy_token(Token *from, Type type) {
     return new;
 }
 
-// Reads one quoted thing, starting on its quote:
-//
-//     "hi\n"          STRING_VALUE   text = hi + newline
-//     'a'             INT 97         bits 8, is_char
-//     'é'             INT 233        bits 21 (more than one byte of UTF-8)
-//
-// Two strings with only a newline between them are one string, like C:
+//     "hi\n"          STRING_VALUE
+//     'a'             INT 97
+//     'é'             INT 233
 //
 //     x = "hello "
 //         "world"      ->   "hello world"
 //
-// It also reads the text pieces of a $"..." string (tokenize_format): such
-// a piece starts on '"' or '}' and stops on '{'.
+//     $"x is {x}"     text piece: '"' or '}'  ..  '{'
 int tokenize_quoted(char *buff, int s, int e) {
     char quote = buff[s];
     bool is_format = quote == '}' || (s > 0 && buff[s - 1] == '$');
@@ -330,7 +322,8 @@ int tokenize_quoted(char *buff, int s, int e) {
             if (!cond2) break;
             next++;
         }
-        // a closing quote: is it followed, on a line below, by another "?
+        //     "hello "
+        //         "world"     joined
         bool is_quote_next = next < e && buff[next] == '"';
         bool is_below = memchr(buff + e1 + 1, '\n', next - e1 - 1) != NULL;
         bool joins = quote == '"' && is_quote_next && is_below;
@@ -345,8 +338,7 @@ int tokenize_quoted(char *buff, int s, int e) {
     goto done;
 
 closed:
-    // copy the text without the quotes, skip the "  \n  " between joined
-    // strings, and turn \n, \t, ... into the real letter
+    //     "hi\n"   ->   hi + newline     quotes dropped
     text = arena_alloc(e1 - s, sizeof(char));
     int i = s + 1;
     int e2 = e1 - 1;
@@ -377,14 +369,14 @@ closed:
         goto done;
     }
 
-    // a character: read one UTF-8 letter as its number
+    //     'a'     97     'é'     233
     //
     //     first byte   0xxxxxxx   1 byte     'a'  -> 97
     //                  110xxxxx   2 bytes    'é'  -> 233
     //                  1110xxxx   3 bytes    '€'  -> 8364
     //                  11110xxx   4 bytes
     //
-    // the next bytes are 10xxxxxx, each one adds 6 bits: value * 64 + xxxxxx
+    //     next bytes 10xxxxxx     value * 64 + xxxxxx
     unsigned char *b = (unsigned char *)text;
     int length = 1;
     int value = b[0];
@@ -415,7 +407,7 @@ closed:
     token->bits = 8;
     if (length > 1)
         token->bits = 21;
-    token->is_char = length == 1;
+    FLAG_PUT(token->flags, TOKEN_CHAR, length == 1);
 
 done:
     for (int k = s; k < e1; k++)
@@ -423,20 +415,17 @@ done:
     return e1;
 }
 
-// A format string is cut into pieces here, in the tokenizer:
-//
 //     $"x is {x}, y is {y + 1}"
 //
 //     FORMAT ( "x is {"  ,  x  ,  "}, y is {"  ,  y + 1  ,  "}" )
 //              text         code   text             code      text
 //
-// So the parser sees it as a call with arguments. The code between the
-// braces is tokenized like any other code, so {a.b[i] + 1} just works.
+//     {a.b[i] + 1}     tokenized like any other code
 int tokenize_format(char *buff, int s, int e) {
     new_token(FORMAT, s, s + 1);
     new_token(LPARENT, s, s + 1);
     int e1 = tokenize_quoted(buff, s + 1, e);
-    // the text stopped on a '{': the code runs until the '}'
+    //     $"x is {x + 1}"     text stops on {, code until }
     while (buff[e1 - 1] == '{') {
         int close = e1 + strcspn(buff + e1, "}\n");
         if (buff[close] != '}') {
@@ -454,26 +443,76 @@ int tokenize_format(char *buff, int s, int e) {
     return e1;
 }
 
-// Reads a number and picks its type from how it is written:
-//
-//     42        INT, the smallest of i32, i64, i128, ... that holds it
+//     100_000_000     100 000 000     1_000.000_5     1 000.5
+int scan_digits(char *buff, int e1, int e) {
+    while (true) {
+        bool is_digit = e1 < e && isdigit((unsigned char)buff[e1]);
+        if (is_digit) {
+            e1++;
+            continue;
+        }
+        bool is_sep = e1 < e && buff[e1] == '_';
+        bool prev_digit = is_sep && isdigit((unsigned char)buff[e1 - 1]);
+        bool next_digit = is_sep && e1 + 1 < e && isdigit((unsigned char)buff[e1 + 1]);
+        bool cond0 = prev_digit && next_digit;
+        if (cond0) {
+            e1++;
+            continue;
+        }
+        bool spaced = e1 + 3 < e && buff[e1] == ' ';
+        bool group = spaced
+            && isdigit((unsigned char)buff[e1 + 1])
+            && isdigit((unsigned char)buff[e1 + 2])
+            && isdigit((unsigned char)buff[e1 + 3]);
+        bool more = group && e1 + 4 < e && isdigit((unsigned char)buff[e1 + 4]);
+        if (!group || more)
+            break;
+        e1 += 4;
+    }
+    return e1;
+}
+
+//     100_000_000   100 000 000   123\n    456     ->   100000000 / 123456
+char *plain_number(char *buff, int s, int e2) {
+    char *text = arena_alloc(e2 - s + 1, sizeof(char));
+    int n = 0;
+    for (int i = s; i < e2; i++) {
+        bool drop = buff[i] == '_' || isspace((unsigned char)buff[i]);
+        if (!drop)
+            text[n++] = buff[i];
+    }
+    text[n] = 0;
+    return text;
+}
+
+//     42        smallest of i32, i64, i128, ...
 //     42u       unsigned
-//     1.5       FLOAT f64
-//     1.5f      f32         1.5f16   f16
-//     1e10      FLOAT (an exponent makes a float)
+//     1.5       f64         1.5f   f32       1.5f16   f16
+//     1e10      FLOAT
+//     100_000   100 000     same as 100000
+//     123
+//         456   same as 123456
 int tokenize_number(char *buff, int s, int e) {
-    int e1 = s;
-    do {
-        e1++;
-    } while (e1 < e && isdigit((unsigned char)buff[e1]));
+    int e1 = scan_digits(buff, s + 1, e);
+    //     123
+    //         456     same as 123456
+    while (true) {
+        int next = e1;
+        bool below = false;
+        while (next < e && isspace((unsigned char)buff[next])) {
+            below = below || buff[next] == '\n';
+            next++;
+        }
+        bool joins = below && next < e && isdigit((unsigned char)buff[next]);
+        if (!joins)
+            break;
+        e1 = scan_digits(buff, next, e);
+    }
 
     bool has_dot = e1 + 1 < e && buff[e1] == '.';
     bool is_float = has_dot && isdigit((unsigned char)buff[e1 + 1]);
-    if (is_float) {
-        do {
-            e1++;
-        } while (e1 < e && isdigit((unsigned char)buff[e1]));
-    }
+    if (is_float)
+        e1 = scan_digits(buff, e1 + 2, e);
 
     bool has_sign = e1 + 1 < e && strchr2("+-", buff[e1 + 1]);
     int digit_at = e1 + 1;
@@ -484,12 +523,18 @@ int tokenize_number(char *buff, int s, int e) {
     bool cond0 = is_exponent && has_digit;
     if (cond0) {
         is_float = true;
-        e1 = digit_at;
-        do {
-            e1++;
-        } while (e1 < e && isdigit((unsigned char)buff[e1]));
+        e1 = scan_digits(buff, digit_at + 1, e);
     }
     int e2 = e1;
+    bool bad_sep = e2 < e && buff[e2] == '_';
+    if (bad_sep) {
+        do {
+            e1++;
+        } while (e1 < e && (isdigit((unsigned char)buff[e1]) || buff[e1] == '_'));
+        e2 = e1;
+        char *fix = "write it like 100_000";
+        assert_error_at(ura.file, s, e2, "underscore in a number must sit between digits", fix);
+    }
 
     bool has_u = e1 < e && buff[e1] == 'u';
     bool is_uint = !is_float && has_u;
@@ -512,11 +557,11 @@ int tokenize_number(char *buff, int s, int e) {
     if (is_float)
         type = FLOAT;
     Token *token = new_token(type, s, e1);
-    token->num = fmt("%.*s", e2 - s, buff + s);
-    token->is_uint = is_uint;
+    token->num = plain_number(buff, s, e2);
+    FLAG_PUT(token->flags, TOKEN_UINT, is_uint);
 
     if (is_float) {
-        // a bare 'f' is f32, no suffix at all is f64
+        //     1.5f     f32     1.5     f64
         // clang-format off
         if (bits == 0) bits = 32;
         if (!has_width) bits = 64;
@@ -531,21 +576,18 @@ int tokenize_number(char *buff, int s, int e) {
             char *msg = fmt("invalid float width f%d", bits);
             assert_error_at(ura.file, s, e1, msg, fix);
         }
+        for (int k = s; k < e1; k++)
+            ura.line += buff[k] == '\n';
         return e1;
     }
 
-    // Which width holds it? The number can be bigger than any C integer, so
-    // we compare decimal strings. limit is 2^power, written in decimal, made
-    // by doubling the digits one by one:
-    //
-    //     1 -> 2 -> 4 -> ... -> 2147483648  (2^31, the first i32 that fails)
-    //
-    // i32 holds the number when it is below 2^31 (2^32 for u32). If not, we
-    // keep doubling up to 2^63 for i64, and so on.
+    //     1 -> 2 -> 4 -> ... -> 2147483648     2^31, first i32 that fails
+    //     i32    below 2^31      u32    below 2^32
+    //     bigger                 i64, i128, ...
     int max_bits = 0;
     for (int i = 0; keywords[i].value; i++) {
         Token kind = keywords[i].token;
-        bool cond3 = kind.type == INT && kind.is_type && kind.bits > max_bits;
+        bool cond3 = kind.type == INT && (kind.flags & TOKEN_TYPE) && kind.bits > max_bits;
         if (cond3)
             max_bits = kind.bits;
     }
@@ -580,17 +622,18 @@ int tokenize_number(char *buff, int s, int e) {
         bool cond4 = is_shorter || is_lower;
         if (cond4) {
             token->bits = width;
+            for (int k = s; k < e1; k++)
+                ura.line += buff[k] == '\n';
             return e1;
         }
     }
     char *fix = fmt("the biggest integer is %d bits", max_bits);
     assert_error_at(ura.file, s, e1, fmt("integer %s is too big", token->num), fix);
+    for (int k = s; k < e1; k++)
+        ura.line += buff[k] == '\n';
     return e1;
 }
 
-// The path after use or link. Both stay as two tokens (the word, then the
-// string). ura_paste opens a use later. link stays for the linker.
-//
 //     use "./math"      USE  "./math"
 //     link "SDL2"       LINK "SDL2"
 int tokenize_path(char *buff, Token *keyword, int e) {
@@ -655,9 +698,8 @@ int tokenize_id(char *buff, int s, int e) {
     return e1;
 }
 
-// Symbols take the longest match in the table: "<<=" wins over "<<" and "<".
-// After a ':' the rest of the line counts as one level deeper, so
-// "if x: y = 1" puts y = 1 inside the if.
+//     <<=     wins over << and <
+//     if x: y = 1     y = 1 is inside the if
 int tokenize_special(char *buff, int s, int e) {
     int found = -1;
     int found_size = 0;
@@ -686,17 +728,12 @@ int tokenize_special(char *buff, int s, int e) {
     return s + found_size;
 }
 
-// The tokenizer loop: look at the first letter, hand the work to the right
-// tokenize_* function, go on from where it stopped.
-//
-// Indentation is the block structure, so every token remembers its level:
-//
 //     fn main():           space 0
-//         x = 1            space 1     (TAB spaces = one level)
+//         x = 1            space 1
 //         if x:            space 1
 //             y = 2        space 2
 //
-// The parser later asks "is this token deeper than the if?" (inside).
+//     inside(if)           y = 2 is deeper than the if
 void tokenize_range(int s, int e) {
     char *buff = ura.file->buff;
 
@@ -771,9 +808,9 @@ bool ura_use_file(char *path) {
     ucgFile *file = open_file(path);
     if (file == NULL)
         return false;
-    if (file->parsed)
+    if ((file->flags & FILE_PARSED))
         return true;
-    file->parsed = true;
+    file->flags |= FILE_PARSED;
 
     ura.file = file;
     ura.line = 1;
@@ -782,20 +819,41 @@ bool ura_use_file(char *path) {
     return true;
 }
 
-// ura.lock is written by ura, never by hand. One line per package:
-//
+//     ura.lock / AGENTS.md     raw bytes, skip the compiler cache
+char *read_raw_file(char *path) {
+    ioFile in = fopen(path, "rb");
+    if (in == NULL)
+        return NULL;
+    if (fseek(in, 0, SEEK_END) != 0) {
+        fclose(in);
+        return NULL;
+    }
+    long size = ftell(in);
+    if (size < 0) {
+        fclose(in);
+        return NULL;
+    }
+    rewind(in);
+    char *buff = arena_alloc(size + 1, sizeof(char));
+    if (fread(buff, 1, size, in) != (size_t)size) {
+        fclose(in);
+        return NULL;
+    }
+    fclose(in);
+    buff[size] = 0;
+    return buff;
+}
+
 //     dep core 0.0.3 https://github.com/uranest/core fe64c1d
-//         name version  where it comes from            exact commit
+//         name version  url                              commit
 //
-// We read it once into ura.locks. After that everybody works on the list,
-// and write_lock puts the whole list back into the file.
+//     read once  ->  ura.locks     write_lock  ->  ura.lock
 void read_lock(char *path) {
-    ucgFile *lock = NULL;
+    char *at = NULL;
     if (ura.locks_size == 0)
-        lock = open_file(path);
-    if (lock == NULL)
+        at = read_raw_file(path);
+    if (at == NULL)
         return;
-    char *at = lock->buff;
     while (at[0]) {
         int size = strcspn(at, "\n");
         if (size)
@@ -818,14 +876,12 @@ char *find_lock(char *name) {
     return NULL;
 }
 
-// Puts the new line of `name` in place of the old one:
-//
 //     write_lock("core", "dep core 0.0.3 <url> def")
 //
 //     dep core 0.0.1 <url> abc    ->    dep core 0.0.3 <url> def
 //     dep json 1.0.0 <url> 123          dep json 1.0.0 <url> 123
 //
-// line == NULL removes the line. A name we never had goes at the end.
+//     line == NULL     drop the line     new name     append
 void write_lock(char *name, char *line) {
     read_lock("ura.lock");
     char *head = fmt("dep %s ", name);
@@ -833,7 +889,7 @@ void write_lock(char *name, char *line) {
     int count = 0;
     for (int i = 0; i < ura.locks_count; i++) {
         char *kept = ura.locks[i];
-        // the old line of `name`: the new one takes its place (or nothing)
+        //     dep core ...     new line takes its place, or drops it
         if (strncmp2(kept, head, strlen(head))) {
             kept = line;
             line = NULL;
@@ -851,11 +907,8 @@ void write_lock(char *name, char *line) {
     write_file("ura.lock", text);
 }
 
-// Runs a command and gives back the first line it printed:
-//
 //     shell_line("git rev-parse --short HEAD")   ->   "fe64c1d"
-//
-// Errors go to /dev/null; a command that prints nothing gives "".
+//     stderr / empty                             ->   ""
 char *shell_line(char *cmd) {
     ioFile fp = popen(fmt("%s 2>/dev/null", cmd), "r");
     char *read = NULL;
@@ -869,11 +922,8 @@ char *shell_line(char *cmd) {
     return line;
 }
 
-// The newest version we can move to without breaking the user's code:
-//
-//     have 1.4.0   tags 1.4.2 1.9.0 2.0.0   ->  1.9.0   (same major)
-//     have 0.0.2   tags 0.0.5 0.1.0         ->  0.0.5   (before 1.0, the minor
-//                                                        can break too)
+//     have 1.4.0   tags 1.4.2 1.9.0 2.0.0   ->  1.9.0
+//     have 0.0.2   tags 0.0.5 0.1.0         ->  0.0.5
 char *newest_tag(char *dir, char *version) {
     int keep = strcspn(version, ".");
     if (strncmp2(version, "0.", 2))
@@ -883,15 +933,17 @@ char *newest_tag(char *dir, char *version) {
     return shell_line(cmd);
 }
 
-// ura install core
+//     ura install core
 //
-//     git clone https://github.com/uranest/core  ~/.ura/deps/core@0.0.1
-//     git checkout 0.0.1          (only when that tag exists)
+//     git clone .../core     ~/.ura/deps/core@0.0.1
+//     git checkout 0.0.1     fresh clone + tag exists
 //     ura.lock  +=  dep core 0.0.1 <url> <commit>
+//     then core/ura.lock
 //
-// Each version gets its own folder, so two projects can use two versions.
-// A folder that is already there is not cloned again.
-void ura_install(char *name, char *url, char *version) {
+//     folder already there     leave it
+//     pin                      write this project's ura.lock
+//     nested deps              cache only
+void ura_install_ex(char *name, char *url, char *version, bool pin) {
     if (url == NULL)
         url = fmt("https://github.com/uranest/%s", name);
     if (version == NULL)
@@ -901,9 +953,10 @@ void ura_install(char *name, char *url, char *version) {
     mkdir2(fmt("%s/.ura", home2()));
     mkdir2(deps);
 
-    bool ok = access(dir, F_OK) == 0;
-    // the url goes into the shell between '...': a url with a ' in it breaks this
-    if (!ok)
+    bool cloned = access(dir, F_OK) != 0;
+    bool ok = !cloned;
+    //     git clone -q 'url' 'dir'     ' in the url breaks this
+    if (cloned)
         ok = system(fmt("git clone -q '%s' '%s'", url, dir)) == 0;
     if (!ok) {
         char *fix = fmt("check the url: ura install %s <url> [version]", name);
@@ -911,40 +964,129 @@ void ura_install(char *name, char *url, char *version) {
         return;
     }
 
-    char *tag = fmt("git -C '%s' rev-parse -q --verify 'refs/tags/%s'", dir, version);
-    bool has_tag = system(fmt("%s >/dev/null", tag)) == 0;
-    if (has_tag)
-        system(fmt("git -C '%s' checkout -q '%s'", dir, version));
+    if (cloned) {
+        char *tag = fmt("git -C '%s' rev-parse -q --verify 'refs/tags/%s'", dir, version);
+        bool has_tag = system(fmt("%s >/dev/null", tag)) == 0;
+        if (has_tag)
+            system(fmt("git -C '%s' checkout -q '%s'", dir, version));
+    }
 
     char *commit = shell_line(fmt("git -C '%s' rev-parse --short HEAD", dir));
-    write_lock(name, fmt("dep %s %s %s %s", name, version, url, commit));
-    // ~/.ura/deps/core -> core@0.0.1  (editor + @/ without a lock)
+    if (pin)
+        write_lock(name, fmt("dep %s %s %s %s", name, version, url, commit));
+    //     ~/.ura/deps/core  ->  core@0.0.1
     symlink2(fmt("%s@%s", name, version), fmt("%s/%s", deps, name));
-    // node_modules-style links for every installed package (order-safe)
-    ura_link_all_pkg_deps();
-    if (ura.colors)
+    ura_install_deps(dir);
+    //     core installed json     json already linked itself
+    ura_link_pkg_deps(dir);
+    if ((ura.flags & URA_COLORS))
         fprint(stdout, "  %s %s %s\n", GREEN("installed"), name, version);
     else
         fprint(stdout, "  installed %s %s\n", name, version);
 }
 
-// After install, beside the package link each dep it uses:
-//
-//     ~/.ura/deps/core@0.0.1/posix -> ../posix
-//
-// Real folders inside the package (core/string) stay; only missing
-// names that exist in ~/.ura/deps get a symlink.
+void ura_install(char *name, char *url, char *version) {
+    ura_install_ex(name, url, version, true);
+}
+
+//     ~/.ura/deps/core@0.0.1     dep core     skip, same package
+//     ~/.ura/deps/json@0.0.1     dep core     link
+bool ura_dep_is_self(char *pkg_dir, char *dep) {
+    char *base = folder_name(pkg_dir);
+    int size = strlen(dep);
+    if (!strncmp2(base, dep, size))
+        return false;
+    return base[size] == 0 || base[size] == '@';
+}
+
+//     ura.lock
+//     dep core 0.0.3 https://... abc
+//     ura_pkg_lock_version(..., "core")   ->  "0.0.3"
+//     no line                             ->  ""
+char *ura_pkg_lock_version(char *pkg_dir, char *dep) {
+    char *at = read_raw_file(fmt("%s/ura.lock", pkg_dir));
+    if (at == NULL)
+        return "";
+    while (at[0]) {
+        int size = strcspn(at, "\n");
+        bool is_dep = size > 4 && strncmp2(at, "dep ", 4);
+        if (is_dep) {
+            char *words[4];
+            lock_words(fmt("%.*s", size - 4, at + 4), words);
+            if (strcmp2(words[0], dep))
+                return words[1];
+        }
+        at += size;
+        if (at[0])
+            at++;
+    }
+    return "";
+}
+
+//     ~/.ura/deps/core  ->  core@0.0.1
+//     ura_cache_dep_version("core")  ->  "0.0.1"
+//     no link                        ->  ""
+char *ura_cache_dep_version(char *dep) {
+    char *short_path = fmt("%s/.ura/deps/%s", home2(), dep);
+    if (access(short_path, F_OK) != 0)
+        return "";
+    char *base = folder_name(realpath2(short_path));
+    int size = strlen(dep);
+    if (strncmp2(base, dep, size) && base[size] == '@' && base[size + 1])
+        return base + size + 1;
+    return "";
+}
+
+//     lock version first
+//     no lock     pin ~/.ura/deps/name -> name@version at link time
+char *ura_dep_version(char *pkg_dir, char *dep) {
+    char *version = ura_pkg_lock_version(pkg_dir, dep);
+    if (version[0])
+        return version;
+    return ura_cache_dep_version(dep);
+}
+
+void ura_unlink_symlink(char *path) {
+    struct stat st;
+    if (lstat(path, &st) != 0 || !S_ISLNK(st.st_mode))
+        return;
+#if WINDOWS_MACHINE
+    DeleteFileA(path);
+#else
+    unlink(path);
+#endif
+}
+
+//     ~/.ura/deps/core@0.0.1/@/cstd -> ../../cstd@0.0.1
+//     real folder stays     leftover core/cstd link dropped
 void ura_link_one_dep(char *pkg_dir, char *dep) {
-    char *cached = fmt("%s/.ura/deps/%s", home2(), dep);
+    if (ura_dep_is_self(pkg_dir, dep))
+        return;
+    char *version = ura_dep_version(pkg_dir, dep);
+    char *versioned = version[0]
+        ? fmt("%s/.ura/deps/%s@%s", home2(), dep, version)
+        : "";
+    bool have_versioned = version[0] && access(versioned, F_OK) == 0;
+    char *cached = have_versioned
+        ? versioned
+        : fmt("%s/.ura/deps/%s", home2(), dep);
     if (access(cached, F_OK) != 0)
         return;
-    char *local = fmt("%s/%s", pkg_dir, dep);
+
+    ura_unlink_symlink(fmt("%s/%s", pkg_dir, dep));
+
+    char *folder = fmt("%s/@", pkg_dir);
+    mkdir2(folder);
+    char *local = fmt("%s/%s", folder, dep);
     struct stat st;
     bool exists = lstat(local, &st) == 0;
     bool is_dir = exists && S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode);
     if (is_dir)
         return;
-    symlink2(fmt("../%s", dep), local);
+    char *target = have_versioned
+        ? fmt("../../%s@%s", dep, version)
+        : fmt("../../%s", dep);
+    symlink2(target, local);
 }
 
 void ura_link_uses_in(char *pkg_dir, char *text) {
@@ -957,12 +1099,8 @@ void ura_link_uses_in(char *pkg_dir, char *text) {
         char *end = strchr(path, '"');
         if (end == NULL)
             break;
-        char *name = NULL;
-        if (strncmp2(path, "@/", 2))
-            name = path + 2;
-        else if (strncmp2(path, "./", 2))
-            name = path + 2;
-        if (name) {
+        if (strncmp2(path, "@/", 2)) {
+            char *name = path + 2;
             int size = strcspn(name, "/\"");
             if (size)
                 ura_link_one_dep(pkg_dir, fmt("%.*s", size, name));
@@ -971,12 +1109,26 @@ void ura_link_uses_in(char *pkg_dir, char *text) {
     }
 }
 
+//     @/core  ->  ~/.ura/deps/core@0.0.1     unlink
+//     @/core/   real folder                  leave it
+void ura_unlink_project_dep(char *name) {
+    char *path = fmt("@/%s", name);
+    struct stat st;
+    if (lstat(path, &st) != 0 || !S_ISLNK(st.st_mode))
+        return;
+#if WINDOWS_MACHINE
+    DeleteFileA(path);
+#else
+    unlink(path);
+#endif
+}
+
 void ura_link_pkg_scan(char *pkg_root, char *dir) {
     DIR *d = opendir(dir);
     if (d == NULL)
         return;
     for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
-        if (entry->d_name[0] == '.')
+        if (entry->d_name[0] == '.' || strcmp2(entry->d_name, "@"))
             continue;
         char *path = fmt("%s/%s", dir, entry->d_name);
         struct stat st;
@@ -997,51 +1149,120 @@ void ura_link_pkg_scan(char *pkg_root, char *dir) {
     closedir(d);
 }
 
-void ura_link_pkg_deps(char *pkg_dir) {
-    ura_link_pkg_scan(pkg_dir, pkg_dir);
+bool ura_text_uses_at(char *text, char *dep) {
+    char *at = text;
+    int size = strlen(dep);
+    while (true) {
+        char *use = strstr(at, "use \"");
+        if (use == NULL)
+            return false;
+        char *path = use + 5;
+        if (strncmp2(path, "@/", 2) && strncmp2(path + 2, dep, size)) {
+            char next = path[2 + size];
+            if (next == '"' || next == '/')
+                return true;
+        }
+        char *end = strchr(path, '"');
+        if (end == NULL)
+            return false;
+        at = end + 1;
+    }
 }
 
-void ura_link_all_pkg_deps(void) {
-    char *deps = fmt("%s/.ura/deps", home2());
-    DIR *d = opendir(deps);
+bool ura_pkg_uses_at(char *pkg_root, char *dir, char *dep) {
+    DIR *d = opendir(dir);
+    if (d == NULL)
+        return false;
+    for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
+        if (entry->d_name[0] == '.' || strcmp2(entry->d_name, "@"))
+            continue;
+        char *path = fmt("%s/%s", dir, entry->d_name);
+        struct stat st;
+        if (lstat(path, &st) != 0)
+            continue;
+        if (S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode)) {
+            if (ura_pkg_uses_at(pkg_root, path, dep)) {
+                closedir(d);
+                return true;
+            }
+            continue;
+        }
+        int len = strlen(entry->d_name);
+        bool is_ura = len > 4 && strcmp2(entry->d_name + len - 4, ".ura");
+        if (!is_ura)
+            continue;
+        char *text = read_raw_file(path);
+        if (text && ura_text_uses_at(text, dep)) {
+            closedir(d);
+            return true;
+        }
+    }
+    closedir(d);
+    return false;
+}
+
+//     pkg/@/json     gone from ura.lock and from use "@/json"
+//     pkg/@/core     still in the lock     keep
+void ura_pkg_drop_stale(char *pkg_dir) {
+    char *folder = fmt("%s/@", pkg_dir);
+    DIR *d = opendir(folder);
     if (d == NULL)
         return;
     for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
-        if (entry->d_name[0] == '.' || strchr(entry->d_name, '@') == NULL)
+        if (entry->d_name[0] == '.')
             continue;
-        char *path = fmt("%s/%s", deps, entry->d_name);
-        struct stat st;
-        if (lstat(path, &st) != 0 || !S_ISDIR(st.st_mode))
+        char *dep = entry->d_name;
+        if (ura_pkg_lock_version(pkg_dir, dep)[0])
             continue;
-        ura_link_pkg_deps(path);
+        if (ura_pkg_uses_at(pkg_dir, pkg_dir, dep))
+            continue;
+        ura_unlink_symlink(fmt("%s/%s", folder, dep));
     }
     closedir(d);
 }
 
-// Project-local node_modules-style folder (gitignored):
-//
-//     hello/deps/core  ->  ~/.ura/deps/core
-//     hello/deps/posix ->  ~/.ura/deps/posix
-//
-// From ura.lock next to main.ura. Editor sees the sources; cache stays global.
+void ura_link_pkg_deps(char *pkg_dir) {
+    char *at = read_raw_file(fmt("%s/ura.lock", pkg_dir));
+    if (at != NULL) {
+        while (at[0]) {
+            int size = strcspn(at, "\n");
+            bool is_dep = size > 4 && strncmp2(at, "dep ", 4);
+            if (is_dep) {
+                char *words[4];
+                lock_words(fmt("%.*s", size - 4, at + 4), words);
+                ura_link_one_dep(pkg_dir, words[0]);
+            }
+            at += size;
+            if (at[0])
+                at++;
+        }
+    }
+    //     no ura.lock     use "@/core" still makes @/core
+    ura_link_pkg_scan(pkg_dir, pkg_dir);
+    ura_pkg_drop_stale(pkg_dir);
+}
+
+//     hello/@/core  ->  ~/.ura/deps/core@0.0.1
+//     version from ura.lock next to main.ura
 void ura_link_project_deps(char *root) {
     char *lock_path = fmt("%s/ura.lock", root);
     if (access(lock_path, F_OK) != 0)
         return;
-    ucgFile *lock = open_file(lock_path);
-    if (lock == NULL)
+    char *at = read_raw_file(lock_path);
+    if (at == NULL)
         return;
-    char *folder = fmt("%s/deps", root);
+    char *folder = fmt("%s/@", root);
     mkdir2(folder);
     char *cache = fmt("%s/.ura/deps", home2());
-    char *at = lock->buff;
     while (at[0]) {
         int size = strcspn(at, "\n");
         bool is_dep = size > 4 && strncmp2(at, "dep ", 4);
         if (is_dep) {
             char *words[4];
             lock_words(fmt("%.*s", size - 4, at + 4), words);
-            char *src = fmt("%s/%s", cache, words[0]);
+            char *src = fmt("%s/%s@%s", cache, words[0], words[1]);
+            if (access(src, F_OK) != 0)
+                src = fmt("%s/%s", cache, words[0]);
             if (access(src, F_OK) == 0)
                 symlink2(src, fmt("%s/%s", folder, words[0]));
         }
@@ -1051,66 +1272,430 @@ void ura_link_project_deps(char *root) {
     }
 }
 
-// ura init [name]
+//     /tmp/json      ->  json
+//     /tmp/json/     ->  json
+char *folder_name(char *path) {
+    int size = strlen(path);
+    while (size > 1 && (path[size - 1] == '/' || path[size - 1] == '\\'))
+        size--;
+    int start = size;
+    while (start > 0 && path[start - 1] != '/' && path[start - 1] != '\\')
+        start--;
+    return fmt("%.*s", size - start, path + start);
+}
+
+//     AGENTS.md     tabs stay tabs
+bool copy_raw_file(char *src, char *dest) {
+    char *buff = read_raw_file(src);
+    if (buff == NULL)
+        return false;
+    write_file(dest, buff);
+    return true;
+}
+
+//     hello/@/agent/AGENTS.md          use the project link
+//     ~/.ura/deps/agent/AGENTS.md      else the cache
+char *agent_pkg_dir(char *root) {
+    char *local = fmt("%s/@/agent", root);
+    if (access(fmt("%s/AGENTS.md", local), F_OK) == 0)
+        return local;
+    char *cache = fmt("%s/.ura/deps/agent", home2());
+    if (access(fmt("%s/AGENTS.md", cache), F_OK) == 0)
+        return cache;
+    return NULL;
+}
+
+//     @/agent/AGENTS.md      ->  hello/AGENTS.md
+//     LANGUAGE.md PACKAGES.md CLI.md STYLE.md
+void sync_agent_guide(char *root) {
+    if (root == NULL || root[0] == 0)
+        root = ".";
+    char *dir = agent_pkg_dir(root);
+    if (dir != NULL) {
+        char *files[] = { "AGENTS.md", "LANGUAGE.md", "PACKAGES.md", "CLI.md", "STYLE.md", NULL };
+        bool wrote_agents = false;
+        for (int i = 0; files[i] != NULL; i++) {
+            char *src = fmt("%s/%s", dir, files[i]);
+            if (access(src, F_OK) != 0)
+                continue;
+            if (copy_raw_file(src, fmt("%s/%s", root, files[i])) && strcmp2(files[i], "AGENTS.md"))
+                wrote_agents = true;
+        }
+        if (wrote_agents)
+            return;
+    }
+    write_file(fmt("%s/AGENTS.md", root),
+        "# AGENTS\n"
+        "\n"
+        "Read [uranest/agent](https://github.com/uranest/agent) before writing Ura.\n"
+        "After `ura install`, the same guides are in `@/agent`.\n"
+    );
+}
+
+//     @/agent/AGENTS.md     ura install / ura update refreshes the copies
+void sync_agent_guide_here(void) {
+    if (access("@/agent/AGENTS.md", F_OK) == 0)
+        sync_agent_guide(".");
+}
+
+//     ura init --agent [name]
 //
-//     mkdir name/   (or "." when name is missing)
-//     main.ura      hello, <user>  (cstd::getenv USER / USERNAME)
-//     README.md     install + run
-//     ura.lock      core + cstd (lock only; ura install pulls them)
+//     lock uranest/agent, install it, copy its guides into the project
+void prepare_agent(char *root) {
+    if (root == NULL || root[0] == 0)
+        root = ".";
+    char *cwd = getcwd2();
+    if (chdir(root) != 0) {
+        assert_error_at(NULL, 0, 0, fmt("can't enter '%s'", root), NULL);
+        return;
+    }
+    if (access("ura.lock", F_OK) != 0)
+        write_file("ura.lock", "");
+    write_lock("agent", "dep agent 0.0.1 https://github.com/uranest/agent");
+    ura_install("agent", NULL, NULL);
+    ura_link_project_deps(".");
+    sync_agent_guide(".");
+    chdir(cwd);
+}
+
+void mkdir_tree(char *path) {
+    char *copy = fmt("%s", path);
+    for (int i = 1; copy[i]; i++) {
+        if (copy[i] != '/')
+            continue;
+        copy[i] = 0;
+        mkdir2(copy);
+        copy[i] = '/';
+    }
+    mkdir2(copy);
+}
+
+void write_tree(char *path, char *text) {
+    char *dir = fmt("%s", path);
+    int cut = -1;
+    for (int i = 0; dir[i]; i++) {
+        if (dir[i] == '/')
+            cut = i;
+    }
+    if (cut > 0) {
+        dir[cut] = 0;
+        mkdir_tree(dir);
+    }
+    write_file(path, text);
+}
+
+//     ura init --backend [name]
 //
-// Stops if main.ura is already there.
-void ura_init(char *name) {
+//     backend/app.ura
+//     backend/settings/settings.ura
+//     backend/shared/{_.ura,body.ura,ui.ura}
+//     backend/modules/health/{_.ura,model.ura,service.ura,router.ura}
+void ura_init_backend(char *name, int flags) {
     if (name == NULL || name[0] == 0)
         name = ".";
-    char *main_path = fmt("%s/main.ura", name);
-    if (access(main_path, F_OK) == 0) {
-        assert_error_at(NULL, 0, 0, fmt("'%s' already exists", main_path), "pick an empty folder");
+    char *entry_path = fmt("%s/backend/app.ura", name);
+    if (access(entry_path, F_OK) == 0) {
+        assert_error_at(NULL, 0, 0, fmt("'%s' already exists", entry_path), "pick an empty folder");
         return;
     }
     mkdir2(name);
+    write_tree(fmt("%s/backend/settings/settings.ura", name),
+        "PORT i32 = 8080\n"
+    );
+    write_tree(fmt("%s/backend/shared/body.ura", name),
+        "fn readDoc(req &Request) Promise<Json>:\n"
+        "    doc Json = match req.json():\n"
+        "               case fail(e):\n"
+        "                   return Promise::fail(e)\n"
+        "               case pending():\n"
+        "                   return Promise::pending()\n"
+        "               case ok(got):\n"
+        "                   got\n"
+        "    if doc.kind != JsonKind::MAP:\n"
+        "        return Promise::fail(\"input wants an object\\n\")\n"
+        "    return Promise::ok(doc)\n"
+    );
+    write_tree(fmt("%s/backend/shared/ui.ura", name),
+        "fn isApi(path String) bool:\n"
+        "    if path.size < 4:\n"
+        "        return False\n"
+        "    return path.substr(0, 4) == \"/api\"\n"
+        "\n"
+        "fn serveUi(req &Request) Response:\n"
+        "    path String = req.route()\n"
+        "    if isApi(path):\n"
+        "        fail JsonReply = JsonReply::fail(\"not found\")\n"
+        "        return Response::notFound().reply(&fail)\n"
+        "    return Response::notFound().html(\"not found\\n\")\n"
+    );
+    write_tree(fmt("%s/backend/shared/_.ura", name),
+        "use \"./body\"\n"
+        "use \"./ui\"\n"
+    );
+    write_tree(fmt("%s/backend/modules/health/model.ura", name),
+        "struct HealthDTO from DTO:\n"
+        "    status String\n"
+        "\n"
+        "    fn json() Json:\n"
+        "        node Json = Json::object()\n"
+        "        node.put(\"status\", Json::text(self.status))\n"
+        "        return node\n"
+        "\n"
+        "operator = (left &HealthDTO, right &HealthDTO):\n"
+        "    left.status = right.status\n"
+    );
+    write_tree(fmt("%s/backend/modules/health/service.ura", name),
+        "fn check() HealthDTO:\n"
+        "    health HealthDTO\n"
+        "    health.status = \"ok\"\n"
+        "    return health\n"
+    );
+    write_tree(fmt("%s/backend/modules/health/router.ura", name),
+        "fn routes() Http:\n"
+        "    app Http\n"
+        "\n"
+        "    app.get(\"/api/health\", req &Request) Response:\n"
+        "        health HealthDTO = check()\n"
+        "        return Response::ok().json(health.json())\n"
+        "\n"
+        "    app.docGet<HealthDTO>(\"/api/health\")\n"
+        "    return app\n"
+    );
+    write_tree(fmt("%s/backend/modules/health/_.ura", name),
+        "use \"./model\"\n"
+        "\n"
+        "mod health:\n"
+        "    use \"./service\"\n"
+        "    use \"./router\"\n"
+    );
+    write_tree(fmt("%s/backend/app.ura", name),
+        "use \"@/core\"\n"
+        "use \"@/http\"\n"
+        "use \"@/json\"\n"
+        "use \"@/orm\"\n"
+        "\n"
+        "use \"./settings/settings\"\n"
+        "use \"./shared\"\n"
+        "use \"./modules/health\"\n"
+        "\n"
+        "app Http\n"
+        "app = app.mount(health::routes()).fallback(serveUi)\n"
+        "\n"
+        "match app.listen(PORT):\n"
+        "    case fail(e):\n"
+        "        io::err(e.chars())\n"
+        "        return 1\n"
+        "    case pending():\n"
+        "        return 1\n"
+        "return 0\n"
+    );
+    write_tree(fmt("%s/tests/_.ura", name),
+        "use \"@/core\"\n"
+        "use \"@/test\"\n"
+        "\n"
+        "test::same(\"health\", \"ok\", \"ok\")\n"
+        "return test::finish()\n"
+    );
+    write_tree(fmt("%s/Makefile", name),
+        ".PHONY: backend run test clean\n"
+        "\n"
+        "PORT ?= 8080\n"
+        "URL  := http://127.0.0.1:$(PORT)\n"
+        "\n"
+        "backend:\n"
+        "\tura backend/app.ura -o app\n"
+        "\n"
+        "run: backend\n"
+        "\t@echo \"open  $(URL)\"\n"
+        "\t@echo \"docs  $(URL)/docs\"\n"
+        "\t./app\n"
+        "\n"
+        "test: backend\n"
+        "\tura tests\n"
+        "\t./check\n"
+        "\n"
+        "clean:\n"
+        "\trm -f app check\n"
+    );
+    char *pkg = folder_name(strcmp2(name, ".") ? getcwd2() : name);
+    write_tree(fmt("%s/README.md", name), fmt(
+        "# %s\n"
+        "\n"
+        "HTTP backend in the booking layout.\n"
+        "\n"
+        "```\n"
+        "backend/app.ura\n"
+        "backend/settings/\n"
+        "backend/shared/\n"
+        "backend/modules/health/\n"
+        "```\n"
+        "\n"
+        "```\n"
+        "ura install\n"
+        "make run\n"
+        "```\n"
+        "\n"
+        "`GET /api/health` and `/docs`.\n",
+        pkg
+    ));
+    write_tree(fmt("%s/.gitignore", name), "@/\napp\ncheck\n*.ll\n*.o\n");
 
-    // Sandman-flavored hello: String, Array, for-in, Maybe/match, $"...", io:: colors
+    char *cwd = getcwd2();
+    if (chdir(name) != 0) {
+        assert_error_at(NULL, 0, 0, fmt("can't enter '%s'", name), NULL);
+        return;
+    }
+    write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
+    write_lock("http", "dep http 0.0.1 https://github.com/uranest/http");
+    write_lock("json", "dep json 0.0.1 https://github.com/uranest/json");
+    write_lock("orm", "dep orm 0.0.1 https://github.com/uranest/orm");
+    write_lock("test", "dep test 0.0.1 https://github.com/uranest/test");
+    chdir(cwd);
+    if (flags & INIT_AGENT)
+        prepare_agent(name);
+
+    char *folder = strcmp2(name, ".") ? "." : name;
+    char *enter = "";
+    if (!strcmp2(name, "."))
+        enter = fmt("  cd %-26s enter the project\n", name);
+    phelp(fmt(
+        "backend ready\n"
+        "  %s/                          backend/app.ura + modules/health\n"
+        "\n"
+        "next\n"
+        "%s"
+        "  ura install                   get packages, link ./@/\n"
+        "  ura backend/app.ura -o app    compile the server\n"
+        "  ./app                         listen on 8080\n"
+        "  /api/health                   health route\n"
+        "  /docs                         route docs\n",
+        folder,
+        enter
+    ));
+}
+
+//     ura init [name]            main.ura  tests/_.ura  ura.lock (core, test)
+//     ura init --dep [name]      _.ura     tests/_.ura  ura.lock (empty)
+//     ura init --backend [name]  backend/...
+//     ura init --agent [name]    copy agent guides; existing project: refresh
+//
+//     entry already there     stop     --agent     refresh
+void ura_init(char *name, int flags) {
+    if (flags & INIT_BACKEND) {
+        if (flags & INIT_DEP) {
+            assert_error_at(NULL, 0, 0, "use --backend or --dep", "pick one project kind");
+            return;
+        }
+        ura_init_backend(name, flags);
+        return;
+    }
+    if (name == NULL || name[0] == 0)
+        name = ".";
+    char *entry = (flags & INIT_DEP) ? "_.ura" : "main.ura";
+    char *entry_path = fmt("%s/%s", name, entry);
+    char *tests_path = fmt("%s/tests/_.ura", name);
+    bool has_entry = access(entry_path, F_OK) == 0;
+    bool has_lib = access(fmt("%s/_.ura", name), F_OK) == 0;
+    bool has_app = access(fmt("%s/main.ura", name), F_OK) == 0;
+    bool has_tests = access(tests_path, F_OK) == 0;
+    if ((flags & INIT_AGENT) && (has_lib || has_app)) {
+        prepare_agent(name);
+        phelp(fmt(
+            "agent ready\n"
+            "  %s/AGENTS.md                   copied from uranest/agent\n"
+            "  LANGUAGE.md PACKAGES.md        the rest of those guides\n"
+            "  CLI.md STYLE.md\n"
+            "\n"
+            "next\n"
+            "  read AGENTS.md                 language rules for the agent\n"
+            "  ura install                    refresh the guides with the package\n",
+            strcmp2(name, ".") ? "." : name
+        ));
+        return;
+    }
+    if (has_entry) {
+        assert_error_at(NULL, 0, 0, fmt("'%s' already exists", entry_path), "pick an empty folder");
+        return;
+    }
+    mkdir2(name);
+    mkdir2(fmt("%s/tests", name));
+    if (!has_tests) {
+        write_file(tests_path,
+            "use \"@/core\"\n"
+            "use \"@/test\"\n"
+            "\n"
+            "test::same(\"hello\", \"ura\", \"ura\")\n"
+            "return test::finish()\n"
+        );
+    }
+
+    if (flags & INIT_DEP) {
+        char *pkg = folder_name(strcmp2(name, ".") ? getcwd2() : name);
+        write_file(entry_path, fmt("// %s\n", pkg));
+        write_file(fmt("%s/README.md", name), fmt(
+            "# %s\n"
+            "\n"
+            "```ura\n"
+            "use \"@/%s\"\n"
+            "```\n",
+            pkg, pkg
+        ));
+        write_file(fmt("%s/.gitignore", name), "@/\ncheck\n");
+        write_file(fmt("%s/ura.lock", name), "");
+        if (flags & INIT_AGENT)
+            prepare_agent(name);
+
+        char *folder = strcmp2(name, ".") ? "." : name;
+        char *enter = "";
+        if (!strcmp2(name, "."))
+            enter = fmt("  cd %-26s enter the library\n", name);
+        phelp(fmt(
+            "library ready\n"
+            "  %s/                          _.ura + tests/_.ura + ura.lock\n"
+            "\n"
+            "next\n"
+            "%s"
+            "  ura install core              add a package when you need one\n"
+            "  ura install test              checks for ura tests\n"
+            "  ura tests                     compile tests/_.ura\n"
+            "  use \"@/%s\"                    load this library\n",
+            folder,
+            enter,
+            pkg
+        ));
+        return;
+    }
+
+    char *main_path = entry_path;
+    //     hello from Amestris     String Array for Maybe $"..." io::
     char *sample =
         "use \"@/core\"\n"
-        "use \"@/cstd\"\n"
         "\n"
-        "fn env_name(key char[]) String:\n"
-        "    raw char[] = cstd::getenv(key)\n"
-        "    if raw == []:\n"
-        "        return \"\"\n"
-        "    return String::create(raw as i8[])\n"
-        "\n"
-        "fn dreamer() String:\n"
-        "    who String = \"\"\n"
+        "fn alchemist() String:\n"
+        "    key String = \"USER\"\n"
         "    @if os == \"windows\":\n"
-        "        who = env_name(\"USERNAME\")\n"
-        "    @else:\n"
-        "        who = env_name(\"USER\")\n"
+        "        key = \"USERNAME\"\n"
         "    @end\n"
-        "    if who.size == 0:\n"
-        "        return \"stranger\"\n"
+        "    who String = \"stranger\"\n"
+        "    match env::get(key):\n"
+        "        case some(name):\n"
+        "            who = name\n"
+        "        case none():\n"
         "    return who\n"
         "\n"
         "fn main() i32:\n"
-        "    who String = dreamer()\n"
-        "    endless Array<String>\n"
-        "    endless.push(\"Dream\")\n"
-        "    endless.push(\"Death\")\n"
-        "    endless.push(\"Desire\")\n"
-        "    endless.push(\"Despair\")\n"
-        "    endless.push(\"Delirium\")\n"
-        "    endless.push(\"Destruction\")\n"
-        "    endless.push(\"Destiny\")\n"
+        "    who String = alchemist()\n"
+        "    sins Array<String> = [\"Lust\", \"Gluttony\", \"Envy\", \"Greed\", \"Wrath\", \"Sloth\", \"Pride\"]\n"
         "\n"
         "    io::out($\"hello, {io::cyan}{who}{io::reset}\\n\")\n"
-        "    io::out($\"{io::dim}you stand at the gates of the Dreaming.{io::reset}\\n\")\n"
-        "    io::out($\"\\n{io::bold}{io::mag}the Endless:{io::reset}\\n\")\n"
-        "    for name in endless:\n"
+        "    io::out($\"{io::dim}equivalent exchange: a road through Amestris.{io::reset}\\n\")\n"
+        "    io::out($\"\\n{io::bold}{io::mag}the Homunculi:{io::reset}\\n\")\n"
+        "    for name in sins:\n"
         "        io::out($\"  {io::dim}·{io::reset} {io::yellow}{name}{io::reset}\\n\")\n"
         "\n"
-        "    match Maybe<i32>::some(endless.size):\n"
+        "    match Maybe<i32>::some(sins.size):\n"
         "        case some(n):\n"
-        "            io::out($\"\\n{io::green}{n}{io::reset} stories wait inside.\\n\")\n"
+        "            io::out($\"\\n{io::green}{n}{io::reset} names wait beyond the Gate.\\n\")\n"
         "        case none():\n"
         "    return 0\n";
     write_file(main_path, sample);
@@ -1118,7 +1703,7 @@ void ura_init(char *name) {
     char *readme = fmt(
         "# %s\n"
         "\n"
-        "A small door into the Dreaming — `Array`, `for`, `Maybe`, `$\"...\"`, `io::` colors.\n"
+        "A small transmutation — `Array`, `for`, `Maybe`, `$\"...\"`, `io::` colors.\n"
         "\n"
         "```\n"
         "ura install\n"
@@ -1128,17 +1713,20 @@ void ura_init(char *name) {
         strcmp2(name, ".") ? "ura" : name
     );
     write_file(fmt("%s/README.md", name), readme);
-    write_file(fmt("%s/.gitignore", name), "deps/\nmain\n*.ll\n*.o\n");
+    write_file(fmt("%s/.gitignore", name), "@/\nmain\ncheck\n*.ll\n*.o\n");
 
     char *cwd = getcwd2();
     if (chdir(name) != 0) {
         assert_error_at(NULL, 0, 0, fmt("can't enter '%s'", name), NULL);
         return;
     }
-    // lock only — ura install pulls ~/.ura/deps from this file
-    write_lock("cstd", "dep cstd 0.0.1 https://github.com/uranest/cstd");
+    //     ura.lock     dep core 0.0.1 ...
+    //     ura install  pulls ~/.ura/deps from this file
     write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
+    write_lock("test", "dep test 0.0.1 https://github.com/uranest/test");
     chdir(cwd);
+    if (flags & INIT_AGENT)
+        prepare_agent(name);
 
     char *folder = strcmp2(name, ".") ? "." : name;
     char *enter = "";
@@ -1146,19 +1734,23 @@ void ura_init(char *name) {
         enter = fmt("  cd %-26s enter the project\n", name);
     phelp(fmt(
         "project ready\n"
-        "  %s/                          main.ura + ura.lock\n"
+        "  %s/                          main.ura + tests/_.ura + ura.lock\n"
         "\n"
         "next\n"
         "%s"
-        "  ura install                   get packages, link ./deps/\n"
+        "  ura install                   get packages, link ./@/\n"
+        "  ura init --agent              add AI guides when an agent writes the code\n"
         "  ura main.ura                  makes ./main from main.ura\n"
+        "  ura tests                     compile tests/_.ura to ./check\n"
         "  ./main                        run it\n",
         folder,
         enter
     ));
 }
 
-// Split "core 0.0.1 <url> <commit>" into words[0..3]. Missing fields stay "".
+//     core 0.0.1 https://... abc
+//     words  [0]  [1]   [2]      [3]
+//     missing field              ""
 void lock_words(char *line, char *words[4]) {
     words[0] = words[1] = words[2] = words[3] = "";
     for (int k = 0; k < 4 && line[0]; k++) {
@@ -1170,16 +1762,33 @@ void lock_words(char *line, char *words[4]) {
     }
 }
 
-// The package commands:
-//
-//     ura install                         clone every package in ura.lock
-//     ura install core [url] [version]    clone it, add its line to ura.lock
-//     ura remove core                     drop its line (the folder stays,
-//                                         another project may use it)
+//     core/ura.lock     fetched, not copied onto the app lock
+//     parsed            this process already walked it
+void ura_install_deps(char *dir) {
+    ucgFile *lock = open_file(fmt("%s/ura.lock", dir));
+    if (lock == NULL || (lock->flags & FILE_PARSED))
+        return;
+    lock->flags |= FILE_PARSED;
+    char *at = lock->buff;
+    while (at[0]) {
+        int size = strcspn(at, "\n");
+        bool is_dep = size > 4 && strncmp2(at, "dep ", 4);
+        if (is_dep) {
+            char *words[4];
+            lock_words(fmt("%.*s", size - 4, at + 4), words);
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, false);
+        }
+        at += size;
+        if (at[0])
+            at++;
+    }
+}
+
+//     ura install                         every package in ura.lock
+//     ura install core [url] [version]    clone, add lock line
+//     ura remove core                     drop lock line, folder stays
 //     ura list                            print ura.lock
-//     ura update [core]                   for each line (or only core):
-//                                         fetch the tags, take the newest safe
-//                                         one, install it
+//     ura update [core]                   newest safe tag, install
 void ura_deps(char *cmd, char **args, int count) {
     char *name = NULL;
     char *url = NULL;
@@ -1189,20 +1798,30 @@ void ura_deps(char *cmd, char **args, int count) {
     if (count > 1) url = args[1];
     if (count > 2) version = args[2];
     // clang-format on
-    bool is_install = strcmp2(cmd, "install");
-    bool is_update = strcmp2(cmd, "update");
-    bool is_list = strcmp2(cmd, "list");
-    bool is_remove = strcmp2(cmd, "remove");
+    int flags = 0;
+    if (strcmp2(cmd, "install"))
+        flags |= DEP_INSTALL;
+    if (strcmp2(cmd, "update"))
+        flags |= DEP_UPDATE;
+    if (strcmp2(cmd, "list"))
+        flags |= DEP_LIST;
+    if (strcmp2(cmd, "remove"))
+        flags |= DEP_REMOVE;
 
-    // ura install  ->  every line of ura.lock in the current folder
-    if (is_install && name == NULL) {
+    //     ura install     every line of ura.lock here
+    if ((flags & DEP_INSTALL) && name == NULL) {
         if (access("ura.lock", F_OK) != 0) {
             assert_error_at(NULL, 0, 0, "no ura.lock here", "ura init   or   ura install core");
             return;
         }
         read_lock("ura.lock");
         if (ura.locks_count == 0) {
-            assert_error_at(NULL, 0, 0, "ura.lock is empty", "ura install core");
+            phelp(
+                "no packages\n"
+                "\n"
+                "next\n"
+                "  ura install core              add a package\n"
+            );
             return;
         }
         phelp("packages\n");
@@ -1210,28 +1829,46 @@ void ura_deps(char *cmd, char **args, int count) {
             char *line = ura.locks[i] + strlen("dep ");
             char *words[4];
             lock_words(line, words);
-            ura_install(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL);
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, true);
         }
         ura_link_project_deps(".");
-        phelp(
-            "\n"
-            "next\n"
-            "  ura main.ura                  makes ./main from main.ura\n"
-            "  ./main                        run it\n"
-        );
+        sync_agent_guide_here();
+        if (access("main.ura", F_OK) == 0)
+            phelp(
+                "\n"
+                "next\n"
+                "  ura main.ura                  makes ./main from main.ura\n"
+                "  ./main                        run it\n"
+            );
+        else if (access("backend/app.ura", F_OK) == 0)
+            phelp(
+                "\n"
+                "next\n"
+                "  ura backend/app.ura -o app    compile the server\n"
+                "  ./app                         listen on 8080\n"
+            );
+        else
+            phelp(fmt(
+                "\n"
+                "next\n"
+                "  use \"@/%s\"                    load this library\n",
+                folder_name(getcwd2())
+            ));
         return;
     }
-    if (is_remove && name == NULL) {
+    if ((flags & DEP_REMOVE) && name == NULL) {
         assert_error_at(NULL, 0, 0, "expected a name", "ura remove core");
         return;
     }
-    if (is_install) {
+    if (flags & DEP_INSTALL) {
         ura_install(name, url, version);
         ura_link_project_deps(".");
+        sync_agent_guide_here();
         return;
     }
-    if (is_remove) {
+    if (flags & DEP_REMOVE) {
         write_lock(name, NULL);
+        ura_unlink_project_dep(name);
         fprint(stdout, "removed %s\n", name);
         return;
     }
@@ -1239,7 +1876,7 @@ void ura_deps(char *cmd, char **args, int count) {
     read_lock("ura.lock");
     for (int i = 0; i < ura.locks_count; i++) {
         char *line = ura.locks[i] + strlen("dep ");
-        if (is_list) {
+        if (flags & DEP_LIST) {
             fprint(stdout, "%s\n", line);
             continue;
         }
@@ -1258,6 +1895,29 @@ void ura_deps(char *cmd, char **args, int count) {
         }
         ura_install(words[0], words[2], tag);
     }
+    if (flags & DEP_UPDATE) {
+        ura_link_project_deps(".");
+        sync_agent_guide_here();
+    }
+}
+
+//     hello/src/main.ura     use "@/core"
+//     hello/src/@/core/_.ura
+//     hello/@/core/_.ura     walk up until found
+char *ura_find_at(char *from, char *folder) {
+    char *dir = from;
+    while (true) {
+        char *path = fmt("%s/@/%s/_.ura", dir, folder);
+        if (access(path, F_OK) == 0)
+            return path;
+        path = fmt("%s/@/%s.ura", dir, folder);
+        if (access(path, F_OK) == 0)
+            return path;
+        char *up = dirname2(dir);
+        if (strcmp2(up, dir))
+            return NULL;
+        dir = up;
+    }
 }
 
 bool ura_use_path(char *name) {
@@ -1266,12 +1926,21 @@ bool ura_use_path(char *name) {
     int space = ura.space;
     int first = ura.tokens_count;
     char *path = fmt("%s/%s.ura", dirname2(prev->path), name);
+    if (access(path, F_OK) != 0)
+        path = fmt("%s/%s/_.ura", dirname2(prev->path), name);
     if (strncmp2(name, "@/", 2)) {
         char *folder = name + 2;
-        char *version = find_lock(name + 2);
-        if (version)
-            folder = fmt("%s@%s", name + 2, version);
-        path = fmt("%s/.ura/deps/%s/%s.ura", home2(), folder, name + 2);
+        char *local = ura_find_at(dirname2(prev->path), folder);
+        if (local)
+            path = local;
+        else {
+            char *version = find_lock(folder);
+            if (version)
+                folder = fmt("%s@%s", name + 2, version);
+            path = fmt("%s/.ura/deps/%s/_.ura", home2(), folder);
+            if (access(path, F_OK) != 0)
+                path = fmt("%s/.ura/deps/%s/%s.ura", home2(), folder, name + 2);
+        }
     }
     bool ok = ura_use_file(path);
     for (int i = first; i < ura.tokens_count; i++)
@@ -1282,12 +1951,9 @@ bool ura_use_path(char *name) {
     return ok;
 }
 
-// use "./math" is two tokens after the lexer. Paste math.ura in their place:
-//
 //     USE "./math"   fn add(): ...     ->     fn add(): ...
-//
-// A use inside the pasted file is pasted too. A missing file is an error
-// and the use line is dropped.
+//     use inside the pasted file       pasted too
+//     missing file                     error, use line dropped
 void ura_paste(void) {
     int i = 0;
     while (i < ura.tokens_count) {
@@ -1371,16 +2037,14 @@ bool expect(Type type, char *msg, char *fix) {
     return assert_error(at, msg, help);
 }
 
-// Before parsing, every word that names a struct or enum is marked as a
-// type, wherever it is (also above the struct). That is how the parser
-// tells these two apart:
-//
-//     p Point      a declaration: Point is a type
-//     p x          two names, an error
+//     p Point      Point is a type     declaration
+//     p x          two names           error
+//     mark runs before parse, even above the struct
 void find_types(void) {
     Token **tokens = ura.tokens;
     for (int i = 0; i + 1 < ura.tokens_count; i++) {
-        // soft: `type Name =` (not a hard keyword — cstd uses param name `type`)
+        //     type Name =     type is a word here
+        //     fn f(type i32)  param name type is still ok
         bool is_alias = tokens[i]->type == ID && strcmp2(tokens[i]->name, "type");
         is_alias = is_alias && i + 2 < ura.tokens_count && tokens[i + 2]->type == ASSIGN;
         bool is_decl = includes(tokens[i]->type, STRUCT, ENUM, SPEC, TYPE_ALIAS, NULL);
@@ -1391,28 +2055,29 @@ void find_types(void) {
         for (int j = 0; j < ura.tokens_count; j++) {
             bool is_name = tokens[j]->type == ID && strcmp2(tokens[j]->name, name);
             if (is_name)
-                tokens[j]->is_type = true;
+                tokens[j]->flags |= TOKEN_TYPE;
         }
     }
 }
 
-int find_type_at(void) {
-    int at = 0;
+int find_type_from(int start) {
+    int at = start;
     while (true) {
         bool cond0 = peek(at)->type == ID && peek(at + 1)->type == DOUBLE_DOTS;
         if (!cond0) break;
         at += 2;
     }
-    if (peek(at)->is_type)
+    if ((peek(at)->flags & TOKEN_TYPE))
         return at;
     return -1;
 }
 
-// Where a type must come (after a declared name, a param, a return type),
-// a name that is no type is taken as one: analyze then says
-// "unknown type 'Foo'" instead of "undeclared variable".
-//
+int find_type_at(void) {
+    return find_type_from(0);
+}
+
 //     x Foo          fn f(a Foo)          fn f() Foo:
+//     Foo unknown     "unknown type 'Foo'"
 Node *parse_decl_type(void) {
     Node *type = parse_type();
     Token *prev = ura.tokens[ura.exe_pos - 1];
@@ -1423,10 +2088,12 @@ Node *parse_decl_type(void) {
     return type;
 }
 
-// fn(i32, i32) i32 — children are param types, data_type is the result
+//     fn(i32, i32) i32
+//         children    i32, i32
+//         data_type   i32
 Node *parse_fn_type(Token *token) {
     token->type = FN_TYPE;
-    token->is_type = true;
+    token->flags |= TOKEN_TYPE;
     token->name = "fn";
     Node *node = new_node(token);
     next(); // (
@@ -1447,12 +2114,43 @@ Node *parse_fn_type(Token *token) {
 }
 
 Node *parse_type(void) {
-    // fn(i32) i32 as a type (not a fn declaration)
+    //     fn(i32) i32     type, not a fn declaration
     if (peek(0)->type == FN_DEC && peek(1)->type == LPARENT)
         return parse_fn_type(next());
-    // one & only: &i32. &&i32 and & &i32 are a ref to a ref.
-    bool is_and = peek(0)->type == AND && peek(1)->is_type;
-    bool is_one = peek(0)->type == REF && peek(1)->is_type;
+    //     {name String, age i32}     unnamed struct
+    if (peek(0)->type == LCBRACK)
+        return parse_unnamed_type();
+    //     (&Node)[]     array of refs
+    //     &Node[]       ref to Node[]
+    //     (a + b)       group, not a type     rewind
+    if (peek(0)->type == LPARENT) {
+        int at = ura.exe_pos;
+        next();
+        Node *type = parse_type();
+        bool closed = type && peek(0)->type == RPARENT;
+        if (!closed) {
+            ura.exe_pos = at;
+            return NULL;
+        }
+        next();
+        while (true) {
+            bool cond5 = peek(0)->type == LBRACK && peek(1)->type == RBRACK;
+            if (!cond5) break;
+            Node *array = new_type(ARRAY, 0, false);
+            array->token->s = next()->s;
+            array->token->e = next()->e;
+            array->data_type = type;
+            type = array;
+        }
+        return type;
+    }
+    //     &i32            ref
+    //     &&i32           ref to a ref
+    //     & &i32          ref to a ref
+    //     &cstd::pollfd   skip the module path, then the type
+    bool next_is_type = find_type_from(1) >= 0;
+    bool is_and = peek(0)->type == AND && next_is_type;
+    bool is_one = peek(0)->type == REF && next_is_type;
     bool is_two = peek(0)->type == REF && peek(1)->type == REF;
     bool is_error = is_and || is_two;
     if (is_error) {
@@ -1485,7 +2183,7 @@ Node *parse_type(void) {
         next();
     }
     next();
-    // a copy: the parser may step back over this name and read it again
+    //     peek name, maybe step back, read it again
     if (type->token->type == ID)
         type->token = copy_token(type->token, STRUCT);
     while (true) {
@@ -1515,35 +2213,18 @@ void parse_params(Node *node) {
     }
     if (peek(0)->type == VARIADIC) {
         Token *dots = next();
-        node->token->is_varg = true;
-        // f(..., a i32): the rest can't be named after the ...
+        node->token->flags |= TOKEN_VARG;
+        //     f(..., a i32)     rest can't be named after ...
         if (peek(0)->type != RPARENT) {
             char *msg = "'...' must be the last parameter";
             assert_error(dots, msg, "move it to the end");
             while (!includes(peek(0)->type, RPARENT, LAST, NULL))
                 next();
         }
+        bool is_fn = node->token->type == FN_DEC;
+        if (is_fn)
+            assert_error(dots, "a Ura fn packs extras with '...args'", "write proto for C '...'");
     }
-}
-
-Node *parse_macro_error(Node *node) {
-    Token *token = node->token;
-    Token *at = token;
-    char *msg = "@error reached";
-    char *help = NULL;
-    bool cond0 = peek(0)->type == STRING_VALUE && peek(0)->line == token->line;
-    if (cond0) {
-        at = next();
-        msg = at->string;
-    }
-    bool cond1 = peek(0)->type == STRING_VALUE && peek(0)->line == token->line;
-    if (cond1)
-        help = next()->string;
-    assert_error_at(token->file, token->s, at->e, msg, help);
-    token->type = INT;
-    token->num = "0";
-    token->bits = 32;
-    return node;
 }
 
 Node *parse_items(Node *node, Type close, char *msg, char *fix) {
@@ -1561,12 +2242,13 @@ Node *parse_items(Node *node, Type close, char *msg, char *fix) {
     return node;
 }
 
-// {x: 1, y: 2}  ->  STRUCT_VALUE
-//                     ├── ATTR x   left: 1
-//                     └── ATTR y   left: 2
+//     {x: 1, y: 2}  ->  STRUCT_VALUE
+//                         ├── ATTR x   left: 1
+//                         └── ATTR y   left: 2
 //
-// {x = 1, y = 2} is the same value.
-// No type here: the value takes the one its place wants (set_literal_type).
+//     {x = 1, y = 2}     same
+//     {name, age}        unpack, ATTR with no value
+//     no type here       set_literal_type fills it
 Node *parse_struct_value(Node *node) {
     node->token->type = STRUCT_VALUE;
     while (peek(0)->type == ID) {
@@ -1574,11 +2256,16 @@ Node *parse_struct_value(Node *node) {
         attr->token->type = ATTR;
         Token *sep = peek(0);
         bool is_sep = includes(sep->type, DOTS, ASSIGN, NULL);
-        if (!is_sep)
-            expect(DOTS, "expected ':' or '=' after the attribute name", ":");
-        if (is_sep)
-            next();
-        attr->left = parse_expr(0);
+        bool is_bare = includes(sep->type, COMA, RCBRACK, NULL);
+        if (!is_bare) {
+            if (!is_sep)
+                expect(DOTS, "expected ':' or '=' after the attribute name", ":");
+            if (is_sep)
+                next();
+            bool has_value = !includes(peek(0)->type, COMA, RCBRACK, LAST, NULL);
+            if (has_value)
+                attr->left = parse_expr(0);
+        }
         append(node->children, attr);
         if (peek(0)->type != COMA)
             break;
@@ -1588,16 +2275,125 @@ Node *parse_struct_value(Node *node) {
     return node;
 }
 
-// app.get("/x", req Req) Res: body
-// After the call's ')', a return type and ':' make a trailing handler:
-// the last DECLARE arg becomes its param; the fn value is the last arg.
+char *type_sig(Node *type) {
+    if (type == NULL)
+        return "?";
+    Token *token = type->token;
+    if (token->type == REF)
+        return fmt("&%s", type_sig(type->data_type));
+    if (token->type == ARRAY)
+        return fmt("%s[]", type_sig(type->data_type));
+    if (token->type == FN_TYPE) {
+        char *text = "fn(";
+        for (int i = 0; i < type->children_count; i++) {
+            if (i)
+                text = fmt("%s, ", text);
+            text = fmt("%s%s", text, type_sig(type->children[i]));
+        }
+        text = fmt("%s)", text);
+        if (type->data_type && type->data_type->token->type != VOID)
+            text = fmt("%s %s", text, type_sig(type->data_type));
+        return text;
+    }
+    if (token->name)
+        return token->name;
+    if (token->type == VOID)
+        return "void";
+    bool is_bool = token->type == INT && token->bits == 1 && (token->flags & TOKEN_UINT);
+    if (is_bool)
+        return "bool";
+    if (token->type == FLOAT)
+        return fmt("f%d", token->bits);
+    if (token->type == INT)
+        return fmt("%c%d", type_char(token), token->bits);
+    return fmt("%d", token->bits);
+}
+
+char *unnamed_sig(Node *decl) {
+    char *sig = "{";
+    for (int i = 0; i < decl->children_count; i++) {
+        Node *field = decl->children[i];
+        if (i)
+            sig = fmt("%s, ", sig);
+        sig = fmt("%s%s %s", sig, field->token->name, type_sig(field->data_type));
+    }
+    return fmt("%s}", sig);
+}
+
+//     {name String, age i32}     one type, unnamed0 unnamed1 ...
+Node *intern_unnamed(Node *decl) {
+    char *sig = unnamed_sig(decl);
+    int count = 0;
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *child = ura.tree->children[i];
+        bool is_struct = child->token->type == STRUCT;
+        bool is_same = is_struct && child->token->string && strcmp2(child->token->string, sig);
+        if (is_same)
+            return child;
+        bool is_unnamed = is_struct && child->token->name && strncmp(child->token->name, "unnamed", 7) == 0;
+        if (is_unnamed)
+            count++;
+    }
+    decl->token->name = fmt("unnamed%d", count);
+    decl->token->string = sig;
+    assert_attrs(decl);
+    append(ura.tree->children, decl);
+    return decl;
+}
+
+Node *parse_unnamed_type(void) {
+    Token *open = next();
+    Node *decl = new_node(copy_token(open, STRUCT));
+    while (peek(0)->type == ID) {
+        Token *name = next();
+        name->type = DECLARE;
+        Node *field = new_node(name);
+        field->data_type = parse_decl_type();
+        if (field->data_type == NULL)
+            assert_error(name, fmt("expected a type after '%s'", name->name), NULL);
+        append(decl->children, field);
+        if (peek(0)->type != COMA)
+            break;
+        next();
+    }
+    expect(RCBRACK, "expected '}' to close the unnamed struct type", "}");
+    Node *found = intern_unnamed(decl);
+    Node *type = new_node(copy_token(found->token, STRUCT));
+    type->token->flags |= TOKEN_TYPE;
+    type->declared = found;
+    while (true) {
+        bool is_array = peek(0)->type == LBRACK && peek(1)->type == RBRACK;
+        if (!is_array)
+            break;
+        Node *array = new_type(ARRAY, 0, false);
+        array->token->s = next()->s;
+        array->token->e = next()->e;
+        array->data_type = type;
+        type = array;
+    }
+    return type;
+}
+
+//     app.get("/x", req Req) Res: body
+//         last DECLARE     handler param
+//         fn value         last arg
+//
+//     bar()
+//     fn () i32:           next declaration, not a handler
 Node *parse_call(Node *node) {
     node->token->type = FN_CALL;
     next();
     parse_items(node, RPARENT, "expected ')' after the arguments", ")");
     int save = ura.exe_pos;
+    Token *close = ura.tokens[save - 1];
+    //     get(...) Res:     handler
+    //     get(...)
+    //     Res:              new declaration
+    bool same_line = peek(0)->line == close->line;
+    if (!same_line)
+        return node;
     Node *ret = parse_type();
-    bool is_handler = ret && peek(0)->type == DOTS;
+    bool is_handler = ret && peek(0)->type == DOTS && peek(0)->line == close->line;
     if (!is_handler) {
         ura.exe_pos = save;
         return node;
@@ -1640,7 +2436,7 @@ Node *parse_fn(Node *node) {
         expect(RPARENT, "expected ')' after the parameters", ")");
     }
     node->ret_type = parse_decl_type();
-    // "fn f() void:" is "fn f():": no return type is NULL everywhere
+    //     fn f() void:     same as fn f():     ret_type NULL
     Node *ret = node->ret_type;
     bool is_void = ret && ret->token->type == VOID;
     if (is_void)
@@ -1679,7 +2475,7 @@ Node *parse_operator(Node *node) {
     token->name = "operator";
     Token *symbol = peek(0);
     Type type = symbol->type;
-    // operator & is the bit and, like a & b in parse_expr
+    //     a & b     bit and, same as parse_expr
     if (type == REF)
         type = BAND;
     bool cond0 = type == ID && strcmp2(symbol->name, "clean");
@@ -1692,6 +2488,7 @@ Node *parse_operator(Node *node) {
     is_op = is_op || type == ASSIGN;
     is_op = is_op || type == FORMAT;
     bool is_index = type == LBRACK && peek(1)->type == RBRACK;
+    bool is_index_set = is_index && peek(2)->type == ASSIGN;
     is_op = is_op || is_index;
     if (!is_op) {
         char *fix = "write one, like: operator + (left &Vec, right &Vec) Vec:";
@@ -1700,6 +2497,8 @@ Node *parse_operator(Node *node) {
     }
     Token *last = next();
     if (is_index)
+        last = next();
+    if (is_index_set)
         last = next();
     char *buff = symbol->file->buff;
     char *dot = "";
@@ -1748,20 +2547,20 @@ Node *parse_enum(Node *node) {
         if (peek(0)->type == COMA)
             next();
     }
+    //     enum Flag:
+    //         fn has(bits i32) bool:     method under Flag
+    while (inside(token->space))
+        append(node->children, parse_expr(0));
     return node;
 }
 
-// One value that holds one of its cases, each case with its own data:
-//
 //     spec Shape:                      SPEC Shape
 //         circle(radius f32)    ->     ├── CASE circle   params: radius f32
 //         rect(w f32, h f32)           ├── CASE rect     params: w f32, h f32
 //         empty()                      └── CASE empty
 //
-// Every case is written like a fn, with () even when it holds nothing.
-//
-// The cases are numbered in order (0, 1, 2), like enum names: that number is
-// the tag a value keeps to say which case it holds.
+//     empty()     () even with no data
+//     tag         0, 1, 2  like enum names
 Node *parse_spec(Node *node) {
     Token *token = node->token;
     if (peek(0)->type == ID)
@@ -1785,7 +2584,7 @@ Node *parse_spec(Node *node) {
     return node;
 }
 
-// type Opt = Maybe<i32>  — transparent name for another type
+//     type Opt = Maybe<i32>     Opt is Maybe<i32>
 Node *parse_type_alias(Node *node) {
     Token *token = node->token;
     if (peek(0)->type == ID)
@@ -1838,29 +2637,34 @@ void drop_overridden(Node *node) {
         drop_overridden(node->children[i]);
 }
 
-// Each method gets a hidden first param, self. A pub fn gets none:
-// it is called as Point::name().
-//
 //     struct Point:                       fn move(self &Point, dx i32)
 //         fn move(dx i32): ...      ->
+//     pub fn new()                        no self, Point::new()
 void add_self(Node *node) {
     bool is_struct = node->token->type == STRUCT;
-    if (is_struct) {
+    bool is_enum = node->token->type == ENUM;
+    if (is_struct || is_enum) {
         for (int i = 0; i < node->children_count; i++) {
             Node *method = node->children[i];
             bool is_fn = method->token->type == FN_DEC;
             bool is_op = is_fn && is_operator(method->token);
-            bool is_pub = is_fn && method->token->is_pub;
+            bool is_pub = is_fn && (method->token->flags & TOKEN_PUB);
             bool skip = !is_fn || is_op || is_pub;
             if (skip)
                 continue;
             Token *name = copy_token(method->token, PARAM);
             name->name = "self";
+            //     Flag     parse as STRUCT, analyze_type turns ENUM
             Node *type = new_type(STRUCT, 0, false);
             type->token->name = node->token->name;
             Node *self = new_node(name);
-            self->data_type = new_type(REF, 0, false);
-            self->data_type->data_type = type;
+            //     Flag::TOKEN_TYPE.has(bits)     self is the number
+            if (is_enum)
+                self->data_type = type;
+            if (is_struct) {
+                self->data_type = new_type(REF, 0, false);
+                self->data_type->data_type = type;
+            }
             append(method->params, self);
             for (int j = method->params_count - 1; j > 0; j--)
                 method->params[j] = method->params[j - 1];
@@ -1871,7 +2675,7 @@ void add_self(Node *node) {
         add_self(node->children[i]);
 }
 
-// p.move(1) -> move(&p, 1). The receiver goes first, as self.
+//     p.move(1)     ->  move(&p, 1)
 Node *add_receiver(Node *node) {
     if (node == NULL)
         return NULL;
@@ -1879,10 +2683,10 @@ Node *add_receiver(Node *node) {
     bool is_call = is_dot && node->right && node->right->token->type == FN_CALL;
     if (is_call) {
         Node *call = node->right;
-        call->token->is_method = true;
+        call->token->flags |= TOKEN_METHOD;
         Node *receiver = new_node(copy_token(node->token, ADDR));
         receiver->left = add_receiver(node->left);
-        receiver->token->is_method = true;
+        receiver->token->flags |= TOKEN_METHOD;
         append(call->children, receiver);
         for (int i = call->children_count - 1; i > 0; i--)
             call->children[i] = call->children[i - 1];
@@ -1899,19 +2703,17 @@ Node *add_receiver(Node *node) {
     return node;
 }
 
-// if, elif, else, while, case and default share this. Two shapes:
+//     if x > 1: y = 2              body is the rest of the line
 //
-//     if x > 1: y = 2              inline: the body is the rest of the line
-//
-//     if x > 1:                    block: the body is every line indented
-//         y = 2                    deeper than the if
-//     elif x < 0:                  elif / else hang on node->next, so the
-//         y = 3                    chain is  if -> elif -> else
+//     if x > 1:                    body is the deeper lines
+//         y = 2
+//     elif x < 0:
+//         y = 3                    if -> elif -> else   (node->next)
 Node *parse_branch(Node *node) {
     Token *token = node->token;
     bool is_case = token->type == CASE;
     bool has_cond = !includes(token->type, ELSE, DEFAULT, CASE, NULL);
-    // if: with nothing between the word and the ':'
+    //     if:     body is the deeper lines
     bool is_empty = has_cond && peek(0)->type == DOTS;
     if (is_empty) {
         char *word = fmt("%.*s", token->e - token->s, token->file->buff + token->s);
@@ -1937,7 +2739,7 @@ Node *parse_branch(Node *node) {
     Token *dots = ura.tokens[ura.exe_pos - 1];
     while (true) {
         bool cond2 = peek(0)->line == dots->line;
-        bool cond3 = !includes(peek(0)->type, ELIF, ELSE, NULL);
+        bool cond3 = !includes(peek(0)->type, ELIF, ELSE, CASE, DEFAULT, NULL);
         bool cond4 = !cond2 || !cond3;
         if (cond4)
             break;
@@ -1958,8 +2760,7 @@ Node *parse_branch(Node *node) {
     return node;
 }
 
-// i32 x = 1: the type goes after the name. It is read as x i32 = 1, so
-// the lines after it see x, and the error says how to write it.
+//     i32 x = 1     read as  x i32 = 1     error shows the right order
 Node *parse_type_first(void) {
     int at = ura.exe_pos;
     ura.exe_pos--;
@@ -1984,19 +2785,19 @@ Node *parse_type_first(void) {
     return declare;
 }
 
-// One value: a number, a name, a call, a declaration, an if, a struct, ...
-// The operators between values are parse_expr's job.
+//     1   x   add()   x i32 = 1   if ...   {x: 1}
+//     + * ==          parse_expr
 Node *parse_prime(void) {
     Token *token = next();
     Node *node = new_node(token);
-    // soft keyword: type Name = T  (param names may still be called `type`)
+    //     type Name = T     param may still be named type
     bool is_alias = token->type == ID && strcmp2(token->name, "type");
     is_alias = is_alias && peek(0)->type == ID && peek(1)->type == ASSIGN;
     if (is_alias) {
         token->type = TYPE_ALIAS;
         return parse_type_alias(node);
     }
-    if (token->is_type) {
+    if ((token->flags & TOKEN_TYPE)) {
         Node *declare = parse_type_first();
         if (declare)
             return declare;
@@ -2007,13 +2808,20 @@ Node *parse_prime(void) {
     case FN_DEC: case PROTO: return parse_fn(node);
     case OPERATOR: return parse_operator(node);
     case PUB: {
-        if (peek(0)->type != FN_DEC) {
-            char *fix = "write it like: pub fn name():";
-            assert_error(token, "expected 'fn' after 'pub'", fix);
+        //     pub fn new():      File::new()
+        //     pub mode i32 = 1   one value for the struct
+        node = parse_prime();
+        Node *decl = node;
+        if (node->token->type == ASSIGN)
+            decl = node->left;
+        bool is_fn = decl->token->type == FN_DEC;
+        bool is_var = decl->token->type == DECLARE;
+        if (!is_fn && !is_var) {
+            char *fix = "write it like: pub fn name():   or   pub name i32";
+            assert_error(token, "expected 'fn' or a variable after 'pub'", fix);
             return node;
         }
-        node = parse_prime();
-        node->token->is_pub = true;
+        decl->token->flags |= TOKEN_PUB;
         return node;
     }
     case STRUCT: return parse_struct(node);
@@ -2029,21 +2837,34 @@ Node *parse_prime(void) {
         break;
     }
     case IF: {
-        // an if in the middle of a line is a value:  x = if a: 1 else: 2
+        //     x = if a: 1 else: 2     if in the middle is a value
         Token *prev = ura.tokens[ura.exe_pos - 2];
-        node->token->is_value = prev->line == token->line && prev->type != DOTS;
+        bool sameFile = prev->file == token->file;
+        FLAG_PUT(node->token->flags, TOKEN_VALUE, sameFile && prev->line == token->line && prev->type != DOTS);
         return parse_branch(node);
     }
     case LOOP: case CASE: case DEFAULT: return parse_branch(node);
     case FOR: return parse_for(node);
     case MATCH: {
+        Token *prev = ura.tokens[ura.exe_pos - 2];
+        bool sameFile = prev->file == token->file;
+        FLAG_PUT(node->token->flags, TOKEN_VALUE, sameFile && prev->line == token->line && prev->type != DOTS);
         node->left = parse_expr(0);
         expect(DOTS, "expected ':' after the value to match", ":");
-        while (inside(token->space))
+        Token *dots = ura.tokens[ura.exe_pos - 1];
+        while (true) {
+            Token *head = peek(0);
+            bool indented = inside(token->space);
+            bool same = head->line == dots->line;
+            bool is_branch = includes(head->type, CASE, DEFAULT, NULL);
+            bool inline_case = same && is_branch;
+            bool cond0 = !indented && !inline_case;
+            if (cond0)
+                break;
             append(node->children, parse_expr(0));
+        }
         break;
     }
-    case MACRO_ERROR: return parse_macro_error(node);
     case SIZEOF: case TYPEOF: {
         char *word = "sizeof";
         if (token->type == TYPEOF)
@@ -2053,6 +2874,11 @@ Node *parse_prime(void) {
         if (node->right == NULL)
             node->left = parse_expr(0);
         expect(RPARENT, "expected ')' after the type or value", ")");
+        break;
+    }
+    case ASSERT: {
+        expect(LPARENT, "expected '(' after 'assert'", "(");
+        parse_items(node, RPARENT, "expected ')' after the arguments", ")");
         break;
     }
     case NOT: {
@@ -2073,17 +2899,19 @@ Node *parse_prime(void) {
         break;
     }
     case REF: {
-        // &c as i8[] is (&c) as i8[]: the & takes .x, [i] and calls, not as
+        //     &c.x          (&c).x
+        //     &c as i8[]    (&c) as i8[]
         token->type = ADDR;
         node->left = parse_expr(precedence[CAST]);
         break;
     }
     case ADD: return parse_expr(precedence[MUL]);
     case SUB: {
-        // -5 becomes one number, not neg(5): the size check of i32 needs it
-        // (2147483648 is too big for i32, -2147483648 is fine)
+        //     -5              one number
+        //     2147483648      too big for i32
+        //     -2147483648     ok
         Token *number = peek(0);
-        bool cond0 = number->type == INT && !number->is_type;
+        bool cond0 = number->type == INT && !(number->flags & TOKEN_TYPE);
         bool cond1 = cond0 && number->line == token->line;
         if (!cond1) {
             token->type = NEG;
@@ -2094,7 +2922,7 @@ Node *parse_prime(void) {
         Token *negative = copy_token(number, INT);
         negative->s = token->s;
         negative->bits = number->bits;
-        negative->is_uint = number->is_uint;
+        FLAG_PUT(negative->flags, TOKEN_UINT, (number->flags & TOKEN_UINT));
         negative->num = fmt("-%s", number->num);
         return new_node(negative);
     }
@@ -2109,7 +2937,7 @@ Node *parse_prime(void) {
         return group;
     }
     case ID: {
-        // ura::line/filename/function public; argc/argv only in core/os.ura
+        //     ura::line     ura::filename     ura::argc     public
         bool is_source = peek(0)->type == DOUBLE_DOTS && peek(1)->type == ID;
         bool cond2 = is_source && strcmp2(token->name, "ura");
         if (cond2) {
@@ -2120,16 +2948,8 @@ Node *parse_prime(void) {
                 if (strcmp2(sources[i].value, member->name))
                     kind = sources[i].token.type;
             }
-            bool is_args = kind == ARGC || kind == ARGV;
-            bool in_os = token->file && ends_with(token->file->path, "/core/os.ura");
-            if (is_args && !in_os) {
-                char *fix = "use os::argc or os::argv";
-                assert_error(member, fmt("'ura::%s' is private", member->name), fix);
-                token->num = "0";
-                token->bits = 32;
-                kind = INT;
-            } else if (kind == ERR) {
-                char *fix = "use ura::line, ura::filename or ura::function";
+            if (kind == ERR) {
+                char *fix = "use ura::line, ura::filename, ura::function, ura::argc or ura::argv";
                 assert_error(member, fmt("unknown 'ura::%s'", member->name), fix);
                 token->num = "0";
                 token->bits = 32;
@@ -2139,6 +2959,25 @@ Node *parse_prime(void) {
             return node;
         }
         bool is_call = peek(0)->type == LPARENT && peek(0)->line == token->line;
+        //     data (&Node)[]     type, not a call
+        int look = 0;
+        int depth = 0;
+        if (is_call) {
+            while (true) {
+                Type kind = peek(look)->type;
+                bool is_open = kind == LPARENT;
+                bool is_close = kind == RPARENT;
+                bool is_end = includes(kind, LAST, NULL);
+                if (is_open) depth += 1;
+                if (is_close) depth -= 1;
+                bool done = depth == 0 || is_end;
+                if (done) break;
+                look += 1;
+            }
+            bool after = peek(look)->type == RPARENT && peek(look + 1)->type == LBRACK;
+            if (after)
+                is_call = false;
+        }
         Type before = NONE;
         if (ura.exe_pos > 1)
             before = ura.tokens[ura.exe_pos - 2]->type;
@@ -2151,15 +2990,18 @@ Node *parse_prime(void) {
         }
         if (is_call)
             return parse_call(node);
-        // a name followed by a type is a declaration:  x i32,  p &Point
-        bool is_one = peek(0)->type == REF && peek(1)->is_type;
+        //     x i32     p &Point     declaration
+        bool next_is_type = find_type_from(1) >= 0;
+        bool is_one = peek(0)->type == REF && next_is_type;
         bool is_two = peek(0)->type == REF && peek(1)->type == REF;
-        bool is_and = peek(0)->type == AND && peek(1)->is_type;
+        bool is_and = peek(0)->type == AND && next_is_type;
         bool is_ref = is_one || is_two || is_and;
-        // fn(i32) i32 is a type here, not a nested fn declaration
+        //     fn(i32) i32     type here, not a nested fn
         bool is_fn_type = peek(0)->type == FN_DEC && peek(1)->type == LPARENT;
-        // a second name is a type too, known or not:  x Foo  ->  unknown type 'Foo'
-        bool is_type = find_type_at() >= 0 || peek(0)->type == ID || is_fn_type;
+        //     x Foo     unknown type 'Foo'
+        bool is_paren = peek(0)->type == LPARENT;
+        bool is_unnamed = peek(0)->type == LCBRACK;
+        bool is_type = find_type_at() >= 0 || peek(0)->type == ID || is_fn_type || is_paren || is_unnamed;
         bool cond3 = (is_type || is_ref) && peek(0)->line == token->line;
         if (cond3) {
             token->type = DECLARE;
@@ -2173,7 +3015,9 @@ Node *parse_prime(void) {
         break;
     }
     case ALLOCATOR: case RUN: {
-        // @heap a: / @run p: ... @end  (indent ignored; @end is the close)
+        //     @heap a:     @run p:
+        //     ...
+        //     @end          indent ignored, @end closes
         char *word = token->type == RUN ? "@run" : "@heap";
         node->left = parse_expr(0);
         expect(DOTS, fmt("expected ':' after %s", word), ":");
@@ -2199,21 +3043,16 @@ Node *parse_prime(void) {
     return node;
 }
 
-// Precedence climbing. Each op has a number (the precedence table), and a
-// loop only takes ops stronger than the one that called it:
-//
-//     1 + 2 * 3          + takes the right side, and inside it * is stronger:
-//                        1 + (2 * 3)
-//     1 * 2 + 3          * takes only 2, then + comes back up:
-//                        (1 * 2) + 3
-//
-// The postfix forms come through here too:  a[i]   x as i32   p.move(1)
+//     1 + 2 * 3      ->   1 + (2 * 3)
+//     1 * 2 + 3      ->   (1 * 2) + 3
+//     a[i]   x as i32   p.move(1)     postfix, same loop
 Node *parse_expr(int min_op) {
     Node *left = parse_prime();
     while (true) {
         Token *prev = ura.tokens[ura.exe_pos - 1];
         bool cond0 = peek(0)->type == REF && peek(0)->line == prev->line;
-        // & right after a value is the bit and:  a & b   (at the start it was &x)
+        //     a & b     bit and
+        //     &x        address
         if (cond0)
             peek(0)->type = BAND;
         if (precedence[peek(0)->type] <= min_op)
@@ -2240,29 +3079,53 @@ Node *parse_expr(int min_op) {
     return left;
 }
 
-// A global with a value inside a mod: the declaration stays in the mod,
-// the value is set at the start of main. The parse leaves the mod itself
-// in main as a mark; this pulls the values out once the file is a tree:
-//
 //     mod config:                 mod config:
 //         width i32 = 80    ->        width i32
 //                                 fn main(): config.width = 80 ...
+//
+//     struct: pub mode i32 = 384     one global, set at start of main
+void move_static_inits(Node *owner, Node *init) {
+    int count = 0;
+    for (int i = 0; i < owner->children_count; i++) {
+        Node *child = owner->children[i];
+        if (child->token->type == STRUCT)
+            move_static_inits(child, init);
+        bool is_static = child->token->type == ASSIGN && child->left;
+        is_static = is_static && child->left->token->type == DECLARE;
+        is_static = is_static && (child->left->token->flags & TOKEN_PUB);
+        if (is_static) {
+            append(init->children, child);
+            child = child->left;
+        } else {
+            bool is_pub = child->token->type == DECLARE && (child->token->flags & TOKEN_PUB);
+            if (is_pub)
+                append(init->cleans, child);
+        }
+        owner->children[count++] = child;
+    }
+    owner->children_count = count;
+}
+
 void move_inits(Node *module, Node *init) {
     int count = 0;
     for (int i = 0; i < module->children_count; i++) {
         Node *child = module->children[i];
         if (child->token->type == MODULE)
             move_inits(child, init);
-        // ASSIGN → main; its DECLARE is cleaned when normalize sees that
-        // ASSIGN. Putting it on init->cleans too would clean the global twice.
+        if (child->token->type == STRUCT)
+            move_static_inits(child, init);
+        //     ASSIGN in main     CLEAN once, not also on init->cleans
         if (child->token->type == ASSIGN) {
             append(init->children, child);
             child = child->left;
+            child->token->flags |= TOKEN_MOD;
             module->children[count++] = child;
             continue;
         }
-        if (child->token->type == DECLARE)
+        if (child->token->type == DECLARE) {
+            child->token->flags |= TOKEN_MOD;
             append(init->cleans, child);
+        }
         module->children[count++] = child;
     }
     module->children_count = count;
@@ -2287,6 +3150,16 @@ char *macro_text(Node *node) {
     if (cond1) {
 #if defined(__aarch64__) || defined(__arm64__)
         return "arm64";
+#elif defined(__riscv) && defined(__riscv_xlen) && __riscv_xlen == 64
+        return "riscv64";
+#elif defined(__i386__)
+        return "i686";
+#elif defined(__arm__)
+        return "arm";
+#elif defined(__ppc64__)
+        return "ppc64le";
+#elif defined(__s390x__)
+        return "s390x";
 #else
         return "x86_64";
 #endif
@@ -2294,7 +3167,7 @@ char *macro_text(Node *node) {
     return NULL;
 }
 
-// What @if can test, at compile time:
+//     @if
 //
 //     @if os == "linux"          os, arch
 //     @if has("SDL2")            is a C library there
@@ -2331,26 +3204,39 @@ bool macro_cond(Node *cond) {
     return assert_error(token, "@if checks os, arch and has(\"lib\")", fix);
 }
 
-// The token passes edit the token list with this:
-//
 //     tokens:   a b [c d e] f g          replace_tokens(2, 5, {x, y}, 2)
 //     after:    a b  x y    f g
 void replace_tokens(int at, int end, Token **items, int count) {
-    expand(Token *, tokens);
-    zero_init(tokens);
-    for (int i = 0; i < at; i++)
-        append(tokens, ura.tokens[i]);
+    int removed = end - at;
+    int next_count = ura.tokens_count - removed + count;
+    //     items points into ura.tokens     copy, then the list can move
+    bool overlap = count > 0 && items && ura.tokens;
+    if (overlap)
+        overlap = items < ura.tokens + ura.tokens_size && items + count > ura.tokens;
+    if (overlap) {
+        Token **copy = arena_alloc(count, sizeof(Token *));
+        memcpy(copy, items, count * sizeof(Token *));
+        items = copy;
+    }
+    if (ura.tokens_size == 0)
+        ura.tokens = arena_alloc((ura.tokens_size = 10), sizeof(Token *));
+    while (next_count + 2 >= ura.tokens_size) {
+        long size = ura.tokens_size * 2;
+        Token **tmp = arena_alloc(size, sizeof(Token *));
+        memcpy(tmp, ura.tokens, ura.tokens_count * sizeof(Token *));
+        ura.tokens = tmp;
+        ura.tokens_size = size;
+    }
+    int tail = ura.tokens_count - end;
+    bool moved = count != removed && tail > 0;
+    if (moved)
+        memmove(ura.tokens + at + count, ura.tokens + end, tail * sizeof(Token *));
     for (int i = 0; i < count; i++)
-        append(tokens, items[i]);
-    for (int i = end; i < ura.tokens_count; i++)
-        append(tokens, ura.tokens[i]);
-    ura.tokens = tokens;
-    ura.tokens_count = tokens_count;
-    ura.tokens_size = tokens_size;
+        ura.tokens[at + i] = items[i];
+    ura.tokens_count = next_count;
 }
 
-// Runs parse on each token of that type. parse removes or replaces it, so
-// we don't move on after a call: the next token is now at the same index.
+//     parse eats the token     next one sits at the same index
 void find_tokens(Type type, void (*parse)(int)) {
     int i = 0;
     while (i < ura.tokens_count) {
@@ -2362,7 +3248,11 @@ void find_tokens(Type type, void (*parse)(int)) {
     ura.exe_pos = 0;
 }
 
-// From body start `s`, stop at depth-0 @elif/@else/@end (or LAST).
+//     @if os == "linux":
+//         @if has("SDL2"):
+//         @end
+//     @else:          <- stop here, depth 0
+//     @end
 int region_body_end(int s) {
     Token **tokens = ura.tokens;
     int e = s;
@@ -2380,14 +3270,11 @@ int region_body_end(int s) {
     return e;
 }
 
-// @if picks one branch at compile time and throws the others away.
-// Chain ends at @end. Indent does not matter.
-//
 //     @if os == "linux":
 //     print("a")
 //     @else:
 //     print("b")
-//     @end
+//     @end                 one branch kept, indent ignored
 void parse_macro(int at) {
     Token **tokens = ura.tokens;
     int head_space = tokens[at]->space;
@@ -2420,8 +3307,9 @@ void parse_macro(int at) {
         break;
     }
     int size = body_e - body_s;
-    // Body may be indented for looks; demote so it sits at @if's space
-    // (else a space-1 proto is eaten by the previous top-level struct).
+    //     @if ...
+    //         proto foo()      demote to @if space
+    //                          else the previous struct eats it
     if (size > 0) {
         int min_space = tokens[body_s]->space;
         for (int k = 1; k < size; k++) {
@@ -2454,28 +3342,34 @@ int find_dots(int at) {
     return at;
 }
 
-// Inheritance is done on tokens, before parsing. The parent body is
-// pasted into the child, so after this the child looks like it wrote
-// everything itself:
-//
 //     struct Animal:                  struct Dog:
 //         age i32                         age i32             <- from Animal
 //         fn grow(): ...          ->      fn grow(): ...      <- from Animal
 //     struct Dog from Animal:             fn bark(): ...
 //         fn bark(): ...
+//     struct Note from Orm::DTO:          parent is DTO
 //
-// In the copy the word Animal becomes Dog, so a method that took &Animal
-// now takes &Dog. Copied tokens are is_inherited, so a method the child
-// writes again wins (is_overridden). If Animal has parents of its own, they
-// are pasted into Animal first.
+//     &Animal in the copy     ->  &Dog
+//     child writes speak()    wins over inherited speak()
+//     Animal from X           X pasted into Animal first
 void parse_from(int at) {
     Token *child = ura.tokens[at - 1];
     int end = find_dots(at);
     expand(Token *, parents);
     zero_init(parents);
-    for (int i = at + 1; i < end; i++) {
-        if (ura.tokens[i]->type == ID)
-            append(parents, ura.tokens[i]);
+    int i = at + 1;
+    while (i < end) {
+        if (ura.tokens[i]->type != ID) {
+            i++;
+            continue;
+        }
+        Token *name = ura.tokens[i];
+        i++;
+        while (i + 1 < end && ura.tokens[i]->type == DOUBLE_DOTS && ura.tokens[i + 1]->type == ID) {
+            name = ura.tokens[i + 1];
+            i += 2;
+        }
+        append(parents, name);
     }
     replace_tokens(at, end, NULL, 0);
 
@@ -2486,7 +3380,7 @@ void parse_from(int at) {
         int head = find_struct(name);
         if (!assert_parent(parents[i], child, head))
             continue;
-        // the first parent is remembered: a Dog can go where &Animal is wanted
+        //     struct Dog from Animal:     Dog can go where &Animal is wanted
         if (i == 0)
             child_head->parent = name;
         if (ura.tokens[head + 2]->type == FROM) {
@@ -2503,30 +3397,26 @@ void parse_from(int at) {
                 break;
             Token *copy = copy_token(src, src->type);
             copy->space = src->space - space + child->space;
-            copy->is_inherited = true;
+            copy->flags |= TOKEN_INHERITED;
             bool is_name = src->type == ID && strcmp2(src->name, name);
             if (is_name)
                 copy->name = child->name;
             append(items, copy);
         }
-        // each parent goes after the one before it: Dog from A and B -> A, B, Dog
+        //     struct Dog from A and B:     paste A, then B, then Dog
         int body = find_dots(find_struct(child->name)) + 1 + taken;
         replace_tokens(body, body, items, items_count);
         taken += items_count;
     }
 }
 
-// Dog got speak() from Animal and also wrote its own:
-//
 //     struct Dog:
 //         fn speak(): ...      <- inherited, skipped
 //         fn bark(): ...
-//         fn speak(): ...      <- Dog's own, this one is used
-//
-// Inherited methods are pasted first, so the child's own one is always later.
+//         fn speak(): ...      <- Dog's own
 bool is_overridden(Node *scope, int at) {
     Node *method = scope->children[at];
-    bool cond0 = method->token->type != FN_DEC || !method->token->is_inherited;
+    bool cond0 = method->token->type != FN_DEC || !(method->token->flags & TOKEN_INHERITED);
     if (cond0)
         return false;
     for (int i = at + 1; i < scope->children_count; i++) {
@@ -2540,16 +3430,40 @@ bool is_overridden(Node *scope, int at) {
     return false;
 }
 
-// A template is cut out of the token list and kept aside, untouched:
+//     struct Text:              template_host -> struct Text
+//         template<T>:
+//             fn to() T:
 //
+//     template<T>:              host NULL
+//     fn f(): template<T>:      host NULL
+//     mod m: template<T>:       host NULL
+Token *template_host(int at) {
+    int space = ura.tokens[at]->space;
+    for (int i = at - 1; i >= 0; i--) {
+        Token *token = ura.tokens[i];
+        bool left = token->space < space;
+        if (!left)
+            continue;
+        if (token->type == STRUCT)
+            return token;
+        bool is_scope = includes(token->type, FN_DEC, PROTO, OPERATOR, MODULE, NULL);
+        is_scope = is_scope || includes(token->type, ENUM, SPEC, IF, MATCH, NULL);
+        is_scope = is_scope || includes(token->type, FOR, LOOP, ELSE, NULL);
+        if (is_scope)
+            return NULL;
+    }
+    return NULL;
+}
+
 //     template<T>:              ura.templates += { params: [T],
 //         struct Box: ...                          tokens: struct Box: ... }
 //
-// Nothing of it is parsed until a Box<i32> asks for a copy (new_instance).
+//     Box<i32>                  copy, then parse
 void parse_template(int at) {
     ura.exe_pos = at;
     Token *token = next();
     Node *template = new_node(token);
+    template->host = template_host(at);
     expect(LT, "expected '<' after 'template'", "<T>");
     while (!includes(peek(0)->type, GT, DOTS, LAST, NULL)) {
         Token *param = next();
@@ -2576,50 +3490,77 @@ void parse_template(int at) {
         append(template->children, new_node(curr));
     }
     append(ura.templates, template);
-    replace_tokens(at, ura.exe_pos, NULL, 0);
-}
-
-Node *find_template(char *name) {
-    for (int i = 0; i < ura.templates_count; i++) {
-        Node *template = ura.templates[i];
-        if (template->children_count == 0)
-            continue;
-        int space = template->children[0]->token->space;
+    if (template->children_count) {
+        int decl_space = template->children[0]->token->space;
         for (int j = 0; j + 1 < template->children_count; j++) {
             Token *head = template->children[j]->token;
             Token *declared = template->children[j + 1]->token;
             bool is_decl = includes(head->type, STRUCT, SPEC, FN_DEC, MODULE, NULL);
-            bool cond0 = is_decl && head->space == space && declared->type == ID;
-            bool cond1 = cond0 && strcmp2(declared->name, name);
-            if (cond1)
-                return template;
+            bool named = is_decl && head->space == decl_space && declared->type == ID;
+            if (!named)
+                continue;
+            append(ura.template_names, declared->name);
+            append(ura.template_nodes, template);
         }
+    }
+    replace_tokens(at, ura.exe_pos, NULL, 0);
+}
+
+Node *find_template(char *name) {
+    for (int i = 0; i < ura.template_names_count; i++) {
+        if (strcmp2(ura.template_names[i], name))
+            return ura.template_nodes[i];
     }
     return NULL;
 }
 
-// Box<i32> is made by copying the template tokens and swapping T:
-//
 //     template<T>:                       struct Box<i32>:
 //         struct Box:              ->        value i32
 //             value T                        fn get() i32: ...
 //             fn get() T: ...
 //
-// The copy goes at the end of the token list, so it is parsed like code the
-// user wrote. Inside the template, a bare Box means this Box, so it becomes
-// Box<i32> too.
+//     copy at end of tokens      parsed like user code
+//     template in a struct       plant_instances moves it back
+//     bare Box in the template   Box<i32>
 void new_instance(Node *template, Node *args, char *suffix) {
     expand(Token *, items);
     zero_init(items);
     int space = template->children[0]->token->space;
     for (int i = 0; i < template->children_count; i++) {
         Token *src = template->children[i]->token;
+        //     &T     T = &Node     pastes as &Node
+        bool is_amp = src->type == REF && i + 1 < template->children_count;
+        if (is_amp) {
+            Token *nxt = template->children[i + 1]->token;
+            int nk = -1;
+            for (int j = 0; ; j++) {
+                bool cond4 = nxt->type == ID && j < template->params_count;
+                if (!cond4) break;
+                if (strcmp2(template->params[j]->token->name, nxt->name))
+                    nk = j;
+            }
+            bool has_arg = nk >= 0 && args->children[nk]->children_count > 0;
+            bool arg_ref = has_arg && args->children[nk]->children[0]->token->type == REF;
+            if (arg_ref)
+                continue;
+        }
         int k = -1;
         for (int j = 0; ; j++) {
             bool cond0 = src->type == ID && j < template->params_count;
             if (!cond0) break;
             if (strcmp2(template->params[j]->token->name, src->name))
                 k = j;
+        }
+        //     T = &Node     T[]  ->  (&Node)[]
+        bool has_sub = k >= 0 && args->children[k]->children_count > 0;
+        bool sub_ref = has_sub && args->children[k]->children[0]->token->type == REF;
+        bool next_arr = i + 1 < template->children_count;
+        next_arr = next_arr && template->children[i + 1]->token->type == LBRACK;
+        bool wrap = sub_ref && next_arr;
+        if (wrap) {
+            Token *open = copy_token(src, LPARENT);
+            open->space = src->space - space;
+            append(items, open);
         }
         for (int j = 0; ; j++) {
             bool cond1 = k >= 0 && j < args->children[k]->children_count;
@@ -2629,6 +3570,11 @@ void new_instance(Node *template, Node *args, char *suffix) {
             copy->line = src->line;
             copy->space = src->space - space;
             append(items, copy);
+        }
+        if (wrap) {
+            Token *close = copy_token(src, RPARENT);
+            close->space = src->space - space;
+            append(items, close);
         }
         if (k >= 0)
             continue;
@@ -2648,16 +3594,14 @@ void new_instance(Node *template, Node *args, char *suffix) {
     replace_tokens(last, last, items, items_count);
 }
 
-// A use of a template:  Box<i32>  ->  one name token "Box<i32>"
+//     Box<i32>  ->  one name "Box<i32>"
 //
 //     x Box<Array<char>> = ...
-//            ^^^^^^^^^^^ the inner one is made first (recursion)
+//            ^^^^^^^^^^^ inner first
 //
-// Each call reads its '<' and expects its '>'. The tokenizer reads ">>"
-// as one shift, so that token is split into two '>' and each call takes one.
-//
-// The first time a name is seen, its copy is made (new_instance). The next
-// Box<i32> just becomes the same name.
+//     >>     split into > >     each call takes one
+//     first Box<i32>            new_instance
+//     next Box<i32>             same name
 void parse_instance(int at) {
     Token *name = ura.tokens[at];
     Node *template = find_template(name->name);
@@ -2713,8 +3657,7 @@ void parse_instance(int at) {
     Token *use = copy_token(name, ID);
     use->name = fmt("%s%s", name->name, suffix);
     use->e = ura.tokens[end - 1]->e;
-    // Heap<i32> builds Mem too: remember every top name, so Mem<i32> later
-    // does not copy the template again
+    //     Heap<i32>     also builds Mem<i32>     later Mem<i32> reuses it
     int space = template->children[0]->token->space;
     bool is_new = true;
     for (int j = 0; j + 1 < template->children_count; j++) {
@@ -2756,9 +3699,9 @@ void find_instances(void) {
         bool is_use = template && next && next->type == LT;
         if (is_use)
             parse_instance(i);
-        // Maybe::some: bare name is a path, instance comes from the place later
+        //     Maybe::some(5)     instance comes from the place later
         bool is_path = next && next->type == DOUBLE_DOTS;
-        // a Maybe = …: bare name as declare type, instance comes from the RHS
+        //     a Maybe = ...     instance comes from the right side
         Token *prev = NULL;
         if (i > 0)
             prev = ura.tokens[i - 1];
@@ -2773,27 +3716,237 @@ void find_instances(void) {
     ura.exe_pos = 0;
 }
 
-// First the token passes, each one rewrites the token list:
+bool hosted_instance(Node *template, char *name) {
+    bool has_body = template->host && template->children_count;
+    if (!has_body)
+        return false;
+    int space = template->children[0]->token->space;
+    for (int j = 0; j + 1 < template->children_count; j++) {
+        Token *head = template->children[j]->token;
+        Token *declared = template->children[j + 1]->token;
+        bool is_decl = includes(head->type, STRUCT, SPEC, FN_DEC, MODULE, NULL);
+        bool cond0 = is_decl && head->space == space && declared->type == ID;
+        if (!cond0)
+            continue;
+        int n = (int)strlen(declared->name);
+        bool same = strncmp(name, declared->name, n) == 0 && name[n] == '<';
+        if (same)
+            return true;
+    }
+    return false;
+}
+
+Token *instance_host(char *name) {
+    for (int i = 0; i < ura.templates_count; i++) {
+        Node *template = ura.templates[i];
+        if (hosted_instance(template, name))
+            return template->host;
+    }
+    return NULL;
+}
+
+char *decl_name(int at) {
+    Token *head = ura.tokens[at];
+    int name_at = at + 1;
+    Type kind = head->type;
+    bool is_pub = head->type == PUB && at + 2 < ura.tokens_count;
+    if (is_pub) {
+        kind = ura.tokens[at + 1]->type;
+        name_at = at + 2;
+    }
+    bool is_decl = includes(kind, STRUCT, SPEC, FN_DEC, PROTO, MODULE, NULL);
+    bool has_name = is_decl && name_at < ura.tokens_count;
+    has_name = has_name && ura.tokens[name_at]->type == ID;
+    if (!has_name)
+        return NULL;
+    return ura.tokens[name_at]->name;
+}
+
+int host_index(Token *host) {
+    for (int i = 0; i < ura.tokens_count; i++) {
+        if (ura.tokens[i] == host)
+            return i;
+    }
+    return -1;
+}
+
+int host_end(int at) {
+    Token *host = ura.tokens[at];
+    int end = find_dots(at) + 1;
+    while (end < ura.tokens_count) {
+        Token *token = ura.tokens[end];
+        bool done = token->type == LAST || token->space <= host->space;
+        if (done)
+            break;
+        end++;
+    }
+    return end;
+}
+
+int instance_end(int start) {
+    Token *head = ura.tokens[start];
+    int end = start + 1;
+    bool seen_body = false;
+    while (end < ura.tokens_count) {
+        Token *token = ura.tokens[end];
+        bool is_last = token->type == LAST;
+        if (is_last)
+            break;
+        bool deeper = token->space > head->space;
+        if (deeper) {
+            seen_body = true;
+            end++;
+            continue;
+        }
+        bool next_decl = seen_body || decl_name(end) || token->type == OPERATOR;
+        if (next_decl)
+            break;
+        end++;
+    }
+    return end;
+}
+
+//     struct Text:                 struct Text:
+//         size i32          ->         size i32
+//     fn to<i32>() i32: ...            fn to<i32>() i32: ...
 //
+//     add_self     to<i32> gets self
+void plant_instances(void) {
+    int i = 0;
+    while (i < ura.tokens_count) {
+        Token *token = ura.tokens[i];
+        char *name = NULL;
+        bool top = token->space == 0;
+        if (top)
+            name = decl_name(i);
+        Token *host = NULL;
+        if (name)
+            host = instance_host(name);
+        if (host == NULL) {
+            i++;
+            continue;
+        }
+        int start = i;
+        int end = instance_end(start);
+        int count = end - start;
+        Token **items = arena_alloc(count, sizeof(Token *));
+        int add = host->space + 1;
+        for (int k = 0; k < count; k++) {
+            items[k] = ura.tokens[start + k];
+            items[k]->space += add;
+        }
+        int at = host_index(host);
+        replace_tokens(start, end, NULL, 0);
+        bool found = at >= 0;
+        if (found) {
+            int insert = host_end(at);
+            replace_tokens(insert, insert, items, count);
+        }
+        i = 0;
+    }
+    ura.exe_pos = 0;
+}
+
 //     @if        keep one branch             parse_macro
 //     template   cut out, kept aside         parse_template
 //     Box<i32>   copy of the template        find_instances
+//     methods    put copies back in struct   plant_instances
 //     names      mark struct / enum names    find_types
 //     from       paste the parent body       parse_from
 //
-// Then the parse. The top of the file is split in two:
-//
-//     struct, fn, enum, mod, declarations   ->  ura.tree
-//     any other line (code)                 ->  the start of main
-//
-// A file without main gets one made from its top-level code (a script).
+//     struct, fn, enum, mod, decls   ->  ura.tree
+//     other lines                    ->  start of main
+//     no main                        script: top-level code is main
+Token *owner_fn(int at) {
+    for (int i = at; i >= 0; i--) {
+        Type kind = ura.tokens[i]->type;
+        bool is_fn = includes(kind, FN_DEC, PROTO, OPERATOR, NULL);
+        if (is_fn)
+            return ura.tokens[i];
+    }
+    return NULL;
+}
+
+void inject_any_struct(void) {
+    int last_at = ura.tokens_count;
+    for (int i = 0; i < ura.tokens_count; i++) {
+        if (ura.tokens[i]->type == LAST)
+            last_at = i;
+    }
+    Token *last = NULL;
+    bool has_last = last_at < ura.tokens_count;
+    if (has_last)
+        last = ura.tokens[last_at];
+    ucgFile *prev = ura.file;
+    int line = ura.line;
+    int space = ura.space;
+    ucgFile *file = arena_alloc(1, sizeof(ucgFile));
+    file->path = "<any>";
+    file->buff = "struct Any:\n    type String\n    size u64\n    data i8[]\n";
+    file->len = strlen(file->buff);
+    append(ucg.files, file);
+    ura.file = file;
+    ura.line = 1;
+    ura.space = 0;
+    int first = ura.tokens_count;
+    tokenize_range(0, file->len);
+    int added = ura.tokens_count - first;
+    Token **items = arena_alloc(added, sizeof(Token *));
+    for (int i = 0; i < added; i++)
+        items[i] = ura.tokens[first + i];
+    ura.tokens_count = first;
+    if (has_last)
+        ura.tokens_count = last_at;
+    replace_tokens(has_last ? last_at : 0, has_last ? last_at : 0, items, added);
+    if (has_last)
+        append(ura.tokens, last);
+    ura.file = prev;
+    ura.line = line;
+    ura.space = space;
+}
+
+void inject_any(void) {
+    bool need = false;
+    for (int i = 0; i < ura.tokens_count; i++) {
+        bool is_dots = ura.tokens[i]->type == VARIADIC;
+        bool has_name = is_dots && i + 1 < ura.tokens_count && ura.tokens[i + 1]->type == ID;
+        if (!has_name)
+            continue;
+        Token *fn = owner_fn(i);
+        bool is_proto = fn && fn->type == PROTO;
+        if (is_proto) {
+            assert_error(ura.tokens[i], "a proto keeps C '...'", "drop the pack name");
+            continue;
+        }
+        bool is_fn = fn && includes(fn->type, FN_DEC, OPERATOR, NULL);
+        if (!is_fn)
+            continue;
+        fn->flags |= TOKEN_PACK;
+        need = true;
+        Token *name = ura.tokens[i + 1];
+        Token *array = copy_token(name, ID);
+        array->name = "Array";
+        Token *lt = copy_token(name, LT);
+        Token *any = copy_token(name, ID);
+        any->name = "Any";
+        Token *gt = copy_token(name, GT);
+        Token *items[] = { name, array, lt, any, gt };
+        replace_tokens(i, i + 2, items, 5);
+        i += 4;
+    }
+    if (need)
+        inject_any_struct();
+}
+
 void ura_parse(void) {
     Token *root = new_token(SCOPE, 0, 0);
     root->name = "ura-scope";
     ura.tree = new_node(root);
     find_tokens(MACRO_IF, parse_macro);
     find_tokens(TEMPLATE, parse_template);
+    inject_any();
     find_instances();
+    plant_instances();
     find_types();
     find_tokens(FROM, parse_from);
     Token *main_token = copy_token(NULL, FN_DEC);
@@ -2830,7 +3983,8 @@ void ura_parse(void) {
         }
     }
 
-    // A mod sitting in init is a mark of where its values go.
+    //     mod config: width i32 = 80
+    //     init holds the mod, then the ASSIGN to config.width
     Node **marks = init->children;
     long mark_count = init->children_count;
     zero_init(init->children);
@@ -2841,12 +3995,17 @@ void ura_parse(void) {
         if (!is_mod)
             append(init->children, marks[i]);
     }
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *child = ura.tree->children[i];
+        if (child->token->type == STRUCT)
+            move_static_inits(child, init);
+    }
 
     Node *entry = find_child(ura.tree, FN_DEC, "main");
-    ura.main_found = entry != NULL;
+    FLAG_PUT(ura.flags, URA_MAIN, entry != NULL);
     bool has_return = tops_count > 0;
     bool is_clean = ucg.errors_count == 0;
-    bool is_error = ura.main_found && has_return && is_clean;
+    bool is_error = (ura.flags & URA_MAIN) && has_return && is_clean;
     if (is_error) {
         char *fix = "top-level code returns only in a file without main";
         for (int i = 0; i < tops_count; i++)
@@ -2859,7 +4018,8 @@ void ura_parse(void) {
     }
     if (entry == NULL)
         return;
-    // the top-level code runs first, then the body of main
+    //     width i32 = 80          first
+    //     fn main(): print(width) second
     for (int i = 0; i < entry->children_count; i++)
         append(init->children, entry->children[i]);
     for (int i = 0; i < init->cleans_count; i++)
@@ -2873,13 +4033,25 @@ void ura_parse(void) {
 Node *new_type(Type type, int bits, bool is_uint) {
     Token *token = copy_token(NULL, type);
     token->bits = bits;
-    token->is_type = true;
-    token->is_uint = is_uint;
+    token->flags |= TOKEN_TYPE;
+    FLAG_PUT(token->flags, TOKEN_UINT, is_uint);
     return new_node(token);
 }
 
 Node *bool_type(void) {
     return new_type(INT, 1, true);
+}
+
+bool is_any(Node *type) {
+    bool is_struct = type && type->token->type == STRUCT && type->token->name;
+    return is_struct && strcmp2(type->token->name, "Any");
+}
+
+Node *any_type(void) {
+    Node *type = new_type(STRUCT, 0, false);
+    type->token->name = "Any";
+    type->declared = find_named(STRUCT, "Any");
+    return type;
 }
 
 bool same_type(Node *left, Node *right) {
@@ -2911,15 +4083,15 @@ bool same_type(Node *left, Node *right) {
     }
     bool is_same = first->type == second->type;
     bool is_bits = first->bits == second->bits;
-    bool is_sign = first->is_uint == second->is_uint;
+    bool is_sign = (first->flags & TOKEN_UINT) == (second->flags & TOKEN_UINT);
     return is_same && is_bits && is_sign;
 }
 
-// Type of a fn/proto when used as a value: fn(i32) i32
+//     fn square(n i32) i32:     fn_type_of  ->  fn(i32) i32
 Node *fn_type_of(Node *fn) {
     Node *type = new_type(FN_TYPE, 0, false);
     type->token->name = "fn";
-    type->token->is_type = true;
+    type->token->flags |= TOKEN_TYPE;
     type->data_type = fn->ret_type;
     if (type->data_type == NULL)
         type->data_type = new_type(VOID, 0, false);
@@ -2960,25 +4132,19 @@ Node *find_scope(Type type) {
     return NULL;
 }
 
-// A local function can use the variables of the function around it:
-//
 //     fn main() i32:
 //         count i32 = 0
 //         fn bump():
-//             count += 1        <- count lives in main, not in bump
+//             count += 1
 //
-// bump can't reach into main's stack by itself. So when a name belongs to
-// an outer function, we save the pair (bump, count) in ura.captures.
-// Normalize turns it into a hidden &count param on bump, and every call
-// bump() becomes bump(&count).
-//
-// With functions in between, each one saves the pair too, because the
-// pointer has to be passed down through all of them:
+//     ura.captures     (bump, count)
+//     normalize        bump(&count)     bump() -> bump(&count)
 //
 //     main --&count--> outer --&count--> bump
 Node *capture(int at, Node *found) {
-    // globals are seen from everywhere, nothing to pass
-    bool is_global = ura.scopes[at]->token->type == MODULE;
+    //     width i32 = 80     globals, nothing to pass
+    Type home = ura.scopes[at]->token->type;
+    bool is_global = home == MODULE || home == STRUCT;
     if (is_global)
         return found;
     for (int i = ura.scopes_count - 1; i > at; i--) {
@@ -3000,7 +4166,7 @@ Node *capture(int at, Node *found) {
     return found;
 }
 
-// the outer variables fn uses, in the order we found them
+//     outer vars, in find order
 int capture_from(Node **list, Node *fn) {
     int count = 0;
     for (int i = 0; i < ura.captures_count; i++) {
@@ -3010,21 +4176,16 @@ int capture_from(Node **list, Node *fn) {
     return count;
 }
 
-// A declaration below the use is skipped: the name means an outer one.
-//
 //     x i32 = 1
 //     if a > 0:
-//         io::out($"{x}")       the outer x
-//         x i32 = 2             the inner x starts here
+//         io::out($"{x}")       outer x
+//         x i32 = 2             inner x starts here
 //
-// With no outer one, the one below is given back, and assert_name says
-// "used before its declaration".
+//     no outer x     use before declare     assert_name
 Node *find_declare(char *name) {
     Node *below = NULL;
     for (int i = ura.scopes_count - 1; i >= 0; i--) {
         Node *scope = ura.scopes[i];
-        if (scope->token->type == STRUCT)
-            continue;
         if (scope->token->type == FN_DEC) {
             for (int j = 0; j < scope->params_count; j++) {
                 Node *param = scope->params[j];
@@ -3037,7 +4198,9 @@ Node *find_declare(char *name) {
             if (child->token->type == ASSIGN)
                 child = child->left;
             bool is_same = child->token->type == DECLARE;
-            bool cond0 = is_same && strcmp2(child->token->name, name);
+            //     struct: pub x     visible by name     x     not
+            bool is_static = scope->token->type != STRUCT || (child->token->flags & TOKEN_PUB);
+            bool cond0 = is_same && is_static && strcmp2(child->token->name, name);
             bool cond1 = cond0 && child->value_type == NULL;
             if (cond1) {
                 if (below == NULL)
@@ -3088,11 +4251,9 @@ bool is_parent(Node *type, Node *found) {
     return owner != NULL;
 }
 
-// Can a child go where its parent is wanted?
-//
 //     fn feed(a &Animal)
-//     feed(&dog)       yes, a &Dog is a &Animal (the first parent only)
-//     feed(dog)        only when takes_value: operators take their args so
+//     feed(&dog)       ok, first parent only
+//     feed(dog)        ok when takes_value (operators)
 bool fits_child(Node *type, Node *found, bool takes_value) {
     bool is_none = type == NULL || found == NULL;
     bool cond0 = is_none || type->token->type != REF;
@@ -3105,20 +4266,22 @@ bool fits_child(Node *type, Node *found, bool takes_value) {
     return is_fit && is_parent(type->data_type, found);
 }
 
-// Do these args fit the params of fn? Each arg can fit in 4 ways:
+//     f(5)          literal fits     5 into i64
+//     f(a)          same type
+//     f(&dog)       &Dog where &Animal
+//     f(small)      i8 into i32
 //
-//     f(5)          a literal that fits the param type  (5 into an i64)
-//     f(a)          the same type
-//     f(&dog)       a child where &Parent is wanted
-//     f(small)      an int that widens with no loss      (i8 into an i32)
-//
-// An operator takes plain values where it wants &: a + b calls +(&a, &b).
+//     a + b         +(&a, &b)
 bool fits_types(Node *fn, Node **args, int count, bool is_op) {
     int expected = fn->params_count;
-    bool cond0 = fn->token->is_varg && count >= expected;
-    bool ok = is_op || cond0 || expected == count;
+    int fixed = expected;
+    if ((fn->token->flags & TOKEN_PACK) && fixed > 0)
+        fixed -= 1;
+    bool cond0 = (fn->token->flags & TOKEN_VARG) && count >= expected;
+    bool is_pack = (fn->token->flags & TOKEN_PACK) && count >= fixed;
+    bool ok = is_op || cond0 || is_pack || expected == count;
     for (int j = 0; ; j++) {
-        bool cond1 = ok && j < expected && j < count;
+        bool cond1 = ok && j < fixed && j < count;
         if (!cond1) break;
         Node *found = args[j]->value_type;
         Node *type = fn->params[j]->data_type;
@@ -3128,17 +4291,25 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op) {
         if (takes_ref)
             type = type->data_type;
         bool cond2 = fits_literal(args[j], type) || same_type(found, type);
-        ok = cond2 || is_child || can_widen(found, type);
+        //     T = &Node     name of that ref reads as Node, still fits &Node
+        bool is_name = args[j]->token->type == ID && args[j]->declared;
+        bool same_ref = is_ref && is_name && has_ref_type(args[j]);
+        same_ref = same_ref && same_type(args[j]->declared->value_type, type);
+        //     first()     returns &Node, also reads as Node
+        bool is_call = returns_ref(args[j]);
+        bool call_ref = is_ref && is_call && same_type(args[j]->declared->ret_type, type);
+        same_ref = same_ref || call_ref;
+        //     "hi"     i8[]     String param via operator =
+        bool is_text = !is_op && is_byte_array(found) && type && type->token->name;
+        is_text = is_text && strcmp2(type->token->name, "String");
+        ok = cond2 || same_ref || is_child || can_widen(found, type) || is_text;
     }
     return ok;
 }
 
-// Finds the fn a call means, from the inside scope out to the top:
-//
-// The spelling of an operator, the same string parse_operator stored:
-//
 //     +     operator+        in     operator.in
 //     []    operator[]       clean  operator.clean
+//     inner scope first, then out
 char *op_name(Type type) {
     char *word = NULL;
     if (type == BAND)
@@ -3163,13 +4334,13 @@ char *op_name(Type type) {
     return fmt("operator%s%s", dot, word);
 }
 
-//     find_fn(NULL, 0, "add", args, 2)       a call by name: add(1, 2)
-//     find_fn(NULL, ADD, NULL, args, 2)      an operator:    a + b  ->  "operator+"
-//     find_fn(point, 0, "make", ...)         only inside one struct / mod
+//     find_fn(NULL, 0, "add", args, 2)       add(1, 2)
+//     find_fn(NULL, ADD, NULL, args, 2)      a + b  ->  "operator+"
+//     find_fn(point, 0, "make", ...)         one struct / mod
 //
-// With overloads, the first one whose params fit wins. A named call that
-// fits none still returns the first fn with that name, so the error can
-// say what it wanted. For loops: operator in always takes 3 params.
+//     overloads     first whose params fit
+//     named, none fit     first with that name     error can show it
+//     operator in         3 params
 Node *find_fn(Node *scope, Type symbol, char *name, Node **args, int count) {
     bool is_op = name == NULL;
     if (is_op)
@@ -3217,7 +4388,7 @@ Node *find_fn(Node *scope, Type symbol, char *name, Node **args, int count) {
 Node *find_owner(Node *call) {
     Token *token = call->token;
     for (int i = ura.scopes_count - 1; ; i--) {
-        bool cond0 = i >= 0 && !token->is_method;
+        bool cond0 = i >= 0 && !(token->flags & TOKEN_METHOD);
         if (!cond0) break;
         Node *scope = ura.scopes[i];
         bool is_local = scope->token->type != STRUCT;
@@ -3227,11 +4398,16 @@ Node *find_owner(Node *call) {
         if (cond1)
             return scope;
     }
-    if (!token->is_method)
+    if (!(token->flags & TOKEN_METHOD))
         return ura.tree;
     if (!assert_receiver(call))
         return NULL;
-    return call->children[0]->value_type->data_type->declared;
+    Node *type = call->children[0]->value_type;
+    if (type && type->token->type == REF)
+        type = type->data_type;
+    if (type == NULL)
+        return NULL;
+    return type->declared;
 }
 
 Node *find_named(Type type, char *name) {
@@ -3273,7 +4449,11 @@ void analyze_type(Node *type) {
     }
     if (token->type != STRUCT)
         return;
-    // type Opt = Maybe<i32>: Opt is the target type
+    //     {x: 1, y: 2}     unnamed struct, declared already set
+    bool is_unnamed = type->declared && token->name && strncmp(token->name, "unnamed", 7) == 0;
+    if (is_unnamed)
+        return;
+    //     type Opt = Maybe<i32>     Opt is the target
     bool is_bare = type->children_count == 0 && token->name;
     Node *alias = NULL;
     if (is_bare)
@@ -3284,11 +4464,17 @@ void analyze_type(Node *type) {
         return;
     }
     type->declared = find_named(STRUCT, token->name);
-    // not a struct: maybe an enum or a spec of that name
+    //     Flag     not a struct, maybe enum or spec
     Node *named = NULL;
     bool cond0 = type->declared == NULL && type->children_count == 0;
     if (cond0)
         named = find_named(ENUM, token->name);
+    //     Status          core spec
+    //     Http::Status    nested enum
+    bool nested_enum = named && find_child(ura.tree, ENUM, token->name) == NULL;
+    nested_enum = nested_enum && find_child(ura.tree, SPEC, token->name);
+    if (nested_enum)
+        named = NULL;
     bool cond1 = cond0 && named == NULL;
     if (cond1)
         named = find_named(SPEC, token->name);
@@ -3307,10 +4493,30 @@ void analyze_type(Node *type) {
             module = find_child(module, MODULE, type->children[i]->token->name);
         }
         type->declared = NULL;
-        if (module)
-            type->declared = find_child(module, STRUCT, token->name);
+        Node *named = NULL;
+        if (module) {
+            named = find_child(module, STRUCT, token->name);
+            if (named == NULL)
+                named = find_child(module, ENUM, token->name);
+            if (named == NULL)
+                named = find_child(module, SPEC, token->name);
+            if (named == NULL)
+                named = find_child(module, TYPE_ALIAS, token->name);
+        }
+        if (named && named->token->type == TYPE_ALIAS && named->data_type) {
+            analyze_type(named->data_type);
+            type[0] = named->data_type[0];
+            return;
+        }
+        if (named) {
+            token->type = named->token->type;
+            if (token->type == ENUM)
+                token->bits = 32;
+            type->declared = named;
+            return;
+        }
     }
-    // a Maybe = Maybe<i32>::some(5): leave open, ASSIGN fills from the RHS
+    //     a Maybe = Maybe<i32>::some(5)     leave open, ASSIGN fills
     bool is_open = type->declared == NULL && token->name;
     is_open = is_open && strchr(token->name, '<') == NULL;
     is_open = is_open && find_template(token->name);
@@ -3334,11 +4540,14 @@ void analyze_scope(Node *node) {
         // clang-format off
         switch (child->token->type) {
         case DECLARE: {
-            child->token->index = count++;
+            //     pub mode i32 = 1     one global, not a field
+            if (!(child->token->flags & TOKEN_PUB))
+                child->token->index = count++;
             ura_analyze(child);
             break;
         }
-        case STRUCT: case MODULE: analyze_scope(child); break;
+        case STRUCT: case MODULE: case ENUM: analyze_scope(child); break;
+        case SPEC: ura_analyze(child); break;
         case FN_DEC: case PROTO: analyze_fn(child); break;
         default: break;
         }
@@ -3351,7 +4560,7 @@ bool fits_literal(Node *value, Node *type) {
     Node *found = value->value_type;
     Type kind = value->token->type;
     bool is_number = includes(kind, INT, FLOAT, NULL);
-    bool is_literal = is_number && !value->token->is_type;
+    bool is_literal = is_number && !(value->token->flags & TOKEN_TYPE);
     bool cond0 = !is_literal || !found || !type;
     if (cond0)
         return false;
@@ -3363,7 +4572,7 @@ bool fits_literal(Node *value, Node *type) {
     return is_float || is_same_bit;
 }
 
-// i8[] (and only that width): $"..." must not escape as this, it is freed
+//     $"..." as i8[]     freed at end of line, not returned
 bool is_byte_array(Node *type) {
     if (type == NULL || type->token->type != ARRAY)
         return false;
@@ -3371,7 +4580,7 @@ bool is_byte_array(Node *type) {
     return item && item->token->type == INT && item->token->bits == 8;
 }
 
-// a Maybe = …: declare type is a bare template name, still waiting for RHS
+//     a Maybe = ...     Maybe has no <i32> yet
 bool is_open_template(Node *type) {
     while (type && includes(type->token->type, REF, ARRAY, NULL))
         type = type->data_type;
@@ -3382,7 +4591,7 @@ bool is_open_template(Node *type) {
     return find_template(type->token->name) != NULL;
 }
 
-// a Maybe = Maybe<i32>::some(5)  ->  declare becomes Maybe<i32>
+//     a Maybe = Maybe<i32>::some(5)     declare becomes Maybe<i32>
 bool fill_template_decl(Node *decl, Node *got) {
     Node *leaf = decl->data_type;
     while (leaf && includes(leaf->token->type, REF, ARRAY, NULL))
@@ -3411,7 +4620,7 @@ bool fill_template_decl(Node *decl, Node *got) {
     return true;
 }
 
-// a Maybe<i32> = Maybe::some(5)  ->  rewrite Maybe to Maybe<i32> before analyze
+//     a Maybe<i32> = Maybe::some(5)     rewrite Maybe to Maybe<i32>
 void inject_instance(Node *expr, Node *want) {
     if (expr == NULL || want == NULL)
         return;
@@ -3442,13 +4651,68 @@ void inject_instance(Node *expr, Node *want) {
     id->token->name = want->token->name;
 }
 
+bool slot_owner(Node *fn, Node *type) {
+    bool has = fn && fn->params_count >= 3 && fn->params[0]->data_type;
+    if (!has)
+        return false;
+    Node *owner = fn->params[0]->data_type;
+    if (owner->token->type == REF)
+        owner = owner->data_type;
+    return same_type(owner, type);
+}
+
+Node *slot_index(Node *index, Node *want) {
+    bool is_enum = index->value_type && index->value_type->token->type == ENUM;
+    bool want_int = want && want->token->type == INT && want->token->bits == 32;
+    want_int = want_int && !(want->token->flags & TOKEN_UINT);
+    if (is_enum && want_int)
+        return new_cast(index, want);
+    set_literal_type(index, want);
+    index = widen(index, want);
+    return analyze_copy(index, want, false);
+}
+
+Node *find_slot_set(Node *type, Node **index, Node **value) {
+    for (int i = ura.scopes_count - 1; i >= -1; i--) {
+        Node *at = ura.tree;
+        if (i >= 0)
+            at = ura.scopes[i];
+        for (int j = 0; j < at->children_count; j++) {
+            Node *fn = at->children[j];
+            bool named = fn->token->type == FN_DEC && fn->token->name;
+            named = named && strcmp2(fn->token->name, "operator[]=");
+            if (!named || !slot_owner(fn, type))
+                continue;
+            Node *want_index = fn->params[1]->data_type;
+            Node *want_value = fn->params[2]->data_type;
+            if (want_index->token->type == REF)
+                want_index = want_index->data_type;
+            if (want_value->token->type == REF)
+                want_value = want_value->data_type;
+            Node *try_index = slot_index(*index, want_index);
+            Node *try_value = *value;
+            set_literal_type(try_value, want_value);
+            try_value = widen(try_value, want_value);
+            try_value = analyze_copy(try_value, want_value, false);
+            bool index_ok = try_index->value_type && same_type(try_index->value_type, want_index);
+            bool value_ok = try_value->value_type && same_type(try_value->value_type, want_value);
+            if (index_ok && value_ok) {
+                *index = try_index;
+                *value = try_value;
+                return fn;
+            }
+        }
+    }
+    return NULL;
+}
+
 void set_literal_type(Node *literal, Node *type) {
-    // p Point = if ok: {x: 1} else: {x: 2}
-    // nested: if a: if b: {x: 1} else: {x: 2} else: {x: 3}
-    // the inner if sits after ':', so the parser left is_value false
+    //     p Point = if ok: {x: 1} else: {x: 2}
+    //     if a: if b: {x: 1} else: {x: 2} else: {x: 3}
+    //     inner if after ':'     is_value still false
     bool is_if = literal->token->type == IF;
     if (is_if) {
-        literal->token->is_value = true;
+        literal->token->flags |= TOKEN_VALUE;
         for (Node *branch = literal; branch; branch = branch->next) {
             Node *value = branch_value(branch);
             if (value)
@@ -3457,7 +4721,64 @@ void set_literal_type(Node *literal, Node *type) {
         literal->value_type = type;
         return;
     }
+    bool is_match = literal->token->type == MATCH;
+    if (is_match) {
+        literal->token->flags |= TOKEN_VALUE;
+        for (int i = 0; i < literal->children_count; i++) {
+            Node *value = branch_value(literal->children[i]);
+            bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+            gone = gone || leaves(value);
+            if (value && !gone)
+                set_literal_type(value, type);
+        }
+        literal->value_type = type;
+        return;
+    }
     bool is_array = literal->token->type == ARRAY_VALUE;
+    //     [ [1] = 10 ]     operator []=     Array / Map
+    //     before raw T[] fill     else [1] = 10 is a value
+    bool is_slot = is_array && literal->children_count > 0;
+    bool any_slot = false;
+    bool all_slot = is_slot;
+    for (int i = 0; is_slot && i < literal->children_count; i++) {
+        Node *child = literal->children[i];
+        bool one = child->token->type == ASSIGN && child->left;
+        one = one && child->left->token->type == ARRAY_VALUE;
+        one = one && child->left->children_count == 1;
+        if (one)
+            any_slot = true;
+        else
+            all_slot = false;
+    }
+    bool want_struct = type && type->token->type == STRUCT && type->declared;
+    if (any_slot && !all_slot) {
+        assert_error(literal->token, "indexed and plain items can't mix in one literal", "[ [1] = 10 ]");
+        return;
+    }
+    if (all_slot && want_struct) {
+        bool ok = true;
+        Node *chosen = NULL;
+        for (int i = 0; i < literal->children_count; i++) {
+            Node *child = literal->children[i];
+            Node *fn = find_slot_set(type, &child->left->children[0], &child->right);
+            if (fn == NULL) {
+                char *msg = fmt("'%T' has no operator '[]=' for this index and value", type);
+                assert_error(child->token, msg, "operator []= (list &T, index i32, value V):");
+                ok = false;
+                break;
+            }
+            chosen = fn;
+        }
+        if (ok && chosen) {
+            literal->declared = chosen;
+            literal->value_type = type;
+        }
+        return;
+    }
+    if (all_slot) {
+        assert_error(literal->token, "indexed items need a type with operator '[]='", "[ [1] = 10 ]");
+        return;
+    }
     bool cond0 = is_array && type && type->token->type == ARRAY;
     if (cond0) {
         for (int i = 0; i < literal->children_count; i++)
@@ -3465,10 +4786,9 @@ void set_literal_type(Node *literal, Node *type) {
         literal->value_type = type;
         return;
     }
-    // nums Array<i32> = [10, 20, 30]
-    // [10, 20, 30] is an i32[], and an i32[] has no length to copy.
-    // A struct that has push(T) is filled one item at a time, so the
-    // buffer is the one push allocated (operator clean can free it).
+    //     nums Array<i32> = [10, 20, 30]
+    //     [10, 20, 30]     i32[], no length
+    //     push(T)          fill one by one     clean frees that buffer
     bool is_struct = is_array && type && type->token->type == STRUCT;
     bool has_decl = is_struct && type->declared;
     Node *push = NULL;
@@ -3484,6 +4804,8 @@ void set_literal_type(Node *literal, Node *type) {
         Node *child = literal->children[i];
         set_literal_type(child, item);
         child = widen(child, item);
+        //     ["NONE"]     i8[]     push wants String     same as a call arg
+        child = analyze_copy(child, item, false);
         literal->children[i] = child;
         bool has_type = child->value_type != NULL;
         fits = has_type && same_type(child->value_type, item);
@@ -3493,9 +4815,8 @@ void set_literal_type(Node *literal, Node *type) {
         literal->value_type = type;
         return;
     }
-    // p Point = {x: 1}: each attribute value takes its attribute's type.
-    // data_type keeps the type the place wanted, for the error when it is
-    // no struct (n i32 = {x: 1})
+    //     p Point = {x: 1}     x takes Point.x's type
+    //     n i32 = {x: 1}       data_type keeps i32 for the error
     bool is_value = literal->token->type == STRUCT_VALUE;
     if (is_value)
         literal->data_type = type;
@@ -3512,13 +4833,18 @@ void set_literal_type(Node *literal, Node *type) {
             Node *want = found->data_type;
             attr->declared = found;
             name->index = found->token->index;
+            if (attr->left == NULL) {
+                char *msg = fmt("'{%s}' unpacks only on the left of '='", name->name);
+                assert_error(name, msg, "write it like: {name, age} = value");
+                continue;
+            }
             attr->left = analyze_copy(attr->left, want, false);
             set_literal_type(attr->left, want);
             attr->left = widen(attr->left, want);
         }
         literal->value_type = type;
     }
-    // t f32 = 0.8 - 0.28: math made only of literals takes the type too
+    //     t f32 = 0.8 - 0.28     literals take f32 too
     bool is_math = includes(literal->token->type, ADD, SUB, MUL, DIV, MOD, NEG, NULL);
     bool cond3 = is_math && type && literal->left;
     if (cond3) {
@@ -3539,7 +4865,7 @@ bool can_widen(Node *from, Node *to) {
     bool is_int = from->token->type == INT && to->token->type == INT;
     bool is_bool = from->token->bits == 1;
     bool is_wider = !is_bool && to->token->bits > from->token->bits;
-    bool is_safe = from->token->is_uint == to->token->is_uint || from->token->is_uint;
+    bool is_safe = (from->token->flags & TOKEN_UINT) == (to->token->flags & TOKEN_UINT) || (from->token->flags & TOKEN_UINT);
     return is_int && is_wider && is_safe;
 }
 
@@ -3582,7 +4908,7 @@ bool analyze_operands(Node *node) {
         analyze_operator(node);
         return false;
     }
-    // 1 + 9000000000: when both are literals, the wider type wins
+    //     1 + 9000000000     both literals, wider type wins
     Node *ltype = node->left->value_type;
     Node *rtype = node->right->value_type;
     bool is_pair = fits_literal(node->left, rtype) && fits_literal(node->right, ltype);
@@ -3596,47 +4922,91 @@ bool analyze_operands(Node *node) {
     return true;
 }
 
-// The call is chosen, now each arg is made to look like its param:
-//
 //     fn f(p Point, n i64, a &Animal)
 //     f(q, 5, &dog)    ->    f(copy of q, 5 as i64, &dog as &Animal)
-//
-// The extra args of a ... fn get the C promotions (cast_vararg).
+Node *new_any(Node *value) {
+    Node *node = new_node(copy_token(value->token, ANY));
+    node->left = value;
+    node->value_type = any_type();
+    return node;
+}
+
+void pack_args(Node *node, int fixed) {
+    Node *list = new_node(copy_token(node->token, ARRAY_VALUE));
+    Node *want = node->declared->params[node->declared->params_count - 1]->data_type;
+    for (int i = fixed; i < node->children_count; i++)
+        append(list->children, new_any(node->children[i]));
+    set_literal_type(list, want);
+    node->children_count = fixed;
+    append(node->children, list);
+}
+
+//     print(n i8)     n goes through cast_vararg
 void convert_args(Node *node) {
+    Node *fn = node->declared;
+    int fixed = fn->params_count;
+    if ((fn->token->flags & TOKEN_PACK) && fixed > 0)
+        fixed -= 1;
     for (int i = 0; i < node->children_count; i++) {
         Node *arg = node->children[i];
-        if (i >= node->declared->params_count) {
+        bool is_extra = i >= fn->params_count;
+        bool is_c = (fn->token->flags & TOKEN_VARG) && is_extra;
+        if (is_c) {
             node->children[i] = cast_vararg(arg);
             continue;
         }
-        Node *type = node->declared->params[i]->data_type;
+        if (i >= fixed)
+            break;
+        Node *type = fn->params[i]->data_type;
         arg = analyze_copy(arg, type, false);
+        //     T = &Node     name of that ref keeps the ref
+        bool want_ref = type && type->token->type == REF;
+        bool is_name = arg->token->type == ID && arg->declared;
+        bool cond0 = want_ref && is_name && has_ref_type(arg);
+        bool same_ref = cond0 && same_type(arg->declared->value_type, type);
+        if (same_ref)
+            arg->value_type = arg->declared->value_type;
+        bool is_call = want_ref && returns_ref(arg);
+        bool call_ref = is_call && same_type(arg->declared->ret_type, type);
+        if (call_ref)
+            arg->value_type = arg->declared->ret_type;
         set_literal_type(arg, type);
         arg = widen(arg, type);
         if (fits_child(type, arg->value_type, false))
             arg = new_cast(arg, type);
         node->children[i] = arg;
     }
+    if ((fn->token->flags & TOKEN_PACK))
+        pack_args(node, fixed);
 }
 
-// A struct value goes into a new place. Move it or copy it?
+//     b Point = make()     move
+//     b Point = a          copy, operator =
+//     return a             move
 //
-//     b Point = make()     nobody else has this value: move
-//     b Point = a          a still lives after this: copy, with operator =
-//     return a             a dies right after: move (a local, not a ref)
-//
-// A struct that needs a clean and has no operator = can't be copied: two
-// variables would hold the same memory and free it twice.
+//     clean, no operator =     can't copy     double free
 Node *analyze_copy(Node *value, Node *type, bool is_return) {
     Node *from = value->value_type;
     bool is_named = type && includes(type->token->type, STRUCT, SPEC, NULL);
     bool is_struct = is_named && from;
     if (!is_struct)
         return value;
+    if (is_any(type) && same_type(type, from)) {
+        bool is_local = value->token->type == ID && !has_ref_type(value);
+        bool is_variable = includes(value->token->type, ID, DOT, ACCESS, NULL);
+        is_variable = is_variable || returns_ref(value);
+        bool is_move = !is_variable || (is_return && is_local);
+        if (is_move)
+            return value;
+        Node *copy = new_node(copy_token(value->token, COPY));
+        copy->value_type = type;
+        append(copy->children, value);
+        return copy;
+    }
     bool is_same = same_type(type, from);
     bool is_local = value->token->type == ID && !has_ref_type(value);
     bool is_variable = includes(value->token->type, ID, DOT, ACCESS, NULL);
-    // a.first() gives an item that still lives in a: copy it like a[0]
+    //     a.first()     item still lives in a, copy like a[0]
     is_variable = is_variable || returns_ref(value);
     bool is_move = is_same && (!is_variable || (is_return && is_local));
     if (is_move)
@@ -3669,13 +5039,8 @@ Node *new_addr(Node *arg) {
     return addr;
 }
 
-// a + b on structs is a call to the operator the user wrote:
-//
 //     operator + (a &Vec, b &Vec) Vec:
-//
 //     c = a + b      ->      c = +(&a, &b)
-//
-// The node turns into the call in place. A & param gets the address.
 void analyze_operator(Node *node) {
     Node *args[] = { node->left, node->right };
     if (node->right->value_type == NULL)
@@ -3713,6 +5078,17 @@ Node *branch_value(Node *branch) {
     return branch->children[last];
 }
 
+bool leaves(Node *node) {
+    bool is_call = node && node->token->type == FN_CALL && node->declared;
+    if (!is_call)
+        return false;
+    Node *fn = node->declared;
+    bool is_fn = fn->token->type == FN_DEC;
+    if (!is_fn)
+        return false;
+    return leaves(branch_value(fn));
+}
+
 char *format_of(Node *type) {
     Token *token = type->token;
     if (token->type == ENUM)
@@ -3736,14 +5112,14 @@ char *format_of(Node *type) {
         return NULL;
     if (token->bits == 1)
         return "%s";
-    if (token->is_char)
+    if ((token->flags & TOKEN_CHAR))
         return "%c";
-    // unic is the code point. $"..." prints the letter, so the arg is text.
+    //     print('é')     $"..." builds the letter, arg is text
     if (token->bits == 21)
         return "%s";
     if (token->bits > 32)
-        return token->is_uint ? "%llu" : "%lld";
-    return token->is_uint ? "%u" : "%d";
+        return (token->flags & TOKEN_UINT) ? "%llu" : "%lld";
+    return (token->flags & TOKEN_UINT) ? "%u" : "%d";
 }
 
 Node *new_call(Token *token, Node *fn) {
@@ -3757,7 +5133,8 @@ Node *new_call(Token *token, Node *fn) {
 Node *analyze_operator_text(Token *token, Node *first) {
     Node *value = first;
     while (true) {
-        bool cond0 = value->value_type && format_of(value->value_type) == NULL;
+        bool is_enum = value->value_type && value->value_type->token->type == ENUM;
+        bool cond0 = value->value_type && (format_of(value->value_type) == NULL || is_enum);
         if (!cond0) break;
         Node *type = value->value_type;
         Node *fn = find_fn(NULL, FORMAT, NULL, &value, 1);
@@ -3765,13 +5142,16 @@ Node *analyze_operator_text(Token *token, Node *first) {
         for (Node *at = value; at != first; at = at->children[0]->left)
             is_again = is_again || at->declared == fn;
         bool is_ref = fn && fn->params[0]->data_type->token->type == REF;
+        bool ok = is_ref && fn->ret_type && !is_again;
+        //     Flag.TOKEN_TYPE     no $     print 0
+        if (is_enum && !ok)
+            break;
         char *msg = fmt("'%T' has no operator '$'", type);
         char *fix = fmt("add it, like: operator $ (value &%T) i8[]:", type);
         if (is_again) {
             msg = fmt("operator $ of '%T' comes back to itself", type);
             fix = "make one of them return something else";
         }
-        bool ok = is_ref && fn->ret_type && !is_again;
         if (!assert_true(ok, token, msg, fix))
             break;
         Node *call = new_call(token, fn);
@@ -3788,14 +5168,11 @@ Node *new_text(Token *token, char *text) {
     return node;
 }
 
-// A struct with no operator $ prints its attributes, going inside:
-//
 //     $"{line}"    ->    Line{a: Point{x: 1, y: 2}, b: Point{x: 3, y: 4}}
 //
-// To not loop forever:
-//     a struct inside itself       {..}
-//     an array with no format      [..]
-//     a & attribute                its type name, like &Point
+//     struct inside itself     {..}
+//     array, no format         [..]
+//     & attribute              &Point
 void analyze_format_value(Node *node, Node *value) {
     Node *type = value->value_type;
     bool is_struct = type && type->token->type == STRUCT;
@@ -3817,7 +5194,7 @@ void analyze_format_value(Node *node, Node *value) {
     char *comma = "";
     for (int i = 0; i < decl->children_count; i++) {
         Node *attr = decl->children[i];
-        if (attr->token->type != DECLARE)
+        if (attr->token->type != DECLARE || (attr->token->flags & TOKEN_PUB))
             continue;
         char *label = fmt("%s%s: ", comma, attr->token->name);
         append(node->children, new_text(node->token, label));
@@ -3861,7 +5238,7 @@ void analyze_format(Node *node) {
         if (conv == NULL)
             return;
         format = fmt("%s%s", format, conv);
-        // unic stays i21: the letter is built from the code point, not from an i32
+        //     'é'     unic stays i21, letter from the code point
         bool is_letter = value->value_type->token->bits == 21;
         if (value->value_type->token->bits != 1 && !is_letter)
             node->children[i] = cast_vararg(value);
@@ -3877,9 +5254,6 @@ void analyze_format(Node *node) {
     node->value_type->data_type = new_type(INT, 8, false);
 }
 
-// Shape::circle(2.0) builds a Shape that holds the circle case. The values
-// become ATTR nodes, so the rest goes the way of a struct value {...}:
-//
 //     DOUBLE_DOTS                 SPEC_VALUE circle   declared: CASE circle
 //     ├── ID Shape          ->    └── ATTR 0          declared: PARAM radius
 //     └── FN_CALL circle              └── FLOAT 2.0
@@ -3907,9 +5281,6 @@ void analyze_spec_value(Node *node, Node *spec) {
     node[0] = member[0];
 }
 
-// case rect(w, h): the names point into the matched value, they copy nothing.
-// They go first in the branch body, so the body finds them like any variable:
-//
 //     CASE                         CASE
 //     └── FN_CALL rect       ->    ├── DECLARE w &f32
 //         ├── ID w                 ├── DECLARE h &f32
@@ -3922,8 +5293,7 @@ void analyze_match_spec(Node *branch, Node *spec) {
         if (!assert_case(value, spec, true))
             continue;
         Node *found = value->declared;
-        // case a(x), b(y): only one of them is stored, so one set of names
-        // would point at the wrong data
+        //     case a(x), b(y):     one stored     names must match that case
         bool is_alone = branch->params_count == 1 || value->children_count == 0;
         char *split = fmt("give it its own branch: case %s(...):", value->token->name);
         char *many = "a case with names must be alone in its branch";
@@ -3940,7 +5310,9 @@ void analyze_match_spec(Node *branch, Node *spec) {
             decl->data_type->data_type = found->params[j]->data_type;
             decl->value_type = decl->data_type;
             value->children[j] = decl;
-            // put it at the front of the body, after the names already there
+            //     fn f():
+            //         x i32 = 1
+            //         t = hold make()     hold sits after x
             append(branch->children, decl);
             for (int k = branch->children_count - 1; k > at; k--)
                 branch->children[k] = branch->children[k - 1];
@@ -3950,19 +5322,40 @@ void analyze_match_spec(Node *branch, Node *spec) {
 }
 
 void analyze_call(Node *node, Node *scope) {
-    // a.next.show() -> show(&a.next); next is already &T, drop the extra &
-    // before find_owner / assert_receiver (those need &Struct, not &&Struct)
-    bool is_method = node->token->is_method && node->children_count > 0;
+    //     a.next.show()     show(&a.next)     next is already &T
+    bool is_method = (node->token->flags & TOKEN_METHOD) && node->children_count > 0;
     int start = 0;
     if (is_method) {
-        ura_analyze(node->children[0]);
         start = 1;
         Node *recv = node->children[0];
-        bool cond_ref = recv->token->type == ADDR && recv->left;
-        cond_ref = cond_ref && recv->left->value_type;
+        bool is_addr = recv->token->type == ADDR && recv->left;
+        if (is_addr)
+            ura_analyze(recv->left);
+        //     a.next.show()     ->  show(&a.next)     next is already &T
+        bool cond_ref = is_addr && recv->left->value_type;
         cond_ref = cond_ref && recv->left->value_type->token->type == REF;
         if (cond_ref)
             node->children[0] = recv->left;
+        //     Flag::TOKEN_TYPE.has(bits)     enum methods take the value
+        bool is_enum = is_addr && !cond_ref && recv->left->value_type;
+        is_enum = is_enum && recv->left->value_type->token->type == ENUM;
+        if (is_enum)
+            node->children[0] = recv->left;
+        //     p.move(1)     left already analyzed, finish &p
+        bool keep_addr = is_addr && !cond_ref && !is_enum;
+        if (keep_addr && assert_address(recv)) {
+            Node *held = recv->left->value_type;
+            bool is_ref = held && held->token->type == REF;
+            if (is_ref)
+                recv->value_type = held;
+            if (!is_ref) {
+                Node *ref = new_type(REF, 0, false);
+                ref->data_type = held;
+                recv->value_type = ref;
+            }
+        }
+        if (!is_addr)
+            ura_analyze(recv);
     }
     Node *owner = scope;
     if (owner == NULL)
@@ -3970,7 +5363,7 @@ void analyze_call(Node *node, Node *scope) {
     char *name = node->token->name;
     Node **args = node->children;
     Node *fn = NULL;
-    // trailing handler / inline fn arg: analyze first so find_fn sees FN_TYPE
+    //     app.get("/x", req Req) Res: body     analyze the handler first
     for (int i = start; i < node->children_count; i++) {
         Node *arg = node->children[i];
         if (arg->token->type != FN_DEC)
@@ -3979,7 +5372,8 @@ void analyze_call(Node *node, Node *scope) {
         ura_analyze(arg);
         arg->value_type = fn_type_of(arg);
     }
-    // f(x) where f is a fn-typed variable: prefer that over a same-name fn
+    //     f fn(i32) i32 = square
+    //     f(1)     use the variable, not a fn named f
     Node *fn_var = NULL;
     if (!is_method) {
         Node *var = find_declare(name);
@@ -4008,11 +5402,13 @@ void analyze_call(Node *node, Node *scope) {
     }
     if (owner && !fn)
         fn = find_fn(owner, NONE, name, args, node->children_count);
-    // take(Maybe::some(5)): fill Maybe from the param before analyzing the arg
+    //     take(Maybe::some(5))     fill Maybe from the param first
     for (int i = start; fn && i < node->children_count; i++) {
         if (node->children[i]->token->type == FN_DEC)
             continue;
-        if (i < fn->params_count)
+        bool is_slot = i < fn->params_count;
+        bool is_pack = (fn->token->flags & TOKEN_PACK) && i == fn->params_count - 1;
+        if (is_slot && !is_pack)
             inject_instance(node->children[i], fn->params[i]->data_type);
         ura_analyze(node->children[i]);
     }
@@ -4023,49 +5419,166 @@ void analyze_call(Node *node, Node *scope) {
     }
     if (owner && !fn_var)
         node->declared = find_fn(owner, NONE, name, args, node->children_count);
-    // always assert: undeclared / bad call must report (even when declared is null)
+    //     nope()     undeclared     still report
     bool ok = owner && assert_call(node, scope);
     if (ok)
         convert_args(node);
     if (ok)
         node->value_type = node->declared->ret_type;
-    // a.last() returns &i32 but is used like the i32 it points to, the same
-    // as list[i]
+    //     a.last()     &i32, used as i32     like list[i]
+    //     Array<&Node>.last()     stays &Node
     bool cond0 = ok && node->value_type;
     bool is_ref = cond0 && returns_ref(node);
     if (is_ref)
         node->value_type = node->value_type->data_type;
+    if (ok && is_method && node->children_count > 0) {
+        Node *recv = node->children[0]->value_type;
+        if (recv && recv->token->type == REF)
+            recv = recv->data_type;
+        bool has_decl = recv && recv->declared;
+        Node *push = NULL;
+        if (has_decl)
+            push = find_fn(recv->declared, NONE, "push", NULL, 0);
+        bool has_item = push && push->params_count >= 2;
+        Node *item = NULL;
+        if (has_item)
+            item = push->params[1]->data_type;
+        bool keep = item && item->token->type == REF;
+        if (keep)
+            node->value_type = item;
+    }
 }
 
-// Gives every node its type (value_type) and finds what every name points
-// to (declared). Errors are reported here, codegen trusts the tree after.
-//
+bool is_unpack(Node *node) {
+    if (node == NULL || node->token->type != STRUCT_VALUE)
+        return false;
+    if (node->children_count == 0)
+        return false;
+    for (int i = 0; i < node->children_count; i++) {
+        if (node->children[i]->left)
+            return false;
+    }
+    return true;
+}
+
+//     {name, age} = foo()
+//     got0 unnamed = foo()
+//     name = got0.name
+//     age = got0.age
+void analyze_unpack(Node *node) {
+    Node *pat = node->left;
+    ura_analyze(node->right);
+    Node *from = node->right->value_type;
+    bool is_ref = from && from->token->type == REF;
+    if (is_ref)
+        from = from->data_type;
+    bool is_struct = from && from->token->type == STRUCT && from->declared;
+    if (!is_struct) {
+        char *msg = "unpack wants a struct";
+        if (from)
+            msg = fmt("can't unpack '%T'", from);
+        assert_error(pat->token, msg, "use {name, age} = value");
+        return;
+    }
+    Node *decl = from->declared;
+    Token *tok = copy_token(pat->token, DECLARE);
+    tok->name = fmt("got%d", pat->token->line);
+    Node *got = new_node(tok);
+    got->data_type = from;
+    got->value_type = from;
+    node->left = got;
+    node->token->flags |= TOKEN_UNPACK;
+    int insert_at = -1;
+    if (ura.scope) {
+        for (int j = 0; j < ura.scope->children_count; j++) {
+            if (ura.scope->children[j] == node)
+                insert_at = j;
+        }
+    }
+    for (int i = 0; i < pat->children_count; i++) {
+        Node *attr = pat->children[i];
+        Token *name = attr->token;
+        Node *field = find_child(decl, DECLARE, name->name);
+        if (!assert_attr(decl, name, field))
+            continue;
+        Node *found = find_declare(name->name);
+        Node *dest = NULL;
+        bool known = found && found->value_type;
+        if (known) {
+            dest = new_node(copy_token(name, ID));
+            dest->declared = found;
+            dest->value_type = found->value_type;
+            if (found->value_type->token->type == REF)
+                dest->value_type = found->value_type->data_type;
+            assert_type(dest, field->data_type);
+        } else if (found) {
+            Node *id = new_node(copy_token(name, ID));
+            id->declared = found;
+            assert_name(id);
+            continue;
+        } else {
+            dest = new_node(copy_token(name, DECLARE));
+            dest->data_type = field->data_type;
+            dest->value_type = field->data_type;
+            if (ura.scope) {
+                append(ura.scope->children, dest);
+                bool can_insert = insert_at >= 0;
+                if (can_insert) {
+                    insert_at++;
+                    Node *last = ura.scope->children[ura.scope->children_count - 1];
+                    int tail = ura.scope->children_count - 1 - insert_at;
+                    Node **from = ura.scope->children + insert_at;
+                    memmove(from + 1, from, tail * sizeof(Node *));
+                    ura.scope->children[insert_at] = last;
+                }
+            }
+        }
+        Node *base = new_node(copy_token(got->token, ID));
+        base->token->name = got->token->name;
+        base->declared = got;
+        base->value_type = from;
+        Node *dot = new_node(copy_token(name, DOT));
+        dot->left = base;
+        dot->right = new_node(copy_token(name, ID));
+        dot->token->index = field->token->index;
+        dot->value_type = field->data_type;
+        Token *asg_tok = copy_token(node->token, ASSIGN);
+        asg_tok->flags &= ~TOKEN_UNPACK;
+        Node *asg = new_node(asg_tok);
+        asg->left = dest;
+        asg->right = analyze_copy(dot, field->data_type, false);
+        append(node->children, asg);
+    }
+    node->right = analyze_copy(node->right, from, false);
+    set_literal_type(node->right, from);
+    node->value_type = from;
+}
+
 //     x i32 = 1 + y        ASSIGN       value_type i32
 //                          /    \
 //                    DECLARE x   ADD    value_type i32
 //                               /   \
 //                          INT 1     ID y   declared -> the DECLARE of y
 //
-// Some nodes are rewritten into simpler ones on the way:
-//
-//     Color::red      ->  INT 0          (an enum variant is its number)
-//     math::add(1)    ->  add(1)         (found inside the mod)
-//     list[i]         ->  [](&list, i)   (a struct with operator [])
-//     a + b           ->  +(&a, &b)      (structs, in analyze_operator)
+//     Color::red      ->  INT 0
+//     math::add(1)    ->  add(1)
+//     list[i]         ->  [](&list, i)
+//     a + b           ->  +(&a, &b)
 void ura_analyze(Node *node) {
     // clang-format off
     switch (node->token->type) {
     case SCOPE: {
-        // globals first, then the headers of every struct, mod and fn: a
-        // call can then use a fn written further down the file
+        //     fn main(): add(1, 2)
+        //     fn add(a i32, b i32) i32:     header first, call works
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
             if (child->token->type == DECLARE)
                 ura_analyze(child);
-            // aliases before structs: attributes may name them
+            //     type Opt = Maybe<i32>
+            //     struct Box: x Opt     alias first
             if (includes(child->token->type, SPEC, TYPE_ALIAS, NULL))
                 ura_analyze(child);
-            if (includes(child->token->type, STRUCT, MODULE, NULL))
+            if (includes(child->token->type, STRUCT, MODULE, ENUM, NULL))
                 analyze_scope(child);
             if (includes(child->token->type, FN_DEC, PROTO, NULL))
                 analyze_fn(child);
@@ -4077,12 +5590,12 @@ void ura_analyze(Node *node) {
         }
         break;
     }
-    case STRUCT: case MODULE: {
+    case STRUCT: case MODULE: case ENUM: {
         analyze_scope(node);
         enter_scope(node);
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
-            if (includes(child->token->type, FN_DEC, STRUCT, MODULE, NULL))
+            if (includes(child->token->type, FN_DEC, STRUCT, MODULE, SPEC, ENUM, TYPE_ALIAS, NULL))
                 ura_analyze(child);
         }
         exit_scope();
@@ -4090,10 +5603,11 @@ void ura_analyze(Node *node) {
     }
     case FN_DEC: case PROTO: {
         enter_scope(node);
-        // the headers of the local fns first, so they can be called before
-        // the line that writes them
         for (int i = 0; i < node->params_count; i++)
             node->params[i]->value_type = node->params[i]->data_type;
+        //     fn outer():
+        //         bump()
+        //         fn bump():     header first
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
             if (includes(child->token->type, FN_DEC, PROTO, NULL))
@@ -4120,7 +5634,7 @@ void ura_analyze(Node *node) {
         break;
     }
     case RUN: {
-        // @run pool: body @end  ->  local void fn job(); call job
+        //     @run pool:     local void fn job();  call job
         ura_analyze(node->left);
         if (!assert_pool(node->left))
             break;
@@ -4158,7 +5672,7 @@ void ura_analyze(Node *node) {
         if (node->left) {
             inject_instance(node->left, fn->ret_type);
             ura_analyze(node->left);
-            // $"..." builds a temp i8[]; returning it frees the buffer
+            //     return $"..."     as i8[]     temp dies on return
             bool is_fmt = node->left->token->type == FORMAT;
             bool ret_bytes = is_byte_array(fn->ret_type);
             if (is_fmt && ret_bytes) {
@@ -4166,6 +5680,18 @@ void ura_analyze(Node *node) {
                 assert_error(node->left->token, msg, "return a String instead");
             }
             node->left = analyze_copy(node->left, fn->ret_type, true);
+            //     fn f() &Node:     return keeps the ref
+            Node *ret = fn->ret_type;
+            bool ret_ref = ret && ret->token->type == REF;
+            bool is_name = node->left->token->type == ID && node->left->declared;
+            bool cond14 = ret_ref && is_name && has_ref_type(node->left);
+            bool same_ref = cond14 && same_type(node->left->declared->value_type, ret);
+            if (same_ref)
+                node->left->value_type = node->left->declared->value_type;
+            bool is_call = ret_ref && returns_ref(node->left);
+            bool call_ref = is_call && same_type(node->left->declared->ret_type, ret);
+            if (call_ref)
+                node->left->value_type = node->left->declared->ret_type;
             set_literal_type(node->left, fn->ret_type);
             node->left = widen(node->left, fn->ret_type);
         }
@@ -4177,8 +5703,8 @@ void ura_analyze(Node *node) {
         break;
     }
     case ID: {
-        // a & variable reads as its value: x &i32 -> x has the type i32
-        // a bare fn name is a fn value: f fn(i32) i32 = square
+        //     x &i32                    x reads as i32
+        //     f fn(i32) i32 = square    bare f is a fn value
         node->declared = find_declare(node->token->name);
         if (node->declared == NULL) {
             Node *found = find_named(FN_DEC, node->token->name);
@@ -4199,7 +5725,7 @@ void ura_analyze(Node *node) {
         break;
     }
     case DOT: {
-        // b.at.x / a.next.value: left may be &T, same as reading through a & var
+        //     b.at.x     b may be &T, read through the ref
         ura_analyze(node->left);
         bool cond0 = !assert_struct(node) || !assert_member(node);
         if (cond0)
@@ -4216,12 +5742,11 @@ void ura_analyze(Node *node) {
         break;
     }
     case DOUBLE_DOTS: {
-        // three meanings for a::b, and the same three inside a mod
         //     Color::red           enum variant  ->  its number
-        //     Point::create()      a pub fn of a struct
-        //     math::add()          a member of a mod
+        //     Point::new()         pub fn
+        //     math::add()          mod fn
         //     col::Color::RED      Color is an enum in mod col
-        //     g::Point::create()   Point is a struct in mod g
+        //     g::Point::new()      Point is a struct in mod g
         Token *left = node->left->token;
         bool is_path = left->type == DOUBLE_DOTS;
         Node *module = NULL;
@@ -4245,15 +5770,19 @@ void ura_analyze(Node *node) {
         bool is_enum = inside && inside->token->type == ENUM;
         if (en == NULL && is_enum)
             en = inside;
-        if (en) {
+        //     spec Status: ok()     Status::ok()
+        bool is_call = node->right->token->type == FN_CALL;
+        Node *same_spec = NULL;
+        if (left->type == ID)
+            same_spec = find_named(SPEC, left->name);
+        bool spec_call = is_call && same_spec;
+        if (en && !spec_call) {
             Token *name = node->right->token;
             Node *variant = find_child(en, ID, name->name);
-            char *kind = fmt("enum '%s' has no variant", en->token->name);
-            char *fix = fmt("enum %s: %s", en->token->name, name->name);
-            if (assert_found(name, variant, kind, fix)) {
+            if (variant) {
                 Token *value = copy_token(name, INT);
                 value->name = NULL;
-                value->is_type = false;
+                value->flags &= ~TOKEN_TYPE;
                 value->bits = 32;
                 value->num = fmt("%d", variant->token->index);
                 Node *type = new_type(ENUM, 32, false);
@@ -4262,8 +5791,14 @@ void ura_analyze(Node *node) {
                 Node *literal = new_node(value);
                 literal->value_type = type;
                 node[0] = literal[0];
+                break;
             }
-            break;
+            if (same_spec == NULL) {
+                char *kind = fmt("enum '%s' has no variant", en->token->name);
+                char *fix = fmt("enum %s: %s", en->token->name, name->name);
+                assert_found(name, variant, kind, fix);
+                break;
+            }
         }
         Node *spec = NULL;
         if (left->type == ID)
@@ -4271,7 +5806,7 @@ void ura_analyze(Node *node) {
         bool is_spec = inside && inside->token->type == SPEC;
         if (spec == NULL && is_spec)
             spec = inside;
-        // type Opt = Maybe<i32>: Opt::none() uses the aliased spec
+        //     type Opt = Maybe<i32>     Opt::none()
         if (spec == NULL && left->type == ID) {
             Node *alias = find_named(TYPE_ALIAS, left->name);
             if (alias && alias->data_type) {
@@ -4303,6 +5838,17 @@ void ura_analyze(Node *node) {
         }
         bool cond1 = owner && member->token->type != FN_CALL;
         if (cond1) {
+            Node *attr = NULL;
+            if (member->token->name)
+                attr = find_child(owner, DECLARE, member->token->name);
+            bool is_static = attr && (attr->token->flags & TOKEN_PUB);
+            if (is_static) {
+                member->declared = attr;
+                if (assert_name(member))
+                    member->value_type = attr->value_type;
+                node[0] = member[0];
+                break;
+            }
             assert_pub(member->token, owner->token->name);
             break;
         }
@@ -4335,7 +5881,7 @@ void ura_analyze(Node *node) {
                 node->value_type = node->left->value_type->data_type;
             break;
         }
-        // list[i] on a struct  ->  [](&list, i), which returns &T
+        //     list[i]     [](&list, i)     returns &T
         Node *args[] = { node->left, node->right };
         Node *fn = find_fn(NULL, LBRACK, NULL, args, 2);
         bool ok = fn && fn->ret_type && fn->ret_type->token->type == REF;
@@ -4353,19 +5899,37 @@ void ura_analyze(Node *node) {
         node->left = call;
         node->right = NULL;
         node->value_type = fn->ret_type->data_type;
+        Node *arr = type;
+        if (arr && arr->token->type == REF)
+            arr = arr->data_type;
+        bool has_decl = arr && arr->declared;
+        Node *push = NULL;
+        if (has_decl)
+            push = find_fn(arr->declared, NONE, "push", NULL, 0);
+        bool has_item = push && push->params_count >= 2;
+        if (has_item)
+            node->value_type = push->params[1]->data_type;
+        call->value_type = node->value_type;
         break;
     }
     case ADDR: {
         ura_analyze(node->left);
         if (!assert_address(node))
             break;
-        Node *ref = new_type(REF, 0, false);
-        ref->data_type = node->left->value_type;
-        node->value_type = ref;
+        //     slot &Node     &slot stays &Node
+        Node *held = node->left->value_type;
+        bool is_ref = held && held->token->type == REF;
+        if (is_ref)
+            node->value_type = held;
+        if (!is_ref) {
+            Node *ref = new_type(REF, 0, false);
+            ref->data_type = held;
+            node->value_type = ref;
+        }
         break;
     }
     case LINE_NUMBER: case FILE_NAME: case FN_NAME: {
-        // ura::line -> 12, ura::filename -> "src/main.ura", ura::function -> "main"
+        //     ura::line 12     ura::filename "src/main.ura"     ura::function "main"
         Token *token = node->token;
         Node *fn = find_scope(FN_DEC);
         Type type = STRING_VALUE;
@@ -4386,14 +5950,14 @@ void ura_analyze(Node *node) {
         break;
     }
     case ARGC: {
-        // ura::argc: filled from main's first C argument
-        ura.needs_args = true;
+        //     ura::argc     main's first C argument
+        ura.flags |= URA_ARGS;
         node->value_type = new_type(INT, 32, false);
         break;
     }
     case ARGV: {
-        // ura::argv: i8[][], filled from main's second C argument
-        ura.needs_args = true;
+        //     ura::argv i8[][]     main's second C argument
+        ura.flags |= URA_ARGS;
         Node *item = new_type(ARRAY, 0, false);
         item->data_type = new_type(INT, 8, false);
         Node *list = new_type(ARRAY, 0, false);
@@ -4403,21 +5967,32 @@ void ura_analyze(Node *node) {
     }
     case INT: {
         Token *token = node->token;
-        node->value_type = new_type(INT, token->bits, token->is_uint);
-        node->value_type->token->is_char = token->is_char;
+        node->value_type = new_type(INT, token->bits, (token->flags & TOKEN_UINT));
+        FLAG_PUT(node->value_type->token->flags, TOKEN_CHAR, (token->flags & TOKEN_CHAR));
         break;
     }
     case FLOAT: node->value_type = new_type(FLOAT, node->token->bits, false); break;
     case STRING_VALUE: {
-        // "hi" is an i8[]
+        //     "hi"     i8[]
         Node *array = new_type(ARRAY, 0, false);
         array->data_type = new_type(INT, 8, false);
         node->value_type = array;
         break;
     }
     case ARRAY_VALUE: {
-        for (int i = 0; i < node->children_count; i++)
-            ura_analyze(node->children[i]);
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            bool slot = child->token->type == ASSIGN && child->left;
+            slot = slot && child->left->token->type == ARRAY_VALUE;
+            slot = slot && child->left->children_count == 1;
+            if (slot) {
+                ura_analyze(child->left->children[0]);
+                ura_analyze(child->right);
+                child->value_type = child->right->value_type;
+                continue;
+            }
+            ura_analyze(child);
+        }
         Node *array = new_type(ARRAY, 0, false);
         if (node->children_count)
             array->data_type = node->children[0]->value_type;
@@ -4434,9 +6009,11 @@ void ura_analyze(Node *node) {
         break;
     }
     case STRUCT_VALUE: {
-        // the type comes later, from the place: set_literal_type
-        for (int i = 0; i < node->children_count; i++)
-            ura_analyze(node->children[i]->left);
+        //     {x: 1, y: 2}     type comes from the place
+        for (int i = 0; i < node->children_count; i++) {
+            if (node->children[i]->left)
+                ura_analyze(node->children[i]->left);
+        }
         break;
     }
     case ADD: case SUB: case MUL: case DIV: case MOD:
@@ -4478,10 +6055,20 @@ void ura_analyze(Node *node) {
         assert_true(ok, node->token, msg, "write it like: clean(list.data[i])");
         break;
     }
+    case ASSERT: {
+        for (int i = 0; i < node->children_count; i++)
+            ura_analyze(node->children[i]);
+        break;
+    }
     case CAST: {
         ura_analyze(node->left);
         analyze_type(node->right);
         node->value_type = node->right;
+        break;
+    }
+    case ANY: {
+        ura_analyze(node->left);
+        node->value_type = any_type();
         break;
     }
     case SIZEOF: case TYPEOF: {
@@ -4503,11 +6090,16 @@ void ura_analyze(Node *node) {
     case MUL_ASSIGN: case DIV_ASSIGN: case MOD_ASSIGN:
     case BAND_ASSIGN: case BOR_ASSIGN: case BXOR_ASSIGN:
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
+        bool unpack = node->token->type == ASSIGN && is_unpack(node->left);
+        if (unpack) {
+            analyze_unpack(node);
+            break;
+        }
         ura_analyze(node->left);
         bool open = node->left->token->type == DECLARE;
         open = open && is_open_template(node->left->data_type);
         if (open) {
-            // a Maybe = Maybe<i32>::some(5): RHS first, then fill the declare
+            //     a Maybe = Maybe<i32>::some(5)     RHS first, then fill declare
             ura_analyze(node->right);
             if (!fill_template_decl(node->left, node->right->value_type))
                 break;
@@ -4519,36 +6111,56 @@ void ura_analyze(Node *node) {
         if (cond5)
             break;
         Node *want = node->left->value_type;
-        // s i8[] = $"...": the format buffer is freed at end of line
+        //     s i8[] = $"..."     format buffer dies at end of line
         bool is_fmt = node->right->token->type == FORMAT;
         if (is_fmt && is_byte_array(want)) {
             char *msg = "storing $\"...\" in i8[] frees the text";
             assert_error(node->right->token, msg, "store it in a String");
         }
-        // q &i32 = same(&a): the call reads as i32, q binds to its address
+        //     T = &Node     name of that ref keeps the ref
+        bool want_ref = want && want->token->type == REF;
+        bool is_name = node->right->token->type == ID && node->right->declared;
+        bool cond11 = want_ref && is_name && has_ref_type(node->right);
+        Node *held = NULL;
+        if (cond11)
+            held = node->right->declared->value_type;
+        bool same_ref = cond11 && same_type(held, want);
+        if (same_ref)
+            node->right->value_type = held;
+        bool is_call = want_ref && returns_ref(node->right);
+        bool call_ref = is_call && same_type(node->right->declared->ret_type, want);
+        if (call_ref)
+            node->right->value_type = node->right->declared->ret_type;
+        //     q &i32 = same(&a)     call reads as i32, q binds to its address
         bool is_ref = want && want->token->type == REF;
+        bool already = node->right->value_type != NULL;
+        already = already && node->right->value_type->token->type == REF;
         bool cond6 = is_ref && returns_ref(node->right);
+        cond6 = cond6 && !already;
         if (cond6)
             node->right = new_addr(node->right);
         bool is_struct = want && want->token->type == STRUCT;
-        // a += b on structs is the + operator: a = +(&a, &b)
+        //     a += b     structs     a = +(&a, &b)
         bool cond7 = is_struct && base_op[node->token->type];
         if (cond7) {
             analyze_operator(node);
             break;
         }
-        if (node->token->type == ASSIGN)
-            node->right = analyze_copy(node->right, want, false);
         bool is_id = node->left->token->type == ID && node->left->declared;
-        bool cond8 = is_id && node->token->type == ASSIGN && node->right->value_type;
-        bool cond9 = cond8 && node->right->value_type->token->type == REF;
-        bool cond10 = cond9 && node->left->declared->value_type->token->type == REF;
-        // r &i32 = &x;  r = &y      both sides are &: r now points to y
-        // (without this, r = 5 writes 5 into x)
-        if (cond10) {
-            node->token->is_rebind = true;
+        bool left_ref = is_id && has_ref_type(node->left);
+        bool right_ref = node->right->token->type == ADDR;
+        right_ref = right_ref || (node->right->value_type && node->right->value_type->token->type == REF);
+        right_ref = right_ref || returns_ref(node->right);
+        bool rebind = node->token->type == ASSIGN && left_ref && right_ref;
+        //     r = &y      rebind, r now points to y
+        //     p1 = p2     copy the pointed value
+        if (rebind) {
+            node->token->flags |= TOKEN_REBIND;
             want = node->left->declared->value_type;
+            node->right->value_type = want;
         }
+        if (node->token->type == ASSIGN && !rebind)
+            node->right = analyze_copy(node->right, want, false);
         set_literal_type(node->right, want);
         node->right = widen(node->right, want);
         node->value_type = node->left->value_type;
@@ -4564,13 +6176,27 @@ void ura_analyze(Node *node) {
         exit_scope();
         if (node->next)
             ura_analyze(node->next);
-        bool cond11 = node->token->is_value && assert_value_if(node);
-        if (cond11)
+        bool cond11 = (node->token->flags & TOKEN_VALUE) && assert_value_if(node);
+        if (cond11) {
             node->value_type = branch_value(node)->value_type;
+            for (Node *branch = node; branch; branch = branch->next) {
+                Node *value = branch_value(branch);
+                bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+                gone = gone || leaves(value);
+                bool take = value && value->value_type && !gone;
+                if (!take)
+                    continue;
+                Node *copied = analyze_copy(value, node->value_type, false);
+                for (int j = 0; copied != value && j < branch->children_count; j++) {
+                    if (branch->children[j] == value)
+                        branch->children[j] = copied;
+                }
+            }
+        }
         break;
     }
     case FOR: {
-        // for x in list   runs the operator in of list's type:
+        //     for x in list     operator in of list's type
         //
         //     operator in (list &Array<T>, i &i32, item &T) bool
         //
@@ -4618,10 +6244,38 @@ void ura_analyze(Node *node) {
             exit_scope();
         }
         exit_scope();
+        bool typed = (node->token->flags & TOKEN_VALUE) && assert_value_match(node);
+        for (int i = 0; typed && i < node->children_count; i++) {
+            Node *value = branch_value(node->children[i]);
+            bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+            gone = gone || leaves(value);
+            bool has_type = value && value->value_type;
+            bool take = has_type && !gone;
+            if (take) {
+                node->value_type = value->value_type;
+                break;
+            }
+        }
+        bool ready = typed && node->value_type;
+        for (int i = 0; ready && i < node->children_count; i++) {
+            Node *branch = node->children[i];
+            Node *value = branch_value(branch);
+            bool gone = value && includes(value->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+            gone = gone || leaves(value);
+            bool take = value && value->value_type && !gone;
+            if (!take)
+                continue;
+            Node *copied = analyze_copy(value, node->value_type, false);
+            for (int j = 0; copied != value && j < branch->children_count; j++) {
+                if (branch->children[j] == value)
+                    branch->children[j] = copied;
+            }
+        }
         break;
     }
     case BRK: case CNT: {
-        // remember which loop we leave (break also leaves a match)
+        //     while:          break / continue -> this loop
+        //     match x:        break            -> this match
         for (int i = ura.scopes_count - 1; ; i--) {
             bool cond12 = i >= 0 && !node->declared;
             if (!cond12) break;
@@ -4657,26 +6311,19 @@ Node *new_hold(Node *value) {
     return hold;
 }
 
-// The last walk before codegen. It writes into the tree all the things
-// codegen would otherwise have to go and search for:
-//
 //     fn f():                             fn f():
 //         a String = "hi"                     a String = "hi"
-//         a = "bye"                           a = "bye"         <- CLEAN(a) child
-//         if x:                               if x:                (after RHS, before store)
-//             return 1          ->                clean(a)       <- before leaving
+//         a = "bye"                           a = "bye"         <- CLEAN(a)
+//         if x:                               if x:
+//             return 1          ->                clean(a)
 //         print(make().id)                        return 1
-//                                             t = hold make()    <- a temporary
+//                                             t = hold make()
 //                                             print(t.id)
 //                                             clean(t)
-//                                             clean(a)           <- end of scope
+//                                             clean(a)
 //
-//     mod m: fn g()           ->   top-level fn "m.g"
-//     fn outer: fn inner()    ->   top-level fn "outer.inner", plus the
-//                                  hidden & params of its captures
-//
-// The pictures show the idea; in the tree a clean is a CLEAN node that
-// points at its variable, and a hold is a HOLD node around the value.
+//     mod m: fn g()           ->   "m.g"
+//     fn outer: fn inner()    ->   "outer.inner"  + hidden & params
 void ura_normalize(Node *node) {
     Type kind = node->token->type;
     Node *until = NULL;
@@ -4701,7 +6348,7 @@ void ura_normalize(Node *node) {
         break;
     }
     case MODULE: {
-        // mod math: fn add()  ->  top-level fn "math.add"
+        //     mod math: fn add()     ->  "math.add"
         char *path = fmt("%s.", node->token->name);
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
@@ -4716,18 +6363,29 @@ void ura_normalize(Node *node) {
         }
         break;
     }
-    case STRUCT: {
-        for (int i = 0; i < node->children_count; i++)
-            ura_normalize(node->children[i]);
+    case STRUCT: case ENUM: {
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            bool is_static = child->token->type == DECLARE && (child->token->flags & TOKEN_PUB);
+            if (!is_static)
+                ura_normalize(child);
+        }
         break;
     }
     case ASSIGN: {
-        // a = make(): clean the old a after the RHS runs, before the store.
-        // First write (DECLARE / rebind) and raw T[] ACCESS skip. Array[i]
-        // goes through operator [] (&T), so it still gets a CLEAN child.
+        //     a = make()     CLEAN old a after RHS, before store
+        //     first write    skip
+        //     Array[i]       operator []     CLEAN child
+        bool unpack = (node->token->flags & TOKEN_UNPACK);
+        if (unpack) {
+            ura_normalize(node->right);
+            for (int i = 0; i < node->children_count; i++)
+                ura_normalize(node->children[i]);
+            break;
+        }
         ura_normalize(node->left);
         ura_normalize(node->right);
-        bool is_first = node->left->token->type == DECLARE || node->token->is_rebind;
+        bool is_first = node->left->token->type == DECLARE || (node->token->flags & TOKEN_REBIND);
         bool is_raw = node->left->token->type == ACCESS && node->left->left;
         Node *base = is_raw ? node->left->left->value_type : NULL;
         is_raw = is_raw && base && base->token->type == ARRAY;
@@ -4749,8 +6407,9 @@ void ura_normalize(Node *node) {
         ura_normalize(node->right);
         break;
     }
-    case NOT: case NEG: case BNOT: case CAST: case ATTR: {
-        ura_normalize(node->left);
+    case NOT: case NEG: case BNOT: case CAST: case ATTR: case ANY: {
+        if (node->left)
+            ura_normalize(node->left);
         break;
     }
     case ALLOCATOR: {
@@ -4760,7 +6419,7 @@ void ura_normalize(Node *node) {
         break;
     }
     case RUN: {
-        // lift job to outer.N.job, replace body with a call (captures follow)
+        //     job     lift to outer.N.job, body becomes a call
         ura_normalize(node->left);
         Node *job = NULL;
         if (node->children_count == 1)
@@ -4778,6 +6437,12 @@ void ura_normalize(Node *node) {
         zero_init(node->children);
         append(node->children, call);
         ura_normalize(call);
+        Node *pool = node->left;
+        bool is_call = pool && pool->token->type == FN_CALL && pool->value_type;
+        bool cond0 = is_call && !returns_ref(pool);
+        bool cond1 = cond0 && needs_clean(pool->value_type);
+        if (cond1)
+            node->left = new_hold(pool);
         break;
     }
     case ACCESS: {
@@ -4787,8 +6452,7 @@ void ura_normalize(Node *node) {
         break;
     }
     case ADDR: case DOT: {
-        // &make() or make().id: the value needs a place in memory, so it
-        // is held (and cleaned after the line)
+        //     &make()     make().id     hold, clean after the line
         for (int i = ura.holds_count - 1; i >= 0; i--) {
             bool cond0 = ura.holds[i]->token->type == HOLD;
             bool cond1 = cond0 && ura.holds[i]->children[0] == node->left;
@@ -4804,7 +6468,7 @@ void ura_normalize(Node *node) {
         break;
     }
     case ID: {
-        // inside bump, the name count now means the hidden param &count
+        //     inside bump     count means the hidden param &count
         Node *fn = find_scope(FN_DEC);
         if (fn == NULL)
             break;
@@ -4818,10 +6482,10 @@ void ura_normalize(Node *node) {
         break;
     }
     case FN_CALL: case FORMAT: case ARRAY_VALUE: case STRUCT_VALUE:
-    case SPEC_VALUE: case COPY: case CLEAN: {
+    case SPEC_VALUE: case COPY: case CLEAN: case ASSERT: {
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
-            // trailing handler: lift like a local fn, pass as a bare name
+            //     get("/x") Res: body     lift handler, pass the name
             if (kind == FN_CALL && child->token->type == FN_DEC) {
                 Node *outer = find_scope(FN_DEC);
                 char *base = outer ? outer->token->name : "main";
@@ -4834,6 +6498,14 @@ void ura_normalize(Node *node) {
                 node->children[i] = id;
                 continue;
             }
+            bool slot = kind == ARRAY_VALUE && child->token->type == ASSIGN && child->left;
+            slot = slot && child->left->token->type == ARRAY_VALUE;
+            slot = slot && child->left->children_count == 1;
+            if (slot) {
+                ura_normalize(child->left->children[0]);
+                ura_normalize(child->right);
+                continue;
+            }
             ura_normalize(child);
         }
         if (kind == FORMAT)
@@ -4843,7 +6515,7 @@ void ura_normalize(Node *node) {
             callee = node->declared;
         Node **list = arena_alloc(ura.captures_count, sizeof(Node *));
         int captured = 0;
-        // bump()  ->  bump(&count)
+        //     bump()     ->  bump(&count)
         if (callee)
             captured = capture_from(list, callee);
         for (int i = 0; i < captured; i++) {
@@ -4860,7 +6532,7 @@ void ura_normalize(Node *node) {
     }
     case MATCH: {
         ura_normalize(node->left);
-        // match make(): the value needs memory, the case names point into it
+        //     match make():     value needs memory, case names point into it
         Node *subject = node->left->value_type;
         bool is_spec = subject && subject->token->type == SPEC;
         Type left = node->left->token->type;
@@ -4874,14 +6546,14 @@ void ura_normalize(Node *node) {
         break;
     }
     case RETURN: case BRK: case CNT: {
-        // leaving early: clean every scope up to the one we jump out of
+        //     return / break     clean scopes up to the jump
         is_exit = true;
         until = node->declared;
         if (kind == RETURN) {
             until = find_scope(FN_DEC);
             if (node->left)
                 ura_normalize(node->left);
-            // the temporaries of this line die before the return
+            //     return make().id     temps die before the return
             for (int i = ura.holds_count - 1; i >= 0; i--) {
                 Node *clean = new_clean(ura.holds[i]);
                 if (clean == NULL)
@@ -4890,7 +6562,7 @@ void ura_normalize(Node *node) {
             }
         }
         bool cond2 = kind == RETURN && node->left && node->left->token->type == ID;
-        // return a: a goes to the caller, so it must not be cleaned here
+        //     return a     moved out, no clean here
         if (cond2)
             moved = node->left->declared;
         break;
@@ -4912,7 +6584,7 @@ void ura_normalize(Node *node) {
         int captured = 0;
         if (kind == FN_DEC)
             captured = capture_from(list, node);
-        // fn bump() with captures [count]  ->  fn bump(count &i32)
+        //     fn bump()  captures [count]     ->  fn bump(count &i32)
         for (int i = 0; i < captured; i++) {
             Node *decl = list[i];
             Node *type = decl->value_type;
@@ -4939,7 +6611,7 @@ void ura_normalize(Node *node) {
             if (!cond5) break;
             int before = ura.holds_count;
             Node *child = node->children[i];
-            // a local fn leaves the body and goes to the top as "outer.name"
+            //     fn outer: fn inner()     inner goes to the top as "outer.inner"
             if (includes(child->token->type, FN_DEC, PROTO, NULL)) {
                 Node *outer = find_scope(FN_DEC);
                 char *name = fmt("%s.%s", outer->token->name, child->token->name);
@@ -4957,7 +6629,7 @@ void ura_normalize(Node *node) {
             bool is_call = child->token->type == FN_CALL && child->value_type;
             is_call = is_call && !returns_ref(child);
             bool cond6 = is_call && needs_clean(child->value_type);
-            // make() alone on a line: its result is held, then cleaned below
+            //     make()     result held, cleaned below
             if (cond6)
                 node->children[i] = child = new_hold(child);
             Node *decl = child;
@@ -4968,8 +6640,7 @@ void ura_normalize(Node *node) {
             if (decl->token->type == DECLARE)
                 append(node->cleans, decl);
             is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
-            // the temporaries made by this line are cleaned right after it,
-            // last made first:   line i   clean(t2)   clean(t1)   line i+1
+            //     line i    clean(t2)  clean(t1)    line i+1
             Node **made = arena_alloc(ura.holds_count - before + 1, sizeof(Node *));
             int count = 0;
             for (int k = ura.holds_count - 1; k >= before; k--) {
@@ -4993,9 +6664,9 @@ void ura_normalize(Node *node) {
     default: break;
     }
     // clang-format on
-    // end of a body, or a return / break / continue: walk the scopes from the
-    // inside out and clean what each one declared, newest first, until
-    // `until`. The returned variable is skipped, it was moved out.
+    //     end / return / break / continue
+    //     scopes inside out, newest first, until `until`
+    //     return a     skip a
     int top = ura.scopes_count - 1;
     if (!is_exit)
         top = -1;
@@ -5023,6 +6694,8 @@ void ura_normalize(Node *node) {
 Ucg *ucg_new(Type type) {
     Ucg *new = arena_alloc(1, sizeof(Ucg));
     new->type = type;
+    new->file = ucg.file;
+    new->line = ucg.line;
     return new;
 }
 
@@ -5033,7 +6706,7 @@ Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right) {
     new->right = right;
     bool is_call = type == FN_CALL && left && left->ret && left->ret->type != VOID;
     bool has_word = ucg_words[type] != NULL;
-    bool is_other = includes(type, ARRAY_VALUE, FORMAT, CAST, NULL);
+    bool is_other = includes(type, ARRAY_VALUE, FORMAT, CAST, ANY, NULL);
     bool cond0 = is_call || has_word || is_other;
     if (cond0)
         new->inst_index = ucg.numbers++;
@@ -5041,8 +6714,6 @@ Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right) {
     return new;
 }
 
-// One builder for every math op. a += b is built as a = a + b:
-//
 //     a + b      ->   t2 = add t0, t1
 //     a += b     ->   t1 = load a;  t2 = add t1, b;  assign a, t2
 Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint) {
@@ -5052,7 +6723,7 @@ Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint) {
         type = ASSIGN;
     }
     Ucg *new = ucg_inst(type, NULL, left, right);
-    new->is_uint = is_uint;
+    FLAG_PUT(new->flags, UCG_UINT, is_uint);
     return new;
 }
 
@@ -5063,12 +6734,16 @@ Ucg *codegen_type_of(Node *type) {
         return ucg_new(VOID);
     if (type->token->type == STRUCT) {
         Node *decl = type->declared;
+        if (decl == NULL)
+            return ucg_new(VOID);
         if (decl->token->ucg == NULL)
             codegen_struct(decl);
         return decl->token->ucg;
     }
     if (type->token->type == SPEC) {
         Node *decl = type->declared;
+        if (decl == NULL)
+            return ucg_new(VOID);
         if (decl->token->ucg == NULL)
             codegen_spec(decl);
         return decl->token->ucg;
@@ -5098,7 +6773,7 @@ Ucg *codegen_type_of(Node *type) {
         kind = FLOAT;
     Ucg *new = ucg_new(kind);
     new->bits = type->token->bits;
-    new->is_uint = type->token->is_uint;
+    FLAG_PUT(new->flags, UCG_UINT, (type->token->flags & TOKEN_UINT));
     return new;
 }
 
@@ -5115,7 +6790,12 @@ Ucg *codegen_struct(Node *node) {
     node->token->ucg = new;
     for (int i = 0; i < node->children_count; i++) {
         Node *child = node->children[i];
-        if (child->token->type == DECLARE) {
+        if (child->token->type == DECLARE && (child->token->flags & TOKEN_PUB)) {
+            child->token->name = fmt("%s.%s", new->name, child->token->name);
+            Ucg *type = codegen_type_of(child->data_type);
+            child->token->ucg = ucg_inst(GLOBAL, child->token->name, type, NULL);
+        }
+        if (child->token->type == DECLARE && !(child->token->flags & TOKEN_PUB)) {
             Ucg *attr = ucg_new(VAR);
             attr->name = child->token->name;
             attr->data_type = codegen_type_of(child->data_type);
@@ -5130,14 +6810,12 @@ Ucg *codegen_struct(Node *node) {
     return new;
 }
 
-// One struct per case, then the spec that lists them:
-//
 //     spec Shape:                    struct Shape.circle(radius f32)
 //         circle(radius f32)   ->    struct Shape.rect(w f32, h f32)
 //         rect(w f32, h f32)         struct Shape.empty()
 //         empty                      spec Shape(Shape.circle, Shape.rect, Shape.empty)
 //
-// LLVM makes Shape { tag, room }, the room as big as the biggest case.
+//     LLVM     Shape { tag, room }     room = biggest case
 Ucg *codegen_spec(Node *node) {
     Ucg *new = ucg_new(SPEC);
     new->name = node->token->name;
@@ -5183,7 +6861,7 @@ Ucg *codegen_decl(Node *node) {
         param->token->ucg = ucg_param(fn, param->token->name, type);
     }
     fn->type = node->token->type;
-    fn->is_varg = node->token->is_varg;
+    FLAG_PUT(fn->flags, UCG_VARG, (node->token->flags & TOKEN_VARG));
     return fn;
 }
 
@@ -5202,10 +6880,12 @@ void ucg_end(Ucg *fn) {
 }
 
 bool has_ref_type(Node *id) {
-    return id->declared->value_type->token->type == REF;
+    bool ok = id && id->declared && id->declared->value_type;
+    return ok && id->declared->value_type->token->type == REF;
 }
 
-// declared is the fn only on a call; on an ID it is a DECLARE
+//     same(&a)      declared is the fn, look at ret_type
+//     r             declared is a DECLARE
 bool returns_ref(Node *call) {
     Node *fn = call->declared;
     bool cond0 = call->token->type == FN_CALL && fn && fn->ret_type;
@@ -5222,17 +6902,20 @@ Ucg *codegen_dest(Node *left) {
         return declared;
     }
     case DOT: {
-        // a.next.value: next is &Node, load it before the next attr gep
+        //     a.next.value     next is &Node, load before the next gep
         Ucg *base = codegen_dest(left->left);
         Node *base_type = left->left->value_type;
-        if (base_type && base_type->token->type == REF)
+        bool is_ref = base_type && base_type->token->type == REF;
+        //     list[i]     T=&Node     [] already yields the pointer
+        bool kept = left->left->token->type == ACCESS && is_ref;
+        if (is_ref && !kept)
             base = ucg_inst(DREF, NULL, base, NULL);
         Node *i32 = new_type(INT, 32, false);
         Ucg *index = codegen_value(i32, fmt("%d", left->token->index));
         return ucg_inst(DOT, "attr", base, index);
     }
     case ACCESS: {
-        // list[i] on a struct: left is the call to operator []
+        //     list[i]     left is the call to operator []
         if (left->right == NULL)
             return codegen_dest(left->left);
         ura_codegen(left->left);
@@ -5241,9 +6924,11 @@ Ucg *codegen_dest(Node *left) {
         return ucg_inst(ACCESS, "access", array, left->right->token->ucg);
     }
     case FN_CALL: {
-        // a.last() = 9 and &a.last() take the address, not the loaded value
+        //     a.last() = 9     take the address, not the loaded value
         ura_codegen(left);
-        return left->token->ucg->left;
+        if (left->token->ucg->type == DREF)
+            return left->token->ucg->left;
+        return left->token->ucg;
     }
     default: {
         ura_codegen(left);
@@ -5267,14 +6952,12 @@ Node *find_clean(Node *owner) {
     return NULL;
 }
 
-// Does a value of this type have to be cleaned when it dies? Yes when the
-// struct, or one of its parents, wrote operator clean, or when one of its
-// attributes needs a clean:
-//
-//     struct Text: data String       Text has no clean, but String does,
-//                                    so Text needs one too
+//     struct Text: data String     Text needs clean     String has one
+//     parent has clean             child needs clean
 bool needs_clean(Node *type) {
-    // a spec: when one of its cases holds something to clean
+    if (is_any(type))
+        return true;
+    //     spec Maybe: some(String)     Maybe needs clean
     bool is_spec = type->token->type == SPEC && type->declared;
     for (int i = 0; is_spec && i < type->declared->children_count; i++) {
         Node *one = type->declared->children[i];
@@ -5285,7 +6968,7 @@ bool needs_clean(Node *type) {
     }
     if (type->token->type != STRUCT)
         return false;
-    // a type that was not found: its error is already in the list
+    //     x Foo     unknown type     error already listed
     if (type->declared == NULL)
         return false;
     for (Node *up = type->declared; up; up = find_parent(up)) {
@@ -5294,25 +6977,35 @@ bool needs_clean(Node *type) {
     }
     for (int i = 0; i < type->declared->children_count; i++) {
         Node *attr = type->declared->children[i];
-        bool cond0 = attr->token->type == DECLARE && needs_clean(attr->data_type);
+        bool cond0 = attr->token->type == DECLARE && !(attr->token->flags & TOKEN_PUB);
+        cond0 = cond0 && needs_clean(attr->data_type);
         if (cond0)
             return true;
     }
     return false;
 }
 
-// The clean of one value, in this order:
-//
 //     dog: Dog from Animal, attrs a b
 //
-//     clean(&dog)                    Dog's own operator clean
-//     clean(&dog as &Animal)         then each parent's, child first
-//     clean(dog.b)  clean(dog.a)     then the attributes, last one first
-//
-// An array (i8[] ...) is just freed.
+//     clean(&dog)                    Dog
+//     clean(&dog as &Animal)         parents, child first
+//     clean(dog.b)  clean(dog.a)     attrs, last first
+//     i8[]                           free
 void codegen_clean(Ucg *target, Node *type) {
     if (type->token->type == ARRAY) {
         ucg_inst(FREE, NULL, target, NULL);
+        return;
+    }
+    if (is_any(type)) {
+        Node *decl = type->declared;
+        Node *text = find_child(decl, DECLARE, "type");
+        Node *data = find_child(decl, DECLARE, "data");
+        Node *i32 = new_type(INT, 32, false);
+        Ucg *name = ucg_inst(DOT, "attr", target, codegen_value(i32, fmt("%d", text->token->index)));
+        codegen_clean(name, text->data_type);
+        Ucg *buff = ucg_inst(DOT, "attr", target, codegen_value(i32, fmt("%d", data->token->index)));
+        Ucg *ptr = ucg_inst(DREF, NULL, buff, NULL);
+        ucg_inst(FREE, NULL, ptr, NULL);
         return;
     }
     if (type->token->type == SPEC) {
@@ -5334,7 +7027,8 @@ void codegen_clean(Ucg *target, Node *type) {
     Node *owner = type->declared;
     for (int i = owner->children_count - 1; i >= 0; i--) {
         Node *attr = owner->children[i];
-        bool cond0 = attr->token->type != DECLARE || !needs_clean(attr->data_type);
+        bool cond0 = attr->token->type != DECLARE || (attr->token->flags & TOKEN_PUB);
+        cond0 = cond0 || !needs_clean(attr->data_type);
         if (cond0)
             continue;
         Node *i32 = new_type(INT, 32, false);
@@ -5343,13 +7037,11 @@ void codegen_clean(Ucg *target, Node *type) {
     }
 }
 
-// A spec cleans only the case it holds, picked by the tag:
-//
-//     t1 = load (attr e, 0)               the tag
+//     t1 = load (attr e, 0)               tag
 //     if:
-//     then t1 == 1:                       only the cases that hold a clean
+//     then t1 == 1:
 //         t3 = cast (attr e, 1) to &Age.error
-//         clean the attributes of t3, last one first
+//         clean attrs of t3, last first
 //     end
 void codegen_clean_spec(Ucg *target, Node *spec) {
     Node *i32 = new_type(INT, 32, false);
@@ -5368,7 +7060,7 @@ void codegen_clean_spec(Ucg *target, Node *spec) {
             head = ucg_bloc(IF, NULL);
         else
             then->next = ucg_bloc(ELIF, head);
-        // the test goes before the then, like in match
+        //     if:     test first, then then
         char *number = fmt("%d", one->token->index);
         Ucg *same = ucg_inst(EQ, NULL, stored, codegen_value(i32, number));
         then = ucg_bloc(THEN, head);
@@ -5389,10 +7081,10 @@ void codegen_clean_spec(Ucg *target, Node *spec) {
         ucg_bloc(ENDIF, head);
 }
 
-// @heap / @run: push saves old *.current in a local ("prev" link); pop restores LIFO.
+//     @heap a:     save alloc.current     push     pop restores
 void codegen_current_push(Ucg *gb, Node *node, Ucg *addr, char *save_name) {
     Ucg *save = ucg_inst(VAR, save_name, gb->data_type, NULL);
-    save->is_set = true;
+    save->flags |= UCG_SET;
     Ucg *old = ucg_inst(DREF, NULL, gb, NULL);
     ucg_inst(ASSIGN, NULL, save, old);
     ucg_inst(ASSIGN, NULL, gb, addr);
@@ -5440,15 +7132,14 @@ void codegen_body(Node *node, int start) {
         Node *child = node->children[i];
         ura_codegen(child);
         is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
+        is_done = is_done || leaves(child);
     }
-    if (!is_done) {
-        for (int i = node->children_count - 1; i >= start; i--) {
-            Type t = node->children[i]->token->type;
-            if (t == ALLOCATOR)
-                codegen_current_pop(ucg.alloc_gb, node->children[i]);
-            if (t == RUN)
-                codegen_current_pop(ucg.thread_gb, node->children[i]);
-        }
+    for (int i = node->children_count - 1; !is_done && i >= start; i--) {
+        Type t = node->children[i]->token->type;
+        if (t == ALLOCATOR)
+            codegen_current_pop(ucg.alloc_gb, node->children[i]);
+        if (t == RUN)
+            codegen_current_pop(ucg.thread_gb, node->children[i]);
     }
     exit_scope();
 }
@@ -5460,15 +7151,11 @@ Ucg *ucg_bloc(Type type, Ucg *base) {
     return new;
 }
 
-// $" {wave} " with wave unic: the code point becomes the UTF-8 letter.
-// The bytes are base 64, the same split the literal used to read the letter.
-//
 //     code < 128      'a'   [97]
-//     code < 2048     'é'   [192 + 233 / 64, 128 + 233 % 64] = [195, 169]
-//     code < 65536    '浦'  three bytes
-//     code < 1114112  '🌊'  four bytes
-//
-// A 5-byte buffer starts at 0, so the byte after the letter is already 0.
+//     code < 2048     'é'   [195, 169]
+//     code < 65536    '浦'  3 bytes
+//     code < 1114112  '🌊'  4 bytes
+//     buff[5] = {0}         byte after the letter is 0
 Ucg *codegen_unic(Ucg *code) {
     Node *i32 = new_type(INT, 32, false);
     Node *i8 = new_type(INT, 8, false);
@@ -5510,8 +7197,8 @@ Ucg *codegen_unic(Ucg *code) {
     return text;
 }
 
-// Array<T> and String (from Array) borrow alloc.current when it is set.
-// A zero Maybe is none(), so Heap.chunks keeps using Raw.
+//     Array / String / Map     borrow alloc.current
+//     Maybe zero               none()     Heap.chunks stays on Raw
 bool name_is_array(char *name) {
     char *head = "Array";
     if (name == NULL)
@@ -5533,12 +7220,26 @@ bool type_is_array(Node *type) {
     return false;
 }
 
-void stamp_array(Node *decl) {
-    if (!ura.alloc_type || ucg.alloc_gb == NULL)
+Node *type_owner(Node *type) {
+    if (type == NULL)
+        return NULL;
+    if (type->declared)
+        return type->declared;
+    return type;
+}
+
+bool type_has_heap(Node *type) {
+    Node *owner = type_owner(type);
+    if (owner == NULL)
+        return false;
+    Node *heap = find_child(owner, DECLARE, "heap");
+    return heap && heap->data_type && heap->data_type->token->type == SPEC;
+}
+
+void stamp_heap_slot(Ucg *base, Node *type) {
+    Node *owner = type_owner(type);
+    if (base == NULL || owner == NULL)
         return;
-    if (!type_is_array(decl->data_type))
-        return;
-    Node *owner = decl->data_type->declared;
     Node *heap = find_child(owner, DECLARE, "heap");
     bool is_spec = heap && heap->data_type && heap->data_type->token->type == SPEC;
     if (!is_spec)
@@ -5554,9 +7255,8 @@ void stamp_array(Node *decl) {
     Ucg *head = ucg_bloc(IF, NULL);
     Ucg *then = ucg_bloc(THEN, head);
     then->cond = live;
-    // heap = Maybe<&Heap>::some(alloc.current): tag, then the pointer in the room
     Ucg *at = codegen_value(i32, fmt("%d", heap->token->index));
-    Ucg *slot = ucg_inst(DOT, "heap", decl->token->ucg, at);
+    Ucg *slot = ucg_inst(DOT, "heap", base, at);
     Ucg *tag = ucg_inst(DOT, "attr", slot, codegen_value(i32, "0"));
     char *number = fmt("%d", some->token->index);
     ucg_inst(ASSIGN, NULL, tag, codegen_value(i32, number));
@@ -5569,31 +7269,79 @@ void stamp_array(Node *decl) {
     ucg_bloc(ENDIF, head);
 }
 
-// Turns the checked tree into ucg instructions. No lookups and no checks
-// here: analyze and normalize already wrote everything into the tree, each
-// node puts its result in node->token->ucg.
-//
+void stamp_value(Ucg *base, Node *type, int depth) {
+    if (!ura.alloc_type || ucg.alloc_gb == NULL || base == NULL || type == NULL)
+        return;
+    if (depth > 6)
+        return;
+    if (type_is_array(type) || type_has_heap(type))
+        stamp_heap_slot(base, type);
+    if (type_is_array(type))
+        return;
+    Node *owner = type_owner(type);
+    if (owner == NULL || owner->token->type != STRUCT)
+        return;
+    Node *i32 = new_type(INT, 32, false);
+    for (int i = 0; i < owner->children_count; i++) {
+        Node *field = owner->children[i];
+        if (field->token->type != DECLARE || (field->token->flags & TOKEN_PUB))
+            continue;
+        if (field->data_type == NULL)
+            continue;
+        Ucg *at = codegen_value(i32, fmt("%d", field->token->index));
+        Ucg *slot = ucg_inst(DOT, field->token->name, base, at);
+        stamp_value(slot, field->data_type, depth + 1);
+    }
+}
+
+void stamp_array(Node *decl) {
+    stamp_value(decl->token->ucg, decl->data_type, 0);
+}
+
 //     x = a + 1          t0 = load a
 //                        t1 = add t0, 1
 //                        assign x, t1
+//     result             node->token->ucg
 void ura_codegen(Node *node) {
+    if (node->token && node->token->file) {
+        ucg.file = node->token->file;
+        ucg.line = node->token->line;
+    }
     // clang-format off
     switch (node->token->type) {
     case SCOPE: {
-        // three walks: struct layouts, then the headers of fns and globals
-        // (so any fn can call any other), then the bodies
+        //     1 structs     2 fn / global headers     3 bodies
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
             bool cond0 = child->token->type == STRUCT && child->token->ucg == NULL;
-            if (cond0)
+            if (cond0) {
+                ucg.file = child->token->file;
+                ucg.line = child->token->line;
                 codegen_struct(child);
+            }
+            if (child->token->type == ENUM) {
+                ucg.file = child->token->file;
+                ucg.line = child->token->line;
+                for (int j = 0; j < child->children_count; j++) {
+                    Node *method = child->children[j];
+                    if (method->token->type != FN_DEC)
+                        continue;
+                    method->token->ucg = codegen_decl(method);
+                    method->token->ucg->name = fmt("%s.%s", child->token->name, method->token->name);
+                }
+            }
         }
         for (int i = 0; i < node->children_count; i++) {
             Node *child = node->children[i];
             bool is_fn = includes(child->token->type, FN_DEC, PROTO, NULL);
-            if (is_fn)
+            if (is_fn) {
+                ucg.file = child->token->file;
+                ucg.line = child->token->line;
                 child->token->ucg = codegen_decl(child);
+            }
             if (child->token->type == DECLARE) {
+                ucg.file = child->token->file;
+                ucg.line = child->token->line;
                 Ucg *type = codegen_type_of(child->data_type);
                 child->token->ucg = ucg_inst(GLOBAL, child->token->name, type, NULL);
             }
@@ -5613,8 +7361,20 @@ void ura_codegen(Node *node) {
             Node *child = node->children[i];
             if (child->token->type != FN_DEC)
                 continue;
-            // a struct written inside a fn: its methods can't be emitted in
-            // the middle of that fn, they wait until it ends
+            //     struct inside fn     methods wait until the fn ends
+            if (ucg.fn_depth) {
+                append(ucg.pending, child);
+            } else {
+                ura_codegen(child);
+            }
+        }
+        break;
+    }
+    case ENUM: {
+        for (int i = 0; i < node->children_count; i++) {
+            Node *child = node->children[i];
+            if (child->token->type != FN_DEC)
+                continue;
             if (ucg.fn_depth) {
                 append(ucg.pending, child);
             } else {
@@ -5649,7 +7409,7 @@ void ura_codegen(Node *node) {
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         Ucg *call = NULL;
-        // f(x) where f is a fn-typed variable/param: load then indirect call
+        //     f(x)     f is a fn value     load, then indirect call
         Node *fn_var = node->left;
         bool is_val = fn_var && includes(fn_var->token->type, DECLARE, PARAM, NULL);
         is_val = is_val && fn_var->data_type && fn_var->data_type->token->type == FN_TYPE;
@@ -5664,7 +7424,11 @@ void ura_codegen(Node *node) {
         for (int i = 0; i < node->children_count; i++)
             append(call->args, node->children[i]->token->ucg);
         node->token->ucg = call;
-        if (returns_ref(node))
+        //     [] / last()     return &T, read as T
+        //     T = &Node       stays the pointer
+        bool load_ref = returns_ref(node);
+        bool kept = node->value_type && node->value_type->token->type == REF;
+        if (load_ref && !kept)
             node->token->ucg = ucg_inst(DREF, NULL, call, NULL);
         break;
     }
@@ -5689,23 +7453,42 @@ void ura_codegen(Node *node) {
         break;
     }
     case ID: {
-        // bare fn/proto name: the function itself as a value (pointer)
+        //     square     bare fn name is the function as a value
         if (includes(node->declared->token->type, FN_DEC, PROTO, NULL)) {
             node->token->ucg = node->declared->token->ucg;
             break;
         }
-        // x &i32 holds an address: one load gets the address, one more the i32
+        //     x &i32        load address, load i32
+        //     T=&Node       one load, the pointer
         Ucg *value = ucg_inst(DREF, NULL, node->declared->token->ucg, NULL);
-        if (has_ref_type(node))
+        bool kept = has_ref_type(node) && node->value_type;
+        kept = kept && same_type(node->value_type, node->declared->value_type);
+        bool peel = has_ref_type(node) && !kept;
+        if (peel)
             value = ucg_inst(DREF, NULL, value, NULL);
         node->token->ucg = value;
         break;
     }
     case ACCESS: case DOT: {
-        node->token->ucg = ucg_inst(DREF, NULL, codegen_dest(node), NULL);
+        //     list[i]     T=&Node     [] already yields the pointer
+        bool kept = node->token->type == ACCESS && node->right == NULL;
+        kept = kept && node->value_type && node->value_type->token->type == REF;
+        Ucg *dest = codegen_dest(node);
+        if (kept)
+            node->token->ucg = dest;
+        if (!kept)
+            node->token->ucg = ucg_inst(DREF, NULL, dest, NULL);
         break;
     }
     case ADDR: {
+        //     data[i]     slot is &Node     &data[i] loads the pointer
+        Node *held = node->left->value_type;
+        bool kept = held && held->token->type == REF;
+        if (kept) {
+            ura_codegen(node->left);
+            node->token->ucg = node->left->token->ucg;
+            break;
+        }
         Ucg *dest = codegen_dest(node->left);
         node->token->ucg = ucg_inst(ADDR, NULL, dest, NULL);
         break;
@@ -5715,7 +7498,7 @@ void ura_codegen(Node *node) {
         break;
     }
     case STRING_VALUE: {
-        // "hi" -> [104, 105, 0]: the bytes, with the 0 at the end for C
+        //     "hi"     [104, 105, 0]
         Node *item = node->value_type->data_type;
         Ucg *array = ucg_inst(ARRAY_VALUE, NULL, codegen_type_of(item), NULL);
         char *text = node->token->string;
@@ -5726,20 +7509,33 @@ void ura_codegen(Node *node) {
         break;
     }
     case ARRAY_VALUE: {
-        // Array<i32> = [10, 20, 30]  ->  list; list.push(10); list.push(20); ...
+        //     list Array<i32> = [10, 20, 30]
+        //         ->  list; list.push(10); list.push(20); list.push(30)
         bool is_list = node->declared && node->value_type;
         is_list = is_list && node->value_type->token->type == STRUCT;
         if (is_list) {
-            for (int i = 0; i < node->children_count; i++)
-                ura_codegen(node->children[i]);
+            bool is_slot = node->declared->token->name != NULL;
+            is_slot = is_slot && strcmp2(node->declared->token->name, "operator[]=");
             Ucg *type = codegen_type_of(node->value_type);
             Ucg *var = ucg_inst(VAR, "list", type, NULL);
             for (int i = 0; i < node->children_count; i++) {
+                Node *child = node->children[i];
+                if (is_slot) {
+                    ura_codegen(child->left->children[0]);
+                    ura_codegen(child->right);
+                } else {
+                    ura_codegen(child);
+                }
                 Ucg *self = ucg_inst(ADDR, NULL, var, NULL);
                 Ucg *fn = node->declared->token->ucg;
                 Ucg *call = ucg_inst(FN_CALL, NULL, fn, NULL);
                 append(call->args, self);
-                append(call->args, node->children[i]->token->ucg);
+                if (is_slot) {
+                    append(call->args, child->left->children[0]->token->ucg);
+                    append(call->args, child->right->token->ucg);
+                } else {
+                    append(call->args, child->token->ucg);
+                }
             }
             node->token->ucg = ucg_inst(DREF, NULL, var, NULL);
             break;
@@ -5754,15 +7550,14 @@ void ura_codegen(Node *node) {
         break;
     }
     case STRUCT_VALUE: case SPEC_VALUE: {
-        // {x: 10, y: 11} is a hidden variable, filled one attribute at a time:
-        //
-        //     declare attr Point       starts at 0: a missing attribute is 0
+        //     declare attr Point       starts at 0
         //     attr.x = 10
         //     attr.y = 11
-        //     load attr                the value
+        //     load attr
         //
-        // Shape::rect(3.0, 4.0) first writes the tag, then fills the room
-        // read as the case:  attr.tag = 1;  t0 = cast attr.room to &Shape.rect
+        //     Shape::rect(3.0, 4.0)
+        //         attr.tag = 1
+        //         t0 = cast attr.room to &Shape.rect
         Ucg *var = ucg_inst(VAR, "attr", codegen_type_of(node->value_type), NULL);
         Node *i32 = new_type(INT, 32, false);
         Ucg *base = var;
@@ -5777,6 +7572,8 @@ void ura_codegen(Node *node) {
         }
         for (int i = 0; i < node->children_count; i++) {
             Node *attr = node->children[i];
+            if (attr->left == NULL)
+                continue;
             ura_codegen(attr->left);
             Ucg *index = codegen_value(i32, fmt("%d", attr->token->index));
             Ucg *dest = ucg_inst(DOT, "attr", base, index);
@@ -5793,7 +7590,7 @@ void ura_codegen(Node *node) {
         ura_codegen(node->right);
         Ucg *left = node->left->token->ucg;
         Ucg *right = node->right->token->ucg;
-        bool is_uint = node->left->value_type->token->is_uint;
+        bool is_uint = (node->left->value_type->token->flags & TOKEN_UINT);
         node->token->ucg = ucg_op(node->token->type, left, right, is_uint);
         break;
     }
@@ -5806,6 +7603,16 @@ void ura_codegen(Node *node) {
     case SIZEOF: {
         Ucg *type = codegen_type_of(node->right);
         node->token->ucg = ucg_inst(SIZEOF, NULL, type, NULL);
+        break;
+    }
+    case ASSERT: {
+        ura_codegen(node->children[0]);
+        Ucg *cond = node->children[0]->token->ucg;
+        Ucg *check = ucg_inst(ASSERT, NULL, cond, NULL);
+        bool has_msg = node->children_count > 1;
+        if (has_msg)
+            check->value = node->children[1]->token->string;
+        node->token->ucg = check;
         break;
     }
     case ARGC: {
@@ -5839,12 +7646,25 @@ void ura_codegen(Node *node) {
         ura_codegen(node->left);
         Ucg *to = codegen_type_of(node->value_type);
         Ucg *cast = ucg_inst(CAST, NULL, node->left->token->ucg, to);
-        cast->is_uint = node->left->value_type->token->is_uint;
+        bool from_uint = node->left->value_type && (node->left->value_type->token->flags & TOKEN_UINT);
+        FLAG_PUT(cast->flags, UCG_UINT, from_uint);
+        if (is_any(node->left->value_type)) {
+            cast->value = "Any";
+            cast->name = fmt("%T", node->value_type);
+        }
         node->token->ucg = cast;
         break;
     }
+    case ANY: {
+        ura_codegen(node->left);
+        Ucg *pack = ucg_inst(ANY, NULL, node->left->token->ucg, codegen_type_of(node->left->value_type));
+        pack->value = fmt("%T", node->left->value_type);
+        node->token->ucg = pack;
+        break;
+    }
     case ALLOCATOR: {
-        // @heap: push, run body, pop (return/break unwind also pops).
+        //     @heap a:     push     body     pop
+        //     return / break also pops
         Node *expr = node->left;
         bool is_ref = expr->value_type->token->type == REF;
         Ucg *addr = NULL;
@@ -5880,7 +7700,8 @@ void ura_codegen(Node *node) {
         break;
     }
     case RUN: {
-        // @run: push current; submit job (or call if it has captures).
+        //     @run p:     push     submit job
+        //     captures     call the job here
         Node *expr = node->left;
         bool is_ref = expr->value_type->token->type == REF;
         Ucg *addr = NULL;
@@ -5888,7 +7709,7 @@ void ura_codegen(Node *node) {
             ura_codegen(expr);
             addr = expr->token->ucg;
         } else {
-            bool place = includes(expr->token->type, ID, DOT, ACCESS, NULL);
+            bool place = includes(expr->token->type, ID, DOT, ACCESS, HOLD, NULL);
             if (place) {
                 addr = ucg_inst(ADDR, NULL, codegen_dest(expr), NULL);
             } else {
@@ -5907,7 +7728,7 @@ void ura_codegen(Node *node) {
             call = node->children[0];
         if (call && call->token->type == FN_CALL)
             job = call->declared;
-        // Pool.submit(job fn() void) — zero-capture jobs only
+        //     pool.submit(job fn() void)     job takes no captures
         Node *pool_ty = expr->value_type;
         if (pool_ty && pool_ty->token->type == REF)
             pool_ty = pool_ty->data_type;
@@ -5930,15 +7751,26 @@ void ura_codegen(Node *node) {
         break;
     }
     case ASSIGN: {
+        bool unpack = (node->token->flags & TOKEN_UNPACK);
+        if (unpack) {
+            ura_codegen(node->left);
+            ura_codegen(node->right);
+            Ucg *dest = node->left->token->ucg;
+            dest->flags |= UCG_SET;
+            ucg_inst(ASSIGN, NULL, dest, node->right->token->ucg);
+            for (int i = 0; i < node->children_count; i++)
+                ura_codegen(node->children[i]);
+            break;
+        }
         Ucg *dest = NULL;
-        if (node->token->is_rebind)
+        if ((node->token->flags & TOKEN_REBIND))
             dest = node->left->declared->token->ucg;
         else
             dest = codegen_dest(node->left);
         if (node->left->token->type == DECLARE)
-            dest->is_set = true;
+            dest->flags |= UCG_SET;
         ura_codegen(node->right);
-        // normalize put CLEAN children on reassignment; emit after RHS
+        //     a = "bye"     CLEAN(a) after the new value
         for (int i = 0; i < node->children_count; i++)
             ura_codegen(node->children[i]);
         ucg_inst(ASSIGN, NULL, dest, node->right->token->ucg);
@@ -5950,7 +7782,7 @@ void ura_codegen(Node *node) {
     case LSHIFT_ASSIGN: case RSHIFT_ASSIGN: {
         Ucg *dest = codegen_dest(node->left);
         ura_codegen(node->right);
-        bool is_uint = node->left->value_type->token->is_uint;
+        bool is_uint = (node->left->value_type->token->flags & TOKEN_UINT);
         ucg_op(node->token->type, dest, node->right->token->ucg, is_uint);
         break;
     }
@@ -5962,10 +7794,9 @@ void ura_codegen(Node *node) {
         //                         ELSE       z
         //                       ENDIF
         //
-        // An if used as a value writes each branch result into one hidden
-        // variable, "if.N", and the if reads as that variable.
+        //     if as a value     write "if.N"     read if.N
         Ucg *result = NULL;
-        if (node->token->is_value) {
+        if ((node->token->flags & TOKEN_VALUE)) {
             char *name = fmt("if.%zu", ucg.insts_count);
             result = ucg_inst(VAR, name, codegen_type_of(node->value_type), NULL);
         }
@@ -5980,9 +7811,54 @@ void ura_codegen(Node *node) {
                 then = ucg_bloc(THEN, head);
                 then->cond = branch->cond->token->ucg;
             }
-            codegen_body(branch, 0);
-            if (result)
-                ucg_inst(ASSIGN, NULL, result, branch_value(branch)->token->ucg);
+            if (!result)
+                codegen_body(branch, 0);
+            else {
+                enter_scope(branch);
+                int last = branch->children_count - 1;
+                while (true) {
+                    bool cond1 = last >= 0 && branch->children[last]->token->type == CLEAN;
+                    bool cond2 = cond1 && branch->children[last]->declared;
+                    if (!cond2) break;
+                    last--;
+                }
+                bool is_done = false;
+                for (int j = 0; ; j++) {
+                    bool cond3 = j <= last && !is_done;
+                    if (!cond3) break;
+                    Node *child = branch->children[j];
+                    ura_codegen(child);
+                    is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
+                    is_done = is_done || leaves(child);
+                }
+                Node *got = NULL;
+                if (last >= 0)
+                    got = branch->children[last];
+                bool give = got && got->token->ucg && !is_done;
+                if (give) {
+                    Ucg *src = got->token->ucg;
+                    if (got->token->type == HOLD)
+                        src = ucg_inst(DREF, NULL, src, NULL);
+                    ucg_inst(ASSIGN, NULL, result, src);
+                }
+                Node *moved = NULL;
+                if (got && got->token->type == HOLD)
+                    moved = got;
+                for (int j = last + 1; !is_done && j < branch->children_count; j++) {
+                    Node *child = branch->children[j];
+                    bool skip = child->token->type == CLEAN && child->declared == moved;
+                    if (!skip)
+                        ura_codegen(child);
+                }
+                for (int j = branch->children_count - 1; !is_done && j >= 0; j--) {
+                    Type t = branch->children[j]->token->type;
+                    if (t == ALLOCATOR)
+                        codegen_current_pop(ucg.alloc_gb, branch->children[j]);
+                    if (t == RUN)
+                        codegen_current_pop(ucg.thread_gb, branch->children[j]);
+                }
+                exit_scope();
+            }
         }
         ucg_bloc(ENDIF, head);
         if (result)
@@ -5990,11 +7866,10 @@ void ura_codegen(Node *node) {
         break;
     }
     case CLEAN: {
-        // two kinds: the ones normalize added (declared = the variable), and
-        // clean(x) written by the user, which also sets x to zero after.
-        // Prefer token->ucg: FORMAT is held raw (not a HOLD), and codegen_dest
-        // would emit the format again and leak the first one. ID / DOT on
-        // assign have no ucg yet, so those go through codegen_dest.
+        //     CLEAN from normalize     declared = the variable
+        //     clean(x) from user       also zeros x
+        //     token->ucg first         FORMAT held raw
+        //     ID / DOT assign          no ucg yet     codegen_dest
         Node *var = node->declared;
         if (var) {
             Ucg *dest = var->token->ucg;
@@ -6012,8 +7887,7 @@ void ura_codegen(Node *node) {
         break;
     }
     case HOLD: {
-        // a temporary gets a real variable, so it can be read twice and
-        // cleaned at the end of the line
+        //     hold t     read twice     clean at end of line
         if (node->token->ucg)
             break;
         Node *value = node->children[0];
@@ -6027,11 +7901,16 @@ void ura_codegen(Node *node) {
         break;
     }
     case MATCH: {
-        // match is an if chain:
-        //     case 1, 2:  ->  if x == 1 or x == 2
-        //     default:    ->  else
-        // On a spec it tests the tag, and the names point into the room:
-        //     case rect(w, h):  ->  if s.tag == 1:  w = &(s.room as Shape.rect).w
+        //     case 1, 2:         if x == 1 or x == 2
+        //     default:           else
+        //     case rect(w, h):   if s.tag == 1:  w = &(s.room as Shape.rect).w
+        //     match as a value   write "match.N"
+        Ucg *result = NULL;
+        bool as_value = (node->token->flags & TOKEN_VALUE) && node->value_type;
+        if (as_value) {
+            char *name = fmt("match.%zu", ucg.insts_count);
+            result = ucg_inst(VAR, name, codegen_type_of(node->value_type), NULL);
+        }
         Node *type = node->left->value_type;
         bool is_spec = type && type->token->type == SPEC;
         Node *i32 = new_type(INT, 32, false);
@@ -6095,10 +7974,61 @@ void ura_codegen(Node *node) {
                     ucg_inst(ASSIGN, NULL, decl->token->ucg, at);
                 }
             }
-            codegen_body(branch, 0);
+            if (!result)
+                codegen_body(branch, 0);
+            else {
+                enter_scope(branch);
+                int last = branch->children_count - 1;
+                while (true) {
+                    bool cond4 = last >= 0 && branch->children[last]->token->type == CLEAN;
+                    bool cond5 = cond4 && branch->children[last]->declared;
+                    if (!cond5) break;
+                    last--;
+                }
+                bool is_done = false;
+                for (int j = 0; ; j++) {
+                    bool cond6 = j <= last && !is_done;
+                    if (!cond6) break;
+                    Node *child = branch->children[j];
+                    ura_codegen(child);
+                    is_done = includes(child->token->type, RETURN, BRK, CNT, NULL);
+                    is_done = is_done || leaves(child);
+                }
+                Node *got = NULL;
+                if (last >= 0)
+                    got = branch->children[last];
+                bool gone = got && includes(got->token->type, RETURN, BRK, CNT, DECLARE, NULL);
+                gone = gone || leaves(got);
+                bool give = got && got->token->ucg && !gone && !is_done;
+                if (give) {
+                    Ucg *src = got->token->ucg;
+                    if (got->token->type == HOLD)
+                        src = ucg_inst(DREF, NULL, src, NULL);
+                    ucg_inst(ASSIGN, NULL, result, src);
+                }
+                Node *moved = NULL;
+                if (got && got->token->type == HOLD)
+                    moved = got;
+                for (int j = last + 1; !is_done && j < branch->children_count; j++) {
+                    Node *child = branch->children[j];
+                    bool skip = child->token->type == CLEAN && child->declared == moved;
+                    if (!skip)
+                        ura_codegen(child);
+                }
+                for (int j = branch->children_count - 1; !is_done && j >= 0; j--) {
+                    Type t = branch->children[j]->token->type;
+                    if (t == ALLOCATOR)
+                        codegen_current_pop(ucg.alloc_gb, branch->children[j]);
+                    if (t == RUN)
+                        codegen_current_pop(ucg.thread_gb, branch->children[j]);
+                }
+                exit_scope();
+            }
         }
         exit_scope();
         ucg_bloc(ENDIF, head);
+        if (result)
+            node->token->ucg = ucg_inst(DREF, NULL, result, NULL);
         break;
     }
     case LOOP: {
@@ -6112,8 +8042,14 @@ void ura_codegen(Node *node) {
         break;
     }
     case COPY: {
-        // b = a with operator =:   copy T;  =(&copy, a);  then b takes copy
+        //     b = a     operator =     copy T; =(&copy, a); b takes copy
         ura_codegen(node->children[0]);
+        if (is_any(node->value_type)) {
+            Ucg *pack = ucg_inst(ANY, "copy", node->children[0]->token->ucg, NULL);
+            pack->value = "Any";
+            node->token->ucg = pack;
+            break;
+        }
         Ucg *copied = ucg_inst(VAR, "copy", codegen_type_of(node->value_type), NULL);
         Ucg *self = ucg_inst(ADDR, NULL, copied, NULL);
         Ucg *call = ucg_inst(FN_CALL, NULL, node->declared->token->ucg, NULL);
@@ -6160,7 +8096,9 @@ void ura_codegen(Node *node) {
 }
 
 // LLVM
-// FunctionType behind a fn value / indirect call (not the pointer itself)
+//     f fn(i32) i32 = square
+//     f(1)                 llvm_fn_type  ->  i32 (i32)
+//     the pointer itself is i32 (i32)*
 TypeRef llvm_fn_type(Ucg *ir) {
     int count = ir->params_count;
     TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
@@ -6213,13 +8151,10 @@ bool llvm_is_float(Value value) {
     return is_min && is_max;
 }
 
-// Every binary op goes here. Four tables, the value kind picks one:
-//
-//     a + b     int: add          float: fadd
-//     a < b     int: icmp slt     float: fcmp olt
-//
-// Unsigned values swap a few rows: sdiv -> udiv, ashr -> lshr, slt -> ult.
-// ASSIGN comes here too: a = b is "store b into a".
+//     a i32 + b      add          a f32 + b      fadd
+//     a i32 < b      icmp slt     a f32 < b      fcmp olt
+//     a u32 / b      udiv         a u32 >> n     lshr
+//     a = b          store b into a
 void llvm_op(Ucg *inst) {
     // clang-format off
     OpCode opcodes[LAST + 1] = {
@@ -6242,7 +8177,7 @@ void llvm_op(Ucg *inst) {
         [LE] = LLVMRealOLE, [EQ] = LLVMRealOEQ, [NQ] = LLVMRealUNE,
     };
     // clang-format on
-    if (inst->is_uint) {
+    if ((inst->flags & UCG_UINT)) {
         opcodes[DIV] = LLVMUDiv;
         opcodes[MOD] = LLVMURem;
         opcodes[RSHIFT] = LLVMLShr;
@@ -6255,7 +8190,7 @@ void llvm_op(Ucg *inst) {
     Type type = inst->type;
     Value left = llvm_value(inst->left);
     Value right = llvm_value(inst->right);
-    // ask the right side: on ASSIGN the left side is a pointer
+    //     x = 1.5     left is the slot, right is the f32
     bool is_float = llvm_is_float(right);
 
     bool cond0 = is_float && float_opcodes[type];
@@ -6271,7 +8206,7 @@ void llvm_op(Ucg *inst) {
         inst->elem = LLVMBuildStore(lmb, right, left);
 }
 
-// x as T. The LLVM cast depends on both sides:
+//     x as T
 //
 //     from \ to   bool        int              float
 //     ---------   ---------   --------------   ----------------
@@ -6279,8 +8214,269 @@ void llvm_op(Ucg *inst) {
 //     float       x != 0.0    fptosi / fptoui  fpext / fptrunc
 //     pointer     bitcast to the new pointer type
 //
-// A bool counts as unsigned: true as i32 is 1, not -1.
+//     true as i32     1, not -1
+bool same_ucg(Ucg *left, Ucg *right) {
+    bool none = left == NULL || right == NULL;
+    if (none)
+        return left == right;
+    if (left->type != right->type)
+        return false;
+    if (left->type == STRUCT || left->type == SPEC)
+        return strcmp2(left->name, right->name);
+    if (left->type == ARRAY)
+        return same_ucg(left->item_type, right->item_type);
+    if (left->type == REF)
+        return same_ucg(left->to_ref, right->to_ref);
+    bool is_num = left->type == INT || left->type == FLOAT;
+    if (is_num)
+        return left->bits == right->bits && (left->flags & UCG_UINT) == (right->flags & UCG_UINT);
+    return true;
+}
+
+Ucg *find_assign(Ucg *right) {
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *fn = ucg.insts[i];
+        bool is_fn = fn->type == FN_DEC && fn->name && strcmp2(fn->name, "operator=");
+        bool has_two = is_fn && fn->params_count == 2;
+        if (!has_two)
+            continue;
+        Ucg *want = fn->params[1]->data_type;
+        if (same_ucg(want, right))
+            return fn;
+        bool is_ref = want && want->type == REF && same_ucg(want->to_ref, right);
+        if (is_ref)
+            return fn;
+    }
+    return NULL;
+}
+
+Ucg *find_struct_ucg(char *name) {
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_one = inst->type == STRUCT && inst->name && strcmp2(inst->name, name);
+        if (is_one)
+            return inst;
+    }
+    return NULL;
+}
+
+Value llvm_slot(Value value) {
+    TypeRef type = LLVMTypeOf(value);
+    bool is_ptr = LLVMGetTypeKind(type) == LLVMPointerTypeKind;
+    if (is_ptr && LLVMGetTypeKind(LLVMGetElementType(type)) == LLVMStructTypeKind)
+        return value;
+    Value slot = llvm_alloc(type, "");
+    LLVMBuildStore(ucg.builder, value, slot);
+    return slot;
+}
+
+void llvm_fail(char *form, Value a, Value b) {
+    Builder lmb = ucg.builder;
+    Context ctx = ucg.ctx;
+    TypeRef i32 = LLVMInt32TypeInContext(ctx);
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
+    TypeRef print_params[] = { i32, text };
+    TypeRef print_type = LLVMFunctionType(i32, print_params, 2, true);
+    Value print_fn = llvm_extern("dprintf", print_type);
+    Value fmt_val = LLVMBuildGlobalStringPtr(lmb, form, "");
+    Value args[] = { LLVMConstInt(i32, 2, false), fmt_val, a, b };
+    LLVMBuildCall2(lmb, print_type, print_fn, args, 4, "");
+    TypeRef abort_type = LLVMFunctionType(LLVMVoidTypeInContext(ctx), NULL, 0, false);
+    Value abort_fn = llvm_extern("abort", abort_type);
+    LLVMBuildCall2(lmb, abort_type, abort_fn, NULL, 0, "");
+    LLVMBuildUnreachable(lmb);
+}
+
+Value llvm_malloc(Value size) {
+    TypeRef i64 = LLVMInt64TypeInContext(ucg.ctx);
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
+    TypeRef alloc_type = LLVMFunctionType(text, &i64, 1, false);
+    Value alloc_fn = llvm_extern("malloc", alloc_type);
+    Value wide = size;
+    if (LLVMGetTypeKind(LLVMTypeOf(size)) == LLVMIntegerTypeKind) {
+        int bits = LLVMGetIntTypeWidth(LLVMTypeOf(size));
+        if (bits < 64)
+            wide = LLVMBuildZExt(ucg.builder, size, i64, "");
+    }
+    return LLVMBuildCall2(ucg.builder, alloc_type, alloc_fn, &wide, 1, "");
+}
+
+void llvm_memcpy(Value dest, Value src, Value size) {
+    LLVMBuildMemCpy(ucg.builder, dest, 1, src, 1, size);
+}
+
+Value llvm_string_text(Value str_ptr) {
+    TypeRef str = LLVMTypeOf(str_ptr);
+    TypeRef body = LLVMGetElementType(str);
+    Value zero = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 0, 0);
+    Value path[2] = { zero, zero };
+    Value data = LLVMBuildInBoundsGEP2(ucg.builder, body, str_ptr, path, 2, "");
+    TypeRef arr = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
+    return LLVMBuildLoad2(ucg.builder, arr, data, "");
+}
+
+void llvm_set_string(Value str_ptr, Value text) {
+    Ucg *bytes = ucg_new(ARRAY);
+    bytes->item_type = ucg_new(INT);
+    bytes->item_type->bits = 8;
+    Ucg *fn = find_assign(bytes);
+    if (fn == NULL)
+        return;
+    Value args[] = { str_ptr, text };
+    LLVMBuildCall2(ucg.builder, fn->lltype, fn->elem, args, 2, "");
+}
+
+void llvm_copy_string(Value dest, Value src) {
+    Ucg *str = find_struct_ucg("String");
+    if (str == NULL)
+        return;
+    Ucg *ref = ucg_new(REF);
+    ref->to_ref = str;
+    Ucg *fn = find_assign(ref);
+    if (fn == NULL)
+        fn = find_assign(str);
+    if (fn == NULL)
+        return;
+    Value args[] = { dest, src };
+    LLVMBuildCall2(ucg.builder, fn->lltype, fn->elem, args, 2, "");
+}
+
+void llvm_copy_struct(Value dest, Value src, Ucg *type) {
+    Ucg *ref = ucg_new(REF);
+    ref->to_ref = type;
+    Ucg *fn = find_assign(ref);
+    if (fn == NULL)
+        fn = find_assign(type);
+    if (fn) {
+        Value args[] = { dest, src };
+        LLVMBuildCall2(ucg.builder, fn->lltype, fn->elem, args, 2, "");
+        return;
+    }
+    Value size = LLVMSizeOf(llvm_type(type));
+    llvm_memcpy(dest, src, size);
+}
+
+void llvm_any_copy(Ucg *inst) {
+    Builder lmb = ucg.builder;
+    Ucg *any = find_struct_ucg("Any");
+    TypeRef type = llvm_type(any);
+    Value src = llvm_slot(llvm_value(inst->left));
+    Value dest = llvm_alloc(type, "any");
+    LLVMBuildStore(lmb, LLVMConstNull(type), dest);
+    Value zero = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 0, 0);
+    Value one = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 1, 0);
+    Value two = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 2, 0);
+    Value path0[2] = { zero, zero };
+    Value path1[2] = { zero, one };
+    Value path2[2] = { zero, two };
+    Value dest_type = LLVMBuildInBoundsGEP2(lmb, type, dest, path0, 2, "");
+    Value src_type = LLVMBuildInBoundsGEP2(lmb, type, src, path0, 2, "");
+    llvm_copy_string(dest_type, src_type);
+    Value dest_size = LLVMBuildInBoundsGEP2(lmb, type, dest, path1, 2, "");
+    Value src_size = LLVMBuildInBoundsGEP2(lmb, type, src, path1, 2, "");
+    TypeRef u64 = LLVMInt64TypeInContext(ucg.ctx);
+    Value size = LLVMBuildLoad2(lmb, u64, src_size, "");
+    LLVMBuildStore(lmb, size, dest_size);
+    Value dest_data = LLVMBuildInBoundsGEP2(lmb, type, dest, path2, 2, "");
+    Value src_data = LLVMBuildInBoundsGEP2(lmb, type, src, path2, 2, "");
+    TypeRef ptr = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
+    Value from = LLVMBuildLoad2(lmb, ptr, src_data, "");
+    Value buff = llvm_malloc(size);
+    llvm_memcpy(buff, from, size);
+    LLVMBuildStore(lmb, buff, dest_data);
+    inst->elem = LLVMBuildLoad2(lmb, type, dest, "");
+}
+
+void llvm_any(Ucg *inst) {
+    bool is_copy = inst->value && strcmp2(inst->value, "Any");
+    if (is_copy) {
+        llvm_any_copy(inst);
+        return;
+    }
+    Builder lmb = ucg.builder;
+    Ucg *any = find_struct_ucg("Any");
+    TypeRef type = llvm_type(any);
+    Value dest = llvm_alloc(type, "any");
+    LLVMBuildStore(lmb, LLVMConstNull(type), dest);
+    Value zero = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 0, 0);
+    Value one = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 1, 0);
+    Value two = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 2, 0);
+    Value path0[2] = { zero, zero };
+    Value path1[2] = { zero, one };
+    Value path2[2] = { zero, two };
+    Value name = LLVMBuildInBoundsGEP2(lmb, type, dest, path0, 2, "");
+    Value text = LLVMBuildGlobalStringPtr(lmb, inst->value, "");
+    llvm_set_string(name, text);
+    TypeRef item = llvm_type(inst->right);
+    Value size = LLVMSizeOf(item);
+    Value wide = LLVMBuildZExtOrBitCast(lmb, size, LLVMInt64TypeInContext(ucg.ctx), "");
+    Value at_size = LLVMBuildInBoundsGEP2(lmb, type, dest, path1, 2, "");
+    LLVMBuildStore(lmb, wide, at_size);
+    Value src = llvm_slot(llvm_value(inst->left));
+    Value buff = llvm_malloc(wide);
+    llvm_memcpy(buff, src, wide);
+    Value at_data = LLVMBuildInBoundsGEP2(lmb, type, dest, path2, 2, "");
+    LLVMBuildStore(lmb, buff, at_data);
+    inst->elem = LLVMBuildLoad2(lmb, type, dest, "");
+}
+
+void llvm_any_cast(Ucg *inst) {
+    Builder lmb = ucg.builder;
+    Context ctx = ucg.ctx;
+    Ucg *any = find_struct_ucg("Any");
+    TypeRef type = llvm_type(any);
+    Value src = llvm_slot(llvm_value(inst->left));
+    Value zero = LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0);
+    Value two = LLVMConstInt(LLVMInt32TypeInContext(ctx), 2, 0);
+    Value path0[2] = { zero, zero };
+    Value path2[2] = { zero, two };
+    Value name = LLVMBuildInBoundsGEP2(lmb, type, src, path0, 2, "");
+    Value have = llvm_string_text(name);
+    char *want_name = inst->name;
+    if (want_name == NULL)
+        want_name = "?";
+    Value want = LLVMBuildGlobalStringPtr(lmb, want_name, "");
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
+    TypeRef cmp_args[] = { text, text };
+    TypeRef cmp_type = LLVMFunctionType(LLVMInt32TypeInContext(ctx), cmp_args, 2, false);
+    Value cmp_fn = llvm_extern("strcmp", cmp_type);
+    Value args[] = { have, want };
+    Value diff = LLVMBuildCall2(lmb, cmp_type, cmp_fn, args, 2, "");
+    Value same = LLVMBuildICmp(lmb, LLVMIntEQ, diff, LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0), "");
+    Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
+    Bloc ok = LLVMAppendBasicBlockInContext(ctx, fn, "any.ok");
+    Bloc bad = LLVMAppendBasicBlockInContext(ctx, fn, "any.bad");
+    LLVMBuildCondBr(lmb, same, ok, bad);
+    LLVMPositionBuilderAtEnd(lmb, bad);
+    llvm_fail("%s as %s failed\n", have, want);
+    LLVMPositionBuilderAtEnd(lmb, ok);
+    Value data = LLVMBuildInBoundsGEP2(lmb, type, src, path2, 2, "");
+    TypeRef ptr = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
+    Value buff = LLVMBuildLoad2(lmb, ptr, data, "");
+    TypeRef to = llvm_type(inst->to_type);
+    bool is_struct = inst->to_type->type == STRUCT || inst->to_type->type == SPEC;
+    if (is_struct) {
+        Value typed = LLVMBuildBitCast(lmb, buff, LLVMPointerType(to, 0), "");
+        Value dest = llvm_alloc(to, "cast");
+        LLVMBuildStore(lmb, LLVMConstNull(to), dest);
+        bool is_str = inst->to_type->name && strcmp2(inst->to_type->name, "String");
+        if (is_str)
+            llvm_copy_string(dest, typed);
+        else
+            llvm_copy_struct(dest, typed, inst->to_type);
+        inst->elem = LLVMBuildLoad2(lmb, to, dest, "");
+        return;
+    }
+    Value typed = LLVMBuildBitCast(lmb, buff, LLVMPointerType(to, 0), "");
+    inst->elem = LLVMBuildLoad2(lmb, to, typed, "");
+}
+
 void llvm_cast(Ucg *inst) {
+    bool from_any = inst->value && strcmp2(inst->value, "Any");
+    if (from_any) {
+        llvm_any_cast(inst);
+        return;
+    }
     Builder lmb = ucg.builder;
     Value value = llvm_value(inst->left);
     Ucg *to = inst->to_type;
@@ -6294,7 +8490,7 @@ void llvm_cast(Ucg *inst) {
     int bits = 0;
     if (!from_float)
         bits = LLVMGetIntTypeWidth(LLVMTypeOf(value));
-    bool from_uint = bits == 1 || inst->is_uint;
+    bool from_uint = bits == 1 || (inst->flags & UCG_UINT);
     bool to_bool = to->bits == 1 && bits != 1;
 
     bool cond0 = to_bool && from_float;
@@ -6308,7 +8504,7 @@ void llvm_cast(Ucg *inst) {
     } else if (cond1) {
         inst->elem = LLVMBuildFPCast(lmb, value, type, "");
     } else if (from_float) {
-        OpCode op = to->is_uint ? LLVMFPToUI : LLVMFPToSI;
+        OpCode op = (to->flags & UCG_UINT) ? LLVMFPToUI : LLVMFPToSI;
         inst->elem = LLVMBuildCast(lmb, op, value, type, "");
     } else if (to_float) {
         OpCode op = from_uint ? LLVMUIToFP : LLVMSIToFP;
@@ -6335,14 +8531,16 @@ void llvm_start(void) {
     ucg.ctx = LLVMContextCreate();
     ucg.module = LLVMModuleCreateWithNameInContext("ura", ucg.ctx);
     ucg.builder = LLVMCreateBuilderInContext(ucg.ctx);
-    CodeGenOptLevel level = LLVMCodeGenLevelDefault;
-    if (ura.opt == '0')
-        level = LLVMCodeGenLevelNone;
-    else if (ura.opt == '1')
+    //     unset / -O0          None
+    //     -O1                  Less
+    //     -O3                  Aggressive
+    //     -O / -O2 / -Os / -Oz Default
+    CodeGenOptLevel level = LLVMCodeGenLevelNone;
+    if (ura.opt == '1')
         level = LLVMCodeGenLevelLess;
     else if (ura.opt == '3')
         level = LLVMCodeGenLevelAggressive;
-    else if (strchr2("2sz", ura.opt))
+    else if (ura.opt && strchr2("2sz", ura.opt))
         level = LLVMCodeGenLevelDefault;
     RelocMode reloc = LLVMRelocPIC;
     CodeModel model = LLVMCodeModelDefault;
@@ -6353,19 +8551,72 @@ void llvm_start(void) {
     LLVMSetModuleDataLayout(ucg.module, layout);
     LLVMDisposeTargetData(layout);
     LLVMDisposeMessage(triple);
+    if ((ura.flags & URA_SAN))
+        llvm_debug();
 }
 
 void llvm_finish(void) {
     if (ucg.ctx == NULL)
         return;
+    if (ucg.debug)
+        LLVMDisposeDIBuilder(ucg.debug);
     LLVMDisposeBuilder(ucg.builder);
     LLVMDisposeModule(ucg.module);
     LLVMDisposeTargetMachine(ucg.machine);
     LLVMContextDispose(ucg.ctx);
 }
 
-// -O*: run LLVM passes on the module so -ll / link see optimized IR.
-// LLVM 13+: PassBuilder "default<On>". LLVM 12: PassManagerBuilder.
+void llvm_debug(void) {
+    Context ctx = ucg.ctx;
+    Module mod = ucg.module;
+    char *path = "ura";
+    if (ura.paths_count > 0)
+        path = ura.paths[0];
+    char *slash = strrchr(path, '/');
+    char *name = path;
+    char *dir = ".";
+    if (slash) {
+        name = slash + 1;
+        dir = fmt("%.*s", (int)(slash - path), path);
+    }
+    ucg.debug = LLVMCreateDIBuilder(mod);
+    MetadataRef file = LLVMDIBuilderCreateFile(ucg.debug, name, strlen(name), dir, strlen(dir));
+    ucg.unit = LLVMDIBuilderCreateCompileUnit(ucg.debug, LLVMDWARFSourceLanguageC99, file, "ura", 3, false, "", 0, 0, "", 0, LLVMDWARFEmissionFull, 0, false, false, "", 0, "", 0);
+    MetadataRef dwarf = LLVMValueAsMetadata(LLVMConstInt(LLVMInt32TypeInContext(ctx), 4, false));
+    MetadataRef version = LLVMValueAsMetadata(LLVMConstInt(LLVMInt32TypeInContext(ctx), LLVMDebugMetadataVersion(), false));
+    LLVMAddModuleFlag(mod, LLVMModuleFlagBehaviorWarning, "Dwarf Version", 13, dwarf);
+    LLVMAddModuleFlag(mod, LLVMModuleFlagBehaviorWarning, "Debug Info Version", 18, version);
+}
+
+void llvm_loc(Ucg *inst) {
+    if (!(ura.flags & URA_SAN) || ucg.debug == NULL || inst->file == NULL || inst->line <= 0)
+        return;
+    ucgFile *file = inst->file;
+    if (file->debug == NULL) {
+        char *path = file->path ? file->path : "ura";
+        char *slash = strrchr(path, '/');
+        char *name = path;
+        char *dir = ".";
+        if (slash) {
+            name = slash + 1;
+            dir = fmt("%.*s", (int)(slash - path), path);
+        }
+        file->debug = LLVMDIBuilderCreateFile(ucg.debug, name, strlen(name), dir, strlen(dir));
+    }
+    if (inst->type == FN_DEC && inst->elem) {
+        MetadataRef empty = LLVMDIBuilderCreateSubroutineType(ucg.debug, file->debug, NULL, 0, LLVMDIFlagZero);
+        char *fn = inst->name ? inst->name : "fn";
+        MetadataRef sub = LLVMDIBuilderCreateFunction(ucg.debug, file->debug, fn, strlen(fn), fn, strlen(fn), file->debug, inst->line, empty, false, true, inst->line, LLVMDIFlagZero, false);
+        LLVMSetSubprogram(inst->elem, sub);
+        ucg.scope = sub;
+    }
+    MetadataRef scope = ucg.scope ? ucg.scope : ucg.unit;
+    MetadataRef loc = LLVMDIBuilderCreateDebugLocation(ucg.ctx, inst->line, 0, scope, NULL);
+    LLVMSetCurrentDebugLocation2(ucg.builder, loc);
+}
+
+//     -O2     LLVM 13+  default<O2>
+//             LLVM 12   PassManagerBuilder O2
 void llvm_optimize(void) {
     if (!ura.opt || ura.opt == '0')
         return;
@@ -6421,12 +8672,10 @@ void llvm_optimize(void) {
 #endif
 }
 
-// LLVM wants every block to end with one jump or return, never two.
-//
 //     then:
-//         return 1     <- block already ended, add nothing
+//         return 1     block already ended
 //     then:
-//         x = 1        <- open block, add "br to"
+//         x = 1        add "br to"
 void llvm_leave(Bloc to) {
     Builder lmb = ucg.builder;
     Bloc at = LLVMGetInsertBlock(lmb);
@@ -6434,13 +8683,12 @@ void llvm_leave(Bloc to) {
         LLVMBuildBr(lmb, to);
 }
 
-// Every alloca goes to the top of the fn, after the other allocas. An
-// alloca inside a loop takes new stack on each pass and never gives it
-// back: 10 million passes and the program crashes.
-//
 //     entry:                     loop:
-//         %x = alloca i32            store 0, %x     <- zeroed again each pass
-//         ...                        ...
+//         %x = alloca i32            store 0, %x
+//         br loop                    ...
+//
+//     loop:
+//         %x = alloca i32     stack grows each pass
 Value llvm_alloc(TypeRef type, char *name) {
     Builder lmb = ucg.builder;
     Bloc at = LLVMGetInsertBlock(lmb);
@@ -6464,13 +8712,13 @@ Value llvm_extern(char *name, TypeRef type) {
     return LLVMConstBitCast(fn, LLVMPointerType(type, 0));
 }
 
-// $"..." builds a new string at runtime, with snprintf twice:
+//     $"x is {x}"
 //
 //     size = snprintf(NULL, 0, fmt, args...) + 1      how long will it be?
 //     buff = malloc(size)
 //     snprintf(buff, size, fmt, args...)              now write it
 //
-// A bool is printed as True or False.
+//     print(true)     True
 void llvm_format(Ucg *inst) {
     Builder lmb = ucg.builder;
     TypeRef i32 = LLVMInt32TypeInContext(ucg.ctx);
@@ -6511,28 +8759,74 @@ void llvm_free(Ucg *inst) {
     LLVMBuildCall2(ucg.builder, type, llvm_extern("free", type), &value, 1, "");
 }
 
-// ucg list -> LLVM, in two walks:
+//     assert(ok)
+//     assert(ok, "why")
 //
-//     walk 1   add every fn and proto, so main can call a fn written below it
-//     walk 2   one ucg line at a time, top to bottom
-//
-// A line that makes a value keeps it in inst->elem. Later lines get it
-// back with llvm_value:
+//     br ok, assert.ok, assert.bad
+//     assert.bad:
+//         dprintf(2, "%s:%d: assertion failed\n", file, line)
+//         abort()
+//     assert.ok:
+void llvm_assert(Ucg *inst) {
+    Builder lmb = ucg.builder;
+    Context ctx = ucg.ctx;
+    Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
+    Bloc ok = LLVMAppendBasicBlockInContext(ctx, fn, "assert.ok");
+    Bloc bad = LLVMAppendBasicBlockInContext(ctx, fn, "assert.bad");
+    LLVMBuildCondBr(lmb, llvm_value(inst->left), ok, bad);
+
+    LLVMPositionBuilderAtEnd(lmb, bad);
+    TypeRef i32 = LLVMInt32TypeInContext(ctx);
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
+    TypeRef print_params[] = { i32, text };
+    TypeRef print_type = LLVMFunctionType(i32, print_params, 2, true);
+    Value print_fn = llvm_extern("dprintf", print_type);
+
+    char *path = "ura";
+    bool has_file = inst->file && inst->file->path;
+    if (has_file)
+        path = relative_path(inst->file);
+    Value file = LLVMBuildGlobalStringPtr(lmb, path, "");
+    Value line = LLVMConstInt(i32, inst->line, false);
+    char *form = "%s:%d: assertion failed\n";
+    if (inst->value)
+        form = "%s:%d: assertion failed: %s\n";
+    Value fmt_val = LLVMBuildGlobalStringPtr(lmb, form, "");
+
+    int count = 4;
+    if (inst->value)
+        count = 5;
+    Value *args = arena_alloc(count, sizeof(Value));
+    args[0] = LLVMConstInt(i32, 2, false);
+    args[1] = fmt_val;
+    args[2] = file;
+    args[3] = line;
+    if (inst->value)
+        args[4] = LLVMBuildGlobalStringPtr(lmb, inst->value, "");
+    LLVMBuildCall2(lmb, print_type, print_fn, args, count, "");
+
+    TypeRef abort_type = LLVMFunctionType(LLVMVoidTypeInContext(ctx), NULL, 0, false);
+    Value abort_fn = llvm_extern("abort", abort_type);
+    LLVMBuildCall2(lmb, abort_type, abort_fn, NULL, 0, "");
+    LLVMBuildUnreachable(lmb);
+    LLVMPositionBuilderAtEnd(lmb, ok);
+}
+
+//     walk 1   add every fn and proto
+//     walk 2   one ucg line at a time
 //
 //     t0 = load x      inst->elem = the load
 //     t1 = add t0, 1   llvm_value(t0) gives that load
 //
-// if and while become blocks:
+//     if:          make "end"
+//     then t0:     br t0, then, next
+//     else:        br end
+//     end          br end
 //
-//     if:          make "end" now, it goes after the last branch
-//     then t0:     br t0, then, (next elif / else, or end)
-//     else:        br end, go on in the else block
-//     end          br end, go on in end
-//
-//     while:       br loop, go on in loop
+//     while:       br loop
 //     break        br end
 //     continue     br loop
-//     end          br loop, go on in end
+//     end          br loop
 void llvm_compile(void) {
     Module mod = ucg.module;
     Context ctx = ucg.ctx;
@@ -6547,9 +8841,9 @@ void llvm_compile(void) {
         TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
         for (int j = 0; j < count; j++)
             types[j] = llvm_type(fn->params[j]->data_type);
-        // C main(argc, argv) when the program reads ura::argc / ura::argv
+        //     ura::argc     main becomes main(i32 argc, i8** argv)
         bool is_main = fn->name && strcmp2(fn->name, "main");
-        bool wants_args = is_main && ura.needs_args && count == 0;
+        bool wants_args = is_main && (ura.flags & URA_ARGS) && count == 0;
         if (wants_args) {
             TypeRef i8 = LLVMInt8TypeInContext(ctx);
             types = arena_alloc(3, sizeof(TypeRef));
@@ -6557,13 +8851,13 @@ void llvm_compile(void) {
             types[1] = LLVMPointerType(LLVMPointerType(i8, 0), 0);
             count = 2;
         }
-        fn->lltype = LLVMFunctionType(llvm_type(fn->ret), types, count, fn->is_varg);
+        fn->lltype = LLVMFunctionType(llvm_type(fn->ret), types, count, (fn->flags & UCG_VARG));
         fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
     }
 
-    // Struct bodies first, then spec rooms. A spec's room size needs every
-    // nested struct laid out already: Promise<Window> was getting a 32-byte
-    // room (String) while Window is 40, so the trailing `open bool` was cut.
+    //     struct Window: ... 40 bytes     bodies first
+    //     spec Promise: Window            room after Window has a size
+    //         String 32     layout Window first, or the room is too small
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
         if (inst->type != STRUCT)
@@ -6578,10 +8872,10 @@ void llvm_compile(void) {
         Ucg *inst = ucg.insts[i];
         if (inst->type != SPEC)
             continue;
-        // { i32 tag, [n x word] room }: the room fits the biggest case, and
-        // its word is the strictest alignment of the cases, so any case
-        // read from it sits on a good address
-        //     circle(f32) 4 bytes, rect(f32, f32) 8 bytes  ->  [2 x i32]
+        //     spec Shape:
+        //         circle(f32)            4
+        //         rect(f32, f32)         8
+        //     Shape  ->  { i32 tag, [2 x i32] room }
         TargetData data = LLVMGetModuleDataLayout(mod);
         unsigned long long size = 0;
         unsigned align = 1;
@@ -6602,6 +8896,7 @@ void llvm_compile(void) {
 
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
+        llvm_loc(inst);
         // clang-format off
         switch (inst->type) {
         case STRUCT: case SPEC:
@@ -6609,17 +8904,22 @@ void llvm_compile(void) {
         case FN_DEC: {
             Bloc entry = LLVMAppendBasicBlockInContext(ctx, inst->elem, "entry");
             LLVMPositionBuilderAtEnd(lmb, entry);
-            // copy each param to a stack slot: then "n = 5" on a param
-            // works the same as on a local variable
+            //     fn add(n i32) i32:
+            //         n = 5
+            //     entry:
+            //         %n = alloca i32
+            //         store %0, %n
+            //         store 5, %n
             for (int j = 0; j < inst->params_count; j++) {
                 Ucg *param = inst->params[j];
                 TypeRef type = llvm_type(param->data_type);
                 param->elem = llvm_alloc(type, param->name);
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, j), param->elem);
             }
-            // ura::argc / ura::argv: store C main's args into the globals
+            //     store %argc, @ura.argc
+            //     store %argv, @ura.argv
             bool is_main = inst->name && strcmp2(inst->name, "main");
-            bool wants_args = is_main && ura.needs_args && inst->params_count == 0;
+            bool wants_args = is_main && (ura.flags & URA_ARGS) && inst->params_count == 0;
             if (wants_args) {
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 0), ucg.argc_gb->elem);
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 1), ucg.argv_gb->elem);
@@ -6634,7 +8934,7 @@ void llvm_compile(void) {
                 args[j] = llvm_value(inst->args[j]);
             TypeRef fty = fn->lltype;
             Value callee = fn->elem;
-            // indirect: to_call is FN_TYPE signature, fn_val is the pointer
+            //     f(1)     to_call is fn(i32) i32, fn_val is the pointer
             if (fn->type == FN_TYPE) {
                 fty = llvm_fn_type(fn);
                 callee = inst->fn_val->elem;
@@ -6653,13 +8953,15 @@ void llvm_compile(void) {
             TypeRef type = llvm_type(inst->data_type);
             inst->elem = LLVMAddGlobal(mod, type, inst->name);
             LLVMSetInitializer(inst->elem, LLVMConstNull(type));
+            if (inst->flags & UCG_TLS)
+                LLVMSetThreadLocal(inst->elem, 1);
             break;
         }
         case VAR: {
             TypeRef type = llvm_type(inst->data_type);
             inst->elem = llvm_alloc(type, inst->name);
-            // "x i32" with no value starts at 0
-            if (!inst->is_set)
+            //     x i32     starts at 0
+            if (!(inst->flags & UCG_SET))
                 LLVMBuildStore(lmb, LLVMConstNull(type), inst->elem);
             break;
         }
@@ -6672,8 +8974,8 @@ void llvm_compile(void) {
             inst->elem = LLVMBuildLoad2(lmb, type, var->elem, inst->name);
             break;
         }
-        // p.y    -> gep p, 0, 1     address of attribute 1
-        // arr[i] -> gep arr, i      address of item i
+        //     p.y     ->  gep p, 0, 1     address of attribute 1
+        //     arr[i]  ->  gep arr, i      address of item i
         case DOT: {
             Value base = llvm_value(inst->left);
             TypeRef type = LLVMGetElementType(LLVMTypeOf(base));
@@ -6692,7 +8994,7 @@ void llvm_compile(void) {
         case ADDR: inst->elem = llvm_value(inst->left); break;
         case ARRAY_VALUE: {
             TypeRef item = llvm_type(inst->item_type);
-            // [] is no array: a null pointer, safe to compare and to free
+            //     []     null pointer
             if (inst->items_count == 0) {
                 inst->elem = LLVMConstNull(LLVMPointerType(item, 0));
                 break;
@@ -6740,8 +9042,10 @@ void llvm_compile(void) {
             break;
         }
         case CAST: llvm_cast(inst); break;
+        case ANY: llvm_any(inst); break;
         case FORMAT: llvm_format(inst); break;
         case FREE: llvm_free(inst); break;
+        case ASSERT: llvm_assert(inst); break;
         case IF: {
             Value fn = LLVMGetBasicBlockParent(LLVMGetInsertBlock(lmb));
             inst->bloc = LLVMAppendBasicBlockInContext(ctx, fn, "end");
@@ -6772,7 +9076,7 @@ void llvm_compile(void) {
         case ENDIF: {
             Bloc end = inst->base->bloc;
             llvm_leave(end);
-            // move end below the last branch, so the IR reads top to bottom
+            //     then / else     then end, top to bottom
             LLVMMoveBasicBlockAfter(end, LLVMGetInsertBlock(lmb));
             LLVMPositionBuilderAtEnd(lmb, end);
             break;
@@ -6799,6 +9103,8 @@ void llvm_compile(void) {
         }
         // clang-format on
     }
+    if (ucg.debug)
+        LLVMDIBuilderFinalize(ucg.debug);
 }
 
 char *llvm_text(void) {
@@ -6819,20 +9125,25 @@ void llvm_verify(void) {
         LLVMDisposeMessage(err);
 }
 
+bool ucg_lib_file(char *file, char *name) {
+    char *prefix = fmt("lib%s", name);
+    size_t len = strlen(prefix);
+    size_t nlen = strlen(name);
+    bool named = strncmp2(file, prefix, len) && (file[len] == '.' || file[len] == '-');
+    bool bare = strncmp2(file, name, nlen) && (file[nlen] == '.' || file[nlen] == '-');
+    if (!named && !bare)
+        return false;
+    return strstr(file, ".so") || strstr(file, ".dylib") || strstr(file, ".dll");
+}
+
 char *ucg_find_lib_in(char *dir, char *name) {
     DIR *d = dir ? opendir(dir) : NULL;
     if (d == NULL)
         return NULL;
-    char *prefix = fmt("lib%s", name);
-    size_t len = strlen(prefix);
     char *found = NULL;
     for (struct dirent *entry = readdir(d); entry && !found; entry = readdir(d)) {
         char *file = entry->d_name;
-        if (!strncmp2(file, prefix, len))
-            continue;
-        if (file[len] != '.' && file[len] != '-')
-            continue;
-        if (!strstr(file, ".so") && !strstr(file, ".dylib"))
+        if (!ucg_lib_file(file, name))
             continue;
         found = fmt("%s/%s", dir, file);
     }
@@ -6840,18 +9151,102 @@ char *ucg_find_lib_in(char *dir, char *name) {
     return found;
 }
 
+char *ucg_find_lib_path(char *spec, char *name) {
+    if (spec == NULL)
+        return NULL;
+    if (spec[0] == 0)
+        return NULL;
+    int start = 0;
+    for (int i = 0; ; i++) {
+        bool split = strchr2(":;", spec[i]) || spec[i] == 0;
+        if (!split)
+            continue;
+        int n = i - start;
+        if (n > 0) {
+            char *dir = arena_alloc(n + 1, 1);
+            for (int j = 0; j < n; j++)
+                dir[j] = spec[start + j];
+            dir[n] = 0;
+            char *path = ucg_find_lib_in(dir, name);
+            if (path)
+                return path;
+        }
+        if (spec[i] == 0)
+            break;
+        start = i + 1;
+    }
+    return NULL;
+}
+
+//     "12.0.1"     12
+int llvm_major(char *text, int start) {
+    int major = 0;
+    bool started = false;
+    for (int i = start; text[i]; i++) {
+        bool is_digit = text[i] >= '0' && text[i] <= '9';
+        if (is_digit) {
+            started = true;
+            major = major * 10 + (text[i] - '0');
+        } else if (started) {
+            break;
+        }
+    }
+    return major;
+}
+
+bool ucg_llvm_name_ok(char *name) {
+    char *want = getenv("LLVM_VERSION");
+    if (want == NULL)
+        return true;
+    if (want[0] == 0)
+        return true;
+    if (!strncmp2(name, "LLVM", 4))
+        return true;
+    if (name[4] == 0)
+        return true;
+    if (name[4] != '-')
+        return true;
+    return llvm_major(name, 5) == llvm_major(want, 0);
+}
+
 char *ucg_find_lib(char *name) {
+    if (!ucg_llvm_name_ok(name))
+        return NULL;
+    char *path = ucg_find_lib_path(getenv("URA_LIBC"), name);
+    if (path)
+        return path;
     char *dirs[] = {
-        getenv("URA_LIBC"),
+        "native",
+        "./native",
         "/usr/local/lib",
         "/opt/homebrew/lib",
+        "/usr/local/opt/llvm/lib",
+        "/opt/homebrew/opt/llvm/lib",
         "/usr/lib/x86_64-linux-gnu",
         "/usr/lib/aarch64-linux-gnu",
+        "/usr/lib/arm-linux-gnueabihf",
+        "/usr/lib/i386-linux-gnu",
+        "/usr/lib/riscv64-linux-gnu",
+        "/usr/lib/ppc64le-linux-gnu",
+        "/usr/lib/s390x-linux-gnu",
         "/usr/lib64",
         "/usr/lib",
+        "/usr/lib/llvm-18/lib",
+        "/usr/lib/llvm-17/lib",
+        "/usr/lib/llvm-16/lib",
+        "/usr/lib/llvm-15/lib",
+        "/usr/lib/llvm-14/lib",
+        "/usr/lib/llvm-12/lib",
+        "/usr/local/cuda/lib64",
+        "/usr/local/cuda/lib",
+        "/opt/cuda/lib64",
+        "/Library/Frameworks",
+        "C:/Windows/System32",
+        "/mingw64/bin",
+        "/mingw64/lib",
     };
     for (size_t i = 0; i < sizeof(dirs) / sizeof(*dirs); i++) {
-        char *path = ucg_find_lib_in(dirs[i], name);
+        path = ucg_find_lib_in(dirs[i], name);
         if (path)
             return path;
     }
@@ -6870,8 +9265,8 @@ void llvm_link(char *name) {
     Module mod = ucg.module;
     TargetMachine machine = ucg.machine;
 
-    // -san: emit .ll and let clang instrument (ASan/UBSan need its frontend)
-    if (ura.san) {
+    //     -san     write .ll     clang instruments
+    if ((ura.flags & URA_SAN)) {
         bool failed = LLVMPrintModuleToFile(mod, ir, &error);
         if (failed) {
             assert_error_at(NULL, 0, 0, fmt("can't write %s: %s", ir, error), NULL);
@@ -6890,9 +9285,10 @@ void llvm_link(char *name) {
     char **argv = arena_alloc(ucg.libs_count + 20, sizeof(char *));
     int argc = 0;
     argv[argc++] = "clang";
-    if (ura.san) {
+    if ((ura.flags & URA_SAN)) {
         argv[argc++] = "-g";
         argv[argc++] = "-fsanitize=address,undefined";
+        argv[argc++] = "-fno-sanitize-recover=undefined";
         argv[argc++] = "-fno-omit-frame-pointer";
     }
     if (ura.opt) {
@@ -6918,7 +9314,7 @@ void llvm_link(char *name) {
     int status;
     waitpid(pid, &status, 0);
     remove(object);
-    if (ura.san)
+    if ((ura.flags & URA_SAN))
         remove(ir);
 
     bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 0;
@@ -6927,8 +9323,6 @@ void llvm_link(char *name) {
 }
 
 // ERRORS
-// Prints every error, then stops:
-//
 //     error: 'operator clean' takes one &Struct and returns nothing
 //     at test.ura:7:1
 //       |
@@ -6936,8 +9330,10 @@ void llvm_link(char *name) {
 //       | ^^^^^^^^
 //     help: write it like: operator clean (value &Vec):
 //
-// s and e are byte offsets in the file. Walk back from s to the start of
-// the line (s1) and forward to its end (e1), then print that whole line.
+//     buff   ...\n operator clean...\n ...
+//                 ^s1    ^s        ^e   ^e1
+//     7 | operator clean(value &Box) i32:
+//       | ^^^^^^^^
 void ucg_report_errors(void) {
     if (ucg.errors_count == 0)
         return;
@@ -7006,19 +9402,21 @@ void ura_output(int flag, char *title, char *(*make)(void), bool is_code) {
             print("%s", make());
         print("\n");
     }
-    bool colors = ura.colors;
-    ura.colors = false;
+    bool colors = (ura.flags & URA_COLORS);
+    ura.flags &= ~URA_COLORS;
     if (ura.flags & (flag << count))
         save(stages[stage][2], make());
-    ura.colors = colors;
+    if (colors)
+        ura.flags |= URA_COLORS;
 }
 
 char *ast_text(void) {
     return fmt("%n\n", ura.tree);
 }
 
-// A struct or a spec stays when some kept code names it. A ref or an
-// array stays when the thing it points at stays.
+//     live()   uses Point     Point stays
+//     &Point                  Point stays
+//     Point[]                 Point stays
 void keep_type(Ucg *type) {
     if (type == NULL)
         return;
@@ -7044,12 +9442,10 @@ void keep_type(Ucg *type) {
     }
 }
 
-// main is the root. A function stays when main can reach a call to it.
-// Then a struct stays when one of those functions still names it.
-//
 //     fn unused():          gone, and the struct only it used
 //     fn main():
 //         live()            live stays
+//     no main               keep every inst
 void ucg_optimize(void) {
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *inst = ucg.insts[i];
@@ -7094,7 +9490,7 @@ void ucg_optimize(void) {
                 inst->to_call->used = 1;
                 append(seen, inst->to_call);
             }
-            // fn values passed as args: apply(square, 3)
+            //     apply(square, 3)     square stays
             for (int j = 0; is_call && j < inst->args_count; j++) {
                 Ucg *arg = inst->args[j];
                 bool is_fn = arg && includes(arg->type, FN_DEC, PROTO, NULL);
@@ -7110,7 +9506,7 @@ void ucg_optimize(void) {
                 inst->right->used = 1;
                 append(seen, inst->right);
             }
-            // @run submit: job kept alive by CAST to i8[], not by a call
+            //     job as i8[]     CAST keeps the fn alive
             bool is_cast = inst->type == CAST && inst->left;
             is_cast = is_cast && includes(inst->left->type, FN_DEC, PROTO, NULL);
             bool is_cast_new = is_cast && inst->left->used == 0;
@@ -7132,6 +9528,71 @@ void ucg_optimize(void) {
             skip = false;
         bool is_proto = inst->type == PROTO && inst->used == 0;
         bool drop = skip || is_dead || is_end || is_proto;
+        if (!drop)
+            ucg.insts[count++] = inst;
+    }
+    ucg.insts_count = count;
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        if (inst->type == GLOBAL)
+            inst->used = 0;
+    }
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool is_decl = includes(inst->type, GLOBAL, FN_DEC, PROTO, STRUCT, SPEC, NULL);
+        if (is_decl)
+            continue;
+        bool is_pack = includes(inst->type, FN_CALL, FORMAT, ARRAY_VALUE, NULL);
+        bool is_store = inst->type == ASSIGN && inst->left;
+        is_store = is_store && inst->left->type == GLOBAL;
+        Ucg *left = NULL;
+        if (!is_pack)
+            left = inst->left;
+        if (is_store)
+            left = NULL;
+        bool is_left = left && left->type == GLOBAL;
+        if (is_left)
+            left->used = 1;
+        Ucg *right = NULL;
+        if (!is_pack)
+            right = inst->right;
+        bool is_right = right && right->type == GLOBAL;
+        if (is_right)
+            right->used = 1;
+        bool is_call = includes(inst->type, FN_CALL, FORMAT, NULL);
+        for (int j = 0; is_call && j < inst->args_count; j++) {
+            Ucg *arg = inst->args[j];
+            bool is_arg = arg && arg->type == GLOBAL;
+            if (is_arg)
+                arg->used = 1;
+        }
+        bool is_array = inst->type == ARRAY_VALUE;
+        for (int j = 0; is_array && j < inst->items_count; j++) {
+            Ucg *item = inst->items[j];
+            bool is_item = item && item->type == GLOBAL;
+            if (is_item)
+                item->used = 1;
+        }
+        bool is_branch = includes(inst->type, IF, THEN, ELIF, NULL);
+        bool is_cond = is_branch && inst->cond && inst->cond->type == GLOBAL;
+        if (is_cond)
+            inst->cond->used = 1;
+        bool is_ret = inst->type == RETURN && inst->to_ret;
+        is_ret = is_ret && inst->to_ret->type == GLOBAL;
+        if (is_ret)
+            inst->to_ret->used = 1;
+        bool is_fn_val = inst->fn_val && inst->fn_val->type == GLOBAL;
+        if (is_fn_val)
+            inst->fn_val->used = 1;
+    }
+    count = 0;
+    for (int i = 0; i < ucg.insts_count; i++) {
+        Ucg *inst = ucg.insts[i];
+        bool drop_gb = inst->type == GLOBAL && inst->used == 0;
+        bool drop_store = inst->type == ASSIGN && inst->left;
+        drop_store = drop_store && inst->left->type == GLOBAL;
+        drop_store = drop_store && inst->left->used == 0;
+        bool drop = drop_gb || drop_store;
         if (!drop)
             ucg.insts[count++] = inst;
     }
@@ -7174,8 +9635,9 @@ void ucg_optimize(void) {
 int main(int ac, char **av) {
     atexit(arena_free);
     atexit(llvm_finish);
-    ura.colors = isatty(STDOUT_FILENO);
-    arena_reserve(10000);
+    if (isatty(STDOUT_FILENO))
+        ura.flags |= URA_COLORS;
+    arena_reserve(64 * 1024 * 1024);
 
     // PACKAGES
     char *cmd = "";
@@ -7184,9 +9646,26 @@ int main(int ac, char **av) {
     bool is_init = strcmp2(cmd, "init");
     if (is_init) {
         char *name = NULL;
-        if (ac > 2)
-            name = av[2];
-        ura_init(name);
+        int flags = 0;
+        for (int i = 2; i < ac; i++) {
+            if (flag_is(av[i], "dep"))
+                flags |= INIT_DEP;
+            else if (flag_is(av[i], "agent"))
+                flags |= INIT_AGENT;
+            else if (flag_is(av[i], "backend"))
+                flags |= INIT_BACKEND;
+            else if (av[i][0] == '-') {
+                assert_error_at(NULL, 0, 0, fmt("unknown flag %s", av[i]), "ura init -dep -backend -agent [name]");
+                break;
+            } else if (name == NULL)
+                name = av[i];
+            else {
+                assert_error_at(NULL, 0, 0, fmt("unexpected '%s'", av[i]), "ura init [-dep] [-backend] [-agent] [name]");
+                break;
+            }
+        }
+        if (ucg.errors_count == 0)
+            ura_init(name, flags);
         ucg_report_errors();
         return 0;
     }
@@ -7197,17 +9676,17 @@ int main(int ac, char **av) {
         ucg_report_errors();
         return 0;
     }
-    // ura run [file.ura] [flags] [-- prog args...]
-    // keep av intact so -live can re-exec the same command line
+    //     ura run main.ura -- a b     run_args = a b
+    //     -live     av still the original command line
     int arg0 = 1;
     if (strcmp2(cmd, "run")) {
-        ura.do_run = true;
+        ura.flags |= URA_RUN;
         arg0 = 2;
     }
 
     // PARSE ARGS
     char *none[] = { av[0], "-help", NULL };
-    if (ac <= arg0 && ura.do_run) {
+    if (ac <= arg0 && (ura.flags & URA_RUN)) {
         append(ura.paths, "main.ura");
     } else if (ac == 1) {
         av = none;
@@ -7215,7 +9694,7 @@ int main(int ac, char **av) {
         arg0 = 1;
     }
 
-    // help text + unknown-flag list (stages + build flags), built once
+    //     ura -nope     unknown flag, list built once
     char *flags = "";
     char *all = "";
     char *others = "";
@@ -7236,7 +9715,7 @@ int main(int ac, char **av) {
     char *save = fmt("-o%s", stages[last][0]);
     char *to = fmt("save it to main.%s (same for%s)", stages[last][2], others);
     flags = fmt("%s  ura main.ura %-16s %s\n", flags, save, to);
-    all = fmt("%s -san -O -O0 -O1 -O2 -O3 -Os -Oz -live -help -version", all);
+    all = fmt("%s -san -O -O0 -O1 -O2 -O3 -Os -Oz -live -help -version -o", all);
 
     for (int i = arg0; i < ac; i++) {
         char *arg = av[i];
@@ -7249,41 +9728,53 @@ int main(int ac, char **av) {
             append(ura.paths, arg);
             continue;
         }
-        bool is_help = strcmp2(arg, "-help") || strcmp2(arg, "-h");
-        bool is_version = strcmp2(arg, "-version") || strcmp2(arg, "-v");
-        bool is_san = strcmp2(arg, "-san");
-        bool is_live = strcmp2(arg, "-live");
+        char *name = flag_name(arg);
+        bool is_help = flag_is(arg, "help") || flag_is(arg, "h");
+        bool is_version = flag_is(arg, "version") || flag_is(arg, "v");
+        bool is_san = flag_is(arg, "san");
+        bool is_live = flag_is(arg, "live");
+        bool is_out = flag_is(arg, "o");
         bool is_opt = false;
-        if (arg[1] == 'O' && arg[2] == 0) {
+        if (name[0] == 'O' && name[1] == 0) {
             is_opt = true;
             ura.opt = '2';
-        } else if (arg[1] == 'O' && arg[3] == 0 && strchr2("0123sz", arg[2])) {
+        } else if (name[0] == 'O' && name[2] == 0 && strchr2("0123sz", name[1])) {
             is_opt = true;
-            ura.opt = arg[2];
+            ura.opt = name[1];
         }
-        bool is_flag = is_help || is_version || is_san || is_opt || is_live;
+        bool is_flag = is_help || is_version || is_san || is_opt || is_live || is_out;
         for (int j = 0; j < stage_count; j++) {
-            char *print = fmt("-%s", stages[j][0]);
-            char *osave = stages[j][2] ? fmt("-o%s", stages[j][0]) : NULL;
-            bool is_print = strcmp2(arg, print);
-            bool is_save = osave && strcmp2(arg, osave);
+            char *osave = stages[j][2] ? fmt("o%s", stages[j][0]) : NULL;
+            bool is_print = flag_is(arg, stages[j][0]);
+            bool is_save = osave && flag_is(arg, osave);
             if (is_print)
                 ura.flags |= 1 << j;
             if (is_save)
                 ura.flags |= 1 << (j + stage_count);
             is_flag = is_flag || is_print || is_save;
         }
+        if (is_out) {
+            bool missing = i + 1 >= ac || av[i + 1][0] == '-';
+            if (missing) {
+                assert_error_at(NULL, 0, 0, fmt("expected a name after %s", arg), "ura main.ura -o hello");
+                break;
+            }
+            ura.exe = av[++i];
+        }
         if (is_san)
-            ura.san = true;
+            ura.flags |= URA_SAN;
         if (is_live)
-            ura.live = true;
+            ura.flags |= URA_LIVE;
         if (is_help) {
             phelp(fmt(
                 "build a program\n"
                 "  ura main.ura                  makes ./main from main.ura\n"
                 "  ura main.ura math.ura         more files, one program\n"
-                "  ura main.ura -O2              optimize (also -O0..-O3 -Os -Oz)\n"
-                "  ura main.ura -san             Address + Undefined sanitizers\n"
+                "  ura tests                     folder: compile tests/_.ura\n"
+                "  flags take - or --            -san and --san are the same\n"
+                "  ura main.ura -O2              optimize (also --O2, -O0..-O3 -Os -Oz)\n"
+                "  ura main.ura -san             sanitizers, with file and line\n"
+                "  ura main.ura -o hello         write ./hello (also --o hello)\n"
                 "  ura run main.ura              compile then run ./main\n"
                 "  ura run main.ura -- a b       pass a b to the program\n"
                 "  ura main.ura -live            recompile when .ura files change\n"
@@ -7293,7 +9784,10 @@ int main(int ac, char **av) {
                 "%s"
                 "\n"
                 "packages\n"
-                "  ura init [name]               new project (hello to the Dreaming)\n"
+                "  ura init [name]               new project (hello from Amestris)\n"
+                "  ura init --dep [name]         new library (also -dep)\n"
+                "  ura init --backend [name]     new HTTP backend (also -backend)\n"
+                "  ura init --agent              add AI guides here; refresh them (also -agent)\n"
                 "  ura install                   get every package in ura.lock\n"
                 "  ura install json              get github.com/uranest/json\n"
                 "  ura install json ./my/json 1.2.0\n"
@@ -7304,11 +9798,11 @@ int main(int ac, char **av) {
                 "\n"
                 "  your code:   use \"@/json\"\n"
                 "  ura.lock:    written by ura, keep it in git\n"
-                "  deps/:       symlinks to ~/.ura/deps (gitignored)\n"
+                "  @/:          symlinks to ~/.ura/deps (gitignored)\n"
                 "\n"
                 "more\n"
                 "  ura -version                  print the ura and LLVM versions\n"
-                "  ura -help                     show this help\n"
+                "  ura -help                     show this help (also --help)\n"
                 "\n"
                 "shell completion is installed with the build (bash + zsh under\n"
                 "~/.local/share). zsh: add that site-functions dir to fpath once.\n",
@@ -7322,7 +9816,7 @@ int main(int ac, char **av) {
         if (is_flag)
             continue;
         char *fix = fmt("ura main.ura%s", all);
-        if (arg[1] == 'O')
+        if (flag_name(arg)[0] == 'O')
             fix = "use -O -O0 -O1 -O2 -O3 -Os -Oz";
         assert_error_at(NULL, 0, 0, fmt("unknown flag %s", arg), fix);
     }
@@ -7331,8 +9825,12 @@ int main(int ac, char **av) {
     }
     ucg_report_errors();
 
-    // ./deps/core -> ~/.ura/deps/core  (beside the .ura, for the editor)
-    ura_link_project_deps(dirname2(ura.paths[0]));
+    for (int i = 0; i < ura.paths_count; i++)
+        ura.paths[i] = ura_compile_path(ura.paths[i]);
+    ucg_report_errors();
+
+    //     hello/@/core  ->  ~/.ura/deps/core@0.0.1
+    ura_link_project_deps(ura_lock_root(dirname2(ura.paths[0])));
 
     // TOKENIZE
     for (int i = 0; i < ura.paths_count; i++) {
@@ -7391,8 +9889,9 @@ int main(int ac, char **av) {
     ura_normalize(ura.tree);
 
     // CODEGEN
-    if (ura.needs_args) {
-        // ura.argc / ura.argv sit before the rest so LLVM builds them first
+    if ((ura.flags & URA_ARGS)) {
+        //     ura.argc     first in the ucg list
+        //     walk 2       sees the global before main uses it
         Ucg *i32t = ucg_new(INT);
         i32t->bits = 32;
         ucg.argc_gb = ucg_new(GLOBAL);
@@ -7414,10 +9913,11 @@ int main(int ac, char **av) {
     if (ura.alloc_type) {
         Ucg *ref = ucg_new(REF);
         ref->to_ref = codegen_type_of(ura.alloc_type);
-        // top of the @heap stack; each push keeps the old top in a local
+        //     @heap a:     alloc.current     thread_local
         ucg.alloc_gb = ucg_new(GLOBAL);
         ucg.alloc_gb->name = "alloc.current";
         ucg.alloc_gb->data_type = ref;
+        ucg.alloc_gb->flags |= UCG_TLS;
         append(ucg.insts, ucg.alloc_gb);
     }
     if (ura.thread_type) {
@@ -7426,6 +9926,7 @@ int main(int ac, char **av) {
         ucg.thread_gb = ucg_new(GLOBAL);
         ucg.thread_gb->name = "pool.current";
         ucg.thread_gb->data_type = ref;
+        ucg.thread_gb->flags |= UCG_TLS;
         append(ucg.insts, ucg.thread_gb);
     }
     ura_codegen(ura.tree);
@@ -7439,21 +9940,23 @@ int main(int ac, char **av) {
     llvm_verify();
     ucg_report_errors();
     ura_output(PRINT_LL, "LLVM", llvm_text, true);
-    char *exe = file_stem(ura.paths[0]);
+    char *exe = ura.exe ? ura.exe : ura_exe_name();
     llvm_link(exe);
     ucg_report_errors();
     int code = 0;
-    if (ura.do_run)
+    if ((ura.flags & URA_RUN))
         code = ura_run_program(exe);
-    if (ura.live)
+    if ((ura.flags & URA_LIVE))
         ura_live_watch(av);
     return code;
 }
 
-// ura run: exec the linked binary; args after -- are already in ura.run_args
+//     ura run main.ura -- a b
+//     exec ./main a b
 int ura_run_program(char *name) {
     char **argv = arena_alloc(ura.run_args_count + 2, sizeof(char *));
-    argv[0] = fmt("./%s", name);
+    bool has_slash = strchr(name, '/') != NULL;
+    argv[0] = has_slash ? name : fmt("./%s", name);
     for (int i = 0; i < ura.run_args_count; i++)
         argv[i + 1] = ura.run_args[i];
     argv[ura.run_args_count + 1] = NULL;
@@ -7469,7 +9972,7 @@ int ura_run_program(char *name) {
     return 1;
 }
 
-// -live: poll source files; on change, re-exec this ura with the same argv
+//     -live     file changed     re-exec this ura, same argv
 void ura_live_watch(char **av) {
     time_t *stamps = arena_alloc(ucg.files_count + 1, sizeof(time_t));
     for (int i = 0; i < ucg.files_count; i++) {
@@ -7479,7 +9982,7 @@ void ura_live_watch(char **av) {
             stamps[i] = st.st_mtime;
     }
     fprint(stdout, "%s watching %d file(s) — edit a .ura to rebuild\n",
-        ura.colors ? CYAN("live") : "live", ucg.files_count);
+        (ura.flags & URA_COLORS) ? CYAN("live") : "live", ucg.files_count);
     while (true) {
         sleep(1);
         bool changed = false;
@@ -7495,7 +9998,7 @@ void ura_live_watch(char **av) {
         if (!changed)
             continue;
         fprint(stdout, "%s change — rebuilding\n",
-            ura.colors ? CYAN("live") : "live");
+            (ura.flags & URA_COLORS) ? CYAN("live") : "live");
         char self[PATH_MAX];
         ssize_t n = readlink("/proc/self/exe", self, sizeof(self) - 1);
         if (n < 0) {
@@ -7524,9 +10027,9 @@ void new_arena(size_t size) {
         eprint("%s:%d calloc failed\n", HERE, LINE);
         exit(1);
     }
-    new->buff = calloc(size, 1);
+    new->buff = malloc(size);
     if (new->buff == NULL) {
-        eprint("%s:%d calloc failed\n", HERE, LINE);
+        eprint("%s:%d malloc failed\n", HERE, LINE);
         exit(1);
     }
     new->size = size;
@@ -7562,6 +10065,7 @@ void *arena_alloc(size_t asked_count, size_t asked_size) {
         new_arena(size);
     }
     void *memory = arena_curr->buff + arena_curr->used;
+    memset(memory, 0, asked);
     arena_curr->used += asked;
     return memory;
 }
@@ -7585,6 +10089,22 @@ size_t arena_size() {
 // STRING
 bool strcmp2(char *left, char *right) {
     return strcmp(left, right) == 0;
+}
+
+//     -san / --san     san
+//     --               run args start here
+char *flag_name(char *arg) {
+    if (arg[0] != '-')
+        return arg;
+    if (arg[1] == '-')
+        return arg + 2;
+    return arg + 1;
+}
+
+bool flag_is(char *arg, char *name) {
+    if (arg[0] != '-')
+        return false;
+    return strcmp2(flag_name(arg), name);
 }
 
 bool strncmp2(char *left, char *right, size_t count) {
@@ -7611,6 +10131,53 @@ char *file_stem(char *path) {
     if (dot == NULL)
         return fmt("%s", path);
     return fmt("%.*s", (int)(dot - path), path);
+}
+
+bool is_dir(char *path) {
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+//     ura hello/          ->  hello/_.ura
+//     use "./math"        ->  math.ura or math/_.ura
+char *ura_compile_path(char *path) {
+    if (!is_dir(path))
+        return path;
+    int size = strlen(path);
+    while (size > 1 && (path[size - 1] == '/' || path[size - 1] == '\\'))
+        size--;
+    char *dir = fmt("%.*s", size, path);
+    char *entry = fmt("%s/_.ura", dir);
+    if (access(entry, F_OK) != 0) {
+        assert_error_at(NULL, 0, 0, fmt("%s has no _.ura", dir), "put the program in _.ura");
+        return path;
+    }
+    return entry;
+}
+
+char *ura_lock_root(char *from) {
+    char *dir = from;
+    while (true) {
+        if (access(fmt("%s/ura.lock", dir), F_OK) == 0)
+            return dir;
+        char *up = dirname2(dir);
+        if (strcmp2(up, dir))
+            return from;
+        dir = up;
+    }
+}
+
+//     ura main.ura          main
+//     ura hello/_.ura       hello
+//     hello is a folder     check
+char *ura_exe_name(void) {
+    char *path = ura.paths[0];
+    char *stem = file_stem(path);
+    if (strcmp2(stem, "_"))
+        stem = folder_name(dirname2(path));
+    if (is_dir(stem))
+        return "check";
+    return stem;
 }
 
 void save(char *ext, char *text) {
@@ -7743,13 +10310,16 @@ int run_cmd(char **argv, char *out_path) {
 }
 
 // IO
-// reads a file once; tabs become spaces so that columns match what is shown
+//     "\tx = 1"      tab
+//     "    x = 1"    4 spaces, columns match the error print
 ucgFile *open_file(char *path) {
     char *real = realpath2(path);
     for (int i = 0; i < ucg.files_count; i++) {
         if (strcmp2(ucg.files[i]->path, real))
             return ucg.files[i];
     }
+    if (is_dir(real))
+        return NULL;
 
     ioFile fp = fopen(real, "r");
     if (fp == NULL)
@@ -7803,26 +10373,22 @@ int line_width(int last_line) {
 }
 
 void fnum(ioFile out, int width, int line) {
-    if (ura.colors)
+    if ((ura.flags & URA_COLORS))
         fputs("\033[2m", out);
     if (line == 0)
         fprintf(out, "%*s │ ", width, "");
     else
         fprintf(out, "%0*d │ ", width, line);
-    if (ura.colors)
+    if ((ura.flags & URA_COLORS))
         fputs(RESET, out);
 }
 
-// Colors the help text by how each line looks, so the text itself stays
-// plain and easy to edit:
-//
-//     look inside                         green    (no indent: a title)
-//       ura main.ura -ast   print ...     cyan     (the command, up to the
-//                                                   first two spaces)
-//       ura install <name> [url]          yellow   (<...> and [...])
-//       ./main              run it        plain    (anything else)
+//     look inside                         green
+//       ura main.ura -ast   print ...     cyan
+//       ura install <name> [url]          yellow
+//       ./main              run it        plain
 void phelp(char *text) {
-    if (!ura.colors) {
+    if (!(ura.flags & URA_COLORS)) {
         fputs(text, stdout);
         return;
     }
@@ -7870,17 +10436,16 @@ void phelp(char *text) {
 void ptitle(char *title) {
     char *file = file_stem(ura.paths[0]);
     char *head = fmt("%s   %s.ura", title, file);
-    if (ura.colors)
+    if ((ura.flags & URA_COLORS))
         print(CYAN("%s") DIM("   %s.ura\n"), title, file);
     else
         print("%s\n", head);
     for (int i = 0; head[i]; i++)
-        print(ura.colors ? DIM("─") : "─");
+        print((ura.flags & URA_COLORS) ? DIM("─") : "─");
     print("\n");
 }
 
-// The ucg list as text (-ucg), one line per instruction:
-//
+//     -ucg
 //     fn main() i32:
 //         declare x i32
 //         x = 5 i32
@@ -7891,7 +10456,9 @@ void ptitle(char *title) {
 //             return 1 i32
 //         end
 //
-// "if:" opens a level, "then" closes it and opens the next, "end" closes.
+//     if:      depth 0, then depth++
+//         then     depth-- print, then depth++
+//     end          depth-- print
 char *ucg_text(void) {
     char *text = NULL;
     size_t size = 0;
@@ -7932,7 +10499,7 @@ char *ucg_text(void) {
                 char *sep = j ? ", " : "";
                 params = fmt("%s%s%s %U", params, sep, param->name, param->data_type);
             }
-            if (inst->is_varg) {
+            if ((inst->flags & UCG_VARG)) {
                 char *sep = inst->params_count ? ", " : "";
                 params = fmt("%s%s...", params, sep);
             }
@@ -7967,7 +10534,10 @@ char *ucg_text(void) {
         }
         case GLOBAL: {
             char *vtype = fmt("%U", inst->data_type);
-            fprintf(out, "global %s %s\n", inst->name, vtype);
+            if (inst->flags & UCG_TLS)
+                fprintf(out, "thread_local global %s %s\n", inst->name, vtype);
+            else
+                fprintf(out, "global %s %s\n", inst->name, vtype);
             break;
         }
         case VAR: {
@@ -8003,10 +10573,25 @@ char *ucg_text(void) {
             fprintf(out, "free %s\n", value);
             break;
         }
+        case ASSERT: {
+            char *left = fmt("%U", inst->left);
+            fprintf(out, "assert %s", left);
+            if (inst->value) {
+                fputc(' ', out);
+                fstring(out, inst->value);
+            }
+            fputc('\n', out);
+            break;
+        }
         case CAST: {
             char *from = fmt("%U", inst->left);
             char *to = fmt("%U", inst->to_type);
             fprintf(out, "t%lu = cast %s to %s\n", inst->inst_index, from, to);
+            break;
+        }
+        case ANY: {
+            char *from = fmt("%U", inst->left);
+            fprintf(out, "t%lu = any %s\n", inst->inst_index, from);
             break;
         }
         case ASSIGN: {
@@ -8077,7 +10662,7 @@ int pline(char *line, int width, int number) {
     fnum(stdout, width, number);
 
     int size = strcspn(line, "\n");
-    if (!ura.colors)
+    if (!(ura.flags & URA_COLORS))
         fwrite(line, 1, size, stdout);
 
     char *names = "abcdefghijklmnopqrstuvwxyz"
@@ -8085,7 +10670,7 @@ int pline(char *line, int width, int number) {
                   "0123456789_.";
     int i = 0;
     while (true) {
-        bool cond0 = ura.colors && i < size;
+        bool cond0 = (ura.flags & URA_COLORS) && i < size;
         if (!cond0) break;
         char *at = line + i;
         bool cond1 = at[0] == '@' || at[0] == '%';
@@ -8128,7 +10713,7 @@ void fucg(ioFile out, Ucg *ucg) {
     case FLOAT:  fprintf(out, "f%d", ucg->bits); return;
     case STRUCT: case SPEC: fputs(ucg->name, out); return;
     case REF:    fputc('&', out); fucg(out, ucg->to_ref); return;
-    case INT:    fprintf(out, "%c%d", ucg->is_uint ? 'u' : 'i', ucg->bits); return;
+    case INT:    fprintf(out, "%c%d", (ucg->flags & UCG_UINT) ? 'u' : 'i', ucg->bits); return;
     // clang-format on
     case ARRAY: {
         fucg(out, ucg->item_type);
@@ -8172,7 +10757,7 @@ void fstring(ioFile out, char *text) {
 char type_char(Token *token) {
     char kind = 'i';
     // clang-format off
-    if (token->is_uint) kind = 'u';
+    if ((token->flags & TOKEN_UINT)) kind = 'u';
     if (token->type == FLOAT) kind = 'f';
     // clang-format on
     return kind;
@@ -8190,7 +10775,7 @@ void ftoken(ioFile out, Token *token, int pad) {
         return;
     }
     bool is_number = includes(type, INT, FLOAT, NULL);
-    bool cond0 = is_number && token->is_type;
+    bool cond0 = is_number && (token->flags & TOKEN_TYPE);
     if (cond0) {
         fprintf(out, " %c%d", type_char(token), token->bits);
         return;
@@ -8231,11 +10816,24 @@ void ftype(ioFile out, Node *type) {
         }
         return;
     }
+    if (token->type == STRUCT && type->declared && token->name && strncmp(token->name, "unnamed", 7) == 0) {
+        Node *decl = type->declared;
+        fputc('{', out);
+        for (int i = 0; i < decl->children_count; i++) {
+            Node *field = decl->children[i];
+            if (i)
+                fputs(", ", out);
+            fprintf(out, "%s ", field->token->name);
+            ftype(out, field->data_type);
+        }
+        fputc('}', out);
+        return;
+    }
     if (token->name) {
         fputs(token->name, out);
         return;
     }
-    bool cond0 = token->type == INT && token->bits == 1 && token->is_uint;
+    bool cond0 = token->type == INT && token->bits == 1 && (token->flags & TOKEN_UINT);
     if (cond0) {
         fputs("bool", out);
         return;
@@ -8276,7 +10874,7 @@ void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) 
         append(kids, node->children[i]);
     bool is_link = includes(token->type, ID, FN_CALL, COPY, BRK, CNT, NULL);
     is_link = is_link || includes(token->type, CLEAN, FOR, NULL);
-    bool cond0 = node->right && !is_fn && !is_link && !token->is_type;
+    bool cond0 = node->right && !is_fn && !is_link && !(token->flags & TOKEN_TYPE);
     if (cond0)
         append(kids, node->right);
 
@@ -8293,16 +10891,16 @@ void fnode(ioFile out, Node *node, char *indent, char *branch, int parent_line) 
     }
 }
 
-// printf into a new arena string, plus our own letters:
+//     fmt("%n\n", ura.tree)
 //
 //     %t  Type     ADD           %k  Token    the token line
 //     %U  Ucg *    t3, x, 5 i32  %n  Node *   the tree, drawn
 //     %T  Node *   a type: &i32
 //
-// Each %... is cut out into spec and passed to fprintf alone. A number
-// always gets "ll", so one long long can carry int, long and ssize_t:
-//
-//     "%5d"   ->   spec "%5lld"    value read as int, printed as long long
+//     "%5d"     spec "%5lld"     read as int, print as long long
+//     "%ld"     length 'l'
+//     "%lld"    length 'L'
+//     "%zd"     length 'z'
 char *fmt(char *pattern, ...) {
     char *text = NULL;
     size_t size = 0;
@@ -8333,7 +10931,7 @@ char *fmt(char *pattern, ...) {
         while (strchr2("-+ #0", pattern[i]))
             spec[sp_size++] = pattern[i++];
 
-        // "%*d", 4, x   ->   spec "%4lld": the width becomes digits
+        //     "%*d", 4, x     spec "%4lld"
         if (pattern[i] == '*') {
             i++;
             int width = va_arg(ap, int);
@@ -8352,7 +10950,7 @@ char *fmt(char *pattern, ...) {
         while (isdigit(pattern[i]))
             spec[sp_size++] = pattern[i++];
 
-        // length tells how to read the arg: 'l' long, 'L' for "ll", 'z' size_t
+        //     %ld   'l'     %lld   'L'     %zd   'z'
         char length = 0;
         while (strchr2("hlz", pattern[i])) {
             char mod = pattern[i++];

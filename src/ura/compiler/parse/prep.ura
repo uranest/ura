@@ -1,0 +1,201 @@
+fn findChild(scope &Node, kind Type, name String) Maybe<&Node>:
+    for i in Range::new(0, scope.children.size):
+        same bool = self.kindOf(scope.children[i]) == kind
+        if same:
+            same = scope.children[i].token.name == name
+        if same:
+            return Maybe<&Node>::some(scope.children[i])
+    return Maybe<&Node>::none()
+
+fn isOverridden(scope &Node, at i32) bool:
+    method &Node = scope.children[at]
+    skip bool = self.kindOf(method) != Type::FN_DEC
+    if not skip:
+        skip = not method.token.isInherited()
+    if skip:
+        return False
+    for i in Range::new(at + 1, scope.children.size):
+        other &Node = scope.children[i]
+        same bool = self.kindOf(other) == Type::FN_DEC
+        if same:
+            same = other.token.name == method.token.name
+        if same:
+            same = other.params.size == method.params.size
+        if same:
+            return True
+    return False
+
+fn dropOverridden(at &Node):
+    if self.kindOf(at) == Type::STRUCT:
+        kept Array<&Node>
+        for i in Range::new(0, at.children.size):
+            if not self.isOverridden(at, i):
+                kept.push(at.children[i])
+        at.children.clear()
+        for i in Range::new(0, kept.size):
+            at.children.push(kept[i])
+    for i in Range::new(0, at.children.size):
+        self.dropOverridden(at.children[i])
+
+fn addSelf(at &Node):
+    isStruct bool = self.kindOf(at) == Type::STRUCT
+    isEnum bool = self.kindOf(at) == Type::ENUM
+    if isStruct or isEnum:
+        for n in Range::new(0, at.children.size):
+            method &Node = at.children[n]
+            isFn bool = self.kindOf(method) == Type::FN_DEC
+            isOp bool = isFn
+            if isOp:
+                isOp = self.isOperatorName(method.token.name)
+            isPub bool = isFn
+            if isPub:
+                isPub = method.token.isPub()
+            skip bool = not isFn
+            if not skip:
+                skip = isOp or isPub
+            if skip:
+                continue
+            name Token = {
+                type: Type::PARAM,
+                name: "self",
+                file: method.token.file,
+                line: method.token.line
+            }
+            typeAt &Node = self.newKind(Type::STRUCT, 0, False)
+            typeAt.token.name = at.token.name
+            selfNode &Node = self.addNode(name)
+            if isEnum:
+                selfNode.data_type(typeAt)
+            if isStruct:
+                ref &Node = self.newKind(Type::REF, 0, False)
+                ref.data_type(typeAt)
+                selfNode.data_type(ref)
+            old Array<&Node>
+            old.push(selfNode)
+            for i in Range::new(0, method.params.size):
+                old.push(method.params[i])
+            method.params.clear()
+            for i in Range::new(0, old.size):
+                method.params.push(old[i])
+            method.token.setFlag(Flag::TOKEN_METHOD, True)
+    for i in Range::new(0, at.children.size):
+        self.addSelf(at.children[i])
+
+fn addReceiver(got Maybe<&Node>) Maybe<&Node>:
+    at &Node = match got:
+               case none():     return Maybe<&Node>::none()
+               case some(item): item
+    node &Node = at
+    isDot bool = self.kindOf(node) == Type::DOT
+    isCall bool = isDot
+    if isCall:
+        hasRight bool = match node.right():
+                        case some(_): True
+                        case none():  False
+        isCall = hasRight
+    if isCall:
+        isCall = self.kindOf(node.right()) == Type::FN_CALL
+    if isCall:
+        call &Node = node
+        match node.right():
+            case some(gotRight): call = &gotRight
+            case none():
+        call.token.setFlag(Flag::TOKEN_METHOD, True)
+        recvTok Token = self.tokenOf(node)
+        recvTok.type = Type::ADDR
+        receiver &Node = self.addNode(recvTok)
+        recvLeft Maybe<&Node> = self.addReceiver(node.left())
+        receiver.left(recvLeft)
+        receiver.token.setFlag(Flag::TOKEN_METHOD, True)
+        old Array<&Node>
+        old.push(receiver)
+        for i in Range::new(0, call.children.size):
+            old.push(call.children[i])
+        call.children.clear()
+        for i in Range::new(0, old.size):
+            call.children.push(old[i])
+        node = &call
+    if not isCall:
+        leftAt Maybe<&Node> = self.addReceiver(node.left())
+        node.left(leftAt)
+    rightAt Maybe<&Node> = self.addReceiver(node.right())
+    node.right(rightAt)
+    for i in Range::new(0, node.children.size):
+        childAt Maybe<&Node> = self.addReceiver(Maybe<&Node>::some(node.children[i]))
+        childLive &Node = node.children[i]
+        match childAt:
+            case some(gotChild): childLive = &gotChild
+            case none():
+        self.setChild(node, i, childLive)
+    for i in Range::new(0, node.params.size):
+        paramAt Maybe<&Node> = self.addReceiver(Maybe<&Node>::some(node.params[i]))
+        paramLive &Node = node.params[i]
+        match paramAt:
+            case some(gotParam): paramLive = &gotParam
+            case none():
+        self.setParam(node, i, paramLive)
+    return Maybe<&Node>::some(node)
+
+fn addReceiver(at &Node) &Node:
+    got Maybe<&Node> = self.addReceiver(Maybe<&Node>::some(at))
+    live &Node = at
+    match got:
+        case some(item): live = &item
+        case none():
+    return live
+
+fn moveStaticInits(owner &Node, init &Node):
+    kept Array<&Node>
+    for i in Range::new(0, owner.children.size):
+        if self.kindOf(owner.children[i]) == Type::STRUCT:
+            self.moveStaticInits(owner.children[i], init)
+        isStatic bool = self.kindOf(owner.children[i]) == Type::ASSIGN
+        if isStatic:
+            isStatic = self.kindOf(owner.children[i].left()) == Type::DECLARE
+        if isStatic:
+            leftAt &Node = owner.children[i]
+            match owner.children[i].left():
+                case some(got): leftAt = &got
+                case none():
+            isStatic = leftAt.token.isPub()
+        if isStatic:
+            self.addChild(init, owner.children[i])
+            leftAt &Node = owner.children[i]
+            match owner.children[i].left():
+                case some(got): leftAt = &got
+                case none():
+            kept.push(leftAt)
+        else:
+            isPub bool = self.kindOf(owner.children[i]) == Type::DECLARE
+            if isPub:
+                isPub = owner.children[i].token.isPub()
+            if isPub:
+                init.cleans.push(owner.children[i])
+            kept.push(owner.children[i])
+    owner.children.clear()
+    for i in Range::new(0, kept.size):
+        owner.children.push(kept[i])
+
+fn moveInits(module &Node, init &Node):
+    kept Array<&Node>
+    for i in Range::new(0, module.children.size):
+        if self.kindOf(module.children[i]) == Type::MODULE:
+            self.moveInits(module.children[i], init)
+        if self.kindOf(module.children[i]) == Type::STRUCT:
+            self.moveStaticInits(module.children[i], init)
+        if self.kindOf(module.children[i]) == Type::ASSIGN:
+            self.addChild(init, module.children[i])
+            decl &Node = module.children[i]
+            match module.children[i].left():
+                case some(got): decl = &got
+                case none():
+            decl.token.setFlag(Flag::TOKEN_MOD, True)
+            kept.push(decl)
+            continue
+        if self.kindOf(module.children[i]) == Type::DECLARE:
+            module.children[i].token.setFlag(Flag::TOKEN_MOD, True)
+            init.cleans.push(module.children[i])
+        kept.push(module.children[i])
+    module.children.clear()
+    for i in Range::new(0, kept.size):
+        module.children.push(kept[i])

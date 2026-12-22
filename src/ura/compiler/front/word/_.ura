@@ -1,0 +1,11 @@
+use "@/core"
+use "../type"
+use "../flag"
+use "./keyword"
+use "./symbol"
+
+typeFlag i32 = Flag::TOKEN_TYPE as i32
+uintFlag i32 = Flag::TOKEN_UINT as i32
+charFlag i32 = Flag::TOKEN_CHAR as i32
+
+use "./tables"

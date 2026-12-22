@@ -227,3 +227,13 @@ a b
 0
 ```
 
+## 021 — template: method on a struct uses self
+
+```stdout
+```
+```stderr
+```
+```status
+42
+```
+

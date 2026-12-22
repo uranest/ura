@@ -1,0 +1,5 @@
+fn stemName(path String) String:
+    text String = fs::baseName(path)
+    if text.endsWith(".ura"):
+        text = text.substr(0, text.size - 4)
+    return text

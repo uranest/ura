@@ -1,0 +1,8 @@
+main
+urac
+hello
+*.ll
+*.o
+@/
+deps/
+out

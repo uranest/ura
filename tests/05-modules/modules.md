@@ -17,6 +17,7 @@
 - 014 — mod: a module may be referenced before it is declared
 - 015 — mod: a module function calls a sibling unqualified
 - 016 — mod: a struct declared in a module, used as mod::Type
+- 017 — mod: an enum declared in a module, used as mod::Enum
 - 018 — mod: calling a module member with . is an error
 - 019 — mod: an unknown member of a known module is an error
 - 020 — mod: a global inside a module, read and written with ::
@@ -24,10 +25,11 @@
 - 023 — mod: a struct attribute with the name of a module global
 - 024 — ura::line, ura::filename, ura::function
 - 030 — macro: has() is false for a library that is not there
-- 031 — macro: @error stops the build with a message
+- 031 — macro: a missing library reports at run time with io::err
 - 032 — macro: @if on something it can't check
 - 033 — macros: @if / @elif / @else on os and has()
 - 034 — os: argc and argv from mod os
+- 035 — mod: two modules may share a global name
 
 ---
 
@@ -291,6 +293,25 @@ fn main() i32:
 
 ---
 
+## 017 — mod: an enum declared in a module, used as mod::Enum
+
+```ura
+// stdout: 2
+// expect: 0
+proto printf(fmt i8[], ...) i32
+mod col:
+    enum Color:
+        RED = 0,
+        BLUE = 2,
+
+fn main() i32:
+    c col::Color = col::Color::BLUE
+    printf("%d\n", c as i32)
+    return 0
+```
+
+---
+
 ## 018 — mod: calling a module member with . is an error
 
 ```ura
@@ -426,16 +447,19 @@ fn main() i32:
 
 ---
 
-## 031 — macro: @error stops the build with a message
+## 031 — macro: a missing library reports at run time with io::err
 
 ```ura
-// error: nothing_like_this is not installed
+// stderr: nothing_like_this is not installed
+// expect: 1
+use "@/core"
+
 @if not has("nothing_like_this"):
-    @error "nothing_like_this is not installed" "linux: sudo apt install libnothing-dev"
+    io::err("nothing_like_this is not installed\n")
 @end
 
 fn main() i32:
-    return 0
+    return 1
 ```
 
 ---
@@ -465,7 +489,7 @@ use "@/core"
 @elif os == "windows":
     name i8[] = "windows"
 @else:
-    @error "unsupported platform"
+    io::err("unsupported platform\n")
 @end
 
 fn main() i32:
@@ -490,6 +514,27 @@ use "@/core"
 fn main() i32:
     io::out($"argc: {os::argc}\n")
     io::out($"argv: {os::argv.len()}\n")
+    return 0
+```
+
+---
+
+## 035 — mod: two modules may share a global name
+
+```ura
+// stdout: 2147483647 -2147483648
+// expect: 0
+use "@/core"
+
+mod high:
+    i32Type i32 = 7
+
+mod low:
+    i32Type i32 = 3
+
+fn main() i32:
+    io::out($"{max::i32Type} {min::i32Type}\n")
+    high::i32Type = high::i32Type + low::i32Type
     return 0
 ```
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" width="112" alt="Ura">
+  <img src="assets/logo.png" width="112" alt="Ura">
 </p>
 
 <h1 align="center">Ura</h1>
@@ -22,6 +22,17 @@ ura install
 ura run
 ```
 
+That is one project. `ura init` also writes `tests/_.ura`. `ura tests` sees the folder and compiles that file. `ura init --backend` writes the booking HTTP layout: `backend/app.ura`, `settings`, `shared`, and a `health` module. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
+
+An AI agent needs the current language guides. Inside the project:
+
+```
+ura init --agent
+ura install
+```
+
+`ura init --agent` locks [agent](https://github.com/uranest/agent) and copies `AGENTS.md`, `LANGUAGE.md`, `PACKAGES.md`, `CLI.md`, and `STYLE.md`. `ura install` copies those files again. `LANGUAGE.md` lists every language feature.
+
 Each program below is complete. Later sections reuse earlier ideas and add one more feature.
 
 ---
@@ -36,14 +47,14 @@ Each program below is complete. Later sections reuse earlier ideas and add one m
 | 04 | [Strings](#04--strings) | `String` · `+` · `size` |
 | 05 | [Loops](#05--loops) | `while` |
 | 06 | [Ranges](#06--ranges) | `for` · `Range` |
-| 07 | [Arrays](#07--arrays) | `Array` · index |
+| 07 | [Arrays](#07--arrays) | `Array` · `resize` · index |
 | 08 | [Iteration](#08--iteration) | `for in` · `upper` |
 | 09 | [Structs](#09--structs) | fields |
 | 10 | [Methods](#10--methods) | `self` |
 | 11 | [Copy](#11--copy) | `operator =` |
 | 12 | [Nesting](#12--nesting) | struct in struct |
 | 13 | [Results](#13--results) | `spec` · `match` |
-| 14 | [Maps](#14--maps) | `Map` · `Maybe` |
+| 14 | [Maps](#14--maps) | `Map` · `put` · `get` |
 | 15 | [Sets](#15--sets) | `Set` |
 | 16 | [Inheritance](#16--inheritance) | `from` |
 | 17 | [References](#17--references) | `&T` |
@@ -87,6 +98,8 @@ fn main() i32:
 payroll: 1050
 ```
 
+`_` or a thousands space may sit between digits: `1_000` and `1 000` are the same as `1000`.
+
 ---
 
 ## 03 — Branches
@@ -116,7 +129,7 @@ use "@/core"
 
 fn main() i32:
     city String = "Osaka"
-    line String = String::create("next: ") + city
+    line String = String::new("next: ") + city
     io::out($"{line}\n")
     io::out($"chars: {line.size}\n")
     return 0
@@ -158,7 +171,7 @@ done
 use "@/core"
 
 fn main() i32:
-    for i in Range::create(1, 5):
+    for i in Range::new(1, 5):
         io::out($"slot {i}\n")
     return 0
 ```
@@ -182,6 +195,12 @@ fn main() i32:
     io::out($"first: {scores[0]}\n")
     io::out($"last:  {scores[2]}\n")
     io::out($"count: {scores.size()}\n")
+
+    slots Array<i32>  // resize, then write a slot
+    slots.resize(4)
+    slots[1] = 20
+    slots[3] = 40
+    io::out($"slot:  {slots[1]} hole: {slots[2]} size: {slots.size()}\n")
     return 0
 ```
 
@@ -189,6 +208,7 @@ fn main() i32:
 first: 10
 last:  30
 count: 3
+slot:  20 hole: 0 size: 4
 ```
 
 ---
@@ -200,9 +220,9 @@ use "@/core"
 
 fn main() i32:
     names Array<String>
-    names.push(String::create("ada"))
-    names.push(String::create("grace"))
-    names.push(String::create("linus"))
+    names.push(String::new("ada"))
+    names.push(String::new("grace"))
+    names.push(String::new("linus"))
     for name in names:
         io::out($"{name.upper()}\n")
     return 0
@@ -363,7 +383,7 @@ missing
 use "@/core"
 
 fn main() i32:
-    ports Map<String, i32> = Map::create()
+    ports Map<String, i32>
     ports.put("http", 80)
     ports.put("https", 443)
 
@@ -390,7 +410,7 @@ entries: 2
 use "@/core"
 
 fn main() i32:
-    seen Set<String> = Set::create()
+    seen Set<String> = Set::new()
     seen.add("core")
     seen.add("http")
     seen.add("core")
@@ -499,16 +519,19 @@ use "@/core"
 use "@/http"
 
 fn main() i32:
-    app Http
-    app.get("/", req &Request) Response:
-        return Response::status(200).html("<h1>ura</h1>")
-    app.get("/health", req &Request) Response:
-        return Response::status(200).text("ok")
+    app Http = Http::new()
+    app.get("/", req &Http::Request) Http::Response:
+        return Http::Response::status(Http::Status::ok).html("<h1>ura</h1>")
+    app.get("/health", req &Http::Request) Http::Response:
+        return Http::Response::status(Http::Status::ok).text("ok")
     match app.listen(8080):
         case fail(e):
             io::err(e.chars())
             return 1
-        case ok(_):
+        case pending():
+            return 1
+        case ok():
+            return 0
     return 0
 ```
 
@@ -516,6 +539,8 @@ fn main() i32:
 GET /        -> <h1>ura</h1>
 GET /health  -> ok
 ```
+
+`ura main.ura --live` rebuilds when a `.ura` file changes. The listening server keeps the last binary until you start `./main` again. Same idea as nodemon in Node.
 
 ---
 
@@ -595,21 +620,21 @@ board
 
 ## Ecosystem
 
-Libraries and apps live in their own repositories.
+Reusable libraries stay in [uranest](https://github.com/uranest). Apps, games, demos, and other projects live on [mohammedhrima](https://github.com/mohammedhrima).
 
 | Package | Role |
 |---|---|
-| [core](https://github.com/uranest/core) | `String`, `Array`, `Map`, `Set`, `io`, `Pool` |
-| [cstd](https://github.com/uranest/cstd) | C standard library |
-| [math](https://github.com/uranest/math) | vectors, angles |
-| [posix](https://github.com/uranest/posix) | fs, net, process, time |
+| [core](https://github.com/uranest/core) | `String`, `Array`, `Map`, `Set`, `io`, `Pool`, `fs`, `net`, `time` |
+| [cstd](https://github.com/uranest/cstd) | C standard library, `libm` |
 | [graphics](https://github.com/uranest/graphics) | SDL2, raylib, OpenGL |
 | [http](https://github.com/uranest/http) | listen, route, respond |
 | [db](https://github.com/uranest/db) | query builder |
 | [sqlite](https://github.com/uranest/sqlite) | SQLite driver |
-| [vscode](https://github.com/uranest/vscode) | editor extension |
+| [docker](https://github.com/uranest/docker) | Docker Engine API |
+| [ansible](https://github.com/uranest/ansible) | Ansible::Host and Ansible::Play over ansible-playbook |
+| [ura-extension](https://github.com/uranest/vscode) | editor extension for VS Code and Cursor |
 
-Demos: [donut](https://github.com/uranest/donut) · [raytracer](https://github.com/uranest/raytracer) · [chatroom](https://github.com/uranest/chatroom) · [booking](https://github.com/uranest/booking) · [calc](https://github.com/uranest/calc)
+Demos and sample apps: [mohammedhrima](https://github.com/mohammedhrima) — donut, raytracer, chatroom, booking, calc, and the games.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/uranest/donut/main/assets/ura-donut.gif" width="320" alt="donut demo">
@@ -627,7 +652,19 @@ ura install http
 
 ## Build
 
-Linux, clang, LLVM 12.
+Linux / macOS:
+
+```
+curl -fsSL https://uranest.github.io/website/install.sh | sh
+```
+
+Windows:
+
+```
+irm https://uranest.github.io/website/install.ps1 | iex
+```
+
+Linux, macOS, or Windows. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
 
 ```
 make dev
@@ -635,4 +672,6 @@ lua config/main.lua build
 lua config/main.lua tests
 ```
 
-`bin/ura` compiles Ura to native code. Intermediate IR is Ura's own text form, then LLVM.
+`make dev` clones uranest packages into `~/.ura/deps`, links those packages in `projects/libs/`, and clones the other uranest repos into `projects/apps/`.
+
+`bin/ura` is the C compiler in `src/c/`. The Ura rewrite lives in `src/ura/` and uses packages with `use "@/..."`, including `@/llvm`. Intermediate IR is Ura's own text form, then LLVM.

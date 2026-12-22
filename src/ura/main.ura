@@ -1,0 +1,164 @@
+use "@/core"
+use "@/cstd"
+use "@/llvm"
+use "./compiler"
+
+fn main() i32:
+    //     arena Heap
+    //     compiler Compiler     cleaned first, arena still holds the chunks
+    arena Heap = Heap::arena(65536)
+    compiler Compiler
+    compiler.colors = io::isTerm(1)
+
+    if os::argc < 2:
+        compiler.failText("expected a .ura file")
+        compiler.errors[0].help = "ura main.ura"
+        compiler.report()
+        return 1
+
+    path String = ""
+    i i32 = 1
+    while i < os::argc:
+        arg String = os::argv[i]
+        if arg == "--":
+            i += 1
+            while i < os::argc:
+                compiler.run_args.push(os::argv[i])
+                i += 1
+            break
+
+        name String = compiler.flagName(arg)
+        if name == "help" or name == "h":
+            phelp(
+                "build a program\n"
+                "  ura main.ura                  makes ./main from main.ura\n"
+                "  ura main.ura math.ura         more files, one program\n"
+                "  ura tests                     folder: compile tests/_.ura\n"
+                "  flags take - or --            -san and --san are the same\n"
+                "  ura main.ura -O2              optimize (also --O2, -O0..-O3 -Os -Oz)\n"
+                "  ura main.ura -san             sanitizers, with file and line\n"
+                "  ura main.ura -o hello         write ./hello (also --o hello)\n"
+                "  ura run main.ura              compile then run ./main\n"
+                "  ura run main.ura -- a b       pass a b to the program\n"
+                "  ura main.ura -live            recompile when .ura files change\n"
+                "  ./main                        run it\n"
+                "\n"
+                "look inside\n"
+                "  ura main.ura -tokens          print the tokens\n"
+                "  ura main.ura -ast             print the analyzed tree\n"
+                "  ura main.ura -ucg             print the ucg instructions\n"
+                "  ura main.ura -ll              print the LLVM IR\n"
+                "  ura main.ura -oll             save it to main.ll (same for -oast -oucg)\n"
+                "\n"
+                "packages\n"
+                "  ura init [name]               new project (hello from Amestris)\n"
+                "  ura init --dep [name]         new library (also -dep)\n"
+                "  ura init --backend [name]     new HTTP backend (also -backend)\n"
+                "  ura init --agent              add AI guides; LANGUAGE.md has every feature (also -agent)\n"
+                "  ura install                   get every package in ura.lock\n"
+                "  ura install json              get github.com/uranest/json\n"
+                "  ura install json ./my/json 1.2.0\n"
+                "                                from another place, a given version\n"
+                "  ura update                    newest safe version of each package\n"
+                "  ura remove json               forget it\n"
+                "  ura list                      show what you have\n"
+                "\n"
+                "  your code:   use \"@/json\"\n"
+                "  ura.lock:    written by ura, keep it in git\n"
+                "  @/:          symlinks to ~/.ura/deps (gitignored)\n"
+                "\n"
+                "more\n"
+                "  ura -version                  print the ura and LLVM versions\n"
+                "  ura -help                     show this help (also --help)\n"
+                "\n"
+                "shell completion is installed with the build (bash + zsh under\n"
+                "~/.local/share). zsh: add that site-functions dir to fpath once.\n"
+            )
+            return 0
+
+        if name == "tokens":
+            compiler.printTokens = True
+            i += 1
+            continue
+
+        if name == "ast":
+            compiler.printAst = True
+            i += 1
+            continue
+
+        if name == "ucg":
+            compiler.printUcg = True
+            i += 1
+            continue
+
+        if name == "ll":
+            compiler.printLl = True
+            i += 1
+            continue
+
+        if name == "oast":
+            compiler.saveAst = True
+            i += 1
+            continue
+
+        if name == "oucg":
+            compiler.saveUcg = True
+            i += 1
+            continue
+
+        if name == "oll":
+            compiler.saveLl = True
+            i += 1
+            continue
+
+        if name == "o":
+            if i + 1 >= os::argc:
+                compiler.failText("expected a name after -o")
+                compiler.errors[compiler.errors.size - 1].help = "ura main.ura -o hello"
+                compiler.report()
+                return 1
+            compiler.outName = os::argv[i + 1]
+            i += 2
+            continue
+
+        if name.size > 0:
+            if name.data[0] == 'O':
+                compiler.opt = 2
+                if name.size == 2:
+                    compiler.opt = name.data[1] as i32
+                i += 1
+                continue
+
+        if arg.size > 0:
+            if arg.data[0] == '-':
+                compiler.failText($"unknown flag {arg}")
+                compiler.errors[compiler.errors.size - 1].help = "ura main.ura"
+                compiler.report()
+                return 1
+
+        if path.size == 0:
+            path = arg
+        i += 1
+
+    if path.size == 0:
+        compiler.failText("expected a .ura file")
+        compiler.errors[0].help = "ura main.ura"
+        compiler.report()
+        return 1
+
+    onlyDump bool = compiler.printTokens
+    if onlyDump:
+        onlyDump = not compiler.printAst
+    if onlyDump:
+        onlyDump = not compiler.printUcg
+    if onlyDump:
+        onlyDump = not compiler.printLl
+    if onlyDump:
+        if compiler.outName.size == 0:
+            compiler.compileOnly = True
+
+    code i32 = 1
+    @heap arena:
+    code = compiler.compilePath(path)
+    @end
+    return code

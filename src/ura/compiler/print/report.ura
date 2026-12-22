@@ -1,0 +1,80 @@
+fn report():
+    if self.errors.size == 0:
+        return
+    for i in Range::new(0, self.errors.size):
+        error UcgError = self.errors[i]
+        errWord String = io::paint(True, io::red, "error")
+        lineText String = $"{errWord}: {error.msg}\n"
+        io::err(lineText.chars())
+        if error.s < 0:
+            if error.help.size > 0:
+                helpText String = $"{io::paint(True, io::cyan, "help")}: {error.help}\n"
+                io::err(helpText.chars())
+            continue
+
+        path String = fs::relative(error.file.path)
+        buff String = error.file.buff
+        s i32 = error.s
+        e i32 = error.e
+        if e <= s:
+            e = s + 1
+
+        line i32 = 1
+        j i32 = 0
+        while j < s and j < buff.size:
+            if buff.data[j] == '\n':
+                line += 1
+            j += 1
+
+        s1 i32 = s
+        while s1 > 0 and buff.data[s1 - 1] != '\n':
+            s1 -= 1
+        e1 i32 = s
+        while e1 < buff.size and buff.data[e1] != '\n':
+            e1 += 1
+        col i32 = s - s1
+
+        width i32 = 1
+        n i32 = line
+        while n >= 10:
+            width += 1
+            n = n / 10
+        pad String
+        w i32 = 0
+        while w < width:
+            pad.push(' ')
+            w += 1
+
+        atText String = $"at {path}:{line}:{col + 1}\n"
+        io::err(atText.chars())
+        barText String = $"{pad} |\n"
+        io::err(barText.chars())
+        src String
+        if e1 > s1:
+            src = buff.substr(s1, e1 - s1)
+        srcText String = $"{line} | {src}\n"
+        io::err(srcText.chars())
+
+        marks String
+        w = 0
+        while w < col:
+            marks.push(' ')
+            w += 1
+        k i32 = s
+        while k < e:
+            mark String = io::paint(True, io::red, "^")
+            marks.join(mark.chars())
+            k += 1
+        markText String = $"{pad} | {marks}\n"
+        io::err(markText.chars())
+        if error.help.size > 0:
+            helpWord String = io::paint(True, io::cyan, "help")
+            helpText String = $"{helpWord}: {error.help}\n"
+            io::err(helpText.chars())
+    plural String
+    if self.errors.size > 1:
+        plural = "s"
+    abortWord String = io::paint(True, io::red, "aborting")
+    abortText String = $"{abortWord} due to {self.errors.size} error{plural}\n"
+    io::err(abortText.chars())
+    exit(1)

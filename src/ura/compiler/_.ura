@@ -1,0 +1,234 @@
+use "@/core"
+use "@/cstd"
+use "@/llvm"
+use "./front"
+use "./node"
+use "./paint"
+use "./error"
+use "./global"
+use "./bind"
+use "./item"
+use "./path"
+
+enum None:
+    NONE = -1
+
+struct Compiler:
+    ura GlobalUra
+    ucg GlobalUcg
+
+    nodes Array<&Node>
+    errors Array<UcgError>
+    files Array<String>
+    loaded Set<String>
+    templates Array<Template>
+    instances Array<String>
+    scopeStack Array<&Node>
+    captures Array<&Node>
+    holds Array<&Node>
+    libs Array<String>
+    insts Array<&Ucg>
+    code Array<&Ucg>
+    pending Array<&Node>
+
+    pos i32
+    tree Maybe<&Node>
+    init Maybe<&Node>
+    path String
+    src String
+    tokens Array<Token>
+    sourceFile ucgFile
+
+    printTokens bool
+    printAst bool
+    printUcg bool
+    printLl bool
+    outName String
+    opt i32
+    failed bool
+    hasMain bool
+    wantsArgs bool
+    compileOnly bool
+    runAfter bool
+    run_args Array<String>
+    saveAst bool
+    saveUcg bool
+    saveLl bool
+    colors bool
+    lineWidth i32
+
+    ucgCount i32
+    fn_depth i32
+    alloc_type Maybe<&Node>
+    thread_type Maybe<&Node>
+    argc_gb Maybe<&Ucg>
+    argv_gb Maybe<&Ucg>
+    alloc_gb Maybe<&Ucg>
+    thread_gb Maybe<&Ucg>
+
+    llvm LLVM
+    hasLlvm bool
+    machine i8[]
+    layout i8[]
+
+    fn fail(token Token, msg String, fix String):
+        self.failed = True
+        item UcgError = {file: token.file, s: token.s, e: token.e, msg: msg, help: fix}
+        self.errors.push(item)
+
+    fn failText(msg String):
+        self.failed = True
+        item UcgError = {file: &self.sourceFile, s: -1, e: 0, msg: msg, help: ""}
+        self.errors.push(item)
+
+    fn peek(at i32) &Token:
+        i i32 = self.pos + at
+        if i < 0:
+            i = 0
+        if i >= self.tokens.size:
+            deadTok.type = Type::LAST
+            deadTok.file = &self.sourceFile
+            tok &Token = &deadTok
+            return tok
+        return &self.tokens[i]
+
+    fn next() &Token:
+        tok &Token = self.peek(0)
+        if tok.type != Type::LAST:
+            self.pos += 1
+        return tok
+
+    fn inside(space i32) bool: return self.peek(0).space > space
+
+    fn addNode(token Token) &Node:
+        node &Node = heapNode()
+        heap &Token = heapToken()
+        heap = {
+            type: token.type,
+            name: token.name,
+            file: token.file,
+            line: token.line,
+            space: token.space,
+            s: token.s,
+            e: token.e,
+            flags: token.flags,
+            parent: token.parent,
+            ucg: Maybe<&Ucg>::none(),
+            tk_index: token.tk_index,
+            bits: token.bits,
+            num: token.num,
+            index: token.index,
+            string: token.string
+        }
+        if heap.filePath().size == 0:
+            heap.file = &self.sourceFile
+        node.token = heap
+        node.host = heap
+        self.nodes.push(node)
+        return node
+
+    fn newKind(kind Type, bits i32, isUint bool) &Node:
+        flags i32 = Flag::TOKEN_UINT.put(Flag::TOKEN_TYPE as i32, isUint)
+        node &Node = self.addNode({
+            type: kind,
+            file: &self.sourceFile,
+            flags: flags,
+            bits: bits
+        })
+        return node
+
+    fn wipeToken(at i32):
+        cstd::memset((&self.tokens[at]) as i8[], 0, sizeof(Token) as u64)
+
+    fn moveTokens(dst i32, src i32, count i32):
+        if count <= 0:
+            return
+        bytes u64 = (count as u64) * sizeof(Token)
+        cstd::memmove((&self.tokens[dst]) as i8[], (&self.tokens[src]) as i8[], bytes)
+
+    fn replaceTokens(at i32, stop i32, items Array<Token>):
+        start i32 = at
+        end i32 = stop
+        if start < 0:
+            start = 0
+        if end < start:
+            end = start
+        if end > self.tokens.size:
+            end = self.tokens.size
+        oldSize i32 = self.tokens.size
+        added i32 = items.size
+        removed i32 = end - start
+        nextSize i32 = oldSize - removed + added
+        tail i32 = oldSize - end
+        if nextSize > oldSize:
+            self.tokens.resize(nextSize)
+            self.moveTokens(end + added - removed, end, tail)
+            i i32 = end
+            while i < end + added - removed:
+                self.wipeToken(i)
+                i += 1
+        elif nextSize < oldSize:
+            i i32 = start + added
+            empty Token
+            while i < end:
+                self.tokens[i] = empty
+                i += 1
+            self.moveTokens(start + added, end, tail)
+            i = nextSize
+            while i < oldSize:
+                self.wipeToken(i)
+                i += 1
+            self.tokens.resize(nextSize)
+        for i in Range::new(0, added):
+            self.tokens[start + i] = items[i]
+
+    fn precedence(kind Type) i32:
+        if precedence.size < Type::LAST as i32 + 1:
+            precedence.resize(Type::LAST as i32 + 1)
+        index i32 = kind as i32
+        if index < 0 or index >= precedence.size:
+            return 0
+        return precedence[index]
+
+    fn isDef(kind Type) bool: return includes(kind, Type::FN_DEC, Type::PROTO, Type::STRUCT, Type::ENUM, Type::SPEC, Type::TYPE_ALIAS, Type::MODULE, Type::LINK)
+
+    fn kindOf(at &Node) Type:
+        return at.token.type
+
+    fn kindOf(got Maybe<&Node>) Type:
+        node &Node = match got:
+                     case none():     return Type::NONE
+                     case some(item): item
+        return node.token.type
+
+    fn addChild(parent &Node, child &Node):
+        parent.children.push(child)
+
+    fn addParam(parent &Node, child &Node):
+        parent.params.push(child)
+
+    fn setChild(parent &Node, at i32, child &Node):
+        next Array<&Node>
+        for i in Range::new(0, parent.children.size):
+            if i == at:
+                next.push(child)
+            else:
+                next.push(parent.children[i])
+        parent.children = next
+
+    fn setParam(parent &Node, at i32, child &Node):
+        next Array<&Node>
+        for i in Range::new(0, parent.params.size):
+            if i == at:
+                next.push(child)
+            else:
+                next.push(parent.params[i])
+        parent.params = next
+
+    use "./load"
+    use "./parse"
+    use "./analyze"
+    use "./analyze/normalize"
+    use "./ucg"
+    use "./ucg/emit"
+    use "./print"

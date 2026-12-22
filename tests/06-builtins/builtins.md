@@ -51,7 +51,17 @@
 - 047 — builtins: sizeof with two arguments
 - 048 — builtin: typeof and sizeof on chars, bool, and a literal
 - 049 — input: read two lines from stdin
-- 050 — io: io::out, io::err and io::input from ura-core
+- 050 — io: io::out, io::err and io::readline from ura-core
+- 051 — assert: a true check keeps going
+- 052 — assert: a false check prints the file and the line
+- 053 — assert: a false check can print a message
+- 054 — assert: the condition must be a bool
+- 055 — assert: the message must be a string
+- 056 — pack: `...args` holds mixed extras as `Any`
+- 057 — pack: a Ura fn with bare `...` is rejected
+- 058 — io: out and err write to the two streams
+- 059 — io: err then exit 1
+- 060 — io: exit can take a status code
 
 ---
 
@@ -1087,17 +1097,17 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     io::out("name? ")
-    name String = io::input()
+    name String = io::readline()
     io::out($"hello {name}\n")
     io::out("age? ")
-    age String = io::input()
+    age String = io::readline()
     io::out($"you said {age}\n")
     return 0
 ```
 
 ---
 
-## 050 — io: io::out, io::err and io::input from ura-core
+## 050 — io: io::out, io::err and io::readline from ura-core
 
 ```ura
 // stdin: Aldric
@@ -1107,10 +1117,154 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     io::out("name? ")
-    name String = io::input()
+    name String = io::readline()
     io::out($"hello {name}\n")
     io::err("this goes to stderr\n")
-    io::out($"3 letters? no, {name.len()}\n")
+    io::out($"3 letters? no, {name.size()}\n")
+    return 0
+```
+
+---
+
+## 051 — assert: a true check keeps going
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+fn main() i32:
+    n i32 = 2
+    assert(n > 0)
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 052 — assert: a false check prints the file and the line
+
+```ura
+// expect: 134
+use "@/core"
+fn main() i32:
+    assert(False)
+    return 0
+```
+
+---
+
+## 053 — assert: a false check can print a message
+
+```ura
+// expect: 134
+use "@/core"
+fn main() i32:
+    n i32 = 0
+    assert(n > 0, "n is 0")
+    return 0
+```
+
+---
+
+## 054 — assert: the condition must be a bool
+
+```ura
+// error: expected 'bool'
+use "@/core"
+fn main() i32:
+    assert(1)
+    return 0
+```
+
+---
+
+## 055 — assert: the message must be a string
+
+```ura
+// error: the assert message is a string
+use "@/core"
+fn main() i32:
+    assert(True, 1)
+    return 0
+```
+
+---
+
+## 056 — pack: `...args` holds mixed extras as `Any`
+
+```ura
+// stdout: i32 4 7
+// stdout: String 32 hi
+// expect: 0
+use "@/core"
+
+fn dump(...args):
+    for a in args:
+        io::out($"{a.type} {a.size}")
+        if a.type == typeof(i32):
+            io::out($" {a as i32}")
+        if a.type == typeof(String):
+            io::out($" {a as String}")
+        io::out("\n")
+
+fn main() i32:
+    text String = "hi"
+    dump(7, text)
+    return 0
+```
+
+---
+
+## 057 — pack: a Ura fn with bare `...` is rejected
+
+```ura
+// error: a Ura fn packs extras with '...args'
+fn dump(...):
+    return
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 058 — io: out and err write to the two streams
+
+```ura
+// stdout: ok
+// expect: 0
+use "@/core"
+fn main() i32:
+    io::err("skip\n")
+    io::out("ok\n")
+    return 0
+```
+
+---
+
+## 059 — io: err then exit 1
+
+```ura
+// leaks: ok
+// expect: 1
+use "@/core"
+fn main() i32:
+    io::err("no file\n")
+    exit(1)
+    return 0
+```
+
+---
+
+## 060 — io: exit can take a status code
+
+```ura
+// leaks: ok
+// expect: 2
+use "@/core"
+fn main() i32:
+    io::err("no file\n")
+    exit(2)
     return 0
 ```
 
