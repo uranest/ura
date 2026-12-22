@@ -1,18 +1,20 @@
 #!/bin/sh
 # Install or remove Ura on Linux and macOS.
 # Default: download the release binary, put it on PATH, install editor support.
-#   curl -fsSL https://raw.githubusercontent.com/uranest/ura/main/install.sh | sh
+#   curl -fsSL https://uranest.github.io/website/install.sh | sh
 # Source build (LLVM 12 to 23):
-#   curl -fsSL https://raw.githubusercontent.com/uranest/ura/main/install.sh | sh -s -- --source
+#   curl -fsSL https://uranest.github.io/website/install.sh | sh -s -- --source
 # Pick an LLVM for the source build:
 #   sh install.sh --source --llvm 18
 # Remove:
-#   curl -fsSL https://raw.githubusercontent.com/uranest/ura/main/install.sh | sh -s -- --uninstall
+#   curl -fsSL https://uranest.github.io/website/install.sh | sh -s -- --uninstall
 set -e
 
 REPO="https://github.com/uranest/ura.git"
+SITE="${URA_SITE:-https://uranest.github.io/website}"
 PREFIX="${URA_PREFIX:-$HOME/.local}"
 SRC="${URA_SRC:-$HOME/.ura/src}"
+EDITORS_HOME="${URA_EDITORS:-$HOME/.ura/editors}"
 BIN="$PREFIX/bin/ura"
 MARK="# ura path"
 FROM_SOURCE=0
@@ -121,10 +123,52 @@ ensure_src() {
   fi
 }
 
+have_editors() {
+  [ -f "$1/config/editors.sh" ] && [ -f "$1/editors/vim/syntax/ura.vim" ]
+}
+
+fetch_file() {
+  dest=$1
+  url=$2
+  mkdir -p "$(dirname "$dest")"
+  curl -fsSL -o "$dest" "$url"
+}
+
+fetch_editors() {
+  dest=$1
+  need curl
+  echo "fetching editor files from $SITE"
+  for rel in \
+    config/editors.sh \
+    editors/README.md \
+    editors/lsp/ura-lsp \
+    editors/vim/syntax/ura.vim \
+    editors/vim/ftdetect/ura.vim \
+    editors/vim/ftplugin/ura.vim \
+    editors/nvim/ftdetect/ura.lua \
+    editors/nvim/ftplugin/ura.lua \
+    editors/emacs/ura-mode.el \
+    editors/vscode/ura-lang-0.0.1.vsix
+  do
+    fetch_file "$dest/$rel" "$SITE/$rel"
+  done
+  chmod +x "$dest/config/editors.sh" "$dest/editors/lsp/ura-lsp"
+}
+
 install_editors() {
   [ "$EDITORS" -eq 1 ] || return
-  ensure_src
-  URA_PREFIX="$PREFIX" sh "$SRC/config/editors.sh"
+  local_repo=$(here_repo || true)
+  if [ -n "$local_repo" ] && have_editors "$local_repo"; then
+    URA_PREFIX="$PREFIX" sh "$local_repo/config/editors.sh"
+    return
+  fi
+  ensure_src || true
+  if have_editors "$SRC"; then
+    URA_PREFIX="$PREFIX" sh "$SRC/config/editors.sh"
+    return
+  fi
+  fetch_editors "$EDITORS_HOME"
+  URA_PREFIX="$PREFIX" sh "$EDITORS_HOME/config/editors.sh"
 }
 
 source_build() {
@@ -159,6 +203,11 @@ uninstall() {
     URA_PREFIX="$PREFIX" sh "$local_repo/config/editors.sh" uninstall
   elif [ -f "$SRC/config/editors.sh" ]; then
     URA_PREFIX="$PREFIX" sh "$SRC/config/editors.sh" uninstall
+  elif [ -f "$EDITORS_HOME/config/editors.sh" ]; then
+    URA_PREFIX="$PREFIX" sh "$EDITORS_HOME/config/editors.sh" uninstall
+  fi
+  if [ -d "$EDITORS_HOME" ]; then
+    rm -rf "$EDITORS_HOME"
   fi
   if [ -d "$SRC" ] && [ -z "$local_repo" ]; then
     rm -rf "$SRC"

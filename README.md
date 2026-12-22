@@ -652,6 +652,18 @@ ura install http
 
 ## Build
 
+Linux / macOS:
+
+```
+curl -fsSL https://uranest.github.io/website/install.sh | sh
+```
+
+Windows:
+
+```
+irm https://uranest.github.io/website/install.ps1 | iex
+```
+
 Linux, macOS, or Windows. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
 
 ```

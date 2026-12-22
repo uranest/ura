@@ -20,6 +20,7 @@ src/c/main.ura
 node_modules/
 _extension/out/
 *.vsix
+!editors/vscode/*.vsix
 # Claude Code leftovers, including the empty folder the Linux sandbox recreates
 .claude/
 # full chat dumps live outside the repo
