@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.1-2F74E8" alt="version 0.0.1">
+  <img src="https://img.shields.io/badge/version-0.5.0-2F74E8" alt="version 0.5.0">
   <img src="https://img.shields.io/badge/llvm-12-555" alt="llvm 12">
   <img src="https://img.shields.io/badge/os-linux%20%7C%20macOS%20%7C%20windows-555" alt="os">
   <img src="https://img.shields.io/badge/license-MIT-2F74E8" alt="MIT">

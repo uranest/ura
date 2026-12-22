@@ -133,7 +133,7 @@ typedef LLVMOpcode OpCode;
 #define FUNC        __func__
 #define TAB         4
 
-#define URA_VERSION "0.0.1"
+#define URA_VERSION "0.5.0"
 #define UCG_MAX_INT_BITS 256
 
 #ifndef DEBUG

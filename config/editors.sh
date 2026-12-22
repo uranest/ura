@@ -10,7 +10,7 @@ SHARE="$HOME/.local/share/ura"
 LSP="$SHARE/lsp"
 MARK="# ura editors"
 SITE="${URA_SITE:-https://uranest.github.io/website}"
-VSIX_NAME="ura-lang-0.0.1.vsix"
+VSIX_NAME="ura-lang-0.5.0.vsix"
 ACTION=${1:-install}
 
 copy_tree() {
