@@ -25,10 +25,10 @@ fn llvmAlloc(ty i8[], name String) i8[]:
         self.llvm.before(inst)
     else:
         self.llvm.at(entry)
-    label String = name
-    if label.size == 0:
-        label = "slot"
-    slot LLVMValue = self.llvm.alloca(asType(ty), label)
+    named bool = name.size > 0
+    slot LLVMValue = match named:
+                     case True:  asValue(LLVMBuildAlloca(self.llvm.builder, ty, name.chars()))
+                     case False: asValue(LLVMBuildAlloca(self.llvm.builder, ty, ""))
     self.llvm.at(at)
     return slot.raw
 

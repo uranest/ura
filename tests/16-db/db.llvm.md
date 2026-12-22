@@ -16,10 +16,10 @@
 %"Maybe<&Heap>.some" = type { %Heap* }
 %"Mem<char>.ok" = type { i8* }
 %Range = type { i32, i32, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
 %"Array<char>" = type { i8*, i32, i32, %"Maybe<&Heap>" }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
 %"Mem<HeapChunk>.ok" = type { %HeapChunk* }
 %"Mem<i8>.err" = type {}
@@ -609,7 +609,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -655,7 +655,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -680,12 +680,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -763,6 +763,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -774,17 +775,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -1359,54 +1385,6 @@ entry:
   ret void
 }
 
-define void @"operator=.2"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -1490,7 +1468,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -1509,7 +1487,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].6"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].6"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.2"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -1813,6 +1791,54 @@ entry:
   ret %String %sql5
 }
 
+define void @"operator=.2"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
+}
+
 define i32 @main(i32 %0, i8** %1) {
 entry:
   %q = alloca %Query, align 8
@@ -1904,7 +1930,7 @@ entry:
   %attr24 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.5(%"Array<String>"* %attr24)
   %attr25 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.7(%"Array<QueryJoin>"* %attr25)
+  call void @operator.clean.7(%"Array<Db::QueryJoin>"* %attr25)
   %attr26 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %18 = bitcast %String* %attr26 to %"Array<char>"*
   call void @operator.clean.3(%"Array<char>"* %18)
@@ -1988,7 +2014,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.16786 = alloca %HeapChunk*, align 8
+  %match.17166 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -2034,7 +2060,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.16786, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17166, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -2059,12 +2085,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.16786, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17166, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1678628 = load %HeapChunk*, %HeapChunk** %match.16786, align 8
-  store %HeapChunk* %match.1678628, %HeapChunk** %grown, align 8
+  %match.1716628 = load %HeapChunk*, %HeapChunk** %match.17166, align 8
+  store %HeapChunk* %match.1716628, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -2395,7 +2421,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.18536 = alloca %String*, align 8
+  %match.18916 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -2441,7 +2467,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.18536, align 8
+  store %String* null, %String** %match.18916, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -2466,12 +2492,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.18536, align 8
+  store %String* %ptr27, %String** %match.18916, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1853628 = load %String*, %String** %match.18536, align 8
-  store %String* %match.1853628, %String** %grown, align 8
+  %match.1891628 = load %String*, %String** %match.18916, align 8
+  store %String* %match.1891628, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -2687,30 +2713,30 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -2729,29 +2755,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].6"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].6"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.7(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.7(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -2765,8 +2791,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -2777,8 +2803,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)
@@ -3144,10 +3170,10 @@ declare i8* @malloc(i64)
 %"Maybe<&Heap>.some" = type { %Heap* }
 %"Mem<char>.ok" = type { i8* }
 %Range = type { i32, i32, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
 %"Array<char>" = type { i8*, i32, i32, %"Maybe<&Heap>" }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
 %"Mem<HeapChunk>.ok" = type { %HeapChunk* }
 %"Mem<i8>.err" = type {}
@@ -3755,7 +3781,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -3801,7 +3827,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -3826,12 +3852,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -3909,6 +3935,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -3920,17 +3947,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -4505,54 +4557,6 @@ entry:
   ret void
 }
 
-define void @"operator=.2"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -4636,7 +4640,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -4655,7 +4659,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].6"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].6"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.2"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -4959,6 +4963,54 @@ entry:
   ret %String %sql5
 }
 
+define void @"operator=.2"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
+}
+
 define i32 @main(i32 %0, i8** %1) {
 entry:
   %a = alloca %Query, align 8
@@ -5161,7 +5213,7 @@ entry:
   %attr60 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 3
   call void @operator.clean.5(%"Array<String>"* %attr60)
   %attr61 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 2
-  call void @operator.clean.7(%"Array<QueryJoin>"* %attr61)
+  call void @operator.clean.7(%"Array<Db::QueryJoin>"* %attr61)
   %attr62 = getelementptr inbounds %Query, %Query* %d, i32 0, i32 1
   %42 = bitcast %String* %attr62 to %"Array<char>"*
   call void @operator.clean.3(%"Array<char>"* %42)
@@ -5186,7 +5238,7 @@ entry:
   %attr69 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 3
   call void @operator.clean.5(%"Array<String>"* %attr69)
   %attr70 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 2
-  call void @operator.clean.7(%"Array<QueryJoin>"* %attr70)
+  call void @operator.clean.7(%"Array<Db::QueryJoin>"* %attr70)
   %attr71 = getelementptr inbounds %Query, %Query* %c, i32 0, i32 1
   %49 = bitcast %String* %attr71 to %"Array<char>"*
   call void @operator.clean.3(%"Array<char>"* %49)
@@ -5211,7 +5263,7 @@ entry:
   %attr78 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 3
   call void @operator.clean.5(%"Array<String>"* %attr78)
   %attr79 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 2
-  call void @operator.clean.7(%"Array<QueryJoin>"* %attr79)
+  call void @operator.clean.7(%"Array<Db::QueryJoin>"* %attr79)
   %attr80 = getelementptr inbounds %Query, %Query* %b, i32 0, i32 1
   %56 = bitcast %String* %attr80 to %"Array<char>"*
   call void @operator.clean.3(%"Array<char>"* %56)
@@ -5236,7 +5288,7 @@ entry:
   %attr87 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 3
   call void @operator.clean.5(%"Array<String>"* %attr87)
   %attr88 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 2
-  call void @operator.clean.7(%"Array<QueryJoin>"* %attr88)
+  call void @operator.clean.7(%"Array<Db::QueryJoin>"* %attr88)
   %attr89 = getelementptr inbounds %Query, %Query* %a, i32 0, i32 1
   %63 = bitcast %String* %attr89 to %"Array<char>"*
   call void @operator.clean.3(%"Array<char>"* %63)
@@ -5320,7 +5372,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17005 = alloca %HeapChunk*, align 8
+  %match.17385 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -5366,7 +5418,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17005, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17385, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -5391,12 +5443,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17005, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17385, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1700528 = load %HeapChunk*, %HeapChunk** %match.17005, align 8
-  store %HeapChunk* %match.1700528, %HeapChunk** %grown, align 8
+  %match.1738528 = load %HeapChunk*, %HeapChunk** %match.17385, align 8
+  store %HeapChunk* %match.1738528, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -5727,7 +5779,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.18755 = alloca %String*, align 8
+  %match.19135 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -5773,7 +5825,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.18755, align 8
+  store %String* null, %String** %match.19135, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -5798,12 +5850,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.18755, align 8
+  store %String* %ptr27, %String** %match.19135, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1875528 = load %String*, %String** %match.18755, align 8
-  store %String* %match.1875528, %String** %grown, align 8
+  %match.1913528 = load %String*, %String** %match.19135, align 8
+  store %String* %match.1913528, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -6019,30 +6071,30 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -6061,29 +6113,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].6"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].6"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.7(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.7(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -6097,8 +6149,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -6109,8 +6161,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)
@@ -6476,10 +6528,10 @@ declare i8* @malloc(i64)
 %"Maybe<&Heap>.some" = type { %Heap* }
 %"Mem<char>.ok" = type { i8* }
 %Range = type { i32, i32, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
 %"Array<char>" = type { i8*, i32, i32, %"Maybe<&Heap>" }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
 %"Mem<HeapChunk>.ok" = type { %HeapChunk* }
 %"Mem<i8>.err" = type {}
@@ -7065,7 +7117,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -7111,7 +7163,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -7136,12 +7188,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -7219,6 +7271,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -7230,17 +7283,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -7815,54 +7893,6 @@ entry:
   ret void
 }
 
-define void @"operator=.2"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -7946,7 +7976,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -7965,7 +7995,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].6"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].6"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.2"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -8269,6 +8299,54 @@ entry:
   ret %String %sql5
 }
 
+define void @"operator=.2"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
+}
+
 define i32 @main(i32 %0, i8** %1) {
 entry:
   %q = alloca %Query, align 8
@@ -8333,7 +8411,7 @@ entry:
   %attr12 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.5(%"Array<String>"* %attr12)
   %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.7(%"Array<QueryJoin>"* %attr13)
+  call void @operator.clean.7(%"Array<Db::QueryJoin>"* %attr13)
   %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %18 = bitcast %String* %attr14 to %"Array<char>"*
   call void @operator.clean.3(%"Array<char>"* %18)
@@ -8417,7 +8495,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.16754 = alloca %HeapChunk*, align 8
+  %match.17134 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -8463,7 +8541,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.16754, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17134, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -8488,12 +8566,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.16754, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17134, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1675428 = load %HeapChunk*, %HeapChunk** %match.16754, align 8
-  store %HeapChunk* %match.1675428, %HeapChunk** %grown, align 8
+  %match.1713428 = load %HeapChunk*, %HeapChunk** %match.17134, align 8
+  store %HeapChunk* %match.1713428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -8824,7 +8902,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.18504 = alloca %String*, align 8
+  %match.18884 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -8870,7 +8948,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.18504, align 8
+  store %String* null, %String** %match.18884, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -8895,12 +8973,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.18504, align 8
+  store %String* %ptr27, %String** %match.18884, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1850428 = load %String*, %String** %match.18504, align 8
-  store %String* %match.1850428, %String** %grown, align 8
+  %match.1888428 = load %String*, %String** %match.18884, align 8
+  store %String* %match.1888428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -9116,30 +9194,30 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -9158,29 +9236,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].6"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].6"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.7(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.7(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -9194,8 +9272,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -9206,8 +9284,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)
@@ -9573,10 +9651,10 @@ declare i8* @malloc(i64)
 %"Maybe<&Heap>.some" = type { %Heap* }
 %"Mem<char>.ok" = type { i8* }
 %Range = type { i32, i32, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
 %"Array<char>" = type { i8*, i32, i32, %"Maybe<&Heap>" }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
 %"Mem<HeapChunk>.ok" = type { %HeapChunk* }
 %"Mem<i8>.err" = type {}
@@ -10161,7 +10239,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -10207,7 +10285,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -10232,12 +10310,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -10315,6 +10393,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -10326,17 +10405,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -10891,54 +10995,6 @@ entry:
   ret void
 }
 
-define void @"operator=.2"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -11022,7 +11078,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -11041,7 +11097,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].6"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].6"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.2"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -11345,6 +11401,54 @@ entry:
   ret %String %sql5
 }
 
+define void @"operator=.2"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.3(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
+}
+
 define i32 @main(i32 %0, i8** %1) {
 entry:
   %q = alloca %Query, align 8
@@ -11410,7 +11514,7 @@ entry:
   %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.5(%"Array<String>"* %attr14)
   %attr15 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.7(%"Array<QueryJoin>"* %attr15)
+  call void @operator.clean.7(%"Array<Db::QueryJoin>"* %attr15)
   %attr16 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %17 = bitcast %String* %attr16 to %"Array<char>"*
   call void @operator.clean.3(%"Array<char>"* %17)
@@ -11494,7 +11598,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.16754 = alloca %HeapChunk*, align 8
+  %match.17134 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -11540,7 +11644,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.16754, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17134, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -11565,12 +11669,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.16754, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17134, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1675428 = load %HeapChunk*, %HeapChunk** %match.16754, align 8
-  store %HeapChunk* %match.1675428, %HeapChunk** %grown, align 8
+  %match.1713428 = load %HeapChunk*, %HeapChunk** %match.17134, align 8
+  store %HeapChunk* %match.1713428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -11901,7 +12005,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.18504 = alloca %String*, align 8
+  %match.18884 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -11947,7 +12051,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.18504, align 8
+  store %String* null, %String** %match.18884, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -11972,12 +12076,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.18504, align 8
+  store %String* %ptr27, %String** %match.18884, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1850428 = load %String*, %String** %match.18504, align 8
-  store %String* %match.1850428, %String** %grown, align 8
+  %match.1888428 = load %String*, %String** %match.18884, align 8
+  store %String* %match.1888428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -12193,30 +12297,30 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -12235,29 +12339,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].6"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].6"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.7(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.7(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -12271,8 +12375,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -12283,8 +12387,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)
@@ -12660,14 +12764,17 @@ declare i8* @malloc(i64)
 %"Promise<Sqlite>.fail" = type { %String }
 %"Promise<Sqlite>.ok" = type { %Sqlite }
 %Status.ok = type {}
-%"Promise<Rows>" = type { i32, [4 x i64] }
+%"Promise<Sqlite::Rows>" = type { i32, [4 x i64] }
 %"Array<Strings>" = type { %"Array<String>"*, i32, i32, %"Maybe<&Heap>" }
+%"Promise<Sqlite::Rows>.fail" = type { %String }
+%"Promise<Sqlite::Rows>.ok" = type { %"Array<Strings>" }
+%Postgres = type { i8*, i32 }
+%"Promise<Rows>" = type { i32, [4 x i64] }
 %"Promise<Rows>.fail" = type { %String }
 %"Promise<Rows>.ok" = type { %"Array<Strings>" }
-%Postgres = type { i8*, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %Db = type { i32, %Sqlite, %Postgres, i1 }
 %"Promise<Rows>.pending" = type {}
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
@@ -13352,7 +13459,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -13398,7 +13505,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -13423,12 +13530,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -13506,6 +13613,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -13517,17 +13625,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -15285,7 +15418,7 @@ end:                                              ; preds = %loop
   ret %Status %attr24
 }
 
-define %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %stmt = alloca i8*, align 8
@@ -15294,7 +15427,7 @@ entry:
   %code = alloca i32, align 4
   %done = alloca i1, align 1
   %rowOk = alloca i1, align 1
-  %attr = alloca %"Promise<Rows>", align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %row = alloca %"Array<String>", align 8
   %cols = alloca i32, align 4
@@ -15306,7 +15439,7 @@ entry:
   %cell = alloca %String, align 8
   %copy31 = alloca %String, align 8
   %copy33 = alloca %"Array<String>", align 8
-  %attr35 = alloca %"Promise<Rows>", align 8
+  %attr35 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy38 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store i8* %1, i8** %stmt, align 8
@@ -15341,11 +15474,11 @@ end3:                                             ; preds = %then
   br i1 %6, label %then9, label %end7
 
 then9:                                            ; preds = %end3
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr, align 8
-  %attr10 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr10 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
   store i32 2, i32* %attr10, align 4
-  %attr11 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 1
-  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Rows>.fail"*
+  %attr11 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Sqlite::Rows>.fail"*
   %self12 = load %Sqlite*, %Sqlite** %self, align 8
   %8 = call i8* @"operator$"(%String* %sql)
   %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.39, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0))
@@ -15357,14 +15490,14 @@ then9:                                            ; preds = %end3
   call void @"operator="(%String* %copy, i8* %12)
   %copy13 = load %String, %String* %copy, align 8
   %14 = call %String @Sqlite.err(%Sqlite* %self12, %String %copy13)
-  %attr14 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %7, i32 0, i32 0
+  %attr14 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %7, i32 0, i32 0
   store %String %14, %String* %attr14, align 8
-  %attr15 = load %"Promise<Rows>", %"Promise<Rows>"* %attr, align 8
+  %attr15 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
   call void @free(i8* %12)
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   %15 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %15)
-  ret %"Promise<Rows>" %attr15
+  ret %"Promise<Sqlite::Rows>" %attr15
 
 end7:                                             ; preds = %end3
   store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
@@ -15425,21 +15558,21 @@ end19:                                            ; preds = %loop18
   br label %loop
 
 end:                                              ; preds = %then5, %loop
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr35, align 8
-  %attr36 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr35, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 0
   store i32 1, i32* %attr36, align 4
-  %attr37 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 1
-  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Rows>.ok"*
+  %attr37 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 1
+  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy38, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy38, %"Array<Strings>"* %rows)
   %copy39 = load %"Array<Strings>", %"Array<Strings>"* %copy38, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %25, i32 0, i32 0
   store %"Array<Strings>" %copy39, %"Array<Strings>"* %attr40, align 8
-  %attr41 = load %"Promise<Rows>", %"Promise<Rows>"* %attr35, align 8
+  %attr41 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, align 8
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr41
+  ret %"Promise<Sqlite::Rows>" %attr41
 }
 
 define %Status @Sqlite.exec(%Sqlite* %0, %String %1) {
@@ -15588,7 +15721,38 @@ end15:                                            ; preds = %end
   ret %Status %attr47
 }
 
-define %"Promise<Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
+define %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %0, i8* %1, %String %2) {
+entry:
+  %self = alloca %Sqlite*, align 8
+  %stmt = alloca i8*, align 8
+  %why = alloca %String, align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy = alloca %String, align 8
+  store %Sqlite* %0, %Sqlite** %self, align 8
+  store i8* %1, i8** %stmt, align 8
+  store %String %2, %String* %why, align 8
+  %self1 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt2 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self1, i8* %stmt2)
+  %self3 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self3)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr4 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
+  store i32 2, i32* %attr4, align 4
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %3 = bitcast [4 x i64]* %attr5 to %"Promise<Sqlite::Rows>.fail"*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %why)
+  %copy6 = load %String, %String* %copy, align 8
+  %attr7 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %3, i32 0, i32 0
+  store %String %copy6, %String* %attr7, align 8
+  %attr8 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
+  %4 = bitcast %String* %why to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  ret %"Promise<Sqlite::Rows>" %attr8
+}
+
+define %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -15605,46 +15769,44 @@ entry:
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy3, align 8
   call void @"operator=.9"(%"Array<String>"* %copy3, %"Array<String>"* %empty)
   %copy4 = load %"Array<String>", %"Array<String>"* %copy3, align 8
-  %2 = call %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
+  %2 = call %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
   call void @operator.clean.11(%"Array<String>"* %empty)
   %3 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %3)
-  ret %"Promise<Rows>" %2
+  ret %"Promise<Sqlite::Rows>" %2
 }
 
-define %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
   %args = alloca %"Array<String>", align 8
   %empty = alloca i1, align 1
-  %attr4 = alloca %"Promise<Rows>", align 8
+  %attr4 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %stmt = alloca i8*, align 8
   %copy12 = alloca %String, align 8
   %why = alloca %String, align 8
   %copy18 = alloca %String, align 8
-  %attr21 = alloca %"Promise<Rows>", align 8
+  %attr21 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy24 = alloca %String, align 8
   %bindArgs.value = alloca %Status, align 8
   %e = alloca %String*, align 8
-  %attr39 = alloca %"Promise<Rows>", align 8
+  %attr39 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy43 = alloca %String, align 8
-  %attr57 = alloca %"Promise<Rows>", align 8
+  %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11501 = alloca %"Array<Strings>", align 8
+  %match.11551 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
-  %readRows.value = alloca %"Promise<Rows>", align 8
+  %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
-  %attr91 = alloca %"Promise<Rows>", align 8
-  %copy95 = alloca %String, align 8
-  %attr114 = alloca %"Promise<Rows>", align 8
-  %copy117 = alloca %String, align 8
+  %copy91 = alloca %String, align 8
+  %copy107 = alloca %String, align 8
   %got = alloca %"Array<Strings>"*, align 8
-  %copy135 = alloca %"Array<Strings>", align 8
-  %attr151 = alloca %"Promise<Rows>", align 8
-  %copy154 = alloca %"Array<Strings>", align 8
+  %copy123 = alloca %"Array<Strings>", align 8
+  %attr139 = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy142 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store %String %1, %String* %sql, align 8
   store %"Array<String>" %2, %"Array<String>"* %args, align 8
@@ -15657,21 +15819,21 @@ entry:
   br i1 %empty3, label %then, label %end
 
 then:                                             ; preds = %entry
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr4, align 8
-  %attr5 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr4, align 8
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 0
   store i32 2, i32* %attr5, align 4
-  %attr6 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 1
-  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Rows>.fail"*
+  %attr6 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 1
+  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.45, i32 0, i32 0))
   %copy7 = load %String, %String* %copy, align 8
-  %attr8 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %4, i32 0, i32 0
+  %attr8 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %4, i32 0, i32 0
   store %String %copy7, %String* %attr8, align 8
-  %attr9 = load %"Promise<Rows>", %"Promise<Rows>"* %attr4, align 8
+  %attr9 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, align 8
   call void @operator.clean.11(%"Array<String>"* %args)
   %5 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %5)
-  ret %"Promise<Rows>" %attr9
+  ret %"Promise<Sqlite::Rows>" %attr9
 
 end:                                              ; preds = %entry
   %self10 = load %Sqlite*, %Sqlite** %self, align 8
@@ -15702,23 +15864,23 @@ then16:                                           ; preds = %end
   call void @free(i8* %12)
   %self20 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self20)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr21, align 8
-  %attr22 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr21, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 0
   store i32 2, i32* %attr22, align 4
-  %attr23 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Rows>.fail"*
+  %attr23 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 1
+  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy24, align 8
   call void @"operator=.1"(%String* %copy24, %String* %why)
   %copy25 = load %String, %String* %copy24, align 8
-  %attr26 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %15, i32 0, i32 0
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %15, i32 0, i32 0
   store %String %copy25, %String* %attr26, align 8
-  %attr27 = load %"Promise<Rows>", %"Promise<Rows>"* %attr21, align 8
+  %attr27 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, align 8
   %16 = bitcast %String* %why to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %16)
   call void @operator.clean.11(%"Array<String>"* %args)
   %17 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %17)
-  ret %"Promise<Rows>" %attr27
+  ret %"Promise<Sqlite::Rows>" %attr27
 
 end14:                                            ; preds = %end
   %self28 = load %Sqlite*, %Sqlite** %self, align 8
@@ -15742,18 +15904,18 @@ then33:                                           ; preds = %end14
   call void @Sqlite.doneStmt(%Sqlite* %self36, i8* %stmt37)
   %self38 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self38)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr39, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr39, align 8
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 0
   store i32 2, i32* %attr40, align 4
-  %attr41 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Rows>.fail"*
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 1
+  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.fail"*
   %e42 = load %String*, %String** %e, align 8
   store %String zeroinitializer, %String* %copy43, align 8
   call void @"operator=.1"(%String* %copy43, %String* %e42)
   %copy44 = load %String, %String* %copy43, align 8
-  %attr45 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %21, i32 0, i32 0
   store %String %copy44, %String* %attr45, align 8
-  %attr46 = load %"Promise<Rows>", %"Promise<Rows>"* %attr39, align 8
+  %attr46 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, align 8
   %attr47 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr48 = load i32, i32* %attr47, align 4
   %22 = icmp eq i32 %attr48, 2
@@ -15775,7 +15937,7 @@ end49:                                            ; preds = %then50, %then33
   call void @operator.clean.11(%"Array<String>"* %args)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr46
+  ret %"Promise<Sqlite::Rows>" %attr46
 
 then53:                                           ; preds = %elif
   %self54 = load %Sqlite*, %Sqlite** %self, align 8
@@ -15783,17 +15945,17 @@ then53:                                           ; preds = %elif
   call void @Sqlite.doneStmt(%Sqlite* %self54, i8* %stmt55)
   %self56 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self56)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr57, align 8
-  %attr58 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr57, align 8
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 0
   store i32 2, i32* %attr58, align 4
-  %attr59 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 1
-  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Rows>.fail"*
+  %attr59 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy60, align 8
   call void @"operator="(%String* %copy60, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.48, i32 0, i32 0))
   %copy61 = load %String, %String* %copy60, align 8
-  %attr62 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %attr62 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %27, i32 0, i32 0
   store %String %copy61, %String* %attr62, align 8
-  %attr63 = load %"Promise<Rows>", %"Promise<Rows>"* %attr57, align 8
+  %attr63 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, align 8
   %attr64 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr65 = load i32, i32* %attr64, align 4
   %28 = icmp eq i32 %attr65, 2
@@ -15811,7 +15973,7 @@ end66:                                            ; preds = %then67, %then53
   call void @operator.clean.11(%"Array<String>"* %args)
   %31 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %31)
-  ret %"Promise<Rows>" %attr63
+  ret %"Promise<Sqlite::Rows>" %attr63
 
 end32:                                            ; preds = %elif
   %attr70 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
@@ -15828,193 +15990,173 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11501, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11551, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
   call void @"operator=.1"(%String* %copy78, %String* %sql)
   %copy79 = load %String, %String* %copy78, align 8
-  %35 = call %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %readRows.value, align 8
-  store %"Promise<Rows>" %35, %"Promise<Rows>"* %readRows.value, align 8
-  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
+  %35 = call %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  store %"Promise<Sqlite::Rows>" %35, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  %attr80 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr81 = load i32, i32* %attr80, align 4
   %36 = icmp eq i32 %attr81, 2
   br i1 %36, label %then83, label %elif84
 
 then83:                                           ; preds = %end72
-  %attr85 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Rows>.fail"*
+  %attr85 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Sqlite::Rows>.fail"*
   store %String* null, %String** %e86, align 8
-  %attr87 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %37, i32 0, i32 0
+  %attr87 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %37, i32 0, i32 0
   store %String* %attr87, %String** %e86, align 8
   %self88 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt89 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self88, i8* %stmt89)
-  %self90 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self90)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr91, align 8
-  %attr92 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 0
-  store i32 2, i32* %attr92, align 4
-  %attr93 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr93 to %"Promise<Rows>.fail"*
-  %e94 = load %String*, %String** %e86, align 8
-  store %String zeroinitializer, %String* %copy95, align 8
-  call void @"operator=.1"(%String* %copy95, %String* %e94)
-  %copy96 = load %String, %String* %copy95, align 8
-  %attr97 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  store %String %copy96, %String* %attr97, align 8
-  %attr98 = load %"Promise<Rows>", %"Promise<Rows>"* %attr91, align 8
-  %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr100 = load i32, i32* %attr99, align 4
-  %39 = icmp eq i32 %attr100, 1
-  br i1 %39, label %then102, label %elif103
+  %e90 = load %String*, %String** %e86, align 8
+  store %String zeroinitializer, %String* %copy91, align 8
+  call void @"operator=.1"(%String* %copy91, %String* %e90)
+  %copy92 = load %String, %String* %copy91, align 8
+  %38 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self88, i8* %stmt89, %String %copy92)
+  %attr93 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr94 = load i32, i32* %attr93, align 4
+  %39 = icmp eq i32 %attr94, 1
+  br i1 %39, label %then96, label %elif97
 
 elif84:                                           ; preds = %end72
   %40 = icmp eq i32 %attr81, 0
-  br i1 %40, label %then109, label %elif110
+  br i1 %40, label %then103, label %elif104
 
-then102:                                          ; preds = %then83
-  %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %41 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.ok"*
-  %attr105 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %41, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr105)
-  br label %end101
+then96:                                           ; preds = %then83
+  %attr98 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %41 = bitcast [4 x i64]* %attr98 to %"Promise<Sqlite::Rows>.ok"*
+  %attr99 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %41, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr99)
+  br label %end95
 
-elif103:                                          ; preds = %then83
-  %42 = icmp eq i32 %attr100, 2
-  br i1 %42, label %then106, label %end101
+elif97:                                           ; preds = %then83
+  %42 = icmp eq i32 %attr94, 2
+  br i1 %42, label %then100, label %end95
 
-then106:                                          ; preds = %elif103
-  %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %43 = bitcast [4 x i64]* %attr107 to %"Promise<Rows>.fail"*
-  %attr108 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
-  %44 = bitcast %String* %attr108 to %"Array<char>"*
+then100:                                          ; preds = %elif97
+  %attr101 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %43 = bitcast [4 x i64]* %attr101 to %"Promise<Sqlite::Rows>.fail"*
+  %attr102 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %43, i32 0, i32 0
+  %44 = bitcast %String* %attr102 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %44)
-  br label %end101
+  br label %end95
 
-end101:                                           ; preds = %then106, %elif103, %then102
+end95:                                            ; preds = %then100, %elif97, %then96
   call void @operator.clean.11(%"Array<String>"* %args)
   %45 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %45)
-  ret %"Promise<Rows>" %attr98
+  ret %"Promise<Sqlite::Rows>" %38
 
-then109:                                          ; preds = %elif84
-  %self111 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt112 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self111, i8* %stmt112)
-  %self113 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self113)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr114, align 8
-  %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 0
-  store i32 2, i32* %attr115, align 4
-  %attr116 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 1
-  %46 = bitcast [4 x i64]* %attr116 to %"Promise<Rows>.fail"*
-  store %String zeroinitializer, %String* %copy117, align 8
-  call void @"operator="(%String* %copy117, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.49, i32 0, i32 0))
-  %copy118 = load %String, %String* %copy117, align 8
-  %attr119 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %46, i32 0, i32 0
-  store %String %copy118, %String* %attr119, align 8
-  %attr120 = load %"Promise<Rows>", %"Promise<Rows>"* %attr114, align 8
-  %attr121 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr122 = load i32, i32* %attr121, align 4
-  %47 = icmp eq i32 %attr122, 1
-  br i1 %47, label %then124, label %elif125
+then103:                                          ; preds = %elif84
+  %self105 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt106 = load i8*, i8** %stmt, align 8
+  store %String zeroinitializer, %String* %copy107, align 8
+  call void @"operator="(%String* %copy107, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.49, i32 0, i32 0))
+  %copy108 = load %String, %String* %copy107, align 8
+  %46 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self105, i8* %stmt106, %String %copy108)
+  %attr109 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr110 = load i32, i32* %attr109, align 4
+  %47 = icmp eq i32 %attr110, 1
+  br i1 %47, label %then112, label %elif113
 
-elif110:                                          ; preds = %elif84
+elif104:                                          ; preds = %elif84
   %48 = icmp eq i32 %attr81, 1
-  br i1 %48, label %then131, label %end82
+  br i1 %48, label %then119, label %end82
 
-then124:                                          ; preds = %then109
-  %attr126 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %49 = bitcast [4 x i64]* %attr126 to %"Promise<Rows>.ok"*
-  %attr127 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %49, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr127)
-  br label %end123
+then112:                                          ; preds = %then103
+  %attr114 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %49 = bitcast [4 x i64]* %attr114 to %"Promise<Sqlite::Rows>.ok"*
+  %attr115 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %49, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr115)
+  br label %end111
 
-elif125:                                          ; preds = %then109
-  %50 = icmp eq i32 %attr122, 2
-  br i1 %50, label %then128, label %end123
+elif113:                                          ; preds = %then103
+  %50 = icmp eq i32 %attr110, 2
+  br i1 %50, label %then116, label %end111
 
-then128:                                          ; preds = %elif125
-  %attr129 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr129 to %"Promise<Rows>.fail"*
-  %attr130 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %51, i32 0, i32 0
-  %52 = bitcast %String* %attr130 to %"Array<char>"*
+then116:                                          ; preds = %elif113
+  %attr117 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %51 = bitcast [4 x i64]* %attr117 to %"Promise<Sqlite::Rows>.fail"*
+  %attr118 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %51, i32 0, i32 0
+  %52 = bitcast %String* %attr118 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %52)
-  br label %end123
+  br label %end111
 
-end123:                                           ; preds = %then128, %elif125, %then124
+end111:                                           ; preds = %then116, %elif113, %then112
   call void @operator.clean.11(%"Array<String>"* %args)
   %53 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %53)
-  ret %"Promise<Rows>" %attr120
+  ret %"Promise<Sqlite::Rows>" %46
 
-then131:                                          ; preds = %elif110
-  %attr132 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %54 = bitcast [4 x i64]* %attr132 to %"Promise<Rows>.ok"*
+then119:                                          ; preds = %elif104
+  %attr120 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %54 = bitcast [4 x i64]* %attr120 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %got, align 8
-  %attr133 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %54, i32 0, i32 0
-  store %"Array<Strings>"* %attr133, %"Array<Strings>"** %got, align 8
-  %got134 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy135, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy135, %"Array<Strings>"* %got134)
-  %copy136 = load %"Array<Strings>", %"Array<Strings>"* %copy135, align 8
-  store %"Array<Strings>" %copy136, %"Array<Strings>"* %match.11501, align 8
+  %attr121 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %54, i32 0, i32 0
+  store %"Array<Strings>"* %attr121, %"Array<Strings>"** %got, align 8
+  %got122 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
+  %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11551, align 8
   br label %end82
 
-end82:                                            ; preds = %then131, %elif110
-  %match.11501137 = load %"Array<Strings>", %"Array<Strings>"* %match.11501, align 8
-  store %"Array<Strings>" %match.11501137, %"Array<Strings>"* %rows, align 8
-  %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr139 = load i32, i32* %attr138, align 4
-  %55 = icmp eq i32 %attr139, 1
-  br i1 %55, label %then141, label %elif142
+end82:                                            ; preds = %then119, %elif104
+  %match.11551125 = load %"Array<Strings>", %"Array<Strings>"* %match.11551, align 8
+  store %"Array<Strings>" %match.11551125, %"Array<Strings>"* %rows, align 8
+  %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr127 = load i32, i32* %attr126, align 4
+  %55 = icmp eq i32 %attr127, 1
+  br i1 %55, label %then129, label %elif130
 
-then141:                                          ; preds = %end82
-  %attr143 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %56 = bitcast [4 x i64]* %attr143 to %"Promise<Rows>.ok"*
-  %attr144 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr144)
-  br label %end140
+then129:                                          ; preds = %end82
+  %attr131 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %56 = bitcast [4 x i64]* %attr131 to %"Promise<Sqlite::Rows>.ok"*
+  %attr132 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %56, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr132)
+  br label %end128
 
-elif142:                                          ; preds = %end82
-  %57 = icmp eq i32 %attr139, 2
-  br i1 %57, label %then145, label %end140
+elif130:                                          ; preds = %end82
+  %57 = icmp eq i32 %attr127, 2
+  br i1 %57, label %then133, label %end128
 
-then145:                                          ; preds = %elif142
-  %attr146 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %58 = bitcast [4 x i64]* %attr146 to %"Promise<Rows>.fail"*
-  %attr147 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %58, i32 0, i32 0
-  %59 = bitcast %String* %attr147 to %"Array<char>"*
+then133:                                          ; preds = %elif130
+  %attr134 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %58 = bitcast [4 x i64]* %attr134 to %"Promise<Sqlite::Rows>.fail"*
+  %attr135 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %58, i32 0, i32 0
+  %59 = bitcast %String* %attr135 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %59)
-  br label %end140
+  br label %end128
 
-end140:                                           ; preds = %then145, %elif142, %then141
-  %self148 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt149 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self148, i8* %stmt149)
-  %self150 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self150)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr151, align 8
-  %attr152 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 0
-  store i32 1, i32* %attr152, align 4
-  %attr153 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 1
-  %60 = bitcast [4 x i64]* %attr153 to %"Promise<Rows>.ok"*
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy154, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy154, %"Array<Strings>"* %rows)
-  %copy155 = load %"Array<Strings>", %"Array<Strings>"* %copy154, align 8
-  %attr156 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %60, i32 0, i32 0
-  store %"Array<Strings>" %copy155, %"Array<Strings>"* %attr156, align 8
-  %attr157 = load %"Promise<Rows>", %"Promise<Rows>"* %attr151, align 8
+end128:                                           ; preds = %then133, %elif130, %then129
+  %self136 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt137 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self136, i8* %stmt137)
+  %self138 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self138)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr139, align 8
+  %attr140 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 0
+  store i32 1, i32* %attr140, align 4
+  %attr141 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 1
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy142, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy142, %"Array<Strings>"* %rows)
+  %copy143 = load %"Array<Strings>", %"Array<Strings>"* %copy142, align 8
+  %attr144 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %60, i32 0, i32 0
+  store %"Array<Strings>" %copy143, %"Array<Strings>"* %attr144, align 8
+  %attr145 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, align 8
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   call void @operator.clean.11(%"Array<String>"* %args)
   %61 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %61)
-  ret %"Promise<Rows>" %attr157
+  ret %"Promise<Sqlite::Rows>" %attr145
 }
 
-define %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -16046,11 +16188,11 @@ then:                                             ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy6, align 8
   call void @"operator=.9"(%"Array<String>"* %copy6, %"Array<String>"* %args)
   %copy7 = load %"Array<String>", %"Array<String>"* %copy6, align 8
-  %7 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
+  %7 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
   call void @operator.clean.11(%"Array<String>"* %args)
   %8 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %8)
-  ret %"Promise<Rows>" %7
+  ret %"Promise<Sqlite::Rows>" %7
 
 end:                                              ; preds = %entry
   %self8 = load %Sqlite*, %Sqlite** %self, align 8
@@ -16060,11 +16202,11 @@ end:                                              ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy11, align 8
   call void @"operator=.9"(%"Array<String>"* %copy11, %"Array<String>"* %args)
   %copy12 = load %"Array<String>", %"Array<String>"* %copy11, align 8
-  %9 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
+  %9 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
   call void @operator.clean.11(%"Array<String>"* %args)
   %10 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %10)
-  ret %"Promise<Rows>" %9
+  ret %"Promise<Sqlite::Rows>" %9
 }
 
 define void @"operator=.4"(%Sqlite* %0, %Sqlite* %1) {
@@ -16826,54 +16968,6 @@ entry:
   ret void
 }
 
-define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -16957,7 +17051,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -16976,7 +17070,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].21"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.7"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -17333,7 +17427,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14545 = alloca %Sqlite, align 8
+  %match.14487 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -17394,7 +17488,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14545, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.14487, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -17538,11 +17632,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14545, align 8
+  store %Sqlite %copy85, %Sqlite* %match.14487, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1454586 = load %Sqlite, %Sqlite* %match.14545, align 8
+  %match.1448786 = load %Sqlite, %Sqlite* %match.14487, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -17559,7 +17653,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1454586, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1448786, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -17928,6 +18022,83 @@ entry:
   ret %Status %1
 }
 
+define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
+entry:
+  %self = alloca %Db*, align 8
+  %src = alloca %"Array<Strings>", align 8
+  %out = alloca %"Array<Strings>", align 8
+  %new.value = alloca %Range, align 8
+  %i.index = alloca i32, align 4
+  %i = alloca i32, align 4
+  %row = alloca %"Array<String>", align 8
+  %new.value5 = alloca %Range, align 8
+  %j.index = alloca i32, align 4
+  %j = alloca i32, align 4
+  %copy = alloca %String, align 8
+  %copy12 = alloca %"Array<String>", align 8
+  store %Db* %0, %Db** %self, align 8
+  store %"Array<Strings>" %1, %"Array<Strings>"* %src, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %out, align 8
+  %attr = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %src, i32 0, i32 1
+  %attr1 = load i32, i32* %attr, align 4
+  %2 = call %Range @Range.new(i32 0, i32 %attr1)
+  store %Range zeroinitializer, %Range* %new.value, align 4
+  store %Range %2, %Range* %new.value, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end7, %entry
+  %3 = call i1 @operator.in(%Range* %new.value, i32* %i.index, i32* %i)
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %loop
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
+  %i2 = load i32, i32* %i, align 4
+  %4 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i2)
+  %5 = load %"Array<String>", %"Array<String>"* %4, align 8
+  %attr3 = getelementptr inbounds %"Array<String>", %"Array<String>"* %4, i32 0, i32 1
+  %attr4 = load i32, i32* %attr3, align 4
+  %6 = call %Range @Range.new(i32 0, i32 %attr4)
+  store %Range zeroinitializer, %Range* %new.value5, align 4
+  store %Range %6, %Range* %new.value5, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j, align 4
+  br label %loop6
+
+loop6:                                            ; preds = %then8, %then
+  %7 = call i1 @operator.in(%Range* %new.value5, i32* %j.index, i32* %j)
+  br i1 %7, label %then8, label %end7
+
+then8:                                            ; preds = %loop6
+  %i9 = load i32, i32* %i, align 4
+  %8 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i9)
+  %9 = load %"Array<String>", %"Array<String>"* %8, align 8
+  %j10 = load i32, i32* %j, align 4
+  %10 = call %String* @"operator[].10"(%"Array<String>"* %8, i32 %j10)
+  %11 = load %String, %String* %10, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %10)
+  %copy11 = load %String, %String* %copy, align 8
+  call void @"Array<String>.push"(%"Array<String>"* %row, %String %copy11)
+  br label %loop6
+
+end7:                                             ; preds = %loop6
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %copy12, align 8
+  call void @"operator=.9"(%"Array<String>"* %copy12, %"Array<String>"* %row)
+  %copy13 = load %"Array<String>", %"Array<String>"* %copy12, align 8
+  call void @"Array<Strings>.push"(%"Array<Strings>"* %out, %"Array<String>" %copy13)
+  call void @operator.clean.11(%"Array<String>"* %row)
+  br label %loop
+
+end:                                              ; preds = %loop
+  %out14 = load %"Array<Strings>", %"Array<Strings>"* %out, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %src)
+  ret %"Array<Strings>" %out14
+}
+
 define %Status @Db.exec(%Db* %0, %String %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -17997,7 +18168,18 @@ entry:
   %attr3 = alloca %"Promise<Rows>", align 8
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
+  %got = alloca %"Array<Strings>", align 8
+  %match.15382 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
+  %query.value = alloca %"Promise<Sqlite::Rows>", align 8
+  %e = alloca %String*, align 8
+  %attr28 = alloca %"Promise<Rows>", align 8
+  %copy32 = alloca %String, align 8
+  %attr48 = alloca %"Promise<Rows>", align 8
+  %rows = alloca %"Array<Strings>"*, align 8
+  %copy66 = alloca %"Array<Strings>", align 8
+  %attr79 = alloca %"Promise<Rows>", align 8
+  %copy83 = alloca %"Array<Strings>", align 8
   store %Db* %0, %Db** %self, align 8
   store %String %1, %String* %sql, align 8
   %self1 = load %Db*, %Db** %self, align 8
@@ -18041,15 +18223,169 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15382, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
   call void @"operator=.1"(%String* %copy20, %String* %sql)
   %copy21 = load %String, %String* %copy20, align 8
-  %8 = call %"Promise<Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
-  %9 = bitcast %String* %sql to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %9)
-  ret %"Promise<Rows>" %8
+  %8 = call %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  store %"Promise<Sqlite::Rows>" %8, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr23 = load i32, i32* %attr22, align 4
+  %9 = icmp eq i32 %attr23, 2
+  br i1 %9, label %then25, label %elif
+
+then25:                                           ; preds = %end9
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %10 = bitcast [4 x i64]* %attr26 to %"Promise<Sqlite::Rows>.fail"*
+  store %String* null, %String** %e, align 8
+  %attr27 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %10, i32 0, i32 0
+  store %String* %attr27, %String** %e, align 8
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr28, align 8
+  %attr29 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 0
+  store i32 2, i32* %attr29, align 4
+  %attr30 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 1
+  %11 = bitcast [4 x i64]* %attr30 to %"Promise<Rows>.fail"*
+  %e31 = load %String*, %String** %e, align 8
+  store %String zeroinitializer, %String* %copy32, align 8
+  call void @"operator=.1"(%String* %copy32, %String* %e31)
+  %copy33 = load %String, %String* %copy32, align 8
+  %attr34 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %11, i32 0, i32 0
+  store %String %copy33, %String* %attr34, align 8
+  %attr35 = load %"Promise<Rows>", %"Promise<Rows>"* %attr28, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr37 = load i32, i32* %attr36, align 4
+  %12 = icmp eq i32 %attr37, 1
+  br i1 %12, label %then39, label %elif40
+
+elif:                                             ; preds = %end9
+  %13 = icmp eq i32 %attr23, 0
+  br i1 %13, label %then46, label %elif47
+
+then39:                                           ; preds = %then25
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %14 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.ok"*
+  %attr42 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %14, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr42)
+  br label %end38
+
+elif40:                                           ; preds = %then25
+  %15 = icmp eq i32 %attr37, 2
+  br i1 %15, label %then43, label %end38
+
+then43:                                           ; preds = %elif40
+  %attr44 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %16 = bitcast [4 x i64]* %attr44 to %"Promise<Sqlite::Rows>.fail"*
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %16, i32 0, i32 0
+  %17 = bitcast %String* %attr45 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %17)
+  br label %end38
+
+end38:                                            ; preds = %then43, %elif40, %then39
+  %18 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %18)
+  ret %"Promise<Rows>" %attr35
+
+then46:                                           ; preds = %elif
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr48, align 8
+  %attr49 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 0
+  store i32 0, i32* %attr49, align 4
+  %attr50 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 1
+  %19 = bitcast [4 x i64]* %attr50 to %"Promise<Rows>.pending"*
+  %attr51 = load %"Promise<Rows>", %"Promise<Rows>"* %attr48, align 8
+  %attr52 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr53 = load i32, i32* %attr52, align 4
+  %20 = icmp eq i32 %attr53, 1
+  br i1 %20, label %then55, label %elif56
+
+elif47:                                           ; preds = %elif
+  %21 = icmp eq i32 %attr23, 1
+  br i1 %21, label %then62, label %end24
+
+then55:                                           ; preds = %then46
+  %attr57 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %22 = bitcast [4 x i64]* %attr57 to %"Promise<Sqlite::Rows>.ok"*
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %22, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr58)
+  br label %end54
+
+elif56:                                           ; preds = %then46
+  %23 = icmp eq i32 %attr53, 2
+  br i1 %23, label %then59, label %end54
+
+then59:                                           ; preds = %elif56
+  %attr60 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %24 = bitcast [4 x i64]* %attr60 to %"Promise<Sqlite::Rows>.fail"*
+  %attr61 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %24, i32 0, i32 0
+  %25 = bitcast %String* %attr61 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %25)
+  br label %end54
+
+end54:                                            ; preds = %then59, %elif56, %then55
+  %26 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %26)
+  ret %"Promise<Rows>" %attr51
+
+then62:                                           ; preds = %elif47
+  %attr63 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr63 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
+  %attr64 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %27, i32 0, i32 0
+  store %"Array<Strings>"* %attr64, %"Array<Strings>"** %rows, align 8
+  %rows65 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
+  %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15382, align 8
+  br label %end24
+
+end24:                                            ; preds = %then62, %elif47
+  %match.1538268 = load %"Array<Strings>", %"Array<Strings>"* %match.15382, align 8
+  store %"Array<Strings>" %match.1538268, %"Array<Strings>"* %got, align 8
+  %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr70 = load i32, i32* %attr69, align 4
+  %28 = icmp eq i32 %attr70, 1
+  br i1 %28, label %then72, label %elif73
+
+then72:                                           ; preds = %end24
+  %attr74 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %29 = bitcast [4 x i64]* %attr74 to %"Promise<Sqlite::Rows>.ok"*
+  %attr75 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %29, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr75)
+  br label %end71
+
+elif73:                                           ; preds = %end24
+  %30 = icmp eq i32 %attr70, 2
+  br i1 %30, label %then76, label %end71
+
+then76:                                           ; preds = %elif73
+  %attr77 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %31 = bitcast [4 x i64]* %attr77 to %"Promise<Sqlite::Rows>.fail"*
+  %attr78 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %31, i32 0, i32 0
+  %32 = bitcast %String* %attr78 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %32)
+  br label %end71
+
+end71:                                            ; preds = %then76, %elif73, %then72
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr79, align 8
+  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 0
+  store i32 1, i32* %attr80, align 4
+  %attr81 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 1
+  %33 = bitcast [4 x i64]* %attr81 to %"Promise<Rows>.ok"*
+  %self82 = load %Db*, %Db** %self, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy83, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy83, %"Array<Strings>"* %got)
+  %copy84 = load %"Array<Strings>", %"Array<Strings>"* %copy83, align 8
+  %34 = call %"Array<Strings>" @Db.fromSqlite(%Db* %self82, %"Array<Strings>" %copy84)
+  %attr85 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %33, i32 0, i32 0
+  store %"Array<Strings>" %34, %"Array<Strings>"* %attr85, align 8
+  %attr86 = load %"Promise<Rows>", %"Promise<Rows>"* %attr79, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %got)
+  %35 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %35)
+  ret %"Promise<Rows>" %attr86
 }
 
 define %"Promise<Rows>" @Db.execute(%Db* %0, %Query %1) {
@@ -18110,7 +18446,7 @@ then:                                             ; preds = %entry
   %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr13)
   %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr14)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr14)
   %attr15 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %11 = bitcast %String* %attr15 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %11)
@@ -18150,7 +18486,7 @@ then19:                                           ; preds = %end
   %attr28 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr28)
   %attr29 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr29)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr29)
   %attr30 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %21 = bitcast %String* %attr30 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %21)
@@ -18228,7 +18564,7 @@ end51:                                            ; preds = %then52, %then38
   %attr60 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr60)
   %attr61 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr61)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr61)
   %attr62 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %37 = bitcast %String* %attr62 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %37)
@@ -18282,7 +18618,7 @@ end72:                                            ; preds = %then73, %then64
   %attr81 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr81)
   %attr82 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr82)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr82)
   %attr83 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %50 = bitcast %String* %attr83 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %50)
@@ -18342,7 +18678,7 @@ end88:                                            ; preds = %then89, %end37
   %attr104 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr104)
   %attr105 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr105)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr105)
   %attr106 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %62 = bitcast %String* %attr106 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %62)
@@ -18350,6 +18686,54 @@ end88:                                            ; preds = %then89, %end37
   %63 = bitcast %String* %attr107 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %63)
   ret %"Promise<Rows>" %attr98
+}
+
+define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
 }
 
 define i32 @main(i32 %0, i8** %1) {
@@ -19121,7 +19505,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17357 = alloca %HeapChunk*, align 8
+  %match.17737 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -19167,7 +19551,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17357, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17737, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -19192,12 +19576,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17357, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17737, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1735728 = load %HeapChunk*, %HeapChunk** %match.17357, align 8
-  store %HeapChunk* %match.1735728, %HeapChunk** %grown, align 8
+  %match.1773728 = load %HeapChunk*, %HeapChunk** %match.17737, align 8
+  store %HeapChunk* %match.1773728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -19528,7 +19912,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19107 = alloca %String*, align 8
+  %match.19487 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -19574,7 +19958,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19107, align 8
+  store %String* null, %String** %match.19487, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -19599,12 +19983,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19107, align 8
+  store %String* %ptr27, %String** %match.19487, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1910728 = load %String*, %String** %match.19107, align 8
-  store %String* %match.1910728, %String** %grown, align 8
+  %match.1948728 = load %String*, %String** %match.19487, align 8
+  store %String* %match.1948728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -19952,7 +20336,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.23812 = alloca %"Array<String>"*, align 8
+  %match.24192 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -19998,7 +20382,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.23812, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.24192, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -20023,12 +20407,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.23812, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24192, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2381228 = load %"Array<String>"*, %"Array<String>"** %match.23812, align 8
-  store %"Array<String>"* %match.2381228, %"Array<String>"** %grown, align 8
+  %match.2419228 = load %"Array<String>"*, %"Array<String>"** %match.24192, align 8
+  store %"Array<String>"* %match.2419228, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -20383,7 +20767,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.24791 = alloca i8**, align 8
+  %match.25171 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -20429,7 +20813,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.24791, align 8
+  store i8** null, i8*** %match.25171, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -20454,12 +20838,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.24791, align 8
+  store i8** %ptr27, i8*** %match.25171, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2479128 = load i8**, i8*** %match.24791, align 8
-  store i8** %match.2479128, i8*** %grown, align 8
+  %match.2517128 = load i8**, i8*** %match.25171, align 8
+  store i8** %match.2517128, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -20787,7 +21171,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.25595 = alloca %Sqlite*, align 8
+  %match.25975 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -20833,7 +21217,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.25595, align 8
+  store %Sqlite* null, %Sqlite** %match.25975, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -20858,12 +21242,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.25595, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.25975, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2559528 = load %Sqlite*, %Sqlite** %match.25595, align 8
-  store %Sqlite* %match.2559528, %Sqlite** %grown, align 8
+  %match.2597528 = load %Sqlite*, %Sqlite** %match.25975, align 8
+  store %Sqlite* %match.2597528, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -21174,30 +21558,30 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -21216,29 +21600,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].21"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.22(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.22(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -21252,8 +21636,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -21264,8 +21648,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)
@@ -21980,14 +22364,17 @@ declare i8* @malloc(i64)
 %"Promise<Sqlite>.fail" = type { %String }
 %"Promise<Sqlite>.ok" = type { %Sqlite }
 %Status.ok = type {}
-%"Promise<Rows>" = type { i32, [4 x i64] }
+%"Promise<Sqlite::Rows>" = type { i32, [4 x i64] }
 %"Array<Strings>" = type { %"Array<String>"*, i32, i32, %"Maybe<&Heap>" }
+%"Promise<Sqlite::Rows>.fail" = type { %String }
+%"Promise<Sqlite::Rows>.ok" = type { %"Array<Strings>" }
+%Postgres = type { i8*, i32 }
+%"Promise<Rows>" = type { i32, [4 x i64] }
 %"Promise<Rows>.fail" = type { %String }
 %"Promise<Rows>.ok" = type { %"Array<Strings>" }
-%Postgres = type { i8*, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %Db = type { i32, %Sqlite, %Postgres, i1 }
 %"Promise<Rows>.pending" = type {}
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
@@ -22671,7 +23058,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -22717,7 +23104,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -22742,12 +23129,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -22825,6 +23212,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -22836,17 +23224,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -24604,7 +25017,7 @@ end:                                              ; preds = %loop
   ret %Status %attr24
 }
 
-define %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %stmt = alloca i8*, align 8
@@ -24613,7 +25026,7 @@ entry:
   %code = alloca i32, align 4
   %done = alloca i1, align 1
   %rowOk = alloca i1, align 1
-  %attr = alloca %"Promise<Rows>", align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %row = alloca %"Array<String>", align 8
   %cols = alloca i32, align 4
@@ -24625,7 +25038,7 @@ entry:
   %cell = alloca %String, align 8
   %copy31 = alloca %String, align 8
   %copy33 = alloca %"Array<String>", align 8
-  %attr35 = alloca %"Promise<Rows>", align 8
+  %attr35 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy38 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store i8* %1, i8** %stmt, align 8
@@ -24660,11 +25073,11 @@ end3:                                             ; preds = %then
   br i1 %6, label %then9, label %end7
 
 then9:                                            ; preds = %end3
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr, align 8
-  %attr10 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr10 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
   store i32 2, i32* %attr10, align 4
-  %attr11 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 1
-  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Rows>.fail"*
+  %attr11 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Sqlite::Rows>.fail"*
   %self12 = load %Sqlite*, %Sqlite** %self, align 8
   %8 = call i8* @"operator$"(%String* %sql)
   %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.39, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0))
@@ -24676,14 +25089,14 @@ then9:                                            ; preds = %end3
   call void @"operator="(%String* %copy, i8* %12)
   %copy13 = load %String, %String* %copy, align 8
   %14 = call %String @Sqlite.err(%Sqlite* %self12, %String %copy13)
-  %attr14 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %7, i32 0, i32 0
+  %attr14 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %7, i32 0, i32 0
   store %String %14, %String* %attr14, align 8
-  %attr15 = load %"Promise<Rows>", %"Promise<Rows>"* %attr, align 8
+  %attr15 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
   call void @free(i8* %12)
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   %15 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %15)
-  ret %"Promise<Rows>" %attr15
+  ret %"Promise<Sqlite::Rows>" %attr15
 
 end7:                                             ; preds = %end3
   store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
@@ -24744,21 +25157,21 @@ end19:                                            ; preds = %loop18
   br label %loop
 
 end:                                              ; preds = %then5, %loop
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr35, align 8
-  %attr36 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr35, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 0
   store i32 1, i32* %attr36, align 4
-  %attr37 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 1
-  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Rows>.ok"*
+  %attr37 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 1
+  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy38, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy38, %"Array<Strings>"* %rows)
   %copy39 = load %"Array<Strings>", %"Array<Strings>"* %copy38, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %25, i32 0, i32 0
   store %"Array<Strings>" %copy39, %"Array<Strings>"* %attr40, align 8
-  %attr41 = load %"Promise<Rows>", %"Promise<Rows>"* %attr35, align 8
+  %attr41 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, align 8
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr41
+  ret %"Promise<Sqlite::Rows>" %attr41
 }
 
 define %Status @Sqlite.exec(%Sqlite* %0, %String %1) {
@@ -24907,7 +25320,38 @@ end15:                                            ; preds = %end
   ret %Status %attr47
 }
 
-define %"Promise<Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
+define %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %0, i8* %1, %String %2) {
+entry:
+  %self = alloca %Sqlite*, align 8
+  %stmt = alloca i8*, align 8
+  %why = alloca %String, align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy = alloca %String, align 8
+  store %Sqlite* %0, %Sqlite** %self, align 8
+  store i8* %1, i8** %stmt, align 8
+  store %String %2, %String* %why, align 8
+  %self1 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt2 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self1, i8* %stmt2)
+  %self3 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self3)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr4 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
+  store i32 2, i32* %attr4, align 4
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %3 = bitcast [4 x i64]* %attr5 to %"Promise<Sqlite::Rows>.fail"*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %why)
+  %copy6 = load %String, %String* %copy, align 8
+  %attr7 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %3, i32 0, i32 0
+  store %String %copy6, %String* %attr7, align 8
+  %attr8 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
+  %4 = bitcast %String* %why to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  ret %"Promise<Sqlite::Rows>" %attr8
+}
+
+define %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -24924,46 +25368,44 @@ entry:
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy3, align 8
   call void @"operator=.9"(%"Array<String>"* %copy3, %"Array<String>"* %empty)
   %copy4 = load %"Array<String>", %"Array<String>"* %copy3, align 8
-  %2 = call %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
+  %2 = call %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
   call void @operator.clean.11(%"Array<String>"* %empty)
   %3 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %3)
-  ret %"Promise<Rows>" %2
+  ret %"Promise<Sqlite::Rows>" %2
 }
 
-define %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
   %args = alloca %"Array<String>", align 8
   %empty = alloca i1, align 1
-  %attr4 = alloca %"Promise<Rows>", align 8
+  %attr4 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %stmt = alloca i8*, align 8
   %copy12 = alloca %String, align 8
   %why = alloca %String, align 8
   %copy18 = alloca %String, align 8
-  %attr21 = alloca %"Promise<Rows>", align 8
+  %attr21 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy24 = alloca %String, align 8
   %bindArgs.value = alloca %Status, align 8
   %e = alloca %String*, align 8
-  %attr39 = alloca %"Promise<Rows>", align 8
+  %attr39 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy43 = alloca %String, align 8
-  %attr57 = alloca %"Promise<Rows>", align 8
+  %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11501 = alloca %"Array<Strings>", align 8
+  %match.11551 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
-  %readRows.value = alloca %"Promise<Rows>", align 8
+  %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
-  %attr91 = alloca %"Promise<Rows>", align 8
-  %copy95 = alloca %String, align 8
-  %attr114 = alloca %"Promise<Rows>", align 8
-  %copy117 = alloca %String, align 8
+  %copy91 = alloca %String, align 8
+  %copy107 = alloca %String, align 8
   %got = alloca %"Array<Strings>"*, align 8
-  %copy135 = alloca %"Array<Strings>", align 8
-  %attr151 = alloca %"Promise<Rows>", align 8
-  %copy154 = alloca %"Array<Strings>", align 8
+  %copy123 = alloca %"Array<Strings>", align 8
+  %attr139 = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy142 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store %String %1, %String* %sql, align 8
   store %"Array<String>" %2, %"Array<String>"* %args, align 8
@@ -24976,21 +25418,21 @@ entry:
   br i1 %empty3, label %then, label %end
 
 then:                                             ; preds = %entry
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr4, align 8
-  %attr5 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr4, align 8
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 0
   store i32 2, i32* %attr5, align 4
-  %attr6 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 1
-  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Rows>.fail"*
+  %attr6 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 1
+  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.45, i32 0, i32 0))
   %copy7 = load %String, %String* %copy, align 8
-  %attr8 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %4, i32 0, i32 0
+  %attr8 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %4, i32 0, i32 0
   store %String %copy7, %String* %attr8, align 8
-  %attr9 = load %"Promise<Rows>", %"Promise<Rows>"* %attr4, align 8
+  %attr9 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, align 8
   call void @operator.clean.11(%"Array<String>"* %args)
   %5 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %5)
-  ret %"Promise<Rows>" %attr9
+  ret %"Promise<Sqlite::Rows>" %attr9
 
 end:                                              ; preds = %entry
   %self10 = load %Sqlite*, %Sqlite** %self, align 8
@@ -25021,23 +25463,23 @@ then16:                                           ; preds = %end
   call void @free(i8* %12)
   %self20 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self20)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr21, align 8
-  %attr22 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr21, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 0
   store i32 2, i32* %attr22, align 4
-  %attr23 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Rows>.fail"*
+  %attr23 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 1
+  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy24, align 8
   call void @"operator=.1"(%String* %copy24, %String* %why)
   %copy25 = load %String, %String* %copy24, align 8
-  %attr26 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %15, i32 0, i32 0
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %15, i32 0, i32 0
   store %String %copy25, %String* %attr26, align 8
-  %attr27 = load %"Promise<Rows>", %"Promise<Rows>"* %attr21, align 8
+  %attr27 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, align 8
   %16 = bitcast %String* %why to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %16)
   call void @operator.clean.11(%"Array<String>"* %args)
   %17 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %17)
-  ret %"Promise<Rows>" %attr27
+  ret %"Promise<Sqlite::Rows>" %attr27
 
 end14:                                            ; preds = %end
   %self28 = load %Sqlite*, %Sqlite** %self, align 8
@@ -25061,18 +25503,18 @@ then33:                                           ; preds = %end14
   call void @Sqlite.doneStmt(%Sqlite* %self36, i8* %stmt37)
   %self38 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self38)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr39, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr39, align 8
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 0
   store i32 2, i32* %attr40, align 4
-  %attr41 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Rows>.fail"*
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 1
+  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.fail"*
   %e42 = load %String*, %String** %e, align 8
   store %String zeroinitializer, %String* %copy43, align 8
   call void @"operator=.1"(%String* %copy43, %String* %e42)
   %copy44 = load %String, %String* %copy43, align 8
-  %attr45 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %21, i32 0, i32 0
   store %String %copy44, %String* %attr45, align 8
-  %attr46 = load %"Promise<Rows>", %"Promise<Rows>"* %attr39, align 8
+  %attr46 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, align 8
   %attr47 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr48 = load i32, i32* %attr47, align 4
   %22 = icmp eq i32 %attr48, 2
@@ -25094,7 +25536,7 @@ end49:                                            ; preds = %then50, %then33
   call void @operator.clean.11(%"Array<String>"* %args)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr46
+  ret %"Promise<Sqlite::Rows>" %attr46
 
 then53:                                           ; preds = %elif
   %self54 = load %Sqlite*, %Sqlite** %self, align 8
@@ -25102,17 +25544,17 @@ then53:                                           ; preds = %elif
   call void @Sqlite.doneStmt(%Sqlite* %self54, i8* %stmt55)
   %self56 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self56)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr57, align 8
-  %attr58 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr57, align 8
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 0
   store i32 2, i32* %attr58, align 4
-  %attr59 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 1
-  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Rows>.fail"*
+  %attr59 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy60, align 8
   call void @"operator="(%String* %copy60, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.48, i32 0, i32 0))
   %copy61 = load %String, %String* %copy60, align 8
-  %attr62 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %attr62 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %27, i32 0, i32 0
   store %String %copy61, %String* %attr62, align 8
-  %attr63 = load %"Promise<Rows>", %"Promise<Rows>"* %attr57, align 8
+  %attr63 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, align 8
   %attr64 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr65 = load i32, i32* %attr64, align 4
   %28 = icmp eq i32 %attr65, 2
@@ -25130,7 +25572,7 @@ end66:                                            ; preds = %then67, %then53
   call void @operator.clean.11(%"Array<String>"* %args)
   %31 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %31)
-  ret %"Promise<Rows>" %attr63
+  ret %"Promise<Sqlite::Rows>" %attr63
 
 end32:                                            ; preds = %elif
   %attr70 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
@@ -25147,193 +25589,173 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11501, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11551, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
   call void @"operator=.1"(%String* %copy78, %String* %sql)
   %copy79 = load %String, %String* %copy78, align 8
-  %35 = call %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %readRows.value, align 8
-  store %"Promise<Rows>" %35, %"Promise<Rows>"* %readRows.value, align 8
-  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
+  %35 = call %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  store %"Promise<Sqlite::Rows>" %35, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  %attr80 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr81 = load i32, i32* %attr80, align 4
   %36 = icmp eq i32 %attr81, 2
   br i1 %36, label %then83, label %elif84
 
 then83:                                           ; preds = %end72
-  %attr85 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Rows>.fail"*
+  %attr85 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Sqlite::Rows>.fail"*
   store %String* null, %String** %e86, align 8
-  %attr87 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %37, i32 0, i32 0
+  %attr87 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %37, i32 0, i32 0
   store %String* %attr87, %String** %e86, align 8
   %self88 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt89 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self88, i8* %stmt89)
-  %self90 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self90)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr91, align 8
-  %attr92 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 0
-  store i32 2, i32* %attr92, align 4
-  %attr93 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr93 to %"Promise<Rows>.fail"*
-  %e94 = load %String*, %String** %e86, align 8
-  store %String zeroinitializer, %String* %copy95, align 8
-  call void @"operator=.1"(%String* %copy95, %String* %e94)
-  %copy96 = load %String, %String* %copy95, align 8
-  %attr97 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  store %String %copy96, %String* %attr97, align 8
-  %attr98 = load %"Promise<Rows>", %"Promise<Rows>"* %attr91, align 8
-  %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr100 = load i32, i32* %attr99, align 4
-  %39 = icmp eq i32 %attr100, 1
-  br i1 %39, label %then102, label %elif103
+  %e90 = load %String*, %String** %e86, align 8
+  store %String zeroinitializer, %String* %copy91, align 8
+  call void @"operator=.1"(%String* %copy91, %String* %e90)
+  %copy92 = load %String, %String* %copy91, align 8
+  %38 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self88, i8* %stmt89, %String %copy92)
+  %attr93 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr94 = load i32, i32* %attr93, align 4
+  %39 = icmp eq i32 %attr94, 1
+  br i1 %39, label %then96, label %elif97
 
 elif84:                                           ; preds = %end72
   %40 = icmp eq i32 %attr81, 0
-  br i1 %40, label %then109, label %elif110
+  br i1 %40, label %then103, label %elif104
 
-then102:                                          ; preds = %then83
-  %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %41 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.ok"*
-  %attr105 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %41, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr105)
-  br label %end101
+then96:                                           ; preds = %then83
+  %attr98 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %41 = bitcast [4 x i64]* %attr98 to %"Promise<Sqlite::Rows>.ok"*
+  %attr99 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %41, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr99)
+  br label %end95
 
-elif103:                                          ; preds = %then83
-  %42 = icmp eq i32 %attr100, 2
-  br i1 %42, label %then106, label %end101
+elif97:                                           ; preds = %then83
+  %42 = icmp eq i32 %attr94, 2
+  br i1 %42, label %then100, label %end95
 
-then106:                                          ; preds = %elif103
-  %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %43 = bitcast [4 x i64]* %attr107 to %"Promise<Rows>.fail"*
-  %attr108 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
-  %44 = bitcast %String* %attr108 to %"Array<char>"*
+then100:                                          ; preds = %elif97
+  %attr101 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %43 = bitcast [4 x i64]* %attr101 to %"Promise<Sqlite::Rows>.fail"*
+  %attr102 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %43, i32 0, i32 0
+  %44 = bitcast %String* %attr102 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %44)
-  br label %end101
+  br label %end95
 
-end101:                                           ; preds = %then106, %elif103, %then102
+end95:                                            ; preds = %then100, %elif97, %then96
   call void @operator.clean.11(%"Array<String>"* %args)
   %45 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %45)
-  ret %"Promise<Rows>" %attr98
+  ret %"Promise<Sqlite::Rows>" %38
 
-then109:                                          ; preds = %elif84
-  %self111 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt112 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self111, i8* %stmt112)
-  %self113 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self113)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr114, align 8
-  %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 0
-  store i32 2, i32* %attr115, align 4
-  %attr116 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 1
-  %46 = bitcast [4 x i64]* %attr116 to %"Promise<Rows>.fail"*
-  store %String zeroinitializer, %String* %copy117, align 8
-  call void @"operator="(%String* %copy117, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.49, i32 0, i32 0))
-  %copy118 = load %String, %String* %copy117, align 8
-  %attr119 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %46, i32 0, i32 0
-  store %String %copy118, %String* %attr119, align 8
-  %attr120 = load %"Promise<Rows>", %"Promise<Rows>"* %attr114, align 8
-  %attr121 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr122 = load i32, i32* %attr121, align 4
-  %47 = icmp eq i32 %attr122, 1
-  br i1 %47, label %then124, label %elif125
+then103:                                          ; preds = %elif84
+  %self105 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt106 = load i8*, i8** %stmt, align 8
+  store %String zeroinitializer, %String* %copy107, align 8
+  call void @"operator="(%String* %copy107, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.49, i32 0, i32 0))
+  %copy108 = load %String, %String* %copy107, align 8
+  %46 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self105, i8* %stmt106, %String %copy108)
+  %attr109 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr110 = load i32, i32* %attr109, align 4
+  %47 = icmp eq i32 %attr110, 1
+  br i1 %47, label %then112, label %elif113
 
-elif110:                                          ; preds = %elif84
+elif104:                                          ; preds = %elif84
   %48 = icmp eq i32 %attr81, 1
-  br i1 %48, label %then131, label %end82
+  br i1 %48, label %then119, label %end82
 
-then124:                                          ; preds = %then109
-  %attr126 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %49 = bitcast [4 x i64]* %attr126 to %"Promise<Rows>.ok"*
-  %attr127 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %49, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr127)
-  br label %end123
+then112:                                          ; preds = %then103
+  %attr114 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %49 = bitcast [4 x i64]* %attr114 to %"Promise<Sqlite::Rows>.ok"*
+  %attr115 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %49, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr115)
+  br label %end111
 
-elif125:                                          ; preds = %then109
-  %50 = icmp eq i32 %attr122, 2
-  br i1 %50, label %then128, label %end123
+elif113:                                          ; preds = %then103
+  %50 = icmp eq i32 %attr110, 2
+  br i1 %50, label %then116, label %end111
 
-then128:                                          ; preds = %elif125
-  %attr129 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr129 to %"Promise<Rows>.fail"*
-  %attr130 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %51, i32 0, i32 0
-  %52 = bitcast %String* %attr130 to %"Array<char>"*
+then116:                                          ; preds = %elif113
+  %attr117 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %51 = bitcast [4 x i64]* %attr117 to %"Promise<Sqlite::Rows>.fail"*
+  %attr118 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %51, i32 0, i32 0
+  %52 = bitcast %String* %attr118 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %52)
-  br label %end123
+  br label %end111
 
-end123:                                           ; preds = %then128, %elif125, %then124
+end111:                                           ; preds = %then116, %elif113, %then112
   call void @operator.clean.11(%"Array<String>"* %args)
   %53 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %53)
-  ret %"Promise<Rows>" %attr120
+  ret %"Promise<Sqlite::Rows>" %46
 
-then131:                                          ; preds = %elif110
-  %attr132 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %54 = bitcast [4 x i64]* %attr132 to %"Promise<Rows>.ok"*
+then119:                                          ; preds = %elif104
+  %attr120 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %54 = bitcast [4 x i64]* %attr120 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %got, align 8
-  %attr133 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %54, i32 0, i32 0
-  store %"Array<Strings>"* %attr133, %"Array<Strings>"** %got, align 8
-  %got134 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy135, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy135, %"Array<Strings>"* %got134)
-  %copy136 = load %"Array<Strings>", %"Array<Strings>"* %copy135, align 8
-  store %"Array<Strings>" %copy136, %"Array<Strings>"* %match.11501, align 8
+  %attr121 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %54, i32 0, i32 0
+  store %"Array<Strings>"* %attr121, %"Array<Strings>"** %got, align 8
+  %got122 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
+  %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11551, align 8
   br label %end82
 
-end82:                                            ; preds = %then131, %elif110
-  %match.11501137 = load %"Array<Strings>", %"Array<Strings>"* %match.11501, align 8
-  store %"Array<Strings>" %match.11501137, %"Array<Strings>"* %rows, align 8
-  %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr139 = load i32, i32* %attr138, align 4
-  %55 = icmp eq i32 %attr139, 1
-  br i1 %55, label %then141, label %elif142
+end82:                                            ; preds = %then119, %elif104
+  %match.11551125 = load %"Array<Strings>", %"Array<Strings>"* %match.11551, align 8
+  store %"Array<Strings>" %match.11551125, %"Array<Strings>"* %rows, align 8
+  %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr127 = load i32, i32* %attr126, align 4
+  %55 = icmp eq i32 %attr127, 1
+  br i1 %55, label %then129, label %elif130
 
-then141:                                          ; preds = %end82
-  %attr143 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %56 = bitcast [4 x i64]* %attr143 to %"Promise<Rows>.ok"*
-  %attr144 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr144)
-  br label %end140
+then129:                                          ; preds = %end82
+  %attr131 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %56 = bitcast [4 x i64]* %attr131 to %"Promise<Sqlite::Rows>.ok"*
+  %attr132 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %56, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr132)
+  br label %end128
 
-elif142:                                          ; preds = %end82
-  %57 = icmp eq i32 %attr139, 2
-  br i1 %57, label %then145, label %end140
+elif130:                                          ; preds = %end82
+  %57 = icmp eq i32 %attr127, 2
+  br i1 %57, label %then133, label %end128
 
-then145:                                          ; preds = %elif142
-  %attr146 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %58 = bitcast [4 x i64]* %attr146 to %"Promise<Rows>.fail"*
-  %attr147 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %58, i32 0, i32 0
-  %59 = bitcast %String* %attr147 to %"Array<char>"*
+then133:                                          ; preds = %elif130
+  %attr134 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %58 = bitcast [4 x i64]* %attr134 to %"Promise<Sqlite::Rows>.fail"*
+  %attr135 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %58, i32 0, i32 0
+  %59 = bitcast %String* %attr135 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %59)
-  br label %end140
+  br label %end128
 
-end140:                                           ; preds = %then145, %elif142, %then141
-  %self148 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt149 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self148, i8* %stmt149)
-  %self150 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self150)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr151, align 8
-  %attr152 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 0
-  store i32 1, i32* %attr152, align 4
-  %attr153 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 1
-  %60 = bitcast [4 x i64]* %attr153 to %"Promise<Rows>.ok"*
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy154, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy154, %"Array<Strings>"* %rows)
-  %copy155 = load %"Array<Strings>", %"Array<Strings>"* %copy154, align 8
-  %attr156 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %60, i32 0, i32 0
-  store %"Array<Strings>" %copy155, %"Array<Strings>"* %attr156, align 8
-  %attr157 = load %"Promise<Rows>", %"Promise<Rows>"* %attr151, align 8
+end128:                                           ; preds = %then133, %elif130, %then129
+  %self136 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt137 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self136, i8* %stmt137)
+  %self138 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self138)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr139, align 8
+  %attr140 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 0
+  store i32 1, i32* %attr140, align 4
+  %attr141 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 1
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy142, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy142, %"Array<Strings>"* %rows)
+  %copy143 = load %"Array<Strings>", %"Array<Strings>"* %copy142, align 8
+  %attr144 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %60, i32 0, i32 0
+  store %"Array<Strings>" %copy143, %"Array<Strings>"* %attr144, align 8
+  %attr145 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, align 8
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   call void @operator.clean.11(%"Array<String>"* %args)
   %61 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %61)
-  ret %"Promise<Rows>" %attr157
+  ret %"Promise<Sqlite::Rows>" %attr145
 }
 
-define %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -25365,11 +25787,11 @@ then:                                             ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy6, align 8
   call void @"operator=.9"(%"Array<String>"* %copy6, %"Array<String>"* %args)
   %copy7 = load %"Array<String>", %"Array<String>"* %copy6, align 8
-  %7 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
+  %7 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
   call void @operator.clean.11(%"Array<String>"* %args)
   %8 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %8)
-  ret %"Promise<Rows>" %7
+  ret %"Promise<Sqlite::Rows>" %7
 
 end:                                              ; preds = %entry
   %self8 = load %Sqlite*, %Sqlite** %self, align 8
@@ -25379,11 +25801,11 @@ end:                                              ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy11, align 8
   call void @"operator=.9"(%"Array<String>"* %copy11, %"Array<String>"* %args)
   %copy12 = load %"Array<String>", %"Array<String>"* %copy11, align 8
-  %9 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
+  %9 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
   call void @operator.clean.11(%"Array<String>"* %args)
   %10 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %10)
-  ret %"Promise<Rows>" %9
+  ret %"Promise<Sqlite::Rows>" %9
 }
 
 define void @"operator=.4"(%Sqlite* %0, %Sqlite* %1) {
@@ -26145,54 +26567,6 @@ entry:
   ret void
 }
 
-define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -26276,7 +26650,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -26295,7 +26669,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].21"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.7"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -26652,7 +27026,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14545 = alloca %Sqlite, align 8
+  %match.14487 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -26713,7 +27087,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14545, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.14487, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -26857,11 +27231,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14545, align 8
+  store %Sqlite %copy85, %Sqlite* %match.14487, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1454586 = load %Sqlite, %Sqlite* %match.14545, align 8
+  %match.1448786 = load %Sqlite, %Sqlite* %match.14487, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -26878,7 +27252,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1454586, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1448786, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -27247,6 +27621,83 @@ entry:
   ret %Status %1
 }
 
+define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
+entry:
+  %self = alloca %Db*, align 8
+  %src = alloca %"Array<Strings>", align 8
+  %out = alloca %"Array<Strings>", align 8
+  %new.value = alloca %Range, align 8
+  %i.index = alloca i32, align 4
+  %i = alloca i32, align 4
+  %row = alloca %"Array<String>", align 8
+  %new.value5 = alloca %Range, align 8
+  %j.index = alloca i32, align 4
+  %j = alloca i32, align 4
+  %copy = alloca %String, align 8
+  %copy12 = alloca %"Array<String>", align 8
+  store %Db* %0, %Db** %self, align 8
+  store %"Array<Strings>" %1, %"Array<Strings>"* %src, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %out, align 8
+  %attr = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %src, i32 0, i32 1
+  %attr1 = load i32, i32* %attr, align 4
+  %2 = call %Range @Range.new(i32 0, i32 %attr1)
+  store %Range zeroinitializer, %Range* %new.value, align 4
+  store %Range %2, %Range* %new.value, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end7, %entry
+  %3 = call i1 @operator.in(%Range* %new.value, i32* %i.index, i32* %i)
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %loop
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
+  %i2 = load i32, i32* %i, align 4
+  %4 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i2)
+  %5 = load %"Array<String>", %"Array<String>"* %4, align 8
+  %attr3 = getelementptr inbounds %"Array<String>", %"Array<String>"* %4, i32 0, i32 1
+  %attr4 = load i32, i32* %attr3, align 4
+  %6 = call %Range @Range.new(i32 0, i32 %attr4)
+  store %Range zeroinitializer, %Range* %new.value5, align 4
+  store %Range %6, %Range* %new.value5, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j, align 4
+  br label %loop6
+
+loop6:                                            ; preds = %then8, %then
+  %7 = call i1 @operator.in(%Range* %new.value5, i32* %j.index, i32* %j)
+  br i1 %7, label %then8, label %end7
+
+then8:                                            ; preds = %loop6
+  %i9 = load i32, i32* %i, align 4
+  %8 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i9)
+  %9 = load %"Array<String>", %"Array<String>"* %8, align 8
+  %j10 = load i32, i32* %j, align 4
+  %10 = call %String* @"operator[].10"(%"Array<String>"* %8, i32 %j10)
+  %11 = load %String, %String* %10, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %10)
+  %copy11 = load %String, %String* %copy, align 8
+  call void @"Array<String>.push"(%"Array<String>"* %row, %String %copy11)
+  br label %loop6
+
+end7:                                             ; preds = %loop6
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %copy12, align 8
+  call void @"operator=.9"(%"Array<String>"* %copy12, %"Array<String>"* %row)
+  %copy13 = load %"Array<String>", %"Array<String>"* %copy12, align 8
+  call void @"Array<Strings>.push"(%"Array<Strings>"* %out, %"Array<String>" %copy13)
+  call void @operator.clean.11(%"Array<String>"* %row)
+  br label %loop
+
+end:                                              ; preds = %loop
+  %out14 = load %"Array<Strings>", %"Array<Strings>"* %out, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %src)
+  ret %"Array<Strings>" %out14
+}
+
 define %Status @Db.exec(%Db* %0, %String %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -27316,7 +27767,18 @@ entry:
   %attr3 = alloca %"Promise<Rows>", align 8
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
+  %got = alloca %"Array<Strings>", align 8
+  %match.15382 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
+  %query.value = alloca %"Promise<Sqlite::Rows>", align 8
+  %e = alloca %String*, align 8
+  %attr28 = alloca %"Promise<Rows>", align 8
+  %copy32 = alloca %String, align 8
+  %attr48 = alloca %"Promise<Rows>", align 8
+  %rows = alloca %"Array<Strings>"*, align 8
+  %copy66 = alloca %"Array<Strings>", align 8
+  %attr79 = alloca %"Promise<Rows>", align 8
+  %copy83 = alloca %"Array<Strings>", align 8
   store %Db* %0, %Db** %self, align 8
   store %String %1, %String* %sql, align 8
   %self1 = load %Db*, %Db** %self, align 8
@@ -27360,15 +27822,169 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15382, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
   call void @"operator=.1"(%String* %copy20, %String* %sql)
   %copy21 = load %String, %String* %copy20, align 8
-  %8 = call %"Promise<Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
-  %9 = bitcast %String* %sql to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %9)
-  ret %"Promise<Rows>" %8
+  %8 = call %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  store %"Promise<Sqlite::Rows>" %8, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr23 = load i32, i32* %attr22, align 4
+  %9 = icmp eq i32 %attr23, 2
+  br i1 %9, label %then25, label %elif
+
+then25:                                           ; preds = %end9
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %10 = bitcast [4 x i64]* %attr26 to %"Promise<Sqlite::Rows>.fail"*
+  store %String* null, %String** %e, align 8
+  %attr27 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %10, i32 0, i32 0
+  store %String* %attr27, %String** %e, align 8
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr28, align 8
+  %attr29 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 0
+  store i32 2, i32* %attr29, align 4
+  %attr30 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 1
+  %11 = bitcast [4 x i64]* %attr30 to %"Promise<Rows>.fail"*
+  %e31 = load %String*, %String** %e, align 8
+  store %String zeroinitializer, %String* %copy32, align 8
+  call void @"operator=.1"(%String* %copy32, %String* %e31)
+  %copy33 = load %String, %String* %copy32, align 8
+  %attr34 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %11, i32 0, i32 0
+  store %String %copy33, %String* %attr34, align 8
+  %attr35 = load %"Promise<Rows>", %"Promise<Rows>"* %attr28, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr37 = load i32, i32* %attr36, align 4
+  %12 = icmp eq i32 %attr37, 1
+  br i1 %12, label %then39, label %elif40
+
+elif:                                             ; preds = %end9
+  %13 = icmp eq i32 %attr23, 0
+  br i1 %13, label %then46, label %elif47
+
+then39:                                           ; preds = %then25
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %14 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.ok"*
+  %attr42 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %14, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr42)
+  br label %end38
+
+elif40:                                           ; preds = %then25
+  %15 = icmp eq i32 %attr37, 2
+  br i1 %15, label %then43, label %end38
+
+then43:                                           ; preds = %elif40
+  %attr44 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %16 = bitcast [4 x i64]* %attr44 to %"Promise<Sqlite::Rows>.fail"*
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %16, i32 0, i32 0
+  %17 = bitcast %String* %attr45 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %17)
+  br label %end38
+
+end38:                                            ; preds = %then43, %elif40, %then39
+  %18 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %18)
+  ret %"Promise<Rows>" %attr35
+
+then46:                                           ; preds = %elif
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr48, align 8
+  %attr49 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 0
+  store i32 0, i32* %attr49, align 4
+  %attr50 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 1
+  %19 = bitcast [4 x i64]* %attr50 to %"Promise<Rows>.pending"*
+  %attr51 = load %"Promise<Rows>", %"Promise<Rows>"* %attr48, align 8
+  %attr52 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr53 = load i32, i32* %attr52, align 4
+  %20 = icmp eq i32 %attr53, 1
+  br i1 %20, label %then55, label %elif56
+
+elif47:                                           ; preds = %elif
+  %21 = icmp eq i32 %attr23, 1
+  br i1 %21, label %then62, label %end24
+
+then55:                                           ; preds = %then46
+  %attr57 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %22 = bitcast [4 x i64]* %attr57 to %"Promise<Sqlite::Rows>.ok"*
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %22, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr58)
+  br label %end54
+
+elif56:                                           ; preds = %then46
+  %23 = icmp eq i32 %attr53, 2
+  br i1 %23, label %then59, label %end54
+
+then59:                                           ; preds = %elif56
+  %attr60 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %24 = bitcast [4 x i64]* %attr60 to %"Promise<Sqlite::Rows>.fail"*
+  %attr61 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %24, i32 0, i32 0
+  %25 = bitcast %String* %attr61 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %25)
+  br label %end54
+
+end54:                                            ; preds = %then59, %elif56, %then55
+  %26 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %26)
+  ret %"Promise<Rows>" %attr51
+
+then62:                                           ; preds = %elif47
+  %attr63 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr63 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
+  %attr64 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %27, i32 0, i32 0
+  store %"Array<Strings>"* %attr64, %"Array<Strings>"** %rows, align 8
+  %rows65 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
+  %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15382, align 8
+  br label %end24
+
+end24:                                            ; preds = %then62, %elif47
+  %match.1538268 = load %"Array<Strings>", %"Array<Strings>"* %match.15382, align 8
+  store %"Array<Strings>" %match.1538268, %"Array<Strings>"* %got, align 8
+  %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr70 = load i32, i32* %attr69, align 4
+  %28 = icmp eq i32 %attr70, 1
+  br i1 %28, label %then72, label %elif73
+
+then72:                                           ; preds = %end24
+  %attr74 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %29 = bitcast [4 x i64]* %attr74 to %"Promise<Sqlite::Rows>.ok"*
+  %attr75 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %29, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr75)
+  br label %end71
+
+elif73:                                           ; preds = %end24
+  %30 = icmp eq i32 %attr70, 2
+  br i1 %30, label %then76, label %end71
+
+then76:                                           ; preds = %elif73
+  %attr77 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %31 = bitcast [4 x i64]* %attr77 to %"Promise<Sqlite::Rows>.fail"*
+  %attr78 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %31, i32 0, i32 0
+  %32 = bitcast %String* %attr78 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %32)
+  br label %end71
+
+end71:                                            ; preds = %then76, %elif73, %then72
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr79, align 8
+  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 0
+  store i32 1, i32* %attr80, align 4
+  %attr81 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 1
+  %33 = bitcast [4 x i64]* %attr81 to %"Promise<Rows>.ok"*
+  %self82 = load %Db*, %Db** %self, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy83, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy83, %"Array<Strings>"* %got)
+  %copy84 = load %"Array<Strings>", %"Array<Strings>"* %copy83, align 8
+  %34 = call %"Array<Strings>" @Db.fromSqlite(%Db* %self82, %"Array<Strings>" %copy84)
+  %attr85 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %33, i32 0, i32 0
+  store %"Array<Strings>" %34, %"Array<Strings>"* %attr85, align 8
+  %attr86 = load %"Promise<Rows>", %"Promise<Rows>"* %attr79, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %got)
+  %35 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %35)
+  ret %"Promise<Rows>" %attr86
 }
 
 define %"Promise<Rows>" @Db.execute(%Db* %0, %Query %1) {
@@ -27429,7 +28045,7 @@ then:                                             ; preds = %entry
   %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr13)
   %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr14)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr14)
   %attr15 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %11 = bitcast %String* %attr15 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %11)
@@ -27469,7 +28085,7 @@ then19:                                           ; preds = %end
   %attr28 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr28)
   %attr29 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr29)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr29)
   %attr30 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %21 = bitcast %String* %attr30 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %21)
@@ -27547,7 +28163,7 @@ end51:                                            ; preds = %then52, %then38
   %attr60 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr60)
   %attr61 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr61)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr61)
   %attr62 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %37 = bitcast %String* %attr62 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %37)
@@ -27601,7 +28217,7 @@ end72:                                            ; preds = %then73, %then64
   %attr81 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr81)
   %attr82 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr82)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr82)
   %attr83 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %50 = bitcast %String* %attr83 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %50)
@@ -27661,7 +28277,7 @@ end88:                                            ; preds = %then89, %end37
   %attr104 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr104)
   %attr105 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr105)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr105)
   %attr106 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %62 = bitcast %String* %attr106 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %62)
@@ -27669,6 +28285,54 @@ end88:                                            ; preds = %then89, %end37
   %63 = bitcast %String* %attr107 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %63)
   ret %"Promise<Rows>" %attr98
+}
+
+define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
 }
 
 define i32 @main(i32 %0, i8** %1) {
@@ -28583,7 +29247,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17500 = alloca %HeapChunk*, align 8
+  %match.17880 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -28629,7 +29293,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17500, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17880, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -28654,12 +29318,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17500, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17880, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1750028 = load %HeapChunk*, %HeapChunk** %match.17500, align 8
-  store %HeapChunk* %match.1750028, %HeapChunk** %grown, align 8
+  %match.1788028 = load %HeapChunk*, %HeapChunk** %match.17880, align 8
+  store %HeapChunk* %match.1788028, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -28990,7 +29654,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19250 = alloca %String*, align 8
+  %match.19630 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -29036,7 +29700,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19250, align 8
+  store %String* null, %String** %match.19630, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -29061,12 +29725,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19250, align 8
+  store %String* %ptr27, %String** %match.19630, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1925028 = load %String*, %String** %match.19250, align 8
-  store %String* %match.1925028, %String** %grown, align 8
+  %match.1963028 = load %String*, %String** %match.19630, align 8
+  store %String* %match.1963028, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -29414,7 +30078,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.23955 = alloca %"Array<String>"*, align 8
+  %match.24335 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -29460,7 +30124,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.23955, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.24335, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -29485,12 +30149,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.23955, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24335, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2395528 = load %"Array<String>"*, %"Array<String>"** %match.23955, align 8
-  store %"Array<String>"* %match.2395528, %"Array<String>"** %grown, align 8
+  %match.2433528 = load %"Array<String>"*, %"Array<String>"** %match.24335, align 8
+  store %"Array<String>"* %match.2433528, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -29835,7 +30499,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.24934 = alloca i8**, align 8
+  %match.25314 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -29881,7 +30545,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.24934, align 8
+  store i8** null, i8*** %match.25314, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -29906,12 +30570,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.24934, align 8
+  store i8** %ptr27, i8*** %match.25314, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2493428 = load i8**, i8*** %match.24934, align 8
-  store i8** %match.2493428, i8*** %grown, align 8
+  %match.2531428 = load i8**, i8*** %match.25314, align 8
+  store i8** %match.2531428, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -30239,7 +30903,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.25738 = alloca %Sqlite*, align 8
+  %match.26118 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -30285,7 +30949,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.25738, align 8
+  store %Sqlite* null, %Sqlite** %match.26118, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -30310,12 +30974,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.25738, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.26118, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2573828 = load %Sqlite*, %Sqlite** %match.25738, align 8
-  store %Sqlite* %match.2573828, %Sqlite** %grown, align 8
+  %match.2611828 = load %Sqlite*, %Sqlite** %match.26118, align 8
+  store %Sqlite* %match.2611828, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -30626,30 +31290,30 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -30668,29 +31332,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].21"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.22(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.22(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -30704,8 +31368,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -30716,8 +31380,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)
@@ -31432,14 +32096,17 @@ declare i8* @malloc(i64)
 %"Promise<Sqlite>.fail" = type { %String }
 %"Promise<Sqlite>.ok" = type { %Sqlite }
 %Status.ok = type {}
-%"Promise<Rows>" = type { i32, [4 x i64] }
+%"Promise<Sqlite::Rows>" = type { i32, [4 x i64] }
 %"Array<Strings>" = type { %"Array<String>"*, i32, i32, %"Maybe<&Heap>" }
+%"Promise<Sqlite::Rows>.fail" = type { %String }
+%"Promise<Sqlite::Rows>.ok" = type { %"Array<Strings>" }
+%Postgres = type { i8*, i32 }
+%"Promise<Rows>" = type { i32, [4 x i64] }
 %"Promise<Rows>.fail" = type { %String }
 %"Promise<Rows>.ok" = type { %"Array<Strings>" }
-%Postgres = type { i8*, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %Db = type { i32, %Sqlite, %Postgres, i1 }
 %"Promise<Rows>.pending" = type {}
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
@@ -31474,120 +32141,120 @@ declare i8* @malloc(i64)
 @pq.COMMAND_OK = global i32 0
 @pq.TUPLES_OK = global i32 0
 @str = private global [1 x i8] zeroinitializer
-@str.22 = private global [3 x i8] c"%s\00"
-@str.23 = private global [1 x i8] zeroinitializer
-@str.24 = private global [10 x i8] c": closed\0A\00"
+@str.23 = private global [3 x i8] c"%s\00"
+@str.24 = private global [1 x i8] zeroinitializer
+@str.25 = private global [10 x i8] c": closed\0A\00"
 @0 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
-@str.25 = private global [1 x i8] zeroinitializer
-@str.26 = private global [17 x i8] c": unknown error\0A\00"
+@str.26 = private global [1 x i8] zeroinitializer
+@str.27 = private global [17 x i8] c": unknown error\0A\00"
 @1 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
-@str.27 = private global [1 x i8] zeroinitializer
-@str.28 = private global [3 x i8] c": \00"
-@str.29 = private global [2 x i8] c"\0A\00"
+@str.28 = private global [1 x i8] zeroinitializer
+@str.29 = private global [3 x i8] c": \00"
+@str.30 = private global [2 x i8] c"\0A\00"
 @2 = private unnamed_addr constant [11 x i8] c"%s%s%s%s%s\00", align 1
-@str.30 = private global [24 x i8] c"PRAGMA journal_mode=WAL\00"
-@str.31 = private global [26 x i8] c"PRAGMA synchronous=NORMAL\00"
-@str.32 = private global [25 x i8] c"PRAGMA busy_timeout=5000\00"
-@str.33 = private global [13 x i8] c"sqlite open \00"
-@str.34 = private global [1 x i8] zeroinitializer
+@str.31 = private global [24 x i8] c"PRAGMA journal_mode=WAL\00"
+@str.32 = private global [26 x i8] c"PRAGMA synchronous=NORMAL\00"
+@str.33 = private global [25 x i8] c"PRAGMA busy_timeout=5000\00"
+@str.34 = private global [13 x i8] c"sqlite open \00"
+@str.35 = private global [1 x i8] zeroinitializer
 @3 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
-@str.35 = private global [23 x i8] c"sqlite: out of memory\0A\00"
-@str.36 = private global [21 x i8] c"sqlite close failed\0A\00"
-@str.37 = private global [12 x i8] c"sqlite bind\00"
-@str.38 = private global [13 x i8] c"sqlite step \00"
-@str.39 = private global [1 x i8] zeroinitializer
+@str.36 = private global [23 x i8] c"sqlite: out of memory\0A\00"
+@str.37 = private global [21 x i8] c"sqlite close failed\0A\00"
+@str.38 = private global [12 x i8] c"sqlite bind\00"
+@str.39 = private global [13 x i8] c"sqlite step \00"
+@str.40 = private global [1 x i8] zeroinitializer
 @4 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
-@str.40 = private global [16 x i8] c"sqlite: closed\0A\00"
-@str.41 = private global [14 x i8] c"sqlite exec: \00"
-@str.42 = private global [2 x i8] c"\0A\00"
+@str.41 = private global [16 x i8] c"sqlite: closed\0A\00"
+@str.42 = private global [14 x i8] c"sqlite exec: \00"
+@str.43 = private global [2 x i8] c"\0A\00"
 @5 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
-@str.43 = private global [12 x i8] c"sqlite exec\00"
-@str.44 = private global [16 x i8] c"sqlite: closed\0A\00"
-@str.45 = private global [16 x i8] c"sqlite prepare \00"
-@str.46 = private global [1 x i8] zeroinitializer
+@str.44 = private global [12 x i8] c"sqlite exec\00"
+@str.45 = private global [16 x i8] c"sqlite: closed\0A\00"
+@str.46 = private global [16 x i8] c"sqlite prepare \00"
+@str.47 = private global [1 x i8] zeroinitializer
 @6 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
-@str.47 = private global [21 x i8] c"sqlite bind pending\0A\00"
-@str.48 = private global [22 x i8] c"sqlite query pending\0A\00"
-@str.49 = private global [1 x i8] zeroinitializer
-@str.50 = private global [17 x i8] c": unknown error\0A\00"
+@str.48 = private global [21 x i8] c"sqlite bind pending\0A\00"
+@str.49 = private global [22 x i8] c"sqlite query pending\0A\00"
+@str.50 = private global [1 x i8] zeroinitializer
+@str.51 = private global [17 x i8] c": unknown error\0A\00"
 @7 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
-@str.51 = private global [1 x i8] zeroinitializer
-@str.52 = private global [3 x i8] c": \00"
-@str.53 = private global [2 x i8] c"\0A\00"
+@str.52 = private global [1 x i8] zeroinitializer
+@str.53 = private global [3 x i8] c": \00"
+@str.54 = private global [2 x i8] c"\0A\00"
 @8 = private unnamed_addr constant [11 x i8] c"%s%s%s%s%s\00", align 1
-@str.54 = private global [1 x i8] zeroinitializer
-@str.55 = private global [3 x i8] c": \00"
-@str.56 = private global [2 x i8] c"\0A\00"
+@str.55 = private global [1 x i8] zeroinitializer
+@str.56 = private global [3 x i8] c": \00"
+@str.57 = private global [2 x i8] c"\0A\00"
 @9 = private unnamed_addr constant [11 x i8] c"%s%s%s%s%s\00", align 1
-@str.57 = private global [14 x i8] c"postgres exec\00"
 @str.58 = private global [14 x i8] c"postgres exec\00"
-@str.59 = private global [16 x i8] c"postgres query \00"
-@str.60 = private global [1 x i8] zeroinitializer
+@str.59 = private global [14 x i8] c"postgres exec\00"
+@str.60 = private global [16 x i8] c"postgres query \00"
+@str.61 = private global [1 x i8] zeroinitializer
 @10 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
-@str.61 = private global [16 x i8] c"postgres query \00"
-@str.62 = private global [1 x i8] zeroinitializer
+@str.62 = private global [16 x i8] c"postgres query \00"
+@str.63 = private global [1 x i8] zeroinitializer
 @11 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
-@str.63 = private global [2 x i8] c"*\00"
-@str.64 = private global [3 x i8] c", \00"
-@str.65 = private global [7 x i8] c" join \00"
-@str.66 = private global [5 x i8] c" on \00"
-@str.67 = private global [4 x i8] c" = \00"
-@str.68 = private global [7 x i8] c"select\00"
-@str.69 = private global [7 x i8] c"insert\00"
-@str.70 = private global [7 x i8] c"update\00"
-@str.71 = private global [7 x i8] c"delete\00"
-@str.72 = private global [7 x i8] c"create\00"
-@str.73 = private global [1 x i8] zeroinitializer
-@str.74 = private global [8 x i8] c"select \00"
-@str.75 = private global [7 x i8] c" from \00"
-@str.76 = private global [8 x i8] c" where \00"
-@str.77 = private global [11 x i8] c" order by \00"
-@str.78 = private global [13 x i8] c"insert into \00"
-@str.79 = private global [2 x i8] c"(\00"
-@str.80 = private global [10 x i8] c") values \00"
-@str.81 = private global [8 x i8] c"update \00"
-@str.82 = private global [6 x i8] c" set \00"
-@str.83 = private global [8 x i8] c" where \00"
-@str.84 = private global [13 x i8] c"delete from \00"
-@str.85 = private global [8 x i8] c" where \00"
-@str.86 = private global [28 x i8] c"create table if not exists \00"
-@str.87 = private global [2 x i8] c"(\00"
-@str.88 = private global [2 x i8] c")\00"
-@str.89 = private global [34 x i8] c"db: postgres connect takes Login\0A\00"
-@str.90 = private global [20 x i8] c"db: unknown driver\0A\00"
-@str.91 = private global [18 x i8] c"db: open pending\0A\00"
-@str.92 = private global [19 x i8] c"db: close pending\0A\00"
+@str.64 = private global [2 x i8] c"*\00"
+@str.65 = private global [3 x i8] c", \00"
+@str.66 = private global [7 x i8] c" join \00"
+@str.67 = private global [5 x i8] c" on \00"
+@str.68 = private global [4 x i8] c" = \00"
+@str.69 = private global [7 x i8] c"select\00"
+@str.70 = private global [7 x i8] c"insert\00"
+@str.71 = private global [7 x i8] c"update\00"
+@str.72 = private global [7 x i8] c"delete\00"
+@str.73 = private global [7 x i8] c"create\00"
+@str.74 = private global [1 x i8] zeroinitializer
+@str.75 = private global [8 x i8] c"select \00"
+@str.76 = private global [7 x i8] c" from \00"
+@str.77 = private global [8 x i8] c" where \00"
+@str.78 = private global [11 x i8] c" order by \00"
+@str.79 = private global [13 x i8] c"insert into \00"
+@str.80 = private global [2 x i8] c"(\00"
+@str.81 = private global [10 x i8] c") values \00"
+@str.82 = private global [8 x i8] c"update \00"
+@str.83 = private global [6 x i8] c" set \00"
+@str.84 = private global [8 x i8] c" where \00"
+@str.85 = private global [13 x i8] c"delete from \00"
+@str.86 = private global [8 x i8] c" where \00"
+@str.87 = private global [28 x i8] c"create table if not exists \00"
+@str.88 = private global [2 x i8] c"(\00"
+@str.89 = private global [2 x i8] c")\00"
+@str.90 = private global [34 x i8] c"db: postgres connect takes Login\0A\00"
+@str.91 = private global [20 x i8] c"db: unknown driver\0A\00"
+@str.92 = private global [18 x i8] c"db: open pending\0A\00"
 @str.93 = private global [19 x i8] c"db: close pending\0A\00"
-@str.94 = private global [14 x i8] c"db: not open\0A\00"
+@str.94 = private global [19 x i8] c"db: close pending\0A\00"
 @str.95 = private global [14 x i8] c"db: not open\0A\00"
-@str.96 = private global [19 x i8] c"db: bad query cmd\0A\00"
-@str.97 = private global [7 x i8] c"select\00"
-@str.98 = private global [5 x i8] c"\1B[0m\00"
-@str.99 = private global [5 x i8] c"\1B[1m\00"
-@str.100 = private global [5 x i8] c"\1B[2m\00"
-@str.101 = private global [6 x i8] c"\1B[31m\00"
-@str.102 = private global [6 x i8] c"\1B[32m\00"
-@str.103 = private global [6 x i8] c"\1B[33m\00"
-@str.104 = private global [6 x i8] c"\1B[34m\00"
-@str.105 = private global [6 x i8] c"\1B[35m\00"
-@str.106 = private global [6 x i8] c"\1B[36m\00"
-@str.107 = private global [6 x i8] c"\1B[37m\00"
-@str.108 = private global [11 x i8] c"agg-007.db\00"
-@str.109 = private global [7 x i8] c"create\00"
-@str.110 = private global [2 x i8] c"t\00"
-@str.111 = private global [23 x i8] c"id integer primary key\00"
-@str.112 = private global [7 x i8] c"insert\00"
-@str.113 = private global [2 x i8] c"t\00"
-@str.114 = private global [3 x i8] c"id\00"
-@str.115 = private global [9 x i8] c"(1), (2)\00"
-@str.116 = private global [7 x i8] c"delete\00"
-@str.117 = private global [2 x i8] c"t\00"
-@str.118 = private global [7 x i8] c"id > 0\00"
-@str.119 = private global [7 x i8] c"select\00"
-@str.120 = private global [2 x i8] c"t\00"
-@str.121 = private global [3 x i8] c"id\00"
-@str.122 = private global [1 x i8] zeroinitializer
-@str.123 = private global [2 x i8] c"\0A\00"
+@str.96 = private global [14 x i8] c"db: not open\0A\00"
+@str.97 = private global [19 x i8] c"db: bad query cmd\0A\00"
+@str.98 = private global [7 x i8] c"select\00"
+@str.99 = private global [5 x i8] c"\1B[0m\00"
+@str.100 = private global [5 x i8] c"\1B[1m\00"
+@str.101 = private global [5 x i8] c"\1B[2m\00"
+@str.102 = private global [6 x i8] c"\1B[31m\00"
+@str.103 = private global [6 x i8] c"\1B[32m\00"
+@str.104 = private global [6 x i8] c"\1B[33m\00"
+@str.105 = private global [6 x i8] c"\1B[34m\00"
+@str.106 = private global [6 x i8] c"\1B[35m\00"
+@str.107 = private global [6 x i8] c"\1B[36m\00"
+@str.108 = private global [6 x i8] c"\1B[37m\00"
+@str.109 = private global [11 x i8] c"agg-007.db\00"
+@str.110 = private global [7 x i8] c"create\00"
+@str.111 = private global [2 x i8] c"t\00"
+@str.112 = private global [23 x i8] c"id integer primary key\00"
+@str.113 = private global [7 x i8] c"insert\00"
+@str.114 = private global [2 x i8] c"t\00"
+@str.115 = private global [3 x i8] c"id\00"
+@str.116 = private global [9 x i8] c"(1), (2)\00"
+@str.117 = private global [7 x i8] c"delete\00"
+@str.118 = private global [2 x i8] c"t\00"
+@str.119 = private global [7 x i8] c"id > 0\00"
+@str.120 = private global [7 x i8] c"select\00"
+@str.121 = private global [2 x i8] c"t\00"
+@str.122 = private global [3 x i8] c"id\00"
+@str.123 = private global [1 x i8] zeroinitializer
+@str.124 = private global [2 x i8] c"\0A\00"
 @12 = private unnamed_addr constant [7 x i8] c"%s%d%s\00", align 1
 
 declare i64 @strlen(i8*)
@@ -32120,7 +32787,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -32166,7 +32833,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -32191,12 +32858,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -32274,6 +32941,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -32285,17 +32953,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -32744,7 +33437,7 @@ entry:
   %text = alloca i8*, align 8
   store i8* %0, i8** %text, align 8
   %text1 = load i8*, i8** %text, align 8
-  %1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.22, i32 0, i32 0), i8* %text1)
+  %1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.23, i32 0, i32 0), i8* %text1)
   ret void
 }
 
@@ -33040,11 +33733,11 @@ entry:
 
 then:                                             ; preds = %entry
   %3 = call i8* @"operator$"(%String* %prefix)
-  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0), i8* %3, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.24, i32 0, i32 0))
+  %4 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.24, i32 0, i32 0), i8* %3, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.25, i32 0, i32 0))
   %5 = add i32 %4, 1
   %6 = sext i32 %5 to i64
   %7 = call i8* @malloc(i64 %6)
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0), i8* %3, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.24, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %7, i64 %6, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.24, i32 0, i32 0), i8* %3, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.25, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* %7)
   %copy4 = load %String, %String* %copy, align 8
@@ -33065,11 +33758,11 @@ end:                                              ; preds = %entry
 
 then10:                                           ; preds = %end
   %12 = call i8* @"operator$"(%String* %prefix)
-  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.25, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.26, i32 0, i32 0))
+  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.26, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.27, i32 0, i32 0))
   %14 = add i32 %13, 1
   %15 = sext i32 %14 to i64
   %16 = call i8* @malloc(i64 %15)
-  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %16, i64 %15, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.25, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.26, i32 0, i32 0))
+  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %16, i64 %15, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.26, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.27, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy11, align 8
   call void @"operator="(%String* %copy11, i8* %16)
   %copy12 = load %String, %String* %copy11, align 8
@@ -33084,11 +33777,11 @@ end8:                                             ; preds = %end
   store %String %19, %String* %reason, align 8
   %20 = call i8* @"operator$"(%String* %prefix)
   %21 = call i8* @"operator$"(%String* %reason)
-  %22 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.27, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.28, i32 0, i32 0), i8* %21, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.29, i32 0, i32 0))
+  %22 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.28, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.29, i32 0, i32 0), i8* %21, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.30, i32 0, i32 0))
   %23 = add i32 %22, 1
   %24 = sext i32 %23 to i64
   %25 = call i8* @malloc(i64 %24)
-  %26 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %25, i64 %24, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.27, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.28, i32 0, i32 0), i8* %21, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.29, i32 0, i32 0))
+  %26 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %25, i64 %24, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.28, i32 0, i32 0), i8* %20, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.29, i32 0, i32 0), i8* %21, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.30, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy14, align 8
   call void @"operator="(%String* %copy14, i8* %25)
   %copy15 = load %String, %String* %copy14, align 8
@@ -33109,7 +33802,7 @@ entry:
   %self1 = load %Sqlite*, %Sqlite** %self, align 8
   %attr = getelementptr inbounds %Sqlite, %Sqlite* %self1, i32 0, i32 0
   %attr2 = load i8*, i8** %attr, align 8
-  %1 = call i32 @sqlite3_exec(i8* %attr2, i8* getelementptr inbounds ([24 x i8], [24 x i8]* @str.30, i32 0, i32 0), i8* null, i8* null, i8** %err)
+  %1 = call i32 @sqlite3_exec(i8* %attr2, i8* getelementptr inbounds ([24 x i8], [24 x i8]* @str.31, i32 0, i32 0), i8* null, i8* null, i8** %err)
   %err3 = load i8*, i8** %err, align 8
   %2 = icmp ne i8* %err3, null
   br i1 %2, label %then, label %end
@@ -33124,7 +33817,7 @@ end:                                              ; preds = %then, %entry
   %self5 = load %Sqlite*, %Sqlite** %self, align 8
   %attr6 = getelementptr inbounds %Sqlite, %Sqlite* %self5, i32 0, i32 0
   %attr7 = load i8*, i8** %attr6, align 8
-  %3 = call i32 @sqlite3_exec(i8* %attr7, i8* getelementptr inbounds ([26 x i8], [26 x i8]* @str.31, i32 0, i32 0), i8* null, i8* null, i8** %err)
+  %3 = call i32 @sqlite3_exec(i8* %attr7, i8* getelementptr inbounds ([26 x i8], [26 x i8]* @str.32, i32 0, i32 0), i8* null, i8* null, i8** %err)
   %err9 = load i8*, i8** %err, align 8
   %4 = icmp ne i8* %err9, null
   br i1 %4, label %then10, label %end8
@@ -33139,7 +33832,7 @@ end8:                                             ; preds = %then10, %end
   %self12 = load %Sqlite*, %Sqlite** %self, align 8
   %attr13 = getelementptr inbounds %Sqlite, %Sqlite* %self12, i32 0, i32 0
   %attr14 = load i8*, i8** %attr13, align 8
-  %5 = call i32 @sqlite3_exec(i8* %attr14, i8* getelementptr inbounds ([25 x i8], [25 x i8]* @str.32, i32 0, i32 0), i8* null, i8* null, i8** %err)
+  %5 = call i32 @sqlite3_exec(i8* %attr14, i8* getelementptr inbounds ([25 x i8], [25 x i8]* @str.33, i32 0, i32 0), i8* null, i8* null, i8** %err)
   %err16 = load i8*, i8** %err, align 8
   %6 = icmp ne i8* %err16, null
   br i1 %6, label %then17, label %end15
@@ -33245,9 +33938,9 @@ then14:                                           ; preds = %then8
   %attr29 = getelementptr inbounds %Sqlite, %Sqlite* %reader, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr29)
   %attr30 = getelementptr inbounds %Sqlite, %Sqlite* %reader, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr30)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr30)
   %attr31 = getelementptr inbounds %Sqlite, %Sqlite* %reader, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr31)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr31)
   %attr32 = getelementptr inbounds %Sqlite, %Sqlite* %reader, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr32)
   %attr33 = getelementptr inbounds %Sqlite, %Sqlite* %reader, i32 0, i32 1
@@ -33338,11 +34031,11 @@ entry:
 
 then:                                             ; preds = %entry
   %7 = call i8* @"operator$"(%String* %path)
-  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.33, i32 0, i32 0), i8* %7, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.34, i32 0, i32 0))
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.34, i32 0, i32 0), i8* %7, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.35, i32 0, i32 0))
   %9 = add i32 %8, 1
   %10 = sext i32 %9 to i64
   %11 = call i8* @malloc(i64 %10)
-  %12 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %11, i64 %10, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.33, i32 0, i32 0), i8* %7, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.34, i32 0, i32 0))
+  %12 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %11, i64 %10, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.34, i32 0, i32 0), i8* %7, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.35, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy14, align 8
   call void @"operator="(%String* %copy14, i8* %11)
   %copy15 = load %String, %String* %copy14, align 8
@@ -33386,9 +34079,9 @@ end18:                                            ; preds = %then19, %then
   %attr30 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr30)
   %attr31 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr31)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr31)
   %attr32 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr32)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr32)
   %attr33 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr33)
   %attr34 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 1
@@ -33429,7 +34122,7 @@ end43:                                            ; preds = %then44, %then39
   %attr49 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %attr47, i32 0, i32 1
   %27 = bitcast [22 x i64]* %attr49 to %"Promise<Sqlite>.fail"*
   store %String zeroinitializer, %String* %copy50, align 8
-  call void @"operator="(%String* %copy50, i8* getelementptr inbounds ([23 x i8], [23 x i8]* @str.35, i32 0, i32 0))
+  call void @"operator="(%String* %copy50, i8* getelementptr inbounds ([23 x i8], [23 x i8]* @str.36, i32 0, i32 0))
   %copy51 = load %String, %String* %copy50, align 8
   %attr52 = getelementptr inbounds %"Promise<Sqlite>.fail", %"Promise<Sqlite>.fail"* %27, i32 0, i32 0
   store %String %copy51, %String* %attr52, align 8
@@ -33441,9 +34134,9 @@ end43:                                            ; preds = %then44, %then39
   %attr55 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr55)
   %attr56 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr56)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr56)
   %attr57 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr57)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr57)
   %attr58 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr58)
   %attr59 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 1
@@ -33474,9 +34167,9 @@ end35:                                            ; preds = %end
   %attr68 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr68)
   %attr69 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr69)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr69)
   %attr70 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr70)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr70)
   %attr71 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr71)
   %attr72 = getelementptr inbounds %Sqlite, %Sqlite* %db, i32 0, i32 1
@@ -33515,7 +34208,7 @@ then:                                             ; preds = %loop
   %self4 = load %Sqlite*, %Sqlite** %self, align 8
   %attr5 = getelementptr inbounds %Sqlite, %Sqlite* %self4, i32 0, i32 4
   %i6 = load i32, i32* %i, align 4
-  %3 = call %Sqlite* @"operator[].18"(%"Array<Sqlite>"* %attr5, i32 %i6)
+  %3 = call %Sqlite* @"operator[].19"(%"Array<Sqlite>"* %attr5, i32 %i6)
   %4 = load %Sqlite, %Sqlite* %3, align 8
   %5 = call %Status @Sqlite.close(%Sqlite* %3)
   store %Status zeroinitializer, %Status* %close.value, align 8
@@ -33650,7 +34343,7 @@ then50:                                           ; preds = %end39
   %attr53 = getelementptr inbounds %Status, %Status* %attr51, i32 0, i32 1
   %5 = bitcast [4 x i64]* %attr53 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.36, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.37, i32 0, i32 0))
   %copy54 = load %String, %String* %copy, align 8
   %attr55 = getelementptr inbounds %Status.fail, %Status.fail* %5, i32 0, i32 0
   store %String %copy54, %String* %attr55, align 8
@@ -33787,7 +34480,7 @@ then:                                             ; preds = %loop
   %self4 = load %Sqlite*, %Sqlite** %self, align 8
   %attr5 = getelementptr inbounds %Sqlite, %Sqlite* %self4, i32 0, i32 3
   %i6 = load i32, i32* %i, align 4
-  %3 = call i8** @"operator[].15"(%"Array<i8[]>"* %attr5, i32 %i6)
+  %3 = call i8** @"operator[].16"(%"Array<i8[]>"* %attr5, i32 %i6)
   %4 = load i8*, i8** %3, align 8
   %5 = load i8*, i8** %3, align 8
   store i8* %5, i8** %stmt, align 8
@@ -33890,7 +34583,7 @@ then:                                             ; preds = %entry
   %self4 = load %Sqlite*, %Sqlite** %self, align 8
   %attr = getelementptr inbounds %Sqlite, %Sqlite* %self4, i32 0, i32 3
   %at5 = load i32, i32* %at, align 4
-  %4 = call i8** @"operator[].15"(%"Array<i8[]>"* %attr, i32 %at5)
+  %4 = call i8** @"operator[].16"(%"Array<i8[]>"* %attr, i32 %at5)
   %5 = load i8*, i8** %4, align 8
   %6 = load i8*, i8** %4, align 8
   store i8* %6, i8** %stmt, align 8
@@ -34032,7 +34725,7 @@ then13:                                           ; preds = %then
   %13 = bitcast [4 x i64]* %attr16 to %Status.fail*
   %self17 = load %Sqlite*, %Sqlite** %self, align 8
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.37, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.38, i32 0, i32 0))
   %copy18 = load %String, %String* %copy, align 8
   %14 = call %String @Sqlite.err(%Sqlite* %self17, %String %copy18)
   %attr19 = getelementptr inbounds %Status.fail, %Status.fail* %13, i32 0, i32 0
@@ -34053,7 +34746,7 @@ end:                                              ; preds = %loop
   ret %Status %attr24
 }
 
-define %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %stmt = alloca i8*, align 8
@@ -34062,7 +34755,7 @@ entry:
   %code = alloca i32, align 4
   %done = alloca i1, align 1
   %rowOk = alloca i1, align 1
-  %attr = alloca %"Promise<Rows>", align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %row = alloca %"Array<String>", align 8
   %cols = alloca i32, align 4
@@ -34074,7 +34767,7 @@ entry:
   %cell = alloca %String, align 8
   %copy31 = alloca %String, align 8
   %copy33 = alloca %"Array<String>", align 8
-  %attr35 = alloca %"Promise<Rows>", align 8
+  %attr35 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy38 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store i8* %1, i8** %stmt, align 8
@@ -34109,30 +34802,30 @@ end3:                                             ; preds = %then
   br i1 %6, label %then9, label %end7
 
 then9:                                            ; preds = %end3
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr, align 8
-  %attr10 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr10 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
   store i32 2, i32* %attr10, align 4
-  %attr11 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 1
-  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Rows>.fail"*
+  %attr11 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Sqlite::Rows>.fail"*
   %self12 = load %Sqlite*, %Sqlite** %self, align 8
   %8 = call i8* @"operator$"(%String* %sql)
-  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.38, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.39, i32 0, i32 0))
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.39, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0))
   %10 = add i32 %9, 1
   %11 = sext i32 %10 to i64
   %12 = call i8* @malloc(i64 %11)
-  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %12, i64 %11, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.38, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.39, i32 0, i32 0))
+  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %12, i64 %11, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.39, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* %12)
   %copy13 = load %String, %String* %copy, align 8
   %14 = call %String @Sqlite.err(%Sqlite* %self12, %String %copy13)
-  %attr14 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %7, i32 0, i32 0
+  %attr14 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %7, i32 0, i32 0
   store %String %14, %String* %attr14, align 8
-  %attr15 = load %"Promise<Rows>", %"Promise<Rows>"* %attr, align 8
+  %attr15 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
   call void @free(i8* %12)
-  call void @operator.clean.13(%"Array<Strings>"* %rows)
+  call void @operator.clean.14(%"Array<Strings>"* %rows)
   %15 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %15)
-  ret %"Promise<Rows>" %attr15
+  ret %"Promise<Sqlite::Rows>" %attr15
 
 end7:                                             ; preds = %end3
   store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
@@ -34193,21 +34886,21 @@ end19:                                            ; preds = %loop18
   br label %loop
 
 end:                                              ; preds = %then5, %loop
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr35, align 8
-  %attr36 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr35, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 0
   store i32 1, i32* %attr36, align 4
-  %attr37 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 1
-  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Rows>.ok"*
+  %attr37 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 1
+  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy38, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy38, %"Array<Strings>"* %rows)
   %copy39 = load %"Array<Strings>", %"Array<Strings>"* %copy38, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %25, i32 0, i32 0
   store %"Array<Strings>" %copy39, %"Array<Strings>"* %attr40, align 8
-  %attr41 = load %"Promise<Rows>", %"Promise<Rows>"* %attr35, align 8
-  call void @operator.clean.13(%"Array<Strings>"* %rows)
+  %attr41 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %rows)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr41
+  ret %"Promise<Sqlite::Rows>" %attr41
 }
 
 define %Status @Sqlite.exec(%Sqlite* %0, %String %1) {
@@ -34246,7 +34939,7 @@ then:                                             ; preds = %entry
   %attr6 = getelementptr inbounds %Status, %Status* %attr4, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr6 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.40, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.41, i32 0, i32 0))
   %copy7 = load %String, %String* %copy, align 8
   %attr8 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
   store %String %copy7, %String* %attr8, align 8
@@ -34296,11 +34989,11 @@ then21:                                           ; preds = %then17
   %attr27 = getelementptr inbounds %Status, %Status* %attr25, i32 0, i32 1
   %11 = bitcast [4 x i64]* %attr27 to %Status.fail*
   %12 = call i8* @"operator$"(%String* %msg)
-  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.41, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.42, i32 0, i32 0))
+  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.42, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.43, i32 0, i32 0))
   %14 = add i32 %13, 1
   %15 = sext i32 %14 to i64
   %16 = call i8* @malloc(i64 %15)
-  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %16, i64 %15, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.41, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.42, i32 0, i32 0))
+  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %16, i64 %15, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.42, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.43, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy28, align 8
   call void @"operator="(%String* %copy28, i8* %16)
   %copy29 = load %String, %String* %copy28, align 8
@@ -34317,7 +35010,7 @@ then21:                                           ; preds = %then17
 end19:                                            ; preds = %then17
   %self32 = load %Sqlite*, %Sqlite** %self, align 8
   store %String zeroinitializer, %String* %copy33, align 8
-  call void @"operator="(%String* %copy33, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.43, i32 0, i32 0))
+  call void @"operator="(%String* %copy33, i8* getelementptr inbounds ([12 x i8], [12 x i8]* @str.44, i32 0, i32 0))
   %copy34 = load %String, %String* %copy33, align 8
   %20 = call %String @Sqlite.err(%Sqlite* %self32, %String %copy34)
   store %String %20, %String* %why, align 8
@@ -34356,7 +35049,38 @@ end15:                                            ; preds = %end
   ret %Status %attr47
 }
 
-define %"Promise<Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
+define %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %0, i8* %1, %String %2) {
+entry:
+  %self = alloca %Sqlite*, align 8
+  %stmt = alloca i8*, align 8
+  %why = alloca %String, align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy = alloca %String, align 8
+  store %Sqlite* %0, %Sqlite** %self, align 8
+  store i8* %1, i8** %stmt, align 8
+  store %String %2, %String* %why, align 8
+  %self1 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt2 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self1, i8* %stmt2)
+  %self3 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self3)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr4 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
+  store i32 2, i32* %attr4, align 4
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %3 = bitcast [4 x i64]* %attr5 to %"Promise<Sqlite::Rows>.fail"*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %why)
+  %copy6 = load %String, %String* %copy, align 8
+  %attr7 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %3, i32 0, i32 0
+  store %String %copy6, %String* %attr7, align 8
+  %attr8 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
+  %4 = bitcast %String* %why to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  ret %"Promise<Sqlite::Rows>" %attr8
+}
+
+define %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -34373,46 +35097,44 @@ entry:
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy3, align 8
   call void @"operator=.9"(%"Array<String>"* %copy3, %"Array<String>"* %empty)
   %copy4 = load %"Array<String>", %"Array<String>"* %copy3, align 8
-  %2 = call %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
+  %2 = call %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
   call void @operator.clean.11(%"Array<String>"* %empty)
   %3 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %3)
-  ret %"Promise<Rows>" %2
+  ret %"Promise<Sqlite::Rows>" %2
 }
 
-define %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
   %args = alloca %"Array<String>", align 8
   %empty = alloca i1, align 1
-  %attr4 = alloca %"Promise<Rows>", align 8
+  %attr4 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %stmt = alloca i8*, align 8
   %copy12 = alloca %String, align 8
   %why = alloca %String, align 8
   %copy18 = alloca %String, align 8
-  %attr21 = alloca %"Promise<Rows>", align 8
+  %attr21 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy24 = alloca %String, align 8
   %bindArgs.value = alloca %Status, align 8
   %e = alloca %String*, align 8
-  %attr39 = alloca %"Promise<Rows>", align 8
+  %attr39 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy43 = alloca %String, align 8
-  %attr57 = alloca %"Promise<Rows>", align 8
+  %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11501 = alloca %"Array<Strings>", align 8
+  %match.11551 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
-  %readRows.value = alloca %"Promise<Rows>", align 8
+  %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
-  %attr91 = alloca %"Promise<Rows>", align 8
-  %copy95 = alloca %String, align 8
-  %attr114 = alloca %"Promise<Rows>", align 8
-  %copy117 = alloca %String, align 8
+  %copy91 = alloca %String, align 8
+  %copy107 = alloca %String, align 8
   %got = alloca %"Array<Strings>"*, align 8
-  %copy135 = alloca %"Array<Strings>", align 8
-  %attr151 = alloca %"Promise<Rows>", align 8
-  %copy154 = alloca %"Array<Strings>", align 8
+  %copy123 = alloca %"Array<Strings>", align 8
+  %attr139 = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy142 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store %String %1, %String* %sql, align 8
   store %"Array<String>" %2, %"Array<String>"* %args, align 8
@@ -34425,21 +35147,21 @@ entry:
   br i1 %empty3, label %then, label %end
 
 then:                                             ; preds = %entry
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr4, align 8
-  %attr5 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr4, align 8
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 0
   store i32 2, i32* %attr5, align 4
-  %attr6 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 1
-  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Rows>.fail"*
+  %attr6 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 1
+  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.44, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.45, i32 0, i32 0))
   %copy7 = load %String, %String* %copy, align 8
-  %attr8 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %4, i32 0, i32 0
+  %attr8 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %4, i32 0, i32 0
   store %String %copy7, %String* %attr8, align 8
-  %attr9 = load %"Promise<Rows>", %"Promise<Rows>"* %attr4, align 8
+  %attr9 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, align 8
   call void @operator.clean.11(%"Array<String>"* %args)
   %5 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %5)
-  ret %"Promise<Rows>" %attr9
+  ret %"Promise<Sqlite::Rows>" %attr9
 
 end:                                              ; preds = %entry
   %self10 = load %Sqlite*, %Sqlite** %self, align 8
@@ -34457,11 +35179,11 @@ end:                                              ; preds = %entry
 then16:                                           ; preds = %end
   %self17 = load %Sqlite*, %Sqlite** %self, align 8
   %8 = call i8* @"operator$"(%String* %sql)
-  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.45, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.46, i32 0, i32 0))
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.46, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.47, i32 0, i32 0))
   %10 = add i32 %9, 1
   %11 = sext i32 %10 to i64
   %12 = call i8* @malloc(i64 %11)
-  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %12, i64 %11, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.45, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.46, i32 0, i32 0))
+  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %12, i64 %11, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @6, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.46, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.47, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy18, align 8
   call void @"operator="(%String* %copy18, i8* %12)
   %copy19 = load %String, %String* %copy18, align 8
@@ -34470,23 +35192,23 @@ then16:                                           ; preds = %end
   call void @free(i8* %12)
   %self20 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self20)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr21, align 8
-  %attr22 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr21, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 0
   store i32 2, i32* %attr22, align 4
-  %attr23 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Rows>.fail"*
+  %attr23 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 1
+  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy24, align 8
   call void @"operator=.1"(%String* %copy24, %String* %why)
   %copy25 = load %String, %String* %copy24, align 8
-  %attr26 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %15, i32 0, i32 0
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %15, i32 0, i32 0
   store %String %copy25, %String* %attr26, align 8
-  %attr27 = load %"Promise<Rows>", %"Promise<Rows>"* %attr21, align 8
+  %attr27 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, align 8
   %16 = bitcast %String* %why to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %16)
   call void @operator.clean.11(%"Array<String>"* %args)
   %17 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %17)
-  ret %"Promise<Rows>" %attr27
+  ret %"Promise<Sqlite::Rows>" %attr27
 
 end14:                                            ; preds = %end
   %self28 = load %Sqlite*, %Sqlite** %self, align 8
@@ -34510,18 +35232,18 @@ then33:                                           ; preds = %end14
   call void @Sqlite.doneStmt(%Sqlite* %self36, i8* %stmt37)
   %self38 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self38)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr39, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr39, align 8
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 0
   store i32 2, i32* %attr40, align 4
-  %attr41 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Rows>.fail"*
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 1
+  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.fail"*
   %e42 = load %String*, %String** %e, align 8
   store %String zeroinitializer, %String* %copy43, align 8
   call void @"operator=.1"(%String* %copy43, %String* %e42)
   %copy44 = load %String, %String* %copy43, align 8
-  %attr45 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %21, i32 0, i32 0
   store %String %copy44, %String* %attr45, align 8
-  %attr46 = load %"Promise<Rows>", %"Promise<Rows>"* %attr39, align 8
+  %attr46 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, align 8
   %attr47 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr48 = load i32, i32* %attr47, align 4
   %22 = icmp eq i32 %attr48, 2
@@ -34543,7 +35265,7 @@ end49:                                            ; preds = %then50, %then33
   call void @operator.clean.11(%"Array<String>"* %args)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr46
+  ret %"Promise<Sqlite::Rows>" %attr46
 
 then53:                                           ; preds = %elif
   %self54 = load %Sqlite*, %Sqlite** %self, align 8
@@ -34551,17 +35273,17 @@ then53:                                           ; preds = %elif
   call void @Sqlite.doneStmt(%Sqlite* %self54, i8* %stmt55)
   %self56 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self56)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr57, align 8
-  %attr58 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr57, align 8
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 0
   store i32 2, i32* %attr58, align 4
-  %attr59 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 1
-  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Rows>.fail"*
+  %attr59 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy60, align 8
-  call void @"operator="(%String* %copy60, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.47, i32 0, i32 0))
+  call void @"operator="(%String* %copy60, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.48, i32 0, i32 0))
   %copy61 = load %String, %String* %copy60, align 8
-  %attr62 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %attr62 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %27, i32 0, i32 0
   store %String %copy61, %String* %attr62, align 8
-  %attr63 = load %"Promise<Rows>", %"Promise<Rows>"* %attr57, align 8
+  %attr63 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, align 8
   %attr64 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr65 = load i32, i32* %attr64, align 4
   %28 = icmp eq i32 %attr65, 2
@@ -34579,7 +35301,7 @@ end66:                                            ; preds = %then67, %then53
   call void @operator.clean.11(%"Array<String>"* %args)
   %31 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %31)
-  ret %"Promise<Rows>" %attr63
+  ret %"Promise<Sqlite::Rows>" %attr63
 
 end32:                                            ; preds = %elif
   %attr70 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
@@ -34596,193 +35318,173 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11501, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11551, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
   call void @"operator=.1"(%String* %copy78, %String* %sql)
   %copy79 = load %String, %String* %copy78, align 8
-  %35 = call %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %readRows.value, align 8
-  store %"Promise<Rows>" %35, %"Promise<Rows>"* %readRows.value, align 8
-  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
+  %35 = call %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  store %"Promise<Sqlite::Rows>" %35, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  %attr80 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr81 = load i32, i32* %attr80, align 4
   %36 = icmp eq i32 %attr81, 2
   br i1 %36, label %then83, label %elif84
 
 then83:                                           ; preds = %end72
-  %attr85 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Rows>.fail"*
+  %attr85 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Sqlite::Rows>.fail"*
   store %String* null, %String** %e86, align 8
-  %attr87 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %37, i32 0, i32 0
+  %attr87 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %37, i32 0, i32 0
   store %String* %attr87, %String** %e86, align 8
   %self88 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt89 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self88, i8* %stmt89)
-  %self90 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self90)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr91, align 8
-  %attr92 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 0
-  store i32 2, i32* %attr92, align 4
-  %attr93 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr93 to %"Promise<Rows>.fail"*
-  %e94 = load %String*, %String** %e86, align 8
-  store %String zeroinitializer, %String* %copy95, align 8
-  call void @"operator=.1"(%String* %copy95, %String* %e94)
-  %copy96 = load %String, %String* %copy95, align 8
-  %attr97 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  store %String %copy96, %String* %attr97, align 8
-  %attr98 = load %"Promise<Rows>", %"Promise<Rows>"* %attr91, align 8
-  %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr100 = load i32, i32* %attr99, align 4
-  %39 = icmp eq i32 %attr100, 1
-  br i1 %39, label %then102, label %elif103
+  %e90 = load %String*, %String** %e86, align 8
+  store %String zeroinitializer, %String* %copy91, align 8
+  call void @"operator=.1"(%String* %copy91, %String* %e90)
+  %copy92 = load %String, %String* %copy91, align 8
+  %38 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self88, i8* %stmt89, %String %copy92)
+  %attr93 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr94 = load i32, i32* %attr93, align 4
+  %39 = icmp eq i32 %attr94, 1
+  br i1 %39, label %then96, label %elif97
 
 elif84:                                           ; preds = %end72
   %40 = icmp eq i32 %attr81, 0
-  br i1 %40, label %then109, label %elif110
+  br i1 %40, label %then103, label %elif104
 
-then102:                                          ; preds = %then83
-  %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %41 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.ok"*
-  %attr105 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %41, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr105)
-  br label %end101
+then96:                                           ; preds = %then83
+  %attr98 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %41 = bitcast [4 x i64]* %attr98 to %"Promise<Sqlite::Rows>.ok"*
+  %attr99 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %41, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr99)
+  br label %end95
 
-elif103:                                          ; preds = %then83
-  %42 = icmp eq i32 %attr100, 2
-  br i1 %42, label %then106, label %end101
+elif97:                                           ; preds = %then83
+  %42 = icmp eq i32 %attr94, 2
+  br i1 %42, label %then100, label %end95
 
-then106:                                          ; preds = %elif103
-  %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %43 = bitcast [4 x i64]* %attr107 to %"Promise<Rows>.fail"*
-  %attr108 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
-  %44 = bitcast %String* %attr108 to %"Array<char>"*
+then100:                                          ; preds = %elif97
+  %attr101 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %43 = bitcast [4 x i64]* %attr101 to %"Promise<Sqlite::Rows>.fail"*
+  %attr102 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %43, i32 0, i32 0
+  %44 = bitcast %String* %attr102 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %44)
-  br label %end101
+  br label %end95
 
-end101:                                           ; preds = %then106, %elif103, %then102
+end95:                                            ; preds = %then100, %elif97, %then96
   call void @operator.clean.11(%"Array<String>"* %args)
   %45 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %45)
-  ret %"Promise<Rows>" %attr98
+  ret %"Promise<Sqlite::Rows>" %38
 
-then109:                                          ; preds = %elif84
-  %self111 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt112 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self111, i8* %stmt112)
-  %self113 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self113)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr114, align 8
-  %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 0
-  store i32 2, i32* %attr115, align 4
-  %attr116 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 1
-  %46 = bitcast [4 x i64]* %attr116 to %"Promise<Rows>.fail"*
-  store %String zeroinitializer, %String* %copy117, align 8
-  call void @"operator="(%String* %copy117, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.48, i32 0, i32 0))
-  %copy118 = load %String, %String* %copy117, align 8
-  %attr119 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %46, i32 0, i32 0
-  store %String %copy118, %String* %attr119, align 8
-  %attr120 = load %"Promise<Rows>", %"Promise<Rows>"* %attr114, align 8
-  %attr121 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr122 = load i32, i32* %attr121, align 4
-  %47 = icmp eq i32 %attr122, 1
-  br i1 %47, label %then124, label %elif125
+then103:                                          ; preds = %elif84
+  %self105 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt106 = load i8*, i8** %stmt, align 8
+  store %String zeroinitializer, %String* %copy107, align 8
+  call void @"operator="(%String* %copy107, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.49, i32 0, i32 0))
+  %copy108 = load %String, %String* %copy107, align 8
+  %46 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self105, i8* %stmt106, %String %copy108)
+  %attr109 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr110 = load i32, i32* %attr109, align 4
+  %47 = icmp eq i32 %attr110, 1
+  br i1 %47, label %then112, label %elif113
 
-elif110:                                          ; preds = %elif84
+elif104:                                          ; preds = %elif84
   %48 = icmp eq i32 %attr81, 1
-  br i1 %48, label %then131, label %end82
+  br i1 %48, label %then119, label %end82
 
-then124:                                          ; preds = %then109
-  %attr126 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %49 = bitcast [4 x i64]* %attr126 to %"Promise<Rows>.ok"*
-  %attr127 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %49, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr127)
-  br label %end123
+then112:                                          ; preds = %then103
+  %attr114 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %49 = bitcast [4 x i64]* %attr114 to %"Promise<Sqlite::Rows>.ok"*
+  %attr115 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %49, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr115)
+  br label %end111
 
-elif125:                                          ; preds = %then109
-  %50 = icmp eq i32 %attr122, 2
-  br i1 %50, label %then128, label %end123
+elif113:                                          ; preds = %then103
+  %50 = icmp eq i32 %attr110, 2
+  br i1 %50, label %then116, label %end111
 
-then128:                                          ; preds = %elif125
-  %attr129 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr129 to %"Promise<Rows>.fail"*
-  %attr130 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %51, i32 0, i32 0
-  %52 = bitcast %String* %attr130 to %"Array<char>"*
+then116:                                          ; preds = %elif113
+  %attr117 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %51 = bitcast [4 x i64]* %attr117 to %"Promise<Sqlite::Rows>.fail"*
+  %attr118 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %51, i32 0, i32 0
+  %52 = bitcast %String* %attr118 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %52)
-  br label %end123
+  br label %end111
 
-end123:                                           ; preds = %then128, %elif125, %then124
+end111:                                           ; preds = %then116, %elif113, %then112
   call void @operator.clean.11(%"Array<String>"* %args)
   %53 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %53)
-  ret %"Promise<Rows>" %attr120
+  ret %"Promise<Sqlite::Rows>" %46
 
-then131:                                          ; preds = %elif110
-  %attr132 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %54 = bitcast [4 x i64]* %attr132 to %"Promise<Rows>.ok"*
+then119:                                          ; preds = %elif104
+  %attr120 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %54 = bitcast [4 x i64]* %attr120 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %got, align 8
-  %attr133 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %54, i32 0, i32 0
-  store %"Array<Strings>"* %attr133, %"Array<Strings>"** %got, align 8
-  %got134 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy135, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy135, %"Array<Strings>"* %got134)
-  %copy136 = load %"Array<Strings>", %"Array<Strings>"* %copy135, align 8
-  store %"Array<Strings>" %copy136, %"Array<Strings>"* %match.11501, align 8
+  %attr121 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %54, i32 0, i32 0
+  store %"Array<Strings>"* %attr121, %"Array<Strings>"** %got, align 8
+  %got122 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
+  %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11551, align 8
   br label %end82
 
-end82:                                            ; preds = %then131, %elif110
-  %match.11501137 = load %"Array<Strings>", %"Array<Strings>"* %match.11501, align 8
-  store %"Array<Strings>" %match.11501137, %"Array<Strings>"* %rows, align 8
-  %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr139 = load i32, i32* %attr138, align 4
-  %55 = icmp eq i32 %attr139, 1
-  br i1 %55, label %then141, label %elif142
+end82:                                            ; preds = %then119, %elif104
+  %match.11551125 = load %"Array<Strings>", %"Array<Strings>"* %match.11551, align 8
+  store %"Array<Strings>" %match.11551125, %"Array<Strings>"* %rows, align 8
+  %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr127 = load i32, i32* %attr126, align 4
+  %55 = icmp eq i32 %attr127, 1
+  br i1 %55, label %then129, label %elif130
 
-then141:                                          ; preds = %end82
-  %attr143 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %56 = bitcast [4 x i64]* %attr143 to %"Promise<Rows>.ok"*
-  %attr144 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr144)
-  br label %end140
+then129:                                          ; preds = %end82
+  %attr131 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %56 = bitcast [4 x i64]* %attr131 to %"Promise<Sqlite::Rows>.ok"*
+  %attr132 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %56, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr132)
+  br label %end128
 
-elif142:                                          ; preds = %end82
-  %57 = icmp eq i32 %attr139, 2
-  br i1 %57, label %then145, label %end140
+elif130:                                          ; preds = %end82
+  %57 = icmp eq i32 %attr127, 2
+  br i1 %57, label %then133, label %end128
 
-then145:                                          ; preds = %elif142
-  %attr146 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %58 = bitcast [4 x i64]* %attr146 to %"Promise<Rows>.fail"*
-  %attr147 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %58, i32 0, i32 0
-  %59 = bitcast %String* %attr147 to %"Array<char>"*
+then133:                                          ; preds = %elif130
+  %attr134 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %58 = bitcast [4 x i64]* %attr134 to %"Promise<Sqlite::Rows>.fail"*
+  %attr135 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %58, i32 0, i32 0
+  %59 = bitcast %String* %attr135 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %59)
-  br label %end140
+  br label %end128
 
-end140:                                           ; preds = %then145, %elif142, %then141
-  %self148 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt149 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self148, i8* %stmt149)
-  %self150 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self150)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr151, align 8
-  %attr152 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 0
-  store i32 1, i32* %attr152, align 4
-  %attr153 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 1
-  %60 = bitcast [4 x i64]* %attr153 to %"Promise<Rows>.ok"*
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy154, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy154, %"Array<Strings>"* %rows)
-  %copy155 = load %"Array<Strings>", %"Array<Strings>"* %copy154, align 8
-  %attr156 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %60, i32 0, i32 0
-  store %"Array<Strings>" %copy155, %"Array<Strings>"* %attr156, align 8
-  %attr157 = load %"Promise<Rows>", %"Promise<Rows>"* %attr151, align 8
-  call void @operator.clean.13(%"Array<Strings>"* %rows)
+end128:                                           ; preds = %then133, %elif130, %then129
+  %self136 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt137 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self136, i8* %stmt137)
+  %self138 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self138)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr139, align 8
+  %attr140 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 0
+  store i32 1, i32* %attr140, align 4
+  %attr141 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 1
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy142, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy142, %"Array<Strings>"* %rows)
+  %copy143 = load %"Array<Strings>", %"Array<Strings>"* %copy142, align 8
+  %attr144 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %60, i32 0, i32 0
+  store %"Array<Strings>" %copy143, %"Array<Strings>"* %attr144, align 8
+  %attr145 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %rows)
   call void @operator.clean.11(%"Array<String>"* %args)
   %61 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %61)
-  ret %"Promise<Rows>" %attr157
+  ret %"Promise<Sqlite::Rows>" %attr145
 }
 
-define %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -34806,7 +35508,7 @@ then:                                             ; preds = %entry
   %self3 = load %Sqlite*, %Sqlite** %self, align 8
   %attr = getelementptr inbounds %Sqlite, %Sqlite* %self3, i32 0, i32 4
   %at4 = load i32, i32* %at, align 4
-  %5 = call %Sqlite* @"operator[].18"(%"Array<Sqlite>"* %attr, i32 %at4)
+  %5 = call %Sqlite* @"operator[].19"(%"Array<Sqlite>"* %attr, i32 %at4)
   %6 = load %Sqlite, %Sqlite* %5, align 8
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator=.1"(%String* %copy, %String* %sql)
@@ -34814,11 +35516,11 @@ then:                                             ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy6, align 8
   call void @"operator=.9"(%"Array<String>"* %copy6, %"Array<String>"* %args)
   %copy7 = load %"Array<String>", %"Array<String>"* %copy6, align 8
-  %7 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
+  %7 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
   call void @operator.clean.11(%"Array<String>"* %args)
   %8 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %8)
-  ret %"Promise<Rows>" %7
+  ret %"Promise<Sqlite::Rows>" %7
 
 end:                                              ; preds = %entry
   %self8 = load %Sqlite*, %Sqlite** %self, align 8
@@ -34828,11 +35530,11 @@ end:                                              ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy11, align 8
   call void @"operator=.9"(%"Array<String>"* %copy11, %"Array<String>"* %args)
   %copy12 = load %"Array<String>", %"Array<String>"* %copy11, align 8
-  %9 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
+  %9 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
   call void @operator.clean.11(%"Array<String>"* %args)
   %10 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %10)
-  ret %"Promise<Rows>" %9
+  ret %"Promise<Sqlite::Rows>" %9
 }
 
 define void @"operator=.4"(%Sqlite* %0, %Sqlite* %1) {
@@ -34915,22 +35617,22 @@ end10:                                            ; preds = %then11, %end
   %right36 = load %Sqlite*, %Sqlite** %right, align 8
   %attr37 = getelementptr inbounds %Sqlite, %Sqlite* %right36, i32 0, i32 3
   store %"Array<i8[]>" zeroinitializer, %"Array<i8[]>"* %copy38, align 8
-  call void @"operator=.14"(%"Array<i8[]>"* %copy38, %"Array<i8[]>"* %attr37)
+  call void @"operator=.15"(%"Array<i8[]>"* %copy38, %"Array<i8[]>"* %attr37)
   %copy39 = load %"Array<i8[]>", %"Array<i8[]>"* %copy38, align 8
   %left40 = load %Sqlite*, %Sqlite** %left, align 8
   %attr41 = getelementptr inbounds %Sqlite, %Sqlite* %left40, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr41)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr41)
   store %"Array<i8[]>" %copy39, %"Array<i8[]>"* %attr35, align 8
   %left42 = load %Sqlite*, %Sqlite** %left, align 8
   %attr43 = getelementptr inbounds %Sqlite, %Sqlite* %left42, i32 0, i32 4
   %right44 = load %Sqlite*, %Sqlite** %right, align 8
   %attr45 = getelementptr inbounds %Sqlite, %Sqlite* %right44, i32 0, i32 4
   store %"Array<Sqlite>" zeroinitializer, %"Array<Sqlite>"* %copy46, align 8
-  call void @"operator=.17"(%"Array<Sqlite>"* %copy46, %"Array<Sqlite>"* %attr45)
+  call void @"operator=.18"(%"Array<Sqlite>"* %copy46, %"Array<Sqlite>"* %attr45)
   %copy47 = load %"Array<Sqlite>", %"Array<Sqlite>"* %copy46, align 8
   %left48 = load %Sqlite*, %Sqlite** %left, align 8
   %attr49 = getelementptr inbounds %Sqlite, %Sqlite* %left48, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr49)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr49)
   store %"Array<Sqlite>" %copy47, %"Array<Sqlite>"* %attr43, align 8
   %left50 = load %Sqlite*, %Sqlite** %left, align 8
   %attr51 = getelementptr inbounds %Sqlite, %Sqlite* %left50, i32 0, i32 5
@@ -35048,11 +35750,11 @@ entry:
 
 then:                                             ; preds = %entry
   %4 = call i8* @"operator$"(%String* %prefix)
-  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.49, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.50, i32 0, i32 0))
+  %5 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.50, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.51, i32 0, i32 0))
   %6 = add i32 %5, 1
   %7 = sext i32 %6 to i64
   %8 = call i8* @malloc(i64 %7)
-  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.49, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.50, i32 0, i32 0))
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %8, i64 %7, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @7, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.50, i32 0, i32 0), i8* %4, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.51, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* %8)
   %copy4 = load %String, %String* %copy, align 8
@@ -35067,11 +35769,11 @@ end:                                              ; preds = %entry
   store %String %11, %String* %reason, align 8
   %12 = call i8* @"operator$"(%String* %prefix)
   %13 = call i8* @"operator$"(%String* %reason)
-  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.51, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.52, i32 0, i32 0), i8* %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.53, i32 0, i32 0))
+  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.52, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.53, i32 0, i32 0), i8* %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.54, i32 0, i32 0))
   %15 = add i32 %14, 1
   %16 = sext i32 %15 to i64
   %17 = call i8* @malloc(i64 %16)
-  %18 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %17, i64 %16, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.51, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.52, i32 0, i32 0), i8* %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.53, i32 0, i32 0))
+  %18 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %17, i64 %16, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @8, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.52, i32 0, i32 0), i8* %12, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.53, i32 0, i32 0), i8* %13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.54, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy6, align 8
   call void @"operator="(%String* %copy6, i8* %17)
   %copy7 = load %String, %String* %copy6, align 8
@@ -35156,11 +35858,11 @@ end:                                              ; preds = %entry
   store %String %7, %String* %reason, align 8
   %8 = call i8* @"operator$"(%String* %prefix)
   %9 = call i8* @"operator$"(%String* %reason)
-  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @9, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.54, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.55, i32 0, i32 0), i8* %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.56, i32 0, i32 0))
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @9, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.55, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.56, i32 0, i32 0), i8* %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.57, i32 0, i32 0))
   %11 = add i32 %10, 1
   %12 = sext i32 %11 to i64
   %13 = call i8* @malloc(i64 %12)
-  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @9, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.54, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.55, i32 0, i32 0), i8* %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.56, i32 0, i32 0))
+  %14 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %13, i64 %12, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @9, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.55, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.56, i32 0, i32 0), i8* %9, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.57, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy6, align 8
   call void @"operator="(%String* %copy6, i8* %13)
   %copy7 = load %String, %String* %copy6, align 8
@@ -35386,7 +36088,7 @@ then:                                             ; preds = %entry
   %4 = bitcast [4 x i64]* %attr5 to %Status.fail*
   %self6 = load %Postgres*, %Postgres** %self, align 8
   store %String zeroinitializer, %String* %copy7, align 8
-  call void @"operator="(%String* %copy7, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.57, i32 0, i32 0))
+  call void @"operator="(%String* %copy7, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.58, i32 0, i32 0))
   %copy8 = load %String, %String* %copy7, align 8
   %5 = call %String @Postgres.err(%Postgres* %self6, %String %copy8)
   %attr9 = getelementptr inbounds %Status.fail, %Status.fail* %4, i32 0, i32 0
@@ -35413,7 +36115,7 @@ then15:                                           ; preds = %end
   %self16 = load %Postgres*, %Postgres** %self, align 8
   %res17 = load i8*, i8** %res, align 8
   store %String zeroinitializer, %String* %copy18, align 8
-  call void @"operator="(%String* %copy18, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.58, i32 0, i32 0))
+  call void @"operator="(%String* %copy18, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.59, i32 0, i32 0))
   %copy19 = load %String, %String* %copy18, align 8
   %11 = call %String @Postgres.resultErr(%Postgres* %self16, i8* %res17, %String %copy19)
   store %String %11, %String* %msg, align 8
@@ -35489,11 +36191,11 @@ then:                                             ; preds = %entry
   %4 = bitcast [4 x i64]* %attr5 to %"Promise<Rows>.fail"*
   %self6 = load %Postgres*, %Postgres** %self, align 8
   %5 = call i8* @"operator$"(%String* %sql)
-  %6 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @10, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.59, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.60, i32 0, i32 0))
+  %6 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @10, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.60, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.61, i32 0, i32 0))
   %7 = add i32 %6, 1
   %8 = sext i32 %7 to i64
   %9 = call i8* @malloc(i64 %8)
-  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %9, i64 %8, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @10, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.59, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.60, i32 0, i32 0))
+  %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %9, i64 %8, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @10, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.60, i32 0, i32 0), i8* %5, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.61, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy7, align 8
   call void @"operator="(%String* %copy7, i8* %9)
   %copy8 = load %String, %String* %copy7, align 8
@@ -35519,11 +36221,11 @@ then14:                                           ; preds = %end
   %self15 = load %Postgres*, %Postgres** %self, align 8
   %res16 = load i8*, i8** %res, align 8
   %15 = call i8* @"operator$"(%String* %sql)
-  %16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.61, i32 0, i32 0), i8* %15, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.62, i32 0, i32 0))
+  %16 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.62, i32 0, i32 0), i8* %15, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.63, i32 0, i32 0))
   %17 = add i32 %16, 1
   %18 = sext i32 %17 to i64
   %19 = call i8* @malloc(i64 %18)
-  %20 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %19, i64 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.61, i32 0, i32 0), i8* %15, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.62, i32 0, i32 0))
+  %20 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %19, i64 %18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @11, i32 0, i32 0), i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.62, i32 0, i32 0), i8* %15, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.63, i32 0, i32 0))
   store %String zeroinitializer, %String* %copy17, align 8
   call void @"operator="(%String* %copy17, i8* %19)
   %copy18 = load %String, %String* %copy17, align 8
@@ -35567,7 +36269,7 @@ end12:                                            ; preds = %end
   %attr35 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %26, i32 0, i32 0
   store %"Array<Strings>" %copy34, %"Array<Strings>"* %attr35, align 8
   %attr36 = load %"Promise<Rows>", %"Promise<Rows>"* %attr30, align 8
-  call void @operator.clean.13(%"Array<Strings>"* %rows)
+  call void @operator.clean.14(%"Array<Strings>"* %rows)
   %27 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %27)
   ret %"Promise<Rows>" %attr36
@@ -35594,54 +36296,6 @@ entry:
   ret void
 }
 
-define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -35660,7 +36314,7 @@ entry:
 
 then:                                             ; preds = %entry
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.63, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.64, i32 0, i32 0))
   %copy4 = load %String, %String* %copy, align 8
   ret %String %copy4
 
@@ -35688,7 +36342,7 @@ then10:                                           ; preds = %loop
   br i1 %4, label %then13, label %end11
 
 then13:                                           ; preds = %then10
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.64, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.65, i32 0, i32 0))
   br label %end11
 
 end11:                                            ; preds = %then13, %then10
@@ -35725,7 +36379,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -35744,7 +36398,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].20"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.7"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -35759,15 +36413,15 @@ then:                                             ; preds = %loop
   %7 = bitcast %String* %attr14 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %7)
   store %QueryJoin %copy11, %QueryJoin* %item, align 8
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.65, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.66, i32 0, i32 0))
   %attr15 = getelementptr inbounds %QueryJoin, %QueryJoin* %item, i32 0, i32 0
   %8 = call i8* @String.chars(%String* %attr15)
   call void @String.join(%String* %sql, i8* %8)
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.66, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.67, i32 0, i32 0))
   %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %item, i32 0, i32 1
   %9 = call i8* @String.chars(%String* %attr16)
   call void @String.join(%String* %sql, i8* %9)
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.67, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.68, i32 0, i32 0))
   %attr17 = getelementptr inbounds %QueryJoin, %QueryJoin* %item, i32 0, i32 2
   %10 = call i8* @String.chars(%String* %attr17)
   call void @String.join(%String* %sql, i8* %10)
@@ -35794,7 +36448,7 @@ entry:
   store %Query* %0, %Query** %self, align 8
   %self1 = load %Query*, %Query** %self, align 8
   %attr = getelementptr inbounds %Query, %Query* %self1, i32 0, i32 0
-  %1 = call i1 @"operator==.2"(%String* %attr, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.68, i32 0, i32 0))
+  %1 = call i1 @"operator==.2"(%String* %attr, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.69, i32 0, i32 0))
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %entry
@@ -35805,7 +36459,7 @@ then:                                             ; preds = %entry
 end:                                              ; preds = %entry
   %self4 = load %Query*, %Query** %self, align 8
   %attr5 = getelementptr inbounds %Query, %Query* %self4, i32 0, i32 0
-  %3 = call i1 @"operator==.2"(%String* %attr5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.69, i32 0, i32 0))
+  %3 = call i1 @"operator==.2"(%String* %attr5, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.70, i32 0, i32 0))
   br i1 %3, label %then6, label %end3
 
 then6:                                            ; preds = %end
@@ -35816,7 +36470,7 @@ then6:                                            ; preds = %end
 end3:                                             ; preds = %end
   %self9 = load %Query*, %Query** %self, align 8
   %attr10 = getelementptr inbounds %Query, %Query* %self9, i32 0, i32 0
-  %5 = call i1 @"operator==.2"(%String* %attr10, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.70, i32 0, i32 0))
+  %5 = call i1 @"operator==.2"(%String* %attr10, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.71, i32 0, i32 0))
   br i1 %5, label %then11, label %end8
 
 then11:                                           ; preds = %end3
@@ -35827,7 +36481,7 @@ then11:                                           ; preds = %end3
 end8:                                             ; preds = %end3
   %self14 = load %Query*, %Query** %self, align 8
   %attr15 = getelementptr inbounds %Query, %Query* %self14, i32 0, i32 0
-  %7 = call i1 @"operator==.2"(%String* %attr15, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.71, i32 0, i32 0))
+  %7 = call i1 @"operator==.2"(%String* %attr15, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.72, i32 0, i32 0))
   br i1 %7, label %then16, label %end13
 
 then16:                                           ; preds = %end8
@@ -35838,7 +36492,7 @@ then16:                                           ; preds = %end8
 end13:                                            ; preds = %end8
   %self19 = load %Query*, %Query** %self, align 8
   %attr20 = getelementptr inbounds %Query, %Query* %self19, i32 0, i32 0
-  %9 = call i1 @"operator==.2"(%String* %attr20, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.72, i32 0, i32 0))
+  %9 = call i1 @"operator==.2"(%String* %attr20, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.73, i32 0, i32 0))
   br i1 %9, label %then21, label %end18
 
 then21:                                           ; preds = %end13
@@ -35848,7 +36502,7 @@ then21:                                           ; preds = %end13
 
 end18:                                            ; preds = %end13
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.73, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.74, i32 0, i32 0))
   %copy23 = load %String, %String* %copy, align 8
   ret %String %copy23
 }
@@ -35862,7 +36516,7 @@ entry:
   %fromSql.value = alloca %String, align 8
   store %Query* %0, %Query** %self, align 8
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.74, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.75, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
   store %String %copy1, %String* %sql, align 8
   %self2 = load %Query*, %Query** %self, align 8
@@ -35873,7 +36527,7 @@ entry:
   call void @String.join(%String* %sql, i8* %2)
   %3 = bitcast %String* %colsCsv.value to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %3)
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.75, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.76, i32 0, i32 0))
   %self3 = load %Query*, %Query** %self, align 8
   %4 = call %String @Query.fromSql(%Query* %self3)
   store %String zeroinitializer, %String* %fromSql.value, align 8
@@ -35890,7 +36544,7 @@ entry:
   br i1 %7, label %then, label %end
 
 then:                                             ; preds = %entry
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.76, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.77, i32 0, i32 0))
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 4
   %8 = call i8* @String.chars(%String* %attr8)
@@ -35906,7 +36560,7 @@ end:                                              ; preds = %then, %entry
   br i1 %9, label %then14, label %end9
 
 then14:                                           ; preds = %end
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.77, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.78, i32 0, i32 0))
   %self15 = load %Query*, %Query** %self, align 8
   %attr16 = getelementptr inbounds %Query, %Query* %self15, i32 0, i32 7
   %10 = call i8* @String.chars(%String* %attr16)
@@ -35926,14 +36580,14 @@ entry:
   %colsCsv.value = alloca %String, align 8
   store %Query* %0, %Query** %self, align 8
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.78, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.79, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
   store %String %copy1, %String* %sql, align 8
   %self2 = load %Query*, %Query** %self, align 8
   %attr = getelementptr inbounds %Query, %Query* %self2, i32 0, i32 1
   %1 = call i8* @String.chars(%String* %attr)
   call void @String.join(%String* %sql, i8* %1)
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.79, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.80, i32 0, i32 0))
   %self3 = load %Query*, %Query** %self, align 8
   %2 = call %String @Query.colsCsv(%Query* %self3)
   store %String zeroinitializer, %String* %colsCsv.value, align 8
@@ -35942,7 +36596,7 @@ entry:
   call void @String.join(%String* %sql, i8* %3)
   %4 = bitcast %String* %colsCsv.value to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %4)
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.80, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([10 x i8], [10 x i8]* @str.81, i32 0, i32 0))
   %self4 = load %Query*, %Query** %self, align 8
   %attr5 = getelementptr inbounds %Query, %Query* %self4, i32 0, i32 5
   %5 = call i8* @String.chars(%String* %attr5)
@@ -35958,14 +36612,14 @@ entry:
   %copy = alloca %String, align 8
   store %Query* %0, %Query** %self, align 8
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.81, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.82, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
   store %String %copy1, %String* %sql, align 8
   %self2 = load %Query*, %Query** %self, align 8
   %attr = getelementptr inbounds %Query, %Query* %self2, i32 0, i32 1
   %1 = call i8* @String.chars(%String* %attr)
   call void @String.join(%String* %sql, i8* %1)
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.82, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.83, i32 0, i32 0))
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 6
   %2 = call i8* @String.chars(%String* %attr4)
@@ -35978,7 +36632,7 @@ entry:
   br i1 %3, label %then, label %end
 
 then:                                             ; preds = %entry
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.83, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.84, i32 0, i32 0))
   %self9 = load %Query*, %Query** %self, align 8
   %attr10 = getelementptr inbounds %Query, %Query* %self9, i32 0, i32 4
   %4 = call i8* @String.chars(%String* %attr10)
@@ -35997,7 +36651,7 @@ entry:
   %copy = alloca %String, align 8
   store %Query* %0, %Query** %self, align 8
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.84, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.85, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
   store %String %copy1, %String* %sql, align 8
   %self2 = load %Query*, %Query** %self, align 8
@@ -36012,7 +36666,7 @@ entry:
   br i1 %2, label %then, label %end
 
 then:                                             ; preds = %entry
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.85, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.86, i32 0, i32 0))
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 4
   %3 = call i8* @String.chars(%String* %attr8)
@@ -36031,19 +36685,19 @@ entry:
   %copy = alloca %String, align 8
   store %Query* %0, %Query** %self, align 8
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([28 x i8], [28 x i8]* @str.86, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([28 x i8], [28 x i8]* @str.87, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
   store %String %copy1, %String* %sql, align 8
   %self2 = load %Query*, %Query** %self, align 8
   %attr = getelementptr inbounds %Query, %Query* %self2, i32 0, i32 1
   %1 = call i8* @String.chars(%String* %attr)
   call void @String.join(%String* %sql, i8* %1)
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.87, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.88, i32 0, i32 0))
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 8
   %2 = call i8* @String.chars(%String* %attr4)
   call void @String.join(%String* %sql, i8* %2)
-  call void @String.join(%String* %sql, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.88, i32 0, i32 0))
+  call void @String.join(%String* %sql, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.89, i32 0, i32 0))
   %sql5 = load %String, %String* %sql, align 8
   ret %String %sql5
 }
@@ -36083,9 +36737,9 @@ entry:
   %attr11 = getelementptr inbounds %Sqlite, %Sqlite* %emptySqlite, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr11)
   %attr12 = getelementptr inbounds %Sqlite, %Sqlite* %emptySqlite, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr12)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr12)
   %attr13 = getelementptr inbounds %Sqlite, %Sqlite* %emptySqlite, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr13)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr13)
   %attr14 = getelementptr inbounds %Sqlite, %Sqlite* %emptySqlite, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr14)
   %attr15 = getelementptr inbounds %Sqlite, %Sqlite* %emptySqlite, i32 0, i32 1
@@ -36101,7 +36755,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14545 = alloca %Sqlite, align 8
+  %match.14487 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -36127,7 +36781,7 @@ then:                                             ; preds = %entry
   %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr5 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([34 x i8], [34 x i8]* @str.89, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([34 x i8], [34 x i8]* @str.90, i32 0, i32 0))
   %copy6 = load %String, %String* %copy, align 8
   %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
   store %String %copy6, %String* %attr7, align 8
@@ -36150,7 +36804,7 @@ then13:                                           ; preds = %end
   %attr16 = getelementptr inbounds %Status, %Status* %attr14, i32 0, i32 1
   %6 = bitcast [4 x i64]* %attr16 to %Status.fail*
   store %String zeroinitializer, %String* %copy17, align 8
-  call void @"operator="(%String* %copy17, i8* getelementptr inbounds ([20 x i8], [20 x i8]* @str.90, i32 0, i32 0))
+  call void @"operator="(%String* %copy17, i8* getelementptr inbounds ([20 x i8], [20 x i8]* @str.91, i32 0, i32 0))
   %copy18 = load %String, %String* %copy17, align 8
   %attr19 = getelementptr inbounds %Status.fail, %Status.fail* %6, i32 0, i32 0
   store %String %copy18, %String* %attr19, align 8
@@ -36162,7 +36816,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14545, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.14487, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -36212,9 +36866,9 @@ then42:                                           ; preds = %then28
   %attr47 = getelementptr inbounds %Sqlite, %Sqlite* %attr45, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr47)
   %attr48 = getelementptr inbounds %Sqlite, %Sqlite* %attr45, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr48)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr48)
   %attr49 = getelementptr inbounds %Sqlite, %Sqlite* %attr45, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr49)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr49)
   %attr50 = getelementptr inbounds %Sqlite, %Sqlite* %attr45, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr50)
   %attr51 = getelementptr inbounds %Sqlite, %Sqlite* %attr45, i32 0, i32 1
@@ -36245,7 +36899,7 @@ then55:                                           ; preds = %elif
   %attr59 = getelementptr inbounds %Status, %Status* %attr57, i32 0, i32 1
   %20 = bitcast [4 x i64]* %attr59 to %Status.fail*
   store %String zeroinitializer, %String* %copy60, align 8
-  call void @"operator="(%String* %copy60, i8* getelementptr inbounds ([18 x i8], [18 x i8]* @str.91, i32 0, i32 0))
+  call void @"operator="(%String* %copy60, i8* getelementptr inbounds ([18 x i8], [18 x i8]* @str.92, i32 0, i32 0))
   %copy61 = load %String, %String* %copy60, align 8
   %attr62 = getelementptr inbounds %Status.fail, %Status.fail* %20, i32 0, i32 0
   store %String %copy61, %String* %attr62, align 8
@@ -36270,9 +36924,9 @@ then67:                                           ; preds = %then55
   %attr72 = getelementptr inbounds %Sqlite, %Sqlite* %attr70, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr72)
   %attr73 = getelementptr inbounds %Sqlite, %Sqlite* %attr70, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr73)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr73)
   %attr74 = getelementptr inbounds %Sqlite, %Sqlite* %attr70, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr74)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr74)
   %attr75 = getelementptr inbounds %Sqlite, %Sqlite* %attr70, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr75)
   %attr76 = getelementptr inbounds %Sqlite, %Sqlite* %attr70, i32 0, i32 1
@@ -36306,11 +36960,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14545, align 8
+  store %Sqlite %copy85, %Sqlite* %match.14487, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1454586 = load %Sqlite, %Sqlite* %match.14545, align 8
+  %match.1448786 = load %Sqlite, %Sqlite* %match.14487, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -36320,14 +36974,14 @@ end27:                                            ; preds = %then80, %elif56
   %attr90 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr90)
   %attr91 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr91)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr91)
   %attr92 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr92)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr92)
   %attr93 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1454586, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1448786, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -36344,9 +36998,9 @@ then98:                                           ; preds = %end27
   %attr103 = getelementptr inbounds %Sqlite, %Sqlite* %attr101, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr103)
   %attr104 = getelementptr inbounds %Sqlite, %Sqlite* %attr101, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr104)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr104)
   %attr105 = getelementptr inbounds %Sqlite, %Sqlite* %attr101, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr105)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr105)
   %attr106 = getelementptr inbounds %Sqlite, %Sqlite* %attr101, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr106)
   %attr107 = getelementptr inbounds %Sqlite, %Sqlite* %attr101, i32 0, i32 1
@@ -36494,7 +37148,7 @@ then33:                                           ; preds = %elif
   %attr37 = getelementptr inbounds %Status, %Status* %attr35, i32 0, i32 1
   %12 = bitcast [4 x i64]* %attr37 to %Status.fail*
   store %String zeroinitializer, %String* %copy38, align 8
-  call void @"operator="(%String* %copy38, i8* getelementptr inbounds ([19 x i8], [19 x i8]* @str.92, i32 0, i32 0))
+  call void @"operator="(%String* %copy38, i8* getelementptr inbounds ([19 x i8], [19 x i8]* @str.93, i32 0, i32 0))
   %copy39 = load %String, %String* %copy38, align 8
   %attr40 = getelementptr inbounds %Status.fail, %Status.fail* %12, i32 0, i32 0
   store %String %copy39, %String* %attr40, align 8
@@ -36618,7 +37272,7 @@ then92:                                           ; preds = %elif74
   %attr96 = getelementptr inbounds %Status, %Status* %attr94, i32 0, i32 1
   %32 = bitcast [4 x i64]* %attr96 to %Status.fail*
   store %String zeroinitializer, %String* %copy97, align 8
-  call void @"operator="(%String* %copy97, i8* getelementptr inbounds ([19 x i8], [19 x i8]* @str.93, i32 0, i32 0))
+  call void @"operator="(%String* %copy97, i8* getelementptr inbounds ([19 x i8], [19 x i8]* @str.94, i32 0, i32 0))
   %copy98 = load %String, %String* %copy97, align 8
   %attr99 = getelementptr inbounds %Status.fail, %Status.fail* %32, i32 0, i32 0
   store %String %copy98, %String* %attr99, align 8
@@ -36696,6 +37350,83 @@ entry:
   ret %Status %1
 }
 
+define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
+entry:
+  %self = alloca %Db*, align 8
+  %src = alloca %"Array<Strings>", align 8
+  %out = alloca %"Array<Strings>", align 8
+  %new.value = alloca %Range, align 8
+  %i.index = alloca i32, align 4
+  %i = alloca i32, align 4
+  %row = alloca %"Array<String>", align 8
+  %new.value5 = alloca %Range, align 8
+  %j.index = alloca i32, align 4
+  %j = alloca i32, align 4
+  %copy = alloca %String, align 8
+  %copy12 = alloca %"Array<String>", align 8
+  store %Db* %0, %Db** %self, align 8
+  store %"Array<Strings>" %1, %"Array<Strings>"* %src, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %out, align 8
+  %attr = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %src, i32 0, i32 1
+  %attr1 = load i32, i32* %attr, align 4
+  %2 = call %Range @Range.new(i32 0, i32 %attr1)
+  store %Range zeroinitializer, %Range* %new.value, align 4
+  store %Range %2, %Range* %new.value, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end7, %entry
+  %3 = call i1 @operator.in(%Range* %new.value, i32* %i.index, i32* %i)
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %loop
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
+  %i2 = load i32, i32* %i, align 4
+  %4 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i2)
+  %5 = load %"Array<String>", %"Array<String>"* %4, align 8
+  %attr3 = getelementptr inbounds %"Array<String>", %"Array<String>"* %4, i32 0, i32 1
+  %attr4 = load i32, i32* %attr3, align 4
+  %6 = call %Range @Range.new(i32 0, i32 %attr4)
+  store %Range zeroinitializer, %Range* %new.value5, align 4
+  store %Range %6, %Range* %new.value5, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j, align 4
+  br label %loop6
+
+loop6:                                            ; preds = %then8, %then
+  %7 = call i1 @operator.in(%Range* %new.value5, i32* %j.index, i32* %j)
+  br i1 %7, label %then8, label %end7
+
+then8:                                            ; preds = %loop6
+  %i9 = load i32, i32* %i, align 4
+  %8 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i9)
+  %9 = load %"Array<String>", %"Array<String>"* %8, align 8
+  %j10 = load i32, i32* %j, align 4
+  %10 = call %String* @"operator[].10"(%"Array<String>"* %8, i32 %j10)
+  %11 = load %String, %String* %10, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %10)
+  %copy11 = load %String, %String* %copy, align 8
+  call void @"Array<String>.push"(%"Array<String>"* %row, %String %copy11)
+  br label %loop6
+
+end7:                                             ; preds = %loop6
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %copy12, align 8
+  call void @"operator=.9"(%"Array<String>"* %copy12, %"Array<String>"* %row)
+  %copy13 = load %"Array<String>", %"Array<String>"* %copy12, align 8
+  call void @"Array<Strings>.push"(%"Array<Strings>"* %out, %"Array<String>" %copy13)
+  call void @operator.clean.11(%"Array<String>"* %row)
+  br label %loop
+
+end:                                              ; preds = %loop
+  %out14 = load %"Array<Strings>", %"Array<Strings>"* %out, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %src)
+  ret %"Array<Strings>" %out14
+}
+
 define %Status @Db.exec(%Db* %0, %String %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -36719,7 +37450,7 @@ then:                                             ; preds = %entry
   %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr5 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.94, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.95, i32 0, i32 0))
   %copy6 = load %String, %String* %copy, align 8
   %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
   store %String %copy6, %String* %attr7, align 8
@@ -36765,7 +37496,18 @@ entry:
   %attr3 = alloca %"Promise<Rows>", align 8
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
+  %got = alloca %"Array<Strings>", align 8
+  %match.15382 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
+  %query.value = alloca %"Promise<Sqlite::Rows>", align 8
+  %e = alloca %String*, align 8
+  %attr28 = alloca %"Promise<Rows>", align 8
+  %copy32 = alloca %String, align 8
+  %attr48 = alloca %"Promise<Rows>", align 8
+  %rows = alloca %"Array<Strings>"*, align 8
+  %copy66 = alloca %"Array<Strings>", align 8
+  %attr79 = alloca %"Promise<Rows>", align 8
+  %copy83 = alloca %"Array<Strings>", align 8
   store %Db* %0, %Db** %self, align 8
   store %String %1, %String* %sql, align 8
   %self1 = load %Db*, %Db** %self, align 8
@@ -36781,7 +37523,7 @@ then:                                             ; preds = %entry
   %attr5 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr3, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr5 to %"Promise<Rows>.fail"*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.95, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([14 x i8], [14 x i8]* @str.96, i32 0, i32 0))
   %copy6 = load %String, %String* %copy, align 8
   %attr7 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %3, i32 0, i32 0
   store %String %copy6, %String* %attr7, align 8
@@ -36809,15 +37551,169 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15382, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
   call void @"operator=.1"(%String* %copy20, %String* %sql)
   %copy21 = load %String, %String* %copy20, align 8
-  %8 = call %"Promise<Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
-  %9 = bitcast %String* %sql to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %9)
-  ret %"Promise<Rows>" %8
+  %8 = call %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  store %"Promise<Sqlite::Rows>" %8, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr23 = load i32, i32* %attr22, align 4
+  %9 = icmp eq i32 %attr23, 2
+  br i1 %9, label %then25, label %elif
+
+then25:                                           ; preds = %end9
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %10 = bitcast [4 x i64]* %attr26 to %"Promise<Sqlite::Rows>.fail"*
+  store %String* null, %String** %e, align 8
+  %attr27 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %10, i32 0, i32 0
+  store %String* %attr27, %String** %e, align 8
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr28, align 8
+  %attr29 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 0
+  store i32 2, i32* %attr29, align 4
+  %attr30 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 1
+  %11 = bitcast [4 x i64]* %attr30 to %"Promise<Rows>.fail"*
+  %e31 = load %String*, %String** %e, align 8
+  store %String zeroinitializer, %String* %copy32, align 8
+  call void @"operator=.1"(%String* %copy32, %String* %e31)
+  %copy33 = load %String, %String* %copy32, align 8
+  %attr34 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %11, i32 0, i32 0
+  store %String %copy33, %String* %attr34, align 8
+  %attr35 = load %"Promise<Rows>", %"Promise<Rows>"* %attr28, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr37 = load i32, i32* %attr36, align 4
+  %12 = icmp eq i32 %attr37, 1
+  br i1 %12, label %then39, label %elif40
+
+elif:                                             ; preds = %end9
+  %13 = icmp eq i32 %attr23, 0
+  br i1 %13, label %then46, label %elif47
+
+then39:                                           ; preds = %then25
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %14 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.ok"*
+  %attr42 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %14, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr42)
+  br label %end38
+
+elif40:                                           ; preds = %then25
+  %15 = icmp eq i32 %attr37, 2
+  br i1 %15, label %then43, label %end38
+
+then43:                                           ; preds = %elif40
+  %attr44 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %16 = bitcast [4 x i64]* %attr44 to %"Promise<Sqlite::Rows>.fail"*
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %16, i32 0, i32 0
+  %17 = bitcast %String* %attr45 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %17)
+  br label %end38
+
+end38:                                            ; preds = %then43, %elif40, %then39
+  %18 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %18)
+  ret %"Promise<Rows>" %attr35
+
+then46:                                           ; preds = %elif
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr48, align 8
+  %attr49 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 0
+  store i32 0, i32* %attr49, align 4
+  %attr50 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 1
+  %19 = bitcast [4 x i64]* %attr50 to %"Promise<Rows>.pending"*
+  %attr51 = load %"Promise<Rows>", %"Promise<Rows>"* %attr48, align 8
+  %attr52 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr53 = load i32, i32* %attr52, align 4
+  %20 = icmp eq i32 %attr53, 1
+  br i1 %20, label %then55, label %elif56
+
+elif47:                                           ; preds = %elif
+  %21 = icmp eq i32 %attr23, 1
+  br i1 %21, label %then62, label %end24
+
+then55:                                           ; preds = %then46
+  %attr57 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %22 = bitcast [4 x i64]* %attr57 to %"Promise<Sqlite::Rows>.ok"*
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %22, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr58)
+  br label %end54
+
+elif56:                                           ; preds = %then46
+  %23 = icmp eq i32 %attr53, 2
+  br i1 %23, label %then59, label %end54
+
+then59:                                           ; preds = %elif56
+  %attr60 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %24 = bitcast [4 x i64]* %attr60 to %"Promise<Sqlite::Rows>.fail"*
+  %attr61 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %24, i32 0, i32 0
+  %25 = bitcast %String* %attr61 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %25)
+  br label %end54
+
+end54:                                            ; preds = %then59, %elif56, %then55
+  %26 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %26)
+  ret %"Promise<Rows>" %attr51
+
+then62:                                           ; preds = %elif47
+  %attr63 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr63 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
+  %attr64 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %27, i32 0, i32 0
+  store %"Array<Strings>"* %attr64, %"Array<Strings>"** %rows, align 8
+  %rows65 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
+  %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15382, align 8
+  br label %end24
+
+end24:                                            ; preds = %then62, %elif47
+  %match.1538268 = load %"Array<Strings>", %"Array<Strings>"* %match.15382, align 8
+  store %"Array<Strings>" %match.1538268, %"Array<Strings>"* %got, align 8
+  %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr70 = load i32, i32* %attr69, align 4
+  %28 = icmp eq i32 %attr70, 1
+  br i1 %28, label %then72, label %elif73
+
+then72:                                           ; preds = %end24
+  %attr74 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %29 = bitcast [4 x i64]* %attr74 to %"Promise<Sqlite::Rows>.ok"*
+  %attr75 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %29, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr75)
+  br label %end71
+
+elif73:                                           ; preds = %end24
+  %30 = icmp eq i32 %attr70, 2
+  br i1 %30, label %then76, label %end71
+
+then76:                                           ; preds = %elif73
+  %attr77 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %31 = bitcast [4 x i64]* %attr77 to %"Promise<Sqlite::Rows>.fail"*
+  %attr78 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %31, i32 0, i32 0
+  %32 = bitcast %String* %attr78 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %32)
+  br label %end71
+
+end71:                                            ; preds = %then76, %elif73, %then72
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr79, align 8
+  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 0
+  store i32 1, i32* %attr80, align 4
+  %attr81 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 1
+  %33 = bitcast [4 x i64]* %attr81 to %"Promise<Rows>.ok"*
+  %self82 = load %Db*, %Db** %self, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy83, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy83, %"Array<Strings>"* %got)
+  %copy84 = load %"Array<Strings>", %"Array<Strings>"* %copy83, align 8
+  %34 = call %"Array<Strings>" @Db.fromSqlite(%Db* %self82, %"Array<Strings>" %copy84)
+  %attr85 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %33, i32 0, i32 0
+  store %"Array<Strings>" %34, %"Array<Strings>"* %attr85, align 8
+  %attr86 = load %"Promise<Rows>", %"Promise<Rows>"* %attr79, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %got)
+  %35 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %35)
+  ret %"Promise<Rows>" %attr86
 }
 
 define %"Promise<Rows>" @Db.execute(%Db* %0, %Query %1) {
@@ -36853,7 +37749,7 @@ then:                                             ; preds = %entry
   %attr4 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr2, i32 0, i32 1
   %4 = bitcast [4 x i64]* %attr4 to %"Promise<Rows>.fail"*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([19 x i8], [19 x i8]* @str.96, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([19 x i8], [19 x i8]* @str.97, i32 0, i32 0))
   %copy5 = load %String, %String* %copy, align 8
   %attr6 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %4, i32 0, i32 0
   store %String %copy5, %String* %attr6, align 8
@@ -36878,7 +37774,7 @@ then:                                             ; preds = %entry
   %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr13)
   %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.21(%"Array<QueryJoin>"* %attr14)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr14)
   %attr15 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %11 = bitcast %String* %attr15 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %11)
@@ -36889,7 +37785,7 @@ then:                                             ; preds = %entry
 
 end:                                              ; preds = %entry
   %attr18 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 0
-  %13 = call i1 @"operator==.2"(%String* %attr18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.97, i32 0, i32 0))
+  %13 = call i1 @"operator==.2"(%String* %attr18, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.98, i32 0, i32 0))
   br i1 %13, label %then19, label %end17
 
 then19:                                           ; preds = %end
@@ -36918,7 +37814,7 @@ then19:                                           ; preds = %end
   %attr28 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr28)
   %attr29 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.21(%"Array<QueryJoin>"* %attr29)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr29)
   %attr30 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %21 = bitcast %String* %attr30 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %21)
@@ -36996,7 +37892,7 @@ end51:                                            ; preds = %then52, %then38
   %attr60 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr60)
   %attr61 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.21(%"Array<QueryJoin>"* %attr61)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr61)
   %attr62 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %37 = bitcast %String* %attr62 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %37)
@@ -37050,7 +37946,7 @@ end72:                                            ; preds = %then73, %then64
   %attr81 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr81)
   %attr82 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.21(%"Array<QueryJoin>"* %attr82)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr82)
   %attr83 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %50 = bitcast %String* %attr83 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %50)
@@ -37089,7 +37985,7 @@ end88:                                            ; preds = %then89, %end37
   %attr97 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %55, i32 0, i32 0
   store %"Array<Strings>" %copy96, %"Array<Strings>"* %attr97, align 8
   %attr98 = load %"Promise<Rows>", %"Promise<Rows>"* %attr92, align 8
-  call void @operator.clean.13(%"Array<Strings>"* %empty)
+  call void @operator.clean.14(%"Array<Strings>"* %empty)
   %56 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %56)
   %attr99 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 8
@@ -37110,7 +38006,7 @@ end88:                                            ; preds = %then89, %end37
   %attr104 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr104)
   %attr105 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.21(%"Array<QueryJoin>"* %attr105)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr105)
   %attr106 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %62 = bitcast %String* %attr106 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %62)
@@ -37118,6 +38014,54 @@ end88:                                            ; preds = %then89, %end37
   %63 = bitcast %String* %attr107 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %63)
   ret %"Promise<Rows>" %attr98
+}
+
+define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
 }
 
 define i32 @main(i32 %0, i8** %1) {
@@ -37178,7 +38122,7 @@ entry:
   %5 = call %Db @Db.new(i32 0)
   store %Db %5, %Db* %db, align 8
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.108, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.109, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
   %6 = call %Status @Db.connect(%Db* %db, %String %copy1)
   store %Status zeroinitializer, %Status* %connect.value, align 8
@@ -37220,9 +38164,9 @@ end7:                                             ; preds = %then8, %then
   %attr13 = getelementptr inbounds %Sqlite, %Sqlite* %attr11, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr13)
   %attr14 = getelementptr inbounds %Sqlite, %Sqlite* %attr11, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr14)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr14)
   %attr15 = getelementptr inbounds %Sqlite, %Sqlite* %attr11, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr15)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr15)
   %attr16 = getelementptr inbounds %Sqlite, %Sqlite* %attr11, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr16)
   %attr17 = getelementptr inbounds %Sqlite, %Sqlite* %attr11, i32 0, i32 1
@@ -37253,9 +38197,9 @@ end21:                                            ; preds = %then22, %then18
   %attr27 = getelementptr inbounds %Sqlite, %Sqlite* %attr25, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr27)
   %attr28 = getelementptr inbounds %Sqlite, %Sqlite* %attr25, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr28)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr28)
   %attr29 = getelementptr inbounds %Sqlite, %Sqlite* %attr25, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr29)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr29)
   %attr30 = getelementptr inbounds %Sqlite, %Sqlite* %attr25, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr30)
   %attr31 = getelementptr inbounds %Sqlite, %Sqlite* %attr25, i32 0, i32 1
@@ -37280,17 +38224,17 @@ then35:                                           ; preds = %end
 end34:                                            ; preds = %then35, %end
   store %Query zeroinitializer, %Query* %attr38, align 8
   store %String zeroinitializer, %String* %copy39, align 8
-  call void @"operator="(%String* %copy39, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.109, i32 0, i32 0))
+  call void @"operator="(%String* %copy39, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.110, i32 0, i32 0))
   %copy40 = load %String, %String* %copy39, align 8
   %attr41 = getelementptr inbounds %Query, %Query* %attr38, i32 0, i32 0
   store %String %copy40, %String* %attr41, align 8
   store %String zeroinitializer, %String* %copy42, align 8
-  call void @"operator="(%String* %copy42, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.110, i32 0, i32 0))
+  call void @"operator="(%String* %copy42, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.111, i32 0, i32 0))
   %copy43 = load %String, %String* %copy42, align 8
   %attr44 = getelementptr inbounds %Query, %Query* %attr38, i32 0, i32 1
   store %String %copy43, %String* %attr44, align 8
   store %String zeroinitializer, %String* %copy45, align 8
-  call void @"operator="(%String* %copy45, i8* getelementptr inbounds ([23 x i8], [23 x i8]* @str.111, i32 0, i32 0))
+  call void @"operator="(%String* %copy45, i8* getelementptr inbounds ([23 x i8], [23 x i8]* @str.112, i32 0, i32 0))
   %copy46 = load %String, %String* %copy45, align 8
   %attr47 = getelementptr inbounds %Query, %Query* %attr38, i32 0, i32 8
   store %String %copy46, %String* %attr47, align 8
@@ -37322,7 +38266,7 @@ then60:                                           ; preds = %then52
   %attr62 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
   %26 = bitcast [4 x i64]* %attr62 to %"Promise<Rows>.ok"*
   %attr63 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %26, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr63)
+  call void @operator.clean.14(%"Array<Strings>"* %attr63)
   br label %end59
 
 elif61:                                           ; preds = %then52
@@ -37346,9 +38290,9 @@ end59:                                            ; preds = %then64, %elif61, %t
   %attr69 = getelementptr inbounds %Sqlite, %Sqlite* %attr67, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr69)
   %attr70 = getelementptr inbounds %Sqlite, %Sqlite* %attr67, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr70)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr70)
   %attr71 = getelementptr inbounds %Sqlite, %Sqlite* %attr67, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr71)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr71)
   %attr72 = getelementptr inbounds %Sqlite, %Sqlite* %attr67, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr72)
   %attr73 = getelementptr inbounds %Sqlite, %Sqlite* %attr67, i32 0, i32 1
@@ -37366,7 +38310,7 @@ then78:                                           ; preds = %then74
   %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
   %32 = bitcast [4 x i64]* %attr80 to %"Promise<Rows>.ok"*
   %attr81 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %32, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr81)
+  call void @operator.clean.14(%"Array<Strings>"* %attr81)
   br label %end77
 
 elif79:                                           ; preds = %then74
@@ -37390,9 +38334,9 @@ end77:                                            ; preds = %then82, %elif79, %t
   %attr87 = getelementptr inbounds %Sqlite, %Sqlite* %attr85, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr87)
   %attr88 = getelementptr inbounds %Sqlite, %Sqlite* %attr85, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr88)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr88)
   %attr89 = getelementptr inbounds %Sqlite, %Sqlite* %attr85, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr89)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr89)
   %attr90 = getelementptr inbounds %Sqlite, %Sqlite* %attr85, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr90)
   %attr91 = getelementptr inbounds %Sqlite, %Sqlite* %attr85, i32 0, i32 1
@@ -37410,7 +38354,7 @@ then95:                                           ; preds = %end51
   %attr97 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value, i32 0, i32 1
   %38 = bitcast [4 x i64]* %attr97 to %"Promise<Rows>.ok"*
   %attr98 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %38, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr98)
+  call void @operator.clean.14(%"Array<Strings>"* %attr98)
   br label %end94
 
 elif96:                                           ; preds = %end51
@@ -37428,25 +38372,25 @@ then99:                                           ; preds = %elif96
 end94:                                            ; preds = %then99, %elif96, %then95
   store %Query zeroinitializer, %Query* %attr102, align 8
   store %String zeroinitializer, %String* %copy103, align 8
-  call void @"operator="(%String* %copy103, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.112, i32 0, i32 0))
+  call void @"operator="(%String* %copy103, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.113, i32 0, i32 0))
   %copy104 = load %String, %String* %copy103, align 8
   %attr105 = getelementptr inbounds %Query, %Query* %attr102, i32 0, i32 0
   store %String %copy104, %String* %attr105, align 8
   store %String zeroinitializer, %String* %copy106, align 8
-  call void @"operator="(%String* %copy106, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.113, i32 0, i32 0))
+  call void @"operator="(%String* %copy106, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.114, i32 0, i32 0))
   %copy107 = load %String, %String* %copy106, align 8
   %attr108 = getelementptr inbounds %Query, %Query* %attr102, i32 0, i32 1
   store %String %copy107, %String* %attr108, align 8
   store %"Array<String>" zeroinitializer, %"Array<String>"* %list, align 8
   store %String zeroinitializer, %String* %copy109, align 8
-  call void @"operator="(%String* %copy109, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.114, i32 0, i32 0))
+  call void @"operator="(%String* %copy109, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.115, i32 0, i32 0))
   %copy110 = load %String, %String* %copy109, align 8
   call void @"Array<String>.push"(%"Array<String>"* %list, %String %copy110)
   %list111 = load %"Array<String>", %"Array<String>"* %list, align 8
   %attr112 = getelementptr inbounds %Query, %Query* %attr102, i32 0, i32 3
   store %"Array<String>" %list111, %"Array<String>"* %attr112, align 8
   store %String zeroinitializer, %String* %copy113, align 8
-  call void @"operator="(%String* %copy113, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.115, i32 0, i32 0))
+  call void @"operator="(%String* %copy113, i8* getelementptr inbounds ([9 x i8], [9 x i8]* @str.116, i32 0, i32 0))
   %copy114 = load %String, %String* %copy113, align 8
   %attr115 = getelementptr inbounds %Query, %Query* %attr102, i32 0, i32 5
   store %String %copy114, %String* %attr115, align 8
@@ -37478,7 +38422,7 @@ then129:                                          ; preds = %then121
   %attr131 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value117, i32 0, i32 1
   %47 = bitcast [4 x i64]* %attr131 to %"Promise<Rows>.ok"*
   %attr132 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %47, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr132)
+  call void @operator.clean.14(%"Array<Strings>"* %attr132)
   br label %end128
 
 elif130:                                          ; preds = %then121
@@ -37502,9 +38446,9 @@ end128:                                           ; preds = %then133, %elif130, 
   %attr138 = getelementptr inbounds %Sqlite, %Sqlite* %attr136, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr138)
   %attr139 = getelementptr inbounds %Sqlite, %Sqlite* %attr136, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr139)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr139)
   %attr140 = getelementptr inbounds %Sqlite, %Sqlite* %attr136, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr140)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr140)
   %attr141 = getelementptr inbounds %Sqlite, %Sqlite* %attr136, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr141)
   %attr142 = getelementptr inbounds %Sqlite, %Sqlite* %attr136, i32 0, i32 1
@@ -37522,7 +38466,7 @@ then147:                                          ; preds = %then143
   %attr149 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value117, i32 0, i32 1
   %53 = bitcast [4 x i64]* %attr149 to %"Promise<Rows>.ok"*
   %attr150 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %53, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr150)
+  call void @operator.clean.14(%"Array<Strings>"* %attr150)
   br label %end146
 
 elif148:                                          ; preds = %then143
@@ -37546,9 +38490,9 @@ end146:                                           ; preds = %then151, %elif148, 
   %attr156 = getelementptr inbounds %Sqlite, %Sqlite* %attr154, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr156)
   %attr157 = getelementptr inbounds %Sqlite, %Sqlite* %attr154, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr157)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr157)
   %attr158 = getelementptr inbounds %Sqlite, %Sqlite* %attr154, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr158)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr158)
   %attr159 = getelementptr inbounds %Sqlite, %Sqlite* %attr154, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr159)
   %attr160 = getelementptr inbounds %Sqlite, %Sqlite* %attr154, i32 0, i32 1
@@ -37566,7 +38510,7 @@ then164:                                          ; preds = %end120
   %attr166 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value117, i32 0, i32 1
   %59 = bitcast [4 x i64]* %attr166 to %"Promise<Rows>.ok"*
   %attr167 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %59, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr167)
+  call void @operator.clean.14(%"Array<Strings>"* %attr167)
   br label %end163
 
 elif165:                                          ; preds = %end120
@@ -37584,17 +38528,17 @@ then168:                                          ; preds = %elif165
 end163:                                           ; preds = %then168, %elif165, %then164
   store %Query zeroinitializer, %Query* %attr171, align 8
   store %String zeroinitializer, %String* %copy172, align 8
-  call void @"operator="(%String* %copy172, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.116, i32 0, i32 0))
+  call void @"operator="(%String* %copy172, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.117, i32 0, i32 0))
   %copy173 = load %String, %String* %copy172, align 8
   %attr174 = getelementptr inbounds %Query, %Query* %attr171, i32 0, i32 0
   store %String %copy173, %String* %attr174, align 8
   store %String zeroinitializer, %String* %copy175, align 8
-  call void @"operator="(%String* %copy175, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.117, i32 0, i32 0))
+  call void @"operator="(%String* %copy175, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.118, i32 0, i32 0))
   %copy176 = load %String, %String* %copy175, align 8
   %attr177 = getelementptr inbounds %Query, %Query* %attr171, i32 0, i32 1
   store %String %copy176, %String* %attr177, align 8
   store %String zeroinitializer, %String* %copy178, align 8
-  call void @"operator="(%String* %copy178, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.118, i32 0, i32 0))
+  call void @"operator="(%String* %copy178, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.119, i32 0, i32 0))
   %copy179 = load %String, %String* %copy178, align 8
   %attr180 = getelementptr inbounds %Query, %Query* %attr171, i32 0, i32 4
   store %String %copy179, %String* %attr180, align 8
@@ -37626,7 +38570,7 @@ then194:                                          ; preds = %then186
   %attr196 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value182, i32 0, i32 1
   %68 = bitcast [4 x i64]* %attr196 to %"Promise<Rows>.ok"*
   %attr197 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %68, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr197)
+  call void @operator.clean.14(%"Array<Strings>"* %attr197)
   br label %end193
 
 elif195:                                          ; preds = %then186
@@ -37650,9 +38594,9 @@ end193:                                           ; preds = %then198, %elif195, 
   %attr203 = getelementptr inbounds %Sqlite, %Sqlite* %attr201, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr203)
   %attr204 = getelementptr inbounds %Sqlite, %Sqlite* %attr201, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr204)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr204)
   %attr205 = getelementptr inbounds %Sqlite, %Sqlite* %attr201, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr205)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr205)
   %attr206 = getelementptr inbounds %Sqlite, %Sqlite* %attr201, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr206)
   %attr207 = getelementptr inbounds %Sqlite, %Sqlite* %attr201, i32 0, i32 1
@@ -37670,7 +38614,7 @@ then212:                                          ; preds = %then208
   %attr214 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value182, i32 0, i32 1
   %74 = bitcast [4 x i64]* %attr214 to %"Promise<Rows>.ok"*
   %attr215 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %74, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr215)
+  call void @operator.clean.14(%"Array<Strings>"* %attr215)
   br label %end211
 
 elif213:                                          ; preds = %then208
@@ -37694,9 +38638,9 @@ end211:                                           ; preds = %then216, %elif213, 
   %attr221 = getelementptr inbounds %Sqlite, %Sqlite* %attr219, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr221)
   %attr222 = getelementptr inbounds %Sqlite, %Sqlite* %attr219, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr222)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr222)
   %attr223 = getelementptr inbounds %Sqlite, %Sqlite* %attr219, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr223)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr223)
   %attr224 = getelementptr inbounds %Sqlite, %Sqlite* %attr219, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr224)
   %attr225 = getelementptr inbounds %Sqlite, %Sqlite* %attr219, i32 0, i32 1
@@ -37714,7 +38658,7 @@ then229:                                          ; preds = %end185
   %attr231 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value182, i32 0, i32 1
   %80 = bitcast [4 x i64]* %attr231 to %"Promise<Rows>.ok"*
   %attr232 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %80, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr232)
+  call void @operator.clean.14(%"Array<Strings>"* %attr232)
   br label %end228
 
 elif230:                                          ; preds = %end185
@@ -37732,18 +38676,18 @@ then233:                                          ; preds = %elif230
 end228:                                           ; preds = %then233, %elif230, %then229
   store %Query zeroinitializer, %Query* %attr236, align 8
   store %String zeroinitializer, %String* %copy237, align 8
-  call void @"operator="(%String* %copy237, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.119, i32 0, i32 0))
+  call void @"operator="(%String* %copy237, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.120, i32 0, i32 0))
   %copy238 = load %String, %String* %copy237, align 8
   %attr239 = getelementptr inbounds %Query, %Query* %attr236, i32 0, i32 0
   store %String %copy238, %String* %attr239, align 8
   store %String zeroinitializer, %String* %copy240, align 8
-  call void @"operator="(%String* %copy240, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.120, i32 0, i32 0))
+  call void @"operator="(%String* %copy240, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.121, i32 0, i32 0))
   %copy241 = load %String, %String* %copy240, align 8
   %attr242 = getelementptr inbounds %Query, %Query* %attr236, i32 0, i32 1
   store %String %copy241, %String* %attr242, align 8
   store %"Array<String>" zeroinitializer, %"Array<String>"* %list243, align 8
   store %String zeroinitializer, %String* %copy244, align 8
-  call void @"operator="(%String* %copy244, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.121, i32 0, i32 0))
+  call void @"operator="(%String* %copy244, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.122, i32 0, i32 0))
   %copy245 = load %String, %String* %copy244, align 8
   call void @"Array<String>.push"(%"Array<String>"* %list243, %String %copy245)
   %list246 = load %"Array<String>", %"Array<String>"* %list243, align 8
@@ -37777,7 +38721,7 @@ then261:                                          ; preds = %then253
   %attr263 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value249, i32 0, i32 1
   %89 = bitcast [4 x i64]* %attr263 to %"Promise<Rows>.ok"*
   %attr264 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %89, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr264)
+  call void @operator.clean.14(%"Array<Strings>"* %attr264)
   br label %end260
 
 elif262:                                          ; preds = %then253
@@ -37801,9 +38745,9 @@ end260:                                           ; preds = %then265, %elif262, 
   %attr270 = getelementptr inbounds %Sqlite, %Sqlite* %attr268, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr270)
   %attr271 = getelementptr inbounds %Sqlite, %Sqlite* %attr268, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr271)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr271)
   %attr272 = getelementptr inbounds %Sqlite, %Sqlite* %attr268, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr272)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr272)
   %attr273 = getelementptr inbounds %Sqlite, %Sqlite* %attr268, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr273)
   %attr274 = getelementptr inbounds %Sqlite, %Sqlite* %attr268, i32 0, i32 1
@@ -37825,7 +38769,7 @@ then280:                                          ; preds = %then275
   %attr282 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value249, i32 0, i32 1
   %96 = bitcast [4 x i64]* %attr282 to %"Promise<Rows>.ok"*
   %attr283 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %96, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr283)
+  call void @operator.clean.14(%"Array<Strings>"* %attr283)
   br label %end279
 
 elif281:                                          ; preds = %then275
@@ -37849,9 +38793,9 @@ end279:                                           ; preds = %then284, %elif281, 
   %attr289 = getelementptr inbounds %Sqlite, %Sqlite* %attr287, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr289)
   %attr290 = getelementptr inbounds %Sqlite, %Sqlite* %attr287, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr290)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr290)
   %attr291 = getelementptr inbounds %Sqlite, %Sqlite* %attr287, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr291)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr291)
   %attr292 = getelementptr inbounds %Sqlite, %Sqlite* %attr287, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr292)
   %attr293 = getelementptr inbounds %Sqlite, %Sqlite* %attr287, i32 0, i32 1
@@ -37867,11 +38811,11 @@ then294:                                          ; preds = %elif276
   store %"Array<Strings>"* %attr296, %"Array<Strings>"** %rows, align 8
   %rows297 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
   %102 = call i32 @"Array<Strings>.size"(%"Array<Strings>"* %rows297)
-  %103 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @12, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.122, i32 0, i32 0), i32 %102, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.123, i32 0, i32 0))
+  %103 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @12, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.123, i32 0, i32 0), i32 %102, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.124, i32 0, i32 0))
   %104 = add i32 %103, 1
   %105 = sext i32 %104 to i64
   %106 = call i8* @malloc(i64 %105)
-  %107 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %106, i64 %105, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @12, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.122, i32 0, i32 0), i32 %102, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.123, i32 0, i32 0))
+  %107 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %106, i64 %105, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @12, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.123, i32 0, i32 0), i32 %102, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.124, i32 0, i32 0))
   call void @io.out(i8* %106)
   call void @free(i8* %106)
   br label %end252
@@ -37886,7 +38830,7 @@ then301:                                          ; preds = %end252
   %attr303 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %execute.value249, i32 0, i32 1
   %109 = bitcast [4 x i64]* %attr303 to %"Promise<Rows>.ok"*
   %attr304 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %109, i32 0, i32 0
-  call void @operator.clean.13(%"Array<Strings>"* %attr304)
+  call void @operator.clean.14(%"Array<Strings>"* %attr304)
   br label %end300
 
 elif302:                                          ; preds = %end252
@@ -37927,9 +38871,9 @@ end310:                                           ; preds = %then311, %end300
   %attr316 = getelementptr inbounds %Sqlite, %Sqlite* %attr314, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr316)
   %attr317 = getelementptr inbounds %Sqlite, %Sqlite* %attr314, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr317)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr317)
   %attr318 = getelementptr inbounds %Sqlite, %Sqlite* %attr314, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr318)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr318)
   %attr319 = getelementptr inbounds %Sqlite, %Sqlite* %attr314, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr319)
   %attr320 = getelementptr inbounds %Sqlite, %Sqlite* %attr314, i32 0, i32 1
@@ -38011,7 +38955,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17473 = alloca %HeapChunk*, align 8
+  %match.17853 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -38057,7 +39001,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17473, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17853, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -38082,12 +39026,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17473, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17853, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1747328 = load %HeapChunk*, %HeapChunk** %match.17473, align 8
-  store %HeapChunk* %match.1747328, %HeapChunk** %grown, align 8
+  %match.1785328 = load %HeapChunk*, %HeapChunk** %match.17853, align 8
+  store %HeapChunk* %match.1785328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -38418,7 +39362,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19223 = alloca %String*, align 8
+  %match.19603 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -38464,7 +39408,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19223, align 8
+  store %String* null, %String** %match.19603, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -38489,12 +39433,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19223, align 8
+  store %String* %ptr27, %String** %match.19603, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1922328 = load %String*, %String** %match.19223, align 8
-  store %String* %match.1922328, %String** %grown, align 8
+  %match.1960328 = load %String*, %String** %match.19603, align 8
+  store %String* %match.1960328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -38842,7 +39786,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.23928 = alloca %"Array<String>"*, align 8
+  %match.24308 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -38888,7 +39832,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.23928, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.24308, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -38913,12 +39857,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.23928, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24308, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2392828 = load %"Array<String>"*, %"Array<String>"** %match.23928, align 8
-  store %"Array<String>"* %match.2392828, %"Array<String>"** %grown, align 8
+  %match.2430828 = load %"Array<String>"*, %"Array<String>"** %match.24308, align 8
+  store %"Array<String>"* %match.2430828, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -39141,7 +40085,21 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define void @operator.clean.13(%"Array<Strings>"* %0) {
+define %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %0, i32 %1) {
+entry:
+  %list = alloca %"Array<Strings>"*, align 8
+  %index = alloca i32, align 4
+  store %"Array<Strings>"* %0, %"Array<Strings>"** %list, align 8
+  store i32 %1, i32* %index, align 4
+  %list1 = load %"Array<Strings>"*, %"Array<Strings>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %list1, i32 0, i32 0
+  %attr2 = load %"Array<String>"*, %"Array<String>"** %attr, align 8
+  %index3 = load i32, i32* %index, align 4
+  %access = getelementptr inbounds %"Array<String>", %"Array<String>"* %attr2, i32 %index3
+  ret %"Array<String>"* %access
+}
+
+define void @operator.clean.14(%"Array<Strings>"* %0) {
 entry:
   %list = alloca %"Array<Strings>"*, align 8
   %h = alloca %Heap**, align 8
@@ -39259,7 +40217,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.24907 = alloca i8**, align 8
+  %match.25287 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -39305,7 +40263,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.24907, align 8
+  store i8** null, i8*** %match.25287, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -39330,12 +40288,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.24907, align 8
+  store i8** %ptr27, i8*** %match.25287, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2490728 = load i8**, i8*** %match.24907, align 8
-  store i8** %match.2490728, i8*** %grown, align 8
+  %match.2528728 = load i8**, i8*** %match.25287, align 8
+  store i8** %match.2528728, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -39475,7 +40433,7 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define void @"operator=.14"(%"Array<i8[]>"* %0, %"Array<i8[]>"* %1) {
+define void @"operator=.15"(%"Array<i8[]>"* %0, %"Array<i8[]>"* %1) {
 entry:
   %left = alloca %"Array<i8[]>"*, align 8
   %right = alloca %"Array<i8[]>"*, align 8
@@ -39531,7 +40489,7 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define i8** @"operator[].15"(%"Array<i8[]>"* %0, i32 %1) {
+define i8** @"operator[].16"(%"Array<i8[]>"* %0, i32 %1) {
 entry:
   %list = alloca %"Array<i8[]>"*, align 8
   %index = alloca i32, align 4
@@ -39545,7 +40503,7 @@ entry:
   ret i8** %access
 }
 
-define void @operator.clean.16(%"Array<i8[]>"* %0) {
+define void @operator.clean.17(%"Array<i8[]>"* %0) {
 entry:
   %list = alloca %"Array<i8[]>"*, align 8
   %h = alloca %Heap**, align 8
@@ -39663,7 +40621,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.25711 = alloca %Sqlite*, align 8
+  %match.26091 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -39709,7 +40667,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.25711, align 8
+  store %Sqlite* null, %Sqlite** %match.26091, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -39734,12 +40692,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.25711, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.26091, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2571128 = load %Sqlite*, %Sqlite** %match.25711, align 8
-  store %Sqlite* %match.2571128, %Sqlite** %grown, align 8
+  %match.2609128 = load %Sqlite*, %Sqlite** %match.26091, align 8
+  store %Sqlite* %match.2609128, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -39842,9 +40800,9 @@ then17:                                           ; preds = %end
   %attr19 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr19)
   %attr20 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr20)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr20)
   %attr21 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr21)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr21)
   %attr22 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr22)
   %attr23 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 1
@@ -39875,9 +40833,9 @@ end10:                                            ; preds = %end
   %attr35 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr35)
   %attr36 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr36)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr36)
   %attr37 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr37)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr37)
   %attr38 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr38)
   %attr39 = getelementptr inbounds %Sqlite, %Sqlite* %value, i32 0, i32 1
@@ -39918,9 +40876,9 @@ then:                                             ; preds = %loop
   %attr13 = getelementptr inbounds %Sqlite, %Sqlite* %access, i32 0, i32 6
   call void @operator.clean(%Mutex* %attr13)
   %attr14 = getelementptr inbounds %Sqlite, %Sqlite* %access, i32 0, i32 4
-  call void @operator.clean.19(%"Array<Sqlite>"* %attr14)
+  call void @operator.clean.20(%"Array<Sqlite>"* %attr14)
   %attr15 = getelementptr inbounds %Sqlite, %Sqlite* %access, i32 0, i32 3
-  call void @operator.clean.16(%"Array<i8[]>"* %attr15)
+  call void @operator.clean.17(%"Array<i8[]>"* %attr15)
   %attr16 = getelementptr inbounds %Sqlite, %Sqlite* %access, i32 0, i32 2
   call void @operator.clean.11(%"Array<String>"* %attr16)
   %attr17 = getelementptr inbounds %Sqlite, %Sqlite* %access, i32 0, i32 1
@@ -39932,7 +40890,7 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define void @"operator=.17"(%"Array<Sqlite>"* %0, %"Array<Sqlite>"* %1) {
+define void @"operator=.18"(%"Array<Sqlite>"* %0, %"Array<Sqlite>"* %1) {
 entry:
   %left = alloca %"Array<Sqlite>"*, align 8
   %right = alloca %"Array<Sqlite>"*, align 8
@@ -39991,7 +40949,7 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %Sqlite* @"operator[].18"(%"Array<Sqlite>"* %0, i32 %1) {
+define %Sqlite* @"operator[].19"(%"Array<Sqlite>"* %0, i32 %1) {
 entry:
   %list = alloca %"Array<Sqlite>"*, align 8
   %index = alloca i32, align 4
@@ -40005,7 +40963,7 @@ entry:
   ret %Sqlite* %access
 }
 
-define void @operator.clean.19(%"Array<Sqlite>"* %0) {
+define void @operator.clean.20(%"Array<Sqlite>"* %0) {
 entry:
   %list = alloca %"Array<Sqlite>"*, align 8
   %h = alloca %Heap**, align 8
@@ -40050,30 +41008,30 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -40092,29 +41050,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].20"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.21(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.22(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -40128,8 +41086,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -40140,8 +41098,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)
@@ -40856,14 +41814,17 @@ declare i8* @malloc(i64)
 %"Promise<Sqlite>.fail" = type { %String }
 %"Promise<Sqlite>.ok" = type { %Sqlite }
 %Status.ok = type {}
-%"Promise<Rows>" = type { i32, [4 x i64] }
+%"Promise<Sqlite::Rows>" = type { i32, [4 x i64] }
 %"Array<Strings>" = type { %"Array<String>"*, i32, i32, %"Maybe<&Heap>" }
+%"Promise<Sqlite::Rows>.fail" = type { %String }
+%"Promise<Sqlite::Rows>.ok" = type { %"Array<Strings>" }
+%Postgres = type { i8*, i32 }
+%"Promise<Rows>" = type { i32, [4 x i64] }
 %"Promise<Rows>.fail" = type { %String }
 %"Promise<Rows>.ok" = type { %"Array<Strings>" }
-%Postgres = type { i8*, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %Db = type { i32, %Sqlite, %Postgres, i1 }
 %"Promise<Rows>.pending" = type {}
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
@@ -40877,15 +41838,15 @@ declare i8* @malloc(i64)
 %"Mem<i8[]>.ok" = type { i8** }
 %"Mem<Sqlite>" = type { i32, [1 x i64] }
 %"Mem<Sqlite>.ok" = type { %Sqlite* }
-%"Mem<QueryJoin>" = type { i32, [1 x i64] }
-%"Mem<QueryJoin>.ok" = type { %QueryJoin* }
+%"Mem<Db::QueryJoin>" = type { i32, [1 x i64] }
+%"Mem<Db::QueryJoin>.ok" = type { %QueryJoin* }
 %"Mem<HeapChunk>.err" = type {}
 %"Mem<char>.err" = type {}
 %"Mem<String>.err" = type {}
 %"Mem<Strings>.err" = type {}
 %"Mem<i8[]>.err" = type {}
 %"Mem<Sqlite>.err" = type {}
-%"Mem<QueryJoin>.err" = type {}
+%"Mem<Db::QueryJoin>.err" = type {}
 
 @ura.argc = global i32 0
 @ura.argv = global i8** null
@@ -41548,7 +42509,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -41594,7 +42555,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -41619,12 +42580,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -41702,6 +42663,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -41713,17 +42675,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -43494,7 +44481,7 @@ end:                                              ; preds = %loop
   ret %Status %attr24
 }
 
-define %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %stmt = alloca i8*, align 8
@@ -43503,7 +44490,7 @@ entry:
   %code = alloca i32, align 4
   %done = alloca i1, align 1
   %rowOk = alloca i1, align 1
-  %attr = alloca %"Promise<Rows>", align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %row = alloca %"Array<String>", align 8
   %cols = alloca i32, align 4
@@ -43515,7 +44502,7 @@ entry:
   %cell = alloca %String, align 8
   %copy31 = alloca %String, align 8
   %copy33 = alloca %"Array<String>", align 8
-  %attr35 = alloca %"Promise<Rows>", align 8
+  %attr35 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy38 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store i8* %1, i8** %stmt, align 8
@@ -43550,11 +44537,11 @@ end3:                                             ; preds = %then
   br i1 %6, label %then9, label %end7
 
 then9:                                            ; preds = %end3
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr, align 8
-  %attr10 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr10 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
   store i32 2, i32* %attr10, align 4
-  %attr11 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 1
-  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Rows>.fail"*
+  %attr11 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Sqlite::Rows>.fail"*
   %self12 = load %Sqlite*, %Sqlite** %self, align 8
   %8 = call i8* @"operator$"(%String* %sql)
   %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.41, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.42, i32 0, i32 0))
@@ -43566,14 +44553,14 @@ then9:                                            ; preds = %end3
   call void @"operator="(%String* %copy, i8* %12)
   %copy13 = load %String, %String* %copy, align 8
   %14 = call %String @Sqlite.err(%Sqlite* %self12, %String %copy13)
-  %attr14 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %7, i32 0, i32 0
+  %attr14 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %7, i32 0, i32 0
   store %String %14, %String* %attr14, align 8
-  %attr15 = load %"Promise<Rows>", %"Promise<Rows>"* %attr, align 8
+  %attr15 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
   call void @free(i8* %12)
   call void @operator.clean.15(%"Array<Strings>"* %rows)
   %15 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %15)
-  ret %"Promise<Rows>" %attr15
+  ret %"Promise<Sqlite::Rows>" %attr15
 
 end7:                                             ; preds = %end3
   store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
@@ -43634,21 +44621,21 @@ end19:                                            ; preds = %loop18
   br label %loop
 
 end:                                              ; preds = %then5, %loop
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr35, align 8
-  %attr36 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr35, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 0
   store i32 1, i32* %attr36, align 4
-  %attr37 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 1
-  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Rows>.ok"*
+  %attr37 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 1
+  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy38, align 8
   call void @"operator=.13"(%"Array<Strings>"* %copy38, %"Array<Strings>"* %rows)
   %copy39 = load %"Array<Strings>", %"Array<Strings>"* %copy38, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %25, i32 0, i32 0
   store %"Array<Strings>" %copy39, %"Array<Strings>"* %attr40, align 8
-  %attr41 = load %"Promise<Rows>", %"Promise<Rows>"* %attr35, align 8
+  %attr41 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, align 8
   call void @operator.clean.15(%"Array<Strings>"* %rows)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr41
+  ret %"Promise<Sqlite::Rows>" %attr41
 }
 
 define %Status @Sqlite.exec(%Sqlite* %0, %String %1) {
@@ -43797,7 +44784,38 @@ end15:                                            ; preds = %end
   ret %Status %attr47
 }
 
-define %"Promise<Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
+define %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %0, i8* %1, %String %2) {
+entry:
+  %self = alloca %Sqlite*, align 8
+  %stmt = alloca i8*, align 8
+  %why = alloca %String, align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy = alloca %String, align 8
+  store %Sqlite* %0, %Sqlite** %self, align 8
+  store i8* %1, i8** %stmt, align 8
+  store %String %2, %String* %why, align 8
+  %self1 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt2 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self1, i8* %stmt2)
+  %self3 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self3)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr4 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
+  store i32 2, i32* %attr4, align 4
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %3 = bitcast [4 x i64]* %attr5 to %"Promise<Sqlite::Rows>.fail"*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %why)
+  %copy6 = load %String, %String* %copy, align 8
+  %attr7 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %3, i32 0, i32 0
+  store %String %copy6, %String* %attr7, align 8
+  %attr8 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
+  %4 = bitcast %String* %why to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %4)
+  ret %"Promise<Sqlite::Rows>" %attr8
+}
+
+define %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -43814,46 +44832,44 @@ entry:
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy3, align 8
   call void @"operator=.10"(%"Array<String>"* %copy3, %"Array<String>"* %empty)
   %copy4 = load %"Array<String>", %"Array<String>"* %copy3, align 8
-  %2 = call %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
+  %2 = call %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
   call void @operator.clean.12(%"Array<String>"* %empty)
   %3 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %3)
-  ret %"Promise<Rows>" %2
+  ret %"Promise<Sqlite::Rows>" %2
 }
 
-define %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
   %args = alloca %"Array<String>", align 8
   %empty = alloca i1, align 1
-  %attr4 = alloca %"Promise<Rows>", align 8
+  %attr4 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %stmt = alloca i8*, align 8
   %copy12 = alloca %String, align 8
   %why = alloca %String, align 8
   %copy18 = alloca %String, align 8
-  %attr21 = alloca %"Promise<Rows>", align 8
+  %attr21 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy24 = alloca %String, align 8
   %bindArgs.value = alloca %Status, align 8
   %e = alloca %String*, align 8
-  %attr39 = alloca %"Promise<Rows>", align 8
+  %attr39 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy43 = alloca %String, align 8
-  %attr57 = alloca %"Promise<Rows>", align 8
+  %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11501 = alloca %"Array<Strings>", align 8
+  %match.11551 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
-  %readRows.value = alloca %"Promise<Rows>", align 8
+  %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
-  %attr91 = alloca %"Promise<Rows>", align 8
-  %copy95 = alloca %String, align 8
-  %attr114 = alloca %"Promise<Rows>", align 8
-  %copy117 = alloca %String, align 8
+  %copy91 = alloca %String, align 8
+  %copy107 = alloca %String, align 8
   %got = alloca %"Array<Strings>"*, align 8
-  %copy135 = alloca %"Array<Strings>", align 8
-  %attr151 = alloca %"Promise<Rows>", align 8
-  %copy154 = alloca %"Array<Strings>", align 8
+  %copy123 = alloca %"Array<Strings>", align 8
+  %attr139 = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy142 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store %String %1, %String* %sql, align 8
   store %"Array<String>" %2, %"Array<String>"* %args, align 8
@@ -43866,21 +44882,21 @@ entry:
   br i1 %empty3, label %then, label %end
 
 then:                                             ; preds = %entry
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr4, align 8
-  %attr5 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr4, align 8
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 0
   store i32 2, i32* %attr5, align 4
-  %attr6 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 1
-  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Rows>.fail"*
+  %attr6 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 1
+  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.47, i32 0, i32 0))
   %copy7 = load %String, %String* %copy, align 8
-  %attr8 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %4, i32 0, i32 0
+  %attr8 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %4, i32 0, i32 0
   store %String %copy7, %String* %attr8, align 8
-  %attr9 = load %"Promise<Rows>", %"Promise<Rows>"* %attr4, align 8
+  %attr9 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, align 8
   call void @operator.clean.12(%"Array<String>"* %args)
   %5 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %5)
-  ret %"Promise<Rows>" %attr9
+  ret %"Promise<Sqlite::Rows>" %attr9
 
 end:                                              ; preds = %entry
   %self10 = load %Sqlite*, %Sqlite** %self, align 8
@@ -43911,23 +44927,23 @@ then16:                                           ; preds = %end
   call void @free(i8* %12)
   %self20 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self20)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr21, align 8
-  %attr22 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr21, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 0
   store i32 2, i32* %attr22, align 4
-  %attr23 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Rows>.fail"*
+  %attr23 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 1
+  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy24, align 8
   call void @"operator=.1"(%String* %copy24, %String* %why)
   %copy25 = load %String, %String* %copy24, align 8
-  %attr26 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %15, i32 0, i32 0
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %15, i32 0, i32 0
   store %String %copy25, %String* %attr26, align 8
-  %attr27 = load %"Promise<Rows>", %"Promise<Rows>"* %attr21, align 8
+  %attr27 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, align 8
   %16 = bitcast %String* %why to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %16)
   call void @operator.clean.12(%"Array<String>"* %args)
   %17 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %17)
-  ret %"Promise<Rows>" %attr27
+  ret %"Promise<Sqlite::Rows>" %attr27
 
 end14:                                            ; preds = %end
   %self28 = load %Sqlite*, %Sqlite** %self, align 8
@@ -43951,18 +44967,18 @@ then33:                                           ; preds = %end14
   call void @Sqlite.doneStmt(%Sqlite* %self36, i8* %stmt37)
   %self38 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self38)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr39, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr39, align 8
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 0
   store i32 2, i32* %attr40, align 4
-  %attr41 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Rows>.fail"*
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 1
+  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.fail"*
   %e42 = load %String*, %String** %e, align 8
   store %String zeroinitializer, %String* %copy43, align 8
   call void @"operator=.1"(%String* %copy43, %String* %e42)
   %copy44 = load %String, %String* %copy43, align 8
-  %attr45 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %21, i32 0, i32 0
   store %String %copy44, %String* %attr45, align 8
-  %attr46 = load %"Promise<Rows>", %"Promise<Rows>"* %attr39, align 8
+  %attr46 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, align 8
   %attr47 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr48 = load i32, i32* %attr47, align 4
   %22 = icmp eq i32 %attr48, 2
@@ -43984,7 +45000,7 @@ end49:                                            ; preds = %then50, %then33
   call void @operator.clean.12(%"Array<String>"* %args)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr46
+  ret %"Promise<Sqlite::Rows>" %attr46
 
 then53:                                           ; preds = %elif
   %self54 = load %Sqlite*, %Sqlite** %self, align 8
@@ -43992,17 +45008,17 @@ then53:                                           ; preds = %elif
   call void @Sqlite.doneStmt(%Sqlite* %self54, i8* %stmt55)
   %self56 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self56)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr57, align 8
-  %attr58 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr57, align 8
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 0
   store i32 2, i32* %attr58, align 4
-  %attr59 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 1
-  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Rows>.fail"*
+  %attr59 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy60, align 8
   call void @"operator="(%String* %copy60, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.50, i32 0, i32 0))
   %copy61 = load %String, %String* %copy60, align 8
-  %attr62 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %attr62 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %27, i32 0, i32 0
   store %String %copy61, %String* %attr62, align 8
-  %attr63 = load %"Promise<Rows>", %"Promise<Rows>"* %attr57, align 8
+  %attr63 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, align 8
   %attr64 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr65 = load i32, i32* %attr64, align 4
   %28 = icmp eq i32 %attr65, 2
@@ -44020,7 +45036,7 @@ end66:                                            ; preds = %then67, %then53
   call void @operator.clean.12(%"Array<String>"* %args)
   %31 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %31)
-  ret %"Promise<Rows>" %attr63
+  ret %"Promise<Sqlite::Rows>" %attr63
 
 end32:                                            ; preds = %elif
   %attr70 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
@@ -44037,193 +45053,173 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11501, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11551, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
   call void @"operator=.1"(%String* %copy78, %String* %sql)
   %copy79 = load %String, %String* %copy78, align 8
-  %35 = call %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %readRows.value, align 8
-  store %"Promise<Rows>" %35, %"Promise<Rows>"* %readRows.value, align 8
-  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
+  %35 = call %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  store %"Promise<Sqlite::Rows>" %35, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  %attr80 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr81 = load i32, i32* %attr80, align 4
   %36 = icmp eq i32 %attr81, 2
   br i1 %36, label %then83, label %elif84
 
 then83:                                           ; preds = %end72
-  %attr85 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Rows>.fail"*
+  %attr85 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Sqlite::Rows>.fail"*
   store %String* null, %String** %e86, align 8
-  %attr87 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %37, i32 0, i32 0
+  %attr87 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %37, i32 0, i32 0
   store %String* %attr87, %String** %e86, align 8
   %self88 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt89 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self88, i8* %stmt89)
-  %self90 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self90)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr91, align 8
-  %attr92 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 0
-  store i32 2, i32* %attr92, align 4
-  %attr93 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr93 to %"Promise<Rows>.fail"*
-  %e94 = load %String*, %String** %e86, align 8
-  store %String zeroinitializer, %String* %copy95, align 8
-  call void @"operator=.1"(%String* %copy95, %String* %e94)
-  %copy96 = load %String, %String* %copy95, align 8
-  %attr97 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  store %String %copy96, %String* %attr97, align 8
-  %attr98 = load %"Promise<Rows>", %"Promise<Rows>"* %attr91, align 8
-  %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr100 = load i32, i32* %attr99, align 4
-  %39 = icmp eq i32 %attr100, 1
-  br i1 %39, label %then102, label %elif103
+  %e90 = load %String*, %String** %e86, align 8
+  store %String zeroinitializer, %String* %copy91, align 8
+  call void @"operator=.1"(%String* %copy91, %String* %e90)
+  %copy92 = load %String, %String* %copy91, align 8
+  %38 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self88, i8* %stmt89, %String %copy92)
+  %attr93 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr94 = load i32, i32* %attr93, align 4
+  %39 = icmp eq i32 %attr94, 1
+  br i1 %39, label %then96, label %elif97
 
 elif84:                                           ; preds = %end72
   %40 = icmp eq i32 %attr81, 0
-  br i1 %40, label %then109, label %elif110
+  br i1 %40, label %then103, label %elif104
 
-then102:                                          ; preds = %then83
-  %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %41 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.ok"*
-  %attr105 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %41, i32 0, i32 0
-  call void @operator.clean.15(%"Array<Strings>"* %attr105)
-  br label %end101
+then96:                                           ; preds = %then83
+  %attr98 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %41 = bitcast [4 x i64]* %attr98 to %"Promise<Sqlite::Rows>.ok"*
+  %attr99 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %41, i32 0, i32 0
+  call void @operator.clean.15(%"Array<Strings>"* %attr99)
+  br label %end95
 
-elif103:                                          ; preds = %then83
-  %42 = icmp eq i32 %attr100, 2
-  br i1 %42, label %then106, label %end101
+elif97:                                           ; preds = %then83
+  %42 = icmp eq i32 %attr94, 2
+  br i1 %42, label %then100, label %end95
 
-then106:                                          ; preds = %elif103
-  %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %43 = bitcast [4 x i64]* %attr107 to %"Promise<Rows>.fail"*
-  %attr108 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
-  %44 = bitcast %String* %attr108 to %"Array<char>"*
+then100:                                          ; preds = %elif97
+  %attr101 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %43 = bitcast [4 x i64]* %attr101 to %"Promise<Sqlite::Rows>.fail"*
+  %attr102 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %43, i32 0, i32 0
+  %44 = bitcast %String* %attr102 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %44)
-  br label %end101
+  br label %end95
 
-end101:                                           ; preds = %then106, %elif103, %then102
+end95:                                            ; preds = %then100, %elif97, %then96
   call void @operator.clean.12(%"Array<String>"* %args)
   %45 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %45)
-  ret %"Promise<Rows>" %attr98
+  ret %"Promise<Sqlite::Rows>" %38
 
-then109:                                          ; preds = %elif84
-  %self111 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt112 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self111, i8* %stmt112)
-  %self113 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self113)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr114, align 8
-  %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 0
-  store i32 2, i32* %attr115, align 4
-  %attr116 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 1
-  %46 = bitcast [4 x i64]* %attr116 to %"Promise<Rows>.fail"*
-  store %String zeroinitializer, %String* %copy117, align 8
-  call void @"operator="(%String* %copy117, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.51, i32 0, i32 0))
-  %copy118 = load %String, %String* %copy117, align 8
-  %attr119 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %46, i32 0, i32 0
-  store %String %copy118, %String* %attr119, align 8
-  %attr120 = load %"Promise<Rows>", %"Promise<Rows>"* %attr114, align 8
-  %attr121 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr122 = load i32, i32* %attr121, align 4
-  %47 = icmp eq i32 %attr122, 1
-  br i1 %47, label %then124, label %elif125
+then103:                                          ; preds = %elif84
+  %self105 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt106 = load i8*, i8** %stmt, align 8
+  store %String zeroinitializer, %String* %copy107, align 8
+  call void @"operator="(%String* %copy107, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.51, i32 0, i32 0))
+  %copy108 = load %String, %String* %copy107, align 8
+  %46 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self105, i8* %stmt106, %String %copy108)
+  %attr109 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr110 = load i32, i32* %attr109, align 4
+  %47 = icmp eq i32 %attr110, 1
+  br i1 %47, label %then112, label %elif113
 
-elif110:                                          ; preds = %elif84
+elif104:                                          ; preds = %elif84
   %48 = icmp eq i32 %attr81, 1
-  br i1 %48, label %then131, label %end82
+  br i1 %48, label %then119, label %end82
 
-then124:                                          ; preds = %then109
-  %attr126 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %49 = bitcast [4 x i64]* %attr126 to %"Promise<Rows>.ok"*
-  %attr127 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %49, i32 0, i32 0
-  call void @operator.clean.15(%"Array<Strings>"* %attr127)
-  br label %end123
+then112:                                          ; preds = %then103
+  %attr114 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %49 = bitcast [4 x i64]* %attr114 to %"Promise<Sqlite::Rows>.ok"*
+  %attr115 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %49, i32 0, i32 0
+  call void @operator.clean.15(%"Array<Strings>"* %attr115)
+  br label %end111
 
-elif125:                                          ; preds = %then109
-  %50 = icmp eq i32 %attr122, 2
-  br i1 %50, label %then128, label %end123
+elif113:                                          ; preds = %then103
+  %50 = icmp eq i32 %attr110, 2
+  br i1 %50, label %then116, label %end111
 
-then128:                                          ; preds = %elif125
-  %attr129 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr129 to %"Promise<Rows>.fail"*
-  %attr130 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %51, i32 0, i32 0
-  %52 = bitcast %String* %attr130 to %"Array<char>"*
+then116:                                          ; preds = %elif113
+  %attr117 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %51 = bitcast [4 x i64]* %attr117 to %"Promise<Sqlite::Rows>.fail"*
+  %attr118 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %51, i32 0, i32 0
+  %52 = bitcast %String* %attr118 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %52)
-  br label %end123
+  br label %end111
 
-end123:                                           ; preds = %then128, %elif125, %then124
+end111:                                           ; preds = %then116, %elif113, %then112
   call void @operator.clean.12(%"Array<String>"* %args)
   %53 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %53)
-  ret %"Promise<Rows>" %attr120
+  ret %"Promise<Sqlite::Rows>" %46
 
-then131:                                          ; preds = %elif110
-  %attr132 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %54 = bitcast [4 x i64]* %attr132 to %"Promise<Rows>.ok"*
+then119:                                          ; preds = %elif104
+  %attr120 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %54 = bitcast [4 x i64]* %attr120 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %got, align 8
-  %attr133 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %54, i32 0, i32 0
-  store %"Array<Strings>"* %attr133, %"Array<Strings>"** %got, align 8
-  %got134 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy135, align 8
-  call void @"operator=.13"(%"Array<Strings>"* %copy135, %"Array<Strings>"* %got134)
-  %copy136 = load %"Array<Strings>", %"Array<Strings>"* %copy135, align 8
-  store %"Array<Strings>" %copy136, %"Array<Strings>"* %match.11501, align 8
+  %attr121 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %54, i32 0, i32 0
+  store %"Array<Strings>"* %attr121, %"Array<Strings>"** %got, align 8
+  %got122 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
+  call void @"operator=.13"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
+  %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11551, align 8
   br label %end82
 
-end82:                                            ; preds = %then131, %elif110
-  %match.11501137 = load %"Array<Strings>", %"Array<Strings>"* %match.11501, align 8
-  store %"Array<Strings>" %match.11501137, %"Array<Strings>"* %rows, align 8
-  %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr139 = load i32, i32* %attr138, align 4
-  %55 = icmp eq i32 %attr139, 1
-  br i1 %55, label %then141, label %elif142
+end82:                                            ; preds = %then119, %elif104
+  %match.11551125 = load %"Array<Strings>", %"Array<Strings>"* %match.11551, align 8
+  store %"Array<Strings>" %match.11551125, %"Array<Strings>"* %rows, align 8
+  %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr127 = load i32, i32* %attr126, align 4
+  %55 = icmp eq i32 %attr127, 1
+  br i1 %55, label %then129, label %elif130
 
-then141:                                          ; preds = %end82
-  %attr143 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %56 = bitcast [4 x i64]* %attr143 to %"Promise<Rows>.ok"*
-  %attr144 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
-  call void @operator.clean.15(%"Array<Strings>"* %attr144)
-  br label %end140
+then129:                                          ; preds = %end82
+  %attr131 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %56 = bitcast [4 x i64]* %attr131 to %"Promise<Sqlite::Rows>.ok"*
+  %attr132 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %56, i32 0, i32 0
+  call void @operator.clean.15(%"Array<Strings>"* %attr132)
+  br label %end128
 
-elif142:                                          ; preds = %end82
-  %57 = icmp eq i32 %attr139, 2
-  br i1 %57, label %then145, label %end140
+elif130:                                          ; preds = %end82
+  %57 = icmp eq i32 %attr127, 2
+  br i1 %57, label %then133, label %end128
 
-then145:                                          ; preds = %elif142
-  %attr146 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %58 = bitcast [4 x i64]* %attr146 to %"Promise<Rows>.fail"*
-  %attr147 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %58, i32 0, i32 0
-  %59 = bitcast %String* %attr147 to %"Array<char>"*
+then133:                                          ; preds = %elif130
+  %attr134 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %58 = bitcast [4 x i64]* %attr134 to %"Promise<Sqlite::Rows>.fail"*
+  %attr135 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %58, i32 0, i32 0
+  %59 = bitcast %String* %attr135 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %59)
-  br label %end140
+  br label %end128
 
-end140:                                           ; preds = %then145, %elif142, %then141
-  %self148 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt149 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self148, i8* %stmt149)
-  %self150 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self150)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr151, align 8
-  %attr152 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 0
-  store i32 1, i32* %attr152, align 4
-  %attr153 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 1
-  %60 = bitcast [4 x i64]* %attr153 to %"Promise<Rows>.ok"*
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy154, align 8
-  call void @"operator=.13"(%"Array<Strings>"* %copy154, %"Array<Strings>"* %rows)
-  %copy155 = load %"Array<Strings>", %"Array<Strings>"* %copy154, align 8
-  %attr156 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %60, i32 0, i32 0
-  store %"Array<Strings>" %copy155, %"Array<Strings>"* %attr156, align 8
-  %attr157 = load %"Promise<Rows>", %"Promise<Rows>"* %attr151, align 8
+end128:                                           ; preds = %then133, %elif130, %then129
+  %self136 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt137 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self136, i8* %stmt137)
+  %self138 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self138)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr139, align 8
+  %attr140 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 0
+  store i32 1, i32* %attr140, align 4
+  %attr141 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 1
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy142, align 8
+  call void @"operator=.13"(%"Array<Strings>"* %copy142, %"Array<Strings>"* %rows)
+  %copy143 = load %"Array<Strings>", %"Array<Strings>"* %copy142, align 8
+  %attr144 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %60, i32 0, i32 0
+  store %"Array<Strings>" %copy143, %"Array<Strings>"* %attr144, align 8
+  %attr145 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, align 8
   call void @operator.clean.15(%"Array<Strings>"* %rows)
   call void @operator.clean.12(%"Array<String>"* %args)
   %61 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %61)
-  ret %"Promise<Rows>" %attr157
+  ret %"Promise<Sqlite::Rows>" %attr145
 }
 
-define %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -44255,11 +45251,11 @@ then:                                             ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy6, align 8
   call void @"operator=.10"(%"Array<String>"* %copy6, %"Array<String>"* %args)
   %copy7 = load %"Array<String>", %"Array<String>"* %copy6, align 8
-  %7 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
+  %7 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
   call void @operator.clean.12(%"Array<String>"* %args)
   %8 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %8)
-  ret %"Promise<Rows>" %7
+  ret %"Promise<Sqlite::Rows>" %7
 
 end:                                              ; preds = %entry
   %self8 = load %Sqlite*, %Sqlite** %self, align 8
@@ -44269,11 +45265,11 @@ end:                                              ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy11, align 8
   call void @"operator=.10"(%"Array<String>"* %copy11, %"Array<String>"* %args)
   %copy12 = load %"Array<String>", %"Array<String>"* %copy11, align 8
-  %9 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
+  %9 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
   call void @operator.clean.12(%"Array<String>"* %args)
   %10 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %10)
-  ret %"Promise<Rows>" %9
+  ret %"Promise<Sqlite::Rows>" %9
 }
 
 define void @"operator=.4"(%Sqlite* %0, %Sqlite* %1) {
@@ -45035,54 +46031,6 @@ entry:
   ret void
 }
 
-define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -45166,7 +46114,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -45185,7 +46133,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].23"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].23"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.7"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -45489,130 +46437,6 @@ entry:
   ret %String %sql5
 }
 
-define void @"operator=.8"(%Query* %0, %Query* %1) {
-entry:
-  %left = alloca %Query*, align 8
-  %right = alloca %Query*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %"Array<QueryJoin>", align 8
-  %copy27 = alloca %"Array<String>", align 8
-  %copy35 = alloca %String, align 8
-  %copy43 = alloca %String, align 8
-  %copy51 = alloca %String, align 8
-  %copy59 = alloca %String, align 8
-  %copy67 = alloca %String, align 8
-  store %Query* %0, %Query** %left, align 8
-  store %Query* %1, %Query** %right, align 8
-  %left1 = load %Query*, %Query** %left, align 8
-  %attr = getelementptr inbounds %Query, %Query* %left1, i32 0, i32 0
-  %right2 = load %Query*, %Query** %right, align 8
-  %attr3 = getelementptr inbounds %Query, %Query* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %Query*, %Query** %left, align 8
-  %attr6 = getelementptr inbounds %Query, %Query* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %Query*, %Query** %left, align 8
-  %attr8 = getelementptr inbounds %Query, %Query* %left7, i32 0, i32 1
-  %right9 = load %Query*, %Query** %right, align 8
-  %attr10 = getelementptr inbounds %Query, %Query* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %Query*, %Query** %left, align 8
-  %attr14 = getelementptr inbounds %Query, %Query* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %Query*, %Query** %left, align 8
-  %attr16 = getelementptr inbounds %Query, %Query* %left15, i32 0, i32 2
-  %right17 = load %Query*, %Query** %right, align 8
-  %attr18 = getelementptr inbounds %Query, %Query* %right17, i32 0, i32 2
-  store %"Array<QueryJoin>" zeroinitializer, %"Array<QueryJoin>"* %copy19, align 8
-  call void @"operator=.22"(%"Array<QueryJoin>"* %copy19, %"Array<QueryJoin>"* %attr18)
-  %copy20 = load %"Array<QueryJoin>", %"Array<QueryJoin>"* %copy19, align 8
-  %left21 = load %Query*, %Query** %left, align 8
-  %attr22 = getelementptr inbounds %Query, %Query* %left21, i32 0, i32 2
-  call void @operator.clean.24(%"Array<QueryJoin>"* %attr22)
-  store %"Array<QueryJoin>" %copy20, %"Array<QueryJoin>"* %attr16, align 8
-  %left23 = load %Query*, %Query** %left, align 8
-  %attr24 = getelementptr inbounds %Query, %Query* %left23, i32 0, i32 3
-  %right25 = load %Query*, %Query** %right, align 8
-  %attr26 = getelementptr inbounds %Query, %Query* %right25, i32 0, i32 3
-  store %"Array<String>" zeroinitializer, %"Array<String>"* %copy27, align 8
-  call void @"operator=.10"(%"Array<String>"* %copy27, %"Array<String>"* %attr26)
-  %copy28 = load %"Array<String>", %"Array<String>"* %copy27, align 8
-  %left29 = load %Query*, %Query** %left, align 8
-  %attr30 = getelementptr inbounds %Query, %Query* %left29, i32 0, i32 3
-  call void @operator.clean.12(%"Array<String>"* %attr30)
-  store %"Array<String>" %copy28, %"Array<String>"* %attr24, align 8
-  %left31 = load %Query*, %Query** %left, align 8
-  %attr32 = getelementptr inbounds %Query, %Query* %left31, i32 0, i32 4
-  %right33 = load %Query*, %Query** %right, align 8
-  %attr34 = getelementptr inbounds %Query, %Query* %right33, i32 0, i32 4
-  store %String zeroinitializer, %String* %copy35, align 8
-  call void @"operator=.1"(%String* %copy35, %String* %attr34)
-  %copy36 = load %String, %String* %copy35, align 8
-  %left37 = load %Query*, %Query** %left, align 8
-  %attr38 = getelementptr inbounds %Query, %Query* %left37, i32 0, i32 4
-  %4 = bitcast %String* %attr38 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %4)
-  store %String %copy36, %String* %attr32, align 8
-  %left39 = load %Query*, %Query** %left, align 8
-  %attr40 = getelementptr inbounds %Query, %Query* %left39, i32 0, i32 5
-  %right41 = load %Query*, %Query** %right, align 8
-  %attr42 = getelementptr inbounds %Query, %Query* %right41, i32 0, i32 5
-  store %String zeroinitializer, %String* %copy43, align 8
-  call void @"operator=.1"(%String* %copy43, %String* %attr42)
-  %copy44 = load %String, %String* %copy43, align 8
-  %left45 = load %Query*, %Query** %left, align 8
-  %attr46 = getelementptr inbounds %Query, %Query* %left45, i32 0, i32 5
-  %5 = bitcast %String* %attr46 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %5)
-  store %String %copy44, %String* %attr40, align 8
-  %left47 = load %Query*, %Query** %left, align 8
-  %attr48 = getelementptr inbounds %Query, %Query* %left47, i32 0, i32 6
-  %right49 = load %Query*, %Query** %right, align 8
-  %attr50 = getelementptr inbounds %Query, %Query* %right49, i32 0, i32 6
-  store %String zeroinitializer, %String* %copy51, align 8
-  call void @"operator=.1"(%String* %copy51, %String* %attr50)
-  %copy52 = load %String, %String* %copy51, align 8
-  %left53 = load %Query*, %Query** %left, align 8
-  %attr54 = getelementptr inbounds %Query, %Query* %left53, i32 0, i32 6
-  %6 = bitcast %String* %attr54 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %6)
-  store %String %copy52, %String* %attr48, align 8
-  %left55 = load %Query*, %Query** %left, align 8
-  %attr56 = getelementptr inbounds %Query, %Query* %left55, i32 0, i32 7
-  %right57 = load %Query*, %Query** %right, align 8
-  %attr58 = getelementptr inbounds %Query, %Query* %right57, i32 0, i32 7
-  store %String zeroinitializer, %String* %copy59, align 8
-  call void @"operator=.1"(%String* %copy59, %String* %attr58)
-  %copy60 = load %String, %String* %copy59, align 8
-  %left61 = load %Query*, %Query** %left, align 8
-  %attr62 = getelementptr inbounds %Query, %Query* %left61, i32 0, i32 7
-  %7 = bitcast %String* %attr62 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %7)
-  store %String %copy60, %String* %attr56, align 8
-  %left63 = load %Query*, %Query** %left, align 8
-  %attr64 = getelementptr inbounds %Query, %Query* %left63, i32 0, i32 8
-  %right65 = load %Query*, %Query** %right, align 8
-  %attr66 = getelementptr inbounds %Query, %Query* %right65, i32 0, i32 8
-  store %String zeroinitializer, %String* %copy67, align 8
-  call void @"operator=.1"(%String* %copy67, %String* %attr66)
-  %copy68 = load %String, %String* %copy67, align 8
-  %left69 = load %Query*, %Query** %left, align 8
-  %attr70 = getelementptr inbounds %Query, %Query* %left69, i32 0, i32 8
-  %8 = bitcast %String* %attr70 to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %8)
-  store %String %copy68, %String* %attr64, align 8
-  ret void
-}
-
 define %Db @Db.new(i32 %0) {
 entry:
   %kind = alloca i32, align 4
@@ -45666,7 +46490,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14545 = alloca %Sqlite, align 8
+  %match.14487 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -45727,7 +46551,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14545, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.14487, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -45871,11 +46695,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14545, align 8
+  store %Sqlite %copy85, %Sqlite* %match.14487, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1454586 = load %Sqlite, %Sqlite* %match.14545, align 8
+  %match.1448786 = load %Sqlite, %Sqlite* %match.14487, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -45892,7 +46716,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.12(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1454586, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1448786, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -46261,6 +47085,83 @@ entry:
   ret %Status %1
 }
 
+define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
+entry:
+  %self = alloca %Db*, align 8
+  %src = alloca %"Array<Strings>", align 8
+  %out = alloca %"Array<Strings>", align 8
+  %new.value = alloca %Range, align 8
+  %i.index = alloca i32, align 4
+  %i = alloca i32, align 4
+  %row = alloca %"Array<String>", align 8
+  %new.value5 = alloca %Range, align 8
+  %j.index = alloca i32, align 4
+  %j = alloca i32, align 4
+  %copy = alloca %String, align 8
+  %copy12 = alloca %"Array<String>", align 8
+  store %Db* %0, %Db** %self, align 8
+  store %"Array<Strings>" %1, %"Array<Strings>"* %src, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %out, align 8
+  %attr = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %src, i32 0, i32 1
+  %attr1 = load i32, i32* %attr, align 4
+  %2 = call %Range @Range.new(i32 0, i32 %attr1)
+  store %Range zeroinitializer, %Range* %new.value, align 4
+  store %Range %2, %Range* %new.value, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end7, %entry
+  %3 = call i1 @operator.in(%Range* %new.value, i32* %i.index, i32* %i)
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %loop
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
+  %i2 = load i32, i32* %i, align 4
+  %4 = call %"Array<String>"* @"operator[].14"(%"Array<Strings>"* %src, i32 %i2)
+  %5 = load %"Array<String>", %"Array<String>"* %4, align 8
+  %attr3 = getelementptr inbounds %"Array<String>", %"Array<String>"* %4, i32 0, i32 1
+  %attr4 = load i32, i32* %attr3, align 4
+  %6 = call %Range @Range.new(i32 0, i32 %attr4)
+  store %Range zeroinitializer, %Range* %new.value5, align 4
+  store %Range %6, %Range* %new.value5, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j, align 4
+  br label %loop6
+
+loop6:                                            ; preds = %then8, %then
+  %7 = call i1 @operator.in(%Range* %new.value5, i32* %j.index, i32* %j)
+  br i1 %7, label %then8, label %end7
+
+then8:                                            ; preds = %loop6
+  %i9 = load i32, i32* %i, align 4
+  %8 = call %"Array<String>"* @"operator[].14"(%"Array<Strings>"* %src, i32 %i9)
+  %9 = load %"Array<String>", %"Array<String>"* %8, align 8
+  %j10 = load i32, i32* %j, align 4
+  %10 = call %String* @"operator[].11"(%"Array<String>"* %8, i32 %j10)
+  %11 = load %String, %String* %10, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %10)
+  %copy11 = load %String, %String* %copy, align 8
+  call void @"Array<String>.push"(%"Array<String>"* %row, %String %copy11)
+  br label %loop6
+
+end7:                                             ; preds = %loop6
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %copy12, align 8
+  call void @"operator=.10"(%"Array<String>"* %copy12, %"Array<String>"* %row)
+  %copy13 = load %"Array<String>", %"Array<String>"* %copy12, align 8
+  call void @"Array<Strings>.push"(%"Array<Strings>"* %out, %"Array<String>" %copy13)
+  call void @operator.clean.12(%"Array<String>"* %row)
+  br label %loop
+
+end:                                              ; preds = %loop
+  %out14 = load %"Array<Strings>", %"Array<Strings>"* %out, align 8
+  call void @operator.clean.15(%"Array<Strings>"* %src)
+  ret %"Array<Strings>" %out14
+}
+
 define %Status @Db.exec(%Db* %0, %String %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -46330,7 +47231,18 @@ entry:
   %attr3 = alloca %"Promise<Rows>", align 8
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
+  %got = alloca %"Array<Strings>", align 8
+  %match.15382 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
+  %query.value = alloca %"Promise<Sqlite::Rows>", align 8
+  %e = alloca %String*, align 8
+  %attr28 = alloca %"Promise<Rows>", align 8
+  %copy32 = alloca %String, align 8
+  %attr48 = alloca %"Promise<Rows>", align 8
+  %rows = alloca %"Array<Strings>"*, align 8
+  %copy66 = alloca %"Array<Strings>", align 8
+  %attr79 = alloca %"Promise<Rows>", align 8
+  %copy83 = alloca %"Array<Strings>", align 8
   store %Db* %0, %Db** %self, align 8
   store %String %1, %String* %sql, align 8
   %self1 = load %Db*, %Db** %self, align 8
@@ -46374,15 +47286,169 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15382, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
   call void @"operator=.1"(%String* %copy20, %String* %sql)
   %copy21 = load %String, %String* %copy20, align 8
-  %8 = call %"Promise<Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
-  %9 = bitcast %String* %sql to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %9)
-  ret %"Promise<Rows>" %8
+  %8 = call %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  store %"Promise<Sqlite::Rows>" %8, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr23 = load i32, i32* %attr22, align 4
+  %9 = icmp eq i32 %attr23, 2
+  br i1 %9, label %then25, label %elif
+
+then25:                                           ; preds = %end9
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %10 = bitcast [4 x i64]* %attr26 to %"Promise<Sqlite::Rows>.fail"*
+  store %String* null, %String** %e, align 8
+  %attr27 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %10, i32 0, i32 0
+  store %String* %attr27, %String** %e, align 8
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr28, align 8
+  %attr29 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 0
+  store i32 2, i32* %attr29, align 4
+  %attr30 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 1
+  %11 = bitcast [4 x i64]* %attr30 to %"Promise<Rows>.fail"*
+  %e31 = load %String*, %String** %e, align 8
+  store %String zeroinitializer, %String* %copy32, align 8
+  call void @"operator=.1"(%String* %copy32, %String* %e31)
+  %copy33 = load %String, %String* %copy32, align 8
+  %attr34 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %11, i32 0, i32 0
+  store %String %copy33, %String* %attr34, align 8
+  %attr35 = load %"Promise<Rows>", %"Promise<Rows>"* %attr28, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr37 = load i32, i32* %attr36, align 4
+  %12 = icmp eq i32 %attr37, 1
+  br i1 %12, label %then39, label %elif40
+
+elif:                                             ; preds = %end9
+  %13 = icmp eq i32 %attr23, 0
+  br i1 %13, label %then46, label %elif47
+
+then39:                                           ; preds = %then25
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %14 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.ok"*
+  %attr42 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %14, i32 0, i32 0
+  call void @operator.clean.15(%"Array<Strings>"* %attr42)
+  br label %end38
+
+elif40:                                           ; preds = %then25
+  %15 = icmp eq i32 %attr37, 2
+  br i1 %15, label %then43, label %end38
+
+then43:                                           ; preds = %elif40
+  %attr44 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %16 = bitcast [4 x i64]* %attr44 to %"Promise<Sqlite::Rows>.fail"*
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %16, i32 0, i32 0
+  %17 = bitcast %String* %attr45 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %17)
+  br label %end38
+
+end38:                                            ; preds = %then43, %elif40, %then39
+  %18 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %18)
+  ret %"Promise<Rows>" %attr35
+
+then46:                                           ; preds = %elif
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr48, align 8
+  %attr49 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 0
+  store i32 0, i32* %attr49, align 4
+  %attr50 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 1
+  %19 = bitcast [4 x i64]* %attr50 to %"Promise<Rows>.pending"*
+  %attr51 = load %"Promise<Rows>", %"Promise<Rows>"* %attr48, align 8
+  %attr52 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr53 = load i32, i32* %attr52, align 4
+  %20 = icmp eq i32 %attr53, 1
+  br i1 %20, label %then55, label %elif56
+
+elif47:                                           ; preds = %elif
+  %21 = icmp eq i32 %attr23, 1
+  br i1 %21, label %then62, label %end24
+
+then55:                                           ; preds = %then46
+  %attr57 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %22 = bitcast [4 x i64]* %attr57 to %"Promise<Sqlite::Rows>.ok"*
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %22, i32 0, i32 0
+  call void @operator.clean.15(%"Array<Strings>"* %attr58)
+  br label %end54
+
+elif56:                                           ; preds = %then46
+  %23 = icmp eq i32 %attr53, 2
+  br i1 %23, label %then59, label %end54
+
+then59:                                           ; preds = %elif56
+  %attr60 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %24 = bitcast [4 x i64]* %attr60 to %"Promise<Sqlite::Rows>.fail"*
+  %attr61 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %24, i32 0, i32 0
+  %25 = bitcast %String* %attr61 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %25)
+  br label %end54
+
+end54:                                            ; preds = %then59, %elif56, %then55
+  %26 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %26)
+  ret %"Promise<Rows>" %attr51
+
+then62:                                           ; preds = %elif47
+  %attr63 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr63 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
+  %attr64 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %27, i32 0, i32 0
+  store %"Array<Strings>"* %attr64, %"Array<Strings>"** %rows, align 8
+  %rows65 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
+  call void @"operator=.13"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
+  %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15382, align 8
+  br label %end24
+
+end24:                                            ; preds = %then62, %elif47
+  %match.1538268 = load %"Array<Strings>", %"Array<Strings>"* %match.15382, align 8
+  store %"Array<Strings>" %match.1538268, %"Array<Strings>"* %got, align 8
+  %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr70 = load i32, i32* %attr69, align 4
+  %28 = icmp eq i32 %attr70, 1
+  br i1 %28, label %then72, label %elif73
+
+then72:                                           ; preds = %end24
+  %attr74 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %29 = bitcast [4 x i64]* %attr74 to %"Promise<Sqlite::Rows>.ok"*
+  %attr75 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %29, i32 0, i32 0
+  call void @operator.clean.15(%"Array<Strings>"* %attr75)
+  br label %end71
+
+elif73:                                           ; preds = %end24
+  %30 = icmp eq i32 %attr70, 2
+  br i1 %30, label %then76, label %end71
+
+then76:                                           ; preds = %elif73
+  %attr77 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %31 = bitcast [4 x i64]* %attr77 to %"Promise<Sqlite::Rows>.fail"*
+  %attr78 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %31, i32 0, i32 0
+  %32 = bitcast %String* %attr78 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %32)
+  br label %end71
+
+end71:                                            ; preds = %then76, %elif73, %then72
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr79, align 8
+  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 0
+  store i32 1, i32* %attr80, align 4
+  %attr81 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 1
+  %33 = bitcast [4 x i64]* %attr81 to %"Promise<Rows>.ok"*
+  %self82 = load %Db*, %Db** %self, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy83, align 8
+  call void @"operator=.13"(%"Array<Strings>"* %copy83, %"Array<Strings>"* %got)
+  %copy84 = load %"Array<Strings>", %"Array<Strings>"* %copy83, align 8
+  %34 = call %"Array<Strings>" @Db.fromSqlite(%Db* %self82, %"Array<Strings>" %copy84)
+  %attr85 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %33, i32 0, i32 0
+  store %"Array<Strings>" %34, %"Array<Strings>"* %attr85, align 8
+  %attr86 = load %"Promise<Rows>", %"Promise<Rows>"* %attr79, align 8
+  call void @operator.clean.15(%"Array<Strings>"* %got)
+  %35 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %35)
+  ret %"Promise<Rows>" %attr86
 }
 
 define %"Promise<Rows>" @Db.execute(%Db* %0, %Query %1) {
@@ -46443,7 +47509,7 @@ then:                                             ; preds = %entry
   %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.12(%"Array<String>"* %attr13)
   %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.24(%"Array<QueryJoin>"* %attr14)
+  call void @operator.clean.24(%"Array<Db::QueryJoin>"* %attr14)
   %attr15 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %11 = bitcast %String* %attr15 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %11)
@@ -46483,7 +47549,7 @@ then19:                                           ; preds = %end
   %attr28 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.12(%"Array<String>"* %attr28)
   %attr29 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.24(%"Array<QueryJoin>"* %attr29)
+  call void @operator.clean.24(%"Array<Db::QueryJoin>"* %attr29)
   %attr30 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %21 = bitcast %String* %attr30 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %21)
@@ -46561,7 +47627,7 @@ end51:                                            ; preds = %then52, %then38
   %attr60 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.12(%"Array<String>"* %attr60)
   %attr61 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.24(%"Array<QueryJoin>"* %attr61)
+  call void @operator.clean.24(%"Array<Db::QueryJoin>"* %attr61)
   %attr62 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %37 = bitcast %String* %attr62 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %37)
@@ -46615,7 +47681,7 @@ end72:                                            ; preds = %then73, %then64
   %attr81 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.12(%"Array<String>"* %attr81)
   %attr82 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.24(%"Array<QueryJoin>"* %attr82)
+  call void @operator.clean.24(%"Array<Db::QueryJoin>"* %attr82)
   %attr83 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %50 = bitcast %String* %attr83 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %50)
@@ -46675,7 +47741,7 @@ end88:                                            ; preds = %then89, %end37
   %attr104 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.12(%"Array<String>"* %attr104)
   %attr105 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.24(%"Array<QueryJoin>"* %attr105)
+  call void @operator.clean.24(%"Array<Db::QueryJoin>"* %attr105)
   %attr106 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %62 = bitcast %String* %attr106 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %62)
@@ -46683,6 +47749,178 @@ end88:                                            ; preds = %then89, %end37
   %63 = bitcast %String* %attr107 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %63)
   ret %"Promise<Rows>" %attr98
+}
+
+define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
+}
+
+define void @"operator=.8"(%Query* %0, %Query* %1) {
+entry:
+  %left = alloca %Query*, align 8
+  %right = alloca %Query*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %"Array<Db::QueryJoin>", align 8
+  %copy27 = alloca %"Array<String>", align 8
+  %copy35 = alloca %String, align 8
+  %copy43 = alloca %String, align 8
+  %copy51 = alloca %String, align 8
+  %copy59 = alloca %String, align 8
+  %copy67 = alloca %String, align 8
+  store %Query* %0, %Query** %left, align 8
+  store %Query* %1, %Query** %right, align 8
+  %left1 = load %Query*, %Query** %left, align 8
+  %attr = getelementptr inbounds %Query, %Query* %left1, i32 0, i32 0
+  %right2 = load %Query*, %Query** %right, align 8
+  %attr3 = getelementptr inbounds %Query, %Query* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %Query*, %Query** %left, align 8
+  %attr6 = getelementptr inbounds %Query, %Query* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %Query*, %Query** %left, align 8
+  %attr8 = getelementptr inbounds %Query, %Query* %left7, i32 0, i32 1
+  %right9 = load %Query*, %Query** %right, align 8
+  %attr10 = getelementptr inbounds %Query, %Query* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %Query*, %Query** %left, align 8
+  %attr14 = getelementptr inbounds %Query, %Query* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %Query*, %Query** %left, align 8
+  %attr16 = getelementptr inbounds %Query, %Query* %left15, i32 0, i32 2
+  %right17 = load %Query*, %Query** %right, align 8
+  %attr18 = getelementptr inbounds %Query, %Query* %right17, i32 0, i32 2
+  store %"Array<Db::QueryJoin>" zeroinitializer, %"Array<Db::QueryJoin>"* %copy19, align 8
+  call void @"operator=.22"(%"Array<Db::QueryJoin>"* %copy19, %"Array<Db::QueryJoin>"* %attr18)
+  %copy20 = load %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %copy19, align 8
+  %left21 = load %Query*, %Query** %left, align 8
+  %attr22 = getelementptr inbounds %Query, %Query* %left21, i32 0, i32 2
+  call void @operator.clean.24(%"Array<Db::QueryJoin>"* %attr22)
+  store %"Array<Db::QueryJoin>" %copy20, %"Array<Db::QueryJoin>"* %attr16, align 8
+  %left23 = load %Query*, %Query** %left, align 8
+  %attr24 = getelementptr inbounds %Query, %Query* %left23, i32 0, i32 3
+  %right25 = load %Query*, %Query** %right, align 8
+  %attr26 = getelementptr inbounds %Query, %Query* %right25, i32 0, i32 3
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %copy27, align 8
+  call void @"operator=.10"(%"Array<String>"* %copy27, %"Array<String>"* %attr26)
+  %copy28 = load %"Array<String>", %"Array<String>"* %copy27, align 8
+  %left29 = load %Query*, %Query** %left, align 8
+  %attr30 = getelementptr inbounds %Query, %Query* %left29, i32 0, i32 3
+  call void @operator.clean.12(%"Array<String>"* %attr30)
+  store %"Array<String>" %copy28, %"Array<String>"* %attr24, align 8
+  %left31 = load %Query*, %Query** %left, align 8
+  %attr32 = getelementptr inbounds %Query, %Query* %left31, i32 0, i32 4
+  %right33 = load %Query*, %Query** %right, align 8
+  %attr34 = getelementptr inbounds %Query, %Query* %right33, i32 0, i32 4
+  store %String zeroinitializer, %String* %copy35, align 8
+  call void @"operator=.1"(%String* %copy35, %String* %attr34)
+  %copy36 = load %String, %String* %copy35, align 8
+  %left37 = load %Query*, %Query** %left, align 8
+  %attr38 = getelementptr inbounds %Query, %Query* %left37, i32 0, i32 4
+  %4 = bitcast %String* %attr38 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %4)
+  store %String %copy36, %String* %attr32, align 8
+  %left39 = load %Query*, %Query** %left, align 8
+  %attr40 = getelementptr inbounds %Query, %Query* %left39, i32 0, i32 5
+  %right41 = load %Query*, %Query** %right, align 8
+  %attr42 = getelementptr inbounds %Query, %Query* %right41, i32 0, i32 5
+  store %String zeroinitializer, %String* %copy43, align 8
+  call void @"operator=.1"(%String* %copy43, %String* %attr42)
+  %copy44 = load %String, %String* %copy43, align 8
+  %left45 = load %Query*, %Query** %left, align 8
+  %attr46 = getelementptr inbounds %Query, %Query* %left45, i32 0, i32 5
+  %5 = bitcast %String* %attr46 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %5)
+  store %String %copy44, %String* %attr40, align 8
+  %left47 = load %Query*, %Query** %left, align 8
+  %attr48 = getelementptr inbounds %Query, %Query* %left47, i32 0, i32 6
+  %right49 = load %Query*, %Query** %right, align 8
+  %attr50 = getelementptr inbounds %Query, %Query* %right49, i32 0, i32 6
+  store %String zeroinitializer, %String* %copy51, align 8
+  call void @"operator=.1"(%String* %copy51, %String* %attr50)
+  %copy52 = load %String, %String* %copy51, align 8
+  %left53 = load %Query*, %Query** %left, align 8
+  %attr54 = getelementptr inbounds %Query, %Query* %left53, i32 0, i32 6
+  %6 = bitcast %String* %attr54 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %6)
+  store %String %copy52, %String* %attr48, align 8
+  %left55 = load %Query*, %Query** %left, align 8
+  %attr56 = getelementptr inbounds %Query, %Query* %left55, i32 0, i32 7
+  %right57 = load %Query*, %Query** %right, align 8
+  %attr58 = getelementptr inbounds %Query, %Query* %right57, i32 0, i32 7
+  store %String zeroinitializer, %String* %copy59, align 8
+  call void @"operator=.1"(%String* %copy59, %String* %attr58)
+  %copy60 = load %String, %String* %copy59, align 8
+  %left61 = load %Query*, %Query** %left, align 8
+  %attr62 = getelementptr inbounds %Query, %Query* %left61, i32 0, i32 7
+  %7 = bitcast %String* %attr62 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %7)
+  store %String %copy60, %String* %attr56, align 8
+  %left63 = load %Query*, %Query** %left, align 8
+  %attr64 = getelementptr inbounds %Query, %Query* %left63, i32 0, i32 8
+  %right65 = load %Query*, %Query** %right, align 8
+  %attr66 = getelementptr inbounds %Query, %Query* %right65, i32 0, i32 8
+  store %String zeroinitializer, %String* %copy67, align 8
+  call void @"operator=.1"(%String* %copy67, %String* %attr66)
+  %copy68 = load %String, %String* %copy67, align 8
+  %left69 = load %Query*, %Query** %left, align 8
+  %attr70 = getelementptr inbounds %Query, %Query* %left69, i32 0, i32 8
+  %8 = bitcast %String* %attr70 to %"Array<char>"*
+  call void @operator.clean.9(%"Array<char>"* %8)
+  store %String %copy68, %String* %attr64, align 8
+  ret void
 }
 
 define i32 @main(i32 %0, i8** %1) {
@@ -47106,7 +48344,7 @@ end133:                                           ; preds = %then138, %elif135, 
   %attr146 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.12(%"Array<String>"* %attr146)
   %attr147 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.24(%"Array<QueryJoin>"* %attr147)
+  call void @operator.clean.24(%"Array<Db::QueryJoin>"* %attr147)
   %attr148 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %63 = bitcast %String* %attr148 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %63)
@@ -47175,7 +48413,7 @@ end160:                                           ; preds = %then165, %elif162, 
   %attr173 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.12(%"Array<String>"* %attr173)
   %attr174 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.24(%"Array<QueryJoin>"* %attr174)
+  call void @operator.clean.24(%"Array<Db::QueryJoin>"* %attr174)
   %attr175 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %76 = bitcast %String* %attr175 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %76)
@@ -47244,7 +48482,7 @@ end186:                                           ; preds = %then191, %elif188, 
   %attr199 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.12(%"Array<String>"* %attr199)
   %attr200 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.24(%"Array<QueryJoin>"* %attr200)
+  call void @operator.clean.24(%"Array<Db::QueryJoin>"* %attr200)
   %attr201 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %89 = bitcast %String* %attr201 to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %89)
@@ -47668,7 +48906,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17591 = alloca %HeapChunk*, align 8
+  %match.17971 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -47714,7 +48952,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17591, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17971, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -47739,12 +48977,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17591, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17971, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1759128 = load %HeapChunk*, %HeapChunk** %match.17591, align 8
-  store %HeapChunk* %match.1759128, %HeapChunk** %grown, align 8
+  %match.1797128 = load %HeapChunk*, %HeapChunk** %match.17971, align 8
+  store %HeapChunk* %match.1797128, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -48075,7 +49313,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19341 = alloca %String*, align 8
+  %match.19721 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -48121,7 +49359,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19341, align 8
+  store %String* null, %String** %match.19721, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -48146,12 +49384,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19341, align 8
+  store %String* %ptr27, %String** %match.19721, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1934128 = load %String*, %String** %match.19341, align 8
-  store %String* %match.1934128, %String** %grown, align 8
+  %match.1972128 = load %String*, %String** %match.19721, align 8
+  store %String* %match.1972128, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -48499,7 +49737,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.24046 = alloca %"Array<String>"*, align 8
+  %match.24426 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -48545,7 +49783,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.24046, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.24426, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -48570,12 +49808,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24046, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24426, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2404628 = load %"Array<String>"*, %"Array<String>"** %match.24046, align 8
-  store %"Array<String>"* %match.2404628, %"Array<String>"** %grown, align 8
+  %match.2442628 = load %"Array<String>"*, %"Array<String>"** %match.24426, align 8
+  store %"Array<String>"* %match.2442628, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -48930,7 +50168,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.25025 = alloca i8**, align 8
+  %match.25405 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -48976,7 +50214,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.25025, align 8
+  store i8** null, i8*** %match.25405, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -49001,12 +50239,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.25025, align 8
+  store i8** %ptr27, i8*** %match.25405, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2502528 = load i8**, i8*** %match.25025, align 8
-  store i8** %match.2502528, i8*** %grown, align 8
+  %match.2540528 = load i8**, i8*** %match.25405, align 8
+  store i8** %match.2540528, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -49334,7 +50572,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.25829 = alloca %Sqlite*, align 8
+  %match.26209 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -49380,7 +50618,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.25829, align 8
+  store %Sqlite* null, %Sqlite** %match.26209, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -49405,12 +50643,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.25829, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.26209, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2582928 = load %Sqlite*, %Sqlite** %match.25829, align 8
-  store %Sqlite* %match.2582928, %Sqlite** %grown, align 8
+  %match.2620928 = load %Sqlite*, %Sqlite** %match.26209, align 8
+  store %Sqlite* %match.2620928, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -49721,14 +50959,14 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.grow"(%"Array<QueryJoin>"* %0, %Heap* %1, i32 %2) {
+define void @"Array<Db::QueryJoin>.grow"(%"Array<Db::QueryJoin>"* %0, %Heap* %1, i32 %2) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap*, align 8
   %capacity = alloca i32, align 4
   %bytes = alloca i32, align 4
   %grown = alloca %QueryJoin*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   store %Heap* %1, %Heap** %h, align 8
   store i32 %2, i32* %capacity, align 4
   %capacity1 = load i32, i32* %capacity, align 4
@@ -49749,8 +50987,8 @@ then:                                             ; preds = %entry
   ret void
 
 end:                                              ; preds = %entry
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 1
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 1
   %attr7 = load i32, i32* %attr, align 4
   %9 = icmp sgt i32 %attr7, 0
   br i1 %9, label %then8, label %end5
@@ -49758,12 +50996,12 @@ end:                                              ; preds = %entry
 then8:                                            ; preds = %end
   %grown9 = load %QueryJoin*, %QueryJoin** %grown, align 8
   %10 = bitcast %QueryJoin* %grown9 to i8*
-  %self10 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr11 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self10, i32 0, i32 0
+  %self10 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr11 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self10, i32 0, i32 0
   %attr12 = load %QueryJoin*, %QueryJoin** %attr11, align 8
   %11 = bitcast %QueryJoin* %attr12 to i8*
-  %self13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self13, i32 0, i32 1
+  %self13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self13, i32 0, i32 1
   %attr15 = load i32, i32* %attr14, align 4
   %12 = sext i32 %attr15 to i64
   %13 = mul i64 %12, mul nuw (i64 ptrtoint (%String* getelementptr (%String, %String* null, i32 1) to i64), i64 3)
@@ -49772,38 +51010,38 @@ then8:                                            ; preds = %end
 
 end5:                                             ; preds = %then8, %end
   %h16 = load %Heap*, %Heap** %h, align 8
-  %self17 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr18 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self17, i32 0, i32 0
+  %self17 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr18 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self17, i32 0, i32 0
   %attr19 = load %QueryJoin*, %QueryJoin** %attr18, align 8
   %15 = bitcast %QueryJoin* %attr19 to i8*
   call void @Heap.free(%Heap* %h16, i8* %15)
-  %self20 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr21 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self20, i32 0, i32 0
+  %self20 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr21 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self20, i32 0, i32 0
   %grown22 = load %QueryJoin*, %QueryJoin** %grown, align 8
   store %QueryJoin* %grown22, %QueryJoin** %attr21, align 8
-  %self23 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr24 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self23, i32 0, i32 2
+  %self23 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr24 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self23, i32 0, i32 2
   %capacity25 = load i32, i32* %capacity, align 4
   store i32 %capacity25, i32* %attr24, align 4
   ret void
 }
 
-define void @"Array<QueryJoin>.reserve"(%"Array<QueryJoin>"* %0, i32 %1) {
+define void @"Array<Db::QueryJoin>.reserve"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %QueryJoin*, align 8
-  %match.27264 = alloca %QueryJoin*, align 8
-  %alloc.value = alloca %"Mem<QueryJoin>", align 8
+  %match.27644 = alloca %QueryJoin*, align 8
+  %alloc.value = alloca %"Mem<Db::QueryJoin>", align 8
   %ptr = alloca %QueryJoin**, align 8
-  %copy.value = alloca %"Mem<QueryJoin>", align 8
+  %copy.value = alloca %"Mem<Db::QueryJoin>", align 8
   %p = alloca %QueryJoin**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   store i32 %1, i32* %capacity, align 4
   %capacity1 = load i32, i32* %capacity, align 4
-  %self2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self2, i32 0, i32 2
+  %self2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self2, i32 0, i32 2
   %attr3 = load i32, i32* %attr, align 4
   %2 = icmp sle i32 %capacity1, %attr3
   br i1 %2, label %then, label %end
@@ -49812,8 +51050,8 @@ then:                                             ; preds = %entry
   ret void
 
 end:                                              ; preds = %entry
-  %self4 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self4, i32 0, i32 3
+  %self4 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self4, i32 0, i32 3
   %attr6 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr5, i32 0, i32 0
   %attr7 = load i32, i32* %attr6, align 4
   %3 = icmp eq i32 %attr7, 1
@@ -49825,11 +51063,11 @@ then9:                                            ; preds = %end
   store %Heap** null, %Heap*** %h, align 8
   %attr11 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %4, i32 0, i32 0
   store %Heap** %attr11, %Heap*** %h, align 8
-  %self12 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
+  %self12 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
   %h13 = load %Heap**, %Heap*** %h, align 8
   %h14 = load %Heap*, %Heap** %h13, align 8
   %capacity15 = load i32, i32* %capacity, align 4
-  call void @"Array<QueryJoin>.grow"(%"Array<QueryJoin>"* %self12, %Heap* %h14, i32 %capacity15)
+  call void @"Array<Db::QueryJoin>.grow"(%"Array<Db::QueryJoin>"* %self12, %Heap* %h14, i32 %capacity15)
   ret void
 
 elif:                                             ; preds = %end
@@ -49840,12 +51078,12 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %QueryJoin* null, %QueryJoin** %match.27264, align 8
+  store %QueryJoin* null, %QueryJoin** %match.27644, align 8
   %capacity17 = load i32, i32* %capacity, align 4
-  %6 = call %"Mem<QueryJoin>" @"Raw<QueryJoin>.alloc"(i32 %capacity17)
-  store %"Mem<QueryJoin>" zeroinitializer, %"Mem<QueryJoin>"* %alloc.value, align 8
-  store %"Mem<QueryJoin>" %6, %"Mem<QueryJoin>"* %alloc.value, align 8
-  %attr18 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %alloc.value, i32 0, i32 0
+  %6 = call %"Mem<Db::QueryJoin>" @"Raw<Db::QueryJoin>.alloc"(i32 %capacity17)
+  store %"Mem<Db::QueryJoin>" zeroinitializer, %"Mem<Db::QueryJoin>"* %alloc.value, align 8
+  store %"Mem<Db::QueryJoin>" %6, %"Mem<Db::QueryJoin>"* %alloc.value, align 8
+  %attr18 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %alloc.value, i32 0, i32 0
   %attr19 = load i32, i32* %attr18, align 4
   %7 = icmp eq i32 %attr19, 1
   br i1 %7, label %then21, label %elif22
@@ -49858,44 +51096,44 @@ elif22:                                           ; preds = %end8
   br i1 %8, label %then23, label %end20
 
 then23:                                           ; preds = %elif22
-  %attr24 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %alloc.value, i32 0, i32 1
-  %9 = bitcast [1 x i64]* %attr24 to %"Mem<QueryJoin>.ok"*
+  %attr24 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %alloc.value, i32 0, i32 1
+  %9 = bitcast [1 x i64]* %attr24 to %"Mem<Db::QueryJoin>.ok"*
   store %QueryJoin** null, %QueryJoin*** %ptr, align 8
-  %attr25 = getelementptr inbounds %"Mem<QueryJoin>.ok", %"Mem<QueryJoin>.ok"* %9, i32 0, i32 0
+  %attr25 = getelementptr inbounds %"Mem<Db::QueryJoin>.ok", %"Mem<Db::QueryJoin>.ok"* %9, i32 0, i32 0
   store %QueryJoin** %attr25, %QueryJoin*** %ptr, align 8
   %ptr26 = load %QueryJoin**, %QueryJoin*** %ptr, align 8
   %ptr27 = load %QueryJoin*, %QueryJoin** %ptr26, align 8
-  store %QueryJoin* %ptr27, %QueryJoin** %match.27264, align 8
+  store %QueryJoin* %ptr27, %QueryJoin** %match.27644, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2726428 = load %QueryJoin*, %QueryJoin** %match.27264, align 8
-  store %QueryJoin* %match.2726428, %QueryJoin** %grown, align 8
-  %self30 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr31 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self30, i32 0, i32 1
+  %match.2764428 = load %QueryJoin*, %QueryJoin** %match.27644, align 8
+  store %QueryJoin* %match.2764428, %QueryJoin** %grown, align 8
+  %self30 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr31 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
   %10 = icmp sgt i32 %attr32, 0
   br i1 %10, label %then33, label %end29
 
 then33:                                           ; preds = %end20
   %grown34 = load %QueryJoin*, %QueryJoin** %grown, align 8
-  %self35 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr36 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self35, i32 0, i32 0
+  %self35 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr36 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self35, i32 0, i32 0
   %attr37 = load %QueryJoin*, %QueryJoin** %attr36, align 8
-  %self38 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr39 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self38, i32 0, i32 1
+  %self38 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr39 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self38, i32 0, i32 1
   %attr40 = load i32, i32* %attr39, align 4
-  %11 = call %"Mem<QueryJoin>" @"Raw<QueryJoin>.copy"(%QueryJoin* %grown34, %QueryJoin* %attr37, i32 %attr40)
-  store %"Mem<QueryJoin>" zeroinitializer, %"Mem<QueryJoin>"* %copy.value, align 8
-  store %"Mem<QueryJoin>" %11, %"Mem<QueryJoin>"* %copy.value, align 8
-  %attr41 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %copy.value, i32 0, i32 0
+  %11 = call %"Mem<Db::QueryJoin>" @"Raw<Db::QueryJoin>.copy"(%QueryJoin* %grown34, %QueryJoin* %attr37, i32 %attr40)
+  store %"Mem<Db::QueryJoin>" zeroinitializer, %"Mem<Db::QueryJoin>"* %copy.value, align 8
+  store %"Mem<Db::QueryJoin>" %11, %"Mem<Db::QueryJoin>"* %copy.value, align 8
+  %attr41 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %copy.value, i32 0, i32 0
   %attr42 = load i32, i32* %attr41, align 4
   %12 = icmp eq i32 %attr42, 1
   br i1 %12, label %then44, label %elif45
 
 then44:                                           ; preds = %then33
   %grown46 = load %QueryJoin*, %QueryJoin** %grown, align 8
-  call void @"Raw<QueryJoin>.release"(%QueryJoin* %grown46)
+  call void @"Raw<Db::QueryJoin>.release"(%QueryJoin* %grown46)
   ret void
 
 elif45:                                           ; preds = %then33
@@ -49903,10 +51141,10 @@ elif45:                                           ; preds = %then33
   br i1 %13, label %then47, label %end43
 
 then47:                                           ; preds = %elif45
-  %attr48 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %copy.value, i32 0, i32 1
-  %14 = bitcast [1 x i64]* %attr48 to %"Mem<QueryJoin>.ok"*
+  %attr48 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %copy.value, i32 0, i32 1
+  %14 = bitcast [1 x i64]* %attr48 to %"Mem<Db::QueryJoin>.ok"*
   store %QueryJoin** null, %QueryJoin*** %p, align 8
-  %attr49 = getelementptr inbounds %"Mem<QueryJoin>.ok", %"Mem<QueryJoin>.ok"* %14, i32 0, i32 0
+  %attr49 = getelementptr inbounds %"Mem<Db::QueryJoin>.ok", %"Mem<Db::QueryJoin>.ok"* %14, i32 0, i32 0
   store %QueryJoin** %attr49, %QueryJoin*** %p, align 8
   br label %end43
 
@@ -49914,53 +51152,53 @@ end43:                                            ; preds = %then47, %elif45
   br label %end29
 
 end29:                                            ; preds = %end43, %end20
-  %self50 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr51 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self50, i32 0, i32 0
+  %self50 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr51 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self50, i32 0, i32 0
   %attr52 = load %QueryJoin*, %QueryJoin** %attr51, align 8
-  call void @"Raw<QueryJoin>.release"(%QueryJoin* %attr52)
-  %self53 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr54 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self53, i32 0, i32 0
+  call void @"Raw<Db::QueryJoin>.release"(%QueryJoin* %attr52)
+  %self53 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr54 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self53, i32 0, i32 0
   %grown55 = load %QueryJoin*, %QueryJoin** %grown, align 8
   store %QueryJoin* %grown55, %QueryJoin** %attr54, align 8
-  %self56 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr57 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self56, i32 0, i32 2
+  %self56 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr57 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self56, i32 0, i32 2
   %capacity58 = load i32, i32* %capacity, align 4
   store i32 %capacity58, i32* %attr57, align 4
   ret void
 }
 
-define void @"Array<QueryJoin>.push"(%"Array<QueryJoin>"* %0, %QueryJoin %1) {
+define void @"Array<Db::QueryJoin>.push"(%"Array<Db::QueryJoin>"* %0, %QueryJoin %1) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
   %value = alloca %QueryJoin, align 8
   %copy = alloca %QueryJoin, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   store %QueryJoin %1, %QueryJoin* %value, align 8
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 2
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 2
   %attr5 = load i32, i32* %attr4, align 4
   %2 = icmp eq i32 %attr2, %attr5
   br i1 %2, label %then, label %end
 
 then:                                             ; preds = %entry
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %self7 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr8 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self7, i32 0, i32 1
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %self7 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr8 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self7, i32 0, i32 1
   %attr9 = load i32, i32* %attr8, align 4
   %3 = mul i32 %attr9, 2
   %4 = add i32 %3, 2
-  call void @"Array<QueryJoin>.reserve"(%"Array<QueryJoin>"* %self6, i32 %4)
+  call void @"Array<Db::QueryJoin>.reserve"(%"Array<Db::QueryJoin>"* %self6, i32 %4)
   br label %end
 
 end:                                              ; preds = %then, %entry
-  %self11 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr12 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self11, i32 0, i32 1
+  %self11 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr12 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self11, i32 0, i32 1
   %attr13 = load i32, i32* %attr12, align 4
-  %self14 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr15 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self14, i32 0, i32 2
+  %self14 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr15 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self14, i32 0, i32 2
   %attr16 = load i32, i32* %attr15, align 4
   %5 = icmp eq i32 %attr13, %attr16
   br i1 %5, label %then17, label %end10
@@ -49978,19 +51216,19 @@ then17:                                           ; preds = %end
   ret void
 
 end10:                                            ; preds = %end
-  %self21 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr22 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self21, i32 0, i32 0
+  %self21 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr22 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self21, i32 0, i32 0
   %attr23 = load %QueryJoin*, %QueryJoin** %attr22, align 8
-  %self24 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr25 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self24, i32 0, i32 1
+  %self24 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr25 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self24, i32 0, i32 1
   %attr26 = load i32, i32* %attr25, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr23, i32 %attr26
   store %QueryJoin zeroinitializer, %QueryJoin* %copy, align 8
   call void @"operator=.7"(%QueryJoin* %copy, %QueryJoin* %value)
   %copy27 = load %QueryJoin, %QueryJoin* %copy, align 8
   store %QueryJoin %copy27, %QueryJoin* %access, align 8
-  %self28 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr29 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self28, i32 0, i32 1
+  %self28 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr29 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self28, i32 0, i32 1
   %attr30 = load i32, i32* %attr29, align 4
   %9 = add i32 %attr30, 1
   store i32 %9, i32* %attr29, align 4
@@ -50006,30 +51244,30 @@ end10:                                            ; preds = %end
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -50048,50 +51286,50 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define void @"operator=.22"(%"Array<QueryJoin>"* %0, %"Array<QueryJoin>"* %1) {
+define void @"operator=.22"(%"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"* %1) {
 entry:
-  %left = alloca %"Array<QueryJoin>"*, align 8
-  %right = alloca %"Array<QueryJoin>"*, align 8
+  %left = alloca %"Array<Db::QueryJoin>"*, align 8
+  %right = alloca %"Array<Db::QueryJoin>"*, align 8
   %was = alloca i32, align 4
   %copy = alloca %QueryJoin, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %left, align 8
-  store %"Array<QueryJoin>"* %1, %"Array<QueryJoin>"** %right, align 8
-  %left1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %left, align 8
-  %right2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %right, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %right2, i32 0, i32 1
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %left, align 8
+  store %"Array<Db::QueryJoin>"* %1, %"Array<Db::QueryJoin>"** %right, align 8
+  %left1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %left, align 8
+  %right2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %right, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %right2, i32 0, i32 1
   %attr3 = load i32, i32* %attr, align 4
-  call void @"Array<QueryJoin>.reserve"(%"Array<QueryJoin>"* %left1, i32 %attr3)
+  call void @"Array<Db::QueryJoin>.reserve"(%"Array<Db::QueryJoin>"* %left1, i32 %attr3)
   br label %loop
 
 loop:                                             ; preds = %end21, %entry
-  %left4 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %left, align 8
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %left4, i32 0, i32 1
+  %left4 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %left, align 8
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %left4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
-  %right7 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %right, align 8
-  %attr8 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %right7, i32 0, i32 1
+  %right7 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %right, align 8
+  %attr8 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %right7, i32 0, i32 1
   %attr9 = load i32, i32* %attr8, align 4
   %2 = icmp slt i32 %attr6, %attr9
   br i1 %2, label %then, label %end
 
 then:                                             ; preds = %loop
-  %left10 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %left, align 8
-  %attr11 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %left10, i32 0, i32 1
+  %left10 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %left, align 8
+  %attr11 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %left10, i32 0, i32 1
   %attr12 = load i32, i32* %attr11, align 4
   store i32 %attr12, i32* %was, align 4
-  %left13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %left, align 8
-  %right14 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %right, align 8
-  %attr15 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %right14, i32 0, i32 0
+  %left13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %left, align 8
+  %right14 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %right, align 8
+  %attr15 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %right14, i32 0, i32 0
   %attr16 = load %QueryJoin*, %QueryJoin** %attr15, align 8
-  %left17 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %left, align 8
-  %attr18 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %left17, i32 0, i32 1
+  %left17 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %left, align 8
+  %attr18 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %left17, i32 0, i32 1
   %attr19 = load i32, i32* %attr18, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr16, i32 %attr19
   store %QueryJoin zeroinitializer, %QueryJoin* %copy, align 8
   call void @"operator=.7"(%QueryJoin* %copy, %QueryJoin* %access)
   %copy20 = load %QueryJoin, %QueryJoin* %copy, align 8
-  call void @"Array<QueryJoin>.push"(%"Array<QueryJoin>"* %left13, %QueryJoin %copy20)
-  %left22 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %left, align 8
-  %attr23 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %left22, i32 0, i32 1
+  call void @"Array<Db::QueryJoin>.push"(%"Array<Db::QueryJoin>"* %left13, %QueryJoin %copy20)
+  %left22 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %left, align 8
+  %attr23 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %left22, i32 0, i32 1
   %attr24 = load i32, i32* %attr23, align 4
   %was25 = load i32, i32* %was, align 4
   %3 = icmp eq i32 %attr24, %was25
@@ -50107,29 +51345,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].23"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].23"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.24(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.24(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -50143,8 +51381,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -50155,8 +51393,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)
@@ -50840,26 +52078,26 @@ entry:
   ret void
 }
 
-define %"Mem<QueryJoin>" @"Raw<QueryJoin>.alloc"(i32 %0) {
+define %"Mem<Db::QueryJoin>" @"Raw<Db::QueryJoin>.alloc"(i32 %0) {
 entry:
   %count = alloca i32, align 4
-  %attr = alloca %"Mem<QueryJoin>", align 8
+  %attr = alloca %"Mem<Db::QueryJoin>", align 8
   %raw = alloca i8*, align 8
-  %attr9 = alloca %"Mem<QueryJoin>", align 8
-  %attr13 = alloca %"Mem<QueryJoin>", align 8
+  %attr9 = alloca %"Mem<Db::QueryJoin>", align 8
+  %attr13 = alloca %"Mem<Db::QueryJoin>", align 8
   store i32 %0, i32* %count, align 4
   %count1 = load i32, i32* %count, align 4
   %1 = icmp slt i32 %count1, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %entry
-  store %"Mem<QueryJoin>" zeroinitializer, %"Mem<QueryJoin>"* %attr, align 8
-  %attr2 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr, i32 0, i32 0
+  store %"Mem<Db::QueryJoin>" zeroinitializer, %"Mem<Db::QueryJoin>"* %attr, align 8
+  %attr2 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr, i32 0, i32 0
   store i32 1, i32* %attr2, align 4
-  %attr3 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr, i32 0, i32 1
-  %2 = bitcast [1 x i64]* %attr3 to %"Mem<QueryJoin>.err"*
-  %attr4 = load %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr, align 8
-  ret %"Mem<QueryJoin>" %attr4
+  %attr3 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr, i32 0, i32 1
+  %2 = bitcast [1 x i64]* %attr3 to %"Mem<Db::QueryJoin>.err"*
+  %attr4 = load %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr, align 8
+  ret %"Mem<Db::QueryJoin>" %attr4
 
 end:                                              ; preds = %entry
   %count5 = load i32, i32* %count, align 4
@@ -50871,35 +52109,35 @@ end:                                              ; preds = %entry
   br i1 %5, label %then8, label %end6
 
 then8:                                            ; preds = %end
-  store %"Mem<QueryJoin>" zeroinitializer, %"Mem<QueryJoin>"* %attr9, align 8
-  %attr10 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr9, i32 0, i32 0
+  store %"Mem<Db::QueryJoin>" zeroinitializer, %"Mem<Db::QueryJoin>"* %attr9, align 8
+  %attr10 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr9, i32 0, i32 0
   store i32 1, i32* %attr10, align 4
-  %attr11 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr9, i32 0, i32 1
-  %6 = bitcast [1 x i64]* %attr11 to %"Mem<QueryJoin>.err"*
-  %attr12 = load %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr9, align 8
-  ret %"Mem<QueryJoin>" %attr12
+  %attr11 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr9, i32 0, i32 1
+  %6 = bitcast [1 x i64]* %attr11 to %"Mem<Db::QueryJoin>.err"*
+  %attr12 = load %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr9, align 8
+  ret %"Mem<Db::QueryJoin>" %attr12
 
 end6:                                             ; preds = %end
-  store %"Mem<QueryJoin>" zeroinitializer, %"Mem<QueryJoin>"* %attr13, align 8
-  %attr14 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr13, i32 0, i32 0
+  store %"Mem<Db::QueryJoin>" zeroinitializer, %"Mem<Db::QueryJoin>"* %attr13, align 8
+  %attr14 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr13, i32 0, i32 0
   store i32 0, i32* %attr14, align 4
-  %attr15 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr13, i32 0, i32 1
-  %7 = bitcast [1 x i64]* %attr15 to %"Mem<QueryJoin>.ok"*
+  %attr15 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr13, i32 0, i32 1
+  %7 = bitcast [1 x i64]* %attr15 to %"Mem<Db::QueryJoin>.ok"*
   %raw16 = load i8*, i8** %raw, align 8
   %8 = bitcast i8* %raw16 to %QueryJoin*
-  %attr17 = getelementptr inbounds %"Mem<QueryJoin>.ok", %"Mem<QueryJoin>.ok"* %7, i32 0, i32 0
+  %attr17 = getelementptr inbounds %"Mem<Db::QueryJoin>.ok", %"Mem<Db::QueryJoin>.ok"* %7, i32 0, i32 0
   store %QueryJoin* %8, %QueryJoin** %attr17, align 8
-  %attr18 = load %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr13, align 8
-  ret %"Mem<QueryJoin>" %attr18
+  %attr18 = load %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr13, align 8
+  ret %"Mem<Db::QueryJoin>" %attr18
 }
 
-define %"Mem<QueryJoin>" @"Raw<QueryJoin>.copy"(%QueryJoin* %0, %QueryJoin* %1, i32 %2) {
+define %"Mem<Db::QueryJoin>" @"Raw<Db::QueryJoin>.copy"(%QueryJoin* %0, %QueryJoin* %1, i32 %2) {
 entry:
   %dst = alloca %QueryJoin*, align 8
   %src = alloca %QueryJoin*, align 8
   %count = alloca i32, align 4
-  %attr = alloca %"Mem<QueryJoin>", align 8
-  %attr10 = alloca %"Mem<QueryJoin>", align 8
+  %attr = alloca %"Mem<Db::QueryJoin>", align 8
+  %attr10 = alloca %"Mem<Db::QueryJoin>", align 8
   store %QueryJoin* %0, %QueryJoin** %dst, align 8
   store %QueryJoin* %1, %QueryJoin** %src, align 8
   store i32 %2, i32* %count, align 4
@@ -50914,13 +52152,13 @@ entry:
   br i1 %7, label %then, label %end
 
 then:                                             ; preds = %entry
-  store %"Mem<QueryJoin>" zeroinitializer, %"Mem<QueryJoin>"* %attr, align 8
-  %attr4 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr, i32 0, i32 0
+  store %"Mem<Db::QueryJoin>" zeroinitializer, %"Mem<Db::QueryJoin>"* %attr, align 8
+  %attr4 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr, i32 0, i32 0
   store i32 1, i32* %attr4, align 4
-  %attr5 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr, i32 0, i32 1
-  %8 = bitcast [1 x i64]* %attr5 to %"Mem<QueryJoin>.err"*
-  %attr6 = load %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr, align 8
-  ret %"Mem<QueryJoin>" %attr6
+  %attr5 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr, i32 0, i32 1
+  %8 = bitcast [1 x i64]* %attr5 to %"Mem<Db::QueryJoin>.err"*
+  %attr6 = load %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr, align 8
+  ret %"Mem<Db::QueryJoin>" %attr6
 
 end:                                              ; preds = %entry
   %dst7 = load %QueryJoin*, %QueryJoin** %dst, align 8
@@ -50931,19 +52169,19 @@ end:                                              ; preds = %entry
   %11 = sext i32 %count9 to i64
   %12 = mul i64 %11, mul nuw (i64 ptrtoint (%String* getelementptr (%String, %String* null, i32 1) to i64), i64 3)
   %13 = call i8* @memcpy(i8* %9, i8* %10, i64 %12)
-  store %"Mem<QueryJoin>" zeroinitializer, %"Mem<QueryJoin>"* %attr10, align 8
-  %attr11 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr10, i32 0, i32 0
+  store %"Mem<Db::QueryJoin>" zeroinitializer, %"Mem<Db::QueryJoin>"* %attr10, align 8
+  %attr11 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr10, i32 0, i32 0
   store i32 0, i32* %attr11, align 4
-  %attr12 = getelementptr inbounds %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr10, i32 0, i32 1
-  %14 = bitcast [1 x i64]* %attr12 to %"Mem<QueryJoin>.ok"*
+  %attr12 = getelementptr inbounds %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr10, i32 0, i32 1
+  %14 = bitcast [1 x i64]* %attr12 to %"Mem<Db::QueryJoin>.ok"*
   %dst13 = load %QueryJoin*, %QueryJoin** %dst, align 8
-  %attr14 = getelementptr inbounds %"Mem<QueryJoin>.ok", %"Mem<QueryJoin>.ok"* %14, i32 0, i32 0
+  %attr14 = getelementptr inbounds %"Mem<Db::QueryJoin>.ok", %"Mem<Db::QueryJoin>.ok"* %14, i32 0, i32 0
   store %QueryJoin* %dst13, %QueryJoin** %attr14, align 8
-  %attr15 = load %"Mem<QueryJoin>", %"Mem<QueryJoin>"* %attr10, align 8
-  ret %"Mem<QueryJoin>" %attr15
+  %attr15 = load %"Mem<Db::QueryJoin>", %"Mem<Db::QueryJoin>"* %attr10, align 8
+  ret %"Mem<Db::QueryJoin>" %attr15
 }
 
-define void @"Raw<QueryJoin>.release"(%QueryJoin* %0) {
+define void @"Raw<Db::QueryJoin>.release"(%QueryJoin* %0) {
 entry:
   %data = alloca %QueryJoin*, align 8
   store %QueryJoin* %0, %QueryJoin** %data, align 8
@@ -50984,14 +52222,17 @@ declare i8* @malloc(i64)
 %"Promise<Sqlite>.fail" = type { %String }
 %"Promise<Sqlite>.ok" = type { %Sqlite }
 %Status.ok = type {}
-%"Promise<Rows>" = type { i32, [4 x i64] }
+%"Promise<Sqlite::Rows>" = type { i32, [4 x i64] }
 %"Array<Strings>" = type { %"Array<String>"*, i32, i32, %"Maybe<&Heap>" }
+%"Promise<Sqlite::Rows>.fail" = type { %String }
+%"Promise<Sqlite::Rows>.ok" = type { %"Array<Strings>" }
+%Postgres = type { i8*, i32 }
+%"Promise<Rows>" = type { i32, [4 x i64] }
 %"Promise<Rows>.fail" = type { %String }
 %"Promise<Rows>.ok" = type { %"Array<Strings>" }
-%Postgres = type { i8*, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %Db = type { i32, %Sqlite, %Postgres, i1 }
 %"Promise<Rows>.pending" = type {}
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
@@ -51674,7 +52915,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -51720,7 +52961,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -51745,12 +52986,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -51828,6 +53069,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -51839,17 +53081,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -53620,7 +54887,7 @@ end:                                              ; preds = %loop
   ret %Status %attr24
 }
 
-define %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %stmt = alloca i8*, align 8
@@ -53629,7 +54896,7 @@ entry:
   %code = alloca i32, align 4
   %done = alloca i1, align 1
   %rowOk = alloca i1, align 1
-  %attr = alloca %"Promise<Rows>", align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %row = alloca %"Array<String>", align 8
   %cols = alloca i32, align 4
@@ -53641,7 +54908,7 @@ entry:
   %cell = alloca %String, align 8
   %copy31 = alloca %String, align 8
   %copy33 = alloca %"Array<String>", align 8
-  %attr35 = alloca %"Promise<Rows>", align 8
+  %attr35 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy38 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store i8* %1, i8** %stmt, align 8
@@ -53676,11 +54943,11 @@ end3:                                             ; preds = %then
   br i1 %6, label %then9, label %end7
 
 then9:                                            ; preds = %end3
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr, align 8
-  %attr10 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr10 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
   store i32 2, i32* %attr10, align 4
-  %attr11 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 1
-  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Rows>.fail"*
+  %attr11 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Sqlite::Rows>.fail"*
   %self12 = load %Sqlite*, %Sqlite** %self, align 8
   %8 = call i8* @"operator$"(%String* %sql)
   %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.39, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0))
@@ -53692,14 +54959,14 @@ then9:                                            ; preds = %end3
   call void @"operator="(%String* %copy, i8* %12)
   %copy13 = load %String, %String* %copy, align 8
   %14 = call %String @Sqlite.err(%Sqlite* %self12, %String %copy13)
-  %attr14 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %7, i32 0, i32 0
+  %attr14 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %7, i32 0, i32 0
   store %String %14, %String* %attr14, align 8
-  %attr15 = load %"Promise<Rows>", %"Promise<Rows>"* %attr, align 8
+  %attr15 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
   call void @free(i8* %12)
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   %15 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %15)
-  ret %"Promise<Rows>" %attr15
+  ret %"Promise<Sqlite::Rows>" %attr15
 
 end7:                                             ; preds = %end3
   store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
@@ -53760,21 +55027,21 @@ end19:                                            ; preds = %loop18
   br label %loop
 
 end:                                              ; preds = %then5, %loop
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr35, align 8
-  %attr36 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr35, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 0
   store i32 1, i32* %attr36, align 4
-  %attr37 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 1
-  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Rows>.ok"*
+  %attr37 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 1
+  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy38, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy38, %"Array<Strings>"* %rows)
   %copy39 = load %"Array<Strings>", %"Array<Strings>"* %copy38, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %25, i32 0, i32 0
   store %"Array<Strings>" %copy39, %"Array<Strings>"* %attr40, align 8
-  %attr41 = load %"Promise<Rows>", %"Promise<Rows>"* %attr35, align 8
+  %attr41 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, align 8
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr41
+  ret %"Promise<Sqlite::Rows>" %attr41
 }
 
 define %Status @Sqlite.exec(%Sqlite* %0, %String %1) {
@@ -53923,7 +55190,38 @@ end15:                                            ; preds = %end
   ret %Status %attr47
 }
 
-define %"Promise<Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
+define %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %0, i8* %1, %String %2) {
+entry:
+  %self = alloca %Sqlite*, align 8
+  %stmt = alloca i8*, align 8
+  %why = alloca %String, align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy = alloca %String, align 8
+  store %Sqlite* %0, %Sqlite** %self, align 8
+  store i8* %1, i8** %stmt, align 8
+  store %String %2, %String* %why, align 8
+  %self1 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt2 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self1, i8* %stmt2)
+  %self3 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self3)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr4 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
+  store i32 2, i32* %attr4, align 4
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %3 = bitcast [4 x i64]* %attr5 to %"Promise<Sqlite::Rows>.fail"*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %why)
+  %copy6 = load %String, %String* %copy, align 8
+  %attr7 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %3, i32 0, i32 0
+  store %String %copy6, %String* %attr7, align 8
+  %attr8 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
+  %4 = bitcast %String* %why to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  ret %"Promise<Sqlite::Rows>" %attr8
+}
+
+define %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -53940,46 +55238,44 @@ entry:
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy3, align 8
   call void @"operator=.9"(%"Array<String>"* %copy3, %"Array<String>"* %empty)
   %copy4 = load %"Array<String>", %"Array<String>"* %copy3, align 8
-  %2 = call %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
+  %2 = call %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
   call void @operator.clean.11(%"Array<String>"* %empty)
   %3 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %3)
-  ret %"Promise<Rows>" %2
+  ret %"Promise<Sqlite::Rows>" %2
 }
 
-define %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
   %args = alloca %"Array<String>", align 8
   %empty = alloca i1, align 1
-  %attr4 = alloca %"Promise<Rows>", align 8
+  %attr4 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %stmt = alloca i8*, align 8
   %copy12 = alloca %String, align 8
   %why = alloca %String, align 8
   %copy18 = alloca %String, align 8
-  %attr21 = alloca %"Promise<Rows>", align 8
+  %attr21 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy24 = alloca %String, align 8
   %bindArgs.value = alloca %Status, align 8
   %e = alloca %String*, align 8
-  %attr39 = alloca %"Promise<Rows>", align 8
+  %attr39 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy43 = alloca %String, align 8
-  %attr57 = alloca %"Promise<Rows>", align 8
+  %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11501 = alloca %"Array<Strings>", align 8
+  %match.11551 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
-  %readRows.value = alloca %"Promise<Rows>", align 8
+  %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
-  %attr91 = alloca %"Promise<Rows>", align 8
-  %copy95 = alloca %String, align 8
-  %attr114 = alloca %"Promise<Rows>", align 8
-  %copy117 = alloca %String, align 8
+  %copy91 = alloca %String, align 8
+  %copy107 = alloca %String, align 8
   %got = alloca %"Array<Strings>"*, align 8
-  %copy135 = alloca %"Array<Strings>", align 8
-  %attr151 = alloca %"Promise<Rows>", align 8
-  %copy154 = alloca %"Array<Strings>", align 8
+  %copy123 = alloca %"Array<Strings>", align 8
+  %attr139 = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy142 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store %String %1, %String* %sql, align 8
   store %"Array<String>" %2, %"Array<String>"* %args, align 8
@@ -53992,21 +55288,21 @@ entry:
   br i1 %empty3, label %then, label %end
 
 then:                                             ; preds = %entry
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr4, align 8
-  %attr5 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr4, align 8
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 0
   store i32 2, i32* %attr5, align 4
-  %attr6 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 1
-  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Rows>.fail"*
+  %attr6 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 1
+  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.45, i32 0, i32 0))
   %copy7 = load %String, %String* %copy, align 8
-  %attr8 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %4, i32 0, i32 0
+  %attr8 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %4, i32 0, i32 0
   store %String %copy7, %String* %attr8, align 8
-  %attr9 = load %"Promise<Rows>", %"Promise<Rows>"* %attr4, align 8
+  %attr9 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, align 8
   call void @operator.clean.11(%"Array<String>"* %args)
   %5 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %5)
-  ret %"Promise<Rows>" %attr9
+  ret %"Promise<Sqlite::Rows>" %attr9
 
 end:                                              ; preds = %entry
   %self10 = load %Sqlite*, %Sqlite** %self, align 8
@@ -54037,23 +55333,23 @@ then16:                                           ; preds = %end
   call void @free(i8* %12)
   %self20 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self20)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr21, align 8
-  %attr22 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr21, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 0
   store i32 2, i32* %attr22, align 4
-  %attr23 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Rows>.fail"*
+  %attr23 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 1
+  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy24, align 8
   call void @"operator=.1"(%String* %copy24, %String* %why)
   %copy25 = load %String, %String* %copy24, align 8
-  %attr26 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %15, i32 0, i32 0
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %15, i32 0, i32 0
   store %String %copy25, %String* %attr26, align 8
-  %attr27 = load %"Promise<Rows>", %"Promise<Rows>"* %attr21, align 8
+  %attr27 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, align 8
   %16 = bitcast %String* %why to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %16)
   call void @operator.clean.11(%"Array<String>"* %args)
   %17 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %17)
-  ret %"Promise<Rows>" %attr27
+  ret %"Promise<Sqlite::Rows>" %attr27
 
 end14:                                            ; preds = %end
   %self28 = load %Sqlite*, %Sqlite** %self, align 8
@@ -54077,18 +55373,18 @@ then33:                                           ; preds = %end14
   call void @Sqlite.doneStmt(%Sqlite* %self36, i8* %stmt37)
   %self38 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self38)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr39, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr39, align 8
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 0
   store i32 2, i32* %attr40, align 4
-  %attr41 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Rows>.fail"*
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 1
+  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.fail"*
   %e42 = load %String*, %String** %e, align 8
   store %String zeroinitializer, %String* %copy43, align 8
   call void @"operator=.1"(%String* %copy43, %String* %e42)
   %copy44 = load %String, %String* %copy43, align 8
-  %attr45 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %21, i32 0, i32 0
   store %String %copy44, %String* %attr45, align 8
-  %attr46 = load %"Promise<Rows>", %"Promise<Rows>"* %attr39, align 8
+  %attr46 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, align 8
   %attr47 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr48 = load i32, i32* %attr47, align 4
   %22 = icmp eq i32 %attr48, 2
@@ -54110,7 +55406,7 @@ end49:                                            ; preds = %then50, %then33
   call void @operator.clean.11(%"Array<String>"* %args)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr46
+  ret %"Promise<Sqlite::Rows>" %attr46
 
 then53:                                           ; preds = %elif
   %self54 = load %Sqlite*, %Sqlite** %self, align 8
@@ -54118,17 +55414,17 @@ then53:                                           ; preds = %elif
   call void @Sqlite.doneStmt(%Sqlite* %self54, i8* %stmt55)
   %self56 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self56)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr57, align 8
-  %attr58 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr57, align 8
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 0
   store i32 2, i32* %attr58, align 4
-  %attr59 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 1
-  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Rows>.fail"*
+  %attr59 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy60, align 8
   call void @"operator="(%String* %copy60, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.48, i32 0, i32 0))
   %copy61 = load %String, %String* %copy60, align 8
-  %attr62 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %attr62 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %27, i32 0, i32 0
   store %String %copy61, %String* %attr62, align 8
-  %attr63 = load %"Promise<Rows>", %"Promise<Rows>"* %attr57, align 8
+  %attr63 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, align 8
   %attr64 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr65 = load i32, i32* %attr64, align 4
   %28 = icmp eq i32 %attr65, 2
@@ -54146,7 +55442,7 @@ end66:                                            ; preds = %then67, %then53
   call void @operator.clean.11(%"Array<String>"* %args)
   %31 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %31)
-  ret %"Promise<Rows>" %attr63
+  ret %"Promise<Sqlite::Rows>" %attr63
 
 end32:                                            ; preds = %elif
   %attr70 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
@@ -54163,193 +55459,173 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11501, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11551, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
   call void @"operator=.1"(%String* %copy78, %String* %sql)
   %copy79 = load %String, %String* %copy78, align 8
-  %35 = call %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %readRows.value, align 8
-  store %"Promise<Rows>" %35, %"Promise<Rows>"* %readRows.value, align 8
-  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
+  %35 = call %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  store %"Promise<Sqlite::Rows>" %35, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  %attr80 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr81 = load i32, i32* %attr80, align 4
   %36 = icmp eq i32 %attr81, 2
   br i1 %36, label %then83, label %elif84
 
 then83:                                           ; preds = %end72
-  %attr85 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Rows>.fail"*
+  %attr85 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Sqlite::Rows>.fail"*
   store %String* null, %String** %e86, align 8
-  %attr87 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %37, i32 0, i32 0
+  %attr87 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %37, i32 0, i32 0
   store %String* %attr87, %String** %e86, align 8
   %self88 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt89 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self88, i8* %stmt89)
-  %self90 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self90)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr91, align 8
-  %attr92 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 0
-  store i32 2, i32* %attr92, align 4
-  %attr93 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr93 to %"Promise<Rows>.fail"*
-  %e94 = load %String*, %String** %e86, align 8
-  store %String zeroinitializer, %String* %copy95, align 8
-  call void @"operator=.1"(%String* %copy95, %String* %e94)
-  %copy96 = load %String, %String* %copy95, align 8
-  %attr97 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  store %String %copy96, %String* %attr97, align 8
-  %attr98 = load %"Promise<Rows>", %"Promise<Rows>"* %attr91, align 8
-  %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr100 = load i32, i32* %attr99, align 4
-  %39 = icmp eq i32 %attr100, 1
-  br i1 %39, label %then102, label %elif103
+  %e90 = load %String*, %String** %e86, align 8
+  store %String zeroinitializer, %String* %copy91, align 8
+  call void @"operator=.1"(%String* %copy91, %String* %e90)
+  %copy92 = load %String, %String* %copy91, align 8
+  %38 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self88, i8* %stmt89, %String %copy92)
+  %attr93 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr94 = load i32, i32* %attr93, align 4
+  %39 = icmp eq i32 %attr94, 1
+  br i1 %39, label %then96, label %elif97
 
 elif84:                                           ; preds = %end72
   %40 = icmp eq i32 %attr81, 0
-  br i1 %40, label %then109, label %elif110
+  br i1 %40, label %then103, label %elif104
 
-then102:                                          ; preds = %then83
-  %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %41 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.ok"*
-  %attr105 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %41, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr105)
-  br label %end101
+then96:                                           ; preds = %then83
+  %attr98 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %41 = bitcast [4 x i64]* %attr98 to %"Promise<Sqlite::Rows>.ok"*
+  %attr99 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %41, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr99)
+  br label %end95
 
-elif103:                                          ; preds = %then83
-  %42 = icmp eq i32 %attr100, 2
-  br i1 %42, label %then106, label %end101
+elif97:                                           ; preds = %then83
+  %42 = icmp eq i32 %attr94, 2
+  br i1 %42, label %then100, label %end95
 
-then106:                                          ; preds = %elif103
-  %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %43 = bitcast [4 x i64]* %attr107 to %"Promise<Rows>.fail"*
-  %attr108 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
-  %44 = bitcast %String* %attr108 to %"Array<char>"*
+then100:                                          ; preds = %elif97
+  %attr101 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %43 = bitcast [4 x i64]* %attr101 to %"Promise<Sqlite::Rows>.fail"*
+  %attr102 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %43, i32 0, i32 0
+  %44 = bitcast %String* %attr102 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %44)
-  br label %end101
+  br label %end95
 
-end101:                                           ; preds = %then106, %elif103, %then102
+end95:                                            ; preds = %then100, %elif97, %then96
   call void @operator.clean.11(%"Array<String>"* %args)
   %45 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %45)
-  ret %"Promise<Rows>" %attr98
+  ret %"Promise<Sqlite::Rows>" %38
 
-then109:                                          ; preds = %elif84
-  %self111 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt112 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self111, i8* %stmt112)
-  %self113 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self113)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr114, align 8
-  %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 0
-  store i32 2, i32* %attr115, align 4
-  %attr116 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 1
-  %46 = bitcast [4 x i64]* %attr116 to %"Promise<Rows>.fail"*
-  store %String zeroinitializer, %String* %copy117, align 8
-  call void @"operator="(%String* %copy117, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.49, i32 0, i32 0))
-  %copy118 = load %String, %String* %copy117, align 8
-  %attr119 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %46, i32 0, i32 0
-  store %String %copy118, %String* %attr119, align 8
-  %attr120 = load %"Promise<Rows>", %"Promise<Rows>"* %attr114, align 8
-  %attr121 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr122 = load i32, i32* %attr121, align 4
-  %47 = icmp eq i32 %attr122, 1
-  br i1 %47, label %then124, label %elif125
+then103:                                          ; preds = %elif84
+  %self105 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt106 = load i8*, i8** %stmt, align 8
+  store %String zeroinitializer, %String* %copy107, align 8
+  call void @"operator="(%String* %copy107, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.49, i32 0, i32 0))
+  %copy108 = load %String, %String* %copy107, align 8
+  %46 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self105, i8* %stmt106, %String %copy108)
+  %attr109 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr110 = load i32, i32* %attr109, align 4
+  %47 = icmp eq i32 %attr110, 1
+  br i1 %47, label %then112, label %elif113
 
-elif110:                                          ; preds = %elif84
+elif104:                                          ; preds = %elif84
   %48 = icmp eq i32 %attr81, 1
-  br i1 %48, label %then131, label %end82
+  br i1 %48, label %then119, label %end82
 
-then124:                                          ; preds = %then109
-  %attr126 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %49 = bitcast [4 x i64]* %attr126 to %"Promise<Rows>.ok"*
-  %attr127 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %49, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr127)
-  br label %end123
+then112:                                          ; preds = %then103
+  %attr114 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %49 = bitcast [4 x i64]* %attr114 to %"Promise<Sqlite::Rows>.ok"*
+  %attr115 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %49, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr115)
+  br label %end111
 
-elif125:                                          ; preds = %then109
-  %50 = icmp eq i32 %attr122, 2
-  br i1 %50, label %then128, label %end123
+elif113:                                          ; preds = %then103
+  %50 = icmp eq i32 %attr110, 2
+  br i1 %50, label %then116, label %end111
 
-then128:                                          ; preds = %elif125
-  %attr129 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr129 to %"Promise<Rows>.fail"*
-  %attr130 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %51, i32 0, i32 0
-  %52 = bitcast %String* %attr130 to %"Array<char>"*
+then116:                                          ; preds = %elif113
+  %attr117 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %51 = bitcast [4 x i64]* %attr117 to %"Promise<Sqlite::Rows>.fail"*
+  %attr118 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %51, i32 0, i32 0
+  %52 = bitcast %String* %attr118 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %52)
-  br label %end123
+  br label %end111
 
-end123:                                           ; preds = %then128, %elif125, %then124
+end111:                                           ; preds = %then116, %elif113, %then112
   call void @operator.clean.11(%"Array<String>"* %args)
   %53 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %53)
-  ret %"Promise<Rows>" %attr120
+  ret %"Promise<Sqlite::Rows>" %46
 
-then131:                                          ; preds = %elif110
-  %attr132 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %54 = bitcast [4 x i64]* %attr132 to %"Promise<Rows>.ok"*
+then119:                                          ; preds = %elif104
+  %attr120 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %54 = bitcast [4 x i64]* %attr120 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %got, align 8
-  %attr133 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %54, i32 0, i32 0
-  store %"Array<Strings>"* %attr133, %"Array<Strings>"** %got, align 8
-  %got134 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy135, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy135, %"Array<Strings>"* %got134)
-  %copy136 = load %"Array<Strings>", %"Array<Strings>"* %copy135, align 8
-  store %"Array<Strings>" %copy136, %"Array<Strings>"* %match.11501, align 8
+  %attr121 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %54, i32 0, i32 0
+  store %"Array<Strings>"* %attr121, %"Array<Strings>"** %got, align 8
+  %got122 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
+  %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11551, align 8
   br label %end82
 
-end82:                                            ; preds = %then131, %elif110
-  %match.11501137 = load %"Array<Strings>", %"Array<Strings>"* %match.11501, align 8
-  store %"Array<Strings>" %match.11501137, %"Array<Strings>"* %rows, align 8
-  %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr139 = load i32, i32* %attr138, align 4
-  %55 = icmp eq i32 %attr139, 1
-  br i1 %55, label %then141, label %elif142
+end82:                                            ; preds = %then119, %elif104
+  %match.11551125 = load %"Array<Strings>", %"Array<Strings>"* %match.11551, align 8
+  store %"Array<Strings>" %match.11551125, %"Array<Strings>"* %rows, align 8
+  %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr127 = load i32, i32* %attr126, align 4
+  %55 = icmp eq i32 %attr127, 1
+  br i1 %55, label %then129, label %elif130
 
-then141:                                          ; preds = %end82
-  %attr143 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %56 = bitcast [4 x i64]* %attr143 to %"Promise<Rows>.ok"*
-  %attr144 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr144)
-  br label %end140
+then129:                                          ; preds = %end82
+  %attr131 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %56 = bitcast [4 x i64]* %attr131 to %"Promise<Sqlite::Rows>.ok"*
+  %attr132 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %56, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr132)
+  br label %end128
 
-elif142:                                          ; preds = %end82
-  %57 = icmp eq i32 %attr139, 2
-  br i1 %57, label %then145, label %end140
+elif130:                                          ; preds = %end82
+  %57 = icmp eq i32 %attr127, 2
+  br i1 %57, label %then133, label %end128
 
-then145:                                          ; preds = %elif142
-  %attr146 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %58 = bitcast [4 x i64]* %attr146 to %"Promise<Rows>.fail"*
-  %attr147 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %58, i32 0, i32 0
-  %59 = bitcast %String* %attr147 to %"Array<char>"*
+then133:                                          ; preds = %elif130
+  %attr134 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %58 = bitcast [4 x i64]* %attr134 to %"Promise<Sqlite::Rows>.fail"*
+  %attr135 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %58, i32 0, i32 0
+  %59 = bitcast %String* %attr135 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %59)
-  br label %end140
+  br label %end128
 
-end140:                                           ; preds = %then145, %elif142, %then141
-  %self148 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt149 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self148, i8* %stmt149)
-  %self150 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self150)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr151, align 8
-  %attr152 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 0
-  store i32 1, i32* %attr152, align 4
-  %attr153 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 1
-  %60 = bitcast [4 x i64]* %attr153 to %"Promise<Rows>.ok"*
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy154, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy154, %"Array<Strings>"* %rows)
-  %copy155 = load %"Array<Strings>", %"Array<Strings>"* %copy154, align 8
-  %attr156 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %60, i32 0, i32 0
-  store %"Array<Strings>" %copy155, %"Array<Strings>"* %attr156, align 8
-  %attr157 = load %"Promise<Rows>", %"Promise<Rows>"* %attr151, align 8
+end128:                                           ; preds = %then133, %elif130, %then129
+  %self136 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt137 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self136, i8* %stmt137)
+  %self138 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self138)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr139, align 8
+  %attr140 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 0
+  store i32 1, i32* %attr140, align 4
+  %attr141 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 1
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy142, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy142, %"Array<Strings>"* %rows)
+  %copy143 = load %"Array<Strings>", %"Array<Strings>"* %copy142, align 8
+  %attr144 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %60, i32 0, i32 0
+  store %"Array<Strings>" %copy143, %"Array<Strings>"* %attr144, align 8
+  %attr145 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, align 8
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   call void @operator.clean.11(%"Array<String>"* %args)
   %61 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %61)
-  ret %"Promise<Rows>" %attr157
+  ret %"Promise<Sqlite::Rows>" %attr145
 }
 
-define %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -54381,11 +55657,11 @@ then:                                             ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy6, align 8
   call void @"operator=.9"(%"Array<String>"* %copy6, %"Array<String>"* %args)
   %copy7 = load %"Array<String>", %"Array<String>"* %copy6, align 8
-  %7 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
+  %7 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
   call void @operator.clean.11(%"Array<String>"* %args)
   %8 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %8)
-  ret %"Promise<Rows>" %7
+  ret %"Promise<Sqlite::Rows>" %7
 
 end:                                              ; preds = %entry
   %self8 = load %Sqlite*, %Sqlite** %self, align 8
@@ -54395,11 +55671,11 @@ end:                                              ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy11, align 8
   call void @"operator=.9"(%"Array<String>"* %copy11, %"Array<String>"* %args)
   %copy12 = load %"Array<String>", %"Array<String>"* %copy11, align 8
-  %9 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
+  %9 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
   call void @operator.clean.11(%"Array<String>"* %args)
   %10 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %10)
-  ret %"Promise<Rows>" %9
+  ret %"Promise<Sqlite::Rows>" %9
 }
 
 define void @"operator=.4"(%Sqlite* %0, %Sqlite* %1) {
@@ -55161,54 +56437,6 @@ entry:
   ret void
 }
 
-define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -55292,7 +56520,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -55311,7 +56539,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].21"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.7"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -55668,7 +56896,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14545 = alloca %Sqlite, align 8
+  %match.14487 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -55729,7 +56957,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14545, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.14487, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -55873,11 +57101,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14545, align 8
+  store %Sqlite %copy85, %Sqlite* %match.14487, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1454586 = load %Sqlite, %Sqlite* %match.14545, align 8
+  %match.1448786 = load %Sqlite, %Sqlite* %match.14487, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -55894,7 +57122,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1454586, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1448786, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -56263,6 +57491,83 @@ entry:
   ret %Status %1
 }
 
+define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
+entry:
+  %self = alloca %Db*, align 8
+  %src = alloca %"Array<Strings>", align 8
+  %out = alloca %"Array<Strings>", align 8
+  %new.value = alloca %Range, align 8
+  %i.index = alloca i32, align 4
+  %i = alloca i32, align 4
+  %row = alloca %"Array<String>", align 8
+  %new.value5 = alloca %Range, align 8
+  %j.index = alloca i32, align 4
+  %j = alloca i32, align 4
+  %copy = alloca %String, align 8
+  %copy12 = alloca %"Array<String>", align 8
+  store %Db* %0, %Db** %self, align 8
+  store %"Array<Strings>" %1, %"Array<Strings>"* %src, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %out, align 8
+  %attr = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %src, i32 0, i32 1
+  %attr1 = load i32, i32* %attr, align 4
+  %2 = call %Range @Range.new(i32 0, i32 %attr1)
+  store %Range zeroinitializer, %Range* %new.value, align 4
+  store %Range %2, %Range* %new.value, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end7, %entry
+  %3 = call i1 @operator.in(%Range* %new.value, i32* %i.index, i32* %i)
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %loop
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
+  %i2 = load i32, i32* %i, align 4
+  %4 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i2)
+  %5 = load %"Array<String>", %"Array<String>"* %4, align 8
+  %attr3 = getelementptr inbounds %"Array<String>", %"Array<String>"* %4, i32 0, i32 1
+  %attr4 = load i32, i32* %attr3, align 4
+  %6 = call %Range @Range.new(i32 0, i32 %attr4)
+  store %Range zeroinitializer, %Range* %new.value5, align 4
+  store %Range %6, %Range* %new.value5, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j, align 4
+  br label %loop6
+
+loop6:                                            ; preds = %then8, %then
+  %7 = call i1 @operator.in(%Range* %new.value5, i32* %j.index, i32* %j)
+  br i1 %7, label %then8, label %end7
+
+then8:                                            ; preds = %loop6
+  %i9 = load i32, i32* %i, align 4
+  %8 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i9)
+  %9 = load %"Array<String>", %"Array<String>"* %8, align 8
+  %j10 = load i32, i32* %j, align 4
+  %10 = call %String* @"operator[].10"(%"Array<String>"* %8, i32 %j10)
+  %11 = load %String, %String* %10, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %10)
+  %copy11 = load %String, %String* %copy, align 8
+  call void @"Array<String>.push"(%"Array<String>"* %row, %String %copy11)
+  br label %loop6
+
+end7:                                             ; preds = %loop6
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %copy12, align 8
+  call void @"operator=.9"(%"Array<String>"* %copy12, %"Array<String>"* %row)
+  %copy13 = load %"Array<String>", %"Array<String>"* %copy12, align 8
+  call void @"Array<Strings>.push"(%"Array<Strings>"* %out, %"Array<String>" %copy13)
+  call void @operator.clean.11(%"Array<String>"* %row)
+  br label %loop
+
+end:                                              ; preds = %loop
+  %out14 = load %"Array<Strings>", %"Array<Strings>"* %out, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %src)
+  ret %"Array<Strings>" %out14
+}
+
 define %Status @Db.exec(%Db* %0, %String %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -56332,7 +57637,18 @@ entry:
   %attr3 = alloca %"Promise<Rows>", align 8
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
+  %got = alloca %"Array<Strings>", align 8
+  %match.15382 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
+  %query.value = alloca %"Promise<Sqlite::Rows>", align 8
+  %e = alloca %String*, align 8
+  %attr28 = alloca %"Promise<Rows>", align 8
+  %copy32 = alloca %String, align 8
+  %attr48 = alloca %"Promise<Rows>", align 8
+  %rows = alloca %"Array<Strings>"*, align 8
+  %copy66 = alloca %"Array<Strings>", align 8
+  %attr79 = alloca %"Promise<Rows>", align 8
+  %copy83 = alloca %"Array<Strings>", align 8
   store %Db* %0, %Db** %self, align 8
   store %String %1, %String* %sql, align 8
   %self1 = load %Db*, %Db** %self, align 8
@@ -56376,15 +57692,169 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15382, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
   call void @"operator=.1"(%String* %copy20, %String* %sql)
   %copy21 = load %String, %String* %copy20, align 8
-  %8 = call %"Promise<Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
-  %9 = bitcast %String* %sql to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %9)
-  ret %"Promise<Rows>" %8
+  %8 = call %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  store %"Promise<Sqlite::Rows>" %8, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr23 = load i32, i32* %attr22, align 4
+  %9 = icmp eq i32 %attr23, 2
+  br i1 %9, label %then25, label %elif
+
+then25:                                           ; preds = %end9
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %10 = bitcast [4 x i64]* %attr26 to %"Promise<Sqlite::Rows>.fail"*
+  store %String* null, %String** %e, align 8
+  %attr27 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %10, i32 0, i32 0
+  store %String* %attr27, %String** %e, align 8
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr28, align 8
+  %attr29 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 0
+  store i32 2, i32* %attr29, align 4
+  %attr30 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 1
+  %11 = bitcast [4 x i64]* %attr30 to %"Promise<Rows>.fail"*
+  %e31 = load %String*, %String** %e, align 8
+  store %String zeroinitializer, %String* %copy32, align 8
+  call void @"operator=.1"(%String* %copy32, %String* %e31)
+  %copy33 = load %String, %String* %copy32, align 8
+  %attr34 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %11, i32 0, i32 0
+  store %String %copy33, %String* %attr34, align 8
+  %attr35 = load %"Promise<Rows>", %"Promise<Rows>"* %attr28, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr37 = load i32, i32* %attr36, align 4
+  %12 = icmp eq i32 %attr37, 1
+  br i1 %12, label %then39, label %elif40
+
+elif:                                             ; preds = %end9
+  %13 = icmp eq i32 %attr23, 0
+  br i1 %13, label %then46, label %elif47
+
+then39:                                           ; preds = %then25
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %14 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.ok"*
+  %attr42 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %14, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr42)
+  br label %end38
+
+elif40:                                           ; preds = %then25
+  %15 = icmp eq i32 %attr37, 2
+  br i1 %15, label %then43, label %end38
+
+then43:                                           ; preds = %elif40
+  %attr44 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %16 = bitcast [4 x i64]* %attr44 to %"Promise<Sqlite::Rows>.fail"*
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %16, i32 0, i32 0
+  %17 = bitcast %String* %attr45 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %17)
+  br label %end38
+
+end38:                                            ; preds = %then43, %elif40, %then39
+  %18 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %18)
+  ret %"Promise<Rows>" %attr35
+
+then46:                                           ; preds = %elif
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr48, align 8
+  %attr49 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 0
+  store i32 0, i32* %attr49, align 4
+  %attr50 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 1
+  %19 = bitcast [4 x i64]* %attr50 to %"Promise<Rows>.pending"*
+  %attr51 = load %"Promise<Rows>", %"Promise<Rows>"* %attr48, align 8
+  %attr52 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr53 = load i32, i32* %attr52, align 4
+  %20 = icmp eq i32 %attr53, 1
+  br i1 %20, label %then55, label %elif56
+
+elif47:                                           ; preds = %elif
+  %21 = icmp eq i32 %attr23, 1
+  br i1 %21, label %then62, label %end24
+
+then55:                                           ; preds = %then46
+  %attr57 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %22 = bitcast [4 x i64]* %attr57 to %"Promise<Sqlite::Rows>.ok"*
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %22, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr58)
+  br label %end54
+
+elif56:                                           ; preds = %then46
+  %23 = icmp eq i32 %attr53, 2
+  br i1 %23, label %then59, label %end54
+
+then59:                                           ; preds = %elif56
+  %attr60 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %24 = bitcast [4 x i64]* %attr60 to %"Promise<Sqlite::Rows>.fail"*
+  %attr61 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %24, i32 0, i32 0
+  %25 = bitcast %String* %attr61 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %25)
+  br label %end54
+
+end54:                                            ; preds = %then59, %elif56, %then55
+  %26 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %26)
+  ret %"Promise<Rows>" %attr51
+
+then62:                                           ; preds = %elif47
+  %attr63 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr63 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
+  %attr64 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %27, i32 0, i32 0
+  store %"Array<Strings>"* %attr64, %"Array<Strings>"** %rows, align 8
+  %rows65 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
+  %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15382, align 8
+  br label %end24
+
+end24:                                            ; preds = %then62, %elif47
+  %match.1538268 = load %"Array<Strings>", %"Array<Strings>"* %match.15382, align 8
+  store %"Array<Strings>" %match.1538268, %"Array<Strings>"* %got, align 8
+  %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr70 = load i32, i32* %attr69, align 4
+  %28 = icmp eq i32 %attr70, 1
+  br i1 %28, label %then72, label %elif73
+
+then72:                                           ; preds = %end24
+  %attr74 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %29 = bitcast [4 x i64]* %attr74 to %"Promise<Sqlite::Rows>.ok"*
+  %attr75 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %29, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr75)
+  br label %end71
+
+elif73:                                           ; preds = %end24
+  %30 = icmp eq i32 %attr70, 2
+  br i1 %30, label %then76, label %end71
+
+then76:                                           ; preds = %elif73
+  %attr77 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %31 = bitcast [4 x i64]* %attr77 to %"Promise<Sqlite::Rows>.fail"*
+  %attr78 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %31, i32 0, i32 0
+  %32 = bitcast %String* %attr78 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %32)
+  br label %end71
+
+end71:                                            ; preds = %then76, %elif73, %then72
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr79, align 8
+  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 0
+  store i32 1, i32* %attr80, align 4
+  %attr81 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 1
+  %33 = bitcast [4 x i64]* %attr81 to %"Promise<Rows>.ok"*
+  %self82 = load %Db*, %Db** %self, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy83, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy83, %"Array<Strings>"* %got)
+  %copy84 = load %"Array<Strings>", %"Array<Strings>"* %copy83, align 8
+  %34 = call %"Array<Strings>" @Db.fromSqlite(%Db* %self82, %"Array<Strings>" %copy84)
+  %attr85 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %33, i32 0, i32 0
+  store %"Array<Strings>" %34, %"Array<Strings>"* %attr85, align 8
+  %attr86 = load %"Promise<Rows>", %"Promise<Rows>"* %attr79, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %got)
+  %35 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %35)
+  ret %"Promise<Rows>" %attr86
 }
 
 define %"Promise<Rows>" @Db.execute(%Db* %0, %Query %1) {
@@ -56445,7 +57915,7 @@ then:                                             ; preds = %entry
   %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr13)
   %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr14)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr14)
   %attr15 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %11 = bitcast %String* %attr15 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %11)
@@ -56485,7 +57955,7 @@ then19:                                           ; preds = %end
   %attr28 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr28)
   %attr29 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr29)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr29)
   %attr30 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %21 = bitcast %String* %attr30 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %21)
@@ -56563,7 +58033,7 @@ end51:                                            ; preds = %then52, %then38
   %attr60 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr60)
   %attr61 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr61)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr61)
   %attr62 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %37 = bitcast %String* %attr62 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %37)
@@ -56617,7 +58087,7 @@ end72:                                            ; preds = %then73, %then64
   %attr81 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr81)
   %attr82 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr82)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr82)
   %attr83 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %50 = bitcast %String* %attr83 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %50)
@@ -56677,7 +58147,7 @@ end88:                                            ; preds = %then89, %end37
   %attr104 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr104)
   %attr105 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr105)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr105)
   %attr106 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %62 = bitcast %String* %attr106 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %62)
@@ -56685,6 +58155,54 @@ end88:                                            ; preds = %then89, %end37
   %63 = bitcast %String* %attr107 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %63)
   ret %"Promise<Rows>" %attr98
+}
+
+define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
 }
 
 define i32 @main(i32 %0, i8** %1) {
@@ -57613,7 +59131,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17531 = alloca %HeapChunk*, align 8
+  %match.17911 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -57659,7 +59177,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17531, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17911, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -57684,12 +59202,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17531, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17911, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1753128 = load %HeapChunk*, %HeapChunk** %match.17531, align 8
-  store %HeapChunk* %match.1753128, %HeapChunk** %grown, align 8
+  %match.1791128 = load %HeapChunk*, %HeapChunk** %match.17911, align 8
+  store %HeapChunk* %match.1791128, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -58020,7 +59538,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19281 = alloca %String*, align 8
+  %match.19661 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -58066,7 +59584,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19281, align 8
+  store %String* null, %String** %match.19661, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -58091,12 +59609,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19281, align 8
+  store %String* %ptr27, %String** %match.19661, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1928128 = load %String*, %String** %match.19281, align 8
-  store %String* %match.1928128, %String** %grown, align 8
+  %match.1966128 = load %String*, %String** %match.19661, align 8
+  store %String* %match.1966128, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -58444,7 +59962,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.23986 = alloca %"Array<String>"*, align 8
+  %match.24366 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -58490,7 +60008,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.23986, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.24366, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -58515,12 +60033,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.23986, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24366, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2398628 = load %"Array<String>"*, %"Array<String>"** %match.23986, align 8
-  store %"Array<String>"* %match.2398628, %"Array<String>"** %grown, align 8
+  %match.2436628 = load %"Array<String>"*, %"Array<String>"** %match.24366, align 8
+  store %"Array<String>"* %match.2436628, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -58875,7 +60393,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.24965 = alloca i8**, align 8
+  %match.25345 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -58921,7 +60439,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.24965, align 8
+  store i8** null, i8*** %match.25345, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -58946,12 +60464,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.24965, align 8
+  store i8** %ptr27, i8*** %match.25345, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2496528 = load i8**, i8*** %match.24965, align 8
-  store i8** %match.2496528, i8*** %grown, align 8
+  %match.2534528 = load i8**, i8*** %match.25345, align 8
+  store i8** %match.2534528, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -59279,7 +60797,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.25769 = alloca %Sqlite*, align 8
+  %match.26149 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -59325,7 +60843,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.25769, align 8
+  store %Sqlite* null, %Sqlite** %match.26149, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -59350,12 +60868,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.25769, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.26149, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2576928 = load %Sqlite*, %Sqlite** %match.25769, align 8
-  store %Sqlite* %match.2576928, %Sqlite** %grown, align 8
+  %match.2614928 = load %Sqlite*, %Sqlite** %match.26149, align 8
+  store %Sqlite* %match.2614928, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -59666,30 +61184,30 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -59708,29 +61226,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].21"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.22(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.22(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -59744,8 +61262,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -59756,8 +61274,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)
@@ -60472,14 +61990,17 @@ declare i8* @malloc(i64)
 %"Promise<Sqlite>.fail" = type { %String }
 %"Promise<Sqlite>.ok" = type { %Sqlite }
 %Status.ok = type {}
-%"Promise<Rows>" = type { i32, [4 x i64] }
+%"Promise<Sqlite::Rows>" = type { i32, [4 x i64] }
 %"Array<Strings>" = type { %"Array<String>"*, i32, i32, %"Maybe<&Heap>" }
+%"Promise<Sqlite::Rows>.fail" = type { %String }
+%"Promise<Sqlite::Rows>.ok" = type { %"Array<Strings>" }
+%Postgres = type { i8*, i32 }
+%"Promise<Rows>" = type { i32, [4 x i64] }
 %"Promise<Rows>.fail" = type { %String }
 %"Promise<Rows>.ok" = type { %"Array<Strings>" }
-%Postgres = type { i8*, i32 }
+%Query = type { %String, %String, %"Array<Db::QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
+%"Array<Db::QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %QueryJoin = type { %String, %String, %String }
-%Query = type { %String, %String, %"Array<QueryJoin>", %"Array<String>", %String, %String, %String, %String, %String }
-%"Array<QueryJoin>" = type { %QueryJoin*, i32, i32, %"Maybe<&Heap>" }
 %Db = type { i32, %Sqlite, %Postgres, i1 }
 %"Promise<Rows>.pending" = type {}
 %"Mem<HeapChunk>" = type { i32, [1 x i64] }
@@ -61158,7 +62679,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1528 = alloca i8*, align 8
+  %match.1532 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -61204,7 +62725,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1528, align 8
+  store i8* null, i8** %match.1532, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -61229,12 +62750,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1528, align 8
+  store i8* %ptr27, i8** %match.1532, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.152828 = load i8*, i8** %match.1528, align 8
-  store i8* %match.152828, i8** %grown, align 8
+  %match.153228 = load i8*, i8** %match.1532, align 8
+  store i8* %match.153228, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -61312,6 +62833,7 @@ define i1 @String.room(%String* %0, i32 %1) {
 entry:
   %self = alloca %String*, align 8
   %need = alloca i32, align 4
+  %want = alloca i32, align 4
   store %String* %0, %String** %self, align 8
   store i32 %1, i32* %need, align 4
   %need1 = load i32, i32* %need, align 4
@@ -61323,17 +62845,42 @@ entry:
 
 then:                                             ; preds = %entry
   %self4 = load %String*, %String** %self, align 8
-  %need5 = load i32, i32* %need, align 4
-  call void @String.reserve(%String* %self4, i32 %need5)
+  %attr5 = getelementptr inbounds %String, %String* %self4, i32 0, i32 2
+  %attr6 = load i32, i32* %attr5, align 4
+  %3 = mul i32 %attr6, 2
+  store i32 %3, i32* %want, align 4
+  %want8 = load i32, i32* %want, align 4
+  %4 = icmp slt i32 %want8, 8
+  br i1 %4, label %then9, label %end7
+
+then9:                                            ; preds = %then
+  store i32 8, i32* %want, align 4
+  br label %end7
+
+end7:                                             ; preds = %then9, %then
+  %want11 = load i32, i32* %want, align 4
+  %need12 = load i32, i32* %need, align 4
+  %5 = icmp slt i32 %want11, %need12
+  br i1 %5, label %then13, label %end10
+
+then13:                                           ; preds = %end7
+  %need14 = load i32, i32* %need, align 4
+  store i32 %need14, i32* %want, align 4
+  br label %end10
+
+end10:                                            ; preds = %then13, %end7
+  %self15 = load %String*, %String** %self, align 8
+  %want16 = load i32, i32* %want, align 4
+  call void @String.reserve(%String* %self15, i32 %want16)
   br label %end
 
-end:                                              ; preds = %then, %entry
-  %need6 = load i32, i32* %need, align 4
-  %self7 = load %String*, %String** %self, align 8
-  %attr8 = getelementptr inbounds %String, %String* %self7, i32 0, i32 2
-  %attr9 = load i32, i32* %attr8, align 4
-  %3 = icmp sle i32 %need6, %attr9
-  ret i1 %3
+end:                                              ; preds = %end10, %entry
+  %need17 = load i32, i32* %need, align 4
+  %self18 = load %String*, %String** %self, align 8
+  %attr19 = getelementptr inbounds %String, %String* %self18, i32 0, i32 2
+  %attr20 = load i32, i32* %attr19, align 4
+  %6 = icmp sle i32 %need17, %attr20
+  ret i1 %6
 }
 
 define void @String.endText(%String* %0) {
@@ -63091,7 +64638,7 @@ end:                                              ; preds = %loop
   ret %Status %attr24
 }
 
-define %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %0, i8* %1, %String %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %stmt = alloca i8*, align 8
@@ -63100,7 +64647,7 @@ entry:
   %code = alloca i32, align 4
   %done = alloca i1, align 1
   %rowOk = alloca i1, align 1
-  %attr = alloca %"Promise<Rows>", align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %row = alloca %"Array<String>", align 8
   %cols = alloca i32, align 4
@@ -63112,7 +64659,7 @@ entry:
   %cell = alloca %String, align 8
   %copy31 = alloca %String, align 8
   %copy33 = alloca %"Array<String>", align 8
-  %attr35 = alloca %"Promise<Rows>", align 8
+  %attr35 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy38 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store i8* %1, i8** %stmt, align 8
@@ -63147,11 +64694,11 @@ end3:                                             ; preds = %then
   br i1 %6, label %then9, label %end7
 
 then9:                                            ; preds = %end3
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr, align 8
-  %attr10 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr10 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
   store i32 2, i32* %attr10, align 4
-  %attr11 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr, i32 0, i32 1
-  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Rows>.fail"*
+  %attr11 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %7 = bitcast [4 x i64]* %attr11 to %"Promise<Sqlite::Rows>.fail"*
   %self12 = load %Sqlite*, %Sqlite** %self, align 8
   %8 = call i8* @"operator$"(%String* %sql)
   %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.39, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.40, i32 0, i32 0))
@@ -63163,14 +64710,14 @@ then9:                                            ; preds = %end3
   call void @"operator="(%String* %copy, i8* %12)
   %copy13 = load %String, %String* %copy, align 8
   %14 = call %String @Sqlite.err(%Sqlite* %self12, %String %copy13)
-  %attr14 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %7, i32 0, i32 0
+  %attr14 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %7, i32 0, i32 0
   store %String %14, %String* %attr14, align 8
-  %attr15 = load %"Promise<Rows>", %"Promise<Rows>"* %attr, align 8
+  %attr15 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
   call void @free(i8* %12)
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   %15 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %15)
-  ret %"Promise<Rows>" %attr15
+  ret %"Promise<Sqlite::Rows>" %attr15
 
 end7:                                             ; preds = %end3
   store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
@@ -63231,21 +64778,21 @@ end19:                                            ; preds = %loop18
   br label %loop
 
 end:                                              ; preds = %then5, %loop
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr35, align 8
-  %attr36 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr35, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 0
   store i32 1, i32* %attr36, align 4
-  %attr37 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr35, i32 0, i32 1
-  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Rows>.ok"*
+  %attr37 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, i32 0, i32 1
+  %25 = bitcast [4 x i64]* %attr37 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy38, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy38, %"Array<Strings>"* %rows)
   %copy39 = load %"Array<Strings>", %"Array<Strings>"* %copy38, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %25, i32 0, i32 0
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %25, i32 0, i32 0
   store %"Array<Strings>" %copy39, %"Array<Strings>"* %attr40, align 8
-  %attr41 = load %"Promise<Rows>", %"Promise<Rows>"* %attr35, align 8
+  %attr41 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr35, align 8
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr41
+  ret %"Promise<Sqlite::Rows>" %attr41
 }
 
 define %Status @Sqlite.exec(%Sqlite* %0, %String %1) {
@@ -63394,7 +64941,38 @@ end15:                                            ; preds = %end
   ret %Status %attr47
 }
 
-define %"Promise<Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
+define %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %0, i8* %1, %String %2) {
+entry:
+  %self = alloca %Sqlite*, align 8
+  %stmt = alloca i8*, align 8
+  %why = alloca %String, align 8
+  %attr = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy = alloca %String, align 8
+  store %Sqlite* %0, %Sqlite** %self, align 8
+  store i8* %1, i8** %stmt, align 8
+  store %String %2, %String* %why, align 8
+  %self1 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt2 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self1, i8* %stmt2)
+  %self3 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self3)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr, align 8
+  %attr4 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 0
+  store i32 2, i32* %attr4, align 4
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, i32 0, i32 1
+  %3 = bitcast [4 x i64]* %attr5 to %"Promise<Sqlite::Rows>.fail"*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %why)
+  %copy6 = load %String, %String* %copy, align 8
+  %attr7 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %3, i32 0, i32 0
+  store %String %copy6, %String* %attr7, align 8
+  %attr8 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr, align 8
+  %4 = bitcast %String* %why to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  ret %"Promise<Sqlite::Rows>" %attr8
+}
+
+define %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %0, %String %1) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -63411,46 +64989,44 @@ entry:
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy3, align 8
   call void @"operator=.9"(%"Array<String>"* %copy3, %"Array<String>"* %empty)
   %copy4 = load %"Array<String>", %"Array<String>"* %copy3, align 8
-  %2 = call %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
+  %2 = call %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %self1, %String %copy2, %"Array<String>" %copy4)
   call void @operator.clean.11(%"Array<String>"* %empty)
   %3 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %3)
-  ret %"Promise<Rows>" %2
+  ret %"Promise<Sqlite::Rows>" %2
 }
 
-define %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
   %args = alloca %"Array<String>", align 8
   %empty = alloca i1, align 1
-  %attr4 = alloca %"Promise<Rows>", align 8
+  %attr4 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy = alloca %String, align 8
   %stmt = alloca i8*, align 8
   %copy12 = alloca %String, align 8
   %why = alloca %String, align 8
   %copy18 = alloca %String, align 8
-  %attr21 = alloca %"Promise<Rows>", align 8
+  %attr21 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy24 = alloca %String, align 8
   %bindArgs.value = alloca %Status, align 8
   %e = alloca %String*, align 8
-  %attr39 = alloca %"Promise<Rows>", align 8
+  %attr39 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy43 = alloca %String, align 8
-  %attr57 = alloca %"Promise<Rows>", align 8
+  %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11501 = alloca %"Array<Strings>", align 8
+  %match.11551 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
-  %readRows.value = alloca %"Promise<Rows>", align 8
+  %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
-  %attr91 = alloca %"Promise<Rows>", align 8
-  %copy95 = alloca %String, align 8
-  %attr114 = alloca %"Promise<Rows>", align 8
-  %copy117 = alloca %String, align 8
+  %copy91 = alloca %String, align 8
+  %copy107 = alloca %String, align 8
   %got = alloca %"Array<Strings>"*, align 8
-  %copy135 = alloca %"Array<Strings>", align 8
-  %attr151 = alloca %"Promise<Rows>", align 8
-  %copy154 = alloca %"Array<Strings>", align 8
+  %copy123 = alloca %"Array<Strings>", align 8
+  %attr139 = alloca %"Promise<Sqlite::Rows>", align 8
+  %copy142 = alloca %"Array<Strings>", align 8
   store %Sqlite* %0, %Sqlite** %self, align 8
   store %String %1, %String* %sql, align 8
   store %"Array<String>" %2, %"Array<String>"* %args, align 8
@@ -63463,21 +65039,21 @@ entry:
   br i1 %empty3, label %then, label %end
 
 then:                                             ; preds = %entry
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr4, align 8
-  %attr5 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr4, align 8
+  %attr5 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 0
   store i32 2, i32* %attr5, align 4
-  %attr6 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr4, i32 0, i32 1
-  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Rows>.fail"*
+  %attr6 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, i32 0, i32 1
+  %4 = bitcast [4 x i64]* %attr6 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.45, i32 0, i32 0))
   %copy7 = load %String, %String* %copy, align 8
-  %attr8 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %4, i32 0, i32 0
+  %attr8 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %4, i32 0, i32 0
   store %String %copy7, %String* %attr8, align 8
-  %attr9 = load %"Promise<Rows>", %"Promise<Rows>"* %attr4, align 8
+  %attr9 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr4, align 8
   call void @operator.clean.11(%"Array<String>"* %args)
   %5 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %5)
-  ret %"Promise<Rows>" %attr9
+  ret %"Promise<Sqlite::Rows>" %attr9
 
 end:                                              ; preds = %entry
   %self10 = load %Sqlite*, %Sqlite** %self, align 8
@@ -63508,23 +65084,23 @@ then16:                                           ; preds = %end
   call void @free(i8* %12)
   %self20 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self20)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr21, align 8
-  %attr22 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr21, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 0
   store i32 2, i32* %attr22, align 4
-  %attr23 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr21, i32 0, i32 1
-  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Rows>.fail"*
+  %attr23 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, i32 0, i32 1
+  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy24, align 8
   call void @"operator=.1"(%String* %copy24, %String* %why)
   %copy25 = load %String, %String* %copy24, align 8
-  %attr26 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %15, i32 0, i32 0
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %15, i32 0, i32 0
   store %String %copy25, %String* %attr26, align 8
-  %attr27 = load %"Promise<Rows>", %"Promise<Rows>"* %attr21, align 8
+  %attr27 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr21, align 8
   %16 = bitcast %String* %why to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %16)
   call void @operator.clean.11(%"Array<String>"* %args)
   %17 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %17)
-  ret %"Promise<Rows>" %attr27
+  ret %"Promise<Sqlite::Rows>" %attr27
 
 end14:                                            ; preds = %end
   %self28 = load %Sqlite*, %Sqlite** %self, align 8
@@ -63548,18 +65124,18 @@ then33:                                           ; preds = %end14
   call void @Sqlite.doneStmt(%Sqlite* %self36, i8* %stmt37)
   %self38 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self38)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr39, align 8
-  %attr40 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr39, align 8
+  %attr40 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 0
   store i32 2, i32* %attr40, align 4
-  %attr41 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr39, i32 0, i32 1
-  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Rows>.fail"*
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, i32 0, i32 1
+  %21 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.fail"*
   %e42 = load %String*, %String** %e, align 8
   store %String zeroinitializer, %String* %copy43, align 8
   call void @"operator=.1"(%String* %copy43, %String* %e42)
   %copy44 = load %String, %String* %copy43, align 8
-  %attr45 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %21, i32 0, i32 0
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %21, i32 0, i32 0
   store %String %copy44, %String* %attr45, align 8
-  %attr46 = load %"Promise<Rows>", %"Promise<Rows>"* %attr39, align 8
+  %attr46 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr39, align 8
   %attr47 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr48 = load i32, i32* %attr47, align 4
   %22 = icmp eq i32 %attr48, 2
@@ -63581,7 +65157,7 @@ end49:                                            ; preds = %then50, %then33
   call void @operator.clean.11(%"Array<String>"* %args)
   %26 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %26)
-  ret %"Promise<Rows>" %attr46
+  ret %"Promise<Sqlite::Rows>" %attr46
 
 then53:                                           ; preds = %elif
   %self54 = load %Sqlite*, %Sqlite** %self, align 8
@@ -63589,17 +65165,17 @@ then53:                                           ; preds = %elif
   call void @Sqlite.doneStmt(%Sqlite* %self54, i8* %stmt55)
   %self56 = load %Sqlite*, %Sqlite** %self, align 8
   call void @Sqlite.release(%Sqlite* %self56)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr57, align 8
-  %attr58 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 0
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr57, align 8
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 0
   store i32 2, i32* %attr58, align 4
-  %attr59 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr57, i32 0, i32 1
-  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Rows>.fail"*
+  %attr59 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr59 to %"Promise<Sqlite::Rows>.fail"*
   store %String zeroinitializer, %String* %copy60, align 8
   call void @"operator="(%String* %copy60, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.48, i32 0, i32 0))
   %copy61 = load %String, %String* %copy60, align 8
-  %attr62 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %27, i32 0, i32 0
+  %attr62 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %27, i32 0, i32 0
   store %String %copy61, %String* %attr62, align 8
-  %attr63 = load %"Promise<Rows>", %"Promise<Rows>"* %attr57, align 8
+  %attr63 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr57, align 8
   %attr64 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
   %attr65 = load i32, i32* %attr64, align 4
   %28 = icmp eq i32 %attr65, 2
@@ -63617,7 +65193,7 @@ end66:                                            ; preds = %then67, %then53
   call void @operator.clean.11(%"Array<String>"* %args)
   %31 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %31)
-  ret %"Promise<Rows>" %attr63
+  ret %"Promise<Sqlite::Rows>" %attr63
 
 end32:                                            ; preds = %elif
   %attr70 = getelementptr inbounds %Status, %Status* %bindArgs.value, i32 0, i32 0
@@ -63634,193 +65210,173 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11501, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11551, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
   call void @"operator=.1"(%String* %copy78, %String* %sql)
   %copy79 = load %String, %String* %copy78, align 8
-  %35 = call %"Promise<Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %readRows.value, align 8
-  store %"Promise<Rows>" %35, %"Promise<Rows>"* %readRows.value, align 8
-  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
+  %35 = call %"Promise<Sqlite::Rows>" @Sqlite.readRows(%Sqlite* %self76, i8* %stmt77, %String %copy79)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  store %"Promise<Sqlite::Rows>" %35, %"Promise<Sqlite::Rows>"* %readRows.value, align 8
+  %attr80 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr81 = load i32, i32* %attr80, align 4
   %36 = icmp eq i32 %attr81, 2
   br i1 %36, label %then83, label %elif84
 
 then83:                                           ; preds = %end72
-  %attr85 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Rows>.fail"*
+  %attr85 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %37 = bitcast [4 x i64]* %attr85 to %"Promise<Sqlite::Rows>.fail"*
   store %String* null, %String** %e86, align 8
-  %attr87 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %37, i32 0, i32 0
+  %attr87 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %37, i32 0, i32 0
   store %String* %attr87, %String** %e86, align 8
   %self88 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt89 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self88, i8* %stmt89)
-  %self90 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self90)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr91, align 8
-  %attr92 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 0
-  store i32 2, i32* %attr92, align 4
-  %attr93 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr91, i32 0, i32 1
-  %38 = bitcast [4 x i64]* %attr93 to %"Promise<Rows>.fail"*
-  %e94 = load %String*, %String** %e86, align 8
-  store %String zeroinitializer, %String* %copy95, align 8
-  call void @"operator=.1"(%String* %copy95, %String* %e94)
-  %copy96 = load %String, %String* %copy95, align 8
-  %attr97 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %38, i32 0, i32 0
-  store %String %copy96, %String* %attr97, align 8
-  %attr98 = load %"Promise<Rows>", %"Promise<Rows>"* %attr91, align 8
-  %attr99 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr100 = load i32, i32* %attr99, align 4
-  %39 = icmp eq i32 %attr100, 1
-  br i1 %39, label %then102, label %elif103
+  %e90 = load %String*, %String** %e86, align 8
+  store %String zeroinitializer, %String* %copy91, align 8
+  call void @"operator=.1"(%String* %copy91, %String* %e90)
+  %copy92 = load %String, %String* %copy91, align 8
+  %38 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self88, i8* %stmt89, %String %copy92)
+  %attr93 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr94 = load i32, i32* %attr93, align 4
+  %39 = icmp eq i32 %attr94, 1
+  br i1 %39, label %then96, label %elif97
 
 elif84:                                           ; preds = %end72
   %40 = icmp eq i32 %attr81, 0
-  br i1 %40, label %then109, label %elif110
+  br i1 %40, label %then103, label %elif104
 
-then102:                                          ; preds = %then83
-  %attr104 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %41 = bitcast [4 x i64]* %attr104 to %"Promise<Rows>.ok"*
-  %attr105 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %41, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr105)
-  br label %end101
+then96:                                           ; preds = %then83
+  %attr98 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %41 = bitcast [4 x i64]* %attr98 to %"Promise<Sqlite::Rows>.ok"*
+  %attr99 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %41, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr99)
+  br label %end95
 
-elif103:                                          ; preds = %then83
-  %42 = icmp eq i32 %attr100, 2
-  br i1 %42, label %then106, label %end101
+elif97:                                           ; preds = %then83
+  %42 = icmp eq i32 %attr94, 2
+  br i1 %42, label %then100, label %end95
 
-then106:                                          ; preds = %elif103
-  %attr107 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %43 = bitcast [4 x i64]* %attr107 to %"Promise<Rows>.fail"*
-  %attr108 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %43, i32 0, i32 0
-  %44 = bitcast %String* %attr108 to %"Array<char>"*
+then100:                                          ; preds = %elif97
+  %attr101 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %43 = bitcast [4 x i64]* %attr101 to %"Promise<Sqlite::Rows>.fail"*
+  %attr102 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %43, i32 0, i32 0
+  %44 = bitcast %String* %attr102 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %44)
-  br label %end101
+  br label %end95
 
-end101:                                           ; preds = %then106, %elif103, %then102
+end95:                                            ; preds = %then100, %elif97, %then96
   call void @operator.clean.11(%"Array<String>"* %args)
   %45 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %45)
-  ret %"Promise<Rows>" %attr98
+  ret %"Promise<Sqlite::Rows>" %38
 
-then109:                                          ; preds = %elif84
-  %self111 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt112 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self111, i8* %stmt112)
-  %self113 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self113)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr114, align 8
-  %attr115 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 0
-  store i32 2, i32* %attr115, align 4
-  %attr116 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr114, i32 0, i32 1
-  %46 = bitcast [4 x i64]* %attr116 to %"Promise<Rows>.fail"*
-  store %String zeroinitializer, %String* %copy117, align 8
-  call void @"operator="(%String* %copy117, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.49, i32 0, i32 0))
-  %copy118 = load %String, %String* %copy117, align 8
-  %attr119 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %46, i32 0, i32 0
-  store %String %copy118, %String* %attr119, align 8
-  %attr120 = load %"Promise<Rows>", %"Promise<Rows>"* %attr114, align 8
-  %attr121 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr122 = load i32, i32* %attr121, align 4
-  %47 = icmp eq i32 %attr122, 1
-  br i1 %47, label %then124, label %elif125
+then103:                                          ; preds = %elif84
+  %self105 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt106 = load i8*, i8** %stmt, align 8
+  store %String zeroinitializer, %String* %copy107, align 8
+  call void @"operator="(%String* %copy107, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.49, i32 0, i32 0))
+  %copy108 = load %String, %String* %copy107, align 8
+  %46 = call %"Promise<Sqlite::Rows>" @Sqlite.dropQuery(%Sqlite* %self105, i8* %stmt106, %String %copy108)
+  %attr109 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr110 = load i32, i32* %attr109, align 4
+  %47 = icmp eq i32 %attr110, 1
+  br i1 %47, label %then112, label %elif113
 
-elif110:                                          ; preds = %elif84
+elif104:                                          ; preds = %elif84
   %48 = icmp eq i32 %attr81, 1
-  br i1 %48, label %then131, label %end82
+  br i1 %48, label %then119, label %end82
 
-then124:                                          ; preds = %then109
-  %attr126 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %49 = bitcast [4 x i64]* %attr126 to %"Promise<Rows>.ok"*
-  %attr127 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %49, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr127)
-  br label %end123
+then112:                                          ; preds = %then103
+  %attr114 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %49 = bitcast [4 x i64]* %attr114 to %"Promise<Sqlite::Rows>.ok"*
+  %attr115 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %49, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr115)
+  br label %end111
 
-elif125:                                          ; preds = %then109
-  %50 = icmp eq i32 %attr122, 2
-  br i1 %50, label %then128, label %end123
+elif113:                                          ; preds = %then103
+  %50 = icmp eq i32 %attr110, 2
+  br i1 %50, label %then116, label %end111
 
-then128:                                          ; preds = %elif125
-  %attr129 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %51 = bitcast [4 x i64]* %attr129 to %"Promise<Rows>.fail"*
-  %attr130 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %51, i32 0, i32 0
-  %52 = bitcast %String* %attr130 to %"Array<char>"*
+then116:                                          ; preds = %elif113
+  %attr117 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %51 = bitcast [4 x i64]* %attr117 to %"Promise<Sqlite::Rows>.fail"*
+  %attr118 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %51, i32 0, i32 0
+  %52 = bitcast %String* %attr118 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %52)
-  br label %end123
+  br label %end111
 
-end123:                                           ; preds = %then128, %elif125, %then124
+end111:                                           ; preds = %then116, %elif113, %then112
   call void @operator.clean.11(%"Array<String>"* %args)
   %53 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %53)
-  ret %"Promise<Rows>" %attr120
+  ret %"Promise<Sqlite::Rows>" %46
 
-then131:                                          ; preds = %elif110
-  %attr132 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %54 = bitcast [4 x i64]* %attr132 to %"Promise<Rows>.ok"*
+then119:                                          ; preds = %elif104
+  %attr120 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %54 = bitcast [4 x i64]* %attr120 to %"Promise<Sqlite::Rows>.ok"*
   store %"Array<Strings>"* null, %"Array<Strings>"** %got, align 8
-  %attr133 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %54, i32 0, i32 0
-  store %"Array<Strings>"* %attr133, %"Array<Strings>"** %got, align 8
-  %got134 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy135, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy135, %"Array<Strings>"* %got134)
-  %copy136 = load %"Array<Strings>", %"Array<Strings>"* %copy135, align 8
-  store %"Array<Strings>" %copy136, %"Array<Strings>"* %match.11501, align 8
+  %attr121 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %54, i32 0, i32 0
+  store %"Array<Strings>"* %attr121, %"Array<Strings>"** %got, align 8
+  %got122 = load %"Array<Strings>"*, %"Array<Strings>"** %got, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
+  %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11551, align 8
   br label %end82
 
-end82:                                            ; preds = %then131, %elif110
-  %match.11501137 = load %"Array<Strings>", %"Array<Strings>"* %match.11501, align 8
-  store %"Array<Strings>" %match.11501137, %"Array<Strings>"* %rows, align 8
-  %attr138 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 0
-  %attr139 = load i32, i32* %attr138, align 4
-  %55 = icmp eq i32 %attr139, 1
-  br i1 %55, label %then141, label %elif142
+end82:                                            ; preds = %then119, %elif104
+  %match.11551125 = load %"Array<Strings>", %"Array<Strings>"* %match.11551, align 8
+  store %"Array<Strings>" %match.11551125, %"Array<Strings>"* %rows, align 8
+  %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
+  %attr127 = load i32, i32* %attr126, align 4
+  %55 = icmp eq i32 %attr127, 1
+  br i1 %55, label %then129, label %elif130
 
-then141:                                          ; preds = %end82
-  %attr143 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %56 = bitcast [4 x i64]* %attr143 to %"Promise<Rows>.ok"*
-  %attr144 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %56, i32 0, i32 0
-  call void @operator.clean.14(%"Array<Strings>"* %attr144)
-  br label %end140
+then129:                                          ; preds = %end82
+  %attr131 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %56 = bitcast [4 x i64]* %attr131 to %"Promise<Sqlite::Rows>.ok"*
+  %attr132 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %56, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr132)
+  br label %end128
 
-elif142:                                          ; preds = %end82
-  %57 = icmp eq i32 %attr139, 2
-  br i1 %57, label %then145, label %end140
+elif130:                                          ; preds = %end82
+  %57 = icmp eq i32 %attr127, 2
+  br i1 %57, label %then133, label %end128
 
-then145:                                          ; preds = %elif142
-  %attr146 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %readRows.value, i32 0, i32 1
-  %58 = bitcast [4 x i64]* %attr146 to %"Promise<Rows>.fail"*
-  %attr147 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %58, i32 0, i32 0
-  %59 = bitcast %String* %attr147 to %"Array<char>"*
+then133:                                          ; preds = %elif130
+  %attr134 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 1
+  %58 = bitcast [4 x i64]* %attr134 to %"Promise<Sqlite::Rows>.fail"*
+  %attr135 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %58, i32 0, i32 0
+  %59 = bitcast %String* %attr135 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %59)
-  br label %end140
+  br label %end128
 
-end140:                                           ; preds = %then145, %elif142, %then141
-  %self148 = load %Sqlite*, %Sqlite** %self, align 8
-  %stmt149 = load i8*, i8** %stmt, align 8
-  call void @Sqlite.doneStmt(%Sqlite* %self148, i8* %stmt149)
-  %self150 = load %Sqlite*, %Sqlite** %self, align 8
-  call void @Sqlite.release(%Sqlite* %self150)
-  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr151, align 8
-  %attr152 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 0
-  store i32 1, i32* %attr152, align 4
-  %attr153 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr151, i32 0, i32 1
-  %60 = bitcast [4 x i64]* %attr153 to %"Promise<Rows>.ok"*
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy154, align 8
-  call void @"operator=.12"(%"Array<Strings>"* %copy154, %"Array<Strings>"* %rows)
-  %copy155 = load %"Array<Strings>", %"Array<Strings>"* %copy154, align 8
-  %attr156 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %60, i32 0, i32 0
-  store %"Array<Strings>" %copy155, %"Array<Strings>"* %attr156, align 8
-  %attr157 = load %"Promise<Rows>", %"Promise<Rows>"* %attr151, align 8
+end128:                                           ; preds = %then133, %elif130, %then129
+  %self136 = load %Sqlite*, %Sqlite** %self, align 8
+  %stmt137 = load i8*, i8** %stmt, align 8
+  call void @Sqlite.doneStmt(%Sqlite* %self136, i8* %stmt137)
+  %self138 = load %Sqlite*, %Sqlite** %self, align 8
+  call void @Sqlite.release(%Sqlite* %self138)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %attr139, align 8
+  %attr140 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 0
+  store i32 1, i32* %attr140, align 4
+  %attr141 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, i32 0, i32 1
+  %60 = bitcast [4 x i64]* %attr141 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy142, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy142, %"Array<Strings>"* %rows)
+  %copy143 = load %"Array<Strings>", %"Array<Strings>"* %copy142, align 8
+  %attr144 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %60, i32 0, i32 0
+  store %"Array<Strings>" %copy143, %"Array<Strings>"* %attr144, align 8
+  %attr145 = load %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %attr139, align 8
   call void @operator.clean.14(%"Array<Strings>"* %rows)
   call void @operator.clean.11(%"Array<String>"* %args)
   %61 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %61)
-  ret %"Promise<Rows>" %attr157
+  ret %"Promise<Sqlite::Rows>" %attr145
 }
 
-define %"Promise<Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
+define %"Promise<Sqlite::Rows>" @Sqlite.queryParams(%Sqlite* %0, %String %1, %"Array<String>" %2) {
 entry:
   %self = alloca %Sqlite*, align 8
   %sql = alloca %String, align 8
@@ -63852,11 +65408,11 @@ then:                                             ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy6, align 8
   call void @"operator=.9"(%"Array<String>"* %copy6, %"Array<String>"* %args)
   %copy7 = load %"Array<String>", %"Array<String>"* %copy6, align 8
-  %7 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
+  %7 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %5, %String %copy5, %"Array<String>" %copy7)
   call void @operator.clean.11(%"Array<String>"* %args)
   %8 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %8)
-  ret %"Promise<Rows>" %7
+  ret %"Promise<Sqlite::Rows>" %7
 
 end:                                              ; preds = %entry
   %self8 = load %Sqlite*, %Sqlite** %self, align 8
@@ -63866,11 +65422,11 @@ end:                                              ; preds = %entry
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy11, align 8
   call void @"operator=.9"(%"Array<String>"* %copy11, %"Array<String>"* %args)
   %copy12 = load %"Array<String>", %"Array<String>"* %copy11, align 8
-  %9 = call %"Promise<Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
+  %9 = call %"Promise<Sqlite::Rows>" @Sqlite.runQuery(%Sqlite* %self8, %String %copy10, %"Array<String>" %copy12)
   call void @operator.clean.11(%"Array<String>"* %args)
   %10 = bitcast %String* %sql to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %10)
-  ret %"Promise<Rows>" %9
+  ret %"Promise<Sqlite::Rows>" %9
 }
 
 define void @"operator=.4"(%Sqlite* %0, %Sqlite* %1) {
@@ -64632,54 +66188,6 @@ entry:
   ret void
 }
 
-define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
-entry:
-  %left = alloca %QueryJoin*, align 8
-  %right = alloca %QueryJoin*, align 8
-  %copy = alloca %String, align 8
-  %copy11 = alloca %String, align 8
-  %copy19 = alloca %String, align 8
-  store %QueryJoin* %0, %QueryJoin** %left, align 8
-  store %QueryJoin* %1, %QueryJoin** %right, align 8
-  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
-  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %attr3)
-  %copy4 = load %String, %String* %copy, align 8
-  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
-  %2 = bitcast %String* %attr6 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %2)
-  store %String %copy4, %String* %attr, align 8
-  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
-  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
-  store %String zeroinitializer, %String* %copy11, align 8
-  call void @"operator=.1"(%String* %copy11, %String* %attr10)
-  %copy12 = load %String, %String* %copy11, align 8
-  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
-  %3 = bitcast %String* %attr14 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  store %String %copy12, %String* %attr8, align 8
-  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
-  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
-  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
-  store %String zeroinitializer, %String* %copy19, align 8
-  call void @"operator=.1"(%String* %copy19, %String* %attr18)
-  %copy20 = load %String, %String* %copy19, align 8
-  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
-  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
-  %4 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %4)
-  store %String %copy20, %String* %attr16, align 8
-  ret void
-}
-
 define %String @Query.colsCsv(%Query* %0) {
 entry:
   %self = alloca %Query*, align 8
@@ -64763,7 +66271,7 @@ entry:
   store %String %copy2, %String* %sql, align 8
   %self3 = load %Query*, %Query** %self, align 8
   %attr4 = getelementptr inbounds %Query, %Query* %self3, i32 0, i32 2
-  %attr5 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %attr4, i32 0, i32 1
+  %attr5 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %attr4, i32 0, i32 1
   %attr6 = load i32, i32* %attr5, align 4
   %1 = call %Range @Range.new(i32 0, i32 %attr6)
   store %Range zeroinitializer, %Range* %new.value, align 4
@@ -64782,7 +66290,7 @@ then:                                             ; preds = %loop
   %self7 = load %Query*, %Query** %self, align 8
   %attr8 = getelementptr inbounds %Query, %Query* %self7, i32 0, i32 2
   %i9 = load i32, i32* %i, align 4
-  %3 = call %QueryJoin* @"operator[].21"(%"Array<QueryJoin>"* %attr8, i32 %i9)
+  %3 = call %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %attr8, i32 %i9)
   %4 = load %QueryJoin, %QueryJoin* %3, align 8
   store %QueryJoin zeroinitializer, %QueryJoin* %copy10, align 8
   call void @"operator=.7"(%QueryJoin* %copy10, %QueryJoin* %3)
@@ -65139,7 +66647,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14545 = alloca %Sqlite, align 8
+  %match.14487 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -65200,7 +66708,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14545, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.14487, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -65344,11 +66852,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14545, align 8
+  store %Sqlite %copy85, %Sqlite* %match.14487, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1454586 = load %Sqlite, %Sqlite* %match.14545, align 8
+  %match.1448786 = load %Sqlite, %Sqlite* %match.14487, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -65365,7 +66873,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1454586, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1448786, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -65734,6 +67242,83 @@ entry:
   ret %Status %1
 }
 
+define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
+entry:
+  %self = alloca %Db*, align 8
+  %src = alloca %"Array<Strings>", align 8
+  %out = alloca %"Array<Strings>", align 8
+  %new.value = alloca %Range, align 8
+  %i.index = alloca i32, align 4
+  %i = alloca i32, align 4
+  %row = alloca %"Array<String>", align 8
+  %new.value5 = alloca %Range, align 8
+  %j.index = alloca i32, align 4
+  %j = alloca i32, align 4
+  %copy = alloca %String, align 8
+  %copy12 = alloca %"Array<String>", align 8
+  store %Db* %0, %Db** %self, align 8
+  store %"Array<Strings>" %1, %"Array<Strings>"* %src, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %out, align 8
+  %attr = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %src, i32 0, i32 1
+  %attr1 = load i32, i32* %attr, align 4
+  %2 = call %Range @Range.new(i32 0, i32 %attr1)
+  store %Range zeroinitializer, %Range* %new.value, align 4
+  store %Range %2, %Range* %new.value, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i.index, align 4
+  store i32 0, i32* %i, align 4
+  br label %loop
+
+loop:                                             ; preds = %end7, %entry
+  %3 = call i1 @operator.in(%Range* %new.value, i32* %i.index, i32* %i)
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %loop
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %row, align 8
+  %i2 = load i32, i32* %i, align 4
+  %4 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i2)
+  %5 = load %"Array<String>", %"Array<String>"* %4, align 8
+  %attr3 = getelementptr inbounds %"Array<String>", %"Array<String>"* %4, i32 0, i32 1
+  %attr4 = load i32, i32* %attr3, align 4
+  %6 = call %Range @Range.new(i32 0, i32 %attr4)
+  store %Range zeroinitializer, %Range* %new.value5, align 4
+  store %Range %6, %Range* %new.value5, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j.index, align 4
+  store i32 0, i32* %j, align 4
+  br label %loop6
+
+loop6:                                            ; preds = %then8, %then
+  %7 = call i1 @operator.in(%Range* %new.value5, i32* %j.index, i32* %j)
+  br i1 %7, label %then8, label %end7
+
+then8:                                            ; preds = %loop6
+  %i9 = load i32, i32* %i, align 4
+  %8 = call %"Array<String>"* @"operator[].13"(%"Array<Strings>"* %src, i32 %i9)
+  %9 = load %"Array<String>", %"Array<String>"* %8, align 8
+  %j10 = load i32, i32* %j, align 4
+  %10 = call %String* @"operator[].10"(%"Array<String>"* %8, i32 %j10)
+  %11 = load %String, %String* %10, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %10)
+  %copy11 = load %String, %String* %copy, align 8
+  call void @"Array<String>.push"(%"Array<String>"* %row, %String %copy11)
+  br label %loop6
+
+end7:                                             ; preds = %loop6
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %copy12, align 8
+  call void @"operator=.9"(%"Array<String>"* %copy12, %"Array<String>"* %row)
+  %copy13 = load %"Array<String>", %"Array<String>"* %copy12, align 8
+  call void @"Array<Strings>.push"(%"Array<Strings>"* %out, %"Array<String>" %copy13)
+  call void @operator.clean.11(%"Array<String>"* %row)
+  br label %loop
+
+end:                                              ; preds = %loop
+  %out14 = load %"Array<Strings>", %"Array<Strings>"* %out, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %src)
+  ret %"Array<Strings>" %out14
+}
+
 define %Status @Db.exec(%Db* %0, %String %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -65803,7 +67388,18 @@ entry:
   %attr3 = alloca %"Promise<Rows>", align 8
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
+  %got = alloca %"Array<Strings>", align 8
+  %match.15382 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
+  %query.value = alloca %"Promise<Sqlite::Rows>", align 8
+  %e = alloca %String*, align 8
+  %attr28 = alloca %"Promise<Rows>", align 8
+  %copy32 = alloca %String, align 8
+  %attr48 = alloca %"Promise<Rows>", align 8
+  %rows = alloca %"Array<Strings>"*, align 8
+  %copy66 = alloca %"Array<Strings>", align 8
+  %attr79 = alloca %"Promise<Rows>", align 8
+  %copy83 = alloca %"Array<Strings>", align 8
   store %Db* %0, %Db** %self, align 8
   store %String %1, %String* %sql, align 8
   %self1 = load %Db*, %Db** %self, align 8
@@ -65847,15 +67443,169 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15382, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
   call void @"operator=.1"(%String* %copy20, %String* %sql)
   %copy21 = load %String, %String* %copy20, align 8
-  %8 = call %"Promise<Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
-  %9 = bitcast %String* %sql to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %9)
-  ret %"Promise<Rows>" %8
+  %8 = call %"Promise<Sqlite::Rows>" @Sqlite.query(%Sqlite* %attr19, %String %copy21)
+  store %"Promise<Sqlite::Rows>" zeroinitializer, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  store %"Promise<Sqlite::Rows>" %8, %"Promise<Sqlite::Rows>"* %query.value, align 8
+  %attr22 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr23 = load i32, i32* %attr22, align 4
+  %9 = icmp eq i32 %attr23, 2
+  br i1 %9, label %then25, label %elif
+
+then25:                                           ; preds = %end9
+  %attr26 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %10 = bitcast [4 x i64]* %attr26 to %"Promise<Sqlite::Rows>.fail"*
+  store %String* null, %String** %e, align 8
+  %attr27 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %10, i32 0, i32 0
+  store %String* %attr27, %String** %e, align 8
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr28, align 8
+  %attr29 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 0
+  store i32 2, i32* %attr29, align 4
+  %attr30 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr28, i32 0, i32 1
+  %11 = bitcast [4 x i64]* %attr30 to %"Promise<Rows>.fail"*
+  %e31 = load %String*, %String** %e, align 8
+  store %String zeroinitializer, %String* %copy32, align 8
+  call void @"operator=.1"(%String* %copy32, %String* %e31)
+  %copy33 = load %String, %String* %copy32, align 8
+  %attr34 = getelementptr inbounds %"Promise<Rows>.fail", %"Promise<Rows>.fail"* %11, i32 0, i32 0
+  store %String %copy33, %String* %attr34, align 8
+  %attr35 = load %"Promise<Rows>", %"Promise<Rows>"* %attr28, align 8
+  %attr36 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr37 = load i32, i32* %attr36, align 4
+  %12 = icmp eq i32 %attr37, 1
+  br i1 %12, label %then39, label %elif40
+
+elif:                                             ; preds = %end9
+  %13 = icmp eq i32 %attr23, 0
+  br i1 %13, label %then46, label %elif47
+
+then39:                                           ; preds = %then25
+  %attr41 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %14 = bitcast [4 x i64]* %attr41 to %"Promise<Sqlite::Rows>.ok"*
+  %attr42 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %14, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr42)
+  br label %end38
+
+elif40:                                           ; preds = %then25
+  %15 = icmp eq i32 %attr37, 2
+  br i1 %15, label %then43, label %end38
+
+then43:                                           ; preds = %elif40
+  %attr44 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %16 = bitcast [4 x i64]* %attr44 to %"Promise<Sqlite::Rows>.fail"*
+  %attr45 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %16, i32 0, i32 0
+  %17 = bitcast %String* %attr45 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %17)
+  br label %end38
+
+end38:                                            ; preds = %then43, %elif40, %then39
+  %18 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %18)
+  ret %"Promise<Rows>" %attr35
+
+then46:                                           ; preds = %elif
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr48, align 8
+  %attr49 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 0
+  store i32 0, i32* %attr49, align 4
+  %attr50 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr48, i32 0, i32 1
+  %19 = bitcast [4 x i64]* %attr50 to %"Promise<Rows>.pending"*
+  %attr51 = load %"Promise<Rows>", %"Promise<Rows>"* %attr48, align 8
+  %attr52 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr53 = load i32, i32* %attr52, align 4
+  %20 = icmp eq i32 %attr53, 1
+  br i1 %20, label %then55, label %elif56
+
+elif47:                                           ; preds = %elif
+  %21 = icmp eq i32 %attr23, 1
+  br i1 %21, label %then62, label %end24
+
+then55:                                           ; preds = %then46
+  %attr57 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %22 = bitcast [4 x i64]* %attr57 to %"Promise<Sqlite::Rows>.ok"*
+  %attr58 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %22, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr58)
+  br label %end54
+
+elif56:                                           ; preds = %then46
+  %23 = icmp eq i32 %attr53, 2
+  br i1 %23, label %then59, label %end54
+
+then59:                                           ; preds = %elif56
+  %attr60 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %24 = bitcast [4 x i64]* %attr60 to %"Promise<Sqlite::Rows>.fail"*
+  %attr61 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %24, i32 0, i32 0
+  %25 = bitcast %String* %attr61 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %25)
+  br label %end54
+
+end54:                                            ; preds = %then59, %elif56, %then55
+  %26 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %26)
+  ret %"Promise<Rows>" %attr51
+
+then62:                                           ; preds = %elif47
+  %attr63 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %27 = bitcast [4 x i64]* %attr63 to %"Promise<Sqlite::Rows>.ok"*
+  store %"Array<Strings>"* null, %"Array<Strings>"** %rows, align 8
+  %attr64 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %27, i32 0, i32 0
+  store %"Array<Strings>"* %attr64, %"Array<Strings>"** %rows, align 8
+  %rows65 = load %"Array<Strings>"*, %"Array<Strings>"** %rows, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
+  %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15382, align 8
+  br label %end24
+
+end24:                                            ; preds = %then62, %elif47
+  %match.1538268 = load %"Array<Strings>", %"Array<Strings>"* %match.15382, align 8
+  store %"Array<Strings>" %match.1538268, %"Array<Strings>"* %got, align 8
+  %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
+  %attr70 = load i32, i32* %attr69, align 4
+  %28 = icmp eq i32 %attr70, 1
+  br i1 %28, label %then72, label %elif73
+
+then72:                                           ; preds = %end24
+  %attr74 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %29 = bitcast [4 x i64]* %attr74 to %"Promise<Sqlite::Rows>.ok"*
+  %attr75 = getelementptr inbounds %"Promise<Sqlite::Rows>.ok", %"Promise<Sqlite::Rows>.ok"* %29, i32 0, i32 0
+  call void @operator.clean.14(%"Array<Strings>"* %attr75)
+  br label %end71
+
+elif73:                                           ; preds = %end24
+  %30 = icmp eq i32 %attr70, 2
+  br i1 %30, label %then76, label %end71
+
+then76:                                           ; preds = %elif73
+  %attr77 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 1
+  %31 = bitcast [4 x i64]* %attr77 to %"Promise<Sqlite::Rows>.fail"*
+  %attr78 = getelementptr inbounds %"Promise<Sqlite::Rows>.fail", %"Promise<Sqlite::Rows>.fail"* %31, i32 0, i32 0
+  %32 = bitcast %String* %attr78 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %32)
+  br label %end71
+
+end71:                                            ; preds = %then76, %elif73, %then72
+  store %"Promise<Rows>" zeroinitializer, %"Promise<Rows>"* %attr79, align 8
+  %attr80 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 0
+  store i32 1, i32* %attr80, align 4
+  %attr81 = getelementptr inbounds %"Promise<Rows>", %"Promise<Rows>"* %attr79, i32 0, i32 1
+  %33 = bitcast [4 x i64]* %attr81 to %"Promise<Rows>.ok"*
+  %self82 = load %Db*, %Db** %self, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy83, align 8
+  call void @"operator=.12"(%"Array<Strings>"* %copy83, %"Array<Strings>"* %got)
+  %copy84 = load %"Array<Strings>", %"Array<Strings>"* %copy83, align 8
+  %34 = call %"Array<Strings>" @Db.fromSqlite(%Db* %self82, %"Array<Strings>" %copy84)
+  %attr85 = getelementptr inbounds %"Promise<Rows>.ok", %"Promise<Rows>.ok"* %33, i32 0, i32 0
+  store %"Array<Strings>" %34, %"Array<Strings>"* %attr85, align 8
+  %attr86 = load %"Promise<Rows>", %"Promise<Rows>"* %attr79, align 8
+  call void @operator.clean.14(%"Array<Strings>"* %got)
+  %35 = bitcast %String* %sql to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %35)
+  ret %"Promise<Rows>" %attr86
 }
 
 define %"Promise<Rows>" @Db.execute(%Db* %0, %Query %1) {
@@ -65916,7 +67666,7 @@ then:                                             ; preds = %entry
   %attr13 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr13)
   %attr14 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr14)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr14)
   %attr15 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %11 = bitcast %String* %attr15 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %11)
@@ -65956,7 +67706,7 @@ then19:                                           ; preds = %end
   %attr28 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr28)
   %attr29 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr29)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr29)
   %attr30 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %21 = bitcast %String* %attr30 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %21)
@@ -66034,7 +67784,7 @@ end51:                                            ; preds = %then52, %then38
   %attr60 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr60)
   %attr61 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr61)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr61)
   %attr62 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %37 = bitcast %String* %attr62 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %37)
@@ -66088,7 +67838,7 @@ end72:                                            ; preds = %then73, %then64
   %attr81 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr81)
   %attr82 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr82)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr82)
   %attr83 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %50 = bitcast %String* %attr83 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %50)
@@ -66148,7 +67898,7 @@ end88:                                            ; preds = %then89, %end37
   %attr104 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 3
   call void @operator.clean.11(%"Array<String>"* %attr104)
   %attr105 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 2
-  call void @operator.clean.22(%"Array<QueryJoin>"* %attr105)
+  call void @operator.clean.22(%"Array<Db::QueryJoin>"* %attr105)
   %attr106 = getelementptr inbounds %Query, %Query* %q, i32 0, i32 1
   %62 = bitcast %String* %attr106 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %62)
@@ -66156,6 +67906,54 @@ end88:                                            ; preds = %then89, %end37
   %63 = bitcast %String* %attr107 to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %63)
   ret %"Promise<Rows>" %attr98
+}
+
+define void @"operator=.7"(%QueryJoin* %0, %QueryJoin* %1) {
+entry:
+  %left = alloca %QueryJoin*, align 8
+  %right = alloca %QueryJoin*, align 8
+  %copy = alloca %String, align 8
+  %copy11 = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  store %QueryJoin* %0, %QueryJoin** %left, align 8
+  store %QueryJoin* %1, %QueryJoin** %right, align 8
+  %left1 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr = getelementptr inbounds %QueryJoin, %QueryJoin* %left1, i32 0, i32 0
+  %right2 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr3 = getelementptr inbounds %QueryJoin, %QueryJoin* %right2, i32 0, i32 0
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %attr3)
+  %copy4 = load %String, %String* %copy, align 8
+  %left5 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr6 = getelementptr inbounds %QueryJoin, %QueryJoin* %left5, i32 0, i32 0
+  %2 = bitcast %String* %attr6 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %2)
+  store %String %copy4, %String* %attr, align 8
+  %left7 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr8 = getelementptr inbounds %QueryJoin, %QueryJoin* %left7, i32 0, i32 1
+  %right9 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr10 = getelementptr inbounds %QueryJoin, %QueryJoin* %right9, i32 0, i32 1
+  store %String zeroinitializer, %String* %copy11, align 8
+  call void @"operator=.1"(%String* %copy11, %String* %attr10)
+  %copy12 = load %String, %String* %copy11, align 8
+  %left13 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr14 = getelementptr inbounds %QueryJoin, %QueryJoin* %left13, i32 0, i32 1
+  %3 = bitcast %String* %attr14 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %3)
+  store %String %copy12, %String* %attr8, align 8
+  %left15 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr16 = getelementptr inbounds %QueryJoin, %QueryJoin* %left15, i32 0, i32 2
+  %right17 = load %QueryJoin*, %QueryJoin** %right, align 8
+  %attr18 = getelementptr inbounds %QueryJoin, %QueryJoin* %right17, i32 0, i32 2
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator=.1"(%String* %copy19, %String* %attr18)
+  %copy20 = load %String, %String* %copy19, align 8
+  %left21 = load %QueryJoin*, %QueryJoin** %left, align 8
+  %attr22 = getelementptr inbounds %QueryJoin, %QueryJoin* %left21, i32 0, i32 2
+  %4 = bitcast %String* %attr22 to %"Array<char>"*
+  call void @operator.clean.8(%"Array<char>"* %4)
+  store %String %copy20, %String* %attr16, align 8
+  ret void
 }
 
 define i32 @main(i32 %0, i8** %1) {
@@ -67099,7 +68897,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17566 = alloca %HeapChunk*, align 8
+  %match.17946 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -67145,7 +68943,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17566, align 8
+  store %HeapChunk* null, %HeapChunk** %match.17946, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -67170,12 +68968,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17566, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.17946, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1756628 = load %HeapChunk*, %HeapChunk** %match.17566, align 8
-  store %HeapChunk* %match.1756628, %HeapChunk** %grown, align 8
+  %match.1794628 = load %HeapChunk*, %HeapChunk** %match.17946, align 8
+  store %HeapChunk* %match.1794628, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -67506,7 +69304,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19316 = alloca %String*, align 8
+  %match.19696 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -67552,7 +69350,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19316, align 8
+  store %String* null, %String** %match.19696, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -67577,12 +69375,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19316, align 8
+  store %String* %ptr27, %String** %match.19696, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1931628 = load %String*, %String** %match.19316, align 8
-  store %String* %match.1931628, %String** %grown, align 8
+  %match.1969628 = load %String*, %String** %match.19696, align 8
+  store %String* %match.1969628, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -67930,7 +69728,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.24021 = alloca %"Array<String>"*, align 8
+  %match.24401 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -67976,7 +69774,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.24021, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.24401, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -68001,12 +69799,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24021, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24401, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2402128 = load %"Array<String>"*, %"Array<String>"** %match.24021, align 8
-  store %"Array<String>"* %match.2402128, %"Array<String>"** %grown, align 8
+  %match.2440128 = load %"Array<String>"*, %"Array<String>"** %match.24401, align 8
+  store %"Array<String>"* %match.2440128, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -68351,7 +70149,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.25000 = alloca i8**, align 8
+  %match.25380 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -68397,7 +70195,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.25000, align 8
+  store i8** null, i8*** %match.25380, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -68422,12 +70220,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.25000, align 8
+  store i8** %ptr27, i8*** %match.25380, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2500028 = load i8**, i8*** %match.25000, align 8
-  store i8** %match.2500028, i8*** %grown, align 8
+  %match.2538028 = load i8**, i8*** %match.25380, align 8
+  store i8** %match.2538028, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -68755,7 +70553,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.25804 = alloca %Sqlite*, align 8
+  %match.26184 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -68801,7 +70599,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.25804, align 8
+  store %Sqlite* null, %Sqlite** %match.26184, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -68826,12 +70624,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.25804, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.26184, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2580428 = load %Sqlite*, %Sqlite** %match.25804, align 8
-  store %Sqlite* %match.2580428, %Sqlite** %grown, align 8
+  %match.2618428 = load %Sqlite*, %Sqlite** %match.26184, align 8
+  store %Sqlite* %match.2618428, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -69142,30 +70940,30 @@ end:                                              ; preds = %then12, %elif, %the
   ret void
 }
 
-define void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %0) {
+define void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %self = alloca %"Array<QueryJoin>"*, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %self, align 8
+  %self = alloca %"Array<Db::QueryJoin>"*, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %self, align 8
   br label %loop
 
 loop:                                             ; preds = %then, %entry
-  %self1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self1, i32 0, i32 1
+  %self1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self1, i32 0, i32 1
   %attr2 = load i32, i32* %attr, align 4
   %1 = icmp sgt i32 %attr2, 0
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %loop
-  %self3 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr4 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self3, i32 0, i32 1
+  %self3 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr4 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self3, i32 0, i32 1
   %attr5 = load i32, i32* %attr4, align 4
   %2 = sub i32 %attr5, 1
   store i32 %2, i32* %attr4, align 4
-  %self6 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr7 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self6, i32 0, i32 0
+  %self6 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr7 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self6, i32 0, i32 0
   %attr8 = load %QueryJoin*, %QueryJoin** %attr7, align 8
-  %self9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %self, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %self9, i32 0, i32 1
+  %self9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self9, i32 0, i32 1
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr8, i32 %attr11
   %attr12 = getelementptr inbounds %QueryJoin, %QueryJoin* %access, i32 0, i32 2
@@ -69184,29 +70982,29 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %QueryJoin* @"operator[].21"(%"Array<QueryJoin>"* %0, i32 %1) {
+define %QueryJoin* @"operator[].21"(%"Array<Db::QueryJoin>"* %0, i32 %1) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %index = alloca i32, align 4
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
   store i32 %1, i32* %index, align 4
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list1, i32 0, i32 0
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list1, i32 0, i32 0
   %attr2 = load %QueryJoin*, %QueryJoin** %attr, align 8
   %index3 = load i32, i32* %index, align 4
   %access = getelementptr inbounds %QueryJoin, %QueryJoin* %attr2, i32 %index3
   ret %QueryJoin* %access
 }
 
-define void @operator.clean.22(%"Array<QueryJoin>"* %0) {
+define void @operator.clean.22(%"Array<Db::QueryJoin>"* %0) {
 entry:
-  %list = alloca %"Array<QueryJoin>"*, align 8
+  %list = alloca %"Array<Db::QueryJoin>"*, align 8
   %h = alloca %Heap**, align 8
-  store %"Array<QueryJoin>"* %0, %"Array<QueryJoin>"** %list, align 8
-  %list1 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  call void @"Array<QueryJoin>.clear"(%"Array<QueryJoin>"* %list1)
-  %list2 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list2, i32 0, i32 3
+  store %"Array<Db::QueryJoin>"* %0, %"Array<Db::QueryJoin>"** %list, align 8
+  %list1 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  call void @"Array<Db::QueryJoin>.clear"(%"Array<Db::QueryJoin>"* %list1)
+  %list2 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list2, i32 0, i32 3
   %attr3 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr, i32 0, i32 0
   %attr4 = load i32, i32* %attr3, align 4
   %1 = icmp eq i32 %attr4, 1
@@ -69220,8 +71018,8 @@ then:                                             ; preds = %entry
   store %Heap** %attr6, %Heap*** %h, align 8
   %h7 = load %Heap**, %Heap*** %h, align 8
   %h8 = load %Heap*, %Heap** %h7, align 8
-  %list9 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr10 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list9, i32 0, i32 0
+  %list9 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr10 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list9, i32 0, i32 0
   %attr11 = load %QueryJoin*, %QueryJoin** %attr10, align 8
   %3 = bitcast %QueryJoin* %attr11 to i8*
   call void @Heap.free(%Heap* %h8, i8* %3)
@@ -69232,8 +71030,8 @@ elif:                                             ; preds = %entry
   br i1 %4, label %then12, label %end
 
 then12:                                           ; preds = %elif
-  %list13 = load %"Array<QueryJoin>"*, %"Array<QueryJoin>"** %list, align 8
-  %attr14 = getelementptr inbounds %"Array<QueryJoin>", %"Array<QueryJoin>"* %list13, i32 0, i32 0
+  %list13 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %list, align 8
+  %attr14 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %list13, i32 0, i32 0
   %attr15 = load %QueryJoin*, %QueryJoin** %attr14, align 8
   %5 = bitcast %QueryJoin* %attr15 to i8*
   call void @free(i8* %5)

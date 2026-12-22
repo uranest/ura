@@ -1,0 +1,252 @@
+fn keepType(got Maybe<&Ucg>):
+    hasGot bool = match got:
+                  case some(_): True
+                  case none():  False
+    if not hasGot:
+        return
+    typeAt &Ucg = self.code[0]
+    match got:
+        case some(item): typeAt = &item
+        case none():     return
+    kind Type = typeAt.type
+    isAgg bool = includes(kind, Type::STRUCT, Type::SPEC)
+    isWrap bool = includes(kind, Type::ARRAY, Type::REF)
+    if not isAgg and not isWrap:
+        return
+    if isAgg and typeAt.used != 0:
+        return
+    if isAgg:
+        typeAt.used = 1
+    if kind == Type::REF:
+        self.keepType(typeAt.to_ref())
+    if kind == Type::ARRAY:
+        self.keepType(typeAt.item_type())
+    for i in Range::new(0, typeAt.attrs.size):
+        attr &Ucg = typeAt.attrs[i]
+        if attr.type == Type::VAR:
+            self.keepType(attr.data_type())
+        if attr.type != Type::VAR:
+            self.keepType(Maybe<&Ucg>::some(attr))
+
+fn ucgMarkGlobal(got Maybe<&Ucg>):
+    hasGot bool = match got:
+                  case some(_): True
+                  case none():  False
+    if not hasGot:
+        return
+    at &Ucg = self.code[0]
+    match got:
+        case some(item): at = &item
+        case none():     return
+    if at.type == Type::GLOBAL:
+        at.used = 1
+
+fn ucgOptimize():
+    //     fn unused():          gone
+    //     fn main(): live()     live stays
+    //     no main               keep every inst
+    for n in Range::new(0, self.insts.size):
+        inst &Ucg = self.insts[n]
+        isFn bool = includes(inst.type, Type::FN_DEC, Type::PROTO)
+        if isFn:
+            inst.used = 0
+    hasMain bool = False
+    mainAt i32 = 0
+    for n in Range::new(0, self.code.size):
+        inst &Ucg = self.code[n]
+        isMain bool = inst.type == Type::FN_DEC
+        if isMain:
+            isMain = inst.name == "main"
+        if isMain:
+            hasMain = True
+            mainAt = n
+    if not hasMain:
+        return
+    entry &Ucg = self.code[mainAt]
+    seen Array<&Ucg>
+    seen.push(entry)
+    entry.used = 1
+    while seen.size > 0:
+        last i32 = seen.size - 1
+        fnAt &Ucg = seen[last]
+        seen.pop()
+        if fnAt.type == Type::PROTO:
+            continue
+        inside bool = False
+        for i in Range::new(0, self.code.size):
+            inst &Ucg = self.code[i]
+            if inst == fnAt:
+                inside = True
+                continue
+            if not inside:
+                continue
+            if inst.type == Type::END:
+                break
+            isCall bool = inst.type == Type::FN_CALL
+            hasCall bool = match inst.to_call():
+                           case some(_): True
+                           case none():  False
+            isCall = isCall and hasCall
+            isDirect bool = False
+            if isCall:
+                callAt &Ucg = inst
+                match inst.to_call():
+                    case some(got): callAt = &got
+                    case none():
+                isDirect = includes(callAt.type, Type::FN_DEC, Type::PROTO)
+                if isDirect and callAt.used == 0:
+                    callAt.used = 1
+                    seen.push(callAt)
+            if isCall:
+                for j in Range::new(0, inst.args.size):
+                    arg &Ucg = inst.args[j]
+                    isFnArg bool = includes(arg.type, Type::FN_DEC, Type::PROTO)
+                    if isFnArg and arg.used == 0:
+                        arg.used = 1
+                        seen.push(arg)
+            isAssign bool = inst.type == Type::ASSIGN
+            hasRight bool = match inst.right():
+                            case some(_): True
+                            case none():  False
+            if isAssign and hasRight:
+                rightAt &Ucg = inst
+                match inst.right():
+                    case some(got): rightAt = &got
+                    case none():
+                isFnRight bool = includes(rightAt.type, Type::FN_DEC, Type::PROTO)
+                if isFnRight and rightAt.used == 0:
+                    rightAt.used = 1
+                    seen.push(rightAt)
+            isCast bool = inst.type == Type::CAST
+            hasLeft bool = match inst.left():
+                           case some(_): True
+                           case none():  False
+            if isCast and hasLeft:
+                leftAt &Ucg = inst
+                match inst.left():
+                    case some(got): leftAt = &got
+                    case none():
+                isFnLeft bool = includes(leftAt.type, Type::FN_DEC, Type::PROTO)
+                if isFnLeft and leftAt.used == 0:
+                    leftAt.used = 1
+                    seen.push(leftAt)
+    kept Array<&Ucg>
+    skip bool = False
+    for i in Range::new(0, self.code.size):
+        inst &Ucg = self.code[i]
+        isDead bool = inst.type == Type::FN_DEC and inst.used == 0
+        if isDead:
+            skip = True
+        isEnd bool = skip and inst.type == Type::END
+        if isEnd:
+            skip = False
+        isProto bool = inst.type == Type::PROTO and inst.used == 0
+        drop bool = skip or isDead or isEnd or isProto
+        if not drop:
+            kept.push(inst)
+    self.code.clear()
+    for i in Range::new(0, kept.size):
+        self.code.push(kept[i])
+    for i in Range::new(0, self.insts.size):
+        inst &Ucg = self.insts[i]
+        if inst.type == Type::GLOBAL:
+            inst.used = 0
+    for i in Range::new(0, self.code.size):
+        inst &Ucg = self.code[i]
+        isDecl bool = includes(inst.type, Type::GLOBAL, Type::FN_DEC, Type::PROTO, Type::STRUCT, Type::SPEC)
+        if isDecl:
+            continue
+        isPack bool = includes(inst.type, Type::FN_CALL, Type::FORMAT, Type::ARRAY_VALUE)
+        isStore bool = inst.type == Type::ASSIGN
+        hasLeft bool = match inst.left():
+                       case some(_): True
+                       case none():  False
+        if isStore and hasLeft:
+            leftAt &Ucg = inst
+            match inst.left():
+                case some(got): leftAt = &got
+                case none():
+            isStore = leftAt.type == Type::GLOBAL
+        if not isPack and not isStore:
+            self.ucgMarkGlobal(inst.left())
+        if not isPack:
+            self.ucgMarkGlobal(inst.right())
+        isCall bool = includes(inst.type, Type::FN_CALL, Type::FORMAT)
+        if isCall:
+            for j in Range::new(0, inst.args.size):
+                self.ucgMarkGlobal(Maybe<&Ucg>::some(inst.args[j]))
+        if inst.type == Type::ARRAY_VALUE:
+            for j in Range::new(0, inst.items.size):
+                self.ucgMarkGlobal(Maybe<&Ucg>::some(inst.items[j]))
+        isBranch bool = includes(inst.type, Type::IF, Type::THEN, Type::ELIF)
+        if isBranch:
+            self.ucgMarkGlobal(inst.cond())
+        if inst.type == Type::RETURN:
+            self.ucgMarkGlobal(inst.to_ret())
+        self.ucgMarkGlobal(inst.fn_val)
+    kept.clear()
+    for i in Range::new(0, self.code.size):
+        inst &Ucg = self.code[i]
+        dropGb bool = inst.type == Type::GLOBAL and inst.used == 0
+        dropStore bool = inst.type == Type::ASSIGN
+        hasStoreLeft bool = match inst.left():
+                            case some(_): True
+                            case none():  False
+        if dropStore and hasStoreLeft:
+            leftAt &Ucg = inst
+            match inst.left():
+                case some(got): leftAt = &got
+                case none():
+            dropStore = leftAt.type == Type::GLOBAL and leftAt.used == 0
+        if not hasStoreLeft:
+            dropStore = False
+        if not dropGb and not dropStore:
+            kept.push(inst)
+    self.code.clear()
+    for i in Range::new(0, kept.size):
+        self.code.push(kept[i])
+    for i in Range::new(0, self.insts.size):
+        inst &Ucg = self.insts[i]
+        isAgg bool = includes(inst.type, Type::STRUCT, Type::SPEC)
+        if isAgg:
+            inst.used = 0
+    for i in Range::new(0, self.code.size):
+        inst &Ucg = self.code[i]
+        isFn bool = includes(inst.type, Type::FN_DEC, Type::PROTO)
+        if isFn:
+            self.keepType(inst.ret())
+            for j in Range::new(0, inst.params.size):
+                self.keepType(inst.params[j].data_type())
+        isValue bool = includes(inst.type, Type::GLOBAL, Type::VAR, Type::VAL_CREATE)
+        if isValue:
+            self.keepType(inst.data_type())
+        if inst.type == Type::CAST:
+            self.keepType(inst.to_type())
+        if inst.type == Type::ARRAY_VALUE:
+            self.keepType(inst.item_type())
+        if inst.type == Type::SIZEOF:
+            self.keepType(inst.left())
+    kept.clear()
+    for i in Range::new(0, self.code.size):
+        inst &Ucg = self.code[i]
+        isAgg bool = includes(inst.type, Type::STRUCT, Type::SPEC)
+        drop bool = isAgg and inst.used == 0
+        if not drop:
+            kept.push(inst)
+    self.code.clear()
+    for i in Range::new(0, kept.size):
+        self.code.push(kept[i])
+    live Array<&Ucg>
+    for i in Range::new(0, self.insts.size):
+        inst &Ucg = self.insts[i]
+        kind Type = inst.type
+        drop bool = False
+        if includes(kind, Type::FN_DEC, Type::PROTO, Type::GLOBAL):
+            drop = inst.used == 0
+        if includes(kind, Type::STRUCT, Type::SPEC):
+            drop = inst.used == 0
+        if not drop:
+            live.push(inst)
+    self.insts.clear()
+    for i in Range::new(0, live.size):
+        self.insts.push(live[i])

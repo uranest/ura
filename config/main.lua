@@ -8,6 +8,7 @@
 --   tests [target] [number]    rebuild, compile and run the tests, compare their ucg, LLVM IR and
 --                              output with <name>.ucg.md, <name>.llvm.md and <name>.out.md (and "// stdout:", "// expect:");
 --                              failures also land in <repo>/failed.log (full diffs) for sharing
+--   tests2 [target] [number]   build the rewrite compiler in src/ura, then run the same tests with it
 --   record [target] [number]   rebuild, then (re)write <name>.ucg.md, <name>.llvm.md and <name>.out.md for the tests
 --   copy <ura_file> <file> <description>
 --                              add <ura_file> to tests/<file>/ as a new entry
@@ -28,6 +29,7 @@ local commands = {
     ["set-llvm"] = build.set_llvm,
     extension = build.extension,
     tests = tests.tests,
+    tests2 = tests.tests2,
     record = tests.record,
     copy = tests.copy,
     run = tests.run,
@@ -35,7 +37,7 @@ local commands = {
 
 local command = commands[arg[1] or ""]
 if not command then
-    print("commands: build, tests, record, copy, run, extension, set-llvm")
+    print("commands: build, tests, tests2, record, copy, run, extension, set-llvm")
     os.exit(1)
 end
 command({ (table.unpack or unpack)(arg, 2) })

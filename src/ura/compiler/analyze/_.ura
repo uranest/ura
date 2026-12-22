@@ -5,6 +5,7 @@ use "./copy"
 use "./spec"
 use "./call"
 use "./node"
+use "./assert"
 
 fn analyzeTree():
     self.scopeStack.clear()

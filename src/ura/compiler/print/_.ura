@@ -25,6 +25,22 @@ fn ptitle(title String):
         i += 1
     io::out("\n")
 
+fn saveDump(ext String, text String):
+    path String = $"{stemName(self.path)}.{ext}"
+    file File = match File::new(path):
+                case fail(why):
+                    self.failText(why)
+                    return
+                case pending():
+                    self.failText($"can't write {path}")
+                    return
+                case ok(got): got
+    match file.write(text):
+        case fail(why): self.failText(why)
+        case pending():
+        case ok(_):
+    file.close()
+
 fn dumpTokens():
     self.ptitle("TOKENS")
     width i32 = self.lineWidth

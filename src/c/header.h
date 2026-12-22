@@ -252,8 +252,9 @@ typedef struct GlobalUcg GlobalUcg;
 #define FLAG_OFF(bits, flag) ((bits) &= ~(flag))
 #define FLAG_PUT(bits, flag, on) ((on) ? FLAG_ON(bits, flag) : FLAG_OFF(bits, flag))
 
-// a save flag is its print flag shifted by the number of stages in stages[]
-// each flags field keeps its own bits, so several names share the same value
+//     tokens ast ucg ll     4 stages
+//     -ast     PRINT_AST  1<<1
+//     -oast    SAVE_AST   1<<5     print << 4
 enum Flag {
     PRINT_TOKENS = 1 << 0,
     PRINT_AST = 1 << 1,
@@ -431,7 +432,8 @@ struct Ucg {
     ucgFile *file;
     int line;
 
-    // llvm stuff
+    //     llvm_type     lltype
+    //     llvm_compile  elem, bloc
     struct {
         TypeRef lltype;
         Value elem;
@@ -446,8 +448,8 @@ struct Ucg {
     */
     char *value;
 
-    // FN_CALL through a fn value: loaded pointer (outside the union so
-    // it does not clash with args / IF base)
+    //     f(1)     args live in the union
+    //              fn_val is the loaded pointer, outside the union
     Ucg *fn_val;
 
     union {
@@ -460,11 +462,11 @@ struct Ucg {
             union {
                 Ucg *left;
                 Ucg *data_type;
-                Ucg *to_enter; // entry
+                Ucg *to_enter; //     loop entry
                 Ucg *to_ret;
                 Ucg *to_dref;
                 Ucg *to_ref;
-                Ucg *to_end; // used in ENDIF
+                Ucg *to_end; //     ENDIF
                 Ucg *stmt;
             };
             union {
@@ -515,7 +517,10 @@ struct Node {
     Node *value_type;
     // expand(Node *, locals);
 
-    // slot 1 holds children, slot 2 holds the right child, a chain or a link
+    //     left / data_type / ret_type / cond     slot 1
+    //     right / next / declared                slot 2
+    //     if:     cond + children
+    //     fn:     next chain
     union {
         Node *left;
         Node *data_type;
@@ -557,12 +562,11 @@ struct GlobalUra {
     expand(char *, paths);
     int flags;
 
-    // -san / -O0..-O3 / -Os / -Oz  (link + LLVM codegen)
-    // opt: 0 = unset, else '0'..'3' / 's' / 'z'
+    //     -O2     opt '2'     unset is 0
     char opt;
     char *exe; // -o / --o, else the first file stem
 
-    // ura run / -live
+    //     ura run main.ura -- a b     run_args a b
     expand(char *, run_args);
 
     int line_width;
@@ -603,7 +607,8 @@ struct GlobalUcg {
 /*  PROTOTYPES                                                  */
 /* ============================================================ */
 
-// defined in main.c, used by assert.c
+//     ura_analyze     main.c
+//     ura_assert      assert.c     reads ura
 extern GlobalUra ura;
 extern GlobalUcg ucg;
 extern Type base_op[];
@@ -729,6 +734,7 @@ bool strncmp2(char *left, char *right, size_t count);
 bool type_has_heap(Node *type);
 bool type_is_array(Node *type);
 bool ucg_lib_file(char *file, char *name);
+bool ucg_llvm_name_ok(char *name);
 bool ura_dep_is_self(char *pkg_dir, char *dep);
 bool ura_pkg_uses_at(char *pkg_root, char *dir, char *dep);
 bool ura_text_uses_at(char *text, char *dep);
@@ -780,6 +786,7 @@ int host_end(int at);
 int host_index(Token *host);
 int instance_end(int start);
 int line_width(int last_line);
+int llvm_major(char *text, int start);
 int pline(char *line, int width, int number);
 int region_body_end(int s);
 int run_cmd(char **argv, char *out_path);

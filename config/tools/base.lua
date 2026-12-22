@@ -104,6 +104,7 @@ local REPO = trim(capture("cd " .. quote(CONFIG_DIR) .. "/.. && pwd"))
 local SRC_DIR = REPO .. "/src/c"
 local BIN_DIR = REPO .. "/bin"
 local BIN = BIN_DIR .. "/ura"
+local REWRITE = BIN_DIR .. "/ura-rewrite"
 local TESTS_DIR = REPO .. "/tests"
 
 local have_timeout = succeeds("command -v timeout")
@@ -115,6 +116,6 @@ return {
     trim = trim, starts_with = starts_with,
     green = green, red = red, die = die,
 
-    REPO = REPO, SRC_DIR = SRC_DIR, BIN_DIR = BIN_DIR, BIN = BIN, TESTS_DIR = TESTS_DIR,
+    REPO = REPO, SRC_DIR = SRC_DIR, BIN_DIR = BIN_DIR, BIN = BIN, REWRITE = REWRITE, TESTS_DIR = TESTS_DIR,
     have_timeout = have_timeout,
 }

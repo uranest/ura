@@ -6,6 +6,7 @@
 #
 #   build [-D DEBUG=true]       rebuild bin/ura
 #   tests [target] [number]     compile and check the tests
+#   tests2 [target] [number]    build the rewrite compiler, then run the tests with it
 #   record [target] [number]    (re)write ucg.md, llvm.md and output.md of the tests
 #   copy <ura_file> <file> <description>
 #   run <target> <number>       compile one test and run it
@@ -129,6 +130,7 @@ fi
 # the commands
 build()     { lua "$URA_ROOT/main.lua" build "$@"; }
 tests()     { lua "$URA_ROOT/main.lua" tests "$@"; }
+tests2()    { lua "$URA_ROOT/main.lua" tests2 "$@"; }
 record()    { lua "$URA_ROOT/main.lua" record "$@"; }
 copy()      { lua "$URA_ROOT/main.lua" copy "$@"; }
 run()       { lua "$URA_ROOT/main.lua" run "$@"; }
@@ -146,4 +148,4 @@ set-llvm() {
 
 update() { source "$URA_ROOT/config.sh"; }
 
-printf '\033[0;32m(ura-lang)\033[0m ready — commands: build, tests, record, copy, run, extension, set-llvm, update\n'
+printf '\033[0;32m(ura-lang)\033[0m ready — commands: build, tests, tests2, record, copy, run, extension, set-llvm, update\n'

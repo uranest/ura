@@ -1,7 +1,14 @@
 # Install or remove Ura on Windows.
-# Default: download the release binary and put it on the user PATH.
+# Default: download the release binary, put it on the user PATH, install editor support.
+# Source: powershell -File install.ps1 -Source
+# LLVM:   powershell -File install.ps1 -Source -Llvm 18
 # Remove: powershell -File install.ps1 -Uninstall
-param([switch]$Uninstall, [switch]$Source)
+param(
+  [switch]$Uninstall,
+  [switch]$Source,
+  [switch]$NoEditors,
+  [string]$Llvm = ""
+)
 
 $ErrorActionPreference = "Stop"
 $Repo = "https://github.com/uranest/ura.git"
@@ -12,6 +19,9 @@ $Bin = Join-Path $BinDir "ura.exe"
 $Asset = "ura-windows-x86_64.exe"
 $Url = if ($env:URA_RELEASE_URL) { $env:URA_RELEASE_URL } else { "https://github.com/uranest/ura/releases/latest/download/$Asset" }
 $Tmp = Join-Path $env:TEMP "ura-release-bin.exe"
+$Mark = "# ura editors"
+$Share = Join-Path $HOME ".local\share\ura"
+$Lsp = Join-Path $Share "lsp"
 
 function Add-UraPath {
   $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -35,24 +45,22 @@ function Remove-UraPath {
   Write-Host "removed $BinDir from the user PATH"
 }
 
-if ($Uninstall) {
-  if (Test-Path $Bin) {
-    Remove-Item $Bin -Force
-    Write-Host "removed $Bin"
-  } else {
-    Write-Host "no $Bin"
+function Find-LocalRepo {
+  $here = $PSScriptRoot
+  if ((Test-Path (Join-Path $here "Makefile")) -and (Test-Path (Join-Path $here "config\install.sh"))) {
+    return $here
   }
-  Remove-UraPath
-  if (Test-Path $Src) {
-    Remove-Item $Src -Recurse -Force
-    Write-Host "removed $Src"
-  }
-  exit 0
+  return $null
 }
 
-if ($Source) {
+function Ensure-Src {
+  $local = Find-LocalRepo
+  if ($local) {
+    $script:Src = $local
+    return
+  }
   if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-    throw "git is required to build Ura from source"
+    throw "git is required to fetch Ura editor files"
   }
   if (Test-Path (Join-Path $Src ".git")) {
     git -C $Src fetch --depth 1 origin main
@@ -61,20 +69,181 @@ if ($Source) {
     New-Item -ItemType Directory -Force -Path (Split-Path $Src) | Out-Null
     git clone --depth 1 -b main $Repo $Src
   }
-  if (-not (Get-Command make -ErrorAction SilentlyContinue)) {
-    throw "make not found; install build tools or use WSL"
+}
+
+function Find-Vsix {
+  $roots = @(
+    (Join-Path $Src "editors\vscode"),
+    (Join-Path $Src "projects\apps\ura-extension")
+  )
+  foreach ($root in $roots) {
+    if (-not (Test-Path $root)) { continue }
+    $hit = Get-ChildItem $root -Filter "*.vsix" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hit) { return $hit.FullName }
   }
+  return $null
+}
+
+function Copy-Tree($From, $To) {
+  New-Item -ItemType Directory -Force -Path $To | Out-Null
+  Copy-Item -Path (Join-Path $From "*") -Destination $To -Recurse -Force
+}
+
+function Install-Editors {
+  if ($NoEditors) { return }
+  Ensure-Src
+  $vsix = Find-Vsix
+  if ($vsix) {
+    if (Test-Path $Lsp) { Remove-Item $Lsp -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $Lsp, $BinDir | Out-Null
+    $zip = Join-Path $env:TEMP "ura-lang.zip"
+    Copy-Item $vsix $zip -Force
+    Expand-Archive -Path $zip -DestinationPath $Lsp -Force
+    Remove-Item $zip -Force
+    $wrapper = Join-Path $BinDir "ura-lsp.cmd"
+    @"
+@echo off
+set ROOT=%USERPROFILE%\.local\share\ura\lsp
+set NODE_PATH=%ROOT%\extension\node_modules
+node "%ROOT%\extension\out\server\src\server.js" --stdio
+"@ | Set-Content -Path $wrapper -Encoding ASCII
+    Write-Host "installed $wrapper"
+    foreach ($cli in @("code", "cursor")) {
+      if (Get-Command $cli -ErrorAction SilentlyContinue) {
+        & $cli --install-extension $vsix --force | Out-Null
+        Write-Host "installed VS Code extension with $cli"
+      }
+    }
+  }
+  $vim = Join-Path $HOME ".vim"
+  if ((Get-Command vim -ErrorAction SilentlyContinue) -or (Test-Path $vim)) {
+    Copy-Tree (Join-Path $Src "editors\vim") $vim
+    Write-Host "installed Vim support in $vim"
+  }
+  $nvim = Join-Path $HOME "AppData\Local\nvim"
+  if ((Get-Command nvim -ErrorAction SilentlyContinue) -or (Test-Path $nvim)) {
+    Copy-Tree (Join-Path $Src "editors\nvim") $nvim
+    Write-Host "installed Neovim support in $nvim"
+  }
+  $emacsDir = Join-Path $HOME ".emacs.d\ura"
+  New-Item -ItemType Directory -Force -Path $emacsDir | Out-Null
+  Copy-Item (Join-Path $Src "editors\emacs\ura-mode.el") (Join-Path $emacsDir "ura-mode.el") -Force
+  $init = Join-Path $HOME ".emacs.d\init.el"
+  New-Item -ItemType Directory -Force -Path (Split-Path $init) | Out-Null
+  $already = (Test-Path $init) -and (Select-String -Path $init -Pattern $Mark -Quiet)
+  if (-not $already) {
+    Add-Content $init "`r`n$Mark`r`n(add-to-list 'load-path `"$emacsDir`")`r`n(require 'ura-mode)`r`n"
+  }
+  Write-Host "installed Emacs support in $emacsDir"
+  Write-Host "editors: VS Code, Cursor, Vim, Neovim, Emacs"
+}
+
+function Uninstall-Editors {
+  $lspCmd = Join-Path $BinDir "ura-lsp.cmd"
+  if (Test-Path $lspCmd) { Remove-Item $lspCmd -Force }
+  if (Test-Path $Lsp) { Remove-Item $Lsp -Recurse -Force }
+  $emacsDir = Join-Path $HOME ".emacs.d\ura"
+  if (Test-Path $emacsDir) { Remove-Item $emacsDir -Recurse -Force }
+  foreach ($cli in @("code", "cursor")) {
+    if (Get-Command $cli -ErrorAction SilentlyContinue) {
+      & $cli --uninstall-extension mohamedhrima.ura-lang 2>$null | Out-Null
+    }
+  }
+}
+
+function Test-UraBinary($Path) {
+  try {
+    & $Path -version | Out-Null
+    return $true
+  } catch {
+    return $false
+  }
+}
+
+function Find-LlvmConfig {
+  $candidates = @()
+  if ($env:LLVM_CONFIG) { $candidates += $env:LLVM_CONFIG }
+  $llvmBin = Join-Path ${env:ProgramFiles} "LLVM\bin\llvm-config.exe"
+  $candidates += $llvmBin
+  foreach ($c in $candidates) {
+    if ($c -and (Test-Path $c)) { return $c }
+  }
+  $cmd = Get-Command llvm-config -ErrorAction SilentlyContinue
+  if ($cmd) { return $cmd.Source }
+  return $null
+}
+
+function Source-Build {
+  Ensure-Src
+  $want = if ($Llvm) { $Llvm } else { $env:LLVM_VERSION }
+  $config = Find-LlvmConfig
+  if (-not $config) {
+    throw "source build needs LLVM 12 to 23 (llvm-config). Install LLVM, then run install.ps1 -Source"
+  }
+  $ver = & $config --version
+  $major = [int]($ver.Split(".")[0])
+  if ($major -lt 12 -or $major -gt 23) {
+    throw "LLVM $ver is outside the supported range 12 to 23"
+  }
+  if ($want) {
+    $env:LLVM_VERSION = $want
+  }
+  Write-Host "source build with LLVM $ver"
   Push-Location $Src
-  make install
+  if (Get-Command make -ErrorAction SilentlyContinue) {
+    make install
+  } elseif (Get-Command lua -ErrorAction SilentlyContinue) {
+    lua config/main.lua build
+  } else {
+    Pop-Location
+    throw "need make or lua to build from source"
+  }
   Pop-Location
   Add-UraPath
+}
+
+if ($Uninstall) {
+  if (Test-Path $Bin) {
+    Remove-Item $Bin -Force
+    Write-Host "removed $Bin"
+  } else {
+    Write-Host "no $Bin"
+  }
+  Remove-UraPath
+  Uninstall-Editors
+  $local = Find-LocalRepo
+  if ((Test-Path $Src) -and -not $local) {
+    Remove-Item $Src -Recurse -Force
+    Write-Host "removed $Src"
+  }
+  exit 0
+}
+
+Write-Host "ura runs on Windows. Source builds use LLVM 12 to 23."
+
+if ($Source -or $Llvm) {
+  Source-Build
+  Install-Editors
   exit 0
 }
 
 try {
   Invoke-WebRequest -Uri $Url -OutFile $Tmp -UseBasicParsing
 } catch {
-  throw "no release binary at $Url. Build from source with install.ps1 -Source"
+  Write-Host "no release binary at $Url"
+  Write-Host "falling back to a source build (LLVM 12 to 23)"
+  Source-Build
+  Install-Editors
+  exit 0
+}
+
+if (-not (Test-UraBinary $Tmp)) {
+  Remove-Item $Tmp -Force -ErrorAction SilentlyContinue
+  Write-Host "release binary did not run"
+  Write-Host "falling back to a source build (LLVM 12 to 23)"
+  Source-Build
+  Install-Editors
+  exit 0
 }
 
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
@@ -83,3 +252,4 @@ Remove-Item $Tmp -Force
 Write-Host "installed $Bin"
 Add-UraPath
 & $Bin -version
+Install-Editors

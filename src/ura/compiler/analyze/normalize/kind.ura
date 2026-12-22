@@ -10,8 +10,11 @@ fn normalizeNodeScope(at &Node, kind Type) bool:
             self.normalizeNode(old[n])
         else:
             self.addChild(at, old[n])
-    for i in Range::new(0, at.children.size):
+    //     nested fn lifted onto the tree     visit it too
+    i i32 = 0
+    while i < at.children.size:
         self.normalizeNode(at.children[i])
+        i += 1
     return True
 
 fn normalizeNodeModule(at &Node, kind Type) bool:

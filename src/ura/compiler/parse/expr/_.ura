@@ -30,7 +30,7 @@ fn parseExpr(minOp i32) &Node:
                                case some(_): True
                                case none():  False
             if not hasCastType:
-                self.fail(self.tokenOf(node), "expected a type after 'as'", "x as &Node")
+                self.fail(self.tokenOf(node), "expected a type after 'as'", "x as i32")
         isValue bool = not isIndex
         if isValue:
             isValue = not isCast

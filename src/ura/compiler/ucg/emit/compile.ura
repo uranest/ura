@@ -1,43 +1,43 @@
 fn llvmCompile():
-    for j in Range::new(0, self.insts.size):
-        isFn bool = includes(self.insts[j].type, Type::FN_DEC, Type::PROTO)
+    //     dump list order     same fn / struct order as C insts
+    for j in Range::new(0, self.code.size):
+        isFn bool = includes(self.code[j].type, Type::FN_DEC, Type::PROTO)
         if not isFn:
             continue
         types Array<LLVMType>
-        for i in Range::new(0, self.insts[j].params.size):
-            types.push(asType(self.llvmTypeOf(self.insts[j].params[i].data_type())))
-        isMain bool = self.insts[j].name == "main"
+        for i in Range::new(0, self.code[j].params.size):
+            types.push(asType(self.llvmTypeOf(self.code[j].params[i].data_type())))
+        isMain bool = self.code[j].name == "main"
         wantsArgs bool = isMain
         if wantsArgs:
             wantsArgs = self.wantsArgs
         if wantsArgs:
-            wantsArgs = self.insts[j].params.size == 0
+            wantsArgs = self.code[j].params.size == 0
         if wantsArgs:
             types.clear()
             types.push(self.llvm.int(32))
             types.push(self.llvm.ptr(self.llvm.ptr(self.llvm.int(8))))
-        ret LLVMType = asType(self.llvmTypeOf(self.insts[j].ret()))
-        self.insts[j].lltype = self.llvm.func(ret, types, self.insts[j].isVarg()).raw
-        // C uses LLVMAddFunction so duplicate names like operator.clean uniquify.
-        // Keep the name String alive: chars() of a temporary dangles.
-        fnName String = self.insts[j].name
+        ret LLVMType = asType(self.llvmTypeOf(self.code[j].ret()))
+        self.code[j].lltype = self.llvm.func(ret, types, self.code[j].isVarg()).raw
+        //     operator.clean     LLVMAddFunction uniquifies the name
+        fnName String = self.code[j].name
         if fnName.size == 0:
             fnName = "fn"
-        self.insts[j].elem = LLVMAddFunction(self.llvm.module, fnName.chars(), self.insts[j].lltype)
-    for j in Range::new(0, self.insts.size):
-        if self.insts[j].type != Type::STRUCT:
+        self.code[j].elem = LLVMAddFunction(self.llvm.module, fnName.chars(), self.code[j].lltype)
+    for j in Range::new(0, self.code.size):
+        if self.code[j].type != Type::STRUCT:
             continue
         fields Array<LLVMType>
-        for i in Range::new(0, self.insts[j].attrs.size):
-            fields.push(asType(self.llvmTypeOf(self.insts[j].attrs[i].data_type())))
-        self.llvm.body(asType(self.llvmTypeOf(self.insts[j])), fields)
-    for j in Range::new(0, self.insts.size):
-        if self.insts[j].type != Type::SPEC:
+        for i in Range::new(0, self.code[j].attrs.size):
+            fields.push(asType(self.llvmTypeOf(self.code[j].attrs[i].data_type())))
+        self.llvm.body(asType(self.llvmTypeOf(self.code[j])), fields)
+    for j in Range::new(0, self.code.size):
+        if self.code[j].type != Type::SPEC:
             continue
         size u64 = 0
         align u32 = 1
-        for i in Range::new(0, self.insts[j].attrs.size):
-            one LLVMType = asType(self.llvmTypeOf(self.insts[j].attrs[i]))
+        for i in Range::new(0, self.code[j].attrs.size):
+            one LLVMType = asType(self.llvmTypeOf(self.code[j].attrs[i]))
             bytes u64 = self.llvm.bytes(one)
             need u32 = self.llvm.align(one)
             if bytes > size:
@@ -49,7 +49,7 @@ fn llvmCompile():
         fields Array<LLVMType>
         fields.push(self.llvm.int(32))
         fields.push(room)
-        self.llvm.body(asType(self.llvmTypeOf(self.insts[j])), fields)
+        self.llvm.body(asType(self.llvmTypeOf(self.code[j])), fields)
     for n in Range::new(0, self.code.size):
         kind Type = self.code[n].type
         if includes(kind, Type::STRUCT, Type::SPEC):
@@ -134,10 +134,13 @@ fn llvmCompile():
                 case some(got): slot = &got
                 case none():
             ty LLVMType = asType(self.llvmPointedType(slot))
-            name String = "slot"
-            if slot.name.size > 0:
-                name = slot.name
-            self.code[n].elem = self.llvm.load(ty, asValue(slot.elem), name).raw
+            //     load p     named after the variable
+            //     load load p     the inner load already took the name
+            self.code[n].name = slot.name
+            if slot.name.size == 0:
+                self.code[n].elem = self.llvm.load(ty, asValue(slot.elem)).raw
+            else:
+                self.code[n].elem = self.llvm.load(ty, asValue(slot.elem), slot.name).raw
             continue
 
         if kind == Type::DOT:
@@ -147,10 +150,10 @@ fn llvmCompile():
             path Array<LLVMValue>
             path.push(zero)
             path.push(asValue(self.llvmValueOf(self.code[n].right())))
-            dotName String = self.code[n].name
-            if dotName.size == 0:
-                dotName = "attr"
-            self.code[n].elem = self.llvm.gep(ty, base, path, dotName).raw
+            if self.code[n].name.size == 0:
+                self.code[n].elem = self.llvm.gep(ty, base, path).raw
+            else:
+                self.code[n].elem = self.llvm.gep(ty, base, path, self.code[n].name).raw
             continue
 
         if kind == Type::ACCESS:
@@ -176,10 +179,10 @@ fn llvmCompile():
             item LLVMType = asType(self.llvmTypeOf(itemAt))
             path Array<LLVMValue>
             path.push(at)
-            accessName String = self.code[n].name
-            if accessName.size == 0:
-                accessName = "access"
-            self.code[n].elem = self.llvm.gep(item, base, path, accessName).raw
+            if self.code[n].name.size == 0:
+                self.code[n].elem = self.llvm.gep(item, base, path).raw
+            else:
+                self.code[n].elem = self.llvm.gep(item, base, path, self.code[n].name).raw
             continue
 
         if kind == Type::ADDR:
@@ -191,11 +194,12 @@ fn llvmCompile():
             if self.code[n].items.size == 0:
                 self.code[n].elem = self.llvm.zero(self.llvm.ptr(item)).raw
                 continue
-            if self.code[n].value.size > 0:
+            if self.code[n].isText():
                 bytes LLVMValue = self.llvm.chars(self.code[n].value, False)
                 glob LLVMValue = self.llvm.global(self.llvm.type(bytes), "str")
                 self.llvm.init(glob, bytes)
-                self.llvm.bind(glob, 8)
+                //     @str = private global
+                self.llvm.bind(glob, 9)
                 self.code[n].elem = self.llvm.ptr(glob, self.llvm.ptr(item)).raw
                 continue
             ty LLVMType = self.llvm.array(item, self.code[n].items.size as u32)

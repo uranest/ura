@@ -12,21 +12,30 @@ fn compilePath(path String) i32:
         return 1
 
     self.analyzeTree()
+    if not self.failed:
+        self.assertTree()
     if self.printAst:
         self.ptitle("AST")
         ast String = self.astText()
         io::out(ast.chars())
         io::out("\n")
+    if self.saveAst:
+        astDump String = self.astText()
+        self.saveDump("ast", astDump)
     if self.failed:
         self.report()
         return 1
 
     self.normalizeTree()
     self.codegenTree()
+    self.ucgOptimize()
     if self.printUcg:
         self.ptitle("UCG")
         self.pcode(self.ucgText())
         io::out("\n")
+    if self.saveUcg:
+        ucgDump String = self.ucgText()
+        self.saveDump("ucg", ucgDump)
 
     self.llvmStart()
     if self.failed:
@@ -40,6 +49,9 @@ fn compilePath(path String) i32:
         self.ptitle("LLVM")
         self.pcode(self.llvmText())
         io::out("\n")
+    if self.saveLl:
+        llDump String = self.llvmText()
+        self.saveDump("ll", llDump)
     if self.failed:
         self.report()
         return 1

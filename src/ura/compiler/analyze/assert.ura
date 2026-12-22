@@ -1,0 +1,1200 @@
+//     x u8 = 300     error, u8 is 0..255
+//     errors stay on a list; compile keeps going
+
+fn tokenSlice(token Token) String:
+    buff String = token.file.buff
+    s i32 = token.s
+    e i32 = token.e
+    if e <= s: return ""
+    if s < 0: return ""
+    if e > buff.size: e = buff.size
+    return buff.substr(s, e - s)
+
+fn sameParams(left &Node, right &Node) bool:
+    if left.params.size != right.params.size: return False
+    for i in Range::new(0, left.params.size):
+        if not self.sameType(left.params[i].data_type(), right.params[i].data_type()):
+            return False
+    return True
+
+fn assertTrue(ok bool, token Token, msg String, fix String) bool:
+    if ok: return True
+    self.fail(token, msg, fix)
+    return False
+
+fn digitsOf(text String) u64:
+    n u64 = 0
+    i i32 = 0
+    if text.size > 0 and text.data[0] == '-': i = 1
+    while i < text.size:
+        c char = text.data[i]
+        if c < '0' or c > '9': break
+        n = n * 10 + ((c as i32) - ('0' as i32)) as u64
+        i += 1
+    return n
+
+//     x u8 = 300      error, u8 is 0..255
+//     x i8 = -128     ok
+fn assertFit(literal &Node, typeGot Maybe<&Node>):
+    typeAt &Node = match typeGot:
+                   case none():    return
+                   case some(got): got
+    if typeAt.token.bits > 64: return
+
+    bits i32 = typeAt.token.bits
+    if not typeAt.token.isUint(): bits -= 1
+    max u64 = 0
+    if bits == 64: max = 0 - 1
+    else:
+        one u64 = 1
+        max = (one << (bits as u64)) - 1
+
+    limit u64 = max
+    digits String = literal.token.num
+    neg bool = digits.size > 0 and digits.data[0] == '-'
+    if neg and typeAt.token.isUint(): limit = 0
+    if neg and not typeAt.token.isUint(): limit = max + 1
+    number u64 = self.digitsOf(digits)
+    if number <= limit: return
+
+    min i64 = 0
+    if not typeAt.token.isUint(): min = 0 - (max as i64) - 1
+    shown String = self.typeSig(typeGot)
+    msg String = $"{digits} doesn't fit in {shown}"
+    fix String = $"{shown} goes from {min} to {max}"
+    self.fail(self.tokenOf(literal), msg, fix)
+
+fn assertType(value &Node, expected Maybe<&Node>):
+    found Maybe<&Node> = value.value_type
+    token Token = self.tokenOf(value)
+    isCall bool = self.kindOf(value) == Type::FN_CALL
+    hasDecl bool = match value.declared():
+                   case some(_): True
+                   case none():  False
+    isCall = isCall and hasDecl
+    hasWant bool = match expected:
+                   case some(_): True
+                   case none():  False
+
+    isVoid bool = False
+    if isCall and hasWant:
+        declAt &Node = value
+        match value.declared():
+            case some(got): declAt = &got
+            case none():
+        isVoid = match declAt.ret_type():
+                 case some(_): False
+                 case none():  True
+    if isVoid:
+        self.fail(token, $"expected '{self.typeSig(expected)}', found 'void'", "")
+
+    hasFound bool = match found:
+                    case some(_): True
+                    case none():  False
+    isSame bool = hasFound and hasWant and self.sameType(found, expected)
+    if isVoid or isSame: return
+
+    fix String = ""
+    isRef bool = False
+    if hasWant:
+        wantAt &Node = value
+        match expected:
+            case some(got): wantAt = &got
+            case none():
+        isRef = self.kindOf(wantAt) == Type::REF
+    isId bool = self.kindOf(value) == Type::ID
+    if isRef and isId and hasFound:
+        wantAt &Node = value
+        match expected:
+            case some(got): wantAt = &got
+            case none():
+        if self.sameType(found, wantAt.data_type()):
+            fix = $"pass its address: &{value.token.name}"
+
+    isArray bool = False
+    if hasWant:
+        wantAt &Node = value
+        match expected:
+            case some(got): wantAt = &got
+            case none():
+        isArray = self.kindOf(wantAt) == Type::ARRAY
+    isPair bool = False
+    if isArray and hasFound:
+        foundAt &Node = value
+        match found:
+            case some(got): foundAt = &got
+            case none():
+        isPair = self.kindOf(foundAt) == Type::REF
+    if isRef and hasFound:
+        foundAt &Node = value
+        match found:
+            case some(got): foundAt = &got
+            case none():
+        if self.kindOf(foundAt) == Type::ARRAY: isPair = True
+    if isPair:
+        foundAt &Node = value
+        match found:
+            case some(got): foundAt = &got
+            case none():
+        wantAt &Node = value
+        match expected:
+            case some(got): wantAt = &got
+            case none():
+        if self.sameType(foundAt.data_type(), wantAt.data_type()):
+            nameAt &Node = value
+            sign String = ""
+            if self.kindOf(value) == Type::ADDR:
+                sign = "&"
+                match value.left():
+                    case some(got): nameAt = &got
+                    case none():
+            if self.kindOf(nameAt) == Type::ID:
+                fix = $"write it: {sign}{nameAt.token.name} as {self.typeSig(expected)}"
+
+    msg String = $"expected '{self.typeSig(expected)}', "
+        "found '{self.typeSig(found)}'"
+    self.fail(token, msg, fix)
+
+fn assertOperation(node &Node):
+    leftAt &Node = node
+    match node.left():
+        case some(got): leftAt = &got
+        case none():    return
+    rightAt &Node = node
+    match node.right():
+        case some(got): rightAt = &got
+        case none():    return
+
+    ltype Maybe<&Node> = leftAt.value_type
+    rtype Maybe<&Node> = rightAt.value_type
+    kind Type = self.kindOf(node)
+    base Type = self.baseOp(kind)
+    if base != Type::NONE: kind = base
+    isBit bool = includes(kind, Type::BAND, Type::BOR, Type::BXOR, Type::LSHIFT, Type::RSHIFT)
+    isFloat bool = False
+    hasL bool = match ltype:
+                case some(_): True
+                case none():  False
+    if hasL:
+        lLive &Node = node
+        match ltype:
+            case some(got): lLive = &got
+            case none():
+        isFloat = self.kindOf(lLive) == Type::FLOAT
+
+    op String = self.tokenSlice(node.token)
+    if isBit and isFloat:
+        msg String = $"can't apply '{op}' to '{self.typeSig(ltype)}'"
+        self.fail(self.tokenOf(node), msg, "bitwise operators work on integers")
+        return
+    if self.sameType(ltype, rtype): return
+    msg String = $"can't apply '{op}' to '{self.typeSig(ltype)}' "
+        "and '{self.typeSig(rtype)}'"
+    self.fail(self.tokenOf(node), msg, "")
+
+fn assertName(node &Node) bool:
+    token Token = self.tokenOf(node)
+    hasDecl bool = match node.declared():
+                   case some(_): True
+                   case none():  False
+    if hasDecl:
+        declAt &Node = node
+        match node.declared():
+            case some(got): declAt = &got
+            case none():
+        hasType bool = match declAt.value_type:
+                       case some(_): True
+                       case none():  False
+        if hasType: return True
+        msg String = $"'{token.name}' is used before its declaration, "
+            "on line {declAt.token.line}"
+        self.fail(token, msg, "move the declaration above this line")
+        return False
+
+    found Maybe<&Node> = self.findNamed(Type::MODULE, token.name)
+    isMod bool = match found:
+                 case some(_): True
+                 case none():  False
+    if isMod:
+        msg String = $"'{token.name}' is a mod, not a value"
+        fix String = $"reach its members with ::, like: {token.name}::name"
+        self.fail(token, msg, fix)
+        return False
+
+    msg String = $"undeclared variable '{token.name}'"
+    fix String = $"declare it first, like: {token.name} i32 = 0"
+    self.fail(token, msg, fix)
+    return False
+
+fn assertUnique(node &Node):
+    token Token = self.tokenOf(node)
+    scope &Node = node
+    hasTree bool = match self.tree:
+                   case some(_): True
+                   case none():  False
+    if hasTree:
+        match self.tree:
+            case some(got): scope = &got
+            case none():
+    if self.scopeStack.size > 0:
+        scope = self.scopeStack[self.scopeStack.size - 1]
+    skipMod bool = token.isMod() and includes(self.kindOf(scope), Type::FN_DEC, Type::PROTO)
+    if skipMod: return
+
+    params i32 = 0
+    if includes(self.kindOf(scope), Type::FN_DEC, Type::PROTO):
+        params = scope.params.size
+    isVar bool = includes(token.type, Type::DECLARE, Type::PARAM)
+    isFn bool = includes(token.type, Type::FN_DEC, Type::PROTO)
+    isType bool = includes(token.type, Type::STRUCT, Type::SPEC, Type::ENUM)
+    total i32 = params + scope.children.size
+    for i in Range::new(0, total):
+        other &Node = node
+        if i < params: other = scope.params[i]
+        else: other = scope.children[i - params]
+        if self.kindOf(other) == Type::ASSIGN:
+            match other.left():
+                case some(got): other = &got
+                case none():
+        if other == node: return
+        if other.token.isMod(): continue
+
+        kind Type = self.kindOf(other)
+        isKind bool = kind == token.type
+        if isVar and includes(kind, Type::DECLARE, Type::PARAM): isKind = True
+        if isType and includes(kind, Type::STRUCT, Type::SPEC, Type::ENUM): isKind = True
+        isClash bool = isKind and other.token.name == token.name
+        if isClash and isFn: isClash = self.sameParams(other, node)
+        if not isClash: continue
+
+        msg String = $"'{token.name}' is already declared, on line {other.token.line}"
+        if token.type == Type::STRUCT and kind == Type::STRUCT:
+            msg = $"struct '{token.name}' is already declared, on line {other.token.line}"
+        if isFn: msg = $"'{token.name}' is already defined with these parameters"
+        retDiff bool = False
+        if isFn:
+            leftNone bool = match other.ret_type():
+                            case some(_): False
+                            case none():  True
+            rightNone bool = match node.ret_type():
+                             case some(_): False
+                             case none():  True
+            if leftNone != rightNone: retDiff = True
+            if not self.sameType(other.ret_type(), node.ret_type()): retDiff = True
+        if retDiff: msg = $"'{token.name}' can't be overloaded on its return type"
+
+        fix String = ""
+        if isVar:
+            rest String = token.file.buff
+            at i32 = token.e
+            line String = ""
+            while at < rest.size:
+                if rest.data[at] == '\n': break
+                line.push(rest.data[at])
+                at += 1
+            eq i32 = -1
+            j i32 = 0
+            while j < line.size:
+                if line.data[j] == '=':
+                    eq = j
+                    break
+                j += 1
+            if eq >= 0: fix = $"use {token.name} {line.substr(eq, line.size - eq)}"
+        self.fail(token, msg, fix)
+        return
+
+fn pubInStruct(scope &Node, decl &Node) bool:
+    for i in Range::new(0, scope.children.size):
+        child &Node = scope.children[i]
+        if self.kindOf(scope) == Type::STRUCT and child == decl: return True
+        nest bool = includes(self.kindOf(child), Type::STRUCT, Type::MODULE)
+        if nest and self.pubInStruct(child, decl): return True
+    return False
+
+fn holdsStruct(seen Array<&Node>, outer &Node, inner &Node) bool:
+    for i in Range::new(0, outer.children.size):
+        attr &Node = outer.children[i]
+        typeGot Maybe<&Node> = attr.data_type()
+        isAttr bool = self.kindOf(attr) == Type::DECLARE and not attr.token.isPub()
+        hasType bool = match typeGot:
+                       case some(_): True
+                       case none():  False
+        isStruct bool = isAttr and hasType
+        if isStruct:
+            typeAt &Node = attr
+            match typeGot:
+                case some(got): typeAt = &got
+                case none():
+            isStruct = self.kindOf(typeAt) == Type::STRUCT
+        if not isStruct: continue
+
+        typeAt &Node = attr
+        match typeGot:
+            case some(got): typeAt = &got
+            case none():
+        hasDecl bool = match typeAt.declared():
+                       case some(_): True
+                       case none():  False
+        if not hasDecl: continue
+        held &Node = attr
+        match typeAt.declared():
+            case some(got): held = &got
+            case none():
+        if held == inner: return True
+
+        isSeen bool = False
+        for j in Range::new(0, seen.size):
+            item &Node = seen[j]
+            if item == held: isSeen = True
+        if isSeen: continue
+        seen.push(held)
+        if self.holdsStruct(seen, held, inner): return True
+    return False
+
+fn assertSize(node &Node):
+    seen Array<&Node>
+    if not self.holdsStruct(seen, node, node): return
+    msg String = $"struct '{node.token.name}' can't contain itself"
+    fix String = "hold an array or a ref instead, "
+        "so the size stays finite"
+    self.fail(self.tokenOf(node), msg, fix)
+
+fn assertCall(node &Node, scope Maybe<&Node>) bool:
+    token Token = self.tokenOf(node)
+    selfAt i32 = 0
+    if token.isMethod(): selfAt = 1
+    hasFn bool = match node.declared():
+                 case some(_): True
+                 case none():  False
+
+    isStatic bool = False
+    if hasFn:
+        fnAt &Node = node
+        match node.declared():
+            case some(got): fnAt = &got
+            case none():
+        isStatic = fnAt.token.isPub()
+    hasScope bool = match scope:
+                    case some(_): True
+                    case none():  False
+    isOwner bool = False
+    if hasScope:
+        scopeAt &Node = node
+        match scope:
+            case some(got): scopeAt = &got
+            case none():
+        isOwner = includes(self.kindOf(scopeAt), Type::STRUCT, Type::ENUM)
+    isInstance bool = hasFn and isOwner and not isStatic
+    if isInstance:
+        scopeAt &Node = node
+        match scope:
+            case some(got): scopeAt = &got
+            case none():
+        msg String = $"'{scopeAt.token.name}::{token.name}' needs a receiver"
+        fix String = "call it on a value, or declare it "
+            "'pub fn' to make it static"
+        self.fail(token, msg, fix)
+        return False
+
+    if isStatic and token.isMethod():
+        recv &Node = node.children[0]
+        typeAt &Node = recv
+        match recv.value_type:
+            case some(got): typeAt = &got
+            case none():
+        if self.kindOf(typeAt) == Type::REF:
+            match typeAt.data_type():
+                case some(got): typeAt = &got
+                case none():
+        owner String = ""
+        match typeAt.declared():
+            case some(got): owner = got.token.name
+            case none():
+        msg String = $"'{token.name}' is a 'pub fn', so it is static"
+        fix String = $"call it with ::, like: {owner}::{token.name}()"
+        self.fail(token, msg, fix)
+        return False
+
+    if not hasFn and token.isMethod():
+        recv &Node = node.children[0]
+        typeAt &Node = recv
+        match recv.value_type:
+            case some(got): typeAt = &got
+            case none():
+        if self.kindOf(typeAt) == Type::REF:
+            match typeAt.data_type():
+                case some(got): typeAt = &got
+                case none():
+        owner String = ""
+        match typeAt.declared():
+            case some(got): owner = got.token.name
+            case none():
+        self.fail(token, $"'{owner}' has no method '{token.name}'", "")
+        return False
+
+    if not hasFn and hasScope:
+        scopeAt &Node = node
+        match scope:
+            case some(got): scopeAt = &got
+            case none():
+        self.fail(token, $"'{scopeAt.token.name}' has no function '{token.name}'", "")
+        return False
+
+    if not hasFn:
+        msg String = $"undeclared function '{token.name}'"
+        fix String = $"declare it first, like: fn {token.name}() i32:"
+        self.fail(token, msg, fix)
+        return False
+
+    fnAt &Node = node
+    match node.declared():
+        case some(got): fnAt = &got
+        case none():
+    expected i32 = fnAt.params.size
+    isVarg bool = fnAt.token.isVarg()
+    isPack bool = fnAt.token.isPack()
+    least i32 = expected
+    if isPack and least > 0: least -= 1
+    okCount bool = expected == node.children.size
+    if isVarg and node.children.size >= expected: okCount = True
+    if isPack and node.children.size >= least: okCount = True
+    if okCount: return True
+
+    msg String = $"'{token.name}' expects {expected - selfAt} arguments, "
+        "found {node.children.size - selfAt}"
+    shown i32 = expected - selfAt
+    if isPack: shown = least - selfAt
+    if isVarg or isPack:
+        msg = $"'{token.name}' expects at least {shown} arguments, "
+            "found {node.children.size - selfAt}"
+    self.fail(token, msg, "")
+    return False
+
+fn assertValueIf(node &Node) bool:
+    last &Node = node
+    while True:
+        hasNext bool = match last.next():
+                       case some(_): True
+                       case none():  False
+        if not hasNext: break
+        match last.next():
+            case some(got): last = &got
+            case none():
+    if self.kindOf(last) != Type::ELSE:
+        msg String = "an if used as a value needs an else"
+        self.fail(self.tokenOf(node), msg, "add an else branch, like: if a: 1 else: 2")
+        return False
+
+    ok bool = True
+    branch Maybe<&Node> = Maybe<&Node>::some(node)
+    first Maybe<&Node> = self.branchValue(node)
+    while True:
+        hasBranch bool = match branch:
+                         case some(_): True
+                         case none():  False
+        if not hasBranch: break
+        branchAt &Node = node
+        match branch:
+            case some(got): branchAt = &got
+            case none():
+        value Maybe<&Node> = self.branchValue(branchAt)
+        hasValue bool = match value:
+                        case some(_): True
+                        case none():  False
+        if not hasValue:
+            self.fail(self.tokenOf(branchAt), "this branch gives no value", "")
+            ok = False
+        if hasValue and ok and branchAt != node:
+            valueAt &Node = node
+            match value:
+                case some(got): valueAt = &got
+                case none():
+            firstAt &Node = node
+            match first:
+                case some(got): firstAt = &got
+                case none():
+            self.assertType(valueAt, firstAt.value_type)
+        branch = branchAt.next()
+    return ok
+
+fn assertValueMatch(node &Node) bool:
+    ok bool = True
+    first Maybe<&Node> = Maybe<&Node>::none()
+    for i in Range::new(0, node.children.size):
+        branch &Node = node.children[i]
+        value Maybe<&Node> = self.branchValue(branch)
+        hasValue bool = match value:
+                        case some(_): True
+                        case none():  False
+        if hasValue:
+            valueAt &Node = branch
+            match value:
+                case some(got): valueAt = &got
+                case none():
+            if self.kindOf(valueAt) == Type::DECLARE:
+                value = Maybe<&Node>::none()
+                hasValue = False
+
+        gone bool = False
+        if hasValue:
+            valueAt &Node = branch
+            match value:
+                case some(got): valueAt = &got
+                case none():
+            gone = includes(self.kindOf(valueAt), Type::RETURN, Type::BRK, Type::CNT)
+            if not gone: gone = self.leaves(value)
+        if gone: continue
+
+        if not hasValue:
+            self.fail(self.tokenOf(branch), "this branch gives no value", "")
+            ok = False
+            continue
+        hasFirst bool = match first:
+                        case some(_): True
+                        case none():  False
+        if not hasFirst: first = value
+        if not ok: continue
+
+        valueAt &Node = branch
+        match value:
+            case some(got): valueAt = &got
+            case none():
+        firstAt &Node = branch
+        match first:
+            case some(got): firstAt = &got
+            case none():
+        if valueAt != firstAt: self.assertType(valueAt, firstAt.value_type)
+
+    hasFirst bool = match first:
+                    case some(_): True
+                    case none():  False
+    if hasFirst: return ok
+    self.fail(self.tokenOf(node), "this match gives no value", "")
+    return False
+
+fn assertMatch(node &Node) bool:
+    leftAt &Node = node
+    match node.left():
+        case some(got): leftAt = &got
+        case none():    return False
+    subject Maybe<&Node> = leftAt.value_type
+    hasSub bool = match subject:
+                  case some(_): True
+                  case none():  False
+    isKnown bool = False
+    if hasSub:
+        subAt &Node = node
+        match subject:
+            case some(got): subAt = &got
+            case none():
+        isKnown = includes(self.kindOf(subAt), Type::INT, Type::ENUM, Type::SPEC)
+    ok bool = isKnown or not hasSub
+    if ok: return True
+    msg String = $"can't match on '{self.typeSig(subject)}'"
+    self.fail(self.tokenOf(leftAt), msg, "match works on integers, enums and specs")
+    return False
+
+fn assertCast(node &Node):
+    fromGot Maybe<&Node> = Maybe<&Node>::none()
+    match node.left():
+        case some(got): fromGot = got.value_type
+        case none():    return
+    toGot Maybe<&Node> = node.value_type
+    hasFrom bool = match fromGot:
+                   case some(_): True
+                   case none():  False
+    hasTo bool = match toGot:
+                 case some(_): True
+                 case none():  False
+    if not hasFrom or not hasTo: return
+    if self.sameType(fromGot, toGot): return
+
+    fromAt &Node = node
+    match fromGot:
+        case some(got): fromAt = &got
+        case none():
+    if self.isAnyType(fromAt): return
+    toAt &Node = node
+    match toGot:
+        case some(got): toAt = &got
+        case none():
+    hasStruct bool = self.kindOf(fromAt) == Type::STRUCT or self.kindOf(toAt) == Type::STRUCT
+    if not hasStruct: return
+
+    msg String = $"can't cast '{self.typeSig(fromGot)}' "
+        "to '{self.typeSig(toGot)}'"
+    fix String = $"define operator =(left &{self.typeSig(toGot)}, "
+        "right &{self.typeSig(fromGot)}), then assign it"
+    self.fail(self.tokenOf(node), msg, fix)
+
+fn assertTreeNode(got Maybe<&Node>):
+    node &Node = match got:
+                 case none():     return
+                 case some(item): item
+    self.assertTreeNode(node)
+
+fn assertTreeNode(node &Node):
+    token Token = self.tokenOf(node)
+    kind Type = token.type
+    fnAt Maybe<&Node> = self.findScope(Type::FN_DEC)
+    isFn bool = includes(kind, Type::FN_DEC, Type::PROTO)
+    isStruct bool = kind == Type::STRUCT
+    isSpec bool = kind == Type::SPEC
+
+    if includes(kind, Type::SCOPE, Type::STRUCT, Type::MODULE, Type::FN_DEC, Type::PROTO, Type::SPEC):
+        if isStruct or isFn or isSpec: self.assertUnique(node)
+
+        if isFn and token.isPub():
+            isInside bool = False
+            if self.scopeStack.size > 0:
+                top &Node = self.scopeStack[self.scopeStack.size - 1]
+                isInside = includes(self.kindOf(top), Type::STRUCT, Type::ENUM)
+            msg String = "'pub' is only for methods inside a struct"
+            self.assertTrue(isInside, token, msg, "move it into a struct, or remove 'pub'")
+
+        if isFn and token.name == "operator.clean":
+            hasOne bool = node.params.size == 1
+            typeGot Maybe<&Node> = Maybe<&Node>::none()
+            if hasOne: typeGot = node.params[0].data_type()
+            isRef bool = False
+            isValue bool = False
+            hasType bool = match typeGot:
+                           case some(_): True
+                           case none():  False
+            if hasType:
+                typeLive &Node = node
+                match typeGot:
+                    case some(got): typeLive = &got
+                    case none():
+                isRef = self.kindOf(typeLive) == Type::REF
+                if isRef:
+                    match typeLive.data_type():
+                        case some(got): isValue = self.kindOf(got) == Type::STRUCT
+                        case none():
+            hasRet bool = match node.ret_type():
+                          case some(_): True
+                          case none():  False
+            ok bool = isValue and not hasRet
+            msg String = "'operator clean' takes one &Struct "
+                "and returns nothing"
+            self.assertTrue(ok, token, msg, "write it like: operator clean (value &Vec):")
+
+        if kind != Type::SCOPE: self.enterScope(node)
+        if isFn:
+            for i in Range::new(0, node.params.size):
+                self.assertUnique(node.params[i])
+        for i in Range::new(0, node.children.size):
+            self.assertTreeNode(node.children[i])
+        if kind != Type::SCOPE: self.exitScope()
+        if isStruct: self.assertSize(node)
+        return
+
+    if kind == Type::ENUM:
+        self.assertUnique(node)
+        variants i32 = 0
+        for i in Range::new(0, node.children.size):
+            child &Node = node.children[i]
+            if self.kindOf(child) == Type::FN_DEC: continue
+            variants += 1
+            name Token = self.tokenOf(child)
+            value Maybe<&Node> = child.left()
+            isInt bool = False
+            hasVal bool = match value:
+                          case some(_): True
+                          case none():  False
+            at Token = name
+            if hasVal:
+                valueAt &Node = child
+                match value:
+                    case some(got): valueAt = &got
+                    case none():
+                isInt = self.kindOf(valueAt) == Type::INT and not valueAt.token.isType()
+                at = self.tokenOf(valueAt)
+            ok bool = not hasVal or isInt
+            self.assertTrue(ok, at, $"the value of '{name.name}' must be an integer", "")
+            for j in Range::new(0, i):
+                skip bool = self.kindOf(node.children[j]) == Type::FN_DEC
+                isSame bool = not skip and node.children[j].token.name == name.name
+                self.assertTrue(not isSame, name, $"'{name.name}' is already declared", "")
+
+        msg String = $"enum '{token.name}' has no variants"
+        fix String = $"add some: enum {token.name}: A, B"
+        self.assertTrue(variants != 0, token, msg, fix)
+        self.enterScope(node)
+        for i in Range::new(0, node.children.size):
+            if self.kindOf(node.children[i]) == Type::FN_DEC:
+                self.assertTreeNode(node.children[i])
+        self.exitScope()
+        return
+
+    if kind == Type::DECLARE:
+        self.assertUnique(node)
+        if not token.isPub(): return
+        isInside bool = False
+        hasTree bool = match self.tree:
+                       case some(_): True
+                       case none():  False
+        if hasTree:
+            treeAt &Node = node
+            match self.tree:
+                case some(got): treeAt = &got
+                case none():
+            isInside = self.pubInStruct(treeAt, node)
+        msg String = "'pub' is only for a fn or a variable "
+            "inside a struct"
+        self.assertTrue(isInside, token, msg, "move it into a struct, or remove 'pub'")
+        return
+
+    if kind == Type::INT:
+        hasType bool = match node.value_type:
+                       case some(_): True
+                       case none():  False
+        if hasType and token.num.size > 0:
+            self.assertFit(node, node.value_type)
+        return
+
+    if kind == Type::RETURN:
+        hasValue bool = match node.left():
+                        case some(_): True
+                        case none():  False
+        hasType bool = False
+        fnLive &Node = node
+        match fnAt:
+            case some(got): fnLive = &got
+            case none():
+        hasFn bool = match fnAt:
+                     case some(_): True
+                     case none():  False
+        if hasFn:
+            hasType = match fnLive.ret_type():
+                      case some(_): True
+                      case none():  False
+        if hasValue:
+            self.assertTreeNode(node.left())
+            leftAt &Node = node
+            match node.left():
+                case some(got): leftAt = &got
+                case none():
+            want Maybe<&Node> = Maybe<&Node>::none()
+            if hasFn: want = fnLive.ret_type()
+            self.assertType(leftAt, want)
+        self.assertTrue(not hasValue or hasType, token, "this function returns nothing", "")
+        self.assertTrue(hasValue or not hasType, token, "expected a value after 'return'", "")
+        return
+
+    if includes(kind, Type::BRK, Type::CNT):
+        isBreak bool = kind == Type::BRK
+        msg String = "continue outside a loop"
+        fix String = "continue only works inside a while"
+        if isBreak:
+            msg = "break outside a loop or match"
+            fix = "break only works inside a while or a match"
+        hasDecl bool = match node.declared():
+                       case some(_): True
+                       case none():  False
+        self.assertTrue(hasDecl, token, msg, fix)
+        return
+
+    isAssignOp bool = includes(kind, Type::ASSIGN, Type::ADD_ASSIGN, Type::SUB_ASSIGN, Type::MUL_ASSIGN, Type::DIV_ASSIGN, Type::MOD_ASSIGN, Type::BAND_ASSIGN, Type::BOR_ASSIGN, Type::BXOR_ASSIGN, Type::LSHIFT_ASSIGN, Type::RSHIFT_ASSIGN)
+    isMathOp bool = includes(kind, Type::ADD, Type::SUB, Type::MUL, Type::DIV, Type::MOD, Type::BAND, Type::BOR, Type::BXOR, Type::LSHIFT, Type::RSHIFT, Type::EQ, Type::NQ, Type::GT, Type::LT, Type::GE, Type::LE, Type::AND, Type::OR, Type::ACCESS)
+    if isAssignOp or isMathOp:
+        self.assertTreeNode(node.left())
+        hasRight bool = match node.right():
+                        case some(_): True
+                        case none():  False
+        if hasRight: self.assertTreeNode(node.right())
+
+        if includes(kind, Type::AND, Type::OR):
+            leftAt &Node = node
+            match node.left():
+                case some(got): leftAt = &got
+                case none():
+            rightAt &Node = node
+            match node.right():
+                case some(got): rightAt = &got
+                case none():
+            self.assertType(leftAt, Maybe<&Node>::some(self.boolType()))
+            self.assertType(rightAt, Maybe<&Node>::some(self.boolType()))
+
+        isMath bool = not includes(kind, Type::AND, Type::OR, Type::ACCESS, Type::ASSIGN)
+        hasVt bool = match node.value_type:
+                     case some(_): True
+                     case none():  False
+        if isMath and hasVt: self.assertOperation(node)
+
+        if kind == Type::ASSIGN and hasVt:
+            leftAt &Node = node
+            match node.left():
+                case some(got): leftAt = &got
+                case none():
+            rightAt &Node = node
+            match node.right():
+                case some(got): rightAt = &got
+                case none():
+            want Maybe<&Node> = leftAt.value_type
+            if token.isRebind():
+                match leftAt.declared():
+                    case some(got): want = got.value_type
+                    case none():
+            self.assertType(rightAt, want)
+        return
+
+    if includes(kind, Type::STRUCT_VALUE, Type::SPEC_VALUE):
+        hasVt bool = match node.value_type:
+                     case some(_): True
+                     case none():  False
+        if not hasVt:
+            msg String = "a struct value needs a type here"
+            fix String = "give it one, like: p Point = {x: 1}"
+            hasData bool = match node.data_type():
+                           case some(_): True
+                           case none():  False
+            if hasData:
+                msg = $"expected '{self.typeSig(node.data_type())}', found a struct value"
+                fix = ""
+            self.fail(token, msg, fix)
+            return
+
+        for i in Range::new(0, node.children.size):
+            attr &Node = node.children[i]
+            hasLeft bool = match attr.left():
+                           case some(_): True
+                           case none():  False
+            if hasLeft: self.assertTreeNode(attr.left())
+            hasDecl bool = match attr.declared():
+                           case some(_): True
+                           case none():  False
+            if not hasDecl or not hasLeft: continue
+            leftAt &Node = attr
+            match attr.left():
+                case some(got): leftAt = &got
+                case none():
+            declAt &Node = attr
+            match attr.declared():
+                case some(got): declAt = &got
+                case none():
+            self.assertType(leftAt, declAt.data_type())
+        return
+
+    if includes(kind, Type::NOT, Type::NEG, Type::BNOT, Type::CAST, Type::ADDR, Type::DOT, Type::ANY):
+        self.assertTreeNode(node.left())
+        if kind == Type::NOT:
+            leftAt &Node = node
+            match node.left():
+                case some(got): leftAt = &got
+                case none():
+            self.assertType(leftAt, Maybe<&Node>::some(self.boolType()))
+        if kind == Type::CAST: self.assertCast(node)
+        return
+
+    if includes(kind, Type::FN_CALL, Type::FORMAT, Type::ARRAY_VALUE, Type::COPY, Type::CLEAN):
+        for i in Range::new(0, node.children.size):
+            self.assertTreeNode(node.children[i])
+            if kind == Type::ARRAY_VALUE and i > 0:
+                self.assertType(node.children[i], node.children[0].value_type)
+            isCall bool = kind == Type::FN_CALL
+            hasDecl bool = match node.declared():
+                           case some(_): True
+                           case none():  False
+            if not isCall or not hasDecl: continue
+            fnLive &Node = node
+            match node.declared():
+                case some(got): fnLive = &got
+                case none():
+            if i < fnLive.params.size:
+                self.assertType(node.children[i], fnLive.params[i].data_type())
+        return
+
+    if kind == Type::ASSERT:
+        for i in Range::new(0, node.children.size):
+            self.assertTreeNode(node.children[i])
+        count i32 = node.children.size
+        ok bool = count == 1 or count == 2
+        msg String = "'assert' takes a bool, or a bool and a message"
+        self.assertTrue(ok, token, msg, "write it like: assert(n > 0)")
+        if not ok: return
+        self.assertType(node.children[0], Maybe<&Node>::some(self.boolType()))
+        if count != 2: return
+        note &Node = node.children[1]
+        isText bool = self.kindOf(note) == Type::STRING_VALUE
+        fix String = "write it like: assert(n > 0, \"n is 0\")"
+        self.assertTrue(isText, self.tokenOf(note), "the assert message is a string", fix)
+        return
+
+    if includes(kind, Type::IF, Type::ELIF, Type::ELSE, Type::LOOP, Type::FOR):
+        if kind == Type::FOR: self.assertTreeNode(node.left())
+        hasCond bool = kind != Type::FOR
+        if hasCond:
+            hasCond = match node.cond():
+                      case some(_): True
+                      case none():  False
+        if hasCond:
+            self.assertTreeNode(node.cond())
+            condAt &Node = node
+            match node.cond():
+                case some(got): condAt = &got
+                case none():
+            self.assertType(condAt, Maybe<&Node>::some(self.boolType()))
+        self.enterScope(node)
+        for i in Range::new(0, node.children.size):
+            self.assertTreeNode(node.children[i])
+        self.exitScope()
+        if kind != Type::FOR:
+            hasNext bool = match node.next():
+                           case some(_): True
+                           case none():  False
+            if hasNext: self.assertTreeNode(node.next())
+        return
+
+    if kind == Type::MATCH:
+        self.assertTreeNode(node.left())
+        leftAt &Node = node
+        match node.left():
+            case some(got): leftAt = &got
+            case none():
+        subject Maybe<&Node> = leftAt.value_type
+        isKnown bool = False
+        isSpecSub bool = False
+        hasSub bool = match subject:
+                      case some(_): True
+                      case none():  False
+        if hasSub:
+            subAt &Node = node
+            match subject:
+                case some(got): subAt = &got
+                case none():
+            isKnown = includes(self.kindOf(subAt), Type::INT, Type::ENUM)
+            isSpecSub = self.kindOf(subAt) == Type::SPEC
+
+        self.enterScope(node)
+        for i in Range::new(0, node.children.size):
+            branch &Node = node.children[i]
+            isLast bool = i + 1 == node.children.size
+            ok bool = self.kindOf(branch) != Type::DEFAULT or isLast
+            msg String = "'default' must be the last branch"
+            self.assertTrue(ok, self.tokenOf(branch), msg, "move it below the cases")
+            if not isSpecSub:
+                for j in Range::new(0, branch.params.size):
+                    self.assertTreeNode(branch.params[j])
+                    if isKnown: self.assertType(branch.params[j], subject)
+            self.enterScope(branch)
+            for j in Range::new(0, branch.children.size):
+                self.assertTreeNode(branch.children[j])
+            self.exitScope()
+        self.exitScope()
+        return
+
+    if includes(kind, Type::CASE, Type::DEFAULT):
+        inSpec bool = match self.findScope(Type::SPEC):
+                      case some(_): True
+                      case none():  False
+        if inSpec: return
+        word String = "case"
+        if kind == Type::DEFAULT: word = "default"
+        msg String = $"'{word}' without a matching 'match'"
+        self.fail(token, msg, "put it inside a match, like: match a:")
+        return
+
+fn assertStruct(node &Node) bool:
+    leftAt &Node = node
+    match node.left():
+        case some(got): leftAt = &got
+        case none():    return False
+    typeGot Maybe<&Node> = leftAt.value_type
+    typeAt &Node = leftAt
+    match typeGot:
+        case some(got): typeAt = &got
+        case none():    return False
+    if self.kindOf(typeAt) == Type::REF:
+        match typeAt.data_type():
+            case some(got): typeAt = &got
+            case none():    return False
+        typeGot = Maybe<&Node>::some(typeAt)
+
+    isStruct bool = self.kindOf(typeAt) == Type::STRUCT
+    if isStruct:
+        hasDecl bool = match typeAt.declared():
+                       case some(_): True
+                       case none():  False
+        if hasDecl: return True
+    self.fail(self.tokenOf(node), $"'{self.typeSig(typeGot)}' has no attributes", "")
+    return False
+
+fn assertMember(node &Node) bool:
+    name &Node = node
+    match node.right():
+        case some(got): name = &got
+        case none():
+    hasName bool = includes(self.kindOf(name), Type::ID, Type::FN_CALL)
+    if hasName: return True
+    msg String = "expected an attribute or method name after '.'"
+    self.fail(self.tokenOf(node), msg, "write it like: item.name")
+    return False
+
+fn assertAttr(decl &Node, name Token, attr Maybe<&Node>) bool:
+    owner String = decl.token.name
+    hasAttr bool = match attr:
+                   case some(_): True
+                   case none():  False
+    if hasAttr:
+        attrAt &Node = decl
+        match attr:
+            case some(got): attrAt = &got
+            case none():
+        if attrAt.token.isPub():
+            self.fail(name, $"'{name.name}' is a static variable", $"read it like: {owner}::{name.name}")
+            return False
+        return True
+    if decl.token.string.size > 0: owner = decl.token.string
+    self.fail(name, $"'{owner}' has no attribute '{name.name}'", "")
+    return False
+
+fn assertValue(valueGot Maybe<&Node>, after Token) bool:
+    value &Node = match valueGot:
+                  case none():     return False
+                  case some(item): item
+    isMatch bool = self.kindOf(value) == Type::MATCH and value.token.isValue()
+    isValue bool = not includes(self.kindOf(value), Type::RETURN, Type::BRK, Type::CNT, Type::LOOP, Type::FOR, Type::MATCH)
+    isValue = isValue or isMatch
+    if isValue: return True
+    text String = self.tokenSlice(after)
+    self.fail(after, $"expected a value after '{text}'", "")
+    return False
+
+fn assertTarget(node &Node) bool:
+    leftAt &Node = node
+    match node.left():
+        case some(got): leftAt = &got
+        case none():    return False
+    isTarget bool = includes(self.kindOf(leftAt), Type::ID, Type::DECLARE, Type::DOT, Type::ACCESS)
+    isTarget = isTarget or self.returnsRef(Maybe<&Node>::some(leftAt))
+    if isTarget: return True
+    fix String = "assign to a variable, an attribute or an item"
+    self.fail(self.tokenOf(leftAt), "can't assign to a value", fix)
+    return False
+
+fn assertUnary(node &Node) bool:
+    leftAt &Node = node
+    match node.left():
+        case some(got): leftAt = &got
+        case none():    return False
+    typeGot Maybe<&Node> = leftAt.value_type
+    typeAt &Node = leftAt
+    match typeGot:
+        case some(got): typeAt = &got
+        case none():    return False
+
+    isNumber bool = includes(self.kindOf(typeAt), Type::INT, Type::FLOAT)
+    isBitwise bool = self.kindOf(node) == Type::BNOT and self.kindOf(typeAt) != Type::INT
+    op String = self.tokenSlice(node.token)
+    ok bool = isNumber and not isBitwise
+    if ok: return True
+    self.fail(self.tokenOf(node), $"can't apply '{op}' to '{self.typeSig(typeGot)}'", "")
+    return False
+
+fn assertAccess(node &Node) bool:
+    leftAt &Node = node
+    match node.left():
+        case some(got): leftAt = &got
+        case none():    return False
+    rightAt &Node = node
+    match node.right():
+        case some(got): rightAt = &got
+        case none():    return False
+    array Maybe<&Node> = leftAt.value_type
+    index Maybe<&Node> = rightAt.value_type
+    hasArray bool = match array:
+                    case some(_): True
+                    case none():  False
+    hasIndex bool = match index:
+                    case some(_): True
+                    case none():  False
+    if not hasArray or not hasIndex: return False
+
+    arrayAt &Node = leftAt
+    match array:
+        case some(got): arrayAt = &got
+        case none():
+    indexAt &Node = rightAt
+    match index:
+        case some(got): indexAt = &got
+        case none():
+    if self.kindOf(arrayAt) != Type::ARRAY:
+        self.fail(self.tokenOf(node), $"can't index '{self.typeSig(array)}'", "")
+        return False
+    if self.kindOf(indexAt) == Type::INT: return True
+    self.fail(self.tokenOf(node), $"the index must be an integer, not '{self.typeSig(index)}'", "")
+    return False
+
+fn assertAddress(node &Node) bool:
+    leftAt &Node = node
+    match node.left():
+        case some(got): leftAt = &got
+        case none():    return False
+    hasType bool = match leftAt.value_type:
+                   case some(_): True
+                   case none():  False
+    if not hasType: return False
+
+    kind Type = self.kindOf(leftAt)
+    isWritten bool = kind == Type::FN_CALL and not node.token.isMethod()
+    ok bool = not isWritten and includes(kind, Type::ID, Type::ACCESS, Type::DOT, Type::FN_CALL)
+    if ok: return True
+    fix String = "use a variable, an item or an attribute, "
+        "like: &a or &a[0]"
+    self.fail(self.tokenOf(node), "can't take the address of this", fix)
+    return False
+
+fn assertLoop(node &Node, inn Maybe<&Node>) bool:
+    leftAt &Node = node
+    match node.left():
+        case some(got): leftAt = &got
+        case none():    return False
+    typeGot Maybe<&Node> = leftAt.value_type
+    hasInn bool = match inn:
+                  case some(_): True
+                  case none():  False
+    hasType bool = match typeGot:
+                   case some(_): True
+                   case none():  False
+    if hasInn or not hasType: return hasInn
+
+    msg String = $"can't loop over '{self.typeSig(typeGot)}'"
+    fix String = $"add it, like: operator in "
+        "(value &{self.typeSig(typeGot)}, i &i32, x &i32) bool:"
+    self.fail(self.tokenOf(leftAt), msg, fix)
+    return False
+
+fn assertOperator(node &Node, fnGot Maybe<&Node>) bool:
+    rightAt &Node = node
+    match node.right():
+        case some(got): rightAt = &got
+        case none():    return False
+    hasFn bool = match fnGot:
+                 case some(_): True
+                 case none():  False
+    hasRight bool = match rightAt.value_type:
+                    case some(_): True
+                    case none():  False
+    if hasFn or not hasRight: return hasFn
+
+    leftAt &Node = node
+    match node.left():
+        case some(got): leftAt = &got
+        case none():
+    op String = self.tokenSlice(node.token)
+    ret String = $" {self.typeSig(leftAt.value_type)}"
+    if includes(self.kindOf(node), Type::EQ, Type::NQ, Type::GT, Type::LT, Type::GE, Type::LE):
+        ret = " bool"
+    if self.baseOp(self.kindOf(node)) != Type::NONE: ret = ""
+    msg String = $"'{self.typeSig(leftAt.value_type)}' has no operator '{op}' "
+        "that takes '{self.typeSig(rightAt.value_type)}'"
+    fix String = $"add it, like: operator {op} "
+        "(left &{self.typeSig(leftAt.value_type)}, "
+        "right &{self.typeSig(rightAt.value_type)}){ret}:"
+    self.fail(self.tokenOf(node), msg, fix)
+    return False
+
+fn assertTree():
+    self.scopeStack.clear()
+    self.assertTreeNode(self.tree)
