@@ -8,7 +8,7 @@ _ura() {
     cur="${COMP_WORDS[COMP_CWORD]}"
     prev="${COMP_WORDS[COMP_CWORD-1]}"
 
-    local cmds="init install update remove list run -help --help -version --version -h --h -v --v"
+    local cmds="init install update upgrade remove list run -help --help -version --version -h --h -v --v"
     local flags="-tokens --tokens -ast --ast -oast --oast -ucg --ucg -oucg --oucg -ll --ll -oll --oll -san --san -O --O -O0 --O0 -O1 --O1 -O2 --O2 -O3 --O3 -Os --Os -Oz --Oz -live --live -o --o -help --help -version --version -h --h -v --v"
 
     if [[ ${COMP_CWORD} -eq 1 ]]; then
@@ -36,7 +36,7 @@ _ura() {
         COMPREPLY=( $(compgen -W "--dep --agent -dep -agent" -- "${cur}") )
         COMPREPLY+=( $(compgen -d -- "${cur}") )
         ;;
-    list|-help|--help|-version|--version|-h|--h|-v|--v)
+    upgrade|list|-help|--help|-version|--version|-h|--h|-v|--v)
         ;;
     *)
         if [[ ${cur} == -* ]]; then

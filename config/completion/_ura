@@ -7,6 +7,7 @@ cmds=(
   'init:new project'
   'install:get packages from ura.lock or one package'
   'update:newest safe version'
+  'upgrade:replace this ura with the latest release'
   'remove:drop a package from ura.lock'
   'list:show ura.lock'
   'run:compile and run'
@@ -66,7 +67,7 @@ case $state in
       init)
         _arguments '--dep[new library]' '--agent[prepare for an AI agent]' '-dep[new library]' '-agent[prepare for an AI agent]' '*:name:_files -/'
         ;;
-      list|-help|--help|-version|--version|-h|--h|-v|--v)
+      upgrade|list|-help|--help|-version|--version|-h|--h|-v|--v)
         ;;
       *)
         _describe -t flags 'flag' flags
