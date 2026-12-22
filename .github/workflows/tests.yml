@@ -1,0 +1,48 @@
+# Recorded tests gate merges into main.
+# The job name `tests` is the required status check on main.
+name: tests
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    # Ubuntu 22.04 still packages LLVM 12. The recorded IR is LLVM 12 IR.
+    container: ubuntu:22.04
+    steps:
+      - name: Install LLVM 12, Lua, and test libraries
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git clang-12 llvm-12-dev \
+            lua5.4 valgrind libsqlite3-dev libpq-dev
+          ln -sf /usr/bin/clang-12 /usr/local/bin/clang
+          ln -sf /usr/bin/llvm-config-12 /usr/local/bin/llvm-config
+          ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
+
+      - uses: actions/checkout@v4
+
+      - name: Run recorded tests
+        run: sh config/ci.sh
+
+      - name: Upload failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-tests
+          path: failed.log
+          if-no-files-found: ignore
