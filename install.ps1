@@ -158,20 +158,37 @@ set NODE_PATH=%ROOT%\extension\node_modules
 node "%ROOT%\extension\out\server\src\server.js" --stdio
 "@ | Set-Content -Path $wrapper -Encoding ASCII
     Write-Host "installed $wrapper"
-    foreach ($cli in @("code", "cursor")) {
-      if (Get-Command $cli -ErrorAction SilentlyContinue) {
-        & $cli --install-extension $vsix --force | Out-Null
-        Write-Host "installed VS Code extension with $cli"
-      }
+    $shareVsix = Join-Path $Share (Split-Path $vsix -Leaf)
+    Copy-Item $vsix $shareVsix -Force
+    $found = $false
+    $seen = @{}
+    foreach ($cli in @(
+      (Get-Command code -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source),
+      (Get-Command cursor -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source),
+      (Join-Path $env:LOCALAPPDATA "Programs\Microsoft VS Code\bin\code.cmd"),
+      (Join-Path $env:LOCALAPPDATA "Programs\cursor\resources\app\bin\cursor.cmd"),
+      (Join-Path ${env:ProgramFiles} "Microsoft VS Code\bin\code.cmd"),
+      (Join-Path $HOME "scoop\apps\vscode\current\bin\code.cmd"),
+      (Join-Path $HOME "scoop\apps\cursor\current\cursor.cmd")
+    )) {
+      if (-not $cli -or -not (Test-Path $cli) -or $seen.ContainsKey($cli)) { continue }
+      $seen[$cli] = $true
+      $found = $true
+      & $cli --install-extension $shareVsix --force | Out-Null
+      Write-Host "installed VS Code extension with $cli"
+    }
+    if (-not $found) {
+      Write-Host "editors: VS Code / Cursor CLI not found; VSIX is $shareVsix"
     }
   }
   $vim = Join-Path $HOME ".vim"
-  if ((Get-Command vim -ErrorAction SilentlyContinue) -or (Test-Path $vim)) {
+  if ((Get-Command vim -ErrorAction SilentlyContinue) -or (Get-Command vim.bat -ErrorAction SilentlyContinue) -or (Test-Path $vim)) {
     Copy-Tree (Join-Path $Src "editors\vim") $vim
     Write-Host "installed Vim support in $vim"
   }
-  $nvim = Join-Path $HOME "AppData\Local\nvim"
-  if ((Get-Command nvim -ErrorAction SilentlyContinue) -or (Test-Path $nvim)) {
+  $nvim = Join-Path $env:LOCALAPPDATA "nvim"
+  if (-not $nvim) { $nvim = Join-Path $HOME "AppData\Local\nvim" }
+  if ((Get-Command nvim -ErrorAction SilentlyContinue) -or (Test-Path $nvim) -or (Test-Path (Join-Path $HOME "scoop\apps\neovim\current\bin\nvim.exe"))) {
     Copy-Tree (Join-Path $Src "editors\nvim") $nvim
     Write-Host "installed Neovim support in $nvim"
   }
@@ -192,12 +209,22 @@ function Uninstall-Editors {
   $lspCmd = Join-Path $BinDir "ura-lsp.cmd"
   if (Test-Path $lspCmd) { Remove-Item $lspCmd -Force }
   if (Test-Path $Lsp) { Remove-Item $Lsp -Recurse -Force }
+  Get-ChildItem $Share -Filter "ura-lang-*.vsix" -ErrorAction SilentlyContinue | Remove-Item -Force
   $emacsDir = Join-Path $HOME ".emacs.d\ura"
   if (Test-Path $emacsDir) { Remove-Item $emacsDir -Recurse -Force }
-  foreach ($cli in @("code", "cursor")) {
-    if (Get-Command $cli -ErrorAction SilentlyContinue) {
-      & $cli --uninstall-extension mohamedhrima.ura-lang 2>$null | Out-Null
-    }
+  $seen = @{}
+  foreach ($cli in @(
+    (Get-Command code -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source),
+    (Get-Command cursor -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source),
+    (Join-Path $env:LOCALAPPDATA "Programs\Microsoft VS Code\bin\code.cmd"),
+    (Join-Path $env:LOCALAPPDATA "Programs\cursor\resources\app\bin\cursor.cmd"),
+    (Join-Path ${env:ProgramFiles} "Microsoft VS Code\bin\code.cmd"),
+    (Join-Path $HOME "scoop\apps\vscode\current\bin\code.cmd"),
+    (Join-Path $HOME "scoop\apps\cursor\current\cursor.cmd")
+  )) {
+    if (-not $cli -or -not (Test-Path $cli) -or $seen.ContainsKey($cli)) { continue }
+    $seen[$cli] = $true
+    & $cli --uninstall-extension mohamedhrima.ura-lang 2>$null | Out-Null
   }
 }
 
