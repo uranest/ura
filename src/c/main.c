@@ -1386,24 +1386,24 @@ void write_tree(char *path, char *text) {
 
 //     ura init --backend [name]
 //
-//     backend/app.ura
-//     backend/settings/settings.ura
-//     backend/shared/{_.ura,body.ura,ui.ura}
-//     backend/modules/health/{_.ura,model.ura,service.ura,router.ura}
+//     app.ura
+//     settings/settings.ura
+//     shared/{_.ura,body.ura,ui.ura}
+//     modules/health/{_.ura,model.ura,service.ura,router.ura}
 void ura_init_backend(char *name, int flags) {
     if (name == NULL || name[0] == 0)
         name = ".";
-    char *entry_path = fmt("%s/backend/app.ura", name);
+    char *entry_path = fmt("%s/app.ura", name);
     if (access(entry_path, F_OK) == 0) {
         assert_error_at(NULL, 0, 0, fmt("'%s' already exists", entry_path), "pick an empty folder");
         return;
     }
     mkdir2(name);
-    write_tree(fmt("%s/backend/settings/settings.ura", name),
+    write_tree(fmt("%s/settings/settings.ura", name),
         "PORT i32 = 8080\n"
     );
-    write_tree(fmt("%s/backend/shared/body.ura", name),
-        "fn readDoc(req &Request) Promise<Json>:\n"
+    write_tree(fmt("%s/shared/body.ura", name),
+        "fn readDoc(req &Http::Request) Promise<Json>:\n"
         "    doc Json = match req.json():\n"
         "               case fail(e):\n"
         "                   return Promise::fail(e)\n"
@@ -1411,29 +1411,29 @@ void ura_init_backend(char *name, int flags) {
         "                   return Promise::pending()\n"
         "               case ok(got):\n"
         "                   got\n"
-        "    if doc.kind != JsonKind::MAP:\n"
+        "    if doc.kind != Json::JsonKind::MAP:\n"
         "        return Promise::fail(\"input wants an object\\n\")\n"
         "    return Promise::ok(doc)\n"
     );
-    write_tree(fmt("%s/backend/shared/ui.ura", name),
+    write_tree(fmt("%s/shared/ui.ura", name),
         "fn isApi(path String) bool:\n"
         "    if path.size < 4:\n"
         "        return False\n"
         "    return path.substr(0, 4) == \"/api\"\n"
         "\n"
-        "fn serveUi(req &Request) Response:\n"
+        "fn serveUi(req &Http::Request) Http::Response:\n"
         "    path String = req.route()\n"
         "    if isApi(path):\n"
-        "        fail JsonReply = JsonReply::fail(\"not found\")\n"
-        "        return Response::notFound().reply(&fail)\n"
-        "    return Response::notFound().html(\"not found\\n\")\n"
+        "        fail Http::JsonReply = Http::JsonReply::fail(\"not found\")\n"
+        "        return Http::Response::notFound().reply(&fail)\n"
+        "    return Http::Response::notFound().html(\"not found\\n\")\n"
     );
-    write_tree(fmt("%s/backend/shared/_.ura", name),
+    write_tree(fmt("%s/shared/_.ura", name),
         "use \"./body\"\n"
         "use \"./ui\"\n"
     );
-    write_tree(fmt("%s/backend/modules/health/model.ura", name),
-        "struct HealthDTO from DTO:\n"
+    write_tree(fmt("%s/modules/health/model.ura", name),
+        "struct HealthDTO from Orm::DTO:\n"
         "    status String\n"
         "\n"
         "    fn json() Json:\n"
@@ -1444,31 +1444,31 @@ void ura_init_backend(char *name, int flags) {
         "operator = (left &HealthDTO, right &HealthDTO):\n"
         "    left.status = right.status\n"
     );
-    write_tree(fmt("%s/backend/modules/health/service.ura", name),
+    write_tree(fmt("%s/modules/health/service.ura", name),
         "fn check() HealthDTO:\n"
         "    health HealthDTO\n"
         "    health.status = \"ok\"\n"
         "    return health\n"
     );
-    write_tree(fmt("%s/backend/modules/health/router.ura", name),
+    write_tree(fmt("%s/modules/health/router.ura", name),
         "fn routes() Http:\n"
         "    app Http\n"
         "\n"
-        "    app.get(\"/api/health\", req &Request) Response:\n"
+        "    app.get(\"/api/health\", req &Http::Request) Http::Response:\n"
         "        health HealthDTO = check()\n"
-        "        return Response::ok().json(health.json())\n"
+        "        return Http::Response::ok().json(health.json())\n"
         "\n"
         "    app.docGet<HealthDTO>(\"/api/health\")\n"
         "    return app\n"
     );
-    write_tree(fmt("%s/backend/modules/health/_.ura", name),
+    write_tree(fmt("%s/modules/health/_.ura", name),
         "use \"./model\"\n"
         "\n"
         "mod health:\n"
         "    use \"./service\"\n"
         "    use \"./router\"\n"
     );
-    write_tree(fmt("%s/backend/app.ura", name),
+    write_tree(fmt("%s/app.ura", name),
         "use \"@/core\"\n"
         "use \"@/http\"\n"
         "use \"@/json\"\n"
@@ -1503,7 +1503,7 @@ void ura_init_backend(char *name, int flags) {
         "URL  := http://127.0.0.1:$(PORT)\n"
         "\n"
         "backend:\n"
-        "\tura backend/app.ura -o app\n"
+        "\tura app.ura -o app\n"
         "\n"
         "run: backend\n"
         "\t@echo \"open  $(URL)\"\n"
@@ -1521,13 +1521,13 @@ void ura_init_backend(char *name, int flags) {
     write_tree(fmt("%s/README.md", name), fmt(
         "# %s\n"
         "\n"
-        "HTTP backend in the booking layout.\n"
+        "HTTP backend.\n"
         "\n"
         "```\n"
-        "backend/app.ura\n"
-        "backend/settings/\n"
-        "backend/shared/\n"
-        "backend/modules/health/\n"
+        "app.ura\n"
+        "settings/\n"
+        "shared/\n"
+        "modules/health/\n"
         "```\n"
         "\n"
         "```\n"
@@ -1560,12 +1560,12 @@ void ura_init_backend(char *name, int flags) {
         enter = fmt("  cd %-26s enter the project\n", name);
     phelp(fmt(
         "backend ready\n"
-        "  %s/                          backend/app.ura + modules/health\n"
+        "  %s/                          app.ura + modules/health\n"
         "\n"
         "next\n"
         "%s"
         "  ura install                   get packages, link ./@/\n"
-        "  ura backend/app.ura -o app    compile the server\n"
+        "  ura app.ura -o app            compile the server\n"
         "  ./app                         listen on 8080\n"
         "  /api/health                   health route\n"
         "  /docs                         route docs\n",
@@ -1576,7 +1576,7 @@ void ura_init_backend(char *name, int flags) {
 
 //     ura init [name]            main.ura  tests/_.ura  ura.lock (core, test)
 //     ura init --dep [name]      _.ura     tests/_.ura  ura.lock (empty)
-//     ura init --backend [name]  backend/...
+//     ura init --backend [name]  app.ura + modules/health
 //     ura init --agent [name]    copy agent guides; existing project: refresh
 //
 //     entry already there     stop     --agent     refresh
@@ -1840,6 +1840,13 @@ void ura_deps(char *cmd, char **args, int count) {
                 "  ura main.ura                  makes ./main from main.ura\n"
                 "  ./main                        run it\n"
             );
+        else if (access("app.ura", F_OK) == 0)
+            phelp(
+                "\n"
+                "next\n"
+                "  ura app.ura -o app            compile the server\n"
+                "  ./app                         listen on 8080\n"
+            );
         else if (access("backend/app.ura", F_OK) == 0)
             phelp(
                 "\n"
@@ -1899,6 +1906,113 @@ void ura_deps(char *cmd, char **args, int count) {
         ura_link_project_deps(".");
         sync_agent_guide_here();
     }
+}
+
+//     /proc/self/exe     Linux
+//     _NSGetExecutablePath     macOS
+//     GetModuleFileNameA     Windows
+char *ura_self_path(void) {
+    char buf[PATH_MAX];
+#if WINDOWS_MACHINE
+    DWORD n = GetModuleFileNameA(NULL, buf, PATH_MAX);
+    if (n == 0 || n >= PATH_MAX)
+        return NULL;
+    return fmt("%s", buf);
+#elif APPLE_MACHINE
+    uint32_t size = PATH_MAX;
+    if (_NSGetExecutablePath(buf, &size) != 0)
+        return NULL;
+    char *real = realpath(buf, NULL);
+    if (real == NULL)
+        return fmt("%s", buf);
+    char *path = fmt("%s", real);
+    free(real);
+    return path;
+#else
+    ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+    if (n < 0)
+        return NULL;
+    buf[n] = 0;
+    return fmt("%s", buf);
+#endif
+}
+
+char *ura_release_asset(void) {
+    char *os = "linux";
+    char *arch = "x86_64";
+    char *ext = "";
+    if (WINDOWS_MACHINE) {
+        os = "windows";
+        ext = ".exe";
+    } else if (APPLE_MACHINE)
+        os = "darwin";
+#if defined(__aarch64__) || defined(_M_ARM64)
+    arch = "aarch64";
+#endif
+    return fmt("ura-%s-%s%s", os, arch, ext);
+}
+
+//     ura upgrade     latest GitHub release replaces this binary
+void ura_upgrade(void) {
+    char *self = ura_self_path();
+    if (self == NULL) {
+        assert_error_at(NULL, 0, 0, "can't find this ura binary", "ura -version");
+        return;
+    }
+
+    char *url = getenv("URA_RELEASE_URL");
+    if (url == NULL || url[0] == 0)
+        url = fmt("https://github.com/uranest/ura/releases/latest/download/%s", ura_release_asset());
+
+    char *tmp = fmt("%s.upgrade", self);
+    fprint(stdout, "downloading %s\n", url);
+    if (system(fmt("curl -fsSL -o '%s' '%s'", tmp, url)) != 0) {
+        remove(tmp);
+        assert_error_at(NULL, 0, 0, "can't download the latest ura", "curl -fsSL https://uranest.github.io/website/install.sh | sh");
+        return;
+    }
+#if !WINDOWS_MACHINE
+    chmod(tmp, 0755);
+#endif
+    if (system(fmt("'%s' -version", tmp)) != 0) {
+        char *prefix = dirname2(dirname2(self));
+        remove(tmp);
+        fprint(stdout, "release binary did not run, falling back to the website installer\n");
+#if WINDOWS_MACHINE
+        char *inst = fmt(
+            "powershell -NoProfile -Command \"$env:URA_PREFIX='%s'; irm https://uranest.github.io/website/install.ps1 | iex\"",
+            prefix
+        );
+#else
+        char *inst = fmt("URA_PREFIX='%s' sh -c \"curl -fsSL https://uranest.github.io/website/install.sh | sh\"", prefix);
+#endif
+        if (system(inst) != 0) {
+            assert_error_at(NULL, 0, 0, "can't upgrade ura", "curl -fsSL https://uranest.github.io/website/install.sh | sh");
+            return;
+        }
+        return;
+    }
+
+#if WINDOWS_MACHINE
+    char *old = fmt("%s.old", self);
+    remove(old);
+    if (rename(self, old) != 0 || rename(tmp, self) != 0) {
+        rename(old, self);
+        remove(tmp);
+        assert_error_at(NULL, 0, 0, fmt("can't replace %s", self), "close other ura processes and retry");
+        return;
+    }
+    remove(old);
+#else
+    if (rename(tmp, self) != 0) {
+        remove(tmp);
+        assert_error_at(NULL, 0, 0, fmt("can't replace %s", self), "check write permission on that path");
+        return;
+    }
+#endif
+
+    fprint(stdout, "upgraded %s\n", self);
+    system(fmt("'%s' -version", self));
 }
 
 //     hello/src/main.ura     use "@/core"
@@ -9676,6 +9790,16 @@ int main(int ac, char **av) {
         ucg_report_errors();
         return 0;
     }
+    if (strcmp2(cmd, "upgrade")) {
+        if (ac > 2) {
+            assert_error_at(NULL, 0, 0, "ura upgrade takes no arguments", "ura upgrade");
+            ucg_report_errors();
+            return 1;
+        }
+        ura_upgrade();
+        ucg_report_errors();
+        return ucg.errors_count ? 1 : 0;
+    }
     //     ura run main.ura -- a b     run_args = a b
     //     -live     av still the original command line
     int arg0 = 1;
@@ -9769,6 +9893,7 @@ int main(int ac, char **av) {
             phelp(fmt(
                 "build a program\n"
                 "  ura main.ura                  makes ./main from main.ura\n"
+                "  ./main                        run it\n"
                 "  ura main.ura math.ura         more files, one program\n"
                 "  ura tests                     folder: compile tests/_.ura\n"
                 "  flags take - or --            -san and --san are the same\n"
@@ -9778,7 +9903,6 @@ int main(int ac, char **av) {
                 "  ura run main.ura              compile then run ./main\n"
                 "  ura run main.ura -- a b       pass a b to the program\n"
                 "  ura main.ura -live            recompile when .ura files change\n"
-                "  ./main                        run it\n"
                 "\n"
                 "look inside\n"
                 "%s"
@@ -9795,6 +9919,7 @@ int main(int ac, char **av) {
                 "  ura update                    newest safe version of each package\n"
                 "  ura remove json               forget it\n"
                 "  ura list                      show what you have\n"
+                "  ura upgrade                   replace this ura with the latest release\n"
                 "\n"
                 "  your code:   use \"@/json\"\n"
                 "  ura.lock:    written by ura, keep it in git\n"
