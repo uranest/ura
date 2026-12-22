@@ -35,22 +35,36 @@ install_packages() {
     esac
 }
 
+llvm_major() {
+    echo "$1" | cut -d. -f1
+}
+
+llvm_supported() {
+    major=$(llvm_major "$1")
+    [ "$major" -ge 12 ] && [ "$major" -le 23 ]
+}
+
+llvm_configs() {
+    for config in $(command -v llvm-config 2>/dev/null) /usr/bin/llvm-config-* \
+        /usr/lib/llvm-*/bin/llvm-config /usr/local/opt/llvm*/bin/llvm-config \
+        /opt/homebrew/opt/llvm*/bin/llvm-config "$HOME"/.local/opt/llvm*/bin/llvm-config; do
+        [ -x "$config" ] && echo "$config"
+    done
+}
+
 has_llvm() {
     command -v clang >/dev/null 2>&1 || return 1
-    command -v llvm-config >/dev/null 2>&1 && return 0
-    for config in /usr/bin/llvm-config-* /usr/lib/llvm-*/bin/llvm-config \
-        /usr/local/opt/llvm*/bin/llvm-config /opt/homebrew/opt/llvm*/bin/llvm-config \
-        "$HOME"/.local/opt/llvm*/bin/llvm-config; do
-        [ -x "$config" ] && return 0
+    for config in $(llvm_configs); do
+        version=$("$config" --version 2>/dev/null) || continue
+        llvm_supported "$version" && return 0
     done
     return 1
 }
 
 llvm_versions() {
-    for config in $(command -v llvm-config 2>/dev/null) /usr/bin/llvm-config-* \
-        /usr/lib/llvm-*/bin/llvm-config /usr/local/opt/llvm*/bin/llvm-config \
-        /opt/homebrew/opt/llvm*/bin/llvm-config "$HOME"/.local/opt/llvm*/bin/llvm-config; do
-        [ -x "$config" ] && "$config" --version
+    for config in $(llvm_configs); do
+        version=$("$config" --version 2>/dev/null) || continue
+        llvm_supported "$version" && echo "$version"
     done | sort -u | tr '\n' ' '
 }
 
@@ -82,7 +96,11 @@ require() {
         zypper) packages=$6 ;;
         brew) packages=$7 ;;
     esac
-    if ! ask "$name is required but not installed. Install it with $MANAGER ($packages)?"; then
+    if [ ! -t 0 ] && [ "${URA_YES:-}" != 1 ]; then
+        echo "$name is required: install $packages with $MANAGER, then run make install again"
+        exit 1
+    fi
+    if [ "${URA_YES:-}" != 1 ] && ! ask "$name is required but not installed. Install it with $MANAGER ($packages)?"; then
         echo "$name is required: install it, then run make install again"
         exit 1
     fi
@@ -91,7 +109,7 @@ require() {
 }
 
 MANAGER=$(package_manager)
-echo "ura builds with LLVM 12 to 23; the recorded tests need LLVM 12 (make dev LLVM=12, or set-llvm 12 inside make dev)"
+echo "ura builds with LLVM 12 to 23 on Linux, macOS, and Windows; the recorded tests need LLVM 12 (make dev LLVM=12, or set-llvm 12 inside make dev)"
 require "LLVM (with clang)" has_llvm "llvm-dev clang" "llvm-devel clang" "llvm clang" "llvm-devel clang" "llvm"
 echo "  LLVM versions found: $(llvm_versions)"
 require "Lua" has_lua "lua5.4" "lua" "lua" "lua54" "lua"

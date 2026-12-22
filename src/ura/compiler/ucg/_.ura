@@ -3,6 +3,7 @@ use "./decl"
 use "./clean"
 use "./stamp"
 use "./node"
+use "./opt"
 
 fn ucgNew(kind Type) &Ucg:
     item &Ucg = heapUcg()

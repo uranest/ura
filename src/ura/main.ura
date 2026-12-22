@@ -4,6 +4,9 @@ use "@/llvm"
 use "./compiler"
 
 fn main() i32:
+    //     arena Heap
+    //     compiler Compiler     cleaned first, arena still holds the chunks
+    arena Heap = Heap::arena(65536)
     compiler Compiler
     compiler.colors = io::isTerm(1)
 
@@ -51,7 +54,7 @@ fn main() i32:
                 "  ura init [name]               new project (hello from Amestris)\n"
                 "  ura init --dep [name]         new library (also -dep)\n"
                 "  ura init --backend [name]     new HTTP backend (also -backend)\n"
-                "  ura init --agent              add AI guides here; refresh them (also -agent)\n"
+                "  ura init --agent              add AI guides; LANGUAGE.md has every feature (also -agent)\n"
                 "  ura install                   get every package in ura.lock\n"
                 "  ura install json              get github.com/uranest/json\n"
                 "  ura install json ./my/json 1.2.0\n"
@@ -90,6 +93,21 @@ fn main() i32:
 
         if name == "ll":
             compiler.printLl = True
+            i += 1
+            continue
+
+        if name == "oast":
+            compiler.saveAst = True
+            i += 1
+            continue
+
+        if name == "oucg":
+            compiler.saveUcg = True
+            i += 1
+            continue
+
+        if name == "oll":
+            compiler.saveLl = True
             i += 1
             continue
 
@@ -139,7 +157,6 @@ fn main() i32:
         if compiler.outName.size == 0:
             compiler.compileOnly = True
 
-    arena Heap = Heap::arena(65536)
     code i32 = 1
     @heap arena:
     code = compiler.compilePath(path)

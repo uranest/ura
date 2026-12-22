@@ -78,7 +78,18 @@ fn parseTypeFirst() Maybe<&Node>:
     if not isName:
         self.pos = at
         return Maybe<&Node>::none()
-    self.fail(first, "the type goes after the name", $"{name.name} ...")
+    buff String = first.file.buff
+    last Token = self.tokens[self.pos - 1]
+    kind String = ""
+    if last.e > first.s:
+        kind = buff.substr(first.s, last.e - first.s)
+    end i32 = name.e
+    while end < buff.size and buff.data[end] != '\n':
+        end += 1
+    rest String = ""
+    if end > name.e:
+        rest = buff.substr(name.e, end - name.e)
+    self.fail(first, "the type goes after the name", $"{name.name} {kind}{rest}")
     self.next()
     name.type = Type::DECLARE
     declare &Node = self.addNode(name)
@@ -112,5 +123,5 @@ fn parsePrimeTail(node &Node, token Token, kind Type) &Node:
     if kind == Type::MACRO_END:
         self.fail(token, "orphan @end", "remove it, or open with @if / @heap / @run")
         return node
-    self.fail(token, "unexpected token", "")
+    self.fail(token, $"unexpected '{self.tokenSlice(token)}'", "")
     return node

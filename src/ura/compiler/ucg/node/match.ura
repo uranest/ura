@@ -8,7 +8,8 @@ fn codegenNodeMatch(at &Node, kind Type):
                   case some(_): True
                   case none():  False
     if asValue:
-        name String = $"match.{self.insts.size}"
+        //     match as a value     match.N     N is dump list size
+        name String = $"match.{self.code.size}"
         result = Maybe<&Ucg>::some(self.ucgInst(Type::VAR, name, self.codegenTypeOf(at.value_type), Maybe<&Ucg>::none()))
     leftAt &Node = match at.left():
                    case none():    return

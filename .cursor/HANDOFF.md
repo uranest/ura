@@ -69,6 +69,7 @@ This old machine used `/goinfre/mhrima/workspace/ura-lang`. Do not assume that p
 | agent | https://github.com/uranest/agent |
 | test | https://github.com/uranest/test |
 | docker | https://github.com/uranest/docker |
+| ansible | https://github.com/uranest/ansible |
 | llvm | https://github.com/uranest/llvm |
 | graphics | https://github.com/uranest/graphics |
 | cuda / opencl / vulkan / gpu | https://github.com/uranest/\<name\> |
@@ -232,7 +233,7 @@ Important local work that belongs in those packages:
 
 HTTP worker count defaults to `os::cpuCount()`, override with `HTTPWORKERS`.
 
-Folder layout for libraries is in `PLAN.md`.
+Remaining native-library and platform work is in `PLAN.md`.
 
 ## Compiler notes
 

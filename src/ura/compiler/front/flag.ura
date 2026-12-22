@@ -40,6 +40,7 @@ enum Flag:
     UCG_UINT = 2,
     UCG_VARG = 4,
     UCG_TLS = 8,
+    UCG_TEXT = 16,
     FILE_PARSED = 1
 
     fn has(bits i32) bool: return (bits & (self as i32)) != 0

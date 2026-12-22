@@ -26,8 +26,7 @@ fn analyzeNodeId(at &Node, kind Type):
     hasDecl = match at.declared():
               case some(_): True
               case none():  False
-    if not hasDecl:
-        self.fail(self.tokenOf(at), $"undeclared variable '{at.token.name}'", "")
+    if not self.assertName(at):
         return
     declAt &Node = at
     match at.declared():
@@ -50,62 +49,36 @@ fn analyzeNodeDot(at &Node, kind Type):
     if kind != Type::DOT:
         return
     self.analyzeNode(at.left())
-    leftAt Maybe<&Node> = at.left()
-    hasLeft bool = match leftAt:
-                   case some(_): True
-                   case none():  False
-    if not hasLeft:
+    if not self.assertStruct(at):
+        return
+    if not self.assertMember(at):
         return
     leftLive &Node = at
-    match leftAt:
+    match at.left():
         case some(got): leftLive = &got
-        case none():
+        case none():    return
     typeAt Maybe<&Node> = leftLive.value_type
-    hasType bool = match typeAt:
-                   case some(_): True
-                   case none():  False
-    if hasType:
-        typeLive &Node = at
-        match typeAt:
-            case some(got): typeLive = &got
-            case none():
-        if self.kindOf(typeLive) == Type::REF:
-            typeAt = typeLive.data_type()
-    hasType = match typeAt:
-              case some(_): True
-              case none():  False
-    if not hasType:
-        return
     typeLive &Node = at
     match typeAt:
         case some(got): typeLive = &got
-        case none():
+        case none():    return
+    if self.kindOf(typeLive) == Type::REF:
+        typeAt = typeLive.data_type()
+        match typeAt:
+            case some(got): typeLive = &got
+            case none():    return
     decl Maybe<&Node> = typeLive.declared()
-    hasDecl bool = match decl:
-                   case some(_): True
-                   case none():  False
-    if not hasDecl:
-        return
     declAt &Node = at
     match decl:
         case some(got): declAt = &got
-        case none():
+        case none():    return
     rightGot Maybe<&Node> = at.right()
-    hasRight bool = match rightGot:
-                    case some(_): True
-                    case none():  False
-    if not hasRight:
-        return
     rightAt &Node = at
     match rightGot:
         case some(got): rightAt = &got
-        case none():
+        case none():    return
     attr Maybe<&Node> = self.findChild(declAt, Type::DECLARE, rightAt.token.name)
-    hasAttr bool = match attr:
-                   case some(_): True
-                   case none():  False
-    if not hasAttr:
-        self.fail(self.tokenOf(rightAt), $"unknown attribute '{rightAt.token.name}'", "")
+    if not self.assertAttr(declAt, self.tokenOf(rightAt), attr):
         return
     attrAt &Node = at
     match attr:
@@ -470,14 +443,11 @@ fn analyzeNodeAccess(at &Node, kind Type):
             case none():
         isStruct = self.kindOf(typeLive) == Type::STRUCT
     if not isStruct:
-        hasType bool = match typeAt:
-                       case some(_): True
-                       case none():  False
-        if hasType:
+        if self.assertAccess(at):
             typeLive &Node = at
             match typeAt:
                 case some(got): typeLive = &got
-                case none():
+                case none():    return
             at.value_type = typeLive.data_type()
         return
     args Array<&Node>
@@ -576,16 +546,13 @@ fn analyzeNodeAddr(at &Node, kind Type):
     if kind != Type::ADDR:
         return
     self.analyzeNode(at.left())
-    leftGot Maybe<&Node> = at.left()
-    hasLeft bool = match leftGot:
-                   case some(_): True
-                   case none():  False
-    if not hasLeft:
+    if not self.assertAddress(at):
         return
+    leftGot Maybe<&Node> = at.left()
     leftAt &Node = at
     match leftGot:
         case some(got): leftAt = &got
-        case none():
+        case none():    return
     held Maybe<&Node> = leftAt.value_type
     isRef bool = match held:
                  case some(_): True

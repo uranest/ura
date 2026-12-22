@@ -22,7 +22,16 @@ ura install
 ura run
 ```
 
-That is one project. `ura init` also writes `tests/_.ura`. `ura tests` sees the folder and compiles that file. `ura init --backend` writes the booking HTTP layout: `backend/app.ura`, `settings`, `shared`, and a `health` module. `ura init --agent` is optional, and it runs inside the project: it locks [agent](https://github.com/uranest/agent) and copies `AGENTS.md` plus the other guides from that package. `ura install` refreshes the same files. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
+That is one project. `ura init` also writes `tests/_.ura`. `ura tests` sees the folder and compiles that file. `ura init --backend` writes the booking HTTP layout: `backend/app.ura`, `settings`, `shared`, and a `health` module. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
+
+An AI agent needs the current language guides. Inside the project:
+
+```
+ura init --agent
+ura install
+```
+
+`ura init --agent` locks [agent](https://github.com/uranest/agent) and copies `AGENTS.md`, `LANGUAGE.md`, `PACKAGES.md`, `CLI.md`, and `STYLE.md`. `ura install` copies those files again. `LANGUAGE.md` lists every language feature.
 
 Each program below is complete. Later sections reuse earlier ideas and add one more feature.
 
@@ -531,6 +540,8 @@ GET /        -> <h1>ura</h1>
 GET /health  -> ok
 ```
 
+`ura main.ura --live` rebuilds when a `.ura` file changes. The listening server keeps the last binary until you start `./main` again. Same idea as nodemon in Node.
+
 ---
 
 ## 20 — Board
@@ -619,6 +630,8 @@ Reusable libraries stay in [uranest](https://github.com/uranest). Apps, games, d
 | [http](https://github.com/uranest/http) | listen, route, respond |
 | [db](https://github.com/uranest/db) | query builder |
 | [sqlite](https://github.com/uranest/sqlite) | SQLite driver |
+| [docker](https://github.com/uranest/docker) | Docker Engine API |
+| [ansible](https://github.com/uranest/ansible) | Ansible::Host and Ansible::Play over ansible-playbook |
 | [ura-extension](https://github.com/uranest/vscode) | editor extension for VS Code and Cursor |
 
 Demos and sample apps: [mohammedhrima](https://github.com/mohammedhrima) — donut, raytracer, chatroom, booking, calc, and the games.
@@ -639,7 +652,7 @@ ura install http
 
 ## Build
 
-Linux, clang, LLVM 12.
+Linux, macOS, or Windows. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
 
 ```
 make dev

@@ -19,7 +19,9 @@ fn codegenNodeStringValue(at &Node, kind Type):
             code += 256
         array.items.push(self.codegenValue(item, $"{code}"))
     array.items.push(self.codegenValue(item, "0"))
+    //     ""     still a string, dump as array ""
     array.value = text
+    array.flags = Flag::UCG_TEXT.put(array.flags, True)
     at.token.ucg = Maybe<&Ucg>::some(array)
 
 fn codegenNodeArrayValue(at &Node, kind Type):
@@ -143,10 +145,16 @@ fn codegenNodeFormat(at &Node, kind Type):
         return
     for i in Range::new(0, at.children.size):
         self.codegenNode(at.children[i])
-    text &Ucg = self.ucgInst(Type::FORMAT, "", Maybe<&Ucg>::none(), Maybe<&Ucg>::none())
-    text.value = at.token.string
+    args Array<&Ucg>
     for i in Range::new(0, at.children.size):
-        arg Maybe<&Ucg> = at.children[i].token.ucg
+        hasArg bool = match at.children[i].token.ucg:
+                      case some(_): True
+                      case none():  False
+        if not hasArg:
+            continue
+        arg &Ucg = match at.children[i].token.ucg:
+                   case none():    continue
+                   case some(got): got
         isLetter bool = match at.children[i].value_type:
                         case some(_): True
                         case none():  False
@@ -157,12 +165,13 @@ fn codegenNodeFormat(at &Node, kind Type):
                 case none():
             isLetter = typeAt.token.bits == 21
         if isLetter:
-            arg = Maybe<&Ucg>::some(self.codegenUnic(arg))
-        argAt &Ucg = text
-        match arg:
-            case some(got): argAt = &got
-            case none():
-        text.args.push(argAt)
+            args.push(self.codegenUnic(at.children[i].token.ucg))
+        else:
+            args.push(arg)
+    text &Ucg = self.ucgInst(Type::FORMAT, "", Maybe<&Ucg>::none(), Maybe<&Ucg>::none())
+    text.value = at.token.string
+    for i in Range::new(0, args.size):
+        text.args.push(args[i])
     at.token.ucg = Maybe<&Ucg>::some(text)
 
 fn codegenNodeSizeof(at &Node, kind Type):
