@@ -1,0 +1,46 @@
+use "./ast"
+use "./ucg"
+use "./code"
+use "./report"
+
+fn ptitle(title String):
+    file String = stemName(self.path)
+    head String = $"{title}   {file}.ura"
+    if self.colors:
+        titleText String = io::paint(True, io::cyan, title)
+        io::out(titleText.chars())
+        fileTail String = $"   {file}.ura\n"
+        fileText String = io::paintDim(True, fileTail)
+        io::out(fileText.chars())
+    else:
+        io::out(head.chars())
+        io::out("\n")
+    i i32 = 0
+    while i < head.size:
+        if self.colors:
+            bar String = io::paintDim(True, "─")
+            io::out(bar.chars())
+        else:
+            io::out("─")
+        i += 1
+    io::out("\n")
+
+fn dumpTokens():
+    self.ptitle("TOKENS")
+    width i32 = self.lineWidth
+    if width < 3:
+        width = 3
+    for i in Range::new(0, self.tokens.size):
+        tok &Token = &self.tokens[i]
+        shown i32 = 0
+        sameLine bool = False
+        if i > 0:
+            sameLine = tok.line == self.tokens[i - 1].line
+        if i == 0 or not sameLine:
+            shown = tok.line
+        numText String = fnumText(width, shown, self.colors)
+        io::out(numText.chars())
+        tokText String = ftokenText(tok, 9)
+        io::out(tokText.chars())
+        io::out("\n")
+    io::out("\n")

@@ -1,0 +1,124 @@
+fn codegenTypeOf(typeGot Maybe<&Node>) &Ucg:
+    typeAt &Node = match typeGot:
+                   case none():    return self.ucgNew(Type::VOID)
+                   case some(got): got
+    kind Type = self.kindOf(typeAt)
+    if kind == Type::VOID:
+        return self.ucgNew(Type::VOID)
+
+    if kind == Type::STRUCT:
+        declGot Maybe<&Node> = typeAt.declared()
+        decl &Node = match declGot:
+                     case none():    return self.ucgNew(Type::VOID)
+                     case some(got): got
+        hasUcg bool = match decl.token.ucg:
+                      case some(_): True
+                      case none():  False
+        if not hasUcg:
+            self.codegenStruct(decl)
+        ucgAt &Ucg = match decl.token.ucg:
+                     case none():    return self.ucgNew(Type::VOID)
+                     case some(got): got
+        return ucgAt
+
+    if kind == Type::SPEC:
+        declGot Maybe<&Node> = typeAt.declared()
+        decl &Node = match declGot:
+                     case none():    return self.ucgNew(Type::VOID)
+                     case some(got): got
+        hasUcg bool = match decl.token.ucg:
+                      case some(_): True
+                      case none():  False
+        if not hasUcg:
+            self.codegenSpec(decl)
+        ucgAt &Ucg = match decl.token.ucg:
+                     case none():    return self.ucgNew(Type::VOID)
+                     case some(got): got
+        return ucgAt
+
+    if kind == Type::ARRAY:
+        array &Ucg = self.ucgNew(Type::ARRAY)
+        array.item_type(self.codegenTypeOf(typeAt.data_type()))
+        return array
+
+    if kind == Type::REF:
+        ref &Ucg = self.ucgNew(Type::REF)
+        ref.to_ref(self.codegenTypeOf(typeAt.data_type()))
+        return ref
+
+    if kind == Type::FN_TYPE:
+        fnAt &Ucg = self.ucgNew(Type::FN_TYPE)
+        fnAt.ret(self.codegenTypeOf(typeAt.data_type()))
+        for i in Range::new(0, typeAt.children.size):
+            param &Ucg = self.ucgNew(Type::PARAM)
+            param.data_type(self.codegenTypeOf(typeAt.children[i]))
+            fnAt.params.push(param)
+        return fnAt
+    out Type = Type::INT
+
+    if kind == Type::FLOAT:
+        out = Type::FLOAT
+    at &Ucg = self.ucgNew(out)
+    at.bits = typeAt.token.bits
+    at.flags = Flag::UCG_UINT.put(at.flags, typeAt.token.isUint())
+    return at
+
+fn codegenTypeOf(typeAt &Node) &Ucg:
+    return self.codegenTypeOf(Maybe<&Node>::some(typeAt))
+
+fn codegenValue(typeGot Maybe<&Node>, text String) &Ucg:
+    at &Ucg = self.ucgNew(Type::VAL_CREATE)
+    at.value = text
+    at.data_type(self.codegenTypeOf(typeGot))
+    return at
+
+fn codegenValue(typeAt &Node, text String) &Ucg:
+    return self.codegenValue(Maybe<&Node>::some(typeAt), text)
+
+fn codegenStruct(node &Node) &Ucg:
+    at &Ucg = self.ucgNew(Type::STRUCT)
+    at.name = node.token.name
+    node.token.ucg = Maybe<&Ucg>::some(at)
+    self.code.push(at)
+    for n in Range::new(0, node.children.size):
+        child &Node = node.children[n]
+        isDecl bool = self.kindOf(child) == Type::DECLARE
+        if isDecl:
+            if child.token.isPub():
+                child.token.name = $"{at.name}.{child.token.name}"
+                typeAt &Ucg = self.codegenTypeOf(child.data_type())
+                glob &Ucg = self.ucgInst(Type::GLOBAL, child.token.name, typeAt, Maybe<&Ucg>::none())
+                child.token.ucg = Maybe<&Ucg>::some(glob)
+            else:
+                attr &Ucg = self.ucgNew(Type::VAR)
+                attr.name = child.token.name
+                attr.data_type(self.codegenTypeOf(child.data_type()))
+                at.attrs.push(attr)
+        if self.kindOf(child) == Type::FN_DEC:
+            child.token.ucg = Maybe<&Ucg>::some(self.codegenDecl(child))
+            fnAt &Ucg = at
+            match child.token.ucg:
+                case some(got): fnAt = &got
+                case none():
+            fnAt.name = $"{at.name}.{child.token.name}"
+    return at
+
+fn codegenSpec(node &Node) &Ucg:
+    at &Ucg = self.ucgNew(Type::SPEC)
+    at.name = node.token.name
+    node.token.ucg = Maybe<&Ucg>::some(at)
+    for n in Range::new(0, node.children.size):
+        child &Node = node.children[n]
+        data &Ucg = self.ucgNew(Type::STRUCT)
+        data.name = $"{at.name}.{child.token.name}"
+        for i in Range::new(0, child.params.size):
+            param &Node = child.params[i]
+            attr &Ucg = self.ucgNew(Type::VAR)
+            attr.name = param.token.name
+            attr.data_type(self.codegenTypeOf(param.data_type()))
+            data.attrs.push(attr)
+        child.token.ucg = Maybe<&Ucg>::some(data)
+        self.code.push(data)
+        at.attrs.push(data)
+    self.code.push(at)
+    return at

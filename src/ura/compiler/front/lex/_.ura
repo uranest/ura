@@ -1,0 +1,62 @@
+use "@/core"
+use "@/cstd"
+
+TAB i32 = 4
+
+use "../../error"
+use "./text"
+
+struct Lexer:
+    src String
+    tokens Array<Token>
+    errors Array<UcgError>
+    line i32
+    space i32
+    failed bool
+
+    fn atOk(at i32) bool: return at >= 0 and at < self.src.size
+
+    fn ch(at i32) char:
+        if not self.atOk(at):
+            return 0 as char
+        return self.src.data[at]
+
+    fn byte(at i32) i32:
+        value i32 = self.ch(at) as i32
+        if value < 0:
+            value += 256
+        return value
+
+    fn starts(at i32, text i8[]) bool: return self.src.startsAt(at, text)
+
+    fn error(s i32, e i32, msg String, fix String):
+        self.failed = True
+        stop i32 = e
+        if stop <= s:
+            stop = s + 1
+        item UcgError = { s: s, e: stop, msg: msg, help: fix }
+        self.errors.push(item)
+
+    fn add(kind Type, s i32, e i32) i32:
+        item Token = {
+            type: kind,
+            line: self.line,
+            space: self.space,
+            s: s,
+            e: e
+        }
+        self.tokens.push(item)
+        return self.tokens.size - 1
+
+    use "./quoted"
+    use "./number"
+    use "./methods"
+
+fn tokenize(src String) Lexer: return tokenizeFile(src, "")
+
+fn tokenizeFile(src String, path String) Lexer:
+    lexer Lexer = { src: src, line: 1, space: 0 }
+    lexer.tokenizeRange(0, src.size)
+    lexer.space = -1
+    lexer.add(Type::LAST, src.size, src.size)
+    return lexer

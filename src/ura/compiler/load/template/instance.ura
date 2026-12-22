@@ -1,0 +1,264 @@
+fn knownInstance(name String) bool:
+    for i in Range::new(0, self.instances.size):
+        if self.instances[i] == name:
+            return True
+    return False
+
+fn typeArgText(token Token) String:
+    if token.type == Type::ID: return token.name
+    live bool = token.filePath().size >= 0
+    if live:
+        live = token.e > token.s
+    if live:
+        live = token.e <= token.file.buff.size
+    if live:
+        return token.file.buff.substr(token.s, token.e - token.s)
+    if token.name.size > 0: return token.name
+    if token.type == Type::LT: return "<"
+    if token.type == Type::GT: return ">"
+    if token.type == Type::LBRACK: return "["
+    if token.type == Type::RBRACK: return "]"
+    if token.type == Type::REF: return "&"
+    if token.type == Type::COMA: return ","
+    if token.type == Type::LPARENT: return "("
+    if token.type == Type::RPARENT: return ")"
+    if token.isType():
+        if token.type == Type::INT:
+            if token.bits == 1:
+                if token.isUint(): return "bool"
+            letter String
+            if token.isUint():
+                letter = "u"
+            else:
+                letter = "i"
+            return $"{letter}{token.bits}"
+        if token.type == Type::FLOAT: return $"f{token.bits}"
+        if token.type == Type::VOID: return "void"
+    if token.num.size > 0: return token.num
+    return typeName(token.type)
+
+fn plantInstance(templateAt i32, args Array<Array<Token>>, suffix String):
+    item &Template = &self.templates[templateAt]
+    items Array<Token>
+    space i32 = 0
+    if item.body.size > 0:
+        space = item.body[0].space
+    for i in Range::new(0, item.body.size):
+        src Token = item.body[i]
+        isAmp bool = src.type == Type::REF
+        if isAmp:
+            if i + 1 < item.body.size:
+                nxt Token = item.body[i + 1]
+                nk i32 = None::NONE as i32
+                if nxt.type == Type::ID:
+                    for j in Range::new(0, item.params.size):
+                        if item.params[j] == nxt.name:
+                            nk = j
+                skip bool = False
+                if nk >= 0:
+                    if nk < args.size:
+                        if args[nk].size > 0:
+                            skip = args[nk][0].type == Type::REF
+                if skip:
+                    continue
+        k i32 = None::NONE as i32
+        if src.type == Type::ID:
+            for j in Range::new(0, item.params.size):
+                if item.params[j] == src.name:
+                    k = j
+        wrap bool = False
+        if k >= 0:
+            if k < args.size:
+                if args[k].size > 0:
+                    wrap = args[k][0].type == Type::REF
+        if wrap:
+            if i + 1 < item.body.size:
+                wrap = item.body[i + 1].type == Type::LBRACK
+            else:
+                wrap = False
+        if wrap:
+            openTok Token = src
+            openTok.type = Type::LPARENT
+            openTok.space = src.space - space
+            items.push(openTok)
+        if k >= 0:
+            if k < args.size:
+                for j in Range::new(0, args[k].size):
+                    copy Token = args[k][j]
+                    copy.line = src.line
+                    copy.space = src.space - space
+                    items.push(copy)
+            if wrap:
+                closeTok Token = src
+                closeTok.type = Type::RPARENT
+                closeTok.space = src.space - space
+                items.push(closeTok)
+            continue
+        copy Token = src
+        copy.space = src.space - space
+        isBare bool = True
+        if i + 1 < item.body.size:
+            isBare = item.body[i + 1].type != Type::LT
+        if src.type == Type::ID:
+            if isBare:
+                if self.findTemplate(src.name) == templateAt:
+                    copy.name = $"{src.name}{suffix}"
+                    copy.setFlag(Flag::TOKEN_TYPE, True)
+        items.push(copy)
+        if wrap:
+            closeTok Token = src
+            closeTok.type = Type::RPARENT
+            closeTok.space = src.space - space
+            items.push(closeTok)
+    at i32 = self.tokens.size
+    if self.tokens.size > 0:
+        last i32 = self.tokens.size - 1
+        while last > 0:
+            if self.tokens[last].type != Type::LAST:
+                break
+            last -= 1
+        if self.tokens[last].type != Type::LAST:
+            if last + 1 < self.tokens.size:
+                if self.tokens[last + 1].type == Type::LAST:
+                    at = last + 1
+        else:
+            at = last
+    self.replaceTokens(at, at, items)
+
+fn parseInstance(at i32):
+    name Token = self.tokens[at]
+    templateAt i32 = self.findTemplate(name.name)
+    if templateAt < 0:
+        return
+    args Array<Array<Token>>
+    current Array<Token>
+    self.pos = at + 1
+    self.expect(Type::LT, $"expected '<' after '{name.name}'", "<T>")
+    while True:
+        kind Type = self.peek(0).type
+        stop bool = includes(kind, Type::GT, Type::RSHIFT, Type::LAST)
+        if stop:
+            break
+        pos i32 = self.pos
+        isUse bool = self.peek(0).type == Type::ID
+        if isUse:
+            if self.peek(1).type == Type::LT:
+                isUse = self.findTemplate(self.peek(0).name) >= 0
+            else:
+                isUse = False
+        if isUse:
+            self.parseInstance(pos)
+        self.pos = pos
+        if self.peek(0).type == Type::COMA:
+            args.push(current)
+            empty Array<Token>
+            current = empty
+            self.next()
+            continue
+        current.push(self.next())
+    if current.size > 0:
+        args.push(current)
+    if self.peek(0).type == Type::RSHIFT:
+        shift Token = self.peek(0)
+        second Token = shift
+        second.type = Type::GT
+        second.s = shift.s + 1
+        self.tokens[self.pos].type = Type::GT
+        self.tokens[self.pos].e = shift.s + 1
+        halves Array<Token>
+        halves.push(self.tokens[self.pos])
+        halves.push(second)
+        self.replaceTokens(self.pos, self.pos + 1, halves)
+    self.expect(Type::GT, $"expected '>' after the types of '{name.name}'", ">")
+    end i32 = self.pos
+    item &Template = &self.templates[templateAt]
+    if args.size != item.params.size:
+        self.fail(name, $"'{name.name}' takes {item.params.size} type arguments, got {args.size}", "match the template names")
+    suffix String = "<"
+    for i in Range::new(0, args.size):
+        if i > 0:
+            suffix = $"{suffix},"
+        for j in Range::new(0, args[i].size):
+            suffix = $"{suffix}{self.typeArgText(args[i][j])}"
+    suffix = $"{suffix}>"
+    useTok Token = name
+    useTok.type = Type::ID
+    useTok.name = $"{name.name}{suffix}"
+    useTok.setFlag(Flag::TOKEN_TYPE, True)
+    useTok.e = self.tokens[end - 1].e
+    items Array<Token>
+    items.push(useTok)
+    space i32 = 0
+    if item.body.size > 0:
+        space = item.body[0].space
+    fresh bool = True
+    for j in Range::new(0, item.body.size - 1):
+        head Token = item.body[j]
+        declared Token = item.body[j + 1]
+        isDecl bool = includes(head.type, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::MODULE)
+        named bool = isDecl
+        if named:
+            named = head.space == space
+        if named:
+            named = declared.type == Type::ID
+        if not named:
+            continue
+        full String = $"{declared.name}{suffix}"
+        if self.knownInstance(full):
+            fresh = False
+    self.replaceTokens(at, end, items)
+    if not fresh:
+        return
+    if args.size < item.params.size:
+        return
+    for j in Range::new(0, item.body.size - 1):
+        head Token = item.body[j]
+        declared Token = item.body[j + 1]
+        isDecl bool = includes(head.type, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::MODULE)
+        named bool = isDecl
+        if named:
+            named = head.space == space
+        if named:
+            named = declared.type == Type::ID
+        if named:
+            self.instances.push($"{declared.name}{suffix}")
+    self.plantInstance(templateAt, args, suffix)
+
+fn findInstances():
+    i i32 = 0
+    guard i32 = 0
+    while i < self.tokens.size:
+        guard += 1
+        if guard > 200000:
+            self.failText("template expansion did not settle")
+            break
+        tok &Token = &self.tokens[i]
+        templateAt i32 = None::NONE as i32
+        if tok.type == Type::ID:
+            templateAt = self.findTemplate(tok.name)
+        isUse bool = False
+        if templateAt >= 0:
+            if i + 1 < self.tokens.size:
+                isUse = self.tokens[i + 1].type == Type::LT
+        if isUse:
+            self.parseInstance(i)
+            continue
+        isPath bool = False
+        if i + 1 < self.tokens.size:
+            isPath = self.tokens[i + 1].type == Type::DOUBLE_DOTS
+        isDecl bool = False
+        if i > 0:
+            if i + 1 < self.tokens.size:
+                prev Type = self.tokens[i - 1].type
+                same bool = prev == Type::ID
+                isDecl = same
+                if isDecl:
+                    isDecl = self.tokens[i + 1].type == Type::ASSIGN
+        if templateAt >= 0:
+            if not isUse:
+                if not isPath:
+                    if not isDecl:
+                        self.fail(tok, $"expected '<' after '{tok.name}'", $"use {tok.name}<T>")
+        i += 1
+    self.pos = 0
+

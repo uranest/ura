@@ -720,7 +720,19 @@ at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:8:40
 8 |         return OptString::some(String::new(value))
   |                                        ^^^
 help: add it: spec String: new()
-aborting due to 3 errors
+error: 'String' has no case 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:23:43
+   |
+23 |                      case none(): String::new("")
+   |                                           ^^^
+help: add it: spec String: new()
+error: 'String' has no case 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:29:38
+   |
+29 |                 case none(): String::new(".")
+   |                                      ^^^
+help: add it: spec String: new()
+aborting due to 5 errors
 ```
 ```status
 1
@@ -749,7 +761,19 @@ at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:8:40
 8 |         return OptString::some(String::new(value))
   |                                        ^^^
 help: declare it first, like: enum String: new
-aborting due to 3 errors
+error: enum 'String' has no variant 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:23:43
+   |
+23 |                      case none(): String::new("")
+   |                                           ^^^
+help: declare it first, like: enum String: new
+error: enum 'String' has no variant 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:29:38
+   |
+29 |                 case none(): String::new(".")
+   |                                      ^^^
+help: declare it first, like: enum String: new
+aborting due to 5 errors
 ```
 ```status
 1

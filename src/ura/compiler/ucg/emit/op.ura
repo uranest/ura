@@ -1,0 +1,207 @@
+fn llvmIsFloat(value i8[]) bool:
+    if self.llvmEmpty(value):
+        return False
+    kind i32 = self.llvm.kind(self.llvm.type(asValue(value)))
+    isMin bool = kind >= 1
+    isMax bool = kind <= 5
+    return isMin and isMax
+
+fn llvmLeave(dest i8[]):
+    if not self.llvm.closed():
+        self.llvm.br(asBlock(dest))
+
+fn llvmAlloc(ty i8[], name String) i8[]:
+    at LLVMBlock = self.llvm.here()
+    entry LLVMBlock = self.llvm.entry(self.llvm.parent())
+    inst LLVMValue = self.llvm.head(entry)
+    while True:
+        live bool = not self.llvmEmpty(inst.raw)
+        if live:
+            live = self.llvm.opcode(inst) == 26
+        if not live:
+            break
+        inst = self.llvm.after(inst)
+    if not self.llvmEmpty(inst.raw):
+        self.llvm.before(inst)
+    else:
+        self.llvm.at(entry)
+    label String = name
+    if label.size == 0:
+        label = "slot"
+    slot LLVMValue = self.llvm.alloca(asType(ty), label)
+    self.llvm.at(at)
+    return slot.raw
+
+fn llvmExtern(name String, ty i8[]) i8[]:
+    fnAt LLVMValue = self.llvm.func(name)
+    if self.llvmEmpty(fnAt.raw):
+        fnAt = self.llvm.func(name, asType(ty))
+    return self.llvm.ptr(fnAt, self.llvm.ptr(asType(ty))).raw
+
+fn llvmCall(ty i8[], fnAt i8[], args Array<i8[]>) i8[]:
+    values Array<LLVMValue>
+    for i in Range::new(0, args.size):
+        values.push(asValue(args[i]))
+    return self.llvm.call(asType(ty), asValue(fnAt), values).raw
+
+fn llvmOp(at &Ucg):
+    kind Type = at.type
+    left LLVMValue = asValue(self.llvmValueOf(at.left()))
+    right LLVMValue = asValue(self.llvmValueOf(at.right()))
+    isFloat bool = self.llvmIsFloat(right.raw)
+    isUint bool = at.isUint()
+
+    if kind == Type::ASSIGN:
+        self.llvm.store(right, left)
+        at.elem = right.raw
+        return
+    if isFloat:
+        if kind == Type::ADD:
+            at.elem = self.llvm.fadd(left, right).raw
+            return
+
+        if kind == Type::SUB:
+            at.elem = self.llvm.fsub(left, right).raw
+            return
+
+        if kind == Type::MUL:
+            at.elem = self.llvm.fmul(left, right).raw
+            return
+
+        if kind == Type::DIV:
+            at.elem = self.llvm.fdiv(left, right).raw
+            return
+        pred i32 = 1
+
+        if kind == Type::EQ:
+            pred = 1
+
+        elif kind == Type::NQ:
+            pred = 14
+
+        elif kind == Type::GT:
+            pred = 2
+
+        elif kind == Type::LT:
+            pred = 4
+
+        elif kind == Type::GE:
+            pred = 3
+
+        elif kind == Type::LE:
+            pred = 5
+        else:
+            return
+        at.elem = self.llvm.fcmp(pred, left, right).raw
+        return
+    op i32 = 0
+
+    if kind == Type::ADD:
+        op = 8
+
+    elif kind == Type::SUB:
+        op = 10
+
+    elif kind == Type::MUL:
+        op = 12
+
+    elif kind == Type::DIV:
+        op = 15
+        if isUint:
+            op = 14
+
+    elif kind == Type::MOD:
+        op = 18
+        if isUint:
+            op = 17
+
+    elif includes(kind, Type::AND, Type::BAND):
+        op = 23
+
+    elif includes(kind, Type::OR, Type::BOR):
+        op = 24
+
+    elif kind == Type::BXOR:
+        op = 25
+
+    elif kind == Type::LSHIFT:
+        op = 20
+
+    elif kind == Type::RSHIFT:
+        op = 22
+        if isUint:
+            op = 21
+    if op != 0:
+        at.elem = self.llvm.op(op, left, right).raw
+        return
+    pred i32 = 0
+
+    if kind == Type::EQ:
+        pred = 32
+
+    elif kind == Type::NQ:
+        pred = 33
+
+    elif kind == Type::GT:
+        pred = 38
+        if isUint:
+            pred = 34
+
+    elif kind == Type::LT:
+        pred = 40
+        if isUint:
+            pred = 36
+
+    elif kind == Type::GE:
+        pred = 39
+        if isUint:
+            pred = 35
+
+    elif kind == Type::LE:
+        pred = 41
+        if isUint:
+            pred = 37
+    if pred != 0:
+        at.elem = self.llvm.icmp(pred, left, right).raw
+
+fn llvmFindAssign(right Maybe<&Ucg>) Maybe<&Ucg>:
+    for i in Range::new(0, self.insts.size):
+        isFn bool = self.insts[i].type == Type::FN_DEC
+        if isFn:
+            isFn = self.insts[i].name == "operator="
+        if isFn:
+            isFn = self.insts[i].params.size == 2
+        if not isFn:
+            continue
+        want Maybe<&Ucg> = self.insts[i].params[1].data_type()
+        if self.sameUcg(want, right):
+            return Maybe<&Ucg>::some(self.insts[i])
+        isRef bool = match want:
+                     case some(_): True
+                     case none():  False
+        if isRef:
+            wantAt &Ucg = self.insts[i]
+            match want:
+                case some(got): wantAt = &got
+                case none():
+            isRef = wantAt.type == Type::REF
+        if isRef:
+            wantAt &Ucg = self.insts[i]
+            match want:
+                case some(got): wantAt = &got
+                case none():
+            if self.sameUcg(wantAt.to_ref(), right):
+                return Maybe<&Ucg>::some(self.insts[i])
+    return Maybe<&Ucg>::none()
+
+fn llvmFindAssign(right &Ucg) Maybe<&Ucg>:
+    return self.llvmFindAssign(Maybe<&Ucg>::some(right))
+
+fn llvmFindStruct(name String) Maybe<&Ucg>:
+    for i in Range::new(0, self.insts.size):
+        isOne bool = self.insts[i].type == Type::STRUCT
+        if isOne:
+            isOne = self.insts[i].name == name
+        if isOne:
+            return Maybe<&Ucg>::some(self.insts[i])
+    return Maybe<&Ucg>::none()

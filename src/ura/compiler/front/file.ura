@@ -1,0 +1,30 @@
+use "@/core"
+use "@/cstd"
+
+struct ucgFile:
+    path String
+    buff String
+    len i32
+    tokens Array<i32>
+    flags i32
+    debug i8[]
+
+operator =(left &ucgFile, right &ucgFile):
+    left.path = right.path
+    left.buff = right.buff
+    left.len = right.len
+    left.flags = right.flags
+    left.debug = right.debug
+    left.tokens = right.tokens
+
+deadFile ucgFile
+
+fn heapFile() &ucgFile:
+    got Maybe<&ucgFile> = Raw<ucgFile>::one()
+    file &ucgFile = match got:
+                    case none():
+                        fatal("out of memory")
+                        dead &ucgFile = &deadFile
+                        return dead
+                    case some(item): item
+    return file

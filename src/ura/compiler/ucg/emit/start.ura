@@ -1,0 +1,15 @@
+fn llvmStart():
+    if not self.hasLlvm:
+        self.llvm = LLVM::new("ura")
+        self.hasLlvm = True
+    level i32 = 0
+    if self.opt == 1:
+        level = 1
+    elif self.opt == 3:
+        level = 3
+    elif self.opt == 2 or self.opt == 115 or self.opt == 122:
+        level = 2
+    self.machine = self.llvm.machine(level)
+    if self.machine == []:
+        self.failText("no LLVM target for this machine")
+

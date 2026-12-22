@@ -1,0 +1,207 @@
+fn findStructAt(name String) i32:
+    for i in Range::new(0, self.tokens.size):
+        if i + 1 >= self.tokens.size:
+            break
+        if self.tokens[i].type == Type::STRUCT:
+            if self.tokens[i + 1].type == Type::ID:
+                if self.tokens[i + 1].name == name:
+                    return i
+    return None::NONE as i32
+
+fn findDots(at i32) i32:
+    i i32 = at
+    while i < self.tokens.size:
+        kind Type = self.tokens[i].type
+        if includes(kind, Type::DOTS, Type::LAST):
+            return i
+        i += 1
+    return i
+
+fn pasteFrom(at i32):
+    if at <= 0:
+        return
+    child Token = self.tokens[at - 1]
+    end i32 = self.findDots(at)
+    parents Array<String>
+    for i in Range::new(at + 1, end):
+        if self.tokens[i].type == Type::ID:
+            parents.push(self.tokens[i].name)
+    empty Array<Token>
+    self.replaceTokens(at, end, empty)
+    taken i32 = 0
+    childAt i32 = self.findStructAt(child.name)
+    if childAt < 0:
+        return
+    for p in Range::new(0, parents.size):
+        name String = parents[p]
+        head i32 = self.findStructAt(name)
+        if head < 0:
+            self.fail(child, $"unknown parent '{name}'", "")
+            continue
+        if p == 0:
+            childAt = self.findStructAt(child.name)
+            if childAt >= 0:
+                self.tokens[childAt].parent = name
+                if childAt + 1 < self.tokens.size:
+                    self.tokens[childAt + 1].parent = name
+        if head + 2 < self.tokens.size:
+            if self.tokens[head + 2].type == Type::FROM:
+                self.pasteFrom(head + 2)
+                head = self.findStructAt(name)
+        space i32 = self.tokens[head].space
+        items Array<Token>
+        j i32 = self.findDots(head) + 1
+        while j < self.tokens.size:
+            src Token = self.tokens[j]
+            stop bool = src.type == Type::LAST or src.space <= space
+            if stop:
+                break
+            copy Token = src
+            copy.space = src.space - space + child.space
+            copy.setFlag(Flag::TOKEN_INHERITED, True)
+            if src.type == Type::ID:
+                if src.name == name:
+                    copy.name = child.name
+            items.push(copy)
+            j += 1
+        body i32 = self.findDots(self.findStructAt(child.name)) + 1 + taken
+        self.replaceTokens(body, body, items)
+        taken += items.size
+
+fn expandFrom():
+    i i32 = 0
+    while i < self.tokens.size:
+        if self.tokens[i].type == Type::FROM:
+            self.pasteFrom(i)
+        else:
+            i += 1
+    self.pos = 0
+
+fn ownerFn(at i32) i32:
+    i i32 = at
+    while i >= 0:
+        kind Type = self.tokens[i].type
+        isFn bool = includes(kind, Type::FN_DEC, Type::PROTO, Type::OPERATOR)
+        if isFn:
+            return i
+        i -= 1
+    return None::NONE as i32
+
+fn injectAnyStruct():
+    anySrc String = "struct Any:\n    type String\n    size u64\n    data i8[]\n"
+    lexer Lexer = tokenizeFile(anySrc, "<any>")
+    items Array<Token>
+    anyFile &ucgFile = heapFile()
+    anyFile = {path: "<any>", buff: anySrc, len: anySrc.size}
+    for i in Range::new(0, lexer.tokens.size):
+        if lexer.tokens[i].type != Type::LAST:
+            item Token = lexer.tokens[i]
+            item.file = anyFile
+            items.push(item)
+    at i32 = self.tokens.size
+    if self.tokens.size > 0:
+        if self.tokens[self.tokens.size - 1].type == Type::LAST:
+            at = self.tokens.size - 1
+    self.replaceTokens(at, at, items)
+
+fn injectAny():
+    need bool = False
+    i i32 = 0
+    while i < self.tokens.size:
+        isDots bool = self.tokens[i].type == Type::VARIADIC
+        hasName bool = False
+        if isDots:
+            if i + 1 < self.tokens.size:
+                hasName = self.tokens[i + 1].type == Type::ID
+        if not hasName:
+            i += 1
+            continue
+        fnAt i32 = self.ownerFn(i)
+        if fnAt >= 0:
+            if self.tokens[fnAt].type == Type::PROTO:
+                self.fail(self.tokens[i], "a proto keeps C '...'", "drop the pack name")
+                i += 1
+                continue
+        isFn bool = False
+        if fnAt >= 0:
+            kind Type = self.tokens[fnAt].type
+            fnKind bool = includes(kind, Type::FN_DEC, Type::OPERATOR)
+            isFn = fnKind
+        if not isFn:
+            i += 1
+            continue
+        self.tokens[fnAt].setFlag(Flag::TOKEN_PACK, True)
+        need = True
+        name Token = self.tokens[i + 1]
+        items Array<Token>
+        items.push(name)
+        items.push({
+            type: Type::ID,
+            name: "Array",
+            file: name.file,
+            line: name.line,
+            space: name.space,
+            s: name.s,
+            e: name.e,
+            flags: Flag::TOKEN_TYPE.put(name.flags, True),
+            parent: name.parent,
+            ucg: name.ucg,
+            tk_index: name.tk_index,
+            bits: name.bits,
+            num: name.num,
+            index: name.index,
+            string: name.string
+        })
+        items.push({
+            type: Type::LT,
+            file: name.file,
+            line: name.line,
+            space: name.space,
+            s: name.s,
+            e: name.e,
+            flags: name.flags,
+            parent: name.parent,
+            ucg: name.ucg,
+            tk_index: name.tk_index,
+            bits: name.bits,
+            num: name.num,
+            index: name.index,
+            string: name.string
+        })
+        items.push({
+            type: Type::ID,
+            name: "Any",
+            file: name.file,
+            line: name.line,
+            space: name.space,
+            s: name.s,
+            e: name.e,
+            flags: Flag::TOKEN_TYPE.put(name.flags, True),
+            parent: name.parent,
+            ucg: name.ucg,
+            tk_index: name.tk_index,
+            bits: name.bits,
+            num: name.num,
+            index: name.index,
+            string: name.string
+        })
+        items.push({
+            type: Type::GT,
+            file: name.file,
+            line: name.line,
+            space: name.space,
+            s: name.s,
+            e: name.e,
+            flags: name.flags,
+            parent: name.parent,
+            ucg: name.ucg,
+            tk_index: name.tk_index,
+            bits: name.bits,
+            num: name.num,
+            index: name.index,
+            string: name.string
+        })
+        self.replaceTokens(i, i + 2, items)
+        i += 5
+    if need:
+        self.injectAnyStruct()

@@ -1,0 +1,214 @@
+fn isAnyType(typeGot Maybe<&Node>) bool:
+    typeAt &Node = match typeGot:
+                   case none():    return False
+                   case some(got): got
+    return typeAt.token.name == "Any"
+
+fn isAnyType(typeAt &Node) bool:
+    return self.isAnyType(Maybe<&Node>::some(typeAt))
+
+fn codegenClean(target Maybe<&Ucg>, typeGot Maybe<&Node>):
+    typeAt &Node = match typeGot:
+                   case none():    return
+                   case some(got): got
+    if self.kindOf(typeAt) == Type::ARRAY:
+        noneFree Maybe<&Ucg> = Maybe<&Ucg>::none()
+        self.ucgInst(Type::FREE, "", target, noneFree)
+        return
+    if self.isAnyType(typeAt):
+        decl Maybe<&Node> = typeAt.declared()
+        declAt &Node = match decl:
+                       case none():    return
+                       case some(got): got
+        text Maybe<&Node> = self.findChild(declAt, Type::DECLARE, "type")
+        data Maybe<&Node> = self.findChild(declAt, Type::DECLARE, "data")
+        textAt &Node = match text:
+                       case none():    return
+                       case some(got): got
+        dataAt &Node = match data:
+                       case none():    return
+                       case some(got): got
+        i32t &Node = self.newType(Type::INT, 32, False)
+        name &Ucg = self.ucgInst(Type::DOT, "attr", target, self.codegenValue(i32t, $"{textAt.token.index}"))
+        self.codegenClean(Maybe<&Ucg>::some(name), textAt.data_type())
+        buff &Ucg = self.ucgInst(Type::DOT, "attr", target, self.codegenValue(i32t, $"{dataAt.token.index}"))
+        ptr &Ucg = self.ucgInst(Type::DREF, "", buff, Maybe<&Ucg>::none())
+        nonePtr Maybe<&Ucg> = Maybe<&Ucg>::none()
+        self.ucgInst(Type::FREE, "", ptr, nonePtr)
+        return
+    if self.kindOf(typeAt) == Type::SPEC:
+        self.codegenCleanSpec(target, typeAt.declared())
+        return
+    if self.kindOf(typeAt) != Type::STRUCT:
+        return
+    owner Maybe<&Node> = typeAt.declared()
+    up Maybe<&Node> = owner
+    while True:
+        hasUp bool = match up:
+                     case some(_): True
+                     case none():  False
+        if not hasUp:
+            break
+        upAt &Node = typeAt
+        match up:
+            case some(got): upAt = &got
+            case none():
+        clean Maybe<&Node> = self.findClean(upAt)
+        hasClean bool = match clean:
+                        case some(_): True
+                        case none():  False
+        if hasClean:
+            cleanAt &Node = typeAt
+            match clean:
+                case some(got): cleanAt = &got
+                case none():
+            addr &Ucg = self.ucgInst(Type::ADDR, "", target, Maybe<&Ucg>::none())
+            ownerAt &Node = typeAt
+            match owner:
+                case some(got): ownerAt = &got
+                case none():
+            if upAt != ownerAt:
+                want &Ucg = self.codegenTypeOf(cleanAt.params[0].data_type())
+                addr = self.ucgInst(Type::CAST, "", addr, want)
+            call &Ucg = self.ucgInst(Type::FN_CALL, "", cleanAt.token.ucg, Maybe<&Ucg>::none())
+            call.args.push(addr)
+        up = self.findParent(upAt)
+    ownerAt &Node = match owner:
+                    case none():    return
+                    case some(got): got
+    i i32 = ownerAt.children.size - 1
+    while i >= 0:
+        attr &Node = ownerAt.children[i]
+        skip bool = self.kindOf(attr) != Type::DECLARE
+        if not skip:
+            skip = attr.token.isPub()
+        if not skip:
+            skip = not self.needsClean(attr.data_type())
+        if not skip:
+            i32t &Node = self.newType(Type::INT, 32, False)
+            index &Ucg = self.codegenValue(i32t, $"{attr.token.index}")
+            slot &Ucg = self.ucgInst(Type::DOT, "attr", target, index)
+            self.codegenClean(Maybe<&Ucg>::some(slot), attr.data_type())
+        i -= 1
+
+fn codegenClean(target &Ucg, typeGot Maybe<&Node>):
+    self.codegenClean(Maybe<&Ucg>::some(target), typeGot)
+
+fn codegenCleanSpec(target Maybe<&Ucg>, specGot Maybe<&Node>):
+    specAt &Node = match specGot:
+                   case none():    return
+                   case some(got): got
+    i32t &Node = self.newType(Type::INT, 32, False)
+    tag &Ucg = self.ucgInst(Type::DOT, "attr", target, self.codegenValue(i32t, "0"))
+    stored &Ucg = self.ucgInst(Type::DREF, "", tag, Maybe<&Ucg>::none())
+    head Maybe<&Ucg> = Maybe<&Ucg>::none()
+    then Maybe<&Ucg> = Maybe<&Ucg>::none()
+    for n in Range::new(0, specAt.children.size):
+        child &Node = specAt.children[n]
+        hasClean bool = False
+        for i in Range::new(0, child.params.size):
+            if self.needsClean(child.params[i].data_type()):
+                hasClean = True
+        if not hasClean:
+            continue
+        hasHead bool = match head:
+                       case some(_): True
+                       case none():  False
+        if not hasHead:
+            head = Maybe<&Ucg>::some(self.ucgBloc(Type::IF, Maybe<&Ucg>::none()))
+        else:
+            headAt &Ucg = tag
+            match head:
+                case some(got): headAt = &got
+                case none():
+            next &Ucg = self.ucgBloc(Type::ELIF, headAt)
+            thenAt &Ucg = headAt
+            match then:
+                case some(got): thenAt = &got
+                case none():
+            thenAt.next(next)
+        same &Ucg = self.ucgInst(Type::EQ, "", stored, self.codegenValue(i32t, $"{child.token.index}"))
+        headAt &Ucg = tag
+        match head:
+            case some(got): headAt = &got
+            case none():
+        madeThen &Ucg = self.ucgBloc(Type::THEN, headAt)
+        madeThen.cond(same)
+        then = Maybe<&Ucg>::some(madeThen)
+        room &Ucg = self.ucgInst(Type::DOT, "attr", target, self.codegenValue(i32t, "1"))
+        ref &Ucg = self.ucgNew(Type::REF)
+        ref.to_ref(child.token.ucg)
+        data &Ucg = self.ucgInst(Type::CAST, "", room, ref)
+        j i32 = child.params.size - 1
+        while j >= 0:
+            typeAt Maybe<&Node> = child.params[j].data_type()
+            if self.needsClean(typeAt):
+                at &Ucg = self.ucgInst(Type::DOT, "attr", data, self.codegenValue(i32t, $"{j}"))
+                self.codegenClean(Maybe<&Ucg>::some(at), typeAt)
+            j -= 1
+    hasHead bool = match head:
+                   case some(_): True
+                   case none():  False
+    if hasHead:
+        headAt &Ucg = tag
+        match head:
+            case some(got): headAt = &got
+            case none():
+        self.ucgBloc(Type::ENDIF, headAt)
+
+fn codegenCurrentPush(gb Maybe<&Ucg>, node &Node, addr Maybe<&Ucg>, saveName String):
+    gbAt &Ucg = match gb:
+                case none():    return
+                case some(got): got
+    save &Ucg = self.ucgInst(Type::VAR, saveName, gbAt.data_type(), Maybe<&Ucg>::none())
+    save.flags = Flag::UCG_SET.put(save.flags, True)
+    old &Ucg = self.ucgInst(Type::DREF, "", gb, Maybe<&Ucg>::none())
+    self.ucgInst(Type::ASSIGN, "", save, old)
+    self.ucgInst(Type::ASSIGN, "", gb, addr)
+    node.token.ucg = Maybe<&Ucg>::some(save)
+
+fn codegenCurrentPop(gb Maybe<&Ucg>, node &Node):
+    hasUcg bool = match node.token.ucg:
+                  case some(_): True
+                  case none():  False
+    if not hasUcg:
+        return
+    hasGb bool = match gb:
+                 case some(_): True
+                 case none():  False
+    if not hasGb:
+        return
+    prev &Ucg = self.ucgInst(Type::DREF, "", node.token.ucg, Maybe<&Ucg>::none())
+    self.ucgInst(Type::ASSIGN, "", gb, prev)
+
+fn codegenCurrentUnwind(exitNode &Node):
+    leave Type = self.kindOf(exitNode)
+    s i32 = self.scopeStack.size - 1
+    while s >= 0:
+        scope &Node = self.scopeStack[s]
+        end i32 = scope.children.size
+        for j in Range::new(0, scope.children.size):
+            childAt &Node = scope.children[j]
+            if childAt == exitNode:
+                end = j
+                break
+        j i32 = end - 1
+        while j >= 0:
+            t Type = self.kindOf(scope.children[j])
+            if t == Type::ALLOCATOR:
+                self.codegenCurrentPop(self.alloc_gb, scope.children[j])
+            if t == Type::RUN:
+                self.codegenCurrentPop(self.thread_gb, scope.children[j])
+            j -= 1
+        stopRet bool = leave == Type::RETURN
+        if stopRet:
+            stopRet = self.kindOf(scope) == Type::FN_DEC
+        stopBrk bool = leave != Type::RETURN
+        if stopBrk:
+            exitDecl Maybe<&Node> = exitNode.declared()
+            stopBrk = match exitDecl:
+                      case none():    False
+                      case some(got): scope == got
+        if stopRet or stopBrk:
+            break
+        s -= 1

@@ -1,0 +1,119 @@
+use "./type"
+use "./decl"
+use "./stmt"
+use "./expr"
+use "./prep"
+
+fn parseTree():
+    treeAt &Node = self.addNode({type: Type::SCOPE, name: "ura-scope", file: &self.sourceFile})
+    self.tree = Maybe<&Node>::some(treeAt)
+    mainTok Token = {type: Type::FN_DEC, name: "main", file: &self.sourceFile, line: 1}
+    init &Node = self.addNode(mainTok)
+    initRet &Node = self.newKind(Type::INT, 32, False)
+    init.ret_type(initRet)
+    self.init = Maybe<&Node>::some(init)
+    tops Array<Token>
+    self.pos = 0
+
+    while self.peek(0).type != Type::LAST:
+        first i32 = self.pos
+        child &Node = self.parseExpr(0)
+        kind Type = self.kindOf(child)
+        isDef bool = self.isDef(kind)
+        if isDef:
+            self.addChild(treeAt, child)
+        else:
+            self.addChild(init, child)
+
+        if kind == Type::MODULE:
+            self.addChild(init, child)
+
+        isDecl bool = not isDef
+        declKind Type = kind
+        if kind == Type::ASSIGN:
+            declKind = self.kindOf(child.left())
+        if isDecl:
+            isDecl = declKind == Type::DECLARE
+        if isDecl:
+            if kind == Type::ASSIGN:
+                leftGot Maybe<&Node> = child.left()
+                leftAt &Node = child
+                match leftGot:
+                    case some(got): leftAt = &got
+                    case none():
+                self.addChild(treeAt, leftAt)
+            else:
+                self.addChild(treeAt, child)
+
+        i i32 = first
+        while True:
+            more bool = not isDef
+            if more:
+                more = i < self.pos
+            if not more:
+                break
+            if self.tokens[i].type == Type::RETURN:
+                tops.push(self.tokens[i])
+            i += 1
+
+    marks Array<&Node>
+    for i in Range::new(0, init.children.size):
+        marks.push(init.children[i])
+    init.children.clear()
+    for i in Range::new(0, marks.size):
+        if self.kindOf(marks[i]) == Type::MODULE:
+            self.moveInits(marks[i], init)
+        else:
+            self.addChild(init, marks[i])
+
+    for i in Range::new(0, treeAt.children.size):
+        if self.kindOf(treeAt.children[i]) == Type::STRUCT:
+            self.moveStaticInits(treeAt.children[i], init)
+
+    entry Maybe<&Node> = self.findChild(treeAt, Type::FN_DEC, "main")
+    hasEntry bool = match entry:
+                    case some(_): True
+                    case none():  False
+    self.hasMain = hasEntry
+    hasReturn bool = tops.size > 0
+    isError bool = self.hasMain
+    if isError:
+        isError = hasReturn
+    if isError:
+        isError = not self.failed
+    if isError:
+        for i in Range::new(0, tops.size):
+            self.fail(tops[i], "'return' outside of a function", "top-level code returns only in a file without main")
+
+    script bool = not hasEntry
+    if script:
+        script = init.children.size > 0
+    if script:
+        self.addChild(treeAt, init)
+        self.dropOverridden(treeAt)
+        self.addSelf(treeAt)
+        treeAt = self.addReceiver(treeAt)
+        self.tree = Maybe<&Node>::some(treeAt)
+        return
+
+    if not hasEntry:
+        self.dropOverridden(treeAt)
+        self.addSelf(treeAt)
+        treeAt = self.addReceiver(treeAt)
+        self.tree = Maybe<&Node>::some(treeAt)
+        return
+
+    entryAt &Node = match entry:
+                    case none():    return
+                    case some(got): got
+    for i in Range::new(0, entryAt.children.size):
+        self.addChild(init, entryAt.children[i])
+    for i in Range::new(0, init.cleans.size):
+        entryAt.cleans.push(init.cleans[i])
+    entryAt.children.clear()
+    for i in Range::new(0, init.children.size):
+        entryAt.children.push(init.children[i])
+    self.dropOverridden(treeAt)
+    self.addSelf(treeAt)
+    treeAt = self.addReceiver(treeAt)
+    self.tree = Maybe<&Node>::some(treeAt)

@@ -1,0 +1,29 @@
+use "@/core"
+use "../front"
+use "../node"
+
+struct GlobalUra:
+    file &ucgFile
+    line i32
+    space i32
+    tokens Array<Token>
+    tree &Node
+    scopes Array<&Node>
+    holds Array<&Node>
+    captures Array<&Node>
+    locks Array<String>
+    scope &Node
+    templates Array<&Node>
+    template_names Array<String>
+    template_nodes Array<&Node>
+    instances Array<String>
+    exe_pos i32
+    paths Array<String>
+    flags i32
+    opt i32
+    exe String
+    run_args Array<String>
+    line_width i32
+    alloc_type &Node
+    thread_type &Node
+

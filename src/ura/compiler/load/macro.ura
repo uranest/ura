@@ -1,0 +1,143 @@
+fn macroText(got Maybe<&Node>) String:
+    at &Node = match got:
+               case none():     return ""
+               case some(item): item
+    kind Type = self.kindOf(at)
+    if kind == Type::STRING_VALUE:
+        return at.token.string
+    if kind != Type::ID:
+        return at.token.name
+    name String = at.token.name
+    if name == "os":
+        @if os == "linux":
+            return "linux"
+        @elif os == "macos":
+            return "macos"
+        @elif os == "windows":
+            return "windows"
+        @else:
+            return "unknown"
+        @end
+    if name == "arch":
+        return "x86_64"
+    return name
+
+fn macroText(at &Node) String:
+    return self.macroText(Maybe<&Node>::some(at))
+
+fn hasLib(name String) bool:
+    cmd String = $"pkg-config --exists {name} >/dev/null 2>&1"
+    first Promise<i32> = run(cmd)
+    firstCode i32 = match first:
+                    case ok(got):   got
+                    case fail(_):   1
+                    case pending(): 1
+    if firstCode == 0:
+        return True
+    cmd = $"ldconfig -p 2>/dev/null | grep -q {name}"
+    second Promise<i32> = run(cmd)
+    secondCode i32 = match second:
+                     case ok(got):   got
+                     case fail(_):   1
+                     case pending(): 1
+    return secondCode == 0
+
+fn macroCond(got Maybe<&Node>) bool:
+    at &Node = match got:
+               case none():     return False
+               case some(item): item
+    kind Type = self.kindOf(at)
+    if kind == Type::AND:
+        left bool = self.macroCond(at.left())
+        if not left:
+            return False
+        return self.macroCond(at.right())
+
+    if kind == Type::OR:
+        left bool = self.macroCond(at.left())
+        if left:
+            return True
+        return self.macroCond(at.right())
+
+    if kind == Type::NOT:
+        return not self.macroCond(at.left())
+
+    if kind == Type::INT:
+        return at.token.num != "0"
+
+    if kind == Type::EQ:
+        return self.macroText(at.left()) == self.macroText(at.right())
+
+    if kind == Type::NQ:
+        return self.macroText(at.left()) != self.macroText(at.right())
+
+    if kind == Type::FN_CALL:
+        isHas bool = at.token.name == "has"
+        if isHas:
+            if at.children.size == 1:
+                arg &Node = at.children[0]
+                if self.kindOf(arg) == Type::STRING_VALUE:
+                    return self.hasLib(arg.token.string)
+    self.fail(self.tokenOf(at), "@if checks os, arch and has(\"lib\")", "use @if os == \"linux\" and has(\"SDL2\"):")
+    return False
+
+fn macroCond(at &Node) bool:
+    return self.macroCond(Maybe<&Node>::some(at))
+
+fn parseMacro(at i32):
+    headSpace i32 = self.tokens[at].space
+    bodyS i32 = 0
+    bodyE i32 = 0
+    done bool = False
+    i i32 = at
+    while i < self.tokens.size:
+        branch Token = self.tokens[i]
+        chosen bool = not done
+        self.pos = i + 1
+        if branch.type != Type::MACRO_ELSE:
+            cond &Node = self.parseExpr(0)
+            picked bool = self.macroCond(cond)
+            chosen = picked
+            if done:
+                chosen = False
+        self.expect(Type::DOTS, "expected ':' after the macro condition", ":")
+        s i32 = self.pos
+        e i32 = self.regionEnd(s)
+        if chosen:
+            bodyS = s
+            bodyE = e
+            done = True
+        i = e
+        if i >= self.tokens.size:
+            break
+        if self.tokens[i].type == Type::MACRO_END:
+            i += 1
+            break
+        more bool = includes(self.tokens[i].type, Type::MACRO_ELIF, Type::MACRO_ELSE)
+        if more:
+            continue
+        self.fail(branch, "expected @end after @if", "close with @end")
+        break
+    items Array<Token>
+    size i32 = bodyE - bodyS
+    if size > 0:
+        minSpace i32 = self.tokens[bodyS].space
+        for k in Range::new(1, size):
+            if self.tokens[bodyS + k].space < minSpace:
+                minSpace = self.tokens[bodyS + k].space
+        delta i32 = minSpace - headSpace
+        for k in Range::new(0, size):
+            item Token = self.tokens[bodyS + k]
+            if delta > 0:
+                item.space -= delta
+            items.push(item)
+    self.replaceTokens(at, i, items)
+
+fn expandMacros():
+    i i32 = 0
+    while i < self.tokens.size:
+        if self.tokens[i].type == Type::MACRO_IF:
+            self.parseMacro(i)
+        else:
+            i += 1
+    self.pos = 0

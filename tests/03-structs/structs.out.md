@@ -1698,3 +1698,63 @@ worth 7
 0
 ```
 
+## 135 — unnamed struct: a fn returns {name String, age i32} and {name, age} unpacks it
+
+```stdout
+abc 123
+```
+```stderr
+```
+```status
+0
+```
+
+## 136 — unnamed struct: unpack writes names that already exist
+
+```stdout
+abc 123
+```
+```stderr
+```
+```status
+0
+```
+
+## 137 — unnamed struct: a local and a parameter use {x i32, y i32}
+
+```stdout
+3 4 7
+```
+```stderr
+```
+```status
+0
+```
+
+## 138 — struct: unpack a named struct with {name, age}
+
+```stdout
+xyz 9
+```
+```stderr
+```
+```status
+0
+```
+
+## 139 — unnamed struct error: unpack asks for a field the type does not have
+
+```stdout
+```
+```stderr
+error: '{name String, age i32}' has no attribute 'nope'
+at test.ura:5:8
+  |
+5 | {name, nope} = foo()
+  |        ^^^^
+aborting due to 1 error
+```
+```status
+1
+```
+

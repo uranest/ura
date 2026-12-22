@@ -1,0 +1,35 @@
+use "@/core"
+use "../front"
+use "../node"
+
+use "./code"
+use "./text"
+use "./help"
+
+fn lineWidthOf(last i32) i32:
+    width i32 = 3
+    n i32 = last
+    while n >= 1000:
+        width += 1
+        n = n / 10
+    return width
+
+fn fnumText(width i32, line i32, colors bool) String:
+    out String
+    if colors:
+        out.join(io::dim)
+    if line == 0:
+        pad String = String::new(" ").repeat(width)
+        out.join(pad.chars())
+        out.join(" │ ")
+    else:
+        text String = $"{line}"
+        if text.size < width:
+            zeros String = String::new("0").repeat(width - text.size)
+            out.join(zeros.chars())
+        out.join(text.chars())
+        out.join(" │ ")
+    if colors:
+        out.join(io::reset)
+    return out
+

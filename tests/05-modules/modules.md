@@ -17,6 +17,7 @@
 - 014 — mod: a module may be referenced before it is declared
 - 015 — mod: a module function calls a sibling unqualified
 - 016 — mod: a struct declared in a module, used as mod::Type
+- 017 — mod: an enum declared in a module, used as mod::Enum
 - 018 — mod: calling a module member with . is an error
 - 019 — mod: an unknown member of a known module is an error
 - 020 — mod: a global inside a module, read and written with ::
@@ -287,6 +288,25 @@ fn main() i32:
     p g::Point
     p.x = 9
     printf("%d\n", p.x)
+    return 0
+```
+
+---
+
+## 017 — mod: an enum declared in a module, used as mod::Enum
+
+```ura
+// stdout: 2
+// expect: 0
+proto printf(fmt i8[], ...) i32
+mod col:
+    enum Color:
+        RED = 0,
+        BLUE = 2,
+
+fn main() i32:
+    c col::Color = col::Color::BLUE
+    printf("%d\n", c as i32)
     return 0
 ```
 

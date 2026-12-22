@@ -1,0 +1,87 @@
+use "./file"
+use "./macro"
+use "./template"
+use "./inherit"
+
+fn tokenOf(at &Node) Token:
+    node &Node = at
+    return {
+        type: node.token.type,
+        name: node.token.name,
+        file: node.token.file,
+        line: node.token.line,
+        space: node.token.space,
+        s: node.token.s,
+        e: node.token.e,
+        flags: node.token.flags,
+        parent: node.token.parent,
+        ucg: node.token.ucg,
+        tk_index: node.token.tk_index,
+        bits: node.token.bits,
+        num: node.token.num,
+        index: node.token.index,
+        string: node.token.string
+    }
+
+fn sourceLines(buff String) i32:
+    line i32 = 1
+    i i32 = 0
+    while i < buff.size:
+        if buff.data[i] == '\n':
+            line += 1
+        i += 1
+    return line
+
+fn finishTokens():
+    last Token = {type: Type::LAST, file: &self.sourceFile, line: 1}
+    last.line = self.sourceLines(self.sourceFile.buff)
+    if self.tokens.size > 0:
+        last.file = self.tokens[self.tokens.size - 1].file
+        if last.file.buff.size > 0:
+            last.line = self.sourceLines(last.file.buff)
+    if self.tokens.size == 0:
+        self.tokens.push(last)
+    elif self.tokens[self.tokens.size - 1].type != Type::LAST:
+        self.tokens.push(last)
+    else:
+        self.tokens[self.tokens.size - 1].line = last.line
+        self.tokens[self.tokens.size - 1].file = last.file
+    self.lineWidth = 3
+    n i32 = last.line
+    while n >= 1000:
+        self.lineWidth += 1
+        n = n / 10
+    for i in Range::new(0, self.tokens.size):
+        if self.tokens[i].type == Type::LINK:
+            if self.tokens[i].name.size > 0:
+                self.libs.push(self.tokens[i].name)
+
+fn prepare(path String) bool:
+    self.path = path
+    self.sourceFile.path = path
+    self.sourceFile.buff = self.src
+    self.tree = Maybe<&Node>::none()
+    self.init = Maybe<&Node>::none()
+    self.alloc_type = Maybe<&Node>::none()
+    self.thread_type = Maybe<&Node>::none()
+    self.argc_gb = Maybe<&Ucg>::none()
+    self.argv_gb = Maybe<&Ucg>::none()
+    self.alloc_gb = Maybe<&Ucg>::none()
+    self.thread_gb = Maybe<&Ucg>::none()
+    self.loaded = Set<String>::new()
+    if not self.loadFile(path):
+        return False
+    self.pasteUses()
+    self.finishTokens()
+    return not self.failed
+
+fn parseAll():
+    self.expandMacros()
+    self.takeTemplates()
+    self.injectAny()
+    self.findInstances()
+    self.plantInstances()
+    self.stampTypes()
+    self.expandFrom()
+    self.finishTokens()
+    self.parseTree()

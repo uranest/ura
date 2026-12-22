@@ -1,0 +1,33 @@
+use "@/cstd"
+
+struct NodeAddr:
+    at &Node
+
+struct UcgAddr:
+    at &Ucg
+
+fn sameNode(left &Node, right &Node) bool:
+    x NodeAddr
+    y NodeAddr
+    x.at = left
+    y.at = right
+    return cstd::memcmp(&x as i8[], &y as i8[], 8) == 0
+
+fn sameUcgPtr(left &Ucg, right &Ucg) bool:
+    x UcgAddr
+    y UcgAddr
+    x.at = left
+    y.at = right
+    return cstd::memcmp(&x as i8[], &y as i8[], 8) == 0
+
+operator == (left &Node, right &Node) bool:
+    return sameNode(left, right)
+
+operator != (left &Node, right &Node) bool:
+    return not sameNode(left, right)
+
+operator == (left &Ucg, right &Ucg) bool:
+    return sameUcgPtr(left, right)
+
+operator != (left &Ucg, right &Ucg) bool:
+    return not sameUcgPtr(left, right)

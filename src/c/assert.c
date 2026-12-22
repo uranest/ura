@@ -531,6 +531,8 @@ bool assert_attr(Node *decl, Token *name, Node *attr) {
     }
     if (attr)
         return true;
+    if (decl->token->string)
+        owner = decl->token->string;
     assert_error(name, fmt("'%s' has no attribute '%s'", owner, name->name), NULL);
     return false;
 }
@@ -540,11 +542,16 @@ bool assert_receiver(Node *node) {
     Node *type = node->children[0]->value_type;
     if (type == NULL)
         return false;
-    bool is_ref = type->token->type == REF;
-    bool is_struct = is_ref && type->data_type->token->type == STRUCT;
-    if (is_struct)
-        return type->data_type->declared != NULL;
-    return assert_error(token, fmt("'%T' has no methods", type->data_type), NULL);
+    Node *got = type;
+    if (type->token->type == REF)
+        got = type->data_type;
+    bool is_named = got && includes(got->token->type, STRUCT, ENUM, NULL);
+    if (is_named)
+        return got->declared != NULL;
+    Node *shown = got;
+    if (shown == NULL)
+        shown = type;
+    return assert_error(token, fmt("'%T' has no methods", shown), NULL);
 }
 
 // Point::x is not a call and not a pub variable.
@@ -575,7 +582,8 @@ bool assert_call(Node *node, Node *scope) {
         self = 1;
     Node *fn = node->declared;
     bool is_static = fn && (fn->token->flags & TOKEN_PUB);
-    bool is_instance = fn && scope && scope->token->type == STRUCT && !is_static;
+    bool is_owner = scope && includes(scope->token->type, STRUCT, ENUM, NULL);
+    bool is_instance = fn && is_owner && !is_static;
     if (is_instance) {
         char *owner = scope->token->name;
         char *fix = "call it on a value, or declare it 'pub fn' to make it static";
@@ -584,7 +592,9 @@ bool assert_call(Node *node, Node *scope) {
     }
     bool cond0 = is_static && (token->flags & TOKEN_METHOD);
     if (cond0) {
-        Node *type = node->children[0]->value_type->data_type;
+        Node *type = node->children[0]->value_type;
+        if (type && type->token->type == REF)
+            type = type->data_type;
         char *owner = type->declared->token->name;
         char *fix = fmt("call it with ::, like: %s::%s()", owner, token->name);
         char *msg = fmt("'%s' is a 'pub fn', so it is static", token->name);
@@ -592,7 +602,9 @@ bool assert_call(Node *node, Node *scope) {
     }
     bool cond1 = node->declared == NULL && (token->flags & TOKEN_METHOD);
     if (cond1) {
-        Node *type = node->children[0]->value_type->data_type;
+        Node *type = node->children[0]->value_type;
+        if (type && type->token->type == REF)
+            type = type->data_type;
         char *owner = type->declared->token->name;
         assert_error(token, fmt("'%s' has no method '%s'", owner, token->name), NULL);
         return false;
@@ -785,7 +797,7 @@ void ura_assert(Node *node) {
             Node *scope = NULL;
             if (ura.scopes_count)
                 scope = ura.scopes[ura.scopes_count - 1];
-            bool is_inside = scope && scope->token->type == STRUCT;
+            bool is_inside = scope && includes(scope->token->type, STRUCT, ENUM, NULL);
             char *fix = "move it into a struct, or remove 'pub'";
             char *msg = "'pub' is only for methods inside a struct";
             assert_true(is_inside, token, msg, fix);
@@ -819,13 +831,14 @@ void ura_assert(Node *node) {
     }
     case ENUM: {
         assert_unique(node);
-        if (node->children_count == 0) {
-            char *fix = fmt("add some: enum %s: A, B", token->name);
-            assert_error(token, fmt("enum '%s' has no variants", token->name), fix);
-        }
+        int variants = 0;
         for (int i = 0; i < node->children_count; i++) {
-            Token *name = node->children[i]->token;
-            Node *value = node->children[i]->left;
+            Node *child = node->children[i];
+            if (child->token->type == FN_DEC)
+                continue;
+            variants++;
+            Token *name = child->token;
+            Node *value = child->left;
             bool is_int = value && value->token->type == INT;
             is_int = is_int && !(value->token->flags & TOKEN_TYPE);
             Token *at = name;
@@ -835,11 +848,22 @@ void ura_assert(Node *node) {
             bool ok = value == NULL || is_int;
             assert_true(ok, at, msg, NULL);
             for (int j = 0; j < i; j++) {
-                bool is_same = strcmp2(node->children[j]->token->name, name->name);
+                bool skip = node->children[j]->token->type == FN_DEC;
+                bool is_same = !skip && strcmp2(node->children[j]->token->name, name->name);
                 char *twice = fmt("'%s' is already declared", name->name);
                 assert_true(!is_same, name, twice, NULL);
             }
         }
+        if (variants == 0) {
+            char *fix = fmt("add some: enum %s: A, B", token->name);
+            assert_error(token, fmt("enum '%s' has no variants", token->name), fix);
+        }
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++) {
+            if (node->children[i]->token->type == FN_DEC)
+                ura_assert(node->children[i]);
+        }
+        exit_scope();
         break;
     }
     case DECLARE: {
@@ -923,8 +947,9 @@ void ura_assert(Node *node) {
         }
         for (int i = 0; i < node->children_count; i++) {
             Node *attr = node->children[i];
-            ura_assert(attr->left);
-            if (attr->declared)
+            if (attr->left)
+                ura_assert(attr->left);
+            if (attr->declared && attr->left)
                 assert_type(attr->left, attr->declared->data_type);
         }
         break;

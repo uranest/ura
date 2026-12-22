@@ -1,0 +1,206 @@
+fn codegenNodeInt(at &Node, kind Type):
+    if not includes(kind, Type::INT, Type::FLOAT):
+        return
+    at.token.ucg = Maybe<&Ucg>::some(self.codegenValue(at.value_type, at.token.num))
+
+fn codegenNodeStringValue(at &Node, kind Type):
+    if kind != Type::STRING_VALUE:
+        return
+    typeAt &Node = match at.value_type:
+                   case none():    return
+                   case some(got): got
+    item Maybe<&Node> = typeAt.data_type()
+    array &Ucg = self.ucgInst(Type::ARRAY_VALUE, "", self.codegenTypeOf(item), Maybe<&Ucg>::none())
+    array.item_type(self.codegenTypeOf(item))
+    text String = at.token.string
+    for i in Range::new(0, text.size):
+        code i32 = text.data[i] as i32
+        if code < 0:
+            code += 256
+        array.items.push(self.codegenValue(item, $"{code}"))
+    array.items.push(self.codegenValue(item, "0"))
+    array.value = text
+    at.token.ucg = Maybe<&Ucg>::some(array)
+
+fn codegenNodeArrayValue(at &Node, kind Type):
+    if kind != Type::ARRAY_VALUE:
+        return
+    isList bool = match at.declared():
+                  case some(_): True
+                  case none():  False
+    if isList:
+        isList = match at.value_type:
+                 case some(_): True
+                 case none():  False
+    if isList:
+        isList = self.kindOf(at.value_type) == Type::STRUCT
+    if isList:
+        declAt &Node = at
+        match at.declared():
+            case some(got): declAt = &got
+            case none():
+        isSlot bool = declAt.token.name.size > 0
+        if isSlot:
+            isSlot = declAt.token.name == "operator[]="
+        typeAt &Ucg = self.codegenTypeOf(at.value_type)
+        slot &Ucg = self.ucgInst(Type::VAR, "list", typeAt, Maybe<&Ucg>::none())
+        for n in Range::new(0, at.children.size):
+            child &Node = at.children[n]
+            if isSlot:
+                childLeft &Node = child
+                match child.left():
+                    case some(got): childLeft = &got
+                    case none():
+                self.codegenNode(childLeft.children[0])
+                self.codegenNode(child.right())
+            else:
+                self.codegenNode(child)
+            addr &Ucg = self.ucgInst(Type::ADDR, "", slot, Maybe<&Ucg>::none())
+            fnAt Maybe<&Ucg> = declAt.token.ucg
+            call &Ucg = self.ucgInst(Type::FN_CALL, "", fnAt, Maybe<&Ucg>::none())
+            call.args.push(addr)
+            if isSlot:
+                childLeft &Node = child
+                match child.left():
+                    case some(got): childLeft = &got
+                    case none():
+                item &Node = childLeft.children[0]
+                itemUcg &Ucg = slot
+                match item.token.ucg:
+                    case some(got): itemUcg = &got
+                    case none():
+                call.args.push(itemUcg)
+                rightAt &Node = child
+                match child.right():
+                    case some(got): rightAt = &got
+                    case none():
+                rightUcg &Ucg = slot
+                match rightAt.token.ucg:
+                    case some(got): rightUcg = &got
+                    case none():
+                call.args.push(rightUcg)
+            else:
+                childUcg &Ucg = slot
+                match child.token.ucg:
+                    case some(got): childUcg = &got
+                    case none():
+                call.args.push(childUcg)
+        at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", slot, Maybe<&Ucg>::none()))
+        return
+    for i in Range::new(0, at.children.size):
+        self.codegenNode(at.children[i])
+    typeAt &Node = match at.value_type:
+                   case none():    return
+                   case some(got): got
+    item &Ucg = self.codegenTypeOf(typeAt.data_type())
+    array &Ucg = self.ucgInst(Type::ARRAY_VALUE, "", item, Maybe<&Ucg>::none())
+    array.item_type(item)
+    for i in Range::new(0, at.children.size):
+        childUcg &Ucg = array
+        match at.children[i].token.ucg:
+            case some(got): childUcg = &got
+            case none():
+        array.items.push(childUcg)
+    at.token.ucg = Maybe<&Ucg>::some(array)
+
+fn codegenNodeStructValue(at &Node, kind Type):
+    if not includes(kind, Type::STRUCT_VALUE, Type::SPEC_VALUE):
+        return
+    slot &Ucg = self.ucgInst(Type::VAR, "attr", self.codegenTypeOf(at.value_type), Maybe<&Ucg>::none())
+    i32t &Node = self.newType(Type::INT, 32, False)
+    base &Ucg = slot
+
+    if kind == Type::SPEC_VALUE:
+        tag &Ucg = self.ucgInst(Type::DOT, "attr", slot, self.codegenValue(i32t, "0"))
+        declAt &Node = at
+        match at.declared():
+            case some(got): declAt = &got
+            case none():
+        specIndex &Ucg = self.codegenValue(i32t, $"{declAt.token.index}")
+        self.ucgInst(Type::ASSIGN, "", tag, specIndex)
+        room &Ucg = self.ucgInst(Type::DOT, "attr", slot, self.codegenValue(i32t, "1"))
+        ref &Ucg = self.ucgNew(Type::REF)
+        ref.to_ref(declAt.token.ucg)
+        base = self.ucgInst(Type::CAST, "", room, ref)
+    for i in Range::new(0, at.children.size):
+        field &Node = at.children[i]
+        hasLeft bool = match field.left():
+                       case some(_): True
+                       case none():  False
+        if not hasLeft:
+            continue
+        self.codegenNode(field.left())
+        dest &Ucg = self.ucgInst(Type::DOT, "attr", base, self.codegenValue(i32t, $"{field.token.index}"))
+        leftAt &Node = field
+        match field.left():
+            case some(got): leftAt = &got
+            case none():
+        self.ucgInst(Type::ASSIGN, "", dest, leftAt.token.ucg)
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", slot, Maybe<&Ucg>::none()))
+
+fn codegenNodeFormat(at &Node, kind Type):
+    if kind != Type::FORMAT:
+        return
+    for i in Range::new(0, at.children.size):
+        self.codegenNode(at.children[i])
+    text &Ucg = self.ucgInst(Type::FORMAT, "", Maybe<&Ucg>::none(), Maybe<&Ucg>::none())
+    text.value = at.token.string
+    for i in Range::new(0, at.children.size):
+        arg Maybe<&Ucg> = at.children[i].token.ucg
+        isLetter bool = match at.children[i].value_type:
+                        case some(_): True
+                        case none():  False
+        if isLetter:
+            typeAt &Node = at
+            match at.children[i].value_type:
+                case some(got): typeAt = &got
+                case none():
+            isLetter = typeAt.token.bits == 21
+        if isLetter:
+            arg = Maybe<&Ucg>::some(self.codegenUnic(arg))
+        argAt &Ucg = text
+        match arg:
+            case some(got): argAt = &got
+            case none():
+        text.args.push(argAt)
+    at.token.ucg = Maybe<&Ucg>::some(text)
+
+fn codegenNodeSizeof(at &Node, kind Type):
+    if kind != Type::SIZEOF:
+        return
+    typeAt &Ucg = self.codegenTypeOf(at.right())
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::SIZEOF, "", typeAt, Maybe<&Ucg>::none()))
+
+fn codegenNodeArgc(at &Node, kind Type):
+    if kind != Type::ARGC:
+        return
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", self.argc_gb, Maybe<&Ucg>::none()))
+
+fn codegenNodeArgv(at &Node, kind Type):
+    if kind != Type::ARGV:
+        return
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", self.argv_gb, Maybe<&Ucg>::none()))
+
+fn codegenNodeCopy(at &Node, kind Type):
+    if kind != Type::COPY:
+        return
+    self.codegenNode(at.children[0])
+    if self.isAnyType(at.value_type):
+        pack &Ucg = self.ucgInst(Type::ANY, "copy", at.children[0].token.ucg, Maybe<&Ucg>::none())
+        pack.value = "Any"
+        at.token.ucg = Maybe<&Ucg>::some(pack)
+        return
+    copied &Ucg = self.ucgInst(Type::VAR, "copy", self.codegenTypeOf(at.value_type), Maybe<&Ucg>::none())
+    addr &Ucg = self.ucgInst(Type::ADDR, "", copied, Maybe<&Ucg>::none())
+    declAt &Node = at
+    match at.declared():
+        case some(got): declAt = &got
+        case none():
+    call &Ucg = self.ucgInst(Type::FN_CALL, "", declAt.token.ucg, Maybe<&Ucg>::none())
+    call.args.push(addr)
+    childUcg &Ucg = copied
+    match at.children[0].token.ucg:
+        case some(got): childUcg = &got
+        case none():
+    call.args.push(childUcg)
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", copied, Maybe<&Ucg>::none()))

@@ -1,0 +1,9 @@
+use "../type"
+
+struct Symbol:
+    text String
+    type Type
+
+operator =(left &Symbol, right &Symbol):
+    left.text = right.text
+    left.type = right.type
