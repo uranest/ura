@@ -20,15 +20,15 @@ clone_pkg() {
     ln -sfn "$dest" "$HOME/.ura/deps/$name"
 }
 
-# http and db pull the rest through ura.lock. posix is listed because http uses it.
-for name in cstd core json posix sqlite postgres http db; do
+# Current http uses core, cstd, and json. db uses sqlite and postgres.
+for name in cstd core json sqlite postgres http db; do
     clone_pkg "$name"
 done
 
 lua config/main.lua build
 ln -sfn "$ROOT/bin/ura" "$HOME/.local/bin/ura"
 
-for name in cstd core json posix sqlite postgres http db; do
+for name in cstd core json sqlite postgres http db; do
     (cd "$HOME/.ura/deps/${name}@0.0.1" && "$ROOT/bin/ura" install)
 done
 
