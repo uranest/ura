@@ -86,10 +86,10 @@ function Find-Vsix {
     if ($hit) { return $hit.FullName }
   }
   $destDir = Join-Path $EditorsHome "editors\vscode"
-  $dest = Join-Path $destDir "ura-lang-0.0.1.vsix"
+  $dest = Join-Path $destDir "ura-lang-0.5.0.vsix"
   try {
     New-Item -ItemType Directory -Force -Path $destDir | Out-Null
-    Invoke-WebRequest -Uri "$Site/editors/vscode/ura-lang-0.0.1.vsix" -OutFile $dest -UseBasicParsing
+    Invoke-WebRequest -Uri "$Site/editors/vscode/ura-lang-0.5.0.vsix" -OutFile $dest -UseBasicParsing
     if (Test-Path $dest) { return $dest }
   } catch {
     return $null
@@ -115,7 +115,7 @@ function Fetch-Editors {
     "editors/nvim/ftdetect/ura.lua",
     "editors/nvim/ftplugin/ura.lua",
     "editors/emacs/ura-mode.el",
-    "editors/vscode/ura-lang-0.0.1.vsix"
+    "editors/vscode/ura-lang-0.5.0.vsix"
   )) {
     Fetch-SiteFile $rel $EditorsHome
   }

@@ -31,7 +31,7 @@ echo "os $(uname -s) $(uname -m)"
 
 expect "site install.sh hosted copy" test -f "$ROOT/install.sh"
 expect "site install.ps1 hosted copy" test -f "$ROOT/install.ps1"
-expect "vsix packaged for the installer" test -f "$ROOT/editors/vscode/ura-lang-0.0.1.vsix"
+expect "vsix packaged for the installer" test -f "$ROOT/editors/vscode/ura-lang-0.5.0.vsix"
 
 # LLVM 12 to 23 is the supported source-build range.
 if sh "$ROOT/config/install.sh" check | grep -q "LLVM 12 to 23"; then
