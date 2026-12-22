@@ -44,6 +44,7 @@ struct Ucg:
     fn isSet() bool: return Flag::UCG_SET.has(self.flags)
     fn isVarg() bool: return Flag::UCG_VARG.has(self.flags)
     fn isTls() bool: return Flag::UCG_TLS.has(self.flags)
+    fn isText() bool: return Flag::UCG_TEXT.has(self.flags)
     fn slot0() Maybe<&Ucg>: return self.left
     fn slot1() Maybe<&Ucg>: return self.right
     fn slot2() Maybe<&Ucg>: return self.next

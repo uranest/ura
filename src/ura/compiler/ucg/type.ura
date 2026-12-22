@@ -79,7 +79,6 @@ fn codegenStruct(node &Node) &Ucg:
     at &Ucg = self.ucgNew(Type::STRUCT)
     at.name = node.token.name
     node.token.ucg = Maybe<&Ucg>::some(at)
-    self.code.push(at)
     for n in Range::new(0, node.children.size):
         child &Node = node.children[n]
         isDecl bool = self.kindOf(child) == Type::DECLARE
@@ -101,6 +100,8 @@ fn codegenStruct(node &Node) &Ucg:
                 case some(got): fnAt = &got
                 case none():
             fnAt.name = $"{at.name}.{child.token.name}"
+    //     Heap.chunks Array<HeapChunk>     HeapChunk, then Heap
+    self.code.push(at)
     return at
 
 fn codegenSpec(node &Node) &Ucg:

@@ -671,17 +671,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -1146,7 +1166,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9942 HeapChunk[]
+    declare match.9962 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -1167,9 +1187,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9942 = t29
+        match.9962 = t29
     end
-    t30 = load match.9942
+    t30 = load match.9962
     grown = t30
     if:
         t31 = load self
@@ -1466,7 +1486,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11692 String[]
+    declare match.11712 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -1487,9 +1507,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11692 = t29
+        match.11712 = t29
     end
-    t30 = load match.11692
+    t30 = load match.11712
     grown = t30
     if:
         t31 = load self
@@ -2539,17 +2559,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -3002,7 +3042,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9930 HeapChunk[]
+    declare match.9950 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -3023,9 +3063,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9930 = t29
+        match.9950 = t29
     end
-    t30 = load match.9930
+    t30 = load match.9950
     grown = t30
     if:
         t31 = load self
@@ -3322,7 +3362,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11680 String[]
+    declare match.11700 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -3343,9 +3383,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11680 = t29
+        match.11700 = t29
     end
-    t30 = load match.11680
+    t30 = load match.11700
     grown = t30
     if:
         t31 = load self
@@ -4395,17 +4435,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -4865,7 +4925,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9937 HeapChunk[]
+    declare match.9957 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -4886,9 +4946,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9937 = t29
+        match.9957 = t29
     end
-    t30 = load match.9937
+    t30 = load match.9957
     grown = t30
     if:
         t31 = load self
@@ -5185,7 +5245,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11687 String[]
+    declare match.11707 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -5206,9 +5266,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11687 = t29
+        match.11707 = t29
     end
-    t30 = load match.11687
+    t30 = load match.11707
     grown = t30
     if:
         t31 = load self
@@ -6258,17 +6318,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -6734,7 +6814,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9943 HeapChunk[]
+    declare match.9963 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -6755,9 +6835,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9943 = t29
+        match.9963 = t29
     end
-    t30 = load match.9943
+    t30 = load match.9963
     grown = t30
     if:
         t31 = load self
@@ -7054,7 +7134,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11693 String[]
+    declare match.11713 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -7075,9 +7155,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11693 = t29
+        match.11713 = t29
     end
-    t30 = load match.11693
+    t30 = load match.11713
     grown = t30
     if:
         t31 = load self
@@ -8127,17 +8207,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -8621,7 +8721,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9961 HeapChunk[]
+    declare match.9981 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -8642,9 +8742,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9961 = t29
+        match.9981 = t29
     end
-    t30 = load match.9961
+    t30 = load match.9981
     grown = t30
     if:
         t31 = load self
@@ -8941,7 +9041,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11711 String[]
+    declare match.11731 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -8962,9 +9062,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11711 = t29
+        match.11731 = t29
     end
-    t30 = load match.11711
+    t30 = load match.11731
     grown = t30
     if:
         t31 = load self
@@ -10014,17 +10114,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -10482,7 +10602,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9935 HeapChunk[]
+    declare match.9955 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -10503,9 +10623,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9935 = t29
+        match.9955 = t29
     end
-    t30 = load match.9935
+    t30 = load match.9955
     grown = t30
     if:
         t31 = load self
@@ -10802,7 +10922,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11685 String[]
+    declare match.11705 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -10823,9 +10943,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11685 = t29
+        match.11705 = t29
     end
-    t30 = load match.11685
+    t30 = load match.11705
     grown = t30
     if:
         t31 = load self
@@ -11876,17 +11996,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -12343,7 +12483,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9935 HeapChunk[]
+    declare match.9955 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -12364,9 +12504,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9935 = t29
+        match.9955 = t29
     end
-    t30 = load match.9935
+    t30 = load match.9955
     grown = t30
     if:
         t31 = load self
@@ -12663,7 +12803,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11685 String[]
+    declare match.11705 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -12684,9 +12824,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11685 = t29
+        match.11705 = t29
     end
-    t30 = load match.11685
+    t30 = load match.11705
     grown = t30
     if:
         t31 = load self
@@ -13737,17 +13877,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -14200,7 +14360,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9931 HeapChunk[]
+    declare match.9951 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -14221,9 +14381,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9931 = t29
+        match.9951 = t29
     end
-    t30 = load match.9931
+    t30 = load match.9951
     grown = t30
     if:
         t31 = load self
@@ -14520,7 +14680,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11681 String[]
+    declare match.11701 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -14541,9 +14701,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11681 = t29
+        match.11701 = t29
     end
-    t30 = load match.11681
+    t30 = load match.11701
     grown = t30
     if:
         t31 = load self
@@ -15593,17 +15753,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -16070,7 +16250,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9944 HeapChunk[]
+    declare match.9964 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -16091,9 +16271,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9944 = t29
+        match.9964 = t29
     end
-    t30 = load match.9944
+    t30 = load match.9964
     grown = t30
     if:
         t31 = load self
@@ -16390,7 +16570,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11694 String[]
+    declare match.11714 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -16411,9 +16591,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11694 = t29
+        match.11714 = t29
     end
-    t30 = load match.11694
+    t30 = load match.11714
     grown = t30
     if:
         t31 = load self
@@ -17463,17 +17643,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -17925,7 +18125,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9929 HeapChunk[]
+    declare match.9949 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -17946,9 +18146,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9929 = t29
+        match.9949 = t29
     end
-    t30 = load match.9929
+    t30 = load match.9949
     grown = t30
     if:
         t31 = load self
@@ -18245,7 +18445,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11679 String[]
+    declare match.11699 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -18266,9 +18466,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11679 = t29
+        match.11699 = t29
     end
-    t30 = load match.11679
+    t30 = load match.11699
     grown = t30
     if:
         t31 = load self
@@ -19318,17 +19518,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -19801,7 +20021,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9950 HeapChunk[]
+    declare match.9970 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -19822,9 +20042,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9950 = t29
+        match.9970 = t29
     end
-    t30 = load match.9950
+    t30 = load match.9970
     grown = t30
     if:
         t31 = load self
@@ -20121,7 +20341,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11700 String[]
+    declare match.11720 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -20142,9 +20362,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11700 = t29
+        match.11720 = t29
     end
-    t30 = load match.11700
+    t30 = load match.11720
     grown = t30
     if:
         t31 = load self
@@ -21195,17 +21415,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -21653,7 +21893,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9926 HeapChunk[]
+    declare match.9946 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -21674,9 +21914,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9926 = t29
+        match.9946 = t29
     end
-    t30 = load match.9926
+    t30 = load match.9946
     grown = t30
     if:
         t31 = load self
@@ -21973,7 +22213,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11676 String[]
+    declare match.11696 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -21994,9 +22234,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11676 = t29
+        match.11696 = t29
     end
-    t30 = load match.11676
+    t30 = load match.11696
     grown = t30
     if:
         t31 = load self
@@ -23047,17 +23287,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -23505,7 +23765,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9926 HeapChunk[]
+    declare match.9946 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -23526,9 +23786,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9926 = t29
+        match.9946 = t29
     end
-    t30 = load match.9926
+    t30 = load match.9946
     grown = t30
     if:
         t31 = load self
@@ -23825,7 +24085,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11676 String[]
+    declare match.11696 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -23846,9 +24106,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11676 = t29
+        match.11696 = t29
     end
-    t30 = load match.11676
+    t30 = load match.11696
     grown = t30
     if:
         t31 = load self
@@ -24898,17 +25158,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -25388,7 +25668,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9957 HeapChunk[]
+    declare match.9977 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -25409,9 +25689,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9957 = t29
+        match.9977 = t29
     end
-    t30 = load match.9957
+    t30 = load match.9977
     grown = t30
     if:
         t31 = load self
@@ -25708,7 +25988,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11707 String[]
+    declare match.11727 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -25729,9 +26009,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11707 = t29
+        match.11727 = t29
     end
-    t30 = load match.11707
+    t30 = load match.11727
     grown = t30
     if:
         t31 = load self
@@ -26781,17 +27061,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -27316,7 +27616,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10002 HeapChunk[]
+    declare match.10022 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -27337,9 +27637,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10002 = t29
+        match.10022 = t29
     end
-    t30 = load match.10002
+    t30 = load match.10022
     grown = t30
     if:
         t31 = load self
@@ -27636,7 +27936,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11752 String[]
+    declare match.11772 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -27657,9 +27957,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11752 = t29
+        match.11772 = t29
     end
-    t30 = load match.11752
+    t30 = load match.11772
     grown = t30
     if:
         t31 = load self
@@ -28709,17 +29009,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -29212,7 +29532,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9970 HeapChunk[]
+    declare match.9990 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -29233,9 +29553,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9970 = t29
+        match.9990 = t29
     end
-    t30 = load match.9970
+    t30 = load match.9990
     grown = t30
     if:
         t31 = load self
@@ -29532,7 +29852,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11720 String[]
+    declare match.11740 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -29553,9 +29873,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11720 = t29
+        match.11740 = t29
     end
-    t30 = load match.11720
+    t30 = load match.11740
     grown = t30
     if:
         t31 = load self
@@ -30605,17 +30925,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -31088,7 +31428,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9950 HeapChunk[]
+    declare match.9970 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -31109,9 +31449,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9950 = t29
+        match.9970 = t29
     end
-    t30 = load match.9950
+    t30 = load match.9970
     grown = t30
     if:
         t31 = load self
@@ -31408,7 +31748,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11700 String[]
+    declare match.11720 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -31429,9 +31769,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11700 = t29
+        match.11720 = t29
     end
-    t30 = load match.11700
+    t30 = load match.11720
     grown = t30
     if:
         t31 = load self
@@ -32481,17 +32821,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -33008,7 +33368,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9994 HeapChunk[]
+    declare match.10014 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -33029,9 +33389,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9994 = t29
+        match.10014 = t29
     end
-    t30 = load match.9994
+    t30 = load match.10014
     grown = t30
     if:
         t31 = load self
@@ -33328,7 +33688,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11744 String[]
+    declare match.11764 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -33349,9 +33709,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11744 = t29
+        match.11764 = t29
     end
-    t30 = load match.11744
+    t30 = load match.11764
     grown = t30
     if:
         t31 = load self
@@ -34401,17 +34761,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -34927,7 +35307,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9993 HeapChunk[]
+    declare match.10013 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -34948,9 +35328,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9993 = t29
+        match.10013 = t29
     end
-    t30 = load match.9993
+    t30 = load match.10013
     grown = t30
     if:
         t31 = load self
@@ -35247,7 +35627,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11743 String[]
+    declare match.11763 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -35268,9 +35648,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11743 = t29
+        match.11763 = t29
     end
-    t30 = load match.11743
+    t30 = load match.11763
     grown = t30
     if:
         t31 = load self
@@ -36320,17 +36700,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -36808,7 +37208,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9955 HeapChunk[]
+    declare match.9975 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -36829,9 +37229,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9955 = t29
+        match.9975 = t29
     end
-    t30 = load match.9955
+    t30 = load match.9975
     grown = t30
     if:
         t31 = load self
@@ -37128,7 +37528,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11705 String[]
+    declare match.11725 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -37149,9 +37549,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11705 = t29
+        match.11725 = t29
     end
-    t30 = load match.11705
+    t30 = load match.11725
     grown = t30
     if:
         t31 = load self
@@ -38201,17 +38601,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -38705,7 +39125,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9971 HeapChunk[]
+    declare match.9991 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -38726,9 +39146,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9971 = t29
+        match.9991 = t29
     end
-    t30 = load match.9971
+    t30 = load match.9991
     grown = t30
     if:
         t31 = load self
@@ -39025,7 +39445,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11721 String[]
+    declare match.11741 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -39046,9 +39466,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11721 = t29
+        match.11741 = t29
     end
-    t30 = load match.11721
+    t30 = load match.11741
     grown = t30
     if:
         t31 = load self
@@ -40098,17 +40518,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -40581,7 +41021,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9950 HeapChunk[]
+    declare match.9970 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -40602,9 +41042,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9950 = t29
+        match.9970 = t29
     end
-    t30 = load match.9950
+    t30 = load match.9970
     grown = t30
     if:
         t31 = load self
@@ -40901,7 +41341,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11700 String[]
+    declare match.11720 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -40922,9 +41362,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11700 = t29
+        match.11720 = t29
     end
-    t30 = load match.11700
+    t30 = load match.11720
     grown = t30
     if:
         t31 = load self
@@ -41974,17 +42414,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -42449,7 +42909,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9942 HeapChunk[]
+    declare match.9962 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -42470,9 +42930,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9942 = t29
+        match.9962 = t29
     end
-    t30 = load match.9942
+    t30 = load match.9962
     grown = t30
     if:
         t31 = load self
@@ -42769,7 +43229,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11692 String[]
+    declare match.11712 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -42790,9 +43250,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11692 = t29
+        match.11712 = t29
     end
-    t30 = load match.11692
+    t30 = load match.11712
     grown = t30
     if:
         t31 = load self
@@ -43842,17 +44302,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -44335,7 +44815,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9960 HeapChunk[]
+    declare match.9980 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -44356,9 +44836,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9960 = t29
+        match.9980 = t29
     end
-    t30 = load match.9960
+    t30 = load match.9980
     grown = t30
     if:
         t31 = load self
@@ -44655,7 +45135,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11710 String[]
+    declare match.11730 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -44676,9 +45156,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11710 = t29
+        match.11730 = t29
     end
-    t30 = load match.11710
+    t30 = load match.11730
     grown = t30
     if:
         t31 = load self
@@ -45728,17 +46208,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -46220,7 +46720,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9959 HeapChunk[]
+    declare match.9979 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -46241,9 +46741,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9959 = t29
+        match.9979 = t29
     end
-    t30 = load match.9959
+    t30 = load match.9979
     grown = t30
     if:
         t31 = load self
@@ -46540,7 +47040,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11709 String[]
+    declare match.11729 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -46561,9 +47061,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11709 = t29
+        match.11729 = t29
     end
-    t30 = load match.11709
+    t30 = load match.11729
     grown = t30
     if:
         t31 = load self
@@ -47613,17 +48113,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -48131,7 +48651,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9985 HeapChunk[]
+    declare match.10005 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -48152,9 +48672,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9985 = t29
+        match.10005 = t29
     end
-    t30 = load match.9985
+    t30 = load match.10005
     grown = t30
     if:
         t31 = load self
@@ -48451,7 +48971,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11735 String[]
+    declare match.11755 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -48472,9 +48992,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11735 = t29
+        match.11755 = t29
     end
-    t30 = load match.11735
+    t30 = load match.11755
     grown = t30
     if:
         t31 = load self
@@ -49524,17 +50044,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -49983,7 +50523,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9926 HeapChunk[]
+    declare match.9946 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -50004,9 +50544,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9926 = t29
+        match.9946 = t29
     end
-    t30 = load match.9926
+    t30 = load match.9946
     grown = t30
     if:
         t31 = load self
@@ -50303,7 +50843,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11676 String[]
+    declare match.11696 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -50324,9 +50864,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11676 = t29
+        match.11696 = t29
     end
-    t30 = load match.11676
+    t30 = load match.11696
     grown = t30
     if:
         t31 = load self
@@ -51375,17 +51915,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -51821,7 +52381,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9919 HeapChunk[]
+    declare match.9939 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -51842,9 +52402,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9919 = t29
+        match.9939 = t29
     end
-    t30 = load match.9919
+    t30 = load match.9939
     grown = t30
     if:
         t31 = load self
@@ -52141,7 +52701,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11669 String[]
+    declare match.11689 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -52162,9 +52722,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11669 = t29
+        match.11689 = t29
     end
-    t30 = load match.11669
+    t30 = load match.11689
     grown = t30
     if:
         t31 = load self
@@ -53219,17 +53779,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -53670,7 +54250,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9924 HeapChunk[]
+    declare match.9944 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -53691,9 +54271,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9924 = t29
+        match.9944 = t29
     end
-    t30 = load match.9924
+    t30 = load match.9944
     grown = t30
     if:
         t31 = load self
@@ -53990,7 +54570,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11674 String[]
+    declare match.11694 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -54011,9 +54591,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11674 = t29
+        match.11694 = t29
     end
-    t30 = load match.11674
+    t30 = load match.11694
     grown = t30
     if:
         t31 = load self
@@ -55063,17 +55643,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -55571,7 +56171,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9983 HeapChunk[]
+    declare match.10003 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -55592,9 +56192,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9983 = t29
+        match.10003 = t29
     end
-    t30 = load match.9983
+    t30 = load match.10003
     grown = t30
     if:
         t31 = load self
@@ -55891,7 +56491,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11733 String[]
+    declare match.11753 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -55912,9 +56512,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11733 = t29
+        match.11753 = t29
     end
-    t30 = load match.11733
+    t30 = load match.11753
     grown = t30
     if:
         t31 = load self
@@ -56964,17 +57564,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -57428,7 +58048,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9931 HeapChunk[]
+    declare match.9951 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -57449,9 +58069,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9931 = t29
+        match.9951 = t29
     end
-    t30 = load match.9931
+    t30 = load match.9951
     grown = t30
     if:
         t31 = load self
@@ -57748,7 +58368,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11681 String[]
+    declare match.11701 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -57769,9 +58389,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11681 = t29
+        match.11701 = t29
     end
-    t30 = load match.11681
+    t30 = load match.11701
     grown = t30
     if:
         t31 = load self
@@ -58821,17 +59441,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -59305,7 +59945,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9951 HeapChunk[]
+    declare match.9971 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -59326,9 +59966,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9951 = t29
+        match.9971 = t29
     end
-    t30 = load match.9951
+    t30 = load match.9971
     grown = t30
     if:
         t31 = load self
@@ -59625,7 +60265,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11701 String[]
+    declare match.11721 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -59646,9 +60286,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11701 = t29
+        match.11721 = t29
     end
-    t30 = load match.11701
+    t30 = load match.11721
     grown = t30
     if:
         t31 = load self
@@ -60698,17 +61338,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -61166,7 +61826,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9935 HeapChunk[]
+    declare match.9955 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -61187,9 +61847,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9935 = t29
+        match.9955 = t29
     end
-    t30 = load match.9935
+    t30 = load match.9955
     grown = t30
     if:
         t31 = load self
@@ -61486,7 +62146,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11685 String[]
+    declare match.11705 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -61507,9 +62167,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11685 = t29
+        match.11705 = t29
     end
-    t30 = load match.11685
+    t30 = load match.11705
     grown = t30
     if:
         t31 = load self
@@ -62559,17 +63219,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -63027,7 +63707,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9935 HeapChunk[]
+    declare match.9955 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -63048,9 +63728,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9935 = t29
+        match.9955 = t29
     end
-    t30 = load match.9935
+    t30 = load match.9955
     grown = t30
     if:
         t31 = load self
@@ -63347,7 +64027,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11685 String[]
+    declare match.11705 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -63368,9 +64048,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11685 = t29
+        match.11705 = t29
     end
-    t30 = load match.11685
+    t30 = load match.11705
     grown = t30
     if:
         t31 = load self
@@ -64440,17 +65120,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -64928,7 +65628,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9939 HeapChunk[]
+    declare match.9959 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -64949,9 +65649,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9939 = t29
+        match.9959 = t29
     end
-    t30 = load match.9939
+    t30 = load match.9959
     grown = t30
     if:
         t31 = load self
@@ -65248,7 +65948,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11689 String[]
+    declare match.11709 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -65269,9 +65969,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11689 = t29
+        match.11709 = t29
     end
-    t30 = load match.11689
+    t30 = load match.11709
     grown = t30
     if:
         t31 = load self
@@ -66321,17 +67021,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -66814,7 +67534,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9960 HeapChunk[]
+    declare match.9980 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -66835,9 +67555,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9960 = t29
+        match.9980 = t29
     end
-    t30 = load match.9960
+    t30 = load match.9980
     grown = t30
     if:
         t31 = load self
@@ -67134,7 +67854,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11710 String[]
+    declare match.11730 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -67155,9 +67875,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11710 = t29
+        match.11730 = t29
     end
-    t30 = load match.11710
+    t30 = load match.11730
     grown = t30
     if:
         t31 = load self
@@ -68207,17 +68927,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -68661,7 +69401,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9928 HeapChunk[]
+    declare match.9948 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -68682,9 +69422,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9928 = t29
+        match.9948 = t29
     end
-    t30 = load match.9928
+    t30 = load match.9948
     grown = t30
     if:
         t31 = load self
@@ -68981,7 +69721,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11678 String[]
+    declare match.11698 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -69002,9 +69742,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11678 = t29
+        match.11698 = t29
     end
-    t30 = load match.11678
+    t30 = load match.11698
     grown = t30
     if:
         t31 = load self
@@ -70054,17 +70794,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -70560,7 +71320,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9979 HeapChunk[]
+    declare match.9999 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -70581,9 +71341,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9979 = t29
+        match.9999 = t29
     end
-    t30 = load match.9979
+    t30 = load match.9999
     grown = t30
     if:
         t31 = load self
@@ -70880,7 +71640,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11729 String[]
+    declare match.11749 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -70901,9 +71661,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11729 = t29
+        match.11749 = t29
     end
-    t30 = load match.11729
+    t30 = load match.11749
     grown = t30
     if:
         t31 = load self
@@ -71953,17 +72713,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -72445,7 +73225,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9965 HeapChunk[]
+    declare match.9985 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -72466,9 +73246,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9965 = t29
+        match.9985 = t29
     end
-    t30 = load match.9965
+    t30 = load match.9985
     grown = t30
     if:
         t31 = load self
@@ -72765,7 +73545,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11715 String[]
+    declare match.11735 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -72786,9 +73566,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11715 = t29
+        match.11735 = t29
     end
-    t30 = load match.11715
+    t30 = load match.11735
     grown = t30
     if:
         t31 = load self
@@ -73848,17 +74628,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -74322,7 +75122,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9941 HeapChunk[]
+    declare match.9961 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -74343,9 +75143,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9941 = t29
+        match.9961 = t29
     end
-    t30 = load match.9941
+    t30 = load match.9961
     grown = t30
     if:
         t31 = load self
@@ -74642,7 +75442,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11691 String[]
+    declare match.11711 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -74663,9 +75463,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11691 = t29
+        match.11711 = t29
     end
-    t30 = load match.11691
+    t30 = load match.11711
     grown = t30
     if:
         t31 = load self
@@ -75716,17 +76516,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -76276,7 +77096,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9948 HeapChunk[]
+    declare match.9968 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -76297,9 +77117,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9948 = t29
+        match.9968 = t29
     end
-    t30 = load match.9948
+    t30 = load match.9968
     grown = t30
     if:
         t31 = load self
@@ -76596,7 +77416,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11698 String[]
+    declare match.11718 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -76617,9 +77437,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11698 = t29
+        match.11718 = t29
     end
-    t30 = load match.11698
+    t30 = load match.11718
     grown = t30
     if:
         t31 = load self
@@ -77679,17 +78499,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -78309,7 +79149,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9942 HeapChunk[]
+    declare match.9962 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -78330,9 +79170,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9942 = t29
+        match.9962 = t29
     end
-    t30 = load match.9942
+    t30 = load match.9962
     grown = t30
     if:
         t31 = load self
@@ -78638,7 +79478,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11692 String[]
+    declare match.11712 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -78659,9 +79499,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11692 = t29
+        match.11712 = t29
     end
-    t30 = load match.11692
+    t30 = load match.11712
     grown = t30
     if:
         t31 = load self
@@ -79711,17 +80551,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -80169,7 +81029,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9925 HeapChunk[]
+    declare match.9945 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -80190,9 +81050,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9925 = t29
+        match.9945 = t29
     end
-    t30 = load match.9925
+    t30 = load match.9945
     grown = t30
     if:
         t31 = load self
@@ -80489,7 +81349,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11675 String[]
+    declare match.11695 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -80510,9 +81370,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11675 = t29
+        match.11695 = t29
     end
-    t30 = load match.11675
+    t30 = load match.11695
     grown = t30
     if:
         t31 = load self
@@ -81561,17 +82421,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -82007,7 +82887,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9919 HeapChunk[]
+    declare match.9939 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -82028,9 +82908,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9919 = t29
+        match.9939 = t29
     end
-    t30 = load match.9919
+    t30 = load match.9939
     grown = t30
     if:
         t31 = load self
@@ -82327,7 +83207,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11669 String[]
+    declare match.11689 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -82348,9 +83228,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11669 = t29
+        match.11689 = t29
     end
-    t30 = load match.11669
+    t30 = load match.11689
     grown = t30
     if:
         t31 = load self
@@ -83399,17 +84279,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -83849,7 +84749,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9923 HeapChunk[]
+    declare match.9943 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -83870,9 +84770,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9923 = t29
+        match.9943 = t29
     end
-    t30 = load match.9923
+    t30 = load match.9943
     grown = t30
     if:
         t31 = load self
@@ -84169,7 +85069,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11673 String[]
+    declare match.11693 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -84190,9 +85090,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11673 = t29
+        match.11693 = t29
     end
-    t30 = load match.11673
+    t30 = load match.11693
     grown = t30
     if:
         t31 = load self
@@ -85258,17 +86158,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -85859,7 +86779,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10016 HeapChunk[]
+    declare match.10036 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -85880,9 +86800,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10016 = t29
+        match.10036 = t29
     end
-    t30 = load match.10016
+    t30 = load match.10036
     grown = t30
     if:
         t31 = load self
@@ -86179,7 +87099,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11766 String[]
+    declare match.11786 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -86200,9 +87120,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11766 = t29
+        match.11786 = t29
     end
-    t30 = load match.11766
+    t30 = load match.11786
     grown = t30
     if:
         t31 = load self
@@ -86461,7 +87381,7 @@ fn Array<Any>.reserve(self &Array<Any>, capacity i32) void:
     then t18:
     end
     declare grown Any[]
-    declare match.16471 Any[]
+    declare match.16491 Any[]
     t19 = load capacity
     t20 = call Raw<Any>.alloc(t19)
     declare alloc.value Mem<Any>
@@ -86482,9 +87402,9 @@ fn Array<Any>.reserve(self &Array<Any>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.16471 = t29
+        match.16491 = t29
     end
-    t30 = load match.16471
+    t30 = load match.16491
     grown = t30
     if:
         t31 = load self
@@ -87678,17 +88598,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -88209,7 +89149,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9922 HeapChunk[]
+    declare match.9942 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -88230,9 +89170,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9922 = t29
+        match.9942 = t29
     end
-    t30 = load match.9922
+    t30 = load match.9942
     grown = t30
     if:
         t31 = load self
@@ -88538,7 +89478,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11672 String[]
+    declare match.11692 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -88559,9 +89499,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11672 = t29
+        match.11692 = t29
     end
-    t30 = load match.11672
+    t30 = load match.11692
     grown = t30
     if:
         t31 = load self
@@ -89615,17 +90555,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -90144,7 +91104,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9921 HeapChunk[]
+    declare match.9941 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -90165,9 +91125,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9921 = t29
+        match.9941 = t29
     end
-    t30 = load match.9921
+    t30 = load match.9941
     grown = t30
     if:
         t31 = load self
@@ -90473,7 +91433,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11671 String[]
+    declare match.11691 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -90494,9 +91454,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11671 = t29
+        match.11691 = t29
     end
-    t30 = load match.11671
+    t30 = load match.11691
     grown = t30
     if:
         t31 = load self
@@ -91550,17 +92510,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -92079,7 +93059,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.9921 HeapChunk[]
+    declare match.9941 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -92100,9 +93080,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.9921 = t29
+        match.9941 = t29
     end
-    t30 = load match.9921
+    t30 = load match.9941
     grown = t30
     if:
         t31 = load self
@@ -92408,7 +93388,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11671 String[]
+    declare match.11691 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -92429,9 +93409,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11671 = t29
+        match.11691 = t29
     end
-    t30 = load match.11671
+    t30 = load match.11691
     grown = t30
     if:
         t31 = load self

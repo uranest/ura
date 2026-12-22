@@ -721,10 +721,10 @@ at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:8:40
   |                                        ^^^
 help: add it: spec String: new()
 error: 'String' has no case 'new'
-at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:23:43
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:23:47
    |
-23 |                      case none(): String::new("")
-   |                                           ^^^
+23 |                      case none():     String::new("")
+   |                                               ^^^
 help: add it: spec String: new()
 error: 'String' has no case 'new'
 at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:29:38
@@ -762,10 +762,10 @@ at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:8:40
   |                                        ^^^
 help: declare it first, like: enum String: new
 error: enum 'String' has no variant 'new'
-at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:23:43
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:23:47
    |
-23 |                      case none(): String::new("")
-   |                                           ^^^
+23 |                      case none():     String::new("")
+   |                                               ^^^
 help: declare it first, like: enum String: new
 error: enum 'String' has no variant 'new'
 at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:29:38

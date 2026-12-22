@@ -76,7 +76,8 @@ fn codegenNodeIf(at &Node, kind Type):
         return
     result Maybe<&Ucg> = Maybe<&Ucg>::none()
     if at.token.isValue():
-        name String = $"if.{self.insts.size}"
+        //     if as a value     if.N     N is dump list size
+        name String = $"if.{self.code.size}"
         result = Maybe<&Ucg>::some(self.ucgInst(Type::VAR, name, self.codegenTypeOf(at.value_type), Maybe<&Ucg>::none()))
     head &Ucg = self.ucgBloc(Type::IF, Maybe<&Ucg>::none())
     then Maybe<&Ucg> = Maybe<&Ucg>::none()

@@ -16,8 +16,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Range(start i32, stop i32, step i32)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.S_IRUSR i32
 global cstd.S_IWUSR i32
@@ -521,7 +521,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -542,9 +542,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -613,17 +613,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -1084,54 +1104,6 @@ fn operator.clean(gate &Mutex) void:
     call Mutex.close(t1)
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -1564,6 +1536,54 @@ fn Query.createSql(self &Query) String:
     t17 = load sql
     return t17
 end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
+end
 fn main() i32:
     cstd.S_IRUSR = 256 i32
     cstd.S_IWUSR = 128 i32
@@ -1781,7 +1801,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.16786 HeapChunk[]
+    declare match.17166 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -1802,9 +1822,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.16786 = t29
+        match.17166 = t29
     end
-    t30 = load match.16786
+    t30 = load match.17166
     grown = t30
     if:
         t31 = load self
@@ -2101,7 +2121,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.18536 String[]
+    declare match.18916 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -2122,9 +2142,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.18536 = t29
+        match.18916 = t29
     end
-    t30 = load match.18536
+    t30 = load match.18916
     grown = t30
     if:
         t31 = load self
@@ -2299,7 +2319,7 @@ fn operator.clean(list &Array<String>) void:
     end
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -2334,7 +2354,7 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -2343,10 +2363,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -2668,8 +2688,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Range(start i32, stop i32, step i32)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.S_IRUSR i32
 global cstd.S_IWUSR i32
@@ -3173,7 +3193,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -3194,9 +3214,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -3265,17 +3285,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -3736,54 +3776,6 @@ fn operator.clean(gate &Mutex) void:
     call Mutex.close(t1)
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -4215,6 +4207,54 @@ fn Query.createSql(self &Query) String:
     call String.join(t15, t16)
     t17 = load sql
     return t17
+end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
 end
 fn main() i32:
     cstd.S_IRUSR = 256 i32
@@ -4652,7 +4692,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17005 HeapChunk[]
+    declare match.17385 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -4673,9 +4713,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17005 = t29
+        match.17385 = t29
     end
-    t30 = load match.17005
+    t30 = load match.17385
     grown = t30
     if:
         t31 = load self
@@ -4972,7 +5012,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.18755 String[]
+    declare match.19135 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -4993,9 +5033,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.18755 = t29
+        match.19135 = t29
     end
-    t30 = load match.18755
+    t30 = load match.19135
     grown = t30
     if:
         t31 = load self
@@ -5170,7 +5210,7 @@ fn operator.clean(list &Array<String>) void:
     end
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -5205,7 +5245,7 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -5214,10 +5254,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -5539,8 +5579,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Range(start i32, stop i32, step i32)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.S_IRUSR i32
 global cstd.S_IWUSR i32
@@ -6044,7 +6084,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -6065,9 +6105,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -6136,17 +6176,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -6607,54 +6667,6 @@ fn operator.clean(gate &Mutex) void:
     call Mutex.close(t1)
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -7087,6 +7099,54 @@ fn Query.createSql(self &Query) String:
     t17 = load sql
     return t17
 end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
+end
 fn main() i32:
     cstd.S_IRUSR = 256 i32
     cstd.S_IWUSR = 128 i32
@@ -7272,7 +7332,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.16754 HeapChunk[]
+    declare match.17134 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -7293,9 +7353,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.16754 = t29
+        match.17134 = t29
     end
-    t30 = load match.16754
+    t30 = load match.17134
     grown = t30
     if:
         t31 = load self
@@ -7592,7 +7652,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.18504 String[]
+    declare match.18884 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -7613,9 +7673,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.18504 = t29
+        match.18884 = t29
     end
-    t30 = load match.18504
+    t30 = load match.18884
     grown = t30
     if:
         t31 = load self
@@ -7790,7 +7850,7 @@ fn operator.clean(list &Array<String>) void:
     end
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -7825,7 +7885,7 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -7834,10 +7894,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -8159,8 +8219,8 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Range(start i32, stop i32, step i32)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.S_IRUSR i32
 global cstd.S_IWUSR i32
@@ -8664,7 +8724,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -8685,9 +8745,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -8756,17 +8816,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -9211,54 +9291,6 @@ fn operator.clean(gate &Mutex) void:
     call Mutex.close(t1)
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -9691,6 +9723,54 @@ fn Query.createSql(self &Query) String:
     t17 = load sql
     return t17
 end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
+end
 fn main() i32:
     cstd.S_IRUSR = 256 i32
     cstd.S_IWUSR = 128 i32
@@ -9876,7 +9956,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.16754 HeapChunk[]
+    declare match.17134 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -9897,9 +9977,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.16754 = t29
+        match.17134 = t29
     end
-    t30 = load match.16754
+    t30 = load match.17134
     grown = t30
     if:
         t31 = load self
@@ -10196,7 +10276,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.18504 String[]
+    declare match.18884 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -10217,9 +10297,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.18504 = t29
+        match.18884 = t29
     end
-    t30 = load match.18504
+    t30 = load match.18884
     grown = t30
     if:
         t31 = load self
@@ -10394,7 +10474,7 @@ fn operator.clean(list &Array<String>) void:
     end
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -10429,7 +10509,7 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -10438,10 +10518,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -10772,16 +10852,20 @@ struct Promise<Sqlite>.pending()
 struct Promise<Sqlite>.ok(value Sqlite)
 struct Promise<Sqlite>.fail(text String)
 spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
-struct Promise<Rows>.pending()
+struct Promise<Sqlite::Rows>.pending()
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Sqlite::Rows>.ok(value Array<Strings>)
+struct Promise<Sqlite::Rows>.fail(text String)
+spec Promise<Sqlite::Rows>(Promise<Sqlite::Rows>.pending, Promise<Sqlite::Rows>.ok, Promise<Sqlite::Rows>.fail)
+struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
+struct Promise<Rows>.pending()
 struct Promise<Rows>.ok(value Array<Strings>)
 struct Promise<Rows>.fail(text String)
 spec Promise<Rows>(Promise<Rows>.pending, Promise<Rows>.ok, Promise<Rows>.fail)
-struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
 struct Postgres(handle i8[], changed i32)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, postgres Postgres, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.SC_NPROCESSORS_ONLN i32
@@ -11304,7 +11388,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -11325,9 +11409,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -11396,17 +11480,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -12953,7 +13057,7 @@ fn Sqlite.bindArgs(self &Sqlite, stmt i8[], args &Array<String>) Status:
     t44 = load attr
     return t44
 end
-fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
+fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Sqlite::Rows>:
     declare rows Array<Strings>
     while:
     then 1 u1:
@@ -12980,11 +13084,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
             t9 = load rowOk
             t10 = not t9
         then t10:
-            declare attr Promise<Rows>
+            declare attr Promise<Sqlite::Rows>
             t11 = attr attr, 0 i32
             t11 = 2 i32
             t12 = attr attr, 1 i32
-            t13 = cast t12 to &Promise<Rows>.fail
+            t13 = cast t12 to &Promise<Sqlite::Rows>.fail
             t14 = load self
             t15 = ref t14
             t16 = array "sqlite step "
@@ -13071,11 +13175,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
         t62 = ref row
         call operator.clean(t62)
     end
-    declare attr Promise<Rows>
+    declare attr Promise<Sqlite::Rows>
     t63 = attr attr, 0 i32
     t63 = 1 i32
     t64 = attr attr, 1 i32
-    t65 = cast t64 to &Promise<Rows>.ok
+    t65 = cast t64 to &Promise<Sqlite::Rows>.ok
     t66 = ref rows
     declare copy Array<Strings>
     t67 = ref copy
@@ -13242,7 +13346,33 @@ fn Sqlite.exec(self &Sqlite, sql String) Status:
     call operator.clean(t88)
     return t86
 end
-fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
+fn Sqlite.dropQuery(self &Sqlite, stmt i8[], why String) Promise<Sqlite::Rows>:
+    t0 = load self
+    t1 = ref t0
+    t2 = load stmt
+    call Sqlite.doneStmt(t1, t2)
+    t3 = load self
+    t4 = ref t3
+    call Sqlite.release(t4)
+    declare attr Promise<Sqlite::Rows>
+    t5 = attr attr, 0 i32
+    t5 = 2 i32
+    t6 = attr attr, 1 i32
+    t7 = cast t6 to &Promise<Sqlite::Rows>.fail
+    t8 = ref why
+    declare copy String
+    t9 = ref copy
+    call operator=(t9, t8)
+    t10 = load copy
+    t11 = attr t7, 0 i32
+    t11 = t10
+    t12 = load attr
+    t13 = ref why
+    t14 = cast t13 to &Array<char>
+    call operator.clean(t14)
+    return t12
+end
+fn Sqlite.query(self &Sqlite, sql String) Promise<Sqlite::Rows>:
     declare empty Array<String>
     t0 = load self
     t1 = ref t0
@@ -13264,7 +13394,7 @@ fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
     call operator.clean(t11)
     return t8
 end
-fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare empty u1
     t0 = load self
     t1 = attr t0, 0 i32
@@ -13275,11 +13405,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     if:
         t5 = load empty
     then t5:
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t6 = attr attr, 0 i32
         t6 = 2 i32
         t7 = attr attr, 1 i32
-        t8 = cast t7 to &Promise<Rows>.fail
+        t8 = cast t7 to &Promise<Sqlite::Rows>.fail
         t9 = array "sqlite: closed\n"
         declare copy String
         t10 = ref copy
@@ -13331,11 +13461,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t38 = load self
         t39 = ref t38
         call Sqlite.release(t39)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t40 = attr attr, 0 i32
         t40 = 2 i32
         t41 = attr attr, 1 i32
-        t42 = cast t41 to &Promise<Rows>.fail
+        t42 = cast t41 to &Promise<Sqlite::Rows>.fail
         t43 = ref why
         declare copy String
         t44 = ref copy
@@ -13378,11 +13508,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t67 = load self
         t68 = ref t67
         call Sqlite.release(t68)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t69 = attr attr, 0 i32
         t69 = 2 i32
         t70 = attr attr, 1 i32
-        t71 = cast t70 to &Promise<Rows>.fail
+        t71 = cast t70 to &Promise<Sqlite::Rows>.fail
         t72 = load e
         t73 = ref t72
         declare copy String
@@ -13420,11 +13550,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t93 = load self
         t94 = ref t93
         call Sqlite.release(t94)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t95 = attr attr, 0 i32
         t95 = 2 i32
         t96 = attr attr, 1 i32
-        t97 = cast t96 to &Promise<Rows>.fail
+        t97 = cast t96 to &Promise<Sqlite::Rows>.fail
         t98 = array "sqlite bind pending\n"
         declare copy String
         t99 = ref copy
@@ -13465,7 +13595,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11501 Array<Strings>
+    declare match.11551 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -13475,7 +13605,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     call operator=(t126, t125)
     t127 = load copy
     t128 = call Sqlite.readRows(t123, t124, t127)
-    declare readRows.value Promise<Rows>
+    declare readRows.value Promise<Sqlite::Rows>
     readRows.value = t128
     t129 = attr readRows.value, 0 i32
     t130 = load t129
@@ -13483,174 +13613,152 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t131 = eq t130, 2 i32
     then t131:
         t132 = attr readRows.value, 1 i32
-        t133 = cast t132 to &Promise<Rows>.fail
+        t133 = cast t132 to &Promise<Sqlite::Rows>.fail
         declare e &String
         t134 = attr t133, 0 i32
         e = t134
         t135 = load self
         t136 = ref t135
         t137 = load stmt
-        call Sqlite.doneStmt(t136, t137)
-        t138 = load self
+        t138 = load e
         t139 = ref t138
-        call Sqlite.release(t139)
-        declare attr Promise<Rows>
-        t140 = attr attr, 0 i32
-        t140 = 2 i32
-        t141 = attr attr, 1 i32
-        t142 = cast t141 to &Promise<Rows>.fail
-        t143 = load e
-        t144 = ref t143
         declare copy String
-        t145 = ref copy
-        call operator=(t145, t144)
-        t146 = load copy
-        t147 = attr t142, 0 i32
-        t147 = t146
-        t148 = load attr
-        t149 = attr readRows.value, 0 i32
-        t150 = load t149
+        t140 = ref copy
+        call operator=(t140, t139)
+        t141 = load copy
+        t142 = call Sqlite.dropQuery(t136, t137, t141)
+        t143 = attr readRows.value, 0 i32
+        t144 = load t143
         if:
-            t151 = eq t150, 1 i32
-        then t151:
-            t152 = attr readRows.value, 1 i32
-            t153 = cast t152 to &Promise<Rows>.ok
-            t154 = attr t153, 0 i32
-            t155 = ref t154
+            t145 = eq t144, 1 i32
+        then t145:
+            t146 = attr readRows.value, 1 i32
+            t147 = cast t146 to &Promise<Sqlite::Rows>.ok
+            t148 = attr t147, 0 i32
+            t149 = ref t148
+            call operator.clean(t149)
+        elif:
+            t150 = eq t144, 2 i32
+        then t150:
+            t151 = attr readRows.value, 1 i32
+            t152 = cast t151 to &Promise<Sqlite::Rows>.fail
+            t153 = attr t152, 0 i32
+            t154 = ref t153
+            t155 = cast t154 to &Array<char>
             call operator.clean(t155)
-        elif:
-            t156 = eq t150, 2 i32
-        then t156:
-            t157 = attr readRows.value, 1 i32
-            t158 = cast t157 to &Promise<Rows>.fail
-            t159 = attr t158, 0 i32
-            t160 = ref t159
-            t161 = cast t160 to &Array<char>
-            call operator.clean(t161)
         end
-        t162 = ref args
-        call operator.clean(t162)
-        t163 = ref sql
-        t164 = cast t163 to &Array<char>
-        call operator.clean(t164)
-        return t148
+        t156 = ref args
+        call operator.clean(t156)
+        t157 = ref sql
+        t158 = cast t157 to &Array<char>
+        call operator.clean(t158)
+        return t142
     elif:
-        t165 = eq t130, 0 i32
-    then t165:
-        t166 = load self
-        t167 = ref t166
-        t168 = load stmt
-        call Sqlite.doneStmt(t167, t168)
-        t169 = load self
-        t170 = ref t169
-        call Sqlite.release(t170)
-        declare attr Promise<Rows>
-        t171 = attr attr, 0 i32
-        t171 = 2 i32
-        t172 = attr attr, 1 i32
-        t173 = cast t172 to &Promise<Rows>.fail
-        t174 = array "sqlite query pending\n"
+        t159 = eq t130, 0 i32
+    then t159:
+        t160 = load self
+        t161 = ref t160
+        t162 = load stmt
+        t163 = array "sqlite query pending\n"
         declare copy String
-        t175 = ref copy
-        call operator=(t175, t174)
-        t176 = load copy
-        t177 = attr t173, 0 i32
-        t177 = t176
-        t178 = load attr
-        t179 = attr readRows.value, 0 i32
-        t180 = load t179
+        t164 = ref copy
+        call operator=(t164, t163)
+        t165 = load copy
+        t166 = call Sqlite.dropQuery(t161, t162, t165)
+        t167 = attr readRows.value, 0 i32
+        t168 = load t167
         if:
-            t181 = eq t180, 1 i32
-        then t181:
-            t182 = attr readRows.value, 1 i32
-            t183 = cast t182 to &Promise<Rows>.ok
-            t184 = attr t183, 0 i32
-            t185 = ref t184
-            call operator.clean(t185)
+            t169 = eq t168, 1 i32
+        then t169:
+            t170 = attr readRows.value, 1 i32
+            t171 = cast t170 to &Promise<Sqlite::Rows>.ok
+            t172 = attr t171, 0 i32
+            t173 = ref t172
+            call operator.clean(t173)
         elif:
-            t186 = eq t180, 2 i32
-        then t186:
-            t187 = attr readRows.value, 1 i32
-            t188 = cast t187 to &Promise<Rows>.fail
-            t189 = attr t188, 0 i32
-            t190 = ref t189
-            t191 = cast t190 to &Array<char>
-            call operator.clean(t191)
+            t174 = eq t168, 2 i32
+        then t174:
+            t175 = attr readRows.value, 1 i32
+            t176 = cast t175 to &Promise<Sqlite::Rows>.fail
+            t177 = attr t176, 0 i32
+            t178 = ref t177
+            t179 = cast t178 to &Array<char>
+            call operator.clean(t179)
         end
-        t192 = ref args
-        call operator.clean(t192)
-        t193 = ref sql
-        t194 = cast t193 to &Array<char>
-        call operator.clean(t194)
-        return t178
+        t180 = ref args
+        call operator.clean(t180)
+        t181 = ref sql
+        t182 = cast t181 to &Array<char>
+        call operator.clean(t182)
+        return t166
     elif:
-        t195 = eq t130, 1 i32
-    then t195:
-        t196 = attr readRows.value, 1 i32
-        t197 = cast t196 to &Promise<Rows>.ok
+        t183 = eq t130, 1 i32
+    then t183:
+        t184 = attr readRows.value, 1 i32
+        t185 = cast t184 to &Promise<Sqlite::Rows>.ok
         declare got &Array<Strings>
-        t198 = attr t197, 0 i32
-        got = t198
-        t199 = load got
-        t200 = ref t199
+        t186 = attr t185, 0 i32
+        got = t186
+        t187 = load got
+        t188 = ref t187
         declare copy Array<Strings>
-        t201 = ref copy
-        call operator=(t201, t200)
-        t202 = load copy
-        match.11501 = t202
+        t189 = ref copy
+        call operator=(t189, t188)
+        t190 = load copy
+        match.11551 = t190
     end
-    t203 = load match.11501
-    rows = t203
-    t204 = attr readRows.value, 0 i32
-    t205 = load t204
+    t191 = load match.11551
+    rows = t191
+    t192 = attr readRows.value, 0 i32
+    t193 = load t192
     if:
-        t206 = eq t205, 1 i32
-    then t206:
-        t207 = attr readRows.value, 1 i32
-        t208 = cast t207 to &Promise<Rows>.ok
-        t209 = attr t208, 0 i32
-        t210 = ref t209
-        call operator.clean(t210)
+        t194 = eq t193, 1 i32
+    then t194:
+        t195 = attr readRows.value, 1 i32
+        t196 = cast t195 to &Promise<Sqlite::Rows>.ok
+        t197 = attr t196, 0 i32
+        t198 = ref t197
+        call operator.clean(t198)
     elif:
-        t211 = eq t205, 2 i32
-    then t211:
-        t212 = attr readRows.value, 1 i32
-        t213 = cast t212 to &Promise<Rows>.fail
-        t214 = attr t213, 0 i32
-        t215 = ref t214
-        t216 = cast t215 to &Array<char>
-        call operator.clean(t216)
+        t199 = eq t193, 2 i32
+    then t199:
+        t200 = attr readRows.value, 1 i32
+        t201 = cast t200 to &Promise<Sqlite::Rows>.fail
+        t202 = attr t201, 0 i32
+        t203 = ref t202
+        t204 = cast t203 to &Array<char>
+        call operator.clean(t204)
     end
-    t217 = load self
-    t218 = ref t217
-    t219 = load stmt
-    call Sqlite.doneStmt(t218, t219)
-    t220 = load self
-    t221 = ref t220
-    call Sqlite.release(t221)
-    declare attr Promise<Rows>
-    t222 = attr attr, 0 i32
-    t222 = 1 i32
-    t223 = attr attr, 1 i32
-    t224 = cast t223 to &Promise<Rows>.ok
-    t225 = ref rows
+    t205 = load self
+    t206 = ref t205
+    t207 = load stmt
+    call Sqlite.doneStmt(t206, t207)
+    t208 = load self
+    t209 = ref t208
+    call Sqlite.release(t209)
+    declare attr Promise<Sqlite::Rows>
+    t210 = attr attr, 0 i32
+    t210 = 1 i32
+    t211 = attr attr, 1 i32
+    t212 = cast t211 to &Promise<Sqlite::Rows>.ok
+    t213 = ref rows
     declare copy Array<Strings>
-    t226 = ref copy
-    call operator=(t226, t225)
-    t227 = load copy
-    t228 = attr t224, 0 i32
-    t228 = t227
-    t229 = load attr
-    t230 = ref rows
-    call operator.clean(t230)
-    t231 = ref args
-    call operator.clean(t231)
-    t232 = ref sql
-    t233 = cast t232 to &Array<char>
-    call operator.clean(t233)
-    return t229
+    t214 = ref copy
+    call operator=(t214, t213)
+    t215 = load copy
+    t216 = attr t212, 0 i32
+    t216 = t215
+    t217 = load attr
+    t218 = ref rows
+    call operator.clean(t218)
+    t219 = ref args
+    call operator.clean(t219)
+    t220 = ref sql
+    t221 = cast t220 to &Array<char>
+    call operator.clean(t221)
+    return t217
 end
-fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare at i32
     t0 = load self
     t1 = ref t0
@@ -14398,54 +14506,6 @@ fn operator=(left &Postgres, right &Postgres) void:
     t6 = t9
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -14976,7 +15036,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14545 Sqlite
+    declare match.14487 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -15125,9 +15185,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14545 = t121
+        match.14487 = t121
     end
-    t122 = load match.14545
+    t122 = load match.14487
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -15469,6 +15529,72 @@ fn Db.shutdown(self &Db) Status:
     t2 = call Db.close(t1)
     return t2
 end
+fn Db.fromSqlite(self &Db, src Array<Strings>) Array<Strings>:
+    declare out Array<Strings>
+    t0 = attr src, 1 i32
+    t1 = load t0
+    t2 = call Range.new(0 i32, t1)
+    declare new.value Range
+    new.value = t2
+    t3 = ref new.value
+    declare i.index i32
+    i.index = 0 i32
+    declare i i32
+    while:
+        t4 = ref i.index
+        t5 = ref i
+        t6 = call operator.in(t3, t4, t5)
+    then t6:
+        declare row Array<String>
+        t7 = ref src
+        t8 = load i
+        t9 = call operator[](t7, t8)
+        t10 = load t9
+        t11 = attr t9, 1 i32
+        t12 = load t11
+        t13 = call Range.new(0 i32, t12)
+        declare new.value Range
+        new.value = t13
+        t14 = ref new.value
+        declare j.index i32
+        j.index = 0 i32
+        declare j i32
+        while:
+            t15 = ref j.index
+            t16 = ref j
+            t17 = call operator.in(t14, t15, t16)
+        then t17:
+            t18 = ref row
+            t19 = ref src
+            t20 = load i
+            t21 = call operator[](t19, t20)
+            t22 = load t21
+            t23 = ref t21
+            t24 = load j
+            t25 = call operator[](t23, t24)
+            t26 = load t25
+            t27 = ref t25
+            declare copy String
+            t28 = ref copy
+            call operator=(t28, t27)
+            t29 = load copy
+            call Array<String>.push(t18, t29)
+        end
+        t30 = ref out
+        t31 = ref row
+        declare copy Array<String>
+        t32 = ref copy
+        call operator=(t32, t31)
+        t33 = load copy
+        call Array<Strings>.push(t30, t33)
+        t34 = ref row
+        call operator.clean(t34)
+    end
+    t35 = load out
+    t36 = ref src
+    call operator.clean(t36)
+    return t35
+end
 fn Db.exec(self &Db, sql String) Status:
     if:
         t0 = load self
@@ -15573,6 +15699,8 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         call operator.clean(t26)
         return t24
     end
+    declare got Array<Strings>
+    declare match.15382 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -15582,10 +15710,149 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
     call operator=(t31, t30)
     t32 = load copy
     t33 = call Sqlite.query(t29, t32)
-    t34 = ref sql
-    t35 = cast t34 to &Array<char>
-    call operator.clean(t35)
-    return t33
+    declare query.value Promise<Sqlite::Rows>
+    query.value = t33
+    t34 = attr query.value, 0 i32
+    t35 = load t34
+    if:
+        t36 = eq t35, 2 i32
+    then t36:
+        t37 = attr query.value, 1 i32
+        t38 = cast t37 to &Promise<Sqlite::Rows>.fail
+        declare e &String
+        t39 = attr t38, 0 i32
+        e = t39
+        declare attr Promise<Rows>
+        t40 = attr attr, 0 i32
+        t40 = 2 i32
+        t41 = attr attr, 1 i32
+        t42 = cast t41 to &Promise<Rows>.fail
+        t43 = load e
+        t44 = ref t43
+        declare copy String
+        t45 = ref copy
+        call operator=(t45, t44)
+        t46 = load copy
+        t47 = attr t42, 0 i32
+        t47 = t46
+        t48 = load attr
+        t49 = attr query.value, 0 i32
+        t50 = load t49
+        if:
+            t51 = eq t50, 1 i32
+        then t51:
+            t52 = attr query.value, 1 i32
+            t53 = cast t52 to &Promise<Sqlite::Rows>.ok
+            t54 = attr t53, 0 i32
+            t55 = ref t54
+            call operator.clean(t55)
+        elif:
+            t56 = eq t50, 2 i32
+        then t56:
+            t57 = attr query.value, 1 i32
+            t58 = cast t57 to &Promise<Sqlite::Rows>.fail
+            t59 = attr t58, 0 i32
+            t60 = ref t59
+            t61 = cast t60 to &Array<char>
+            call operator.clean(t61)
+        end
+        t62 = ref sql
+        t63 = cast t62 to &Array<char>
+        call operator.clean(t63)
+        return t48
+    elif:
+        t64 = eq t35, 0 i32
+    then t64:
+        declare attr Promise<Rows>
+        t65 = attr attr, 0 i32
+        t65 = 0 i32
+        t66 = attr attr, 1 i32
+        t67 = cast t66 to &Promise<Rows>.pending
+        t68 = load attr
+        t69 = attr query.value, 0 i32
+        t70 = load t69
+        if:
+            t71 = eq t70, 1 i32
+        then t71:
+            t72 = attr query.value, 1 i32
+            t73 = cast t72 to &Promise<Sqlite::Rows>.ok
+            t74 = attr t73, 0 i32
+            t75 = ref t74
+            call operator.clean(t75)
+        elif:
+            t76 = eq t70, 2 i32
+        then t76:
+            t77 = attr query.value, 1 i32
+            t78 = cast t77 to &Promise<Sqlite::Rows>.fail
+            t79 = attr t78, 0 i32
+            t80 = ref t79
+            t81 = cast t80 to &Array<char>
+            call operator.clean(t81)
+        end
+        t82 = ref sql
+        t83 = cast t82 to &Array<char>
+        call operator.clean(t83)
+        return t68
+    elif:
+        t84 = eq t35, 1 i32
+    then t84:
+        t85 = attr query.value, 1 i32
+        t86 = cast t85 to &Promise<Sqlite::Rows>.ok
+        declare rows &Array<Strings>
+        t87 = attr t86, 0 i32
+        rows = t87
+        t88 = load rows
+        t89 = ref t88
+        declare copy Array<Strings>
+        t90 = ref copy
+        call operator=(t90, t89)
+        t91 = load copy
+        match.15382 = t91
+    end
+    t92 = load match.15382
+    got = t92
+    t93 = attr query.value, 0 i32
+    t94 = load t93
+    if:
+        t95 = eq t94, 1 i32
+    then t95:
+        t96 = attr query.value, 1 i32
+        t97 = cast t96 to &Promise<Sqlite::Rows>.ok
+        t98 = attr t97, 0 i32
+        t99 = ref t98
+        call operator.clean(t99)
+    elif:
+        t100 = eq t94, 2 i32
+    then t100:
+        t101 = attr query.value, 1 i32
+        t102 = cast t101 to &Promise<Sqlite::Rows>.fail
+        t103 = attr t102, 0 i32
+        t104 = ref t103
+        t105 = cast t104 to &Array<char>
+        call operator.clean(t105)
+    end
+    declare attr Promise<Rows>
+    t106 = attr attr, 0 i32
+    t106 = 1 i32
+    t107 = attr attr, 1 i32
+    t108 = cast t107 to &Promise<Rows>.ok
+    t109 = load self
+    t110 = ref t109
+    t111 = ref got
+    declare copy Array<Strings>
+    t112 = ref copy
+    call operator=(t112, t111)
+    t113 = load copy
+    t114 = call Db.fromSqlite(t110, t113)
+    t115 = attr t108, 0 i32
+    t115 = t114
+    t116 = load attr
+    t117 = ref got
+    call operator.clean(t117)
+    t118 = ref sql
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    return t116
 end
 fn Db.execute(self &Db, q Query) Promise<Rows>:
     declare sql String
@@ -15915,6 +16182,54 @@ fn Db.execute(self &Db, q Query) Promise<Rows>:
     t217 = cast t216 to &Array<char>
     call operator.clean(t217)
     return t189
+end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
 end
 fn main() i32:
     cstd.SC_NPROCESSORS_ONLN = 84 i32
@@ -16711,7 +17026,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17357 HeapChunk[]
+    declare match.17737 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -16732,9 +17047,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17357 = t29
+        match.17737 = t29
     end
-    t30 = load match.17357
+    t30 = load match.17737
     grown = t30
     if:
         t31 = load self
@@ -17031,7 +17346,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19107 String[]
+    declare match.19487 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -17052,9 +17367,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19107 = t29
+        match.19487 = t29
     end
-    t30 = load match.19107
+    t30 = load match.19487
     grown = t30
     if:
         t31 = load self
@@ -17370,7 +17685,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.23812 Array<String>[]
+    declare match.24192 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -17391,9 +17706,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.23812 = t29
+        match.24192 = t29
     end
-    t30 = load match.23812
+    t30 = load match.24192
     grown = t30
     if:
         t31 = load self
@@ -17712,7 +18027,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.24791 i8[][]
+    declare match.25171 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -17733,9 +18048,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24791 = t29
+        match.25171 = t29
     end
-    t30 = load match.24791
+    t30 = load match.25171
     grown = t30
     if:
         t31 = load self
@@ -18026,7 +18341,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.25595 Sqlite[]
+    declare match.25975 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -18047,9 +18362,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25595 = t29
+        match.25975 = t29
     end
-    t30 = load match.25595
+    t30 = load match.25975
     grown = t30
     if:
         t31 = load self
@@ -18326,7 +18641,7 @@ fn operator.clean(list &Array<Sqlite>) void:
     end
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -18361,7 +18676,7 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -18370,10 +18685,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -18977,16 +19292,20 @@ struct Promise<Sqlite>.pending()
 struct Promise<Sqlite>.ok(value Sqlite)
 struct Promise<Sqlite>.fail(text String)
 spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
-struct Promise<Rows>.pending()
+struct Promise<Sqlite::Rows>.pending()
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Sqlite::Rows>.ok(value Array<Strings>)
+struct Promise<Sqlite::Rows>.fail(text String)
+spec Promise<Sqlite::Rows>(Promise<Sqlite::Rows>.pending, Promise<Sqlite::Rows>.ok, Promise<Sqlite::Rows>.fail)
+struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
+struct Promise<Rows>.pending()
 struct Promise<Rows>.ok(value Array<Strings>)
 struct Promise<Rows>.fail(text String)
 spec Promise<Rows>(Promise<Rows>.pending, Promise<Rows>.ok, Promise<Rows>.fail)
-struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
 struct Postgres(handle i8[], changed i32)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, postgres Postgres, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.SC_NPROCESSORS_ONLN i32
@@ -19509,7 +19828,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -19530,9 +19849,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -19601,17 +19920,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -21158,7 +21497,7 @@ fn Sqlite.bindArgs(self &Sqlite, stmt i8[], args &Array<String>) Status:
     t44 = load attr
     return t44
 end
-fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
+fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Sqlite::Rows>:
     declare rows Array<Strings>
     while:
     then 1 u1:
@@ -21185,11 +21524,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
             t9 = load rowOk
             t10 = not t9
         then t10:
-            declare attr Promise<Rows>
+            declare attr Promise<Sqlite::Rows>
             t11 = attr attr, 0 i32
             t11 = 2 i32
             t12 = attr attr, 1 i32
-            t13 = cast t12 to &Promise<Rows>.fail
+            t13 = cast t12 to &Promise<Sqlite::Rows>.fail
             t14 = load self
             t15 = ref t14
             t16 = array "sqlite step "
@@ -21276,11 +21615,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
         t62 = ref row
         call operator.clean(t62)
     end
-    declare attr Promise<Rows>
+    declare attr Promise<Sqlite::Rows>
     t63 = attr attr, 0 i32
     t63 = 1 i32
     t64 = attr attr, 1 i32
-    t65 = cast t64 to &Promise<Rows>.ok
+    t65 = cast t64 to &Promise<Sqlite::Rows>.ok
     t66 = ref rows
     declare copy Array<Strings>
     t67 = ref copy
@@ -21447,7 +21786,33 @@ fn Sqlite.exec(self &Sqlite, sql String) Status:
     call operator.clean(t88)
     return t86
 end
-fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
+fn Sqlite.dropQuery(self &Sqlite, stmt i8[], why String) Promise<Sqlite::Rows>:
+    t0 = load self
+    t1 = ref t0
+    t2 = load stmt
+    call Sqlite.doneStmt(t1, t2)
+    t3 = load self
+    t4 = ref t3
+    call Sqlite.release(t4)
+    declare attr Promise<Sqlite::Rows>
+    t5 = attr attr, 0 i32
+    t5 = 2 i32
+    t6 = attr attr, 1 i32
+    t7 = cast t6 to &Promise<Sqlite::Rows>.fail
+    t8 = ref why
+    declare copy String
+    t9 = ref copy
+    call operator=(t9, t8)
+    t10 = load copy
+    t11 = attr t7, 0 i32
+    t11 = t10
+    t12 = load attr
+    t13 = ref why
+    t14 = cast t13 to &Array<char>
+    call operator.clean(t14)
+    return t12
+end
+fn Sqlite.query(self &Sqlite, sql String) Promise<Sqlite::Rows>:
     declare empty Array<String>
     t0 = load self
     t1 = ref t0
@@ -21469,7 +21834,7 @@ fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
     call operator.clean(t11)
     return t8
 end
-fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare empty u1
     t0 = load self
     t1 = attr t0, 0 i32
@@ -21480,11 +21845,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     if:
         t5 = load empty
     then t5:
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t6 = attr attr, 0 i32
         t6 = 2 i32
         t7 = attr attr, 1 i32
-        t8 = cast t7 to &Promise<Rows>.fail
+        t8 = cast t7 to &Promise<Sqlite::Rows>.fail
         t9 = array "sqlite: closed\n"
         declare copy String
         t10 = ref copy
@@ -21536,11 +21901,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t38 = load self
         t39 = ref t38
         call Sqlite.release(t39)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t40 = attr attr, 0 i32
         t40 = 2 i32
         t41 = attr attr, 1 i32
-        t42 = cast t41 to &Promise<Rows>.fail
+        t42 = cast t41 to &Promise<Sqlite::Rows>.fail
         t43 = ref why
         declare copy String
         t44 = ref copy
@@ -21583,11 +21948,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t67 = load self
         t68 = ref t67
         call Sqlite.release(t68)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t69 = attr attr, 0 i32
         t69 = 2 i32
         t70 = attr attr, 1 i32
-        t71 = cast t70 to &Promise<Rows>.fail
+        t71 = cast t70 to &Promise<Sqlite::Rows>.fail
         t72 = load e
         t73 = ref t72
         declare copy String
@@ -21625,11 +21990,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t93 = load self
         t94 = ref t93
         call Sqlite.release(t94)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t95 = attr attr, 0 i32
         t95 = 2 i32
         t96 = attr attr, 1 i32
-        t97 = cast t96 to &Promise<Rows>.fail
+        t97 = cast t96 to &Promise<Sqlite::Rows>.fail
         t98 = array "sqlite bind pending\n"
         declare copy String
         t99 = ref copy
@@ -21670,7 +22035,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11501 Array<Strings>
+    declare match.11551 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -21680,7 +22045,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     call operator=(t126, t125)
     t127 = load copy
     t128 = call Sqlite.readRows(t123, t124, t127)
-    declare readRows.value Promise<Rows>
+    declare readRows.value Promise<Sqlite::Rows>
     readRows.value = t128
     t129 = attr readRows.value, 0 i32
     t130 = load t129
@@ -21688,174 +22053,152 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t131 = eq t130, 2 i32
     then t131:
         t132 = attr readRows.value, 1 i32
-        t133 = cast t132 to &Promise<Rows>.fail
+        t133 = cast t132 to &Promise<Sqlite::Rows>.fail
         declare e &String
         t134 = attr t133, 0 i32
         e = t134
         t135 = load self
         t136 = ref t135
         t137 = load stmt
-        call Sqlite.doneStmt(t136, t137)
-        t138 = load self
+        t138 = load e
         t139 = ref t138
-        call Sqlite.release(t139)
-        declare attr Promise<Rows>
-        t140 = attr attr, 0 i32
-        t140 = 2 i32
-        t141 = attr attr, 1 i32
-        t142 = cast t141 to &Promise<Rows>.fail
-        t143 = load e
-        t144 = ref t143
         declare copy String
-        t145 = ref copy
-        call operator=(t145, t144)
-        t146 = load copy
-        t147 = attr t142, 0 i32
-        t147 = t146
-        t148 = load attr
-        t149 = attr readRows.value, 0 i32
-        t150 = load t149
+        t140 = ref copy
+        call operator=(t140, t139)
+        t141 = load copy
+        t142 = call Sqlite.dropQuery(t136, t137, t141)
+        t143 = attr readRows.value, 0 i32
+        t144 = load t143
         if:
-            t151 = eq t150, 1 i32
-        then t151:
-            t152 = attr readRows.value, 1 i32
-            t153 = cast t152 to &Promise<Rows>.ok
-            t154 = attr t153, 0 i32
-            t155 = ref t154
+            t145 = eq t144, 1 i32
+        then t145:
+            t146 = attr readRows.value, 1 i32
+            t147 = cast t146 to &Promise<Sqlite::Rows>.ok
+            t148 = attr t147, 0 i32
+            t149 = ref t148
+            call operator.clean(t149)
+        elif:
+            t150 = eq t144, 2 i32
+        then t150:
+            t151 = attr readRows.value, 1 i32
+            t152 = cast t151 to &Promise<Sqlite::Rows>.fail
+            t153 = attr t152, 0 i32
+            t154 = ref t153
+            t155 = cast t154 to &Array<char>
             call operator.clean(t155)
-        elif:
-            t156 = eq t150, 2 i32
-        then t156:
-            t157 = attr readRows.value, 1 i32
-            t158 = cast t157 to &Promise<Rows>.fail
-            t159 = attr t158, 0 i32
-            t160 = ref t159
-            t161 = cast t160 to &Array<char>
-            call operator.clean(t161)
         end
-        t162 = ref args
-        call operator.clean(t162)
-        t163 = ref sql
-        t164 = cast t163 to &Array<char>
-        call operator.clean(t164)
-        return t148
+        t156 = ref args
+        call operator.clean(t156)
+        t157 = ref sql
+        t158 = cast t157 to &Array<char>
+        call operator.clean(t158)
+        return t142
     elif:
-        t165 = eq t130, 0 i32
-    then t165:
-        t166 = load self
-        t167 = ref t166
-        t168 = load stmt
-        call Sqlite.doneStmt(t167, t168)
-        t169 = load self
-        t170 = ref t169
-        call Sqlite.release(t170)
-        declare attr Promise<Rows>
-        t171 = attr attr, 0 i32
-        t171 = 2 i32
-        t172 = attr attr, 1 i32
-        t173 = cast t172 to &Promise<Rows>.fail
-        t174 = array "sqlite query pending\n"
+        t159 = eq t130, 0 i32
+    then t159:
+        t160 = load self
+        t161 = ref t160
+        t162 = load stmt
+        t163 = array "sqlite query pending\n"
         declare copy String
-        t175 = ref copy
-        call operator=(t175, t174)
-        t176 = load copy
-        t177 = attr t173, 0 i32
-        t177 = t176
-        t178 = load attr
-        t179 = attr readRows.value, 0 i32
-        t180 = load t179
+        t164 = ref copy
+        call operator=(t164, t163)
+        t165 = load copy
+        t166 = call Sqlite.dropQuery(t161, t162, t165)
+        t167 = attr readRows.value, 0 i32
+        t168 = load t167
         if:
-            t181 = eq t180, 1 i32
-        then t181:
-            t182 = attr readRows.value, 1 i32
-            t183 = cast t182 to &Promise<Rows>.ok
-            t184 = attr t183, 0 i32
-            t185 = ref t184
-            call operator.clean(t185)
+            t169 = eq t168, 1 i32
+        then t169:
+            t170 = attr readRows.value, 1 i32
+            t171 = cast t170 to &Promise<Sqlite::Rows>.ok
+            t172 = attr t171, 0 i32
+            t173 = ref t172
+            call operator.clean(t173)
         elif:
-            t186 = eq t180, 2 i32
-        then t186:
-            t187 = attr readRows.value, 1 i32
-            t188 = cast t187 to &Promise<Rows>.fail
-            t189 = attr t188, 0 i32
-            t190 = ref t189
-            t191 = cast t190 to &Array<char>
-            call operator.clean(t191)
+            t174 = eq t168, 2 i32
+        then t174:
+            t175 = attr readRows.value, 1 i32
+            t176 = cast t175 to &Promise<Sqlite::Rows>.fail
+            t177 = attr t176, 0 i32
+            t178 = ref t177
+            t179 = cast t178 to &Array<char>
+            call operator.clean(t179)
         end
-        t192 = ref args
-        call operator.clean(t192)
-        t193 = ref sql
-        t194 = cast t193 to &Array<char>
-        call operator.clean(t194)
-        return t178
+        t180 = ref args
+        call operator.clean(t180)
+        t181 = ref sql
+        t182 = cast t181 to &Array<char>
+        call operator.clean(t182)
+        return t166
     elif:
-        t195 = eq t130, 1 i32
-    then t195:
-        t196 = attr readRows.value, 1 i32
-        t197 = cast t196 to &Promise<Rows>.ok
+        t183 = eq t130, 1 i32
+    then t183:
+        t184 = attr readRows.value, 1 i32
+        t185 = cast t184 to &Promise<Sqlite::Rows>.ok
         declare got &Array<Strings>
-        t198 = attr t197, 0 i32
-        got = t198
-        t199 = load got
-        t200 = ref t199
+        t186 = attr t185, 0 i32
+        got = t186
+        t187 = load got
+        t188 = ref t187
         declare copy Array<Strings>
-        t201 = ref copy
-        call operator=(t201, t200)
-        t202 = load copy
-        match.11501 = t202
+        t189 = ref copy
+        call operator=(t189, t188)
+        t190 = load copy
+        match.11551 = t190
     end
-    t203 = load match.11501
-    rows = t203
-    t204 = attr readRows.value, 0 i32
-    t205 = load t204
+    t191 = load match.11551
+    rows = t191
+    t192 = attr readRows.value, 0 i32
+    t193 = load t192
     if:
-        t206 = eq t205, 1 i32
-    then t206:
-        t207 = attr readRows.value, 1 i32
-        t208 = cast t207 to &Promise<Rows>.ok
-        t209 = attr t208, 0 i32
-        t210 = ref t209
-        call operator.clean(t210)
+        t194 = eq t193, 1 i32
+    then t194:
+        t195 = attr readRows.value, 1 i32
+        t196 = cast t195 to &Promise<Sqlite::Rows>.ok
+        t197 = attr t196, 0 i32
+        t198 = ref t197
+        call operator.clean(t198)
     elif:
-        t211 = eq t205, 2 i32
-    then t211:
-        t212 = attr readRows.value, 1 i32
-        t213 = cast t212 to &Promise<Rows>.fail
-        t214 = attr t213, 0 i32
-        t215 = ref t214
-        t216 = cast t215 to &Array<char>
-        call operator.clean(t216)
+        t199 = eq t193, 2 i32
+    then t199:
+        t200 = attr readRows.value, 1 i32
+        t201 = cast t200 to &Promise<Sqlite::Rows>.fail
+        t202 = attr t201, 0 i32
+        t203 = ref t202
+        t204 = cast t203 to &Array<char>
+        call operator.clean(t204)
     end
-    t217 = load self
-    t218 = ref t217
-    t219 = load stmt
-    call Sqlite.doneStmt(t218, t219)
-    t220 = load self
-    t221 = ref t220
-    call Sqlite.release(t221)
-    declare attr Promise<Rows>
-    t222 = attr attr, 0 i32
-    t222 = 1 i32
-    t223 = attr attr, 1 i32
-    t224 = cast t223 to &Promise<Rows>.ok
-    t225 = ref rows
+    t205 = load self
+    t206 = ref t205
+    t207 = load stmt
+    call Sqlite.doneStmt(t206, t207)
+    t208 = load self
+    t209 = ref t208
+    call Sqlite.release(t209)
+    declare attr Promise<Sqlite::Rows>
+    t210 = attr attr, 0 i32
+    t210 = 1 i32
+    t211 = attr attr, 1 i32
+    t212 = cast t211 to &Promise<Sqlite::Rows>.ok
+    t213 = ref rows
     declare copy Array<Strings>
-    t226 = ref copy
-    call operator=(t226, t225)
-    t227 = load copy
-    t228 = attr t224, 0 i32
-    t228 = t227
-    t229 = load attr
-    t230 = ref rows
-    call operator.clean(t230)
-    t231 = ref args
-    call operator.clean(t231)
-    t232 = ref sql
-    t233 = cast t232 to &Array<char>
-    call operator.clean(t233)
-    return t229
+    t214 = ref copy
+    call operator=(t214, t213)
+    t215 = load copy
+    t216 = attr t212, 0 i32
+    t216 = t215
+    t217 = load attr
+    t218 = ref rows
+    call operator.clean(t218)
+    t219 = ref args
+    call operator.clean(t219)
+    t220 = ref sql
+    t221 = cast t220 to &Array<char>
+    call operator.clean(t221)
+    return t217
 end
-fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare at i32
     t0 = load self
     t1 = ref t0
@@ -22603,54 +22946,6 @@ fn operator=(left &Postgres, right &Postgres) void:
     t6 = t9
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -23181,7 +23476,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14545 Sqlite
+    declare match.14487 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -23330,9 +23625,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14545 = t121
+        match.14487 = t121
     end
-    t122 = load match.14545
+    t122 = load match.14487
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -23674,6 +23969,72 @@ fn Db.shutdown(self &Db) Status:
     t2 = call Db.close(t1)
     return t2
 end
+fn Db.fromSqlite(self &Db, src Array<Strings>) Array<Strings>:
+    declare out Array<Strings>
+    t0 = attr src, 1 i32
+    t1 = load t0
+    t2 = call Range.new(0 i32, t1)
+    declare new.value Range
+    new.value = t2
+    t3 = ref new.value
+    declare i.index i32
+    i.index = 0 i32
+    declare i i32
+    while:
+        t4 = ref i.index
+        t5 = ref i
+        t6 = call operator.in(t3, t4, t5)
+    then t6:
+        declare row Array<String>
+        t7 = ref src
+        t8 = load i
+        t9 = call operator[](t7, t8)
+        t10 = load t9
+        t11 = attr t9, 1 i32
+        t12 = load t11
+        t13 = call Range.new(0 i32, t12)
+        declare new.value Range
+        new.value = t13
+        t14 = ref new.value
+        declare j.index i32
+        j.index = 0 i32
+        declare j i32
+        while:
+            t15 = ref j.index
+            t16 = ref j
+            t17 = call operator.in(t14, t15, t16)
+        then t17:
+            t18 = ref row
+            t19 = ref src
+            t20 = load i
+            t21 = call operator[](t19, t20)
+            t22 = load t21
+            t23 = ref t21
+            t24 = load j
+            t25 = call operator[](t23, t24)
+            t26 = load t25
+            t27 = ref t25
+            declare copy String
+            t28 = ref copy
+            call operator=(t28, t27)
+            t29 = load copy
+            call Array<String>.push(t18, t29)
+        end
+        t30 = ref out
+        t31 = ref row
+        declare copy Array<String>
+        t32 = ref copy
+        call operator=(t32, t31)
+        t33 = load copy
+        call Array<Strings>.push(t30, t33)
+        t34 = ref row
+        call operator.clean(t34)
+    end
+    t35 = load out
+    t36 = ref src
+    call operator.clean(t36)
+    return t35
+end
 fn Db.exec(self &Db, sql String) Status:
     if:
         t0 = load self
@@ -23778,6 +24139,8 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         call operator.clean(t26)
         return t24
     end
+    declare got Array<Strings>
+    declare match.15382 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -23787,10 +24150,149 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
     call operator=(t31, t30)
     t32 = load copy
     t33 = call Sqlite.query(t29, t32)
-    t34 = ref sql
-    t35 = cast t34 to &Array<char>
-    call operator.clean(t35)
-    return t33
+    declare query.value Promise<Sqlite::Rows>
+    query.value = t33
+    t34 = attr query.value, 0 i32
+    t35 = load t34
+    if:
+        t36 = eq t35, 2 i32
+    then t36:
+        t37 = attr query.value, 1 i32
+        t38 = cast t37 to &Promise<Sqlite::Rows>.fail
+        declare e &String
+        t39 = attr t38, 0 i32
+        e = t39
+        declare attr Promise<Rows>
+        t40 = attr attr, 0 i32
+        t40 = 2 i32
+        t41 = attr attr, 1 i32
+        t42 = cast t41 to &Promise<Rows>.fail
+        t43 = load e
+        t44 = ref t43
+        declare copy String
+        t45 = ref copy
+        call operator=(t45, t44)
+        t46 = load copy
+        t47 = attr t42, 0 i32
+        t47 = t46
+        t48 = load attr
+        t49 = attr query.value, 0 i32
+        t50 = load t49
+        if:
+            t51 = eq t50, 1 i32
+        then t51:
+            t52 = attr query.value, 1 i32
+            t53 = cast t52 to &Promise<Sqlite::Rows>.ok
+            t54 = attr t53, 0 i32
+            t55 = ref t54
+            call operator.clean(t55)
+        elif:
+            t56 = eq t50, 2 i32
+        then t56:
+            t57 = attr query.value, 1 i32
+            t58 = cast t57 to &Promise<Sqlite::Rows>.fail
+            t59 = attr t58, 0 i32
+            t60 = ref t59
+            t61 = cast t60 to &Array<char>
+            call operator.clean(t61)
+        end
+        t62 = ref sql
+        t63 = cast t62 to &Array<char>
+        call operator.clean(t63)
+        return t48
+    elif:
+        t64 = eq t35, 0 i32
+    then t64:
+        declare attr Promise<Rows>
+        t65 = attr attr, 0 i32
+        t65 = 0 i32
+        t66 = attr attr, 1 i32
+        t67 = cast t66 to &Promise<Rows>.pending
+        t68 = load attr
+        t69 = attr query.value, 0 i32
+        t70 = load t69
+        if:
+            t71 = eq t70, 1 i32
+        then t71:
+            t72 = attr query.value, 1 i32
+            t73 = cast t72 to &Promise<Sqlite::Rows>.ok
+            t74 = attr t73, 0 i32
+            t75 = ref t74
+            call operator.clean(t75)
+        elif:
+            t76 = eq t70, 2 i32
+        then t76:
+            t77 = attr query.value, 1 i32
+            t78 = cast t77 to &Promise<Sqlite::Rows>.fail
+            t79 = attr t78, 0 i32
+            t80 = ref t79
+            t81 = cast t80 to &Array<char>
+            call operator.clean(t81)
+        end
+        t82 = ref sql
+        t83 = cast t82 to &Array<char>
+        call operator.clean(t83)
+        return t68
+    elif:
+        t84 = eq t35, 1 i32
+    then t84:
+        t85 = attr query.value, 1 i32
+        t86 = cast t85 to &Promise<Sqlite::Rows>.ok
+        declare rows &Array<Strings>
+        t87 = attr t86, 0 i32
+        rows = t87
+        t88 = load rows
+        t89 = ref t88
+        declare copy Array<Strings>
+        t90 = ref copy
+        call operator=(t90, t89)
+        t91 = load copy
+        match.15382 = t91
+    end
+    t92 = load match.15382
+    got = t92
+    t93 = attr query.value, 0 i32
+    t94 = load t93
+    if:
+        t95 = eq t94, 1 i32
+    then t95:
+        t96 = attr query.value, 1 i32
+        t97 = cast t96 to &Promise<Sqlite::Rows>.ok
+        t98 = attr t97, 0 i32
+        t99 = ref t98
+        call operator.clean(t99)
+    elif:
+        t100 = eq t94, 2 i32
+    then t100:
+        t101 = attr query.value, 1 i32
+        t102 = cast t101 to &Promise<Sqlite::Rows>.fail
+        t103 = attr t102, 0 i32
+        t104 = ref t103
+        t105 = cast t104 to &Array<char>
+        call operator.clean(t105)
+    end
+    declare attr Promise<Rows>
+    t106 = attr attr, 0 i32
+    t106 = 1 i32
+    t107 = attr attr, 1 i32
+    t108 = cast t107 to &Promise<Rows>.ok
+    t109 = load self
+    t110 = ref t109
+    t111 = ref got
+    declare copy Array<Strings>
+    t112 = ref copy
+    call operator=(t112, t111)
+    t113 = load copy
+    t114 = call Db.fromSqlite(t110, t113)
+    t115 = attr t108, 0 i32
+    t115 = t114
+    t116 = load attr
+    t117 = ref got
+    call operator.clean(t117)
+    t118 = ref sql
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    return t116
 end
 fn Db.execute(self &Db, q Query) Promise<Rows>:
     declare sql String
@@ -24120,6 +24622,54 @@ fn Db.execute(self &Db, q Query) Promise<Rows>:
     t217 = cast t216 to &Array<char>
     call operator.clean(t217)
     return t189
+end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
 end
 fn main() i32:
     cstd.SC_NPROCESSORS_ONLN = 84 i32
@@ -25059,7 +25609,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17500 HeapChunk[]
+    declare match.17880 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -25080,9 +25630,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17500 = t29
+        match.17880 = t29
     end
-    t30 = load match.17500
+    t30 = load match.17880
     grown = t30
     if:
         t31 = load self
@@ -25379,7 +25929,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19250 String[]
+    declare match.19630 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -25400,9 +25950,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19250 = t29
+        match.19630 = t29
     end
-    t30 = load match.19250
+    t30 = load match.19630
     grown = t30
     if:
         t31 = load self
@@ -25718,7 +26268,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.23955 Array<String>[]
+    declare match.24335 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -25739,9 +26289,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.23955 = t29
+        match.24335 = t29
     end
-    t30 = load match.23955
+    t30 = load match.24335
     grown = t30
     if:
         t31 = load self
@@ -26054,7 +26604,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.24934 i8[][]
+    declare match.25314 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -26075,9 +26625,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24934 = t29
+        match.25314 = t29
     end
-    t30 = load match.24934
+    t30 = load match.25314
     grown = t30
     if:
         t31 = load self
@@ -26368,7 +26918,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.25738 Sqlite[]
+    declare match.26118 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -26389,9 +26939,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25738 = t29
+        match.26118 = t29
     end
-    t30 = load match.25738
+    t30 = load match.26118
     grown = t30
     if:
         t31 = load self
@@ -26668,7 +27218,7 @@ fn operator.clean(list &Array<Sqlite>) void:
     end
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -26703,7 +27253,7 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -26712,10 +27262,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -27319,16 +27869,20 @@ struct Promise<Sqlite>.pending()
 struct Promise<Sqlite>.ok(value Sqlite)
 struct Promise<Sqlite>.fail(text String)
 spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
-struct Promise<Rows>.pending()
+struct Promise<Sqlite::Rows>.pending()
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Sqlite::Rows>.ok(value Array<Strings>)
+struct Promise<Sqlite::Rows>.fail(text String)
+spec Promise<Sqlite::Rows>(Promise<Sqlite::Rows>.pending, Promise<Sqlite::Rows>.ok, Promise<Sqlite::Rows>.fail)
+struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
+struct Promise<Rows>.pending()
 struct Promise<Rows>.ok(value Array<Strings>)
 struct Promise<Rows>.fail(text String)
 spec Promise<Rows>(Promise<Rows>.pending, Promise<Rows>.ok, Promise<Rows>.fail)
-struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
 struct Postgres(handle i8[], changed i32)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, postgres Postgres, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.SC_NPROCESSORS_ONLN i32
@@ -27851,7 +28405,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -27872,9 +28426,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -27943,17 +28497,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -29500,7 +30074,7 @@ fn Sqlite.bindArgs(self &Sqlite, stmt i8[], args &Array<String>) Status:
     t44 = load attr
     return t44
 end
-fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
+fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Sqlite::Rows>:
     declare rows Array<Strings>
     while:
     then 1 u1:
@@ -29527,11 +30101,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
             t9 = load rowOk
             t10 = not t9
         then t10:
-            declare attr Promise<Rows>
+            declare attr Promise<Sqlite::Rows>
             t11 = attr attr, 0 i32
             t11 = 2 i32
             t12 = attr attr, 1 i32
-            t13 = cast t12 to &Promise<Rows>.fail
+            t13 = cast t12 to &Promise<Sqlite::Rows>.fail
             t14 = load self
             t15 = ref t14
             t16 = array "sqlite step "
@@ -29618,11 +30192,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
         t62 = ref row
         call operator.clean(t62)
     end
-    declare attr Promise<Rows>
+    declare attr Promise<Sqlite::Rows>
     t63 = attr attr, 0 i32
     t63 = 1 i32
     t64 = attr attr, 1 i32
-    t65 = cast t64 to &Promise<Rows>.ok
+    t65 = cast t64 to &Promise<Sqlite::Rows>.ok
     t66 = ref rows
     declare copy Array<Strings>
     t67 = ref copy
@@ -29789,7 +30363,33 @@ fn Sqlite.exec(self &Sqlite, sql String) Status:
     call operator.clean(t88)
     return t86
 end
-fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
+fn Sqlite.dropQuery(self &Sqlite, stmt i8[], why String) Promise<Sqlite::Rows>:
+    t0 = load self
+    t1 = ref t0
+    t2 = load stmt
+    call Sqlite.doneStmt(t1, t2)
+    t3 = load self
+    t4 = ref t3
+    call Sqlite.release(t4)
+    declare attr Promise<Sqlite::Rows>
+    t5 = attr attr, 0 i32
+    t5 = 2 i32
+    t6 = attr attr, 1 i32
+    t7 = cast t6 to &Promise<Sqlite::Rows>.fail
+    t8 = ref why
+    declare copy String
+    t9 = ref copy
+    call operator=(t9, t8)
+    t10 = load copy
+    t11 = attr t7, 0 i32
+    t11 = t10
+    t12 = load attr
+    t13 = ref why
+    t14 = cast t13 to &Array<char>
+    call operator.clean(t14)
+    return t12
+end
+fn Sqlite.query(self &Sqlite, sql String) Promise<Sqlite::Rows>:
     declare empty Array<String>
     t0 = load self
     t1 = ref t0
@@ -29811,7 +30411,7 @@ fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
     call operator.clean(t11)
     return t8
 end
-fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare empty u1
     t0 = load self
     t1 = attr t0, 0 i32
@@ -29822,11 +30422,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     if:
         t5 = load empty
     then t5:
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t6 = attr attr, 0 i32
         t6 = 2 i32
         t7 = attr attr, 1 i32
-        t8 = cast t7 to &Promise<Rows>.fail
+        t8 = cast t7 to &Promise<Sqlite::Rows>.fail
         t9 = array "sqlite: closed\n"
         declare copy String
         t10 = ref copy
@@ -29878,11 +30478,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t38 = load self
         t39 = ref t38
         call Sqlite.release(t39)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t40 = attr attr, 0 i32
         t40 = 2 i32
         t41 = attr attr, 1 i32
-        t42 = cast t41 to &Promise<Rows>.fail
+        t42 = cast t41 to &Promise<Sqlite::Rows>.fail
         t43 = ref why
         declare copy String
         t44 = ref copy
@@ -29925,11 +30525,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t67 = load self
         t68 = ref t67
         call Sqlite.release(t68)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t69 = attr attr, 0 i32
         t69 = 2 i32
         t70 = attr attr, 1 i32
-        t71 = cast t70 to &Promise<Rows>.fail
+        t71 = cast t70 to &Promise<Sqlite::Rows>.fail
         t72 = load e
         t73 = ref t72
         declare copy String
@@ -29967,11 +30567,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t93 = load self
         t94 = ref t93
         call Sqlite.release(t94)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t95 = attr attr, 0 i32
         t95 = 2 i32
         t96 = attr attr, 1 i32
-        t97 = cast t96 to &Promise<Rows>.fail
+        t97 = cast t96 to &Promise<Sqlite::Rows>.fail
         t98 = array "sqlite bind pending\n"
         declare copy String
         t99 = ref copy
@@ -30012,7 +30612,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11501 Array<Strings>
+    declare match.11551 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -30022,7 +30622,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     call operator=(t126, t125)
     t127 = load copy
     t128 = call Sqlite.readRows(t123, t124, t127)
-    declare readRows.value Promise<Rows>
+    declare readRows.value Promise<Sqlite::Rows>
     readRows.value = t128
     t129 = attr readRows.value, 0 i32
     t130 = load t129
@@ -30030,174 +30630,152 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t131 = eq t130, 2 i32
     then t131:
         t132 = attr readRows.value, 1 i32
-        t133 = cast t132 to &Promise<Rows>.fail
+        t133 = cast t132 to &Promise<Sqlite::Rows>.fail
         declare e &String
         t134 = attr t133, 0 i32
         e = t134
         t135 = load self
         t136 = ref t135
         t137 = load stmt
-        call Sqlite.doneStmt(t136, t137)
-        t138 = load self
+        t138 = load e
         t139 = ref t138
-        call Sqlite.release(t139)
-        declare attr Promise<Rows>
-        t140 = attr attr, 0 i32
-        t140 = 2 i32
-        t141 = attr attr, 1 i32
-        t142 = cast t141 to &Promise<Rows>.fail
-        t143 = load e
-        t144 = ref t143
         declare copy String
-        t145 = ref copy
-        call operator=(t145, t144)
-        t146 = load copy
-        t147 = attr t142, 0 i32
-        t147 = t146
-        t148 = load attr
-        t149 = attr readRows.value, 0 i32
-        t150 = load t149
+        t140 = ref copy
+        call operator=(t140, t139)
+        t141 = load copy
+        t142 = call Sqlite.dropQuery(t136, t137, t141)
+        t143 = attr readRows.value, 0 i32
+        t144 = load t143
         if:
-            t151 = eq t150, 1 i32
-        then t151:
-            t152 = attr readRows.value, 1 i32
-            t153 = cast t152 to &Promise<Rows>.ok
-            t154 = attr t153, 0 i32
-            t155 = ref t154
+            t145 = eq t144, 1 i32
+        then t145:
+            t146 = attr readRows.value, 1 i32
+            t147 = cast t146 to &Promise<Sqlite::Rows>.ok
+            t148 = attr t147, 0 i32
+            t149 = ref t148
+            call operator.clean(t149)
+        elif:
+            t150 = eq t144, 2 i32
+        then t150:
+            t151 = attr readRows.value, 1 i32
+            t152 = cast t151 to &Promise<Sqlite::Rows>.fail
+            t153 = attr t152, 0 i32
+            t154 = ref t153
+            t155 = cast t154 to &Array<char>
             call operator.clean(t155)
-        elif:
-            t156 = eq t150, 2 i32
-        then t156:
-            t157 = attr readRows.value, 1 i32
-            t158 = cast t157 to &Promise<Rows>.fail
-            t159 = attr t158, 0 i32
-            t160 = ref t159
-            t161 = cast t160 to &Array<char>
-            call operator.clean(t161)
         end
-        t162 = ref args
-        call operator.clean(t162)
-        t163 = ref sql
-        t164 = cast t163 to &Array<char>
-        call operator.clean(t164)
-        return t148
+        t156 = ref args
+        call operator.clean(t156)
+        t157 = ref sql
+        t158 = cast t157 to &Array<char>
+        call operator.clean(t158)
+        return t142
     elif:
-        t165 = eq t130, 0 i32
-    then t165:
-        t166 = load self
-        t167 = ref t166
-        t168 = load stmt
-        call Sqlite.doneStmt(t167, t168)
-        t169 = load self
-        t170 = ref t169
-        call Sqlite.release(t170)
-        declare attr Promise<Rows>
-        t171 = attr attr, 0 i32
-        t171 = 2 i32
-        t172 = attr attr, 1 i32
-        t173 = cast t172 to &Promise<Rows>.fail
-        t174 = array "sqlite query pending\n"
+        t159 = eq t130, 0 i32
+    then t159:
+        t160 = load self
+        t161 = ref t160
+        t162 = load stmt
+        t163 = array "sqlite query pending\n"
         declare copy String
-        t175 = ref copy
-        call operator=(t175, t174)
-        t176 = load copy
-        t177 = attr t173, 0 i32
-        t177 = t176
-        t178 = load attr
-        t179 = attr readRows.value, 0 i32
-        t180 = load t179
+        t164 = ref copy
+        call operator=(t164, t163)
+        t165 = load copy
+        t166 = call Sqlite.dropQuery(t161, t162, t165)
+        t167 = attr readRows.value, 0 i32
+        t168 = load t167
         if:
-            t181 = eq t180, 1 i32
-        then t181:
-            t182 = attr readRows.value, 1 i32
-            t183 = cast t182 to &Promise<Rows>.ok
-            t184 = attr t183, 0 i32
-            t185 = ref t184
-            call operator.clean(t185)
+            t169 = eq t168, 1 i32
+        then t169:
+            t170 = attr readRows.value, 1 i32
+            t171 = cast t170 to &Promise<Sqlite::Rows>.ok
+            t172 = attr t171, 0 i32
+            t173 = ref t172
+            call operator.clean(t173)
         elif:
-            t186 = eq t180, 2 i32
-        then t186:
-            t187 = attr readRows.value, 1 i32
-            t188 = cast t187 to &Promise<Rows>.fail
-            t189 = attr t188, 0 i32
-            t190 = ref t189
-            t191 = cast t190 to &Array<char>
-            call operator.clean(t191)
+            t174 = eq t168, 2 i32
+        then t174:
+            t175 = attr readRows.value, 1 i32
+            t176 = cast t175 to &Promise<Sqlite::Rows>.fail
+            t177 = attr t176, 0 i32
+            t178 = ref t177
+            t179 = cast t178 to &Array<char>
+            call operator.clean(t179)
         end
-        t192 = ref args
-        call operator.clean(t192)
-        t193 = ref sql
-        t194 = cast t193 to &Array<char>
-        call operator.clean(t194)
-        return t178
+        t180 = ref args
+        call operator.clean(t180)
+        t181 = ref sql
+        t182 = cast t181 to &Array<char>
+        call operator.clean(t182)
+        return t166
     elif:
-        t195 = eq t130, 1 i32
-    then t195:
-        t196 = attr readRows.value, 1 i32
-        t197 = cast t196 to &Promise<Rows>.ok
+        t183 = eq t130, 1 i32
+    then t183:
+        t184 = attr readRows.value, 1 i32
+        t185 = cast t184 to &Promise<Sqlite::Rows>.ok
         declare got &Array<Strings>
-        t198 = attr t197, 0 i32
-        got = t198
-        t199 = load got
-        t200 = ref t199
+        t186 = attr t185, 0 i32
+        got = t186
+        t187 = load got
+        t188 = ref t187
         declare copy Array<Strings>
-        t201 = ref copy
-        call operator=(t201, t200)
-        t202 = load copy
-        match.11501 = t202
+        t189 = ref copy
+        call operator=(t189, t188)
+        t190 = load copy
+        match.11551 = t190
     end
-    t203 = load match.11501
-    rows = t203
-    t204 = attr readRows.value, 0 i32
-    t205 = load t204
+    t191 = load match.11551
+    rows = t191
+    t192 = attr readRows.value, 0 i32
+    t193 = load t192
     if:
-        t206 = eq t205, 1 i32
-    then t206:
-        t207 = attr readRows.value, 1 i32
-        t208 = cast t207 to &Promise<Rows>.ok
-        t209 = attr t208, 0 i32
-        t210 = ref t209
-        call operator.clean(t210)
+        t194 = eq t193, 1 i32
+    then t194:
+        t195 = attr readRows.value, 1 i32
+        t196 = cast t195 to &Promise<Sqlite::Rows>.ok
+        t197 = attr t196, 0 i32
+        t198 = ref t197
+        call operator.clean(t198)
     elif:
-        t211 = eq t205, 2 i32
-    then t211:
-        t212 = attr readRows.value, 1 i32
-        t213 = cast t212 to &Promise<Rows>.fail
-        t214 = attr t213, 0 i32
-        t215 = ref t214
-        t216 = cast t215 to &Array<char>
-        call operator.clean(t216)
+        t199 = eq t193, 2 i32
+    then t199:
+        t200 = attr readRows.value, 1 i32
+        t201 = cast t200 to &Promise<Sqlite::Rows>.fail
+        t202 = attr t201, 0 i32
+        t203 = ref t202
+        t204 = cast t203 to &Array<char>
+        call operator.clean(t204)
     end
-    t217 = load self
-    t218 = ref t217
-    t219 = load stmt
-    call Sqlite.doneStmt(t218, t219)
-    t220 = load self
-    t221 = ref t220
-    call Sqlite.release(t221)
-    declare attr Promise<Rows>
-    t222 = attr attr, 0 i32
-    t222 = 1 i32
-    t223 = attr attr, 1 i32
-    t224 = cast t223 to &Promise<Rows>.ok
-    t225 = ref rows
+    t205 = load self
+    t206 = ref t205
+    t207 = load stmt
+    call Sqlite.doneStmt(t206, t207)
+    t208 = load self
+    t209 = ref t208
+    call Sqlite.release(t209)
+    declare attr Promise<Sqlite::Rows>
+    t210 = attr attr, 0 i32
+    t210 = 1 i32
+    t211 = attr attr, 1 i32
+    t212 = cast t211 to &Promise<Sqlite::Rows>.ok
+    t213 = ref rows
     declare copy Array<Strings>
-    t226 = ref copy
-    call operator=(t226, t225)
-    t227 = load copy
-    t228 = attr t224, 0 i32
-    t228 = t227
-    t229 = load attr
-    t230 = ref rows
-    call operator.clean(t230)
-    t231 = ref args
-    call operator.clean(t231)
-    t232 = ref sql
-    t233 = cast t232 to &Array<char>
-    call operator.clean(t233)
-    return t229
+    t214 = ref copy
+    call operator=(t214, t213)
+    t215 = load copy
+    t216 = attr t212, 0 i32
+    t216 = t215
+    t217 = load attr
+    t218 = ref rows
+    call operator.clean(t218)
+    t219 = ref args
+    call operator.clean(t219)
+    t220 = ref sql
+    t221 = cast t220 to &Array<char>
+    call operator.clean(t221)
+    return t217
 end
-fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare at i32
     t0 = load self
     t1 = ref t0
@@ -30945,54 +31523,6 @@ fn operator=(left &Postgres, right &Postgres) void:
     t6 = t9
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -31523,7 +32053,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14545 Sqlite
+    declare match.14487 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -31672,9 +32202,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14545 = t121
+        match.14487 = t121
     end
-    t122 = load match.14545
+    t122 = load match.14487
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -32016,6 +32546,72 @@ fn Db.shutdown(self &Db) Status:
     t2 = call Db.close(t1)
     return t2
 end
+fn Db.fromSqlite(self &Db, src Array<Strings>) Array<Strings>:
+    declare out Array<Strings>
+    t0 = attr src, 1 i32
+    t1 = load t0
+    t2 = call Range.new(0 i32, t1)
+    declare new.value Range
+    new.value = t2
+    t3 = ref new.value
+    declare i.index i32
+    i.index = 0 i32
+    declare i i32
+    while:
+        t4 = ref i.index
+        t5 = ref i
+        t6 = call operator.in(t3, t4, t5)
+    then t6:
+        declare row Array<String>
+        t7 = ref src
+        t8 = load i
+        t9 = call operator[](t7, t8)
+        t10 = load t9
+        t11 = attr t9, 1 i32
+        t12 = load t11
+        t13 = call Range.new(0 i32, t12)
+        declare new.value Range
+        new.value = t13
+        t14 = ref new.value
+        declare j.index i32
+        j.index = 0 i32
+        declare j i32
+        while:
+            t15 = ref j.index
+            t16 = ref j
+            t17 = call operator.in(t14, t15, t16)
+        then t17:
+            t18 = ref row
+            t19 = ref src
+            t20 = load i
+            t21 = call operator[](t19, t20)
+            t22 = load t21
+            t23 = ref t21
+            t24 = load j
+            t25 = call operator[](t23, t24)
+            t26 = load t25
+            t27 = ref t25
+            declare copy String
+            t28 = ref copy
+            call operator=(t28, t27)
+            t29 = load copy
+            call Array<String>.push(t18, t29)
+        end
+        t30 = ref out
+        t31 = ref row
+        declare copy Array<String>
+        t32 = ref copy
+        call operator=(t32, t31)
+        t33 = load copy
+        call Array<Strings>.push(t30, t33)
+        t34 = ref row
+        call operator.clean(t34)
+    end
+    t35 = load out
+    t36 = ref src
+    call operator.clean(t36)
+    return t35
+end
 fn Db.exec(self &Db, sql String) Status:
     if:
         t0 = load self
@@ -32120,6 +32716,8 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         call operator.clean(t26)
         return t24
     end
+    declare got Array<Strings>
+    declare match.15382 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -32129,10 +32727,149 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
     call operator=(t31, t30)
     t32 = load copy
     t33 = call Sqlite.query(t29, t32)
-    t34 = ref sql
-    t35 = cast t34 to &Array<char>
-    call operator.clean(t35)
-    return t33
+    declare query.value Promise<Sqlite::Rows>
+    query.value = t33
+    t34 = attr query.value, 0 i32
+    t35 = load t34
+    if:
+        t36 = eq t35, 2 i32
+    then t36:
+        t37 = attr query.value, 1 i32
+        t38 = cast t37 to &Promise<Sqlite::Rows>.fail
+        declare e &String
+        t39 = attr t38, 0 i32
+        e = t39
+        declare attr Promise<Rows>
+        t40 = attr attr, 0 i32
+        t40 = 2 i32
+        t41 = attr attr, 1 i32
+        t42 = cast t41 to &Promise<Rows>.fail
+        t43 = load e
+        t44 = ref t43
+        declare copy String
+        t45 = ref copy
+        call operator=(t45, t44)
+        t46 = load copy
+        t47 = attr t42, 0 i32
+        t47 = t46
+        t48 = load attr
+        t49 = attr query.value, 0 i32
+        t50 = load t49
+        if:
+            t51 = eq t50, 1 i32
+        then t51:
+            t52 = attr query.value, 1 i32
+            t53 = cast t52 to &Promise<Sqlite::Rows>.ok
+            t54 = attr t53, 0 i32
+            t55 = ref t54
+            call operator.clean(t55)
+        elif:
+            t56 = eq t50, 2 i32
+        then t56:
+            t57 = attr query.value, 1 i32
+            t58 = cast t57 to &Promise<Sqlite::Rows>.fail
+            t59 = attr t58, 0 i32
+            t60 = ref t59
+            t61 = cast t60 to &Array<char>
+            call operator.clean(t61)
+        end
+        t62 = ref sql
+        t63 = cast t62 to &Array<char>
+        call operator.clean(t63)
+        return t48
+    elif:
+        t64 = eq t35, 0 i32
+    then t64:
+        declare attr Promise<Rows>
+        t65 = attr attr, 0 i32
+        t65 = 0 i32
+        t66 = attr attr, 1 i32
+        t67 = cast t66 to &Promise<Rows>.pending
+        t68 = load attr
+        t69 = attr query.value, 0 i32
+        t70 = load t69
+        if:
+            t71 = eq t70, 1 i32
+        then t71:
+            t72 = attr query.value, 1 i32
+            t73 = cast t72 to &Promise<Sqlite::Rows>.ok
+            t74 = attr t73, 0 i32
+            t75 = ref t74
+            call operator.clean(t75)
+        elif:
+            t76 = eq t70, 2 i32
+        then t76:
+            t77 = attr query.value, 1 i32
+            t78 = cast t77 to &Promise<Sqlite::Rows>.fail
+            t79 = attr t78, 0 i32
+            t80 = ref t79
+            t81 = cast t80 to &Array<char>
+            call operator.clean(t81)
+        end
+        t82 = ref sql
+        t83 = cast t82 to &Array<char>
+        call operator.clean(t83)
+        return t68
+    elif:
+        t84 = eq t35, 1 i32
+    then t84:
+        t85 = attr query.value, 1 i32
+        t86 = cast t85 to &Promise<Sqlite::Rows>.ok
+        declare rows &Array<Strings>
+        t87 = attr t86, 0 i32
+        rows = t87
+        t88 = load rows
+        t89 = ref t88
+        declare copy Array<Strings>
+        t90 = ref copy
+        call operator=(t90, t89)
+        t91 = load copy
+        match.15382 = t91
+    end
+    t92 = load match.15382
+    got = t92
+    t93 = attr query.value, 0 i32
+    t94 = load t93
+    if:
+        t95 = eq t94, 1 i32
+    then t95:
+        t96 = attr query.value, 1 i32
+        t97 = cast t96 to &Promise<Sqlite::Rows>.ok
+        t98 = attr t97, 0 i32
+        t99 = ref t98
+        call operator.clean(t99)
+    elif:
+        t100 = eq t94, 2 i32
+    then t100:
+        t101 = attr query.value, 1 i32
+        t102 = cast t101 to &Promise<Sqlite::Rows>.fail
+        t103 = attr t102, 0 i32
+        t104 = ref t103
+        t105 = cast t104 to &Array<char>
+        call operator.clean(t105)
+    end
+    declare attr Promise<Rows>
+    t106 = attr attr, 0 i32
+    t106 = 1 i32
+    t107 = attr attr, 1 i32
+    t108 = cast t107 to &Promise<Rows>.ok
+    t109 = load self
+    t110 = ref t109
+    t111 = ref got
+    declare copy Array<Strings>
+    t112 = ref copy
+    call operator=(t112, t111)
+    t113 = load copy
+    t114 = call Db.fromSqlite(t110, t113)
+    t115 = attr t108, 0 i32
+    t115 = t114
+    t116 = load attr
+    t117 = ref got
+    call operator.clean(t117)
+    t118 = ref sql
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    return t116
 end
 fn Db.execute(self &Db, q Query) Promise<Rows>:
     declare sql String
@@ -32462,6 +33199,54 @@ fn Db.execute(self &Db, q Query) Promise<Rows>:
     t217 = cast t216 to &Array<char>
     call operator.clean(t217)
     return t189
+end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
 end
 fn main() i32:
     cstd.SC_NPROCESSORS_ONLN = 84 i32
@@ -33374,7 +34159,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17473 HeapChunk[]
+    declare match.17853 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -33395,9 +34180,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17473 = t29
+        match.17853 = t29
     end
-    t30 = load match.17473
+    t30 = load match.17853
     grown = t30
     if:
         t31 = load self
@@ -33694,7 +34479,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19223 String[]
+    declare match.19603 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -33715,9 +34500,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19223 = t29
+        match.19603 = t29
     end
-    t30 = load match.19223
+    t30 = load match.19603
     grown = t30
     if:
         t31 = load self
@@ -34033,7 +34818,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.23928 Array<String>[]
+    declare match.24308 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -34054,9 +34839,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.23928 = t29
+        match.24308 = t29
     end
-    t30 = load match.23928
+    t30 = load match.24308
     grown = t30
     if:
         t31 = load self
@@ -34239,6 +35024,15 @@ fn operator=(left &Array<Strings>, right &Array<Strings>) void:
     end
     return
 end
+fn operator[](list &Array<Strings>, index i32) &Array<String>:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
 fn operator.clean(list &Array<Strings>) void:
     t0 = load list
     t1 = ref t0
@@ -34366,7 +35160,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.24907 i8[][]
+    declare match.25287 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -34387,9 +35181,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24907 = t29
+        match.25287 = t29
     end
-    t30 = load match.24907
+    t30 = load match.25287
     grown = t30
     if:
         t31 = load self
@@ -34680,7 +35474,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.25711 Sqlite[]
+    declare match.26091 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -34701,9 +35495,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25711 = t29
+        match.26091 = t29
     end
-    t30 = load match.25711
+    t30 = load match.26091
     grown = t30
     if:
         t31 = load self
@@ -34980,7 +35774,7 @@ fn operator.clean(list &Array<Sqlite>) void:
     end
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -35015,7 +35809,7 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -35024,10 +35818,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -35631,16 +36425,20 @@ struct Promise<Sqlite>.pending()
 struct Promise<Sqlite>.ok(value Sqlite)
 struct Promise<Sqlite>.fail(text String)
 spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
-struct Promise<Rows>.pending()
+struct Promise<Sqlite::Rows>.pending()
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Sqlite::Rows>.ok(value Array<Strings>)
+struct Promise<Sqlite::Rows>.fail(text String)
+spec Promise<Sqlite::Rows>(Promise<Sqlite::Rows>.pending, Promise<Sqlite::Rows>.ok, Promise<Sqlite::Rows>.fail)
+struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
+struct Promise<Rows>.pending()
 struct Promise<Rows>.ok(value Array<Strings>)
 struct Promise<Rows>.fail(text String)
 spec Promise<Rows>(Promise<Rows>.pending, Promise<Rows>.ok, Promise<Rows>.fail)
-struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
 struct Postgres(handle i8[], changed i32)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, postgres Postgres, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.SC_NPROCESSORS_ONLN i32
@@ -35675,9 +36473,9 @@ spec Mem<i8[]>(Mem<i8[]>.ok, Mem<i8[]>.err)
 struct Mem<Sqlite>.ok(ptr Sqlite[])
 struct Mem<Sqlite>.err()
 spec Mem<Sqlite>(Mem<Sqlite>.ok, Mem<Sqlite>.err)
-struct Mem<QueryJoin>.ok(ptr QueryJoin[])
-struct Mem<QueryJoin>.err()
-spec Mem<QueryJoin>(Mem<QueryJoin>.ok, Mem<QueryJoin>.err)
+struct Mem<Db::QueryJoin>.ok(ptr QueryJoin[])
+struct Mem<Db::QueryJoin>.err()
+spec Mem<Db::QueryJoin>(Mem<Db::QueryJoin>.ok, Mem<Db::QueryJoin>.err)
 proto strlen(text i8[]) u64
 proto memcmp(a i8[], b i8[], n u64) i32
 proto memcpy(dst i8[], src i8[], n u64) i8[]
@@ -36166,7 +36964,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -36187,9 +36985,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -36258,17 +37056,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -37824,7 +38642,7 @@ fn Sqlite.bindArgs(self &Sqlite, stmt i8[], args &Array<String>) Status:
     t44 = load attr
     return t44
 end
-fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
+fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Sqlite::Rows>:
     declare rows Array<Strings>
     while:
     then 1 u1:
@@ -37851,11 +38669,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
             t9 = load rowOk
             t10 = not t9
         then t10:
-            declare attr Promise<Rows>
+            declare attr Promise<Sqlite::Rows>
             t11 = attr attr, 0 i32
             t11 = 2 i32
             t12 = attr attr, 1 i32
-            t13 = cast t12 to &Promise<Rows>.fail
+            t13 = cast t12 to &Promise<Sqlite::Rows>.fail
             t14 = load self
             t15 = ref t14
             t16 = array "sqlite step "
@@ -37942,11 +38760,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
         t62 = ref row
         call operator.clean(t62)
     end
-    declare attr Promise<Rows>
+    declare attr Promise<Sqlite::Rows>
     t63 = attr attr, 0 i32
     t63 = 1 i32
     t64 = attr attr, 1 i32
-    t65 = cast t64 to &Promise<Rows>.ok
+    t65 = cast t64 to &Promise<Sqlite::Rows>.ok
     t66 = ref rows
     declare copy Array<Strings>
     t67 = ref copy
@@ -38113,7 +38931,33 @@ fn Sqlite.exec(self &Sqlite, sql String) Status:
     call operator.clean(t88)
     return t86
 end
-fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
+fn Sqlite.dropQuery(self &Sqlite, stmt i8[], why String) Promise<Sqlite::Rows>:
+    t0 = load self
+    t1 = ref t0
+    t2 = load stmt
+    call Sqlite.doneStmt(t1, t2)
+    t3 = load self
+    t4 = ref t3
+    call Sqlite.release(t4)
+    declare attr Promise<Sqlite::Rows>
+    t5 = attr attr, 0 i32
+    t5 = 2 i32
+    t6 = attr attr, 1 i32
+    t7 = cast t6 to &Promise<Sqlite::Rows>.fail
+    t8 = ref why
+    declare copy String
+    t9 = ref copy
+    call operator=(t9, t8)
+    t10 = load copy
+    t11 = attr t7, 0 i32
+    t11 = t10
+    t12 = load attr
+    t13 = ref why
+    t14 = cast t13 to &Array<char>
+    call operator.clean(t14)
+    return t12
+end
+fn Sqlite.query(self &Sqlite, sql String) Promise<Sqlite::Rows>:
     declare empty Array<String>
     t0 = load self
     t1 = ref t0
@@ -38135,7 +38979,7 @@ fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
     call operator.clean(t11)
     return t8
 end
-fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare empty u1
     t0 = load self
     t1 = attr t0, 0 i32
@@ -38146,11 +38990,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     if:
         t5 = load empty
     then t5:
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t6 = attr attr, 0 i32
         t6 = 2 i32
         t7 = attr attr, 1 i32
-        t8 = cast t7 to &Promise<Rows>.fail
+        t8 = cast t7 to &Promise<Sqlite::Rows>.fail
         t9 = array "sqlite: closed\n"
         declare copy String
         t10 = ref copy
@@ -38202,11 +39046,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t38 = load self
         t39 = ref t38
         call Sqlite.release(t39)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t40 = attr attr, 0 i32
         t40 = 2 i32
         t41 = attr attr, 1 i32
-        t42 = cast t41 to &Promise<Rows>.fail
+        t42 = cast t41 to &Promise<Sqlite::Rows>.fail
         t43 = ref why
         declare copy String
         t44 = ref copy
@@ -38249,11 +39093,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t67 = load self
         t68 = ref t67
         call Sqlite.release(t68)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t69 = attr attr, 0 i32
         t69 = 2 i32
         t70 = attr attr, 1 i32
-        t71 = cast t70 to &Promise<Rows>.fail
+        t71 = cast t70 to &Promise<Sqlite::Rows>.fail
         t72 = load e
         t73 = ref t72
         declare copy String
@@ -38291,11 +39135,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t93 = load self
         t94 = ref t93
         call Sqlite.release(t94)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t95 = attr attr, 0 i32
         t95 = 2 i32
         t96 = attr attr, 1 i32
-        t97 = cast t96 to &Promise<Rows>.fail
+        t97 = cast t96 to &Promise<Sqlite::Rows>.fail
         t98 = array "sqlite bind pending\n"
         declare copy String
         t99 = ref copy
@@ -38336,7 +39180,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11501 Array<Strings>
+    declare match.11551 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -38346,7 +39190,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     call operator=(t126, t125)
     t127 = load copy
     t128 = call Sqlite.readRows(t123, t124, t127)
-    declare readRows.value Promise<Rows>
+    declare readRows.value Promise<Sqlite::Rows>
     readRows.value = t128
     t129 = attr readRows.value, 0 i32
     t130 = load t129
@@ -38354,174 +39198,152 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t131 = eq t130, 2 i32
     then t131:
         t132 = attr readRows.value, 1 i32
-        t133 = cast t132 to &Promise<Rows>.fail
+        t133 = cast t132 to &Promise<Sqlite::Rows>.fail
         declare e &String
         t134 = attr t133, 0 i32
         e = t134
         t135 = load self
         t136 = ref t135
         t137 = load stmt
-        call Sqlite.doneStmt(t136, t137)
-        t138 = load self
+        t138 = load e
         t139 = ref t138
-        call Sqlite.release(t139)
-        declare attr Promise<Rows>
-        t140 = attr attr, 0 i32
-        t140 = 2 i32
-        t141 = attr attr, 1 i32
-        t142 = cast t141 to &Promise<Rows>.fail
-        t143 = load e
-        t144 = ref t143
         declare copy String
-        t145 = ref copy
-        call operator=(t145, t144)
-        t146 = load copy
-        t147 = attr t142, 0 i32
-        t147 = t146
-        t148 = load attr
-        t149 = attr readRows.value, 0 i32
-        t150 = load t149
+        t140 = ref copy
+        call operator=(t140, t139)
+        t141 = load copy
+        t142 = call Sqlite.dropQuery(t136, t137, t141)
+        t143 = attr readRows.value, 0 i32
+        t144 = load t143
         if:
-            t151 = eq t150, 1 i32
-        then t151:
-            t152 = attr readRows.value, 1 i32
-            t153 = cast t152 to &Promise<Rows>.ok
-            t154 = attr t153, 0 i32
-            t155 = ref t154
+            t145 = eq t144, 1 i32
+        then t145:
+            t146 = attr readRows.value, 1 i32
+            t147 = cast t146 to &Promise<Sqlite::Rows>.ok
+            t148 = attr t147, 0 i32
+            t149 = ref t148
+            call operator.clean(t149)
+        elif:
+            t150 = eq t144, 2 i32
+        then t150:
+            t151 = attr readRows.value, 1 i32
+            t152 = cast t151 to &Promise<Sqlite::Rows>.fail
+            t153 = attr t152, 0 i32
+            t154 = ref t153
+            t155 = cast t154 to &Array<char>
             call operator.clean(t155)
-        elif:
-            t156 = eq t150, 2 i32
-        then t156:
-            t157 = attr readRows.value, 1 i32
-            t158 = cast t157 to &Promise<Rows>.fail
-            t159 = attr t158, 0 i32
-            t160 = ref t159
-            t161 = cast t160 to &Array<char>
-            call operator.clean(t161)
         end
-        t162 = ref args
-        call operator.clean(t162)
-        t163 = ref sql
-        t164 = cast t163 to &Array<char>
-        call operator.clean(t164)
-        return t148
+        t156 = ref args
+        call operator.clean(t156)
+        t157 = ref sql
+        t158 = cast t157 to &Array<char>
+        call operator.clean(t158)
+        return t142
     elif:
-        t165 = eq t130, 0 i32
-    then t165:
-        t166 = load self
-        t167 = ref t166
-        t168 = load stmt
-        call Sqlite.doneStmt(t167, t168)
-        t169 = load self
-        t170 = ref t169
-        call Sqlite.release(t170)
-        declare attr Promise<Rows>
-        t171 = attr attr, 0 i32
-        t171 = 2 i32
-        t172 = attr attr, 1 i32
-        t173 = cast t172 to &Promise<Rows>.fail
-        t174 = array "sqlite query pending\n"
+        t159 = eq t130, 0 i32
+    then t159:
+        t160 = load self
+        t161 = ref t160
+        t162 = load stmt
+        t163 = array "sqlite query pending\n"
         declare copy String
-        t175 = ref copy
-        call operator=(t175, t174)
-        t176 = load copy
-        t177 = attr t173, 0 i32
-        t177 = t176
-        t178 = load attr
-        t179 = attr readRows.value, 0 i32
-        t180 = load t179
+        t164 = ref copy
+        call operator=(t164, t163)
+        t165 = load copy
+        t166 = call Sqlite.dropQuery(t161, t162, t165)
+        t167 = attr readRows.value, 0 i32
+        t168 = load t167
         if:
-            t181 = eq t180, 1 i32
-        then t181:
-            t182 = attr readRows.value, 1 i32
-            t183 = cast t182 to &Promise<Rows>.ok
-            t184 = attr t183, 0 i32
-            t185 = ref t184
-            call operator.clean(t185)
+            t169 = eq t168, 1 i32
+        then t169:
+            t170 = attr readRows.value, 1 i32
+            t171 = cast t170 to &Promise<Sqlite::Rows>.ok
+            t172 = attr t171, 0 i32
+            t173 = ref t172
+            call operator.clean(t173)
         elif:
-            t186 = eq t180, 2 i32
-        then t186:
-            t187 = attr readRows.value, 1 i32
-            t188 = cast t187 to &Promise<Rows>.fail
-            t189 = attr t188, 0 i32
-            t190 = ref t189
-            t191 = cast t190 to &Array<char>
-            call operator.clean(t191)
+            t174 = eq t168, 2 i32
+        then t174:
+            t175 = attr readRows.value, 1 i32
+            t176 = cast t175 to &Promise<Sqlite::Rows>.fail
+            t177 = attr t176, 0 i32
+            t178 = ref t177
+            t179 = cast t178 to &Array<char>
+            call operator.clean(t179)
         end
-        t192 = ref args
-        call operator.clean(t192)
-        t193 = ref sql
-        t194 = cast t193 to &Array<char>
-        call operator.clean(t194)
-        return t178
+        t180 = ref args
+        call operator.clean(t180)
+        t181 = ref sql
+        t182 = cast t181 to &Array<char>
+        call operator.clean(t182)
+        return t166
     elif:
-        t195 = eq t130, 1 i32
-    then t195:
-        t196 = attr readRows.value, 1 i32
-        t197 = cast t196 to &Promise<Rows>.ok
+        t183 = eq t130, 1 i32
+    then t183:
+        t184 = attr readRows.value, 1 i32
+        t185 = cast t184 to &Promise<Sqlite::Rows>.ok
         declare got &Array<Strings>
-        t198 = attr t197, 0 i32
-        got = t198
-        t199 = load got
-        t200 = ref t199
+        t186 = attr t185, 0 i32
+        got = t186
+        t187 = load got
+        t188 = ref t187
         declare copy Array<Strings>
-        t201 = ref copy
-        call operator=(t201, t200)
-        t202 = load copy
-        match.11501 = t202
+        t189 = ref copy
+        call operator=(t189, t188)
+        t190 = load copy
+        match.11551 = t190
     end
-    t203 = load match.11501
-    rows = t203
-    t204 = attr readRows.value, 0 i32
-    t205 = load t204
+    t191 = load match.11551
+    rows = t191
+    t192 = attr readRows.value, 0 i32
+    t193 = load t192
     if:
-        t206 = eq t205, 1 i32
-    then t206:
-        t207 = attr readRows.value, 1 i32
-        t208 = cast t207 to &Promise<Rows>.ok
-        t209 = attr t208, 0 i32
-        t210 = ref t209
-        call operator.clean(t210)
+        t194 = eq t193, 1 i32
+    then t194:
+        t195 = attr readRows.value, 1 i32
+        t196 = cast t195 to &Promise<Sqlite::Rows>.ok
+        t197 = attr t196, 0 i32
+        t198 = ref t197
+        call operator.clean(t198)
     elif:
-        t211 = eq t205, 2 i32
-    then t211:
-        t212 = attr readRows.value, 1 i32
-        t213 = cast t212 to &Promise<Rows>.fail
-        t214 = attr t213, 0 i32
-        t215 = ref t214
-        t216 = cast t215 to &Array<char>
-        call operator.clean(t216)
+        t199 = eq t193, 2 i32
+    then t199:
+        t200 = attr readRows.value, 1 i32
+        t201 = cast t200 to &Promise<Sqlite::Rows>.fail
+        t202 = attr t201, 0 i32
+        t203 = ref t202
+        t204 = cast t203 to &Array<char>
+        call operator.clean(t204)
     end
-    t217 = load self
-    t218 = ref t217
-    t219 = load stmt
-    call Sqlite.doneStmt(t218, t219)
-    t220 = load self
-    t221 = ref t220
-    call Sqlite.release(t221)
-    declare attr Promise<Rows>
-    t222 = attr attr, 0 i32
-    t222 = 1 i32
-    t223 = attr attr, 1 i32
-    t224 = cast t223 to &Promise<Rows>.ok
-    t225 = ref rows
+    t205 = load self
+    t206 = ref t205
+    t207 = load stmt
+    call Sqlite.doneStmt(t206, t207)
+    t208 = load self
+    t209 = ref t208
+    call Sqlite.release(t209)
+    declare attr Promise<Sqlite::Rows>
+    t210 = attr attr, 0 i32
+    t210 = 1 i32
+    t211 = attr attr, 1 i32
+    t212 = cast t211 to &Promise<Sqlite::Rows>.ok
+    t213 = ref rows
     declare copy Array<Strings>
-    t226 = ref copy
-    call operator=(t226, t225)
-    t227 = load copy
-    t228 = attr t224, 0 i32
-    t228 = t227
-    t229 = load attr
-    t230 = ref rows
-    call operator.clean(t230)
-    t231 = ref args
-    call operator.clean(t231)
-    t232 = ref sql
-    t233 = cast t232 to &Array<char>
-    call operator.clean(t233)
-    return t229
+    t214 = ref copy
+    call operator=(t214, t213)
+    t215 = load copy
+    t216 = attr t212, 0 i32
+    t216 = t215
+    t217 = load attr
+    t218 = ref rows
+    call operator.clean(t218)
+    t219 = ref args
+    call operator.clean(t219)
+    t220 = ref sql
+    t221 = cast t220 to &Array<char>
+    call operator.clean(t221)
+    return t217
 end
-fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare at i32
     t0 = load self
     t1 = ref t0
@@ -39269,54 +40091,6 @@ fn operator=(left &Postgres, right &Postgres) void:
     t6 = t9
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -39749,142 +40523,6 @@ fn Query.createSql(self &Query) String:
     t17 = load sql
     return t17
 end
-fn operator=(left &Query, right &Query) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy Array<QueryJoin>
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    call operator.clean(t31)
-    t23 = t28
-    t32 = load left
-    t33 = attr t32, 3 i32
-    t34 = load right
-    t35 = attr t34, 3 i32
-    t36 = ref t35
-    declare copy Array<String>
-    t37 = ref copy
-    call operator=(t37, t36)
-    t38 = load copy
-    t39 = load left
-    t40 = attr t39, 3 i32
-    t41 = ref t40
-    call operator.clean(t41)
-    t33 = t38
-    t42 = load left
-    t43 = attr t42, 4 i32
-    t44 = load right
-    t45 = attr t44, 4 i32
-    t46 = ref t45
-    declare copy String
-    t47 = ref copy
-    call operator=(t47, t46)
-    t48 = load copy
-    t49 = load left
-    t50 = attr t49, 4 i32
-    t51 = ref t50
-    t52 = cast t51 to &Array<char>
-    call operator.clean(t52)
-    t43 = t48
-    t53 = load left
-    t54 = attr t53, 5 i32
-    t55 = load right
-    t56 = attr t55, 5 i32
-    t57 = ref t56
-    declare copy String
-    t58 = ref copy
-    call operator=(t58, t57)
-    t59 = load copy
-    t60 = load left
-    t61 = attr t60, 5 i32
-    t62 = ref t61
-    t63 = cast t62 to &Array<char>
-    call operator.clean(t63)
-    t54 = t59
-    t64 = load left
-    t65 = attr t64, 6 i32
-    t66 = load right
-    t67 = attr t66, 6 i32
-    t68 = ref t67
-    declare copy String
-    t69 = ref copy
-    call operator=(t69, t68)
-    t70 = load copy
-    t71 = load left
-    t72 = attr t71, 6 i32
-    t73 = ref t72
-    t74 = cast t73 to &Array<char>
-    call operator.clean(t74)
-    t65 = t70
-    t75 = load left
-    t76 = attr t75, 7 i32
-    t77 = load right
-    t78 = attr t77, 7 i32
-    t79 = ref t78
-    declare copy String
-    t80 = ref copy
-    call operator=(t80, t79)
-    t81 = load copy
-    t82 = load left
-    t83 = attr t82, 7 i32
-    t84 = ref t83
-    t85 = cast t84 to &Array<char>
-    call operator.clean(t85)
-    t76 = t81
-    t86 = load left
-    t87 = attr t86, 8 i32
-    t88 = load right
-    t89 = attr t88, 8 i32
-    t90 = ref t89
-    declare copy String
-    t91 = ref copy
-    call operator=(t91, t90)
-    t92 = load copy
-    t93 = load left
-    t94 = attr t93, 8 i32
-    t95 = ref t94
-    t96 = cast t95 to &Array<char>
-    call operator.clean(t96)
-    t87 = t92
-    return
-end
 fn Db.new(kind i32) Db:
     declare emptySqlite Sqlite
     declare emptyPostgres Postgres
@@ -39983,7 +40621,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14545 Sqlite
+    declare match.14487 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -40132,9 +40770,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14545 = t121
+        match.14487 = t121
     end
-    t122 = load match.14545
+    t122 = load match.14487
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -40476,6 +41114,72 @@ fn Db.shutdown(self &Db) Status:
     t2 = call Db.close(t1)
     return t2
 end
+fn Db.fromSqlite(self &Db, src Array<Strings>) Array<Strings>:
+    declare out Array<Strings>
+    t0 = attr src, 1 i32
+    t1 = load t0
+    t2 = call Range.new(0 i32, t1)
+    declare new.value Range
+    new.value = t2
+    t3 = ref new.value
+    declare i.index i32
+    i.index = 0 i32
+    declare i i32
+    while:
+        t4 = ref i.index
+        t5 = ref i
+        t6 = call operator.in(t3, t4, t5)
+    then t6:
+        declare row Array<String>
+        t7 = ref src
+        t8 = load i
+        t9 = call operator[](t7, t8)
+        t10 = load t9
+        t11 = attr t9, 1 i32
+        t12 = load t11
+        t13 = call Range.new(0 i32, t12)
+        declare new.value Range
+        new.value = t13
+        t14 = ref new.value
+        declare j.index i32
+        j.index = 0 i32
+        declare j i32
+        while:
+            t15 = ref j.index
+            t16 = ref j
+            t17 = call operator.in(t14, t15, t16)
+        then t17:
+            t18 = ref row
+            t19 = ref src
+            t20 = load i
+            t21 = call operator[](t19, t20)
+            t22 = load t21
+            t23 = ref t21
+            t24 = load j
+            t25 = call operator[](t23, t24)
+            t26 = load t25
+            t27 = ref t25
+            declare copy String
+            t28 = ref copy
+            call operator=(t28, t27)
+            t29 = load copy
+            call Array<String>.push(t18, t29)
+        end
+        t30 = ref out
+        t31 = ref row
+        declare copy Array<String>
+        t32 = ref copy
+        call operator=(t32, t31)
+        t33 = load copy
+        call Array<Strings>.push(t30, t33)
+        t34 = ref row
+        call operator.clean(t34)
+    end
+    t35 = load out
+    t36 = ref src
+    call operator.clean(t36)
+    return t35
+end
 fn Db.exec(self &Db, sql String) Status:
     if:
         t0 = load self
@@ -40580,6 +41284,8 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         call operator.clean(t26)
         return t24
     end
+    declare got Array<Strings>
+    declare match.15382 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -40589,10 +41295,149 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
     call operator=(t31, t30)
     t32 = load copy
     t33 = call Sqlite.query(t29, t32)
-    t34 = ref sql
-    t35 = cast t34 to &Array<char>
-    call operator.clean(t35)
-    return t33
+    declare query.value Promise<Sqlite::Rows>
+    query.value = t33
+    t34 = attr query.value, 0 i32
+    t35 = load t34
+    if:
+        t36 = eq t35, 2 i32
+    then t36:
+        t37 = attr query.value, 1 i32
+        t38 = cast t37 to &Promise<Sqlite::Rows>.fail
+        declare e &String
+        t39 = attr t38, 0 i32
+        e = t39
+        declare attr Promise<Rows>
+        t40 = attr attr, 0 i32
+        t40 = 2 i32
+        t41 = attr attr, 1 i32
+        t42 = cast t41 to &Promise<Rows>.fail
+        t43 = load e
+        t44 = ref t43
+        declare copy String
+        t45 = ref copy
+        call operator=(t45, t44)
+        t46 = load copy
+        t47 = attr t42, 0 i32
+        t47 = t46
+        t48 = load attr
+        t49 = attr query.value, 0 i32
+        t50 = load t49
+        if:
+            t51 = eq t50, 1 i32
+        then t51:
+            t52 = attr query.value, 1 i32
+            t53 = cast t52 to &Promise<Sqlite::Rows>.ok
+            t54 = attr t53, 0 i32
+            t55 = ref t54
+            call operator.clean(t55)
+        elif:
+            t56 = eq t50, 2 i32
+        then t56:
+            t57 = attr query.value, 1 i32
+            t58 = cast t57 to &Promise<Sqlite::Rows>.fail
+            t59 = attr t58, 0 i32
+            t60 = ref t59
+            t61 = cast t60 to &Array<char>
+            call operator.clean(t61)
+        end
+        t62 = ref sql
+        t63 = cast t62 to &Array<char>
+        call operator.clean(t63)
+        return t48
+    elif:
+        t64 = eq t35, 0 i32
+    then t64:
+        declare attr Promise<Rows>
+        t65 = attr attr, 0 i32
+        t65 = 0 i32
+        t66 = attr attr, 1 i32
+        t67 = cast t66 to &Promise<Rows>.pending
+        t68 = load attr
+        t69 = attr query.value, 0 i32
+        t70 = load t69
+        if:
+            t71 = eq t70, 1 i32
+        then t71:
+            t72 = attr query.value, 1 i32
+            t73 = cast t72 to &Promise<Sqlite::Rows>.ok
+            t74 = attr t73, 0 i32
+            t75 = ref t74
+            call operator.clean(t75)
+        elif:
+            t76 = eq t70, 2 i32
+        then t76:
+            t77 = attr query.value, 1 i32
+            t78 = cast t77 to &Promise<Sqlite::Rows>.fail
+            t79 = attr t78, 0 i32
+            t80 = ref t79
+            t81 = cast t80 to &Array<char>
+            call operator.clean(t81)
+        end
+        t82 = ref sql
+        t83 = cast t82 to &Array<char>
+        call operator.clean(t83)
+        return t68
+    elif:
+        t84 = eq t35, 1 i32
+    then t84:
+        t85 = attr query.value, 1 i32
+        t86 = cast t85 to &Promise<Sqlite::Rows>.ok
+        declare rows &Array<Strings>
+        t87 = attr t86, 0 i32
+        rows = t87
+        t88 = load rows
+        t89 = ref t88
+        declare copy Array<Strings>
+        t90 = ref copy
+        call operator=(t90, t89)
+        t91 = load copy
+        match.15382 = t91
+    end
+    t92 = load match.15382
+    got = t92
+    t93 = attr query.value, 0 i32
+    t94 = load t93
+    if:
+        t95 = eq t94, 1 i32
+    then t95:
+        t96 = attr query.value, 1 i32
+        t97 = cast t96 to &Promise<Sqlite::Rows>.ok
+        t98 = attr t97, 0 i32
+        t99 = ref t98
+        call operator.clean(t99)
+    elif:
+        t100 = eq t94, 2 i32
+    then t100:
+        t101 = attr query.value, 1 i32
+        t102 = cast t101 to &Promise<Sqlite::Rows>.fail
+        t103 = attr t102, 0 i32
+        t104 = ref t103
+        t105 = cast t104 to &Array<char>
+        call operator.clean(t105)
+    end
+    declare attr Promise<Rows>
+    t106 = attr attr, 0 i32
+    t106 = 1 i32
+    t107 = attr attr, 1 i32
+    t108 = cast t107 to &Promise<Rows>.ok
+    t109 = load self
+    t110 = ref t109
+    t111 = ref got
+    declare copy Array<Strings>
+    t112 = ref copy
+    call operator=(t112, t111)
+    t113 = load copy
+    t114 = call Db.fromSqlite(t110, t113)
+    t115 = attr t108, 0 i32
+    t115 = t114
+    t116 = load attr
+    t117 = ref got
+    call operator.clean(t117)
+    t118 = ref sql
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    return t116
 end
 fn Db.execute(self &Db, q Query) Promise<Rows>:
     declare sql String
@@ -40922,6 +41767,190 @@ fn Db.execute(self &Db, q Query) Promise<Rows>:
     t217 = cast t216 to &Array<char>
     call operator.clean(t217)
     return t189
+end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
+end
+fn operator=(left &Query, right &Query) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy Array<Db::QueryJoin>
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    call operator.clean(t31)
+    t23 = t28
+    t32 = load left
+    t33 = attr t32, 3 i32
+    t34 = load right
+    t35 = attr t34, 3 i32
+    t36 = ref t35
+    declare copy Array<String>
+    t37 = ref copy
+    call operator=(t37, t36)
+    t38 = load copy
+    t39 = load left
+    t40 = attr t39, 3 i32
+    t41 = ref t40
+    call operator.clean(t41)
+    t33 = t38
+    t42 = load left
+    t43 = attr t42, 4 i32
+    t44 = load right
+    t45 = attr t44, 4 i32
+    t46 = ref t45
+    declare copy String
+    t47 = ref copy
+    call operator=(t47, t46)
+    t48 = load copy
+    t49 = load left
+    t50 = attr t49, 4 i32
+    t51 = ref t50
+    t52 = cast t51 to &Array<char>
+    call operator.clean(t52)
+    t43 = t48
+    t53 = load left
+    t54 = attr t53, 5 i32
+    t55 = load right
+    t56 = attr t55, 5 i32
+    t57 = ref t56
+    declare copy String
+    t58 = ref copy
+    call operator=(t58, t57)
+    t59 = load copy
+    t60 = load left
+    t61 = attr t60, 5 i32
+    t62 = ref t61
+    t63 = cast t62 to &Array<char>
+    call operator.clean(t63)
+    t54 = t59
+    t64 = load left
+    t65 = attr t64, 6 i32
+    t66 = load right
+    t67 = attr t66, 6 i32
+    t68 = ref t67
+    declare copy String
+    t69 = ref copy
+    call operator=(t69, t68)
+    t70 = load copy
+    t71 = load left
+    t72 = attr t71, 6 i32
+    t73 = ref t72
+    t74 = cast t73 to &Array<char>
+    call operator.clean(t74)
+    t65 = t70
+    t75 = load left
+    t76 = attr t75, 7 i32
+    t77 = load right
+    t78 = attr t77, 7 i32
+    t79 = ref t78
+    declare copy String
+    t80 = ref copy
+    call operator=(t80, t79)
+    t81 = load copy
+    t82 = load left
+    t83 = attr t82, 7 i32
+    t84 = ref t83
+    t85 = cast t84 to &Array<char>
+    call operator.clean(t85)
+    t76 = t81
+    t86 = load left
+    t87 = attr t86, 8 i32
+    t88 = load right
+    t89 = attr t88, 8 i32
+    t90 = ref t89
+    declare copy String
+    t91 = ref copy
+    call operator=(t91, t90)
+    t92 = load copy
+    t93 = load left
+    t94 = attr t93, 8 i32
+    t95 = ref t94
+    t96 = cast t95 to &Array<char>
+    call operator.clean(t96)
+    t87 = t92
+    return
 end
 fn main() i32:
     cstd.SC_NPROCESSORS_ONLN = 84 i32
@@ -41952,7 +42981,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17591 HeapChunk[]
+    declare match.17971 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -41973,9 +43002,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17591 = t29
+        match.17971 = t29
     end
-    t30 = load match.17591
+    t30 = load match.17971
     grown = t30
     if:
         t31 = load self
@@ -42272,7 +43301,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19341 String[]
+    declare match.19721 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -42293,9 +43322,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19341 = t29
+        match.19721 = t29
     end
-    t30 = load match.19341
+    t30 = load match.19721
     grown = t30
     if:
         t31 = load self
@@ -42611,7 +43640,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.24046 Array<String>[]
+    declare match.24426 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -42632,9 +43661,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24046 = t29
+        match.24426 = t29
     end
-    t30 = load match.24046
+    t30 = load match.24426
     grown = t30
     if:
         t31 = load self
@@ -42953,7 +43982,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.25025 i8[][]
+    declare match.25405 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -42974,9 +44003,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25025 = t29
+        match.25405 = t29
     end
-    t30 = load match.25025
+    t30 = load match.25405
     grown = t30
     if:
         t31 = load self
@@ -43267,7 +44296,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.25829 Sqlite[]
+    declare match.26209 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -43288,9 +44317,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25829 = t29
+        match.26209 = t29
     end
-    t30 = load match.25829
+    t30 = load match.26209
     grown = t30
     if:
         t31 = load self
@@ -43567,7 +44596,7 @@ fn operator.clean(list &Array<Sqlite>) void:
     end
     return
 end
-fn Array<QueryJoin>.grow(self &Array<QueryJoin>, h &Heap, capacity i32) void:
+fn Array<Db::QueryJoin>.grow(self &Array<Db::QueryJoin>, h &Heap, capacity i32) void:
     declare bytes i32
     t0 = load capacity
     t1 = cast t0 to u64
@@ -43626,7 +44655,7 @@ fn Array<QueryJoin>.grow(self &Array<QueryJoin>, h &Heap, capacity i32) void:
     t40 = t41
     return
 end
-fn Array<QueryJoin>.reserve(self &Array<QueryJoin>, capacity i32) void:
+fn Array<Db::QueryJoin>.reserve(self &Array<Db::QueryJoin>, capacity i32) void:
     if:
         t0 = load capacity
         t1 = load self
@@ -43653,17 +44682,17 @@ fn Array<QueryJoin>.reserve(self &Array<QueryJoin>, capacity i32) void:
         t15 = load h
         t16 = load t15
         t17 = load capacity
-        call Array<QueryJoin>.grow(t14, t16, t17)
+        call Array<Db::QueryJoin>.grow(t14, t16, t17)
         return
     elif:
         t18 = eq t8, 0 i32
     then t18:
     end
     declare grown QueryJoin[]
-    declare match.27264 QueryJoin[]
+    declare match.27644 QueryJoin[]
     t19 = load capacity
-    t20 = call Raw<QueryJoin>.alloc(t19)
-    declare alloc.value Mem<QueryJoin>
+    t20 = call Raw<Db::QueryJoin>.alloc(t19)
+    declare alloc.value Mem<Db::QueryJoin>
     alloc.value = t20
     t21 = attr alloc.value, 0 i32
     t22 = load t21
@@ -43675,15 +44704,15 @@ fn Array<QueryJoin>.reserve(self &Array<QueryJoin>, capacity i32) void:
         t24 = eq t22, 0 i32
     then t24:
         t25 = attr alloc.value, 1 i32
-        t26 = cast t25 to &Mem<QueryJoin>.ok
+        t26 = cast t25 to &Mem<Db::QueryJoin>.ok
         declare ptr &QueryJoin[]
         t27 = attr t26, 0 i32
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.27264 = t29
+        match.27644 = t29
     end
-    t30 = load match.27264
+    t30 = load match.27644
     grown = t30
     if:
         t31 = load self
@@ -43698,8 +44727,8 @@ fn Array<QueryJoin>.reserve(self &Array<QueryJoin>, capacity i32) void:
         t39 = load self
         t40 = attr t39, 1 i32
         t41 = load t40
-        t42 = call Raw<QueryJoin>.copy(t35, t38, t41)
-        declare copy.value Mem<QueryJoin>
+        t42 = call Raw<Db::QueryJoin>.copy(t35, t38, t41)
+        declare copy.value Mem<Db::QueryJoin>
         copy.value = t42
         t43 = attr copy.value, 0 i32
         t44 = load t43
@@ -43707,13 +44736,13 @@ fn Array<QueryJoin>.reserve(self &Array<QueryJoin>, capacity i32) void:
             t45 = eq t44, 1 i32
         then t45:
             t46 = load grown
-            call Raw<QueryJoin>.release(t46)
+            call Raw<Db::QueryJoin>.release(t46)
             return
         elif:
             t47 = eq t44, 0 i32
         then t47:
             t48 = attr copy.value, 1 i32
-            t49 = cast t48 to &Mem<QueryJoin>.ok
+            t49 = cast t48 to &Mem<Db::QueryJoin>.ok
             declare p &QueryJoin[]
             t50 = attr t49, 0 i32
             p = t50
@@ -43722,7 +44751,7 @@ fn Array<QueryJoin>.reserve(self &Array<QueryJoin>, capacity i32) void:
     t51 = load self
     t52 = attr t51, 0 i32
     t53 = load t52
-    call Raw<QueryJoin>.release(t53)
+    call Raw<Db::QueryJoin>.release(t53)
     t54 = load self
     t55 = attr t54, 0 i32
     t56 = load grown
@@ -43733,7 +44762,7 @@ fn Array<QueryJoin>.reserve(self &Array<QueryJoin>, capacity i32) void:
     t58 = t59
     return
 end
-fn Array<QueryJoin>.push(self &Array<QueryJoin>, value QueryJoin) void:
+fn Array<Db::QueryJoin>.push(self &Array<Db::QueryJoin>, value QueryJoin) void:
     if:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -43750,7 +44779,7 @@ fn Array<QueryJoin>.push(self &Array<QueryJoin>, value QueryJoin) void:
         t11 = load t10
         t12 = mul t11, 2 i32
         t13 = add t12, 2 i32
-        call Array<QueryJoin>.reserve(t8, t13)
+        call Array<Db::QueryJoin>.reserve(t8, t13)
     end
     if:
         t14 = load self
@@ -43807,7 +44836,7 @@ fn Array<QueryJoin>.push(self &Array<QueryJoin>, value QueryJoin) void:
     call operator.clean(t52)
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -43842,13 +44871,13 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator=(left &Array<QueryJoin>, right &Array<QueryJoin>) void:
+fn operator=(left &Array<Db::QueryJoin>, right &Array<Db::QueryJoin>) void:
     t0 = load left
     t1 = ref t0
     t2 = load right
     t3 = attr t2, 1 i32
     t4 = load t3
-    call Array<QueryJoin>.reserve(t1, t4)
+    call Array<Db::QueryJoin>.reserve(t1, t4)
     while:
         t5 = load left
         t6 = attr t5, 1 i32
@@ -43877,7 +44906,7 @@ fn operator=(left &Array<QueryJoin>, right &Array<QueryJoin>) void:
         t25 = ref copy
         call operator=(t25, t24)
         t26 = load copy
-        call Array<QueryJoin>.push(t16, t26)
+        call Array<Db::QueryJoin>.push(t16, t26)
         if:
             t27 = load left
             t28 = attr t27, 1 i32
@@ -43890,7 +44919,7 @@ fn operator=(left &Array<QueryJoin>, right &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -43899,10 +44928,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -44479,16 +45508,16 @@ fn Raw<Sqlite>.release(data Sqlite[]) void:
     call free(t1)
     return
 end
-fn Raw<QueryJoin>.alloc(count i32) Mem<QueryJoin>:
+fn Raw<Db::QueryJoin>.alloc(count i32) Mem<Db::QueryJoin>:
     if:
         t0 = load count
         t1 = lt t0, 0 i32
     then t1:
-        declare attr Mem<QueryJoin>
+        declare attr Mem<Db::QueryJoin>
         t2 = attr attr, 0 i32
         t2 = 1 i32
         t3 = attr attr, 1 i32
-        t4 = cast t3 to &Mem<QueryJoin>.err
+        t4 = cast t3 to &Mem<Db::QueryJoin>.err
         t5 = load attr
         return t5
     end
@@ -44503,19 +45532,19 @@ fn Raw<QueryJoin>.alloc(count i32) Mem<QueryJoin>:
         t11 = array []
         t12 = eq t10, t11
     then t12:
-        declare attr Mem<QueryJoin>
+        declare attr Mem<Db::QueryJoin>
         t13 = attr attr, 0 i32
         t13 = 1 i32
         t14 = attr attr, 1 i32
-        t15 = cast t14 to &Mem<QueryJoin>.err
+        t15 = cast t14 to &Mem<Db::QueryJoin>.err
         t16 = load attr
         return t16
     end
-    declare attr Mem<QueryJoin>
+    declare attr Mem<Db::QueryJoin>
     t17 = attr attr, 0 i32
     t17 = 0 i32
     t18 = attr attr, 1 i32
-    t19 = cast t18 to &Mem<QueryJoin>.ok
+    t19 = cast t18 to &Mem<Db::QueryJoin>.ok
     t20 = load raw
     t21 = cast t20 to QueryJoin[]
     t22 = attr t19, 0 i32
@@ -44523,7 +45552,7 @@ fn Raw<QueryJoin>.alloc(count i32) Mem<QueryJoin>:
     t23 = load attr
     return t23
 end
-fn Raw<QueryJoin>.copy(dst QueryJoin[], src QueryJoin[], count i32) Mem<QueryJoin>:
+fn Raw<Db::QueryJoin>.copy(dst QueryJoin[], src QueryJoin[], count i32) Mem<Db::QueryJoin>:
     if:
         t0 = load count
         t1 = lt t0, 0 i32
@@ -44536,11 +45565,11 @@ fn Raw<QueryJoin>.copy(dst QueryJoin[], src QueryJoin[], count i32) Mem<QueryJoi
         t8 = eq t6, t7
         t9 = or t5, t8
     then t9:
-        declare attr Mem<QueryJoin>
+        declare attr Mem<Db::QueryJoin>
         t10 = attr attr, 0 i32
         t10 = 1 i32
         t11 = attr attr, 1 i32
-        t12 = cast t11 to &Mem<QueryJoin>.err
+        t12 = cast t11 to &Mem<Db::QueryJoin>.err
         t13 = load attr
         return t13
     end
@@ -44553,18 +45582,18 @@ fn Raw<QueryJoin>.copy(dst QueryJoin[], src QueryJoin[], count i32) Mem<QueryJoi
     t20 = sizeof QueryJoin
     t21 = mul t19, t20
     t22 = call memcpy(t15, t17, t21)
-    declare attr Mem<QueryJoin>
+    declare attr Mem<Db::QueryJoin>
     t23 = attr attr, 0 i32
     t23 = 0 i32
     t24 = attr attr, 1 i32
-    t25 = cast t24 to &Mem<QueryJoin>.ok
+    t25 = cast t24 to &Mem<Db::QueryJoin>.ok
     t26 = load dst
     t27 = attr t25, 0 i32
     t27 = t26
     t28 = load attr
     return t28
 end
-fn Raw<QueryJoin>.release(data QueryJoin[]) void:
+fn Raw<Db::QueryJoin>.release(data QueryJoin[]) void:
     t0 = load data
     t1 = cast t0 to i8[]
     call free(t1)
@@ -44597,16 +45626,20 @@ struct Promise<Sqlite>.pending()
 struct Promise<Sqlite>.ok(value Sqlite)
 struct Promise<Sqlite>.fail(text String)
 spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
-struct Promise<Rows>.pending()
+struct Promise<Sqlite::Rows>.pending()
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Sqlite::Rows>.ok(value Array<Strings>)
+struct Promise<Sqlite::Rows>.fail(text String)
+spec Promise<Sqlite::Rows>(Promise<Sqlite::Rows>.pending, Promise<Sqlite::Rows>.ok, Promise<Sqlite::Rows>.fail)
+struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
+struct Promise<Rows>.pending()
 struct Promise<Rows>.ok(value Array<Strings>)
 struct Promise<Rows>.fail(text String)
 spec Promise<Rows>(Promise<Rows>.pending, Promise<Rows>.ok, Promise<Rows>.fail)
-struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
 struct Postgres(handle i8[], changed i32)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, postgres Postgres, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.SC_NPROCESSORS_ONLN i32
@@ -45129,7 +46162,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -45150,9 +46183,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -45221,17 +46254,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -46787,7 +47840,7 @@ fn Sqlite.bindArgs(self &Sqlite, stmt i8[], args &Array<String>) Status:
     t44 = load attr
     return t44
 end
-fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
+fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Sqlite::Rows>:
     declare rows Array<Strings>
     while:
     then 1 u1:
@@ -46814,11 +47867,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
             t9 = load rowOk
             t10 = not t9
         then t10:
-            declare attr Promise<Rows>
+            declare attr Promise<Sqlite::Rows>
             t11 = attr attr, 0 i32
             t11 = 2 i32
             t12 = attr attr, 1 i32
-            t13 = cast t12 to &Promise<Rows>.fail
+            t13 = cast t12 to &Promise<Sqlite::Rows>.fail
             t14 = load self
             t15 = ref t14
             t16 = array "sqlite step "
@@ -46905,11 +47958,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
         t62 = ref row
         call operator.clean(t62)
     end
-    declare attr Promise<Rows>
+    declare attr Promise<Sqlite::Rows>
     t63 = attr attr, 0 i32
     t63 = 1 i32
     t64 = attr attr, 1 i32
-    t65 = cast t64 to &Promise<Rows>.ok
+    t65 = cast t64 to &Promise<Sqlite::Rows>.ok
     t66 = ref rows
     declare copy Array<Strings>
     t67 = ref copy
@@ -47076,7 +48129,33 @@ fn Sqlite.exec(self &Sqlite, sql String) Status:
     call operator.clean(t88)
     return t86
 end
-fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
+fn Sqlite.dropQuery(self &Sqlite, stmt i8[], why String) Promise<Sqlite::Rows>:
+    t0 = load self
+    t1 = ref t0
+    t2 = load stmt
+    call Sqlite.doneStmt(t1, t2)
+    t3 = load self
+    t4 = ref t3
+    call Sqlite.release(t4)
+    declare attr Promise<Sqlite::Rows>
+    t5 = attr attr, 0 i32
+    t5 = 2 i32
+    t6 = attr attr, 1 i32
+    t7 = cast t6 to &Promise<Sqlite::Rows>.fail
+    t8 = ref why
+    declare copy String
+    t9 = ref copy
+    call operator=(t9, t8)
+    t10 = load copy
+    t11 = attr t7, 0 i32
+    t11 = t10
+    t12 = load attr
+    t13 = ref why
+    t14 = cast t13 to &Array<char>
+    call operator.clean(t14)
+    return t12
+end
+fn Sqlite.query(self &Sqlite, sql String) Promise<Sqlite::Rows>:
     declare empty Array<String>
     t0 = load self
     t1 = ref t0
@@ -47098,7 +48177,7 @@ fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
     call operator.clean(t11)
     return t8
 end
-fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare empty u1
     t0 = load self
     t1 = attr t0, 0 i32
@@ -47109,11 +48188,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     if:
         t5 = load empty
     then t5:
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t6 = attr attr, 0 i32
         t6 = 2 i32
         t7 = attr attr, 1 i32
-        t8 = cast t7 to &Promise<Rows>.fail
+        t8 = cast t7 to &Promise<Sqlite::Rows>.fail
         t9 = array "sqlite: closed\n"
         declare copy String
         t10 = ref copy
@@ -47165,11 +48244,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t38 = load self
         t39 = ref t38
         call Sqlite.release(t39)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t40 = attr attr, 0 i32
         t40 = 2 i32
         t41 = attr attr, 1 i32
-        t42 = cast t41 to &Promise<Rows>.fail
+        t42 = cast t41 to &Promise<Sqlite::Rows>.fail
         t43 = ref why
         declare copy String
         t44 = ref copy
@@ -47212,11 +48291,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t67 = load self
         t68 = ref t67
         call Sqlite.release(t68)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t69 = attr attr, 0 i32
         t69 = 2 i32
         t70 = attr attr, 1 i32
-        t71 = cast t70 to &Promise<Rows>.fail
+        t71 = cast t70 to &Promise<Sqlite::Rows>.fail
         t72 = load e
         t73 = ref t72
         declare copy String
@@ -47254,11 +48333,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t93 = load self
         t94 = ref t93
         call Sqlite.release(t94)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t95 = attr attr, 0 i32
         t95 = 2 i32
         t96 = attr attr, 1 i32
-        t97 = cast t96 to &Promise<Rows>.fail
+        t97 = cast t96 to &Promise<Sqlite::Rows>.fail
         t98 = array "sqlite bind pending\n"
         declare copy String
         t99 = ref copy
@@ -47299,7 +48378,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11501 Array<Strings>
+    declare match.11551 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -47309,7 +48388,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     call operator=(t126, t125)
     t127 = load copy
     t128 = call Sqlite.readRows(t123, t124, t127)
-    declare readRows.value Promise<Rows>
+    declare readRows.value Promise<Sqlite::Rows>
     readRows.value = t128
     t129 = attr readRows.value, 0 i32
     t130 = load t129
@@ -47317,174 +48396,152 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t131 = eq t130, 2 i32
     then t131:
         t132 = attr readRows.value, 1 i32
-        t133 = cast t132 to &Promise<Rows>.fail
+        t133 = cast t132 to &Promise<Sqlite::Rows>.fail
         declare e &String
         t134 = attr t133, 0 i32
         e = t134
         t135 = load self
         t136 = ref t135
         t137 = load stmt
-        call Sqlite.doneStmt(t136, t137)
-        t138 = load self
+        t138 = load e
         t139 = ref t138
-        call Sqlite.release(t139)
-        declare attr Promise<Rows>
-        t140 = attr attr, 0 i32
-        t140 = 2 i32
-        t141 = attr attr, 1 i32
-        t142 = cast t141 to &Promise<Rows>.fail
-        t143 = load e
-        t144 = ref t143
         declare copy String
-        t145 = ref copy
-        call operator=(t145, t144)
-        t146 = load copy
-        t147 = attr t142, 0 i32
-        t147 = t146
-        t148 = load attr
-        t149 = attr readRows.value, 0 i32
-        t150 = load t149
+        t140 = ref copy
+        call operator=(t140, t139)
+        t141 = load copy
+        t142 = call Sqlite.dropQuery(t136, t137, t141)
+        t143 = attr readRows.value, 0 i32
+        t144 = load t143
         if:
-            t151 = eq t150, 1 i32
-        then t151:
-            t152 = attr readRows.value, 1 i32
-            t153 = cast t152 to &Promise<Rows>.ok
-            t154 = attr t153, 0 i32
-            t155 = ref t154
+            t145 = eq t144, 1 i32
+        then t145:
+            t146 = attr readRows.value, 1 i32
+            t147 = cast t146 to &Promise<Sqlite::Rows>.ok
+            t148 = attr t147, 0 i32
+            t149 = ref t148
+            call operator.clean(t149)
+        elif:
+            t150 = eq t144, 2 i32
+        then t150:
+            t151 = attr readRows.value, 1 i32
+            t152 = cast t151 to &Promise<Sqlite::Rows>.fail
+            t153 = attr t152, 0 i32
+            t154 = ref t153
+            t155 = cast t154 to &Array<char>
             call operator.clean(t155)
-        elif:
-            t156 = eq t150, 2 i32
-        then t156:
-            t157 = attr readRows.value, 1 i32
-            t158 = cast t157 to &Promise<Rows>.fail
-            t159 = attr t158, 0 i32
-            t160 = ref t159
-            t161 = cast t160 to &Array<char>
-            call operator.clean(t161)
         end
-        t162 = ref args
-        call operator.clean(t162)
-        t163 = ref sql
-        t164 = cast t163 to &Array<char>
-        call operator.clean(t164)
-        return t148
+        t156 = ref args
+        call operator.clean(t156)
+        t157 = ref sql
+        t158 = cast t157 to &Array<char>
+        call operator.clean(t158)
+        return t142
     elif:
-        t165 = eq t130, 0 i32
-    then t165:
-        t166 = load self
-        t167 = ref t166
-        t168 = load stmt
-        call Sqlite.doneStmt(t167, t168)
-        t169 = load self
-        t170 = ref t169
-        call Sqlite.release(t170)
-        declare attr Promise<Rows>
-        t171 = attr attr, 0 i32
-        t171 = 2 i32
-        t172 = attr attr, 1 i32
-        t173 = cast t172 to &Promise<Rows>.fail
-        t174 = array "sqlite query pending\n"
+        t159 = eq t130, 0 i32
+    then t159:
+        t160 = load self
+        t161 = ref t160
+        t162 = load stmt
+        t163 = array "sqlite query pending\n"
         declare copy String
-        t175 = ref copy
-        call operator=(t175, t174)
-        t176 = load copy
-        t177 = attr t173, 0 i32
-        t177 = t176
-        t178 = load attr
-        t179 = attr readRows.value, 0 i32
-        t180 = load t179
+        t164 = ref copy
+        call operator=(t164, t163)
+        t165 = load copy
+        t166 = call Sqlite.dropQuery(t161, t162, t165)
+        t167 = attr readRows.value, 0 i32
+        t168 = load t167
         if:
-            t181 = eq t180, 1 i32
-        then t181:
-            t182 = attr readRows.value, 1 i32
-            t183 = cast t182 to &Promise<Rows>.ok
-            t184 = attr t183, 0 i32
-            t185 = ref t184
-            call operator.clean(t185)
+            t169 = eq t168, 1 i32
+        then t169:
+            t170 = attr readRows.value, 1 i32
+            t171 = cast t170 to &Promise<Sqlite::Rows>.ok
+            t172 = attr t171, 0 i32
+            t173 = ref t172
+            call operator.clean(t173)
         elif:
-            t186 = eq t180, 2 i32
-        then t186:
-            t187 = attr readRows.value, 1 i32
-            t188 = cast t187 to &Promise<Rows>.fail
-            t189 = attr t188, 0 i32
-            t190 = ref t189
-            t191 = cast t190 to &Array<char>
-            call operator.clean(t191)
+            t174 = eq t168, 2 i32
+        then t174:
+            t175 = attr readRows.value, 1 i32
+            t176 = cast t175 to &Promise<Sqlite::Rows>.fail
+            t177 = attr t176, 0 i32
+            t178 = ref t177
+            t179 = cast t178 to &Array<char>
+            call operator.clean(t179)
         end
-        t192 = ref args
-        call operator.clean(t192)
-        t193 = ref sql
-        t194 = cast t193 to &Array<char>
-        call operator.clean(t194)
-        return t178
+        t180 = ref args
+        call operator.clean(t180)
+        t181 = ref sql
+        t182 = cast t181 to &Array<char>
+        call operator.clean(t182)
+        return t166
     elif:
-        t195 = eq t130, 1 i32
-    then t195:
-        t196 = attr readRows.value, 1 i32
-        t197 = cast t196 to &Promise<Rows>.ok
+        t183 = eq t130, 1 i32
+    then t183:
+        t184 = attr readRows.value, 1 i32
+        t185 = cast t184 to &Promise<Sqlite::Rows>.ok
         declare got &Array<Strings>
-        t198 = attr t197, 0 i32
-        got = t198
-        t199 = load got
-        t200 = ref t199
+        t186 = attr t185, 0 i32
+        got = t186
+        t187 = load got
+        t188 = ref t187
         declare copy Array<Strings>
-        t201 = ref copy
-        call operator=(t201, t200)
-        t202 = load copy
-        match.11501 = t202
+        t189 = ref copy
+        call operator=(t189, t188)
+        t190 = load copy
+        match.11551 = t190
     end
-    t203 = load match.11501
-    rows = t203
-    t204 = attr readRows.value, 0 i32
-    t205 = load t204
+    t191 = load match.11551
+    rows = t191
+    t192 = attr readRows.value, 0 i32
+    t193 = load t192
     if:
-        t206 = eq t205, 1 i32
-    then t206:
-        t207 = attr readRows.value, 1 i32
-        t208 = cast t207 to &Promise<Rows>.ok
-        t209 = attr t208, 0 i32
-        t210 = ref t209
-        call operator.clean(t210)
+        t194 = eq t193, 1 i32
+    then t194:
+        t195 = attr readRows.value, 1 i32
+        t196 = cast t195 to &Promise<Sqlite::Rows>.ok
+        t197 = attr t196, 0 i32
+        t198 = ref t197
+        call operator.clean(t198)
     elif:
-        t211 = eq t205, 2 i32
-    then t211:
-        t212 = attr readRows.value, 1 i32
-        t213 = cast t212 to &Promise<Rows>.fail
-        t214 = attr t213, 0 i32
-        t215 = ref t214
-        t216 = cast t215 to &Array<char>
-        call operator.clean(t216)
+        t199 = eq t193, 2 i32
+    then t199:
+        t200 = attr readRows.value, 1 i32
+        t201 = cast t200 to &Promise<Sqlite::Rows>.fail
+        t202 = attr t201, 0 i32
+        t203 = ref t202
+        t204 = cast t203 to &Array<char>
+        call operator.clean(t204)
     end
-    t217 = load self
-    t218 = ref t217
-    t219 = load stmt
-    call Sqlite.doneStmt(t218, t219)
-    t220 = load self
-    t221 = ref t220
-    call Sqlite.release(t221)
-    declare attr Promise<Rows>
-    t222 = attr attr, 0 i32
-    t222 = 1 i32
-    t223 = attr attr, 1 i32
-    t224 = cast t223 to &Promise<Rows>.ok
-    t225 = ref rows
+    t205 = load self
+    t206 = ref t205
+    t207 = load stmt
+    call Sqlite.doneStmt(t206, t207)
+    t208 = load self
+    t209 = ref t208
+    call Sqlite.release(t209)
+    declare attr Promise<Sqlite::Rows>
+    t210 = attr attr, 0 i32
+    t210 = 1 i32
+    t211 = attr attr, 1 i32
+    t212 = cast t211 to &Promise<Sqlite::Rows>.ok
+    t213 = ref rows
     declare copy Array<Strings>
-    t226 = ref copy
-    call operator=(t226, t225)
-    t227 = load copy
-    t228 = attr t224, 0 i32
-    t228 = t227
-    t229 = load attr
-    t230 = ref rows
-    call operator.clean(t230)
-    t231 = ref args
-    call operator.clean(t231)
-    t232 = ref sql
-    t233 = cast t232 to &Array<char>
-    call operator.clean(t233)
-    return t229
+    t214 = ref copy
+    call operator=(t214, t213)
+    t215 = load copy
+    t216 = attr t212, 0 i32
+    t216 = t215
+    t217 = load attr
+    t218 = ref rows
+    call operator.clean(t218)
+    t219 = ref args
+    call operator.clean(t219)
+    t220 = ref sql
+    t221 = cast t220 to &Array<char>
+    call operator.clean(t221)
+    return t217
 end
-fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare at i32
     t0 = load self
     t1 = ref t0
@@ -48232,54 +49289,6 @@ fn operator=(left &Postgres, right &Postgres) void:
     t6 = t9
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -48810,7 +49819,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14545 Sqlite
+    declare match.14487 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -48959,9 +49968,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14545 = t121
+        match.14487 = t121
     end
-    t122 = load match.14545
+    t122 = load match.14487
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -49303,6 +50312,72 @@ fn Db.shutdown(self &Db) Status:
     t2 = call Db.close(t1)
     return t2
 end
+fn Db.fromSqlite(self &Db, src Array<Strings>) Array<Strings>:
+    declare out Array<Strings>
+    t0 = attr src, 1 i32
+    t1 = load t0
+    t2 = call Range.new(0 i32, t1)
+    declare new.value Range
+    new.value = t2
+    t3 = ref new.value
+    declare i.index i32
+    i.index = 0 i32
+    declare i i32
+    while:
+        t4 = ref i.index
+        t5 = ref i
+        t6 = call operator.in(t3, t4, t5)
+    then t6:
+        declare row Array<String>
+        t7 = ref src
+        t8 = load i
+        t9 = call operator[](t7, t8)
+        t10 = load t9
+        t11 = attr t9, 1 i32
+        t12 = load t11
+        t13 = call Range.new(0 i32, t12)
+        declare new.value Range
+        new.value = t13
+        t14 = ref new.value
+        declare j.index i32
+        j.index = 0 i32
+        declare j i32
+        while:
+            t15 = ref j.index
+            t16 = ref j
+            t17 = call operator.in(t14, t15, t16)
+        then t17:
+            t18 = ref row
+            t19 = ref src
+            t20 = load i
+            t21 = call operator[](t19, t20)
+            t22 = load t21
+            t23 = ref t21
+            t24 = load j
+            t25 = call operator[](t23, t24)
+            t26 = load t25
+            t27 = ref t25
+            declare copy String
+            t28 = ref copy
+            call operator=(t28, t27)
+            t29 = load copy
+            call Array<String>.push(t18, t29)
+        end
+        t30 = ref out
+        t31 = ref row
+        declare copy Array<String>
+        t32 = ref copy
+        call operator=(t32, t31)
+        t33 = load copy
+        call Array<Strings>.push(t30, t33)
+        t34 = ref row
+        call operator.clean(t34)
+    end
+    t35 = load out
+    t36 = ref src
+    call operator.clean(t36)
+    return t35
+end
 fn Db.exec(self &Db, sql String) Status:
     if:
         t0 = load self
@@ -49407,6 +50482,8 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         call operator.clean(t26)
         return t24
     end
+    declare got Array<Strings>
+    declare match.15382 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -49416,10 +50493,149 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
     call operator=(t31, t30)
     t32 = load copy
     t33 = call Sqlite.query(t29, t32)
-    t34 = ref sql
-    t35 = cast t34 to &Array<char>
-    call operator.clean(t35)
-    return t33
+    declare query.value Promise<Sqlite::Rows>
+    query.value = t33
+    t34 = attr query.value, 0 i32
+    t35 = load t34
+    if:
+        t36 = eq t35, 2 i32
+    then t36:
+        t37 = attr query.value, 1 i32
+        t38 = cast t37 to &Promise<Sqlite::Rows>.fail
+        declare e &String
+        t39 = attr t38, 0 i32
+        e = t39
+        declare attr Promise<Rows>
+        t40 = attr attr, 0 i32
+        t40 = 2 i32
+        t41 = attr attr, 1 i32
+        t42 = cast t41 to &Promise<Rows>.fail
+        t43 = load e
+        t44 = ref t43
+        declare copy String
+        t45 = ref copy
+        call operator=(t45, t44)
+        t46 = load copy
+        t47 = attr t42, 0 i32
+        t47 = t46
+        t48 = load attr
+        t49 = attr query.value, 0 i32
+        t50 = load t49
+        if:
+            t51 = eq t50, 1 i32
+        then t51:
+            t52 = attr query.value, 1 i32
+            t53 = cast t52 to &Promise<Sqlite::Rows>.ok
+            t54 = attr t53, 0 i32
+            t55 = ref t54
+            call operator.clean(t55)
+        elif:
+            t56 = eq t50, 2 i32
+        then t56:
+            t57 = attr query.value, 1 i32
+            t58 = cast t57 to &Promise<Sqlite::Rows>.fail
+            t59 = attr t58, 0 i32
+            t60 = ref t59
+            t61 = cast t60 to &Array<char>
+            call operator.clean(t61)
+        end
+        t62 = ref sql
+        t63 = cast t62 to &Array<char>
+        call operator.clean(t63)
+        return t48
+    elif:
+        t64 = eq t35, 0 i32
+    then t64:
+        declare attr Promise<Rows>
+        t65 = attr attr, 0 i32
+        t65 = 0 i32
+        t66 = attr attr, 1 i32
+        t67 = cast t66 to &Promise<Rows>.pending
+        t68 = load attr
+        t69 = attr query.value, 0 i32
+        t70 = load t69
+        if:
+            t71 = eq t70, 1 i32
+        then t71:
+            t72 = attr query.value, 1 i32
+            t73 = cast t72 to &Promise<Sqlite::Rows>.ok
+            t74 = attr t73, 0 i32
+            t75 = ref t74
+            call operator.clean(t75)
+        elif:
+            t76 = eq t70, 2 i32
+        then t76:
+            t77 = attr query.value, 1 i32
+            t78 = cast t77 to &Promise<Sqlite::Rows>.fail
+            t79 = attr t78, 0 i32
+            t80 = ref t79
+            t81 = cast t80 to &Array<char>
+            call operator.clean(t81)
+        end
+        t82 = ref sql
+        t83 = cast t82 to &Array<char>
+        call operator.clean(t83)
+        return t68
+    elif:
+        t84 = eq t35, 1 i32
+    then t84:
+        t85 = attr query.value, 1 i32
+        t86 = cast t85 to &Promise<Sqlite::Rows>.ok
+        declare rows &Array<Strings>
+        t87 = attr t86, 0 i32
+        rows = t87
+        t88 = load rows
+        t89 = ref t88
+        declare copy Array<Strings>
+        t90 = ref copy
+        call operator=(t90, t89)
+        t91 = load copy
+        match.15382 = t91
+    end
+    t92 = load match.15382
+    got = t92
+    t93 = attr query.value, 0 i32
+    t94 = load t93
+    if:
+        t95 = eq t94, 1 i32
+    then t95:
+        t96 = attr query.value, 1 i32
+        t97 = cast t96 to &Promise<Sqlite::Rows>.ok
+        t98 = attr t97, 0 i32
+        t99 = ref t98
+        call operator.clean(t99)
+    elif:
+        t100 = eq t94, 2 i32
+    then t100:
+        t101 = attr query.value, 1 i32
+        t102 = cast t101 to &Promise<Sqlite::Rows>.fail
+        t103 = attr t102, 0 i32
+        t104 = ref t103
+        t105 = cast t104 to &Array<char>
+        call operator.clean(t105)
+    end
+    declare attr Promise<Rows>
+    t106 = attr attr, 0 i32
+    t106 = 1 i32
+    t107 = attr attr, 1 i32
+    t108 = cast t107 to &Promise<Rows>.ok
+    t109 = load self
+    t110 = ref t109
+    t111 = ref got
+    declare copy Array<Strings>
+    t112 = ref copy
+    call operator=(t112, t111)
+    t113 = load copy
+    t114 = call Db.fromSqlite(t110, t113)
+    t115 = attr t108, 0 i32
+    t115 = t114
+    t116 = load attr
+    t117 = ref got
+    call operator.clean(t117)
+    t118 = ref sql
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    return t116
 end
 fn Db.execute(self &Db, q Query) Promise<Rows>:
     declare sql String
@@ -49749,6 +50965,54 @@ fn Db.execute(self &Db, q Query) Promise<Rows>:
     t217 = cast t216 to &Array<char>
     call operator.clean(t217)
     return t189
+end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
 end
 fn main() i32:
     cstd.SC_NPROCESSORS_ONLN = 84 i32
@@ -50719,7 +51983,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17531 HeapChunk[]
+    declare match.17911 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -50740,9 +52004,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17531 = t29
+        match.17911 = t29
     end
-    t30 = load match.17531
+    t30 = load match.17911
     grown = t30
     if:
         t31 = load self
@@ -51039,7 +52303,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19281 String[]
+    declare match.19661 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -51060,9 +52324,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19281 = t29
+        match.19661 = t29
     end
-    t30 = load match.19281
+    t30 = load match.19661
     grown = t30
     if:
         t31 = load self
@@ -51378,7 +52642,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.23986 Array<String>[]
+    declare match.24366 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -51399,9 +52663,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.23986 = t29
+        match.24366 = t29
     end
-    t30 = load match.23986
+    t30 = load match.24366
     grown = t30
     if:
         t31 = load self
@@ -51720,7 +52984,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.24965 i8[][]
+    declare match.25345 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -51741,9 +53005,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24965 = t29
+        match.25345 = t29
     end
-    t30 = load match.24965
+    t30 = load match.25345
     grown = t30
     if:
         t31 = load self
@@ -52034,7 +53298,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.25769 Sqlite[]
+    declare match.26149 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -52055,9 +53319,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25769 = t29
+        match.26149 = t29
     end
-    t30 = load match.25769
+    t30 = load match.26149
     grown = t30
     if:
         t31 = load self
@@ -52334,7 +53598,7 @@ fn operator.clean(list &Array<Sqlite>) void:
     end
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -52369,7 +53633,7 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -52378,10 +53642,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -52985,16 +54249,20 @@ struct Promise<Sqlite>.pending()
 struct Promise<Sqlite>.ok(value Sqlite)
 struct Promise<Sqlite>.fail(text String)
 spec Promise<Sqlite>(Promise<Sqlite>.pending, Promise<Sqlite>.ok, Promise<Sqlite>.fail)
-struct Promise<Rows>.pending()
+struct Promise<Sqlite::Rows>.pending()
 struct Array<Strings>(data Array<String>[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Sqlite::Rows>.ok(value Array<Strings>)
+struct Promise<Sqlite::Rows>.fail(text String)
+spec Promise<Sqlite::Rows>(Promise<Sqlite::Rows>.pending, Promise<Sqlite::Rows>.ok, Promise<Sqlite::Rows>.fail)
+struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
+struct Promise<Rows>.pending()
 struct Promise<Rows>.ok(value Array<Strings>)
 struct Promise<Rows>.fail(text String)
 spec Promise<Rows>(Promise<Rows>.pending, Promise<Rows>.ok, Promise<Rows>.fail)
-struct Sqlite(handle i8[], lock Mutex, stmtSql Array<String>, stmtMem Array<i8[]>, readers Array<Sqlite>, readerAt i32, pool Mutex, path String)
 struct Postgres(handle i8[], changed i32)
 struct QueryJoin(table String, left String, right String)
-struct Array<QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Query(cmd String, table String, joins Array<QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
+struct Array<Db::QueryJoin>(data QueryJoin[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Query(cmd String, table String, joins Array<Db::QueryJoin>, cols Array<String>, where String, values String, set String, order String, body String)
 struct Db(kind i32, sqlite Sqlite, postgres Postgres, open u1)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.SC_NPROCESSORS_ONLN i32
@@ -53517,7 +54785,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1528 i8[]
+    declare match.1532 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -53538,9 +54806,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1528 = t29
+        match.1532 = t29
     end
-    t30 = load match.1528
+    t30 = load match.1532
     grown = t30
     if:
         t31 = load self
@@ -53609,17 +54877,37 @@ fn String.room(self &String, need i32) u1:
         t3 = load t2
         t4 = gt t0, t3
     then t4:
+        declare want i32
         t5 = load self
-        t6 = ref t5
-        t7 = load need
-        call String.reserve(t6, t7)
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
     end
-    t8 = load need
-    t9 = load self
-    t10 = attr t9, 2 i32
-    t11 = load t10
-    t12 = le t8, t11
-    return t12
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
 end
 fn String.endText(self &String) void:
     if:
@@ -55166,7 +56454,7 @@ fn Sqlite.bindArgs(self &Sqlite, stmt i8[], args &Array<String>) Status:
     t44 = load attr
     return t44
 end
-fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
+fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Sqlite::Rows>:
     declare rows Array<Strings>
     while:
     then 1 u1:
@@ -55193,11 +56481,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
             t9 = load rowOk
             t10 = not t9
         then t10:
-            declare attr Promise<Rows>
+            declare attr Promise<Sqlite::Rows>
             t11 = attr attr, 0 i32
             t11 = 2 i32
             t12 = attr attr, 1 i32
-            t13 = cast t12 to &Promise<Rows>.fail
+            t13 = cast t12 to &Promise<Sqlite::Rows>.fail
             t14 = load self
             t15 = ref t14
             t16 = array "sqlite step "
@@ -55284,11 +56572,11 @@ fn Sqlite.readRows(self &Sqlite, stmt i8[], sql String) Promise<Rows>:
         t62 = ref row
         call operator.clean(t62)
     end
-    declare attr Promise<Rows>
+    declare attr Promise<Sqlite::Rows>
     t63 = attr attr, 0 i32
     t63 = 1 i32
     t64 = attr attr, 1 i32
-    t65 = cast t64 to &Promise<Rows>.ok
+    t65 = cast t64 to &Promise<Sqlite::Rows>.ok
     t66 = ref rows
     declare copy Array<Strings>
     t67 = ref copy
@@ -55455,7 +56743,33 @@ fn Sqlite.exec(self &Sqlite, sql String) Status:
     call operator.clean(t88)
     return t86
 end
-fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
+fn Sqlite.dropQuery(self &Sqlite, stmt i8[], why String) Promise<Sqlite::Rows>:
+    t0 = load self
+    t1 = ref t0
+    t2 = load stmt
+    call Sqlite.doneStmt(t1, t2)
+    t3 = load self
+    t4 = ref t3
+    call Sqlite.release(t4)
+    declare attr Promise<Sqlite::Rows>
+    t5 = attr attr, 0 i32
+    t5 = 2 i32
+    t6 = attr attr, 1 i32
+    t7 = cast t6 to &Promise<Sqlite::Rows>.fail
+    t8 = ref why
+    declare copy String
+    t9 = ref copy
+    call operator=(t9, t8)
+    t10 = load copy
+    t11 = attr t7, 0 i32
+    t11 = t10
+    t12 = load attr
+    t13 = ref why
+    t14 = cast t13 to &Array<char>
+    call operator.clean(t14)
+    return t12
+end
+fn Sqlite.query(self &Sqlite, sql String) Promise<Sqlite::Rows>:
     declare empty Array<String>
     t0 = load self
     t1 = ref t0
@@ -55477,7 +56791,7 @@ fn Sqlite.query(self &Sqlite, sql String) Promise<Rows>:
     call operator.clean(t11)
     return t8
 end
-fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare empty u1
     t0 = load self
     t1 = attr t0, 0 i32
@@ -55488,11 +56802,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     if:
         t5 = load empty
     then t5:
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t6 = attr attr, 0 i32
         t6 = 2 i32
         t7 = attr attr, 1 i32
-        t8 = cast t7 to &Promise<Rows>.fail
+        t8 = cast t7 to &Promise<Sqlite::Rows>.fail
         t9 = array "sqlite: closed\n"
         declare copy String
         t10 = ref copy
@@ -55544,11 +56858,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t38 = load self
         t39 = ref t38
         call Sqlite.release(t39)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t40 = attr attr, 0 i32
         t40 = 2 i32
         t41 = attr attr, 1 i32
-        t42 = cast t41 to &Promise<Rows>.fail
+        t42 = cast t41 to &Promise<Sqlite::Rows>.fail
         t43 = ref why
         declare copy String
         t44 = ref copy
@@ -55591,11 +56905,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t67 = load self
         t68 = ref t67
         call Sqlite.release(t68)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t69 = attr attr, 0 i32
         t69 = 2 i32
         t70 = attr attr, 1 i32
-        t71 = cast t70 to &Promise<Rows>.fail
+        t71 = cast t70 to &Promise<Sqlite::Rows>.fail
         t72 = load e
         t73 = ref t72
         declare copy String
@@ -55633,11 +56947,11 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t93 = load self
         t94 = ref t93
         call Sqlite.release(t94)
-        declare attr Promise<Rows>
+        declare attr Promise<Sqlite::Rows>
         t95 = attr attr, 0 i32
         t95 = 2 i32
         t96 = attr attr, 1 i32
-        t97 = cast t96 to &Promise<Rows>.fail
+        t97 = cast t96 to &Promise<Sqlite::Rows>.fail
         t98 = array "sqlite bind pending\n"
         declare copy String
         t99 = ref copy
@@ -55678,7 +56992,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11501 Array<Strings>
+    declare match.11551 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -55688,7 +57002,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
     call operator=(t126, t125)
     t127 = load copy
     t128 = call Sqlite.readRows(t123, t124, t127)
-    declare readRows.value Promise<Rows>
+    declare readRows.value Promise<Sqlite::Rows>
     readRows.value = t128
     t129 = attr readRows.value, 0 i32
     t130 = load t129
@@ -55696,174 +57010,152 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
         t131 = eq t130, 2 i32
     then t131:
         t132 = attr readRows.value, 1 i32
-        t133 = cast t132 to &Promise<Rows>.fail
+        t133 = cast t132 to &Promise<Sqlite::Rows>.fail
         declare e &String
         t134 = attr t133, 0 i32
         e = t134
         t135 = load self
         t136 = ref t135
         t137 = load stmt
-        call Sqlite.doneStmt(t136, t137)
-        t138 = load self
+        t138 = load e
         t139 = ref t138
-        call Sqlite.release(t139)
-        declare attr Promise<Rows>
-        t140 = attr attr, 0 i32
-        t140 = 2 i32
-        t141 = attr attr, 1 i32
-        t142 = cast t141 to &Promise<Rows>.fail
-        t143 = load e
-        t144 = ref t143
         declare copy String
-        t145 = ref copy
-        call operator=(t145, t144)
-        t146 = load copy
-        t147 = attr t142, 0 i32
-        t147 = t146
-        t148 = load attr
-        t149 = attr readRows.value, 0 i32
-        t150 = load t149
+        t140 = ref copy
+        call operator=(t140, t139)
+        t141 = load copy
+        t142 = call Sqlite.dropQuery(t136, t137, t141)
+        t143 = attr readRows.value, 0 i32
+        t144 = load t143
         if:
-            t151 = eq t150, 1 i32
-        then t151:
-            t152 = attr readRows.value, 1 i32
-            t153 = cast t152 to &Promise<Rows>.ok
-            t154 = attr t153, 0 i32
-            t155 = ref t154
+            t145 = eq t144, 1 i32
+        then t145:
+            t146 = attr readRows.value, 1 i32
+            t147 = cast t146 to &Promise<Sqlite::Rows>.ok
+            t148 = attr t147, 0 i32
+            t149 = ref t148
+            call operator.clean(t149)
+        elif:
+            t150 = eq t144, 2 i32
+        then t150:
+            t151 = attr readRows.value, 1 i32
+            t152 = cast t151 to &Promise<Sqlite::Rows>.fail
+            t153 = attr t152, 0 i32
+            t154 = ref t153
+            t155 = cast t154 to &Array<char>
             call operator.clean(t155)
-        elif:
-            t156 = eq t150, 2 i32
-        then t156:
-            t157 = attr readRows.value, 1 i32
-            t158 = cast t157 to &Promise<Rows>.fail
-            t159 = attr t158, 0 i32
-            t160 = ref t159
-            t161 = cast t160 to &Array<char>
-            call operator.clean(t161)
         end
-        t162 = ref args
-        call operator.clean(t162)
-        t163 = ref sql
-        t164 = cast t163 to &Array<char>
-        call operator.clean(t164)
-        return t148
+        t156 = ref args
+        call operator.clean(t156)
+        t157 = ref sql
+        t158 = cast t157 to &Array<char>
+        call operator.clean(t158)
+        return t142
     elif:
-        t165 = eq t130, 0 i32
-    then t165:
-        t166 = load self
-        t167 = ref t166
-        t168 = load stmt
-        call Sqlite.doneStmt(t167, t168)
-        t169 = load self
-        t170 = ref t169
-        call Sqlite.release(t170)
-        declare attr Promise<Rows>
-        t171 = attr attr, 0 i32
-        t171 = 2 i32
-        t172 = attr attr, 1 i32
-        t173 = cast t172 to &Promise<Rows>.fail
-        t174 = array "sqlite query pending\n"
+        t159 = eq t130, 0 i32
+    then t159:
+        t160 = load self
+        t161 = ref t160
+        t162 = load stmt
+        t163 = array "sqlite query pending\n"
         declare copy String
-        t175 = ref copy
-        call operator=(t175, t174)
-        t176 = load copy
-        t177 = attr t173, 0 i32
-        t177 = t176
-        t178 = load attr
-        t179 = attr readRows.value, 0 i32
-        t180 = load t179
+        t164 = ref copy
+        call operator=(t164, t163)
+        t165 = load copy
+        t166 = call Sqlite.dropQuery(t161, t162, t165)
+        t167 = attr readRows.value, 0 i32
+        t168 = load t167
         if:
-            t181 = eq t180, 1 i32
-        then t181:
-            t182 = attr readRows.value, 1 i32
-            t183 = cast t182 to &Promise<Rows>.ok
-            t184 = attr t183, 0 i32
-            t185 = ref t184
-            call operator.clean(t185)
+            t169 = eq t168, 1 i32
+        then t169:
+            t170 = attr readRows.value, 1 i32
+            t171 = cast t170 to &Promise<Sqlite::Rows>.ok
+            t172 = attr t171, 0 i32
+            t173 = ref t172
+            call operator.clean(t173)
         elif:
-            t186 = eq t180, 2 i32
-        then t186:
-            t187 = attr readRows.value, 1 i32
-            t188 = cast t187 to &Promise<Rows>.fail
-            t189 = attr t188, 0 i32
-            t190 = ref t189
-            t191 = cast t190 to &Array<char>
-            call operator.clean(t191)
+            t174 = eq t168, 2 i32
+        then t174:
+            t175 = attr readRows.value, 1 i32
+            t176 = cast t175 to &Promise<Sqlite::Rows>.fail
+            t177 = attr t176, 0 i32
+            t178 = ref t177
+            t179 = cast t178 to &Array<char>
+            call operator.clean(t179)
         end
-        t192 = ref args
-        call operator.clean(t192)
-        t193 = ref sql
-        t194 = cast t193 to &Array<char>
-        call operator.clean(t194)
-        return t178
+        t180 = ref args
+        call operator.clean(t180)
+        t181 = ref sql
+        t182 = cast t181 to &Array<char>
+        call operator.clean(t182)
+        return t166
     elif:
-        t195 = eq t130, 1 i32
-    then t195:
-        t196 = attr readRows.value, 1 i32
-        t197 = cast t196 to &Promise<Rows>.ok
+        t183 = eq t130, 1 i32
+    then t183:
+        t184 = attr readRows.value, 1 i32
+        t185 = cast t184 to &Promise<Sqlite::Rows>.ok
         declare got &Array<Strings>
-        t198 = attr t197, 0 i32
-        got = t198
-        t199 = load got
-        t200 = ref t199
+        t186 = attr t185, 0 i32
+        got = t186
+        t187 = load got
+        t188 = ref t187
         declare copy Array<Strings>
-        t201 = ref copy
-        call operator=(t201, t200)
-        t202 = load copy
-        match.11501 = t202
+        t189 = ref copy
+        call operator=(t189, t188)
+        t190 = load copy
+        match.11551 = t190
     end
-    t203 = load match.11501
-    rows = t203
-    t204 = attr readRows.value, 0 i32
-    t205 = load t204
+    t191 = load match.11551
+    rows = t191
+    t192 = attr readRows.value, 0 i32
+    t193 = load t192
     if:
-        t206 = eq t205, 1 i32
-    then t206:
-        t207 = attr readRows.value, 1 i32
-        t208 = cast t207 to &Promise<Rows>.ok
-        t209 = attr t208, 0 i32
-        t210 = ref t209
-        call operator.clean(t210)
+        t194 = eq t193, 1 i32
+    then t194:
+        t195 = attr readRows.value, 1 i32
+        t196 = cast t195 to &Promise<Sqlite::Rows>.ok
+        t197 = attr t196, 0 i32
+        t198 = ref t197
+        call operator.clean(t198)
     elif:
-        t211 = eq t205, 2 i32
-    then t211:
-        t212 = attr readRows.value, 1 i32
-        t213 = cast t212 to &Promise<Rows>.fail
-        t214 = attr t213, 0 i32
-        t215 = ref t214
-        t216 = cast t215 to &Array<char>
-        call operator.clean(t216)
+        t199 = eq t193, 2 i32
+    then t199:
+        t200 = attr readRows.value, 1 i32
+        t201 = cast t200 to &Promise<Sqlite::Rows>.fail
+        t202 = attr t201, 0 i32
+        t203 = ref t202
+        t204 = cast t203 to &Array<char>
+        call operator.clean(t204)
     end
-    t217 = load self
-    t218 = ref t217
-    t219 = load stmt
-    call Sqlite.doneStmt(t218, t219)
-    t220 = load self
-    t221 = ref t220
-    call Sqlite.release(t221)
-    declare attr Promise<Rows>
-    t222 = attr attr, 0 i32
-    t222 = 1 i32
-    t223 = attr attr, 1 i32
-    t224 = cast t223 to &Promise<Rows>.ok
-    t225 = ref rows
+    t205 = load self
+    t206 = ref t205
+    t207 = load stmt
+    call Sqlite.doneStmt(t206, t207)
+    t208 = load self
+    t209 = ref t208
+    call Sqlite.release(t209)
+    declare attr Promise<Sqlite::Rows>
+    t210 = attr attr, 0 i32
+    t210 = 1 i32
+    t211 = attr attr, 1 i32
+    t212 = cast t211 to &Promise<Sqlite::Rows>.ok
+    t213 = ref rows
     declare copy Array<Strings>
-    t226 = ref copy
-    call operator=(t226, t225)
-    t227 = load copy
-    t228 = attr t224, 0 i32
-    t228 = t227
-    t229 = load attr
-    t230 = ref rows
-    call operator.clean(t230)
-    t231 = ref args
-    call operator.clean(t231)
-    t232 = ref sql
-    t233 = cast t232 to &Array<char>
-    call operator.clean(t233)
-    return t229
+    t214 = ref copy
+    call operator=(t214, t213)
+    t215 = load copy
+    t216 = attr t212, 0 i32
+    t216 = t215
+    t217 = load attr
+    t218 = ref rows
+    call operator.clean(t218)
+    t219 = ref args
+    call operator.clean(t219)
+    t220 = ref sql
+    t221 = cast t220 to &Array<char>
+    call operator.clean(t221)
+    return t217
 end
-fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Rows>:
+fn Sqlite.queryParams(self &Sqlite, sql String, args Array<String>) Promise<Sqlite::Rows>:
     declare at i32
     t0 = load self
     t1 = ref t0
@@ -56611,54 +57903,6 @@ fn operator=(left &Postgres, right &Postgres) void:
     t6 = t9
     return
 end
-fn operator=(left &QueryJoin, right &QueryJoin) void:
-    t0 = load left
-    t1 = attr t0, 0 i32
-    t2 = load right
-    t3 = attr t2, 0 i32
-    t4 = ref t3
-    declare copy String
-    t5 = ref copy
-    call operator=(t5, t4)
-    t6 = load copy
-    t7 = load left
-    t8 = attr t7, 0 i32
-    t9 = ref t8
-    t10 = cast t9 to &Array<char>
-    call operator.clean(t10)
-    t1 = t6
-    t11 = load left
-    t12 = attr t11, 1 i32
-    t13 = load right
-    t14 = attr t13, 1 i32
-    t15 = ref t14
-    declare copy String
-    t16 = ref copy
-    call operator=(t16, t15)
-    t17 = load copy
-    t18 = load left
-    t19 = attr t18, 1 i32
-    t20 = ref t19
-    t21 = cast t20 to &Array<char>
-    call operator.clean(t21)
-    t12 = t17
-    t22 = load left
-    t23 = attr t22, 2 i32
-    t24 = load right
-    t25 = attr t24, 2 i32
-    t26 = ref t25
-    declare copy String
-    t27 = ref copy
-    call operator=(t27, t26)
-    t28 = load copy
-    t29 = load left
-    t30 = attr t29, 2 i32
-    t31 = ref t30
-    t32 = cast t31 to &Array<char>
-    call operator.clean(t32)
-    t23 = t28
-    return
-end
 fn Query.colsCsv(self &Query) String:
     if:
         t0 = load self
@@ -57189,7 +58433,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14545 Sqlite
+    declare match.14487 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -57338,9 +58582,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14545 = t121
+        match.14487 = t121
     end
-    t122 = load match.14545
+    t122 = load match.14487
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -57682,6 +58926,72 @@ fn Db.shutdown(self &Db) Status:
     t2 = call Db.close(t1)
     return t2
 end
+fn Db.fromSqlite(self &Db, src Array<Strings>) Array<Strings>:
+    declare out Array<Strings>
+    t0 = attr src, 1 i32
+    t1 = load t0
+    t2 = call Range.new(0 i32, t1)
+    declare new.value Range
+    new.value = t2
+    t3 = ref new.value
+    declare i.index i32
+    i.index = 0 i32
+    declare i i32
+    while:
+        t4 = ref i.index
+        t5 = ref i
+        t6 = call operator.in(t3, t4, t5)
+    then t6:
+        declare row Array<String>
+        t7 = ref src
+        t8 = load i
+        t9 = call operator[](t7, t8)
+        t10 = load t9
+        t11 = attr t9, 1 i32
+        t12 = load t11
+        t13 = call Range.new(0 i32, t12)
+        declare new.value Range
+        new.value = t13
+        t14 = ref new.value
+        declare j.index i32
+        j.index = 0 i32
+        declare j i32
+        while:
+            t15 = ref j.index
+            t16 = ref j
+            t17 = call operator.in(t14, t15, t16)
+        then t17:
+            t18 = ref row
+            t19 = ref src
+            t20 = load i
+            t21 = call operator[](t19, t20)
+            t22 = load t21
+            t23 = ref t21
+            t24 = load j
+            t25 = call operator[](t23, t24)
+            t26 = load t25
+            t27 = ref t25
+            declare copy String
+            t28 = ref copy
+            call operator=(t28, t27)
+            t29 = load copy
+            call Array<String>.push(t18, t29)
+        end
+        t30 = ref out
+        t31 = ref row
+        declare copy Array<String>
+        t32 = ref copy
+        call operator=(t32, t31)
+        t33 = load copy
+        call Array<Strings>.push(t30, t33)
+        t34 = ref row
+        call operator.clean(t34)
+    end
+    t35 = load out
+    t36 = ref src
+    call operator.clean(t36)
+    return t35
+end
 fn Db.exec(self &Db, sql String) Status:
     if:
         t0 = load self
@@ -57786,6 +59096,8 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         call operator.clean(t26)
         return t24
     end
+    declare got Array<Strings>
+    declare match.15382 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -57795,10 +59107,149 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
     call operator=(t31, t30)
     t32 = load copy
     t33 = call Sqlite.query(t29, t32)
-    t34 = ref sql
-    t35 = cast t34 to &Array<char>
-    call operator.clean(t35)
-    return t33
+    declare query.value Promise<Sqlite::Rows>
+    query.value = t33
+    t34 = attr query.value, 0 i32
+    t35 = load t34
+    if:
+        t36 = eq t35, 2 i32
+    then t36:
+        t37 = attr query.value, 1 i32
+        t38 = cast t37 to &Promise<Sqlite::Rows>.fail
+        declare e &String
+        t39 = attr t38, 0 i32
+        e = t39
+        declare attr Promise<Rows>
+        t40 = attr attr, 0 i32
+        t40 = 2 i32
+        t41 = attr attr, 1 i32
+        t42 = cast t41 to &Promise<Rows>.fail
+        t43 = load e
+        t44 = ref t43
+        declare copy String
+        t45 = ref copy
+        call operator=(t45, t44)
+        t46 = load copy
+        t47 = attr t42, 0 i32
+        t47 = t46
+        t48 = load attr
+        t49 = attr query.value, 0 i32
+        t50 = load t49
+        if:
+            t51 = eq t50, 1 i32
+        then t51:
+            t52 = attr query.value, 1 i32
+            t53 = cast t52 to &Promise<Sqlite::Rows>.ok
+            t54 = attr t53, 0 i32
+            t55 = ref t54
+            call operator.clean(t55)
+        elif:
+            t56 = eq t50, 2 i32
+        then t56:
+            t57 = attr query.value, 1 i32
+            t58 = cast t57 to &Promise<Sqlite::Rows>.fail
+            t59 = attr t58, 0 i32
+            t60 = ref t59
+            t61 = cast t60 to &Array<char>
+            call operator.clean(t61)
+        end
+        t62 = ref sql
+        t63 = cast t62 to &Array<char>
+        call operator.clean(t63)
+        return t48
+    elif:
+        t64 = eq t35, 0 i32
+    then t64:
+        declare attr Promise<Rows>
+        t65 = attr attr, 0 i32
+        t65 = 0 i32
+        t66 = attr attr, 1 i32
+        t67 = cast t66 to &Promise<Rows>.pending
+        t68 = load attr
+        t69 = attr query.value, 0 i32
+        t70 = load t69
+        if:
+            t71 = eq t70, 1 i32
+        then t71:
+            t72 = attr query.value, 1 i32
+            t73 = cast t72 to &Promise<Sqlite::Rows>.ok
+            t74 = attr t73, 0 i32
+            t75 = ref t74
+            call operator.clean(t75)
+        elif:
+            t76 = eq t70, 2 i32
+        then t76:
+            t77 = attr query.value, 1 i32
+            t78 = cast t77 to &Promise<Sqlite::Rows>.fail
+            t79 = attr t78, 0 i32
+            t80 = ref t79
+            t81 = cast t80 to &Array<char>
+            call operator.clean(t81)
+        end
+        t82 = ref sql
+        t83 = cast t82 to &Array<char>
+        call operator.clean(t83)
+        return t68
+    elif:
+        t84 = eq t35, 1 i32
+    then t84:
+        t85 = attr query.value, 1 i32
+        t86 = cast t85 to &Promise<Sqlite::Rows>.ok
+        declare rows &Array<Strings>
+        t87 = attr t86, 0 i32
+        rows = t87
+        t88 = load rows
+        t89 = ref t88
+        declare copy Array<Strings>
+        t90 = ref copy
+        call operator=(t90, t89)
+        t91 = load copy
+        match.15382 = t91
+    end
+    t92 = load match.15382
+    got = t92
+    t93 = attr query.value, 0 i32
+    t94 = load t93
+    if:
+        t95 = eq t94, 1 i32
+    then t95:
+        t96 = attr query.value, 1 i32
+        t97 = cast t96 to &Promise<Sqlite::Rows>.ok
+        t98 = attr t97, 0 i32
+        t99 = ref t98
+        call operator.clean(t99)
+    elif:
+        t100 = eq t94, 2 i32
+    then t100:
+        t101 = attr query.value, 1 i32
+        t102 = cast t101 to &Promise<Sqlite::Rows>.fail
+        t103 = attr t102, 0 i32
+        t104 = ref t103
+        t105 = cast t104 to &Array<char>
+        call operator.clean(t105)
+    end
+    declare attr Promise<Rows>
+    t106 = attr attr, 0 i32
+    t106 = 1 i32
+    t107 = attr attr, 1 i32
+    t108 = cast t107 to &Promise<Rows>.ok
+    t109 = load self
+    t110 = ref t109
+    t111 = ref got
+    declare copy Array<Strings>
+    t112 = ref copy
+    call operator=(t112, t111)
+    t113 = load copy
+    t114 = call Db.fromSqlite(t110, t113)
+    t115 = attr t108, 0 i32
+    t115 = t114
+    t116 = load attr
+    t117 = ref got
+    call operator.clean(t117)
+    t118 = ref sql
+    t119 = cast t118 to &Array<char>
+    call operator.clean(t119)
+    return t116
 end
 fn Db.execute(self &Db, q Query) Promise<Rows>:
     declare sql String
@@ -58128,6 +59579,54 @@ fn Db.execute(self &Db, q Query) Promise<Rows>:
     t217 = cast t216 to &Array<char>
     call operator.clean(t217)
     return t189
+end
+fn operator=(left &QueryJoin, right &QueryJoin) void:
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load right
+    t3 = attr t2, 0 i32
+    t4 = ref t3
+    declare copy String
+    t5 = ref copy
+    call operator=(t5, t4)
+    t6 = load copy
+    t7 = load left
+    t8 = attr t7, 0 i32
+    t9 = ref t8
+    t10 = cast t9 to &Array<char>
+    call operator.clean(t10)
+    t1 = t6
+    t11 = load left
+    t12 = attr t11, 1 i32
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = ref t14
+    declare copy String
+    t16 = ref copy
+    call operator=(t16, t15)
+    t17 = load copy
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = ref t19
+    t21 = cast t20 to &Array<char>
+    call operator.clean(t21)
+    t12 = t17
+    t22 = load left
+    t23 = attr t22, 2 i32
+    t24 = load right
+    t25 = attr t24, 2 i32
+    t26 = ref t25
+    declare copy String
+    t27 = ref copy
+    call operator=(t27, t26)
+    t28 = load copy
+    t29 = load left
+    t30 = attr t29, 2 i32
+    t31 = ref t30
+    t32 = cast t31 to &Array<char>
+    call operator.clean(t32)
+    t23 = t28
+    return
 end
 fn main() i32:
     cstd.SC_NPROCESSORS_ONLN = 84 i32
@@ -59133,7 +60632,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17566 HeapChunk[]
+    declare match.17946 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -59154,9 +60653,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17566 = t29
+        match.17946 = t29
     end
-    t30 = load match.17566
+    t30 = load match.17946
     grown = t30
     if:
         t31 = load self
@@ -59453,7 +60952,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19316 String[]
+    declare match.19696 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -59474,9 +60973,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19316 = t29
+        match.19696 = t29
     end
-    t30 = load match.19316
+    t30 = load match.19696
     grown = t30
     if:
         t31 = load self
@@ -59792,7 +61291,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.24021 Array<String>[]
+    declare match.24401 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -59813,9 +61312,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24021 = t29
+        match.24401 = t29
     end
-    t30 = load match.24021
+    t30 = load match.24401
     grown = t30
     if:
         t31 = load self
@@ -60128,7 +61627,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.25000 i8[][]
+    declare match.25380 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -60149,9 +61648,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25000 = t29
+        match.25380 = t29
     end
-    t30 = load match.25000
+    t30 = load match.25380
     grown = t30
     if:
         t31 = load self
@@ -60442,7 +61941,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.25804 Sqlite[]
+    declare match.26184 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -60463,9 +61962,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25804 = t29
+        match.26184 = t29
     end
-    t30 = load match.25804
+    t30 = load match.26184
     grown = t30
     if:
         t31 = load self
@@ -60742,7 +62241,7 @@ fn operator.clean(list &Array<Sqlite>) void:
     end
     return
 end
-fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
+fn Array<Db::QueryJoin>.clear(self &Array<Db::QueryJoin>) void:
     while:
         t0 = load self
         t1 = attr t0, 1 i32
@@ -60777,7 +62276,7 @@ fn Array<QueryJoin>.clear(self &Array<QueryJoin>) void:
     end
     return
 end
-fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
+fn operator[](list &Array<Db::QueryJoin>, index i32) &QueryJoin:
     t0 = load list
     t1 = attr t0, 0 i32
     t2 = load t1
@@ -60786,10 +62285,10 @@ fn operator[](list &Array<QueryJoin>, index i32) &QueryJoin:
     t5 = ref t4
     return t5
 end
-fn operator.clean(list &Array<QueryJoin>) void:
+fn operator.clean(list &Array<Db::QueryJoin>) void:
     t0 = load list
     t1 = ref t0
-    call Array<QueryJoin>.clear(t1)
+    call Array<Db::QueryJoin>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32

@@ -397,8 +397,7 @@ True
 ```stdout
 ```
 ```stderr
-timeout: the monitored command dumped core
-Segmentation fault
+Segmentation fault (core dumped)
 ```
 ```status
 139
@@ -713,8 +712,7 @@ ok
 ```
 ```stderr
 test.ura:4: assertion failed
-timeout: the monitored command dumped core
-Aborted
+Aborted (core dumped)
 ```
 ```status
 134
@@ -726,8 +724,7 @@ Aborted
 ```
 ```stderr
 test.ura:5: assertion failed: n is 0
-timeout: the monitored command dumped core
-Aborted
+Aborted (core dumped)
 ```
 ```status
 134

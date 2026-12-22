@@ -19,6 +19,10 @@ fn analyzeNodeAssign(at &Node, kind Type):
     else:
         self.injectInstance(at.right(), leftAt.value_type)
         self.analyzeNode(at.right())
+    if not self.assertTarget(at):
+        return
+    if not self.assertValue(at.right(), self.tokenOf(at)):
+        return
     want Maybe<&Node> = leftAt.value_type
     self.keepRefValue(at.right(), want)
     wantRef bool = match want:
@@ -139,6 +143,8 @@ fn analyzeNodeIf(at &Node, kind Type):
         return
     if not at.token.isValue():
         return
+    if not self.assertValueIf(at):
+        return
     first Maybe<&Node> = self.branchValue(at)
     hasFirst bool = match first:
                     case some(_): True
@@ -180,10 +186,7 @@ fn analyzeNodeFor(at &Node, kind Type):
     if hasIterType:
         inn = self.findFn(Maybe<&Node>::none(), Type::IN, "", args, 1)
     item.data_type(self.newType(Type::INT, 32, False))
-    hasInn bool = match inn:
-                  case some(_): True
-                  case none():  False
-    if hasInn:
+    if self.assertLoop(at, inn):
         innAt &Node = at
         match inn:
             case some(got): innAt = &got
@@ -213,9 +216,12 @@ fn analyzeNodeMatch(at &Node, kind Type):
                    case none():    return
                    case some(got): got
     subject Maybe<&Node> = leftAt.value_type
-    isSpec bool = match subject:
-                  case some(_): True
-                  case none():  False
+    ok bool = self.assertMatch(at)
+    isSpec bool = ok
+    if isSpec:
+        isSpec = match subject:
+                 case some(_): True
+                 case none():  False
     if isSpec:
         subjectAt &Node = at
         match subject:
@@ -235,6 +241,7 @@ fn analyzeNodeMatch(at &Node, kind Type):
             for j in Range::new(0, branch.params.size):
                 value &Node = branch.params[j]
                 self.analyzeNode(value)
+                if not ok: continue
                 self.setLiteralType(value, subject)
                 widened Maybe<&Node> = self.widen(value, subject)
                 widenedAt &Node = value
@@ -248,6 +255,8 @@ fn analyzeNodeMatch(at &Node, kind Type):
         self.exitScope()
     self.exitScope()
     if not at.token.isValue():
+        return
+    if not self.assertValueMatch(at):
         return
     for p in Range::new(0, at.children.size):
         got Maybe<&Node> = self.branchValue(at.children[p])

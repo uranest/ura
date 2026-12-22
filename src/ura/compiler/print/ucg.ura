@@ -90,6 +90,8 @@ fn ucgText() String:
                     case some(got): callAt = &got
                     case none():
                 name = callAt.name
+            if name.size == 0:
+                name = "(null)"
             out.join($"{dest}call {name}({args})\n")
 
         elif kind == Type::RETURN:
@@ -122,7 +124,7 @@ fn ucgText() String:
 
         elif kind == Type::ARRAY_VALUE:
             out.join($"t{inst.inst_index} = array ")
-            if inst.value.size > 0:
+            if inst.isText():
                 quoted String = quoteText(inst.value)
                 out.join(quoted.chars())
             else:

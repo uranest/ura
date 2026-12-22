@@ -114,7 +114,7 @@ fn analyzeNodeFileName(at &Node, kind Type):
     if kind != Type::FILE_NAME:
         return
     at.token.type = Type::STRING_VALUE
-    at.token.string(at.token.filePath())
+    at.token.string(fs::relative(at.token.filePath()))
     self.analyzeNode(at)
 
 fn analyzeNodeLineNumber(at &Node, kind Type):
