@@ -1,8 +1,0 @@
-use "@/core"
-
-fn main() i32:
-    gate Mutex = Mutex::new()
-    if not gate.ready:
-        return 1
-    io::out("ok\n")
-    return 0

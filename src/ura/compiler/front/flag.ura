@@ -1,0 +1,63 @@
+use "./type"
+
+enum Flag:
+    PRINT_TOKENS = 1,
+    PRINT_AST = 2,
+    PRINT_UCG = 4,
+    PRINT_LL = 8,
+    SAVE_AST = 32,
+    SAVE_UCG = 64,
+    SAVE_LL = 128,
+    OUTPUT_EXE = 256,
+    OUTPUT_SHARED = 512,
+    OUTPUT_STATIC = 1024,
+    URA_SAN = 65536,
+    URA_RUN = 131072,
+    URA_LIVE = 262144,
+    URA_COLORS = 524288,
+    URA_MAIN = 1048576,
+    URA_ARGS = 2097152,
+    INIT_DEP = 1,
+    INIT_AGENT = 2,
+    INIT_BACKEND = 4,
+    DEP_INSTALL = 1,
+    DEP_UPDATE = 2,
+    DEP_LIST = 4,
+    DEP_REMOVE = 8,
+    TOKEN_TYPE = 1,
+    TOKEN_UINT = 2,
+    TOKEN_CHAR = 4,
+    TOKEN_VARG = 8,
+    TOKEN_PACK = 16,
+    TOKEN_VALUE = 32,
+    TOKEN_REBIND = 64,
+    TOKEN_METHOD = 128,
+    TOKEN_PUB = 256,
+    TOKEN_INHERITED = 512,
+    TOKEN_MOD = 1024,
+    TOKEN_UNPACK = 2048,
+    UCG_SET = 1,
+    UCG_UINT = 2,
+    UCG_VARG = 4,
+    UCG_TLS = 8,
+    FILE_PARSED = 1
+
+    fn has(bits i32) bool: return (bits & (self as i32)) != 0
+    fn on(bits i32) i32: return bits | (self as i32)
+
+    fn off(bits i32) i32:
+        bit i32 = self as i32
+        return bits & (bit ^ -1)
+
+    fn put(bits i32, on bool) i32:
+        if on:
+            return self.on(bits)
+        return self.off(bits)
+
+fn includes(kind Type, ...args) bool:
+    for a in args:
+        if a.type == typeof(Type):
+            got Type = a as Type
+            if got == kind:
+                return True
+    return False

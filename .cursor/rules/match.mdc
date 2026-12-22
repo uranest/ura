@@ -1,5 +1,5 @@
 ---
-description: Keep match statements flat; never nest a match inside another match case
+description: Keep match statements flat; align every = match value with its case
 alwaysApply: true
 ---
 
@@ -10,6 +10,8 @@ A nested `match` is a `match` inside a `case` of another `match`. Keep every `ma
 A `match` inside `while`, `for`, or `if` is fine. A helper that owns a `Window` loop is fine.
 
 Bind the value from the match, then match the next call. Types with `operator clean` and no move (`Window`) stay in the `ok` case; pass `&window` into a helper.
+
+When a `match` is the right-hand side of `=`, put every value on the same line as its `case`. Align those values in one column. Align every `case` with `match`.
 
 ```ura
 // GOOD
@@ -24,10 +26,24 @@ raw String = match file.readfull():
              case ok(text):  text
 return Promise::ok(raw)
 
-// BAD
+doc Json = match req.doc():
+           case fail(e):   return Promise::fail(e)
+           case pending(): return Promise::fail("pending\n")
+           case ok(got):   got
+
+// BAD — nested match
 match File::open(path):
     case ok(file):
         match file.readfull():
             case ok(raw):
                 return Promise::ok(raw)
+
+// BAD — = match with the value dropped under the case
+doc Json = match req.doc():
+           case fail(e):
+               return Promise::fail(e)
+           case pending():
+               return Promise::fail("pending\n")
+           case ok(got):
+               got
 ```

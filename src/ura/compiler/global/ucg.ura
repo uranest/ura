@@ -1,0 +1,29 @@
+use "@/core"
+use "../front"
+use "../node"
+use "../error"
+
+struct GlobalUcg:
+    ctx i8[]
+    module i8[]
+    builder i8[]
+    machine i8[]
+    debug i8[]
+    unit i8[]
+    scope i8[]
+    file &ucgFile
+    line i32
+    files Array<&ucgFile>
+    ints Array<&Ucg>
+    uints Array<&Ucg>
+    floats Array<&Ucg>
+    insts Array<&Ucg>
+    pending Array<&Node>
+    fn_depth i32
+    numbers i32
+    errors Array<UcgError>
+    argc_gb &Ucg
+    argv_gb &Ucg
+    alloc_gb &Ucg
+    thread_gb &Ucg
+    libs Array<String>

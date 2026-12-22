@@ -1,0 +1,380 @@
+fn normalizeNodeScope(at &Node, kind Type) bool:
+    if kind != Type::SCOPE:
+        return False
+    old Array<&Node>
+    for i in Range::new(0, at.children.size):
+        old.push(at.children[i])
+    at.children.clear()
+    for n in Range::new(0, old.size):
+        if self.kindOf(old[n]) == Type::MODULE:
+            self.normalizeNode(old[n])
+        else:
+            self.addChild(at, old[n])
+    for i in Range::new(0, at.children.size):
+        self.normalizeNode(at.children[i])
+    return True
+
+fn normalizeNodeModule(at &Node, kind Type) bool:
+    if kind != Type::MODULE:
+        return False
+    path String = $"{at.token.name}."
+    for i in Range::new(0, at.children.size):
+        ck Type = self.kindOf(at.children[i])
+        isNamed bool = includes(ck, Type::FN_DEC, Type::DECLARE, Type::MODULE, Type::TYPE_ALIAS)
+        if isNamed:
+            at.children[i].token.name = $"{path}{at.children[i].token.name}"
+        if ck == Type::MODULE:
+            self.normalizeNode(at.children[i])
+        else:
+            treeAt &Node = at
+            match self.tree:
+                case some(got): treeAt = &got
+                case none():
+            self.addChild(treeAt, at.children[i])
+    return True
+
+fn normalizeNodeStruct(at &Node, kind Type) bool:
+    if not includes(kind, Type::STRUCT, Type::ENUM):
+        return False
+    for i in Range::new(0, at.children.size):
+        isStatic bool = self.kindOf(at.children[i]) == Type::DECLARE
+        if isStatic:
+            isStatic = at.children[i].token.isPub()
+        if not isStatic:
+            self.normalizeNode(at.children[i])
+    return True
+
+fn normalizeNodeAssign(at &Node, kind Type) bool:
+    if kind != Type::ASSIGN:
+        return False
+    if at.token.isUnpack():
+        self.normalizeNode(at.right())
+        for i in Range::new(0, at.children.size):
+            self.normalizeNode(at.children[i])
+        return True
+    self.normalizeNode(at.left())
+    self.normalizeNode(at.right())
+    isFirst bool = self.kindOf(at.left()) == Type::DECLARE
+    if not isFirst:
+        isFirst = at.token.isRebind()
+    isRaw bool = self.kindOf(at.left()) == Type::ACCESS
+    if isRaw:
+        leftAt &Node = at
+        match at.left():
+            case some(got): leftAt = &got
+            case none():
+        isRaw = match leftAt.left():
+                case some(_): True
+                case none():  False
+    if isRaw:
+        leftAt &Node = at
+        match at.left():
+            case some(got): leftAt = &got
+            case none():
+        baseLeft &Node = at
+        match leftAt.left():
+            case some(got): baseLeft = &got
+            case none():
+        base Maybe<&Node> = baseLeft.value_type
+        isRaw = match base:
+                case some(_): True
+                case none():  False
+        if isRaw:
+            baseAt &Node = at
+            match base:
+                case some(got): baseAt = &got
+                case none():
+            isRaw = self.kindOf(baseAt) == Type::ARRAY
+    if not isFirst:
+        if not isRaw:
+            leftAt &Node = at
+            match at.left():
+                case some(got): leftAt = &got
+                case none():
+            clean Maybe<&Node> = self.newClean(leftAt)
+            hasClean bool = match clean:
+                            case some(_): True
+                            case none():  False
+            if hasClean:
+                cleanAt &Node = at
+                match clean:
+                    case some(got): cleanAt = &got
+                    case none():
+                self.addChild(at, cleanAt)
+    return True
+
+fn normalizeNodeOp(at &Node, kind Type) bool:
+    isOp bool = includes(kind, Type::ADD, Type::SUB, Type::MUL, Type::DIV, Type::MOD, Type::BAND, Type::BOR, Type::BXOR, Type::LSHIFT, Type::RSHIFT, Type::EQ, Type::NQ, Type::GT, Type::LT, Type::GE, Type::LE, Type::AND, Type::OR, Type::ADD_ASSIGN, Type::SUB_ASSIGN, Type::MUL_ASSIGN, Type::DIV_ASSIGN, Type::MOD_ASSIGN, Type::BAND_ASSIGN, Type::BOR_ASSIGN, Type::BXOR_ASSIGN, Type::LSHIFT_ASSIGN, Type::RSHIFT_ASSIGN)
+    if not isOp:
+        return False
+    self.normalizeNode(at.left())
+    self.normalizeNode(at.right())
+    return True
+
+fn normalizeNodeNot(at &Node, kind Type) bool:
+    if not includes(kind, Type::NOT, Type::NEG, Type::BNOT):
+        return False
+    self.normalizeNode(at.left())
+    return True
+
+fn normalizeNodeCast(at &Node, kind Type) bool:
+    if not includes(kind, Type::CAST, Type::ATTR, Type::ANY):
+        return False
+    self.normalizeNode(at.left())
+    return True
+
+fn normalizeNodeAllocator(at &Node, kind Type) bool:
+    if kind != Type::ALLOCATOR:
+        return False
+    self.normalizeNode(at.left())
+    for i in Range::new(0, at.children.size):
+        self.normalizeNode(at.children[i])
+    return True
+
+fn normalizeNodeRun(at &Node, kind Type) bool:
+    if kind != Type::RUN:
+        return False
+    self.normalizeNode(at.left())
+    job Maybe<&Node> = Maybe<&Node>::none()
+    if at.children.size == 1:
+        job = Maybe<&Node>::some(at.children[0])
+    isJob bool = match job:
+                 case some(_): True
+                 case none():  False
+    if isJob:
+        jobAt &Node = at
+        match job:
+            case some(got): jobAt = &got
+            case none():
+        isJob = self.kindOf(jobAt) == Type::FN_DEC
+    if not isJob:
+        return True
+    jobAt &Node = at
+    match job:
+        case some(got): jobAt = &got
+        case none():
+    outer Maybe<&Node> = self.findScope(Type::FN_DEC)
+    base String = "job"
+    hasOuter bool = match outer:
+                    case some(_): True
+                    case none():  False
+    if hasOuter:
+        outerAt &Node = at
+        match outer:
+            case some(got): outerAt = &got
+            case none():
+        base = outerAt.token.name
+    jobAt.token.name = $"{base}.{at.token.line}.job"
+    treeAt &Node = at
+    match self.tree:
+        case some(got): treeAt = &got
+        case none():
+    self.addChild(treeAt, jobAt)
+    call &Node = self.addNode(self.tokenOf(jobAt))
+    call.token.type = Type::FN_CALL
+    call.token.name = jobAt.token.name
+    call.declared(jobAt)
+    at.children.clear()
+    self.addChild(at, call)
+    self.normalizeNode(call)
+    pool Maybe<&Node> = at.left()
+    isCall bool = self.kindOf(pool) == Type::FN_CALL
+    if isCall:
+        poolAt &Node = at
+        match pool:
+            case some(got): poolAt = &got
+            case none():
+        isCall = match poolAt.value_type:
+                 case some(_): True
+                 case none():  False
+    if isCall:
+        isCall = not self.returnsRef(pool)
+    if isCall:
+        poolAt &Node = at
+        match pool:
+            case some(got): poolAt = &got
+            case none():
+        if self.needsClean(poolAt.value_type):
+            at.left(self.newHold(poolAt))
+    return True
+
+fn normalizeNodeAccess(at &Node, kind Type) bool:
+    if kind != Type::ACCESS:
+        return False
+    self.normalizeNode(at.left())
+    self.normalizeNode(at.right())
+    return True
+
+fn normalizeNodeAddr(at &Node, kind Type) bool:
+    if not includes(kind, Type::ADDR, Type::DOT):
+        return False
+    i i32 = self.holds.size - 1
+    while i >= 0:
+        held &Node = self.holds[i]
+        same bool = self.kindOf(held) == Type::HOLD
+        if same:
+            if held.children.size > 0:
+                holdChild &Node = held.children[0]
+                atLeft &Node = at
+                match at.left():
+                    case some(got): atLeft = &got
+                    case none():
+                same = holdChild == atLeft
+            else:
+                same = False
+        if same:
+            at.left(held)
+        i -= 1
+    self.normalizeNode(at.left())
+    leftKind Type = self.kindOf(at.left())
+    isAddr bool = includes(leftKind, Type::ID, Type::DOT, Type::ACCESS, Type::HOLD)
+    isAddr = isAddr or self.returnsRef(at.left())
+    if not isAddr:
+        leftAt &Node = at
+        match at.left():
+            case some(got): leftAt = &got
+            case none():
+        at.left(self.newHold(leftAt))
+    return True
+
+fn normalizeNodeId(at &Node, kind Type) bool:
+    if kind != Type::ID:
+        return False
+    fnGot Maybe<&Node> = self.findScope(Type::FN_DEC)
+    fnAt &Node = match fnGot:
+                 case none():    return True
+                 case some(got): got
+    list Array<&Node> = self.captureFrom(fnAt)
+    hidden i32 = fnAt.params.size - list.size
+    for i in Range::new(0, list.size):
+        captured &Node = list[i]
+        atDecl Maybe<&Node> = at.declared()
+        same bool = match atDecl:
+                    case none():    False
+                    case some(got): captured == got
+        if same:
+            at.declared(fnAt.params[hidden + i])
+    return True
+
+fn normalizeNodeFnCall(at &Node, kind Type) bool:
+    isList bool = includes(kind, Type::FN_CALL, Type::FORMAT, Type::ARRAY_VALUE, Type::STRUCT_VALUE, Type::SPEC_VALUE, Type::COPY, Type::CLEAN, Type::ASSERT)
+    if not isList:
+        return False
+    for i in Range::new(0, at.children.size):
+        child &Node = at.children[i]
+
+        if kind == Type::FN_CALL:
+            if self.kindOf(child) == Type::FN_DEC:
+                outer Maybe<&Node> = self.findScope(Type::FN_DEC)
+                base String = "main"
+                hasOuter bool = match outer:
+                                case some(_): True
+                                case none():  False
+                if hasOuter:
+                    outerAt &Node = child
+                    match outer:
+                        case some(got): outerAt = &got
+                        case none():
+                    base = outerAt.token.name
+                child.token.name = $"{base}.{child.token.line}.handler"
+                treeAt &Node = child
+                match self.tree:
+                    case some(got): treeAt = &got
+                    case none():
+                self.addChild(treeAt, child)
+                id &Node = self.addNode(self.tokenOf(child))
+                id.token.type = Type::ID
+                id.token.name = child.token.name
+                id.declared(child)
+                id.value_type = child.value_type
+                self.setChild(at, i, id)
+                continue
+        slot bool = kind == Type::ARRAY_VALUE
+        if slot:
+            slot = self.kindOf(child) == Type::ASSIGN
+        if slot:
+            slot = match child.left():
+                   case some(_): True
+                   case none():  False
+        if slot:
+            slot = self.kindOf(child.left()) == Type::ARRAY_VALUE
+        if slot:
+            childLeft &Node = child
+            match child.left():
+                case some(got): childLeft = &got
+                case none():
+            slot = childLeft.children.size == 1
+        if slot:
+            childLeft &Node = child
+            match child.left():
+                case some(got): childLeft = &got
+                case none():
+            self.normalizeNode(childLeft.children[0])
+            self.normalizeNode(child.right())
+            continue
+        self.normalizeNode(child)
+
+    if kind == Type::FORMAT:
+        self.holds.push(at)
+    callee Maybe<&Node> = Maybe<&Node>::none()
+
+    if kind == Type::FN_CALL:
+        callee = at.declared()
+    hasCallee bool = match callee:
+                     case some(_): True
+                     case none():  False
+    if hasCallee:
+        calleeAt &Node = at
+        match callee:
+            case some(got): calleeAt = &got
+            case none():
+        list Array<&Node> = self.captureFrom(calleeAt)
+        for n in Range::new(0, list.size):
+            id &Node = self.addNode(self.tokenOf(list[n]))
+            id.token.type = Type::ID
+            id.declared(list[n])
+            id.value_type = list[n].value_type
+            hasVt bool = match list[n].value_type:
+                         case some(_): True
+                         case none():  False
+            if hasVt:
+                vtAt &Node = list[n]
+                match list[n].value_type:
+                    case some(got): vtAt = &got
+                    case none():
+                if self.kindOf(vtAt) == Type::REF:
+                    id.value_type = vtAt.data_type()
+            self.normalizeNode(id)
+            self.addChild(at, self.newAddr(id))
+    return True
+
+fn normalizeNodeMatch(at &Node, kind Type) bool:
+    if kind != Type::MATCH:
+        return False
+    self.normalizeNode(at.left())
+    leftAt &Node = at
+    match at.left():
+        case some(got): leftAt = &got
+        case none():
+    subject Maybe<&Node> = leftAt.value_type
+    isSpec bool = match subject:
+                  case some(_): True
+                  case none():  False
+    if isSpec:
+        subjectAt &Node = at
+        match subject:
+            case some(got): subjectAt = &got
+            case none():
+        isSpec = self.kindOf(subjectAt) == Type::SPEC
+    leftKind Type = self.kindOf(at.left())
+    needHold bool = isSpec
+    if needHold:
+        place bool = includes(leftKind, Type::ID, Type::DOT, Type::ACCESS, Type::HOLD)
+        needHold = not place
+    if needHold:
+        at.left(self.newHold(leftAt))
+    self.enterScope(at)
+    for i in Range::new(0, at.children.size):
+        self.normalizeNode(at.children[i])
+    self.exitScope()
+    return True

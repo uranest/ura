@@ -305,16 +305,18 @@ local function set_llvm(args)
     green("set-llvm: build uses LLVM " .. trim((capture(quote(config) .. " --version"))) .. " (" .. config .. ")")
 end
 
--- make dev clones uranest/vscode into projects/apps/quill.
--- vscode and _extension are older local folder names, kept as fallbacks.
+-- make dev clones uranest/vscode into projects/apps/ura-extension.
+-- quill, vscode, and _extension are older local folder names, kept as fallbacks.
 local function extension_dir()
-    local cloned = REPO .. "/projects/apps/quill"
+    local cloned = REPO .. "/projects/apps/ura-extension"
+    local quill = REPO .. "/projects/apps/quill"
     local older = REPO .. "/projects/apps/vscode"
     local legacy = REPO .. "/_extension"
     if read_file(cloned .. "/Makefile") then return cloned end
+    if read_file(quill .. "/Makefile") then return quill end
     if read_file(older .. "/Makefile") then return older end
     if read_file(legacy .. "/Makefile") then return legacy end
-    die("extension: no quill tree, run make dev")
+    die("extension: no ura-extension tree, run make dev")
 end
 
 local function extension()

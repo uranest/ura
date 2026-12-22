@@ -9,7 +9,7 @@
 #   record [target] [number]    (re)write ucg.md, llvm.md and output.md of the tests
 #   copy <ura_file> <file> <description>
 #   run <target> <number>       compile one test and run it
-#   extension                   install the Quill extension from projects/apps/quill
+#   extension                   install ura-extension from projects/apps/ura-extension
 #   set-llvm [version]          list the LLVMs, or use one in this shell (LLVM_VERSION)
 #   update                      re-source this file
 #
@@ -56,6 +56,7 @@ _ura_link_libs() {
         dest="$URA_REPO/projects/libs/$name"
         url="git@github.com:uranest/${name}.git"
         if [ ! -d "$src" ]; then
+            printf 'clone %s\n' "$name"
             if git clone -q "$url" "$src"; then
                 printf 'cloned %s\n' "$name"
             else
@@ -75,10 +76,10 @@ _ura_link_libs() {
         fi
         ln -sfn "$link" "$dest"
     done
-    for name in 42libft agent booking calc chatroom donut Raytracer pacman snake tetris quill website lantern study speed; do
+    for name in 42libft agent booking calc chatroom donut Raytracer pacman snake tetris ura-extension website lantern study speed; do
         dest="$URA_REPO/projects/apps/$name"
         url="git@github.com:uranest/${name}.git"
-        if [ "$name" = quill ]; then
+        if [ "$name" = ura-extension ]; then
             url="git@github.com:uranest/vscode.git"
         fi
         if [ "$name" = lantern ] || [ "$name" = study ]; then
@@ -91,6 +92,7 @@ _ura_link_libs() {
             printf 'skip %s\n' "$name"
             continue
         fi
+        printf 'clone %s\n' "$name"
         if git clone -q "$url" "$dest"; then
             printf 'cloned %s\n' "$name"
         else

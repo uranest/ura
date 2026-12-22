@@ -1,0 +1,90 @@
+fn analyzeNodeScope(at &Node, kind Type):
+    if kind != Type::SCOPE:
+        return
+    for i in Range::new(0, at.children.size):
+        ck Type = self.kindOf(at.children[i])
+        if ck == Type::DECLARE:
+            self.analyzeNode(at.children[i])
+        if includes(ck, Type::SPEC, Type::TYPE_ALIAS):
+            self.analyzeNode(at.children[i])
+        if includes(ck, Type::STRUCT, Type::MODULE, Type::ENUM):
+            self.analyzeScope(at.children[i])
+        if includes(ck, Type::FN_DEC, Type::PROTO):
+            self.analyzeFn(at.children[i])
+    for i in Range::new(0, at.children.size):
+        ck Type = self.kindOf(at.children[i])
+        skip bool = includes(ck, Type::DECLARE, Type::SPEC, Type::TYPE_ALIAS)
+        if not skip:
+            self.analyzeNode(at.children[i])
+
+fn analyzeNodeStruct(at &Node, kind Type):
+    if not includes(kind, Type::STRUCT, Type::MODULE, Type::ENUM):
+        return
+    self.analyzeScope(at)
+    self.enterScope(at)
+    for i in Range::new(0, at.children.size):
+        ck Type = self.kindOf(at.children[i])
+        if includes(ck, Type::FN_DEC, Type::STRUCT, Type::MODULE, Type::SPEC, Type::ENUM):
+            self.analyzeNode(at.children[i])
+    self.exitScope()
+
+fn analyzeNodeFnDec(at &Node, kind Type):
+    if not includes(kind, Type::FN_DEC, Type::PROTO):
+        return
+    self.enterScope(at)
+    for i in Range::new(0, at.params.size):
+        at.params[i].value_type = at.params[i].data_type()
+    for i in Range::new(0, at.children.size):
+        ck Type = self.kindOf(at.children[i])
+        if includes(ck, Type::FN_DEC, Type::PROTO):
+            self.analyzeFn(at.children[i])
+    for i in Range::new(0, at.children.size):
+        self.analyzeNode(at.children[i])
+    self.exitScope()
+
+fn analyzeNodeReturn(at &Node, kind Type):
+    if kind != Type::RETURN:
+        return
+    fnAt Maybe<&Node> = self.findScope(Type::FN_DEC)
+    hasLeft bool = match at.left():
+                   case some(_): True
+                   case none():  False
+    if not hasLeft:
+        return
+    hasFn bool = match fnAt:
+                 case some(_): True
+                 case none():  False
+    if hasFn:
+        fnLive &Node = at
+        match fnAt:
+            case some(got): fnLive = &got
+            case none():
+        self.injectInstance(at.left(), fnLive.ret_type())
+    self.analyzeNode(at.left())
+    if not hasFn:
+        return
+    fnLive &Node = at
+    match fnAt:
+        case some(got): fnLive = &got
+        case none():
+    at.left(self.analyzeCopy(at.left(), fnLive.ret_type(), True))
+    self.keepRefValue(at.left(), fnLive.ret_type())
+    self.setLiteralType(at.left(), fnLive.ret_type())
+    at.left(self.widen(at.left(), fnLive.ret_type()))
+
+fn analyzeNodeDeclare(at &Node, kind Type):
+    if kind != Type::DECLARE:
+        return
+    self.analyzeType(at.data_type())
+    at.value_type = at.data_type()
+
+fn analyzeNodeSpec(at &Node, kind Type):
+    if kind != Type::SPEC:
+        return
+    for i in Range::new(0, at.children.size):
+        self.analyzeFn(at.children[i])
+
+fn analyzeNodeTypeAlias(at &Node, kind Type):
+    if kind != Type::TYPE_ALIAS:
+        return
+    self.analyzeType(at.data_type())

@@ -1,0 +1,504 @@
+fn cloneType(got Maybe<&Node>) Maybe<&Node>:
+    at &Node = match got:
+               case none():     return Maybe<&Node>::none()
+               case some(item): item
+    src Token = self.tokenOf(at)
+    copy &Node = self.addNode({
+        type: src.type,
+        name: src.name,
+        file: src.file,
+        line: src.line,
+        space: src.space,
+        s: src.s,
+        e: src.e,
+        flags: Flag::TOKEN_TYPE.put(src.flags, True),
+        parent: src.parent,
+        ucg: src.ucg,
+        tk_index: src.tk_index,
+        bits: src.bits,
+        num: src.num,
+        index: src.index,
+        string: src.string
+    })
+    copy.declared(at.declared())
+    copy.data_type(self.cloneType(at.data_type()))
+    for i in Range::new(0, at.children.size):
+        child Maybe<&Node> = self.cloneType(Maybe<&Node>::some(at.children[i]))
+        childAt &Node = at.children[i]
+        match child:
+            case some(item): childAt = &item
+            case none():
+        self.addChild(copy, childAt)
+    return Maybe<&Node>::some(copy)
+
+fn cloneType(at &Node) Maybe<&Node>:
+    return self.cloneType(Maybe<&Node>::some(at))
+
+fn newType(kind Type, bits i32, isUint bool) &Node:
+    at &Node = self.newKind(kind, bits, isUint)
+    return at
+
+fn boolType() &Node: return self.newType(Type::INT, 1, True)
+
+fn isParent(typeGot Maybe<&Node>, foundGot Maybe<&Node>) bool:
+    typeNone bool = match typeGot:
+                    case none():  True
+                    case some(_): False
+    foundNone bool = match foundGot:
+                     case none():  True
+                     case some(_): False
+    if typeNone or foundNone:
+        return False
+    typeAt &Node = match typeGot:
+                   case none():    return False
+                   case some(got): got
+    found &Node = match foundGot:
+                  case none():    return False
+                  case some(got): got
+    isStruct bool = self.kindOf(typeAt) == Type::STRUCT
+    if isStruct:
+        isStruct = self.kindOf(found) == Type::STRUCT
+    if not isStruct:
+        return False
+    hasDecl bool = match found.declared():
+                   case some(_): True
+                   case none():  False
+    if not hasDecl:
+        return False
+    owner Maybe<&Node> = found.declared()
+    while True:
+        ownerLive &Node = match owner:
+                          case none():    return False
+                          case some(got): got
+        owner = self.findParent(ownerLive)
+        more bool = match owner:
+                    case some(_): True
+                    case none():  False
+        if more:
+            typeDecl Maybe<&Node> = typeAt.declared()
+            ownerLive = &found
+            match owner:
+                case some(got): ownerLive = &got
+                case none():
+            typeLive &Node = typeAt
+            match typeDecl:
+                case some(got): typeLive = &got
+                case none():
+            more = ownerLive != typeLive
+        if not more:
+            break
+    hasOwner bool = match owner:
+                    case some(_): True
+                    case none():  False
+    return hasOwner
+
+fn fitsChild(typeGot Maybe<&Node>, foundGot Maybe<&Node>, takesValue bool) bool:
+    typeNone bool = match typeGot:
+                    case none():  True
+                    case some(_): False
+    foundNone bool = match foundGot:
+                     case none():  True
+                     case some(_): False
+    if typeNone or foundNone:
+        return False
+    typeAt &Node = match typeGot:
+                   case none():    return False
+                   case some(got): got
+    found &Node = match foundGot:
+                  case none():    return False
+                  case some(got): got
+    if self.kindOf(typeAt) != Type::REF:
+        return False
+    peeled Maybe<&Node> = Maybe<&Node>::some(found)
+    isRef bool = self.kindOf(found) == Type::REF
+    if isRef:
+        peeled = found.data_type()
+    isFit bool = isRef or takesValue
+    if not isFit:
+        return False
+    return self.isParent(typeAt.data_type(), peeled)
+
+fn fitsLiteral(value &Node, typeGot Maybe<&Node>) bool:
+    found Maybe<&Node> = value.value_type
+    kind Type = self.kindOf(value)
+    isNumber bool = includes(kind, Type::INT, Type::FLOAT)
+    isLiteral bool = isNumber
+    if isLiteral:
+        isLiteral = not value.token.isType()
+    if not isLiteral:
+        return False
+    foundNone bool = match found:
+                     case none():  True
+                     case some(_): False
+    typeNone bool = match typeGot:
+                    case none():  True
+                    case some(_): False
+    if foundNone or typeNone:
+        return False
+    foundAt &Node = match found:
+                    case none():    return False
+                    case some(got): got
+    typeAt &Node = match typeGot:
+                   case none():    return False
+                   case some(got): got
+    if self.kindOf(foundAt) != kind:
+        return False
+    if self.kindOf(typeAt) != kind:
+        return False
+    isFloat bool = kind == Type::FLOAT
+    sameBit bool = (value.token.bits == 1) == (typeAt.token.bits == 1)
+    return isFloat or sameBit
+
+fn isByteArray(typeGot Maybe<&Node>) bool:
+    typeNone bool = match typeGot:
+                    case none():  True
+                    case some(_): False
+    if typeNone:
+        return False
+    typeAt &Node = match typeGot:
+                   case none():    return False
+                   case some(got): got
+    if self.kindOf(typeAt) != Type::ARRAY:
+        return False
+    item Maybe<&Node> = typeAt.data_type()
+    itemNone bool = match item:
+                    case none():  True
+                    case some(_): False
+    if itemNone:
+        return False
+    itemAt &Node = match item:
+                   case none():    return False
+                   case some(got): got
+    if self.kindOf(itemAt) != Type::INT:
+        return False
+    return itemAt.token.bits == 8
+
+fn isOpenTemplate(typeGot Maybe<&Node>) bool:
+    leaf Maybe<&Node> = typeGot
+    while True:
+        hasLeaf bool = match leaf:
+                       case some(_): True
+                       case none():  False
+        if not hasLeaf:
+            break
+        leafAt &Node = match leaf:
+                       case none():    return False
+                       case some(got): got
+        kind Type = self.kindOf(leafAt)
+        peel bool = includes(kind, Type::REF, Type::ARRAY)
+        if not peel:
+            break
+        leaf = leafAt.data_type()
+    hasLeaf bool = match leaf:
+                   case some(_): True
+                   case none():  False
+    if not hasLeaf:
+        return False
+    leafAt &Node = match leaf:
+                   case none():    return False
+                   case some(got): got
+    if leafAt.token.name.size == 0:
+        return False
+    hasDecl bool = match leafAt.declared():
+                   case some(_): True
+                   case none():  False
+    if hasDecl:
+        return False
+    if leafAt.token.name.find("<") >= 0:
+        return False
+    return self.findTemplate(leafAt.token.name) >= 0
+
+fn canWiden(srcGot Maybe<&Node>, wantGot Maybe<&Node>) bool:
+    srcNone bool = match srcGot:
+                   case none():  True
+                   case some(_): False
+    wantNone bool = match wantGot:
+                    case none():  True
+                    case some(_): False
+    if srcNone or wantNone:
+        return False
+    srcAt &Node = match srcGot:
+                  case none():    return False
+                  case some(got): got
+    want &Node = match wantGot:
+                 case none():    return False
+                 case some(got): got
+    isInt bool = self.kindOf(srcAt) == Type::INT
+    if isInt:
+        isInt = self.kindOf(want) == Type::INT
+    if not isInt:
+        return False
+    isBool bool = srcAt.token.bits == 1
+    isWider bool = not isBool
+    if isWider:
+        isWider = want.token.bits > srcAt.token.bits
+    sameSign bool = srcAt.token.isUint() == want.token.isUint()
+    isSafe bool = sameSign or srcAt.token.isUint()
+    return isWider and isSafe
+
+fn newCast(value &Node, typeAt &Node) &Node:
+    cast &Node = self.addNode(self.tokenOf(value))
+    cast.token.type = Type::CAST
+    cast.left(value)
+    cast.value_type = Maybe<&Node>::some(typeAt)
+    return cast
+
+fn newCast(value &Node, typeGot Maybe<&Node>) &Node:
+    typeAt &Node = value
+    match typeGot:
+        case some(got): typeAt = &got
+        case none():
+    hasType bool = match typeGot:
+                   case some(_): True
+                   case none():  False
+    if not hasType:
+        return value
+    return self.newCast(value, typeAt)
+
+fn widen(valueGot Maybe<&Node>, typeGot Maybe<&Node>) Maybe<&Node>:
+    hasValue bool = match valueGot:
+                    case some(_): True
+                    case none():  False
+    if not hasValue:
+        return valueGot
+    value &Node = match valueGot:
+                  case none():    return valueGot
+                  case some(got): got
+    hasValueType bool = match value.value_type:
+                        case some(_): True
+                        case none():  False
+    hasType bool = match typeGot:
+                   case some(_): True
+                   case none():  False
+    if not hasValueType:
+        return valueGot
+    if not hasType:
+        return valueGot
+    if not self.canWiden(value.value_type, typeGot):
+        return valueGot
+    typeAt &Node = value
+    match typeGot:
+        case some(got): typeAt = &got
+        case none():
+    return Maybe<&Node>::some(self.newCast(value, typeAt))
+
+fn widen(value &Node, typeGot Maybe<&Node>) Maybe<&Node>:
+    return self.widen(Maybe<&Node>::some(value), typeGot)
+
+fn widen(value &Node, typeAt &Node) Maybe<&Node>:
+    return self.widen(Maybe<&Node>::some(value), Maybe<&Node>::some(typeAt))
+
+fn newAddr(arg &Node) &Node:
+    addr &Node = self.addNode(self.tokenOf(arg))
+    addr.token.type = Type::ADDR
+    addr.left(arg)
+    ref &Node = self.newType(Type::REF, 0, False)
+    ref.data_type(arg.value_type)
+    addr.value_type = Maybe<&Node>::some(ref)
+    return addr
+
+fn analyzeType(got Maybe<&Node>):
+    typeAt &Node = match got:
+                   case none():     return
+                   case some(item): item
+    self.analyzeType(typeAt)
+
+fn analyzeType(typeAt &Node):
+    kind Type = self.kindOf(typeAt)
+    if includes(kind, Type::ARRAY, Type::REF):
+        self.analyzeType(typeAt.data_type())
+
+    if kind == Type::FN_TYPE:
+        for i in Range::new(0, typeAt.children.size):
+            self.analyzeType(typeAt.children[i])
+        self.analyzeType(typeAt.data_type())
+        return
+    if kind != Type::STRUCT:
+        return
+    isUnnamed bool = match typeAt.declared():
+                     case some(_): True
+                     case none():  False
+    if isUnnamed:
+        isUnnamed = typeAt.token.name.startsWith("unnamed")
+    if isUnnamed:
+        return
+    isBare bool = typeAt.children.size == 0
+    if isBare:
+        isBare = typeAt.token.name.size > 0
+    alias Maybe<&Node> = Maybe<&Node>::none()
+    if isBare:
+        alias = self.findNamed(Type::TYPE_ALIAS, typeAt.token.name)
+    hasAlias bool = match alias:
+                    case some(_): True
+                    case none():  False
+    if hasAlias:
+        aliasAt &Node = typeAt
+        match alias:
+            case some(got): aliasAt = &got
+            case none():
+        hasAliasType bool = match aliasAt.data_type():
+                            case some(_): True
+                            case none():  False
+        if hasAliasType:
+            self.analyzeType(aliasAt.data_type())
+            target &Node = typeAt
+            match aliasAt.data_type():
+                case some(got): target = &got
+                case none():
+            typeAt = target
+            return
+    typeAt.declared(self.findNamed(Type::STRUCT, typeAt.token.name))
+    named Maybe<&Node> = Maybe<&Node>::none()
+    miss bool = match typeAt.declared():
+                case none():  True
+                case some(_): False
+    if miss:
+        miss = typeAt.children.size == 0
+    if miss:
+        named = self.findNamed(Type::ENUM, typeAt.token.name)
+    nestedEnum bool = miss
+    if nestedEnum:
+        nestedEnum = match named:
+                     case some(_): True
+                     case none():  False
+    treeAt &Node = typeAt
+    match self.tree:
+        case some(got): treeAt = &got
+        case none():
+    hasTree bool = match self.tree:
+                   case some(_): True
+                   case none():  False
+    if nestedEnum:
+        if hasTree:
+            nestedEnum = match self.findChild(treeAt, Type::ENUM, typeAt.token.name):
+                         case none():  True
+                         case some(_): False
+    if nestedEnum:
+        if hasTree:
+            nestedEnum = match self.findChild(treeAt, Type::SPEC, typeAt.token.name):
+                         case some(_): True
+                         case none():  False
+    if nestedEnum:
+        named = Maybe<&Node>::none()
+    if miss:
+        namedNone bool = match named:
+                         case none():  True
+                         case some(_): False
+        if namedNone:
+            named = self.findNamed(Type::SPEC, typeAt.token.name)
+    hasNamed bool = match named:
+                    case some(_): True
+                    case none():  False
+    if hasNamed:
+        namedAt &Node = typeAt
+        match named:
+            case some(got): namedAt = &got
+            case none():
+        typeAt.token.type = self.kindOf(namedAt)
+        if self.kindOf(typeAt) == Type::ENUM:
+            typeAt.token.bits(32)
+        typeAt.declared(named)
+        return
+    if typeAt.children.size > 0:
+        module Maybe<&Node> = self.findNamed(Type::MODULE, typeAt.children[0].token.name)
+        i i32 = 1
+        while True:
+            more bool = match module:
+                        case some(_): True
+                        case none():  False
+            if more:
+                more = i < typeAt.children.size
+            if not more:
+                break
+            moduleAt &Node = typeAt
+            match module:
+                case some(got): moduleAt = &got
+                case none():
+            module = self.findChild(moduleAt, Type::MODULE, typeAt.children[i].token.name)
+            i += 1
+        typeAt.declared(Maybe<&Node>::none())
+        named = Maybe<&Node>::none()
+        hasModule bool = match module:
+                         case some(_): True
+                         case none():  False
+        if hasModule:
+            moduleAt &Node = typeAt
+            match module:
+                case some(got): moduleAt = &got
+                case none():
+            named = self.findChild(moduleAt, Type::STRUCT, typeAt.token.name)
+        if hasModule:
+            namedNone bool = match named:
+                             case none():  True
+                             case some(_): False
+            if namedNone:
+                moduleAt &Node = typeAt
+                match module:
+                    case some(got): moduleAt = &got
+                    case none():
+                named = self.findChild(moduleAt, Type::ENUM, typeAt.token.name)
+        if hasModule:
+            namedNone bool = match named:
+                             case none():  True
+                             case some(_): False
+            if namedNone:
+                moduleAt &Node = typeAt
+                match module:
+                    case some(got): moduleAt = &got
+                    case none():
+                named = self.findChild(moduleAt, Type::SPEC, typeAt.token.name)
+        hasNamed = match named:
+                   case some(_): True
+                   case none():  False
+        if hasNamed:
+            namedAt &Node = typeAt
+            match named:
+                case some(got): namedAt = &got
+                case none():
+            typeAt.token.type = self.kindOf(namedAt)
+            if self.kindOf(typeAt) == Type::ENUM:
+                typeAt.token.bits(32)
+            typeAt.declared(named)
+            return
+    isOpen bool = match typeAt.declared():
+                  case none():  True
+                  case some(_): False
+    if isOpen:
+        isOpen = typeAt.token.name.size > 0
+    if isOpen:
+        isOpen = typeAt.token.name.find("<") < 0
+    if isOpen:
+        isOpen = self.findTemplate(typeAt.token.name) >= 0
+    if isOpen:
+        return
+    hasDecl bool = match typeAt.declared():
+                   case some(_): True
+                   case none():  False
+    if not hasDecl:
+        self.fail(self.tokenOf(typeAt), $"unknown type '{typeAt.token.name}'", $"struct {typeAt.token.name}:")
+
+fn analyzeFn(fnAt &Node):
+    for i in Range::new(0, fnAt.params.size):
+        self.analyzeType(fnAt.params[i].data_type())
+    self.analyzeType(fnAt.ret_type())
+
+fn analyzeScope(at &Node):
+    count i32 = 0
+    self.enterScope(at)
+    for i in Range::new(0, at.children.size):
+        kind Type = self.kindOf(at.children[i])
+        if kind == Type::DECLARE:
+            if not at.children[i].token.isPub():
+                at.children[i].token.index(count)
+                count += 1
+            self.analyzeNode(at.children[i])
+
+        elif includes(kind, Type::STRUCT, Type::MODULE, Type::ENUM):
+            self.analyzeScope(at.children[i])
+
+        elif kind == Type::SPEC:
+            self.analyzeNode(at.children[i])
+
+        elif includes(kind, Type::FN_DEC, Type::PROTO):
+            self.analyzeFn(at.children[i])
+    self.exitScope()

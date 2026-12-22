@@ -1,0 +1,52 @@
+use "./decl"
+use "./value"
+use "./name"
+use "./op"
+use "./flow"
+use "./match"
+
+fn codegenNode(got Maybe<&Node>):
+    at &Node = match got:
+               case none():     return
+               case some(item): item
+    self.codegenNode(at)
+
+fn codegenNode(at &Node):
+    kind Type = self.kindOf(at)
+    self.codegenNodeScope(at, kind)
+    self.codegenNodeStruct(at, kind)
+    self.codegenNodeEnum(at, kind)
+    self.codegenNodeProto(at, kind)
+    self.codegenNodeLink(at, kind)
+    self.codegenNodeFnDec(at, kind)
+    self.codegenNodeFnCall(at, kind)
+    self.codegenNodeReturn(at, kind)
+    self.codegenNodeDeclare(at, kind)
+    self.codegenNodeId(at, kind)
+    self.codegenNodeAccess(at, kind)
+    self.codegenNodeAddr(at, kind)
+    self.codegenNodeInt(at, kind)
+    self.codegenNodeStringValue(at, kind)
+    self.codegenNodeArrayValue(at, kind)
+    self.codegenNodeStructValue(at, kind)
+    self.codegenNodeOp(at, kind)
+    self.codegenNodeNot(at, kind)
+    self.codegenNodeSizeof(at, kind)
+    self.codegenNodeAssert(at, kind)
+    self.codegenNodeArgc(at, kind)
+    self.codegenNodeArgv(at, kind)
+    self.codegenNodeFormat(at, kind)
+    self.codegenNodeCast(at, kind)
+    self.codegenNodeAny(at, kind)
+    self.codegenNodeAllocator(at, kind)
+    self.codegenNodeRun(at, kind)
+    self.codegenNodeAssign(at, kind)
+    self.codegenNodeAssignOp(at, kind)
+    self.codegenNodeIf(at, kind)
+    self.codegenNodeClean(at, kind)
+    self.codegenNodeHold(at, kind)
+    self.codegenNodeMatch(at, kind)
+    self.codegenNodeLoop(at, kind)
+    self.codegenNodeCopy(at, kind)
+    self.codegenNodeFor(at, kind)
+    self.codegenNodeBrk(at, kind)

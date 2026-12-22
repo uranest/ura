@@ -1,0 +1,154 @@
+use "@/core"
+use "@/cstd"
+use "./file"
+
+struct Token:
+    type Type
+    name String
+    file &ucgFile
+    line i32
+    space i32
+    s i32
+    e i32
+    flags i32
+    parent String
+    ucg Maybe<&Ucg>
+    tk_index i32
+    bits i32
+    num String
+    index i32
+    string String
+
+    fn bits(bits i32): self.bits = bits
+    fn num(num String): self.num = num
+    fn index(index i32): self.index = index
+    fn string(text String): self.string = text
+    fn isType() bool: return Flag::TOKEN_TYPE.has(self.flags)
+    fn isUint() bool: return Flag::TOKEN_UINT.has(self.flags)
+    fn isChar() bool: return Flag::TOKEN_CHAR.has(self.flags)
+    fn isPub() bool: return Flag::TOKEN_PUB.has(self.flags)
+    fn isPack() bool: return Flag::TOKEN_PACK.has(self.flags)
+    fn isMethod() bool: return Flag::TOKEN_METHOD.has(self.flags)
+    fn isValue() bool: return Flag::TOKEN_VALUE.has(self.flags)
+    fn isVarg() bool: return Flag::TOKEN_VARG.has(self.flags)
+    fn isInherited() bool: return Flag::TOKEN_INHERITED.has(self.flags)
+    fn isRebind() bool: return Flag::TOKEN_REBIND.has(self.flags)
+    fn isUnpack() bool: return Flag::TOKEN_UNPACK.has(self.flags)
+    fn isMod() bool: return Flag::TOKEN_MOD.has(self.flags)
+    fn setFlag(flag Flag, on bool): self.flags = flag.put(self.flags, on)
+
+    fn filePath() String:
+        live bool = self.file.buff.size >= 0
+        if not live:
+            return ""
+        return self.file.path
+
+    fn typeChar() char:
+        if self.isUint():
+            return 'u'
+        if self.type == Type::FLOAT:
+            return 'f'
+        return 'i'
+
+    fn text() String:
+        out String = padRight(typeName(self.type), 9)
+        if self.name.size > 0:
+            out.push(' ')
+            out.join(self.name.chars())
+            return out
+        isNumber bool = includes(self.type, Type::INT, Type::FLOAT)
+        if isNumber and self.isType():
+            out.push(' ')
+            out.push(self.typeChar())
+            bits String = $"{self.bits}"
+            out.join(bits.chars())
+            return out
+        if isNumber:
+            out.push(' ')
+            out.join(self.num.chars())
+            return out
+        if self.type == Type::STRING_VALUE:
+            out.push(' ')
+            quoted String = quoteText(self.string)
+            out.join(quoted.chars())
+        return out
+
+operator =(left &Token, right &Token):
+    left.type = right.type
+    left.name = right.name
+    left.file = right.file
+    left.line = right.line
+    left.space = right.space
+    left.s = right.s
+    left.e = right.e
+    left.flags = right.flags
+    left.parent = right.parent
+    left.ucg = right.ucg
+    left.tk_index = right.tk_index
+    left.bits = right.bits
+    left.num = right.num
+    left.index = right.index
+    left.string = right.string
+
+deadTok Token
+
+fn heapToken() &Token:
+    got Maybe<&Token> = Raw<Token>::one()
+    tok &Token = match got:
+                 case none():
+                     fatal("out of memory")
+                     dead &Token = &deadTok
+                     return dead
+                 case some(item): item
+    return tok
+
+fn typeName(kind Type) String:
+    match types.get(kind):
+        case some(text):
+            copied String = $"{text}"
+            return copied
+        case none():
+            copied String = "UNKNOWN"
+            return copied
+    copied String = "UNKNOWN"
+    return copied
+
+fn opWord(kind Type) String:
+    match ops.get(kind):
+        case some(text):
+            word String = $"{text}"
+            if includes(kind, Type::IN, Type::CLEAN):
+                return $"operator.{word}"
+            return $"operator{word}"
+        case none():
+            name String = typeName(kind)
+            return $"operator{name}"
+    name String = typeName(kind)
+    return $"operator{name}"
+
+fn quoteText(text String) String:
+    out String
+    out.push('"')
+    for i in Range::new(0, text.size):
+        c char = text.data[i]
+        if c == '\n':
+            out.join("\\n")
+        elif c == '\t':
+            out.join("\\t")
+        elif c == '"' or c == '\\':
+            out.push('\\')
+            out.push(c)
+        else:
+            out.push(c)
+    out.push('"')
+    return out
+
+fn padRight(text String, width i32) String:
+    out String = text
+    if out.size >= width:
+        return out
+    gap String = String::new(" ").repeat(width - out.size)
+    out += gap
+    return out
+
+fn tokenText(token &Token) String: return token.text()

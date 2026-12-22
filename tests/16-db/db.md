@@ -24,7 +24,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    q Query = {
+    q Db::Query = {
         cmd: "select",
         table: "slots",
         cols: ["id", "label"],
@@ -49,13 +49,13 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    a Query = {cmd: "insert", table: "t", cols: ["a", "b"], values: $"(1, 2)"}
+    a Db::Query = {cmd: "insert", table: "t", cols: ["a", "b"], values: $"(1, 2)"}
     io::out($"{a.sql()}\n")
-    b Query = {cmd: "update", table: "t", set: "b = 9", where: "a = 1"}
+    b Db::Query = {cmd: "update", table: "t", set: "b = 9", where: "a = 1"}
     io::out($"{b.sql()}\n")
-    c Query = {cmd: "delete", table: "t", where: "a = 1"}
+    c Db::Query = {cmd: "delete", table: "t", where: "a = 1"}
     io::out($"{c.sql()}\n")
-    d Query = {cmd: "create", table: "t", body: "a integer, b integer"}
+    d Db::Query = {cmd: "create", table: "t", body: "a integer, b integer"}
     io::out($"{d.sql()}\n")
     return 0
 ```
@@ -71,7 +71,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    q Query = {cmd: "select", table: "slots"}
+    q Db::Query = {cmd: "select", table: "slots"}
     io::out($"{q.sql()}\n")
     return 0
 ```
@@ -87,7 +87,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    q Query = {cmd: "upsert", table: "t"}
+    q Db::Query = {cmd: "upsert", table: "t"}
     io::out($"{q.sql().size}\n")
     return 0
 ```
@@ -106,7 +106,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::new(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-005.db"):
         case fail(_):
             return 1
@@ -147,7 +147,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::new(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-006.db"):
         case fail(_):
             return 1
@@ -191,7 +191,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::new(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-007.db"):
         case fail(_):
             return 1
@@ -235,7 +235,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::new(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-008.db"):
         case fail(_):
             return 1
@@ -247,7 +247,7 @@ fn main() i32:
         case pending():
             return 4
     for i in Range::new(50, 0):
-        q Query = {cmd: "insert", table: "t", cols: ["n"], values: $"({i})"}
+        q Db::Query = {cmd: "insert", table: "t", cols: ["n"], values: $"({i})"}
         match db.execute(q):
             case fail(_):
                 return 5
@@ -282,7 +282,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::new(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-009.db"):
         case fail(_):
             return 1
@@ -327,7 +327,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::new(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-010.db"):
         case fail(_):
             return 1
@@ -345,7 +345,7 @@ fn main() i32:
             return 6
     db.shutdown()
 
-    db2 Db = Db::new(Driver::SQLITE)
+    db2 Db = Db::new(Db::Driver::SQLITE)
     match db2.connect("agg-010.db"):
         case fail(_):
             return 7

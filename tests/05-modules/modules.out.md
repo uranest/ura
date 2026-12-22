@@ -344,3 +344,14 @@ argv: 1
 0
 ```
 
+## 017 — mod: an enum declared in a module, used as mod::Enum
+
+```stdout
+2
+```
+```stderr
+```
+```status
+0
+```
+

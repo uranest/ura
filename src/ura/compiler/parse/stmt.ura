@@ -1,0 +1,116 @@
+fn parseBranch(node &Node) &Node:
+    isCase bool = node.token.type == Type::CASE
+    kind Type = node.token.type
+    hasCond bool = kind != Type::ELSE
+    if hasCond:
+        hasCond = kind != Type::DEFAULT
+    if hasCond:
+        hasCond = kind != Type::CASE
+    isEmpty bool = hasCond
+    if isEmpty:
+        isEmpty = self.peek(0).type == Type::DOTS
+    if isEmpty:
+        self.fail(self.tokenOf(node), "expected a condition", "write it, like: if not missing(x):")
+    if hasCond:
+        if not isEmpty:
+            condAt &Node = self.parseExpr(0)
+            node.cond(condAt)
+    if isCase:
+        if self.peek(0).type == Type::DOTS:
+            self.fail(self.tokenOf(node), "expected a value after 'case'", "write the value, like: case 1:")
+    while True:
+        more bool = isCase
+        if more:
+            more = self.peek(0).type != Type::DOTS
+        if not more:
+            break
+        self.addParam(node, self.parseExpr(0))
+        if self.peek(0).type != Type::COMA:
+            break
+        self.next()
+    self.expect(Type::DOTS, "expected ':' after the condition", ":")
+    dots Token = self.peek(0)
+    if self.pos > 0:
+        dots = self.tokens[self.pos - 1]
+    while True:
+        same bool = self.peek(0).line == dots.line
+        nextKind Type = self.peek(0).type
+        stopWord bool = includes(nextKind, Type::ELIF, Type::ELSE, Type::CASE, Type::DEFAULT)
+        keep bool = same
+        if keep:
+            keep = not stopWord
+        if not keep:
+            break
+        self.addChild(node, self.parseExpr(0))
+    isInline bool = node.children.size > 0
+    while True:
+        more bool = not isInline
+        if more:
+            more = self.inside(node.token.space)
+        if not more:
+            break
+        self.addChild(node, self.parseExpr(0))
+    head Token = self.peek(0)
+    isAligned bool = head.space == node.token.space or head.line == node.token.line
+    isNext bool = includes(head.type, Type::ELIF, Type::ELSE)
+    if isNext:
+        isNext = isAligned
+    if isNext:
+        isNext = includes(kind, Type::IF, Type::ELIF)
+    if isNext:
+        nextAt &Node = self.parseBranch(self.addNode(self.next()))
+        node.next(nextAt)
+    return node
+
+fn parseTypeFirst() Maybe<&Node>:
+    at i32 = self.pos
+    self.pos -= 1
+    first Token = self.peek(0)
+    typeAt Maybe<&Node> = self.parseType()
+    name Token = self.peek(0)
+    isName bool = match typeAt:
+                  case some(_): True
+                  case none():  False
+    if isName:
+        isName = name.type == Type::ID
+    if isName:
+        isName = name.line == first.line
+    if not isName:
+        self.pos = at
+        return Maybe<&Node>::none()
+    self.fail(first, "the type goes after the name", $"{name.name} ...")
+    self.next()
+    name.type = Type::DECLARE
+    declare &Node = self.addNode(name)
+    declare.data_type(typeAt)
+    return Maybe<&Node>::some(declare)
+
+fn parsePrimeTail(node &Node, token Token, kind Type) &Node:
+    if kind == Type::RETURN:
+        if self.peek(0).line == token.line:
+            got &Node = self.parseExpr(0)
+            node.left(got)
+        return node
+
+    if includes(kind, Type::ALLOCATOR, Type::RUN):
+        word String = "@heap"
+
+        if kind == Type::RUN:
+            word = "@run"
+        macroAt &Node = self.parseExpr(0)
+        node.left(macroAt)
+        self.expect(Type::DOTS, $"expected ':' after {word}", ":")
+        while True:
+            nextKind Type = self.peek(0).type
+            stop bool = includes(nextKind, Type::MACRO_END, Type::LAST)
+            if stop:
+                break
+            self.addChild(node, self.parseExpr(0))
+        self.expect(Type::MACRO_END, $"expected @end after {word}", "@end")
+        return node
+
+    if kind == Type::MACRO_END:
+        self.fail(token, "orphan @end", "remove it, or open with @if / @heap / @run")
+        return node
+    self.fail(token, "unexpected token", "")
+    return node

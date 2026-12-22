@@ -83,7 +83,7 @@ This old machine used `/goinfre/mhrima/workspace/ura-lang`. Do not assume that p
 | speed | https://github.com/mohammedhrima/ura-speed | notes API bench vs other stacks |
 | calc, chatroom, donut, snake, tetris, pacman | mohammedhrima and/or uranest | demos |
 | Ura Raytracer | https://github.com/uranest/Raytracer `main`, and https://github.com/mohammedhrima/Raytracer branch `ura` | `mohammedhrima/Raytracer` `main` is the older C++ path tracer; do not overwrite it |
-| quill | https://github.com/uranest/vscode | editor extension; folder is `projects/apps/quill` |
+| ura-extension | https://github.com/uranest/vscode | editor extension; folder is `projects/apps/ura-extension` |
 | website | https://github.com/uranest/website | docs site |
 | agent app | https://github.com/uranest/agent | also the guides package |
 
@@ -124,6 +124,8 @@ Competitors: FastAPI+SQLAlchemy, Express+better-sqlite3, NestJS+TypeORM, Spring 
 
 Fair Docker bench: `python3 projects/apps/speed/bench-docker.py`
 
+Host cold start + RSS: `python3 projects/apps/speed/bench-extras.py` (one process at a time on host `8080`).
+
 Rules of that bench:
 
 - Every stack, including Ura, runs in its own container
@@ -134,9 +136,11 @@ Rules of that bench:
 - 50 seed notes; the waiter starts measuring only when `/api/health` reports `notes == 50`
 - 3 seconds of keep-alive traffic
 - Clients: 1 and 16
-- Results: `results.md` and `results.json`
+- Results: `results.md` and `results.json` (includes `startup_ms` and `memory_mb` from extras)
 
 This host has no Docker CPU CFS quota. Fairness was same memory, one container at a time, same routes, host client.
+
+Website home `#speed` shows all six charts (four Docker req/s panels plus cold start and memory) from `projects/apps/website/src/services/bench.ts`. Keep that file aligned with `results.json` / README after a new run. Dev site: `http://127.0.0.1:4321/home`.
 
 ## Docker bench results (21 Dec 2026)
 
@@ -161,6 +165,13 @@ Successful requests per second. 0 failed requests on every stack.
 | POST /api/notes | 10,224 | 874 | 8,400 | 4,367 | 4,098 | 8,796 | 9,851 |
 
 Ura beat FastAPI, Express, NestJS, and Spring on the 16-client routes. Go and Rust were still ahead on most GET routes. With 16 clients Ura POST was 10,224 vs Go 8,796 and Rust 9,851.
+
+### Cold start + memory (host, 21 Dec 2026)
+
+| Metric | Ura | FastAPI | Express | NestJS | Spring | Go | Rust |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Cold start (ms) | 52 | 412 | 106 | 307 | 4,014 | 52 | 52 |
+| Memory (MB) | 8.4 | 68.1 | 76.9 | 129.4 | 317.7 | 12.1 | 4.4 |
 
 An earlier Docker run compared POST unfairly: Ura already used WAL + `synchronous=NORMAL`, the other stacks used SQLite defaults. Those old POST numbers (Ura ~6k vs others ~300) are **not** the fair result. Use the tables above.
 
@@ -257,6 +268,10 @@ Do not start extra 8080 servers. Do not kill Study/Lantern unless asked.
 
 On the old 42 machine, `/goinfre` filled up during Docker image builds. Keep Docker images to the seven `notes-*` runtime images while benching. Do not leave dangling images or the Rust compiler image around if disk is tight. `/goinfre` is shared with other students.
 
+## Pending reminder
+
+When the website refactoring is finished, remind the owner to update the agent repo on uranest: https://github.com/uranest/agent. Do not update that repo before the website work is done.
+
 ## What the next agent should do first
 
 1. Read this file and the three always-on rules.
@@ -273,6 +288,9 @@ python3 projects/apps/speed/bench.py
 
 # fair Docker bench, all seven stacks
 python3 projects/apps/speed/bench-docker.py
+
+# host cold start (ms) + RSS (MB)
+python3 projects/apps/speed/bench-extras.py
 ```
 
 Rebuild one notes image:

@@ -1,0 +1,196 @@
+use "@/core"
+use "@/cstd"
+use "../front"
+
+struct Ucg:
+    inst_index i32
+    name String
+    type Type
+    bits i32
+    flags i32
+    used i32
+    file &ucgFile
+    line i32
+    lltype i8[]
+    elem i8[]
+    bloc i8[]
+    caller_bloc i8[]
+    value String
+    fn_val Maybe<&Ucg>
+    cond Maybe<&Ucg>
+    base Maybe<&Ucg>
+    next Maybe<&Ucg>
+    left Maybe<&Ucg>
+    data_type Maybe<&Ucg>
+    to_enter Maybe<&Ucg>
+    to_ret Maybe<&Ucg>
+    to_dref Maybe<&Ucg>
+    to_ref Maybe<&Ucg>
+    to_end Maybe<&Ucg>
+    stmt Maybe<&Ucg>
+    right Maybe<&Ucg>
+    to_type Maybe<&Ucg>
+    index Maybe<&Ucg>
+    to_call Maybe<&Ucg>
+    args Array<&Ucg>
+    ret Maybe<&Ucg>
+    params Array<&Ucg>
+    item_type Maybe<&Ucg>
+    items Array<&Ucg>
+    attrs Array<&Ucg>
+    attr_index i32
+
+    fn isUint() bool: return Flag::UCG_UINT.has(self.flags)
+    fn isSet() bool: return Flag::UCG_SET.has(self.flags)
+    fn isVarg() bool: return Flag::UCG_VARG.has(self.flags)
+    fn isTls() bool: return Flag::UCG_TLS.has(self.flags)
+    fn slot0() Maybe<&Ucg>: return self.left
+    fn slot1() Maybe<&Ucg>: return self.right
+    fn slot2() Maybe<&Ucg>: return self.next
+
+    fn put0(got Maybe<&Ucg>):
+        self.cond = got
+        self.left = got
+        self.data_type = got
+        self.to_enter = got
+        self.to_ret = got
+        self.to_dref = got
+        self.to_ref = got
+        self.to_end = got
+        self.stmt = got
+        self.to_call = got
+        self.ret = got
+        self.item_type = got
+
+    fn put1(got Maybe<&Ucg>):
+        self.base = got
+        self.right = got
+        self.to_type = got
+        self.index = got
+
+    fn put2(got Maybe<&Ucg>):
+        self.next = got
+
+    fn left() Maybe<&Ucg>: return self.slot0()
+    fn data_type() Maybe<&Ucg>: return self.slot0()
+    fn to_ref() Maybe<&Ucg>: return self.slot0()
+    fn to_dref() Maybe<&Ucg>: return self.slot0()
+    fn to_enter() Maybe<&Ucg>: return self.slot0()
+    fn to_end() Maybe<&Ucg>: return self.slot0()
+    fn stmt() Maybe<&Ucg>: return self.slot0()
+    fn to_ret() Maybe<&Ucg>: return self.slot0()
+    fn ret() Maybe<&Ucg>: return self.slot0()
+    fn item_type() Maybe<&Ucg>: return self.slot0()
+    fn to_call() Maybe<&Ucg>: return self.slot0()
+    fn cond() Maybe<&Ucg>: return self.slot0()
+    fn right() Maybe<&Ucg>: return self.slot1()
+    fn to_type() Maybe<&Ucg>: return self.slot1()
+    fn index() Maybe<&Ucg>: return self.slot1()
+    fn base() Maybe<&Ucg>: return self.slot1()
+    fn next() Maybe<&Ucg>: return self.slot2()
+    fn left(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn left(got Maybe<&Ucg>): self.put0(got)
+    fn data_type(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn data_type(got Maybe<&Ucg>): self.put0(got)
+    fn to_ref(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn to_ref(got Maybe<&Ucg>): self.put0(got)
+    fn to_dref(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn to_dref(got Maybe<&Ucg>): self.put0(got)
+    fn to_enter(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn to_enter(got Maybe<&Ucg>): self.put0(got)
+    fn to_end(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn to_end(got Maybe<&Ucg>): self.put0(got)
+    fn stmt(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn stmt(got Maybe<&Ucg>): self.put0(got)
+    fn to_ret(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn to_ret(got Maybe<&Ucg>): self.put0(got)
+    fn right(at &Ucg): self.put1(Maybe<&Ucg>::some(at))
+    fn right(got Maybe<&Ucg>): self.put1(got)
+    fn to_type(at &Ucg): self.put1(Maybe<&Ucg>::some(at))
+    fn to_type(got Maybe<&Ucg>): self.put1(got)
+    fn index(at &Ucg): self.put1(Maybe<&Ucg>::some(at))
+    fn index(got Maybe<&Ucg>): self.put1(got)
+    fn ret(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn ret(got Maybe<&Ucg>): self.put0(got)
+    fn item_type(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn item_type(got Maybe<&Ucg>): self.put0(got)
+    fn to_call(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn to_call(got Maybe<&Ucg>): self.put0(got)
+    fn attr_index(at i32): self.attr_index = at
+    fn cond(at &Ucg): self.put0(Maybe<&Ucg>::some(at))
+    fn cond(got Maybe<&Ucg>): self.put0(got)
+    fn base(at &Ucg): self.put1(Maybe<&Ucg>::some(at))
+    fn base(got Maybe<&Ucg>): self.put1(got)
+    fn next(at &Ucg): self.put2(Maybe<&Ucg>::some(at))
+    fn next(got Maybe<&Ucg>): self.put2(got)
+
+operator clean (inst &Ucg):
+    return
+
+operator = (left &Ucg, right &Ucg):
+    left.inst_index = right.inst_index
+    left.name = right.name
+    left.type = right.type
+    left.bits = right.bits
+    left.flags = right.flags
+    left.used = right.used
+    left.file = right.file
+    left.line = right.line
+    left.lltype = right.lltype
+    left.elem = right.elem
+    left.bloc = right.bloc
+    left.caller_bloc = right.caller_bloc
+    left.value = right.value
+    left.fn_val = right.fn_val
+    left.cond = right.cond
+    left.base = right.base
+    left.next = right.next
+    left.left = right.left
+    left.data_type = right.data_type
+    left.to_enter = right.to_enter
+    left.to_ret = right.to_ret
+    left.to_dref = right.to_dref
+    left.to_ref = right.to_ref
+    left.to_end = right.to_end
+    left.stmt = right.stmt
+    left.right = right.right
+    left.to_type = right.to_type
+    left.index = right.index
+    left.to_call = right.to_call
+    left.args = right.args
+    left.ret = right.ret
+    left.params = right.params
+    left.item_type = right.item_type
+    left.items = right.items
+    left.attrs = right.attrs
+    left.attr_index = right.attr_index
+
+deadUcg Ucg
+
+fn heapUcg() &Ucg:
+    got Maybe<&Ucg> = Raw<Ucg>::one()
+    inst &Ucg = match got:
+                case none():
+                    fatal("out of memory")
+                    dead &Ucg = &deadUcg
+                    return dead
+                case some(item): item
+    inst.fn_val = Maybe<&Ucg>::none()
+    inst.cond = Maybe<&Ucg>::none()
+    inst.base = Maybe<&Ucg>::none()
+    inst.next = Maybe<&Ucg>::none()
+    inst.left = Maybe<&Ucg>::none()
+    inst.data_type = Maybe<&Ucg>::none()
+    inst.to_enter = Maybe<&Ucg>::none()
+    inst.to_ret = Maybe<&Ucg>::none()
+    inst.to_dref = Maybe<&Ucg>::none()
+    inst.to_ref = Maybe<&Ucg>::none()
+    inst.to_end = Maybe<&Ucg>::none()
+    inst.stmt = Maybe<&Ucg>::none()
+    inst.right = Maybe<&Ucg>::none()
+    inst.to_type = Maybe<&Ucg>::none()
+    inst.index = Maybe<&Ucg>::none()
+    inst.to_call = Maybe<&Ucg>::none()
+    inst.ret = Maybe<&Ucg>::none()
+    inst.item_type = Maybe<&Ucg>::none()
+    return inst

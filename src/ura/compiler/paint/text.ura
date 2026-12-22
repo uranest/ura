@@ -1,0 +1,166 @@
+fn ftokenText(token &Token, pad i32) String:
+    out String = typeName(token.type)
+    while out.size < pad:
+        out.push(' ')
+    if token.name.size > 0:
+        out.push(' ')
+        out.join(token.name.chars())
+        return out
+    isNumber bool = includes(token.type, Type::INT, Type::FLOAT)
+    if isNumber and token.isType():
+        out.push(' ')
+        out.push(token.typeChar())
+        bits String = $"{token.bits}"
+        out.join(bits.chars())
+        return out
+    if isNumber:
+        out.push(' ')
+        out.join(token.num.chars())
+        return out
+    if token.type == Type::STRING_VALUE:
+        out.push(' ')
+        quoted String = quoteText(token.string)
+        out.join(quoted.chars())
+    return out
+
+fn ftypeText(typeGot Maybe<&Node>) String:
+    typeAt &Node = match typeGot:
+                   case none():    return ""
+                   case some(got): got
+    token Token = typeAt.token
+    if token.type == Type::REF:
+        inner String = ftypeText(typeAt.data_type())
+        return $"&{inner}"
+    if token.type == Type::ARRAY:
+        inner String = ftypeText(typeAt.data_type())
+        return $"{inner}[]"
+    if token.type == Type::FN_TYPE:
+        out String = "fn("
+        for i in Range::new(0, typeAt.children.size):
+            if i > 0:
+                out.join(", ")
+            piece String = ftypeText(typeAt.children[i])
+            out.join(piece.chars())
+        out.push(')')
+        hasData bool = match typeAt.data_type():
+                       case some(_): True
+                       case none():  False
+        if hasData:
+            dataAt &Node = typeAt
+            match typeAt.data_type():
+                case some(got): dataAt = &got
+                case none():
+            if dataAt.token.type != Type::VOID:
+                out.push(' ')
+                ret String = ftypeText(typeAt.data_type())
+                out.join(ret.chars())
+        return out
+    unnamed bool = token.type == Type::STRUCT
+    if unnamed:
+        unnamed = match typeAt.declared():
+                  case some(_): True
+                  case none():  False
+    if unnamed:
+        unnamed = token.name.startsWith("unnamed")
+    if unnamed:
+        decl &Node = typeAt
+        match typeAt.declared():
+            case some(got): decl = &got
+            case none():
+        out String = "{"
+        for i in Range::new(0, decl.children.size):
+            field &Node = decl.children[i]
+            if i > 0:
+                out.join(", ")
+            out.join(field.token.name.chars())
+            out.push(' ')
+            piece String = ftypeText(field.data_type())
+            out.join(piece.chars())
+        out.push('}')
+        return out
+    if token.name.size > 0:
+        copied String = token.name
+        return copied
+    isBool bool = token.type == Type::INT and token.bits == 1 and token.isUint()
+    if isBool:
+        text String = "bool"
+        return text
+    out String
+    out.push(token.typeChar())
+    bits String = $"{token.bits}"
+    out.join(bits.chars())
+    return out
+
+fn ftypeText(typeAt &Node) String:
+    return ftypeText(Maybe<&Node>::some(typeAt))
+
+fn fucgText(got Maybe<&Ucg>) String:
+    inst &Ucg = match got:
+                case none():     return "(null)"
+                case some(item): item
+    if inst.type == Type::VOID:
+        text String = "void"
+        return text
+    if inst.type == Type::FLOAT:
+        return $"f{inst.bits}"
+    if includes(inst.type, Type::STRUCT, Type::SPEC):
+        copied String = inst.name
+        return copied
+    if inst.type == Type::REF:
+        inner String = fucgText(inst.to_ref())
+        return $"&{inner}"
+    if inst.type == Type::INT:
+        letter String = "i"
+        if inst.isUint():
+            letter = "u"
+        return $"{letter}{inst.bits}"
+    if inst.type == Type::ARRAY:
+        out String = fucgText(inst.item_type())
+        out.push('[')
+        if inst.items.size > 0:
+            count String = $"{inst.items.size}"
+            out.join(count.chars())
+        out.push(']')
+        return out
+    named bool = includes(inst.type, Type::VAR, Type::GLOBAL, Type::PARAM, Type::FN_DEC)
+    if named:
+        copied String = inst.name
+        return copied
+    if inst.type == Type::VAL_CREATE:
+        kind String = fucgText(inst.data_type())
+        return $"{inst.value} {kind}"
+    return $"t{inst.inst_index}"
+
+fn fucgText(inst &Ucg) String:
+    return fucgText(Maybe<&Ucg>::some(inst))
+
+fn ucgWordOf(kind Type) String:
+    match kind:
+        case Type::ADD: return "add"
+        case Type::SUB: return "sub"
+        case Type::MUL: return "mul"
+        case Type::DIV: return "div"
+        case Type::MOD: return "mod"
+        case Type::EQ: return "eq"
+        case Type::NQ: return "nq"
+        case Type::GT: return "gt"
+        case Type::LT: return "lt"
+        case Type::GE: return "ge"
+        case Type::LE: return "le"
+        case Type::AND: return "and"
+        case Type::BAND: return "and"
+        case Type::OR: return "or"
+        case Type::BOR: return "or"
+        case Type::BXOR: return "xor"
+        case Type::LSHIFT: return "shl"
+        case Type::RSHIFT: return "shr"
+        case Type::NOT: return "not"
+        case Type::BNOT: return "not"
+        case Type::NEG: return "neg"
+        case Type::DREF: return "load"
+        case Type::DOT: return "attr"
+        case Type::ACCESS: return "access"
+        case Type::ADDR: return "ref"
+        case Type::SIZEOF: return "sizeof"
+        case Type::ANY: return "any"
+    return ""

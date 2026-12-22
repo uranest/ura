@@ -1,0 +1,291 @@
+fn formatOf(typeGot Maybe<&Node>) String:
+    typeAt &Node = match typeGot:
+                   case none():    return ""
+                   case some(got): got
+    kind Type = self.kindOf(typeAt)
+    if kind == Type::ENUM:
+        return "%d"
+
+    if kind == Type::ARRAY:
+        itemAt &Node = match typeAt.data_type():
+                       case none():    return ""
+                       case some(got): got
+        isText bool = self.kindOf(itemAt) == Type::INT
+        if isText:
+            isText = itemAt.token.bits == 8
+        if isText:
+            return "%s"
+        return ""
+
+    if kind == Type::FLOAT:
+        if typeAt.token.bits <= 64:
+            return "%f"
+        return ""
+    if kind != Type::INT:
+        return ""
+    if typeAt.token.bits > 64:
+        return ""
+    if typeAt.token.bits == 1:
+        return "%s"
+    if typeAt.token.isChar():
+        return "%c"
+    if typeAt.token.bits == 21:
+        return "%s"
+    if typeAt.token.bits > 32:
+        if typeAt.token.isUint():
+            return "%llu"
+        return "%lld"
+    if typeAt.token.isUint():
+        return "%u"
+    return "%d"
+
+fn formatOf(typeAt &Node) String:
+    return self.formatOf(Maybe<&Node>::some(typeAt))
+
+fn newText(token Token, text String) &Node:
+    node &Node = self.addNode(token)
+    node.token.type = Type::STRING_VALUE
+    node.token.string(text)
+    self.analyzeNode(node)
+    return node
+
+fn analyzeOperatorText(token Token, first &Node) &Node:
+    value &Node = first
+    while True:
+        typeAt Maybe<&Node> = value.value_type
+        isEnum bool = match typeAt:
+                      case some(_): True
+                      case none():  False
+        if isEnum:
+            typeLive &Node = value
+            match typeAt:
+                case some(got): typeLive = &got
+                case none():
+            isEnum = self.kindOf(typeLive) == Type::ENUM
+        need bool = match typeAt:
+                    case some(_): True
+                    case none():  False
+        if need:
+            need = self.formatOf(typeAt).size == 0 or isEnum
+        if not need:
+            break
+        args Array<&Node>
+        args.push(value)
+        fnGot Maybe<&Node> = self.findFn(Maybe<&Node>::none(), Type::FORMAT, "", args, 1)
+        isRef bool = match fnGot:
+                     case some(_): True
+                     case none():  False
+        if isRef:
+            fnAt &Node = value
+            match fnGot:
+                case some(got): fnAt = &got
+                case none():
+            isRef = fnAt.params.size > 0
+        if isRef:
+            fnAt &Node = value
+            match fnGot:
+                case some(got): fnAt = &got
+                case none():
+            p Maybe<&Node> = fnAt.params[0].data_type()
+            isRef = match p:
+                    case some(_): True
+                    case none():  False
+            if isRef:
+                pAt &Node = value
+                match p:
+                    case some(got): pAt = &got
+                    case none():
+                isRef = self.kindOf(pAt) == Type::REF
+        ok bool = isRef
+        if ok:
+            fnAt &Node = value
+            match fnGot:
+                case some(got): fnAt = &got
+                case none():
+            ok = match fnAt.ret_type():
+                 case some(_): True
+                 case none():  False
+        if isEnum:
+            if not ok:
+                break
+        if not ok:
+            self.fail(token, $"'{self.typeSig(typeAt)}' has no operator '$'", "")
+            break
+        fnAt &Node = value
+        match fnGot:
+            case some(got): fnAt = &got
+            case none():
+        call &Node = self.addNode(token)
+        call.token.type = Type::FN_CALL
+        call.token.name = fnAt.token.name
+        call.declared(fnGot)
+        call.value_type = fnAt.ret_type()
+        self.addChild(call, self.newAddr(value))
+        value = &call
+    return value
+
+fn analyzeFormatValue(node &Node, value &Node):
+    typeAt Maybe<&Node> = value.value_type
+    isStruct bool = match typeAt:
+                    case some(_): True
+                    case none():  False
+    if isStruct:
+        typeLive &Node = value
+        match typeAt:
+            case some(got): typeLive = &got
+            case none():
+        isStruct = self.kindOf(typeLive) == Type::STRUCT
+    isPlain bool = isStruct
+    if isPlain:
+        args Array<&Node>
+        args.push(value)
+        isPlain = match self.findFn(Maybe<&Node>::none(), Type::FORMAT, "", args, 1):
+                  case none():  True
+                  case some(_): False
+    if not isPlain:
+        self.addChild(node, self.analyzeOperatorText(self.tokenOf(node), value))
+        return
+    typeLive &Node = match typeAt:
+                     case none():    return
+                     case some(got): got
+    declAt &Node = match typeLive.declared():
+                   case none():    return
+                   case some(got): got
+    openText String = $"{declAt.token.name}"
+    openText.push('{')
+    self.addChild(node, self.newText(self.tokenOf(node), openText))
+    comma String
+    for i in Range::new(0, declAt.children.size):
+        isField bool = self.kindOf(declAt.children[i]) == Type::DECLARE
+        if isField:
+            isField = not declAt.children[i].token.isPub()
+        if not isField:
+            continue
+        self.addChild(node, self.newText(self.tokenOf(node), $"{comma}{declAt.children[i].token.name}: "))
+        comma = ", "
+        dot &Node = self.addNode(self.tokenOf(node))
+        dot.token.type = Type::DOT
+        dot.token.index(declAt.children[i].token.index)
+        dot.left(value)
+        dot.right(self.addNode(self.tokenOf(declAt.children[i])))
+        dot.value_type = declAt.children[i].data_type()
+        self.analyzeFormatValue(node, dot)
+    self.addChild(node, self.newText(self.tokenOf(node), "}"))
+
+fn analyzeFormat(node &Node):
+    old Array<&Node>
+    for i in Range::new(0, node.children.size):
+        old.push(node.children[i])
+    node.children.clear()
+    for i in Range::new(0, old.size):
+        self.analyzeNode(old[i])
+        self.analyzeFormatValue(node, old[i])
+    format String
+    for i in Range::new(0, node.children.size):
+        value &Node = node.children[i]
+        conv String = self.formatOf(value.value_type)
+        if conv.size == 0:
+            return
+        format = $"{format}{conv}"
+        bits i32 = 0
+        hasType bool = match value.value_type:
+                       case some(_): True
+                       case none():  False
+        if hasType:
+            typeLive &Node = value
+            match value.value_type:
+                case some(got): typeLive = &got
+                case none():
+            bits = typeLive.token.bits
+        isLetter bool = bits == 21
+        if bits != 1:
+            if not isLetter:
+                typeAt Maybe<&Node> = value.value_type
+                hasType = match typeAt:
+                          case some(_): True
+                          case none():  False
+                if hasType:
+                    typeLive &Node = value
+                    match typeAt:
+                        case some(got): typeLive = &got
+                        case none():
+                    isSmallInt bool = self.kindOf(typeLive) == Type::INT
+                    if isSmallInt:
+                        isSmallInt = bits < 32
+                    isSmallFloat bool = self.kindOf(typeLive) == Type::FLOAT
+                    if isSmallFloat:
+                        isSmallFloat = bits < 64
+                    if isSmallInt:
+                        self.setChild(node, i, self.newCast(value, self.newType(Type::INT, 32, False)))
+                    elif isSmallFloat:
+                        self.setChild(node, i, self.newCast(value, self.newType(Type::FLOAT, 64, False)))
+    if node.children.size == 1:
+        onlyAt &Node = node.children[0]
+        if self.kindOf(onlyAt.value_type) == Type::ARRAY:
+            node = onlyAt
+            return
+    node.token.string(format)
+    array &Node = self.newType(Type::ARRAY, 0, False)
+    array.data_type(self.newType(Type::INT, 8, False))
+    node.value_type = Maybe<&Node>::some(array)
+
+fn analyzeSpecValue(node &Node, specAt &Node):
+    member &Node = match node.right():
+                   case none():    return
+                   case some(got): got
+    for i in Range::new(0, member.children.size):
+        self.analyzeNode(member.children[i])
+    found Maybe<&Node> = self.findChild(specAt, Type::CASE, member.token.name)
+    member.declared(found)
+    foundAt &Node = match found:
+                    case none():
+                        self.fail(self.tokenOf(member), $"unknown case '{member.token.name}'", "")
+                        return
+                    case some(got): got
+    self.convertArgs(member)
+    for i in Range::new(0, member.children.size):
+        value &Node = member.children[i]
+        attr &Node = self.addNode(self.tokenOf(value))
+        attr.token.type = Type::ATTR
+        attr.token.index(i)
+        attr.left(value)
+        if i < foundAt.params.size:
+            attr.declared(foundAt.params[i])
+        self.setChild(member, i, attr)
+    member.token.type = Type::SPEC_VALUE
+    typeAt &Node = self.newType(Type::SPEC, 0, False)
+    typeAt.token.name = specAt.token.name
+    typeAt.declared(specAt)
+    member.value_type = Maybe<&Node>::some(typeAt)
+    node = member
+
+fn analyzeMatchSpec(branch &Node, specGot Maybe<&Node>):
+    specAt &Node = match specGot:
+                   case none():    return
+                   case some(got): got
+    at i32 = 0
+    for n in Range::new(0, branch.params.size):
+        found Maybe<&Node> = self.findChild(specAt, Type::CASE, branch.params[n].token.name)
+        branch.params[n].declared(found)
+        foundAt &Node = match found:
+                        case none():
+                            self.fail(self.tokenOf(branch.params[n]), $"unknown case '{branch.params[n].token.name}'", "")
+                            continue
+                        case some(got): got
+        for j in Range::new(0, branch.params[n].children.size):
+            nameTok Token = self.tokenOf(branch.params[n].children[j])
+            decl &Node = self.addNode(nameTok)
+            decl.token.type = Type::DECLARE
+            ref &Node = self.newType(Type::REF, 0, False)
+            if j < foundAt.params.size:
+                ref.data_type(foundAt.params[j].data_type())
+            decl.data_type(ref)
+            decl.value_type = Maybe<&Node>::some(ref)
+            self.setChild(branch.params[n], j, decl)
+            self.addChild(branch, decl)
+            k i32 = branch.children.size - 1
+            while k > at:
+                self.setChild(branch, k, branch.children[k - 1])
+                k -= 1
+            self.setChild(branch, at, decl)
+            at += 1

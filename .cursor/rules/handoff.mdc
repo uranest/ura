@@ -11,6 +11,7 @@ Keep these standing constraints:
 
 - camelCase Ura names, PascalCase types
 - every `match` at the same level as its caller
+- every `= match` value sits on the same line as its `case`, aligned in one column
 - reusable code in HTTP, database, JSON, ORM, or core
 - booking stays off 8080 unless asked
 - Study `8090` and Lantern `8092` stay healthy unless asked to stop them

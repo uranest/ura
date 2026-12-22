@@ -1,0 +1,57 @@
+fn charCode(c char) i32:
+    n i32 = c as i32
+    if n < 0:
+        n += 256
+    return n
+
+fn escapeOf(c char) Maybe<char>:
+    match c:
+        case 'n': return Maybe::some('\n')
+        case 't': return Maybe::some('\t')
+        case 'r': return Maybe::some('\r')
+        case 'b': return Maybe::some('\b')
+        case 'f': return Maybe::some('\f')
+        case 'v': return Maybe::some('\v')
+        case 'a': return Maybe::some(7 as char)
+        case '?': return Maybe::some('?')
+        case '0': return Maybe::some(0 as char)
+        case '"': return Maybe::some('"')
+        case '\'': return Maybe::some('\'')
+        case '\\': return Maybe::some('\\')
+        case 'e': return Maybe::some(27 as char)
+        case '{': return Maybe::some('{')
+        case '}': return Maybe::some('}')
+    return Maybe::none()
+
+fn doubleDigits(text String) String:
+    out String
+    carry i32 = 0
+    for i in Range::new(text.size - 1, -1):
+        sum i32 = (text.data[i] as i32 - '0' as i32) * 2 + carry
+        out.push(('0' as i32 + sum % 10) as char)
+        carry = sum / 10
+    if carry > 0:
+        out.push(('0' as i32 + carry) as char)
+    result String
+    for i in Range::new(out.size - 1, -1):
+        result.push(out.data[i])
+    return result
+
+fn digitsBelow(digits String, limit String) bool:
+    left String = digits
+    while left.size > 1:
+        if left.data[0] != '0':
+            break
+        left = left.substr(1, left.size - 1)
+    if left.size < limit.size:
+        return True
+    if left.size > limit.size:
+        return False
+    return left.compare(&limit) < 0
+
+fn maxIntBits(table Array<Keyword>) i32:
+    bits i32 = 0
+    for i in Range::new(0, table.size):
+        if table[i].token.type == Type::INT and table[i].token.isType() and table[i].token.bits > bits:
+            bits = table[i].token.bits
+    return bits

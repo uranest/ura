@@ -1,0 +1,60 @@
+fn pline(text String, at i32, width i32, number i32) i32:
+    numText String = fnumText(width, number, self.colors)
+    io::out(numText.chars())
+    size i32 = 0
+    while at + size < text.size and text.data[at + size] != '\n':
+        size += 1
+    if not self.colors:
+        if size > 0:
+            piece String = text.substr(at, size)
+            io::out(piece.chars())
+        io::out("\n")
+        step i32 = size
+        if at + size < text.size:
+            step += 1
+        return step
+    i i32 = 0
+    while i < size:
+        c char = text.data[at + i]
+        if c == ';':
+            restRaw String = text.substr(at + i, size - i)
+            rest String = io::paintDim(True, restRaw)
+            io::out(rest.chars())
+            i = size
+        elif c == '@' or c == '%':
+            step i32 = 1
+            while i + step < size and isNameChar(text.data[at + i + step]):
+                step += 1
+            name String = io::paint(True, io::cyan, text.substr(at + i, step))
+            io::out(name.chars())
+            i += step
+        elif isNameChar(c):
+            step i32 = 0
+            while i + step < size and isNameChar(text.data[at + i + step]):
+                step += 1
+            pword(text.substr(at + i, step), True)
+            i += step
+        else:
+            one String
+            one.push(c)
+            io::out(one.chars())
+            i += 1
+    io::out("\n")
+    step i32 = size
+    if at + size < text.size:
+        step += 1
+    return step
+
+fn pcode(text String):
+    lines i32 = 0
+    i i32 = 0
+    while i < text.size:
+        if text.data[i] == '\n':
+            lines += 1
+        i += 1
+    width i32 = lineWidthOf(lines)
+    number i32 = 1
+    at i32 = 0
+    while at < text.size:
+        at += self.pline(text, at, width, number)
+        number += 1
