@@ -9,6 +9,8 @@ PREFIX="${URA_PREFIX:-$HOME/.local}"
 SHARE="$HOME/.local/share/ura"
 LSP="$SHARE/lsp"
 MARK="# ura editors"
+SITE="${URA_SITE:-https://uranest.github.io/website}"
+VSIX_NAME="ura-lang-0.0.1.vsix"
 ACTION=${1:-install}
 
 copy_tree() {
@@ -23,6 +25,15 @@ find_vsix() {
     "$ROOT"/projects/apps/ura-extension/*.vsix; do
     [ -f "$vsix" ] && echo "$vsix" && return
   done
+  dest="$ROOT/editors/vscode/$VSIX_NAME"
+  if command -v curl >/dev/null 2>&1; then
+    mkdir -p "$ROOT/editors/vscode"
+    if curl -fsSL -o "$dest" "$SITE/editors/vscode/$VSIX_NAME"; then
+      echo "$dest"
+      return
+    fi
+    rm -f "$dest"
+  fi
 }
 
 install_lsp() {
