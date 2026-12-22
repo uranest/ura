@@ -664,6 +664,8 @@ Windows:
 irm https://uranest.github.io/website/install.ps1 | iex
 ```
 
+Docs and the installer live at [uranest.github.io/website](https://uranest.github.io/website). The compiler repo is [uranest/ura](https://github.com/uranest/ura).
+
 Linux, macOS, or Windows. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
 
 ```

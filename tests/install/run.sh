@@ -129,6 +129,25 @@ else
   bad "node is required for ura-lsp"
 fi
 
+# Fake VS Code and Cursor CLIs: the installer must call --install-extension
+# even when those names are the only editors on PATH.
+mkdir -p "$TMP/fakebin"
+for name in code cursor; do
+  cat > "$TMP/fakebin/$name" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" >> "$TMP/$name.log"
+EOF
+  chmod +x "$TMP/fakebin/$name"
+done
+PATH="$TMP/fakebin:$URA_PREFIX/bin:$PATH"
+export PATH
+unset URA_SKIP_VSCODE
+sh "$ROOT/config/editors.sh" > "$TMP/editors-vsix.log"
+expect "code install-extension" grep -q -- "--install-extension" "$TMP/code.log"
+expect "cursor install-extension" grep -q -- "--install-extension" "$TMP/cursor.log"
+expect "vsix copied for editors" test -f "$HOME/.local/share/ura/ura-lang-0.5.0.vsix"
+export URA_SKIP_VSCODE=1
+
 sh "$ROOT/config/editors.sh" uninstall
 expect "uninstall removes vim syntax" test ! -f "$HOME/.vim/syntax/ura.vim"
 expect "uninstall removes ura-lsp" test ! -x "$URA_PREFIX/bin/ura-lsp"

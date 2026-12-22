@@ -45,13 +45,22 @@
 ;;;###autoload
 (add-to-list 'auto-mode-alist '("ura\\.lock\\'" . ura-mode))
 
-(when (and (fboundp 'lsp) (executable-find "ura-lsp"))
+(defun ura-lsp-command ()
+  (or (executable-find "ura-lsp")
+      (let ((unix (expand-file-name "~/.local/bin/ura-lsp"))
+            (win (expand-file-name "~/.local/bin/ura-lsp.cmd")))
+        (cond
+         ((file-executable-p unix) unix)
+         ((file-executable-p win) win)))))
+
+(when (and (fboundp 'lsp) (ura-lsp-command))
   (add-hook 'ura-mode-hook #'lsp-deferred))
 
 (when (fboundp 'eglot-ensure)
   (add-hook 'ura-mode-hook #'eglot-ensure)
   (with-eval-after-load 'eglot
-    (add-to-list 'eglot-server-programs '(ura-mode . ("ura-lsp")))))
+    (add-to-list 'eglot-server-programs
+                 `(ura-mode . (,(or (ura-lsp-command) "ura-lsp"))))))
 
 (provide 'ura-mode)
 ;;; ura-mode.el ends here
