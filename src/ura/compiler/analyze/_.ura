@@ -1,0 +1,13 @@
+use "./find"
+use "./owner"
+use "./type"
+use "./copy"
+use "./spec"
+use "./call"
+use "./node"
+use "./assert"
+
+fn analyzeTree():
+    self.scopeStack.clear()
+    self.captures.clear()
+    self.analyzeNode(self.tree)

@@ -1,0 +1,15 @@
+use "./front/file"
+
+struct UcgError:
+    file &ucgFile
+    s i32
+    e i32
+    msg String
+    help String
+
+operator = (left &UcgError, right &UcgError):
+    left.file = right.file
+    left.s = right.s
+    left.e = right.e
+    left.msg = right.msg
+    left.help = right.help

@@ -1,0 +1,151 @@
+fn analyzeNodeAdd(at &Node, kind Type):
+    if not includes(kind, Type::ADD, Type::SUB, Type::MUL, Type::DIV, Type::MOD, Type::BAND, Type::BOR, Type::BXOR, Type::LSHIFT, Type::RSHIFT):
+        return
+    if self.analyzeOperands(at):
+        hasLeft bool = match at.left():
+                       case some(_): True
+                       case none():  False
+        if hasLeft:
+            leftAt &Node = at
+            match at.left():
+                case some(got): leftAt = &got
+                case none():
+            at.value_type = leftAt.value_type
+
+fn analyzeNodeEq(at &Node, kind Type):
+    if not includes(kind, Type::EQ, Type::NQ, Type::GT, Type::LT, Type::GE, Type::LE):
+        return
+    if self.analyzeOperands(at):
+        at.value_type = Maybe<&Node>::some(self.boolType())
+
+fn analyzeNodeAnd(at &Node, kind Type):
+    if not includes(kind, Type::AND, Type::OR):
+        return
+    self.analyzeNode(at.left())
+    self.analyzeNode(at.right())
+    at.value_type = Maybe<&Node>::some(self.boolType())
+
+fn analyzeNodeNeg(at &Node, kind Type):
+    if not includes(kind, Type::NEG, Type::BNOT):
+        return
+    self.analyzeNode(at.left())
+    if not self.assertUnary(at):
+        return
+    leftAt &Node = at
+    match at.left():
+        case some(got): leftAt = &got
+        case none():    return
+    at.value_type = leftAt.value_type
+
+fn analyzeNodeNot(at &Node, kind Type):
+    if kind != Type::NOT:
+        return
+    self.analyzeNode(at.left())
+    at.value_type = Maybe<&Node>::some(self.boolType())
+
+fn analyzeNodeClean(at &Node, kind Type):
+    if kind != Type::CLEAN:
+        return
+    for i in Range::new(0, at.children.size):
+        self.analyzeNode(at.children[i])
+
+fn analyzeNodeAssert(at &Node, kind Type):
+    if kind != Type::ASSERT:
+        return
+    for i in Range::new(0, at.children.size):
+        self.analyzeNode(at.children[i])
+
+fn analyzeNodeCast(at &Node, kind Type):
+    if kind != Type::CAST:
+        return
+    self.analyzeNode(at.left())
+    self.analyzeType(at.right())
+    at.value_type = at.right()
+
+fn analyzeNodeAny(at &Node, kind Type):
+    if kind != Type::ANY:
+        return
+    self.analyzeNode(at.left())
+    typeAt &Node = self.newType(Type::STRUCT, 0, False)
+    typeAt.token.name = "Any"
+    typeAt.declared(self.findNamed(Type::STRUCT, "Any"))
+    at.value_type = Maybe<&Node>::some(typeAt)
+
+fn structTypeOf(expr &Node) Maybe<&Node>:
+    typeAt Maybe<&Node> = expr.value_type
+    hasType bool = match typeAt:
+                   case some(_): True
+                   case none():  False
+    if hasType:
+        live &Node = expr
+        match typeAt:
+            case some(got): live = &got
+            case none():
+        if self.kindOf(live) == Type::REF:
+            typeAt = live.data_type()
+    hasType = match typeAt:
+              case some(_): True
+              case none():  False
+    if not hasType:
+        return Maybe<&Node>::none()
+    live &Node = expr
+    match typeAt:
+        case some(got): live = &got
+        case none():
+    isStruct bool = self.kindOf(live) == Type::STRUCT
+    if isStruct:
+        isStruct = match live.declared():
+                   case some(_): True
+                   case none():  False
+    if isStruct:
+        return typeAt
+    return Maybe<&Node>::none()
+
+fn analyzeNodeAllocator(at &Node, kind Type):
+    if not includes(kind, Type::ALLOCATOR, Type::RUN):
+        return
+    self.analyzeNode(at.left())
+    expr &Node = at
+    match at.left():
+        case some(got): expr = &got
+        case none():
+    held Maybe<&Node> = self.structTypeOf(expr)
+    if kind == Type::ALLOCATOR:
+        ok bool = match held:
+                  case some(_): True
+                  case none():  False
+        if not ok:
+            self.fail(self.tokenOf(expr), "@heap takes a struct", "pass a struct, or a ref to one")
+            return
+        self.alloc_type = held
+        self.enterScope(at)
+        for i in Range::new(0, at.children.size):
+            self.analyzeNode(at.children[i])
+        self.exitScope()
+        return
+
+    //     @run pool:     local void fn job();  call job
+    poolOk bool = False
+    match held:
+        case some(got):
+            noneArgs Array<&Node>
+            found Maybe<&Node> = self.findFn(got.declared(), Type::NONE, "submit", noneArgs, 0)
+            poolOk = match found:
+                     case some(_): True
+                     case none():  False
+        case none():
+    if not poolOk:
+        self.fail(self.tokenOf(expr), "@run takes a worker pool", "a value with submit")
+        return
+    self.thread_type = held
+    job &Node = self.addNode(self.tokenOf(at))
+    job.token.type = Type::FN_DEC
+    job.token.name = "job"
+    for i in Range::new(0, at.children.size):
+        self.addChild(job, at.children[i])
+    at.children.clear()
+    self.addChild(at, job)
+    self.enterScope(at)
+    self.analyzeFn(job)
+    self.analyzeNode(job)
+    self.exitScope()

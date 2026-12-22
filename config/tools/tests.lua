@@ -9,7 +9,8 @@ local read_file, write_file = base.read_file, base.write_file
 local lines, command_lines, append = base.lines, base.command_lines, base.append
 local trim, starts_with = base.trim, base.starts_with
 local green, red, die = base.green, base.red, base.die
-local BIN, TESTS_DIR, REPO, have_timeout = base.BIN, base.TESTS_DIR, base.REPO, base.have_timeout
+local BIN, REWRITE, TESTS_DIR, REPO, have_timeout = base.BIN, base.REWRITE, base.TESTS_DIR, base.REPO, base.have_timeout
+local COMPILER = BIN
 
 -- failures from `tests` go here so you can share the file (also printed live)
 local FAIL_LOG = REPO .. "/failed.log"
@@ -30,8 +31,8 @@ end
 -- ---------------------------------------------------------------------------
 
 local function require_compiler()
-    if not succeeds("test -x " .. quote(BIN)) then
-        die("compile: bin/ura not found - run 'build' first")
+    if not succeeds("test -x " .. quote(COMPILER)) then
+        die("compile: " .. COMPILER .. " not found - run 'build' first")
     end
 end
 
@@ -83,7 +84,7 @@ local function compile_case(code, check_leaks)
 
     -- the compiler runs from the test's folder, so messages say "test.ura:2:11",
     -- and the program is ./test
-    local _, status = capture(cd .. quote(BIN) .. " test.ura -oucg -oll 2>stderr.txt")
+    local _, status = capture(cd .. quote(COMPILER) .. " test.ura -oucg -oll 2>stderr.txt")
     local result = {
         ok = status == 0,
         ucg = written_file(dir .. "/test.ucg"),
@@ -425,15 +426,14 @@ local function test_entry(md_path, section, all)
     return passed
 end
 
-local function tests(args)
-    build.build_if_changed() -- always test the current sources, never a stale bin/ura
+local function run_tests(args, cmd)
     require_compiler()
     print()
 
     fail_fp = assert(io.open(FAIL_LOG, "w"))
     fail_fp:write("# failed tests\n")
     fail_fp:write("# " .. os.date("!%Y-%m-%d %H:%M:%S UTC") .. "\n")
-    fail_fp:write("# cmd: lua config/main.lua tests")
+    fail_fp:write("# cmd: lua config/main.lua " .. cmd)
     if args[1] then fail_fp:write(" " .. args[1]) end
     if args[2] then fail_fp:write(" " .. args[2]) end
     fail_fp:write("\n\n")
@@ -463,6 +463,19 @@ local function tests(args)
         os.exit(1)
     end
     os.remove(FAIL_LOG)
+end
+
+local function tests(args)
+    COMPILER = BIN
+    build.build_if_changed() -- always test the current sources, never a stale bin/ura
+    run_tests(args, "tests")
+end
+
+-- build the compiler written in Ura, then run the same suite with that binary
+local function tests2(args)
+    build.build_rewrite()
+    COMPILER = REWRITE
+    run_tests(args, "tests2")
 end
 
 -- ---------------------------------------------------------------------------
@@ -580,7 +593,7 @@ local function run(args)
     local dir = trim((capture("mktemp -d")))
     write_file(dir .. "/test.ura", entry_code(section))
 
-    if not succeeds("cd " .. quote(dir) .. " && " .. quote(BIN) .. " test.ura </dev/null") then
+    if not succeeds("cd " .. quote(dir) .. " && " .. quote(COMPILER) .. " test.ura </dev/null") then
         os.execute("rm -rf " .. quote(dir))
         die("run: test " .. number .. " doesn't compile")
     end
@@ -591,6 +604,7 @@ end
 
 return {
     tests = tests,
+    tests2 = tests2,
     record = record,
     copy = copy,
     run = run,

@@ -1,0 +1,210 @@
+fn codegenDecl(node &Node) &Ucg:
+    fnAt &Ucg = self.ucgNew(Type::FN_DEC)
+    fnAt.name = node.token.name
+    fnAt.ret(self.codegenTypeOf(node.ret_type()))
+    fnAt.type = node.token.type
+    fnAt.flags = Flag::UCG_VARG.put(fnAt.flags, node.token.isVarg())
+    for i in Range::new(0, node.params.size):
+        typeAt &Ucg = self.codegenTypeOf(node.params[i].data_type())
+        slot &Ucg = self.ucgNew(Type::PARAM)
+        slot.name = node.params[i].token.name
+        slot.data_type(typeAt)
+        node.params[i].token.ucg = Maybe<&Ucg>::some(slot)
+        fnAt.params.push(slot)
+    return fnAt
+
+fn ucgEnd(fnGot Maybe<&Ucg>):
+    fnAt &Ucg = match fnGot:
+                case none():    return
+                case some(got): got
+    if self.code.size == 0:
+        return
+    last &Ucg = self.code[self.code.size - 1]
+    if last.type != Type::RETURN:
+        zero Maybe<&Ucg> = Maybe<&Ucg>::none()
+        ret Maybe<&Ucg> = fnAt.ret()
+        hasRet bool = match ret:
+                      case some(_): True
+                      case none():  False
+        if hasRet:
+            retAt &Ucg = fnAt
+            match ret:
+                case some(got): retAt = &got
+                case none():
+            if retAt.type != Type::VOID:
+                made &Ucg = self.ucgNew(Type::VAL_CREATE)
+                made.value = "0"
+                made.data_type(ret)
+                zero = Maybe<&Ucg>::some(made)
+        noneRet Maybe<&Ucg> = Maybe<&Ucg>::none()
+        self.ucgInst(Type::RETURN, "", zero, noneRet)
+    endAt &Ucg = self.ucgNew(Type::END)
+    self.code.push(endAt)
+
+fn codegenDest(leftGot Maybe<&Node>) Maybe<&Ucg>:
+    left &Node = match leftGot:
+                 case none():    return Maybe<&Ucg>::none()
+                 case some(got): got
+    kind Type = self.kindOf(left)
+    if kind == Type::ID:
+        decl Maybe<&Node> = left.declared()
+        declAt &Node = match decl:
+                       case none():    return Maybe<&Ucg>::none()
+                       case some(got): got
+        declared Maybe<&Ucg> = declAt.token.ucg
+        if self.hasRefType(left):
+            return Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", declared, Maybe<&Ucg>::none()))
+        return declared
+
+    if kind == Type::DOT:
+        base Maybe<&Ucg> = self.codegenDest(left.left())
+        leftNode &Node = left
+        match left.left():
+            case some(got): leftNode = &got
+            case none():
+        baseType Maybe<&Node> = leftNode.value_type
+        isRef bool = match baseType:
+                     case some(_): True
+                     case none():  False
+        if isRef:
+            isRef = self.kindOf(baseType) == Type::REF
+        kept bool = self.kindOf(left.left()) == Type::ACCESS and isRef
+        if isRef:
+            if not kept:
+                base = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", base, Maybe<&Ucg>::none()))
+        i32t &Node = self.newType(Type::INT, 32, False)
+        index &Ucg = self.codegenValue(i32t, $"{left.token.index}")
+        return Maybe<&Ucg>::some(self.ucgInst(Type::DOT, "attr", base, index))
+
+    if kind == Type::ACCESS:
+        hasRight bool = match left.right():
+                        case some(_): True
+                        case none():  False
+        if not hasRight:
+            return self.codegenDest(left.left())
+        self.codegenNode(left.left())
+        self.codegenNode(left.right())
+        leftNode &Node = left
+        match left.left():
+            case some(got): leftNode = &got
+            case none():
+        rightNode &Node = left
+        match left.right():
+            case some(got): rightNode = &got
+            case none():
+        array Maybe<&Ucg> = leftNode.token.ucg
+        right Maybe<&Ucg> = rightNode.token.ucg
+        return Maybe<&Ucg>::some(self.ucgInst(Type::ACCESS, "access", array, right))
+
+    if kind == Type::FN_CALL:
+        self.codegenNode(left)
+        got Maybe<&Ucg> = left.token.ucg
+        hasGot bool = match got:
+                      case some(_): True
+                      case none():  False
+        if hasGot:
+            gotAt &Ucg = match got:
+                         case none():     return got
+                         case some(item): item
+            if gotAt.type == Type::DREF:
+                return gotAt.left()
+        return got
+    self.codegenNode(left)
+    return left.token.ucg
+
+fn codegenDest(left &Node) Maybe<&Ucg>:
+    return self.codegenDest(Maybe<&Node>::some(left))
+
+fn codegenBody(node &Node, start i32):
+    self.enterScope(node)
+    isDone bool = False
+    i i32 = start
+    while True:
+        more bool = i < node.children.size
+        if more:
+            more = not isDone
+        if not more:
+            break
+        child &Node = node.children[i]
+        self.codegenNode(child)
+        isDone = includes(self.kindOf(child), Type::RETURN, Type::BRK, Type::CNT)
+        isDone = isDone or self.leaves(child)
+        i += 1
+    i = node.children.size - 1
+    while True:
+        more bool = not isDone
+        if more:
+            more = i >= start
+        if not more:
+            break
+        t Type = self.kindOf(node.children[i])
+        if t == Type::ALLOCATOR:
+            self.codegenCurrentPop(self.alloc_gb, node.children[i])
+        if t == Type::RUN:
+            self.codegenCurrentPop(self.thread_gb, node.children[i])
+        i -= 1
+    self.exitScope()
+
+fn ucgBloc(kind Type, base Maybe<&Ucg>) &Ucg:
+    at &Ucg = self.ucgNew(kind)
+    hasBase bool = match base:
+                   case some(_): True
+                   case none():  False
+    if hasBase:
+        at.base(base)
+    else:
+        at.base(at)
+    self.code.push(at)
+    return at
+
+fn ucgBloc(kind Type, base &Ucg) &Ucg:
+    return self.ucgBloc(kind, Maybe<&Ucg>::some(base))
+
+fn codegenUnic(code Maybe<&Ucg>) &Ucg:
+    i32t &Node = self.newType(Type::INT, 32, False)
+    i8t &Node = self.newType(Type::INT, 8, False)
+    wide &Ucg = self.codegenTypeOf(i32t)
+    n &Ucg = self.ucgInst(Type::CAST, "", code, wide)
+    item &Ucg = self.codegenTypeOf(i8t)
+    text &Ucg = self.ucgInst(Type::ARRAY_VALUE, "", item, Maybe<&Ucg>::none())
+    text.item_type(item)
+    zero &Ucg = self.codegenValue(i8t, "0")
+    for i in Range::new(0, 5):
+        text.items.push(zero)
+    below Array<i32> = [128, 2048, 65536, 1114112]
+    marker Array<i32> = [0, 192, 224, 240]
+    head &Ucg = self.ucgBloc(Type::IF, Maybe<&Ucg>::none())
+    then Maybe<&Ucg> = Maybe<&Ucg>::none()
+    for count in Range::new(1, 5):
+        if count > 1:
+            next &Ucg = self.ucgBloc(Type::ELIF, head)
+            thenAt &Ucg = head
+            match then:
+                case some(got): thenAt = &got
+                case none():
+            thenAt.next(next)
+        limit &Ucg = self.codegenValue(i32t, $"{below[count - 1]}")
+        cond &Ucg = self.ucgOp(Type::LT, n, limit, False)
+        madeThen &Ucg = self.ucgBloc(Type::THEN, head)
+        madeThen.cond(cond)
+        then = Maybe<&Ucg>::some(madeThen)
+        place i32 = 1
+        i i32 = count - 1
+        while i >= 0:
+            digit &Ucg = self.ucgOp(Type::DIV, n, self.codegenValue(i32t, $"{place}"), False)
+            byte &Ucg = digit
+            if i == 0:
+                byte = self.ucgOp(Type::ADD, digit, self.codegenValue(i32t, $"{marker[count - 1]}"), False)
+            if i != 0:
+                byte = self.ucgOp(Type::MOD, digit, self.codegenValue(i32t, "64"), False)
+                byte = self.ucgOp(Type::ADD, byte, self.codegenValue(i32t, "128"), False)
+            at &Ucg = self.ucgInst(Type::ACCESS, "letter", text, self.codegenValue(i32t, $"{i}"))
+            narrow &Ucg = self.ucgInst(Type::CAST, "", byte, item)
+            self.ucgInst(Type::ASSIGN, "", at, narrow)
+            place *= 64
+            i -= 1
+    self.ucgBloc(Type::ENDIF, head)
+    return text
+
+fn codegenUnic(code &Ucg) &Ucg:
+    return self.codegenUnic(Maybe<&Ucg>::some(code))

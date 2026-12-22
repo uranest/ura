@@ -1,0 +1,23 @@
+fn stampTypes():
+    for i in Range::new(0, self.tokens.size):
+        if i + 1 >= self.tokens.size:
+            break
+        isAlias bool = self.tokens[i].type == Type::ID
+        if isAlias:
+            isAlias = self.tokens[i].name == "type"
+        if isAlias:
+            if i + 2 < self.tokens.size:
+                isAlias = self.tokens[i + 2].type == Type::ASSIGN
+            else:
+                isAlias = False
+        isDecl bool = includes(self.tokens[i].type, Type::STRUCT, Type::ENUM, Type::SPEC, Type::TYPE_ALIAS)
+        if not isDecl:
+            if not isAlias:
+                continue
+        if self.tokens[i + 1].type != Type::ID:
+            continue
+        for j in Range::new(0, self.tokens.size):
+            if self.tokens[j].type == Type::ID:
+                if self.tokens[j].name == self.tokens[i + 1].name:
+                    self.tokens[j].setFlag(Flag::TOKEN_TYPE, True)
+

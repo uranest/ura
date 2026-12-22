@@ -1,0 +1,142 @@
+fn codegenNodeScope(at &Node, kind Type):
+    if kind != Type::SCOPE:
+        return
+    for j in Range::new(0, at.children.size):
+        child &Node = at.children[j]
+        if self.kindOf(child) == Type::STRUCT:
+            hasUcg bool = match child.token.ucg:
+                          case some(_): True
+                          case none():  False
+            if not hasUcg:
+                self.codegenStruct(child)
+        if self.kindOf(child) == Type::ENUM:
+            for i in Range::new(0, child.children.size):
+                method &Node = child.children[i]
+                if self.kindOf(method) != Type::FN_DEC:
+                    continue
+                method.token.ucg = Maybe<&Ucg>::some(self.codegenDecl(method))
+                ucg &Ucg = match method.token.ucg:
+                           case none():    return
+                           case some(got): got
+                ucg.name = $"{child.token.name}.{method.token.name}"
+    for i in Range::new(0, at.children.size):
+        child &Node = at.children[i]
+        isFn bool = includes(self.kindOf(child), Type::FN_DEC, Type::PROTO)
+        if isFn:
+            child.token.ucg = Maybe<&Ucg>::some(self.codegenDecl(child))
+        if self.kindOf(child) == Type::DECLARE:
+            typeAt &Ucg = self.codegenTypeOf(child.data_type())
+            child.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::GLOBAL, child.token.name, typeAt, Maybe<&Ucg>::none()))
+    for i in Range::new(0, at.children.size):
+        self.codegenNode(at.children[i])
+
+fn codegenNodeStruct(at &Node, kind Type):
+    if kind != Type::STRUCT:
+        return
+    hasUcg bool = match at.token.ucg:
+                  case some(_): True
+                  case none():  False
+    if not hasUcg:
+        self.codegenStruct(at)
+    for i in Range::new(0, at.children.size):
+        child &Node = at.children[i]
+        if self.kindOf(child) == Type::STRUCT:
+            self.codegenNode(child)
+    for i in Range::new(0, at.children.size):
+        child &Node = at.children[i]
+        if self.kindOf(child) != Type::FN_DEC:
+            continue
+        if self.fn_depth > 0:
+            self.pending.push(child)
+        else:
+            self.codegenNode(child)
+
+fn codegenNodeEnum(at &Node, kind Type):
+    if kind != Type::ENUM:
+        return
+    for i in Range::new(0, at.children.size):
+        child &Node = at.children[i]
+        if self.kindOf(child) != Type::FN_DEC:
+            continue
+        if self.fn_depth > 0:
+            self.pending.push(child)
+        else:
+            self.codegenNode(child)
+
+fn codegenNodeProto(at &Node, kind Type):
+    if kind != Type::PROTO:
+        return
+    hasUcg bool = match at.token.ucg:
+                  case some(_): True
+                  case none():  False
+    if hasUcg:
+        ucgAt &Ucg = match at.token.ucg:
+                     case none():    return
+                     case some(got): got
+        self.code.push(ucgAt)
+
+fn codegenNodeLink(at &Node, kind Type):
+    if kind != Type::LINK:
+        return
+    if at.token.string.size > 0:
+        self.libs.push(at.token.string)
+        return
+    if at.token.name.size > 0:
+        self.libs.push(at.token.name)
+
+fn codegenNodeFnDec(at &Node, kind Type):
+    if kind != Type::FN_DEC:
+        return
+    hasUcg bool = match at.token.ucg:
+                  case some(_): True
+                  case none():  False
+    if hasUcg:
+        ucgAt &Ucg = match at.token.ucg:
+                     case none():    return
+                     case some(got): got
+        self.code.push(ucgAt)
+    self.ucgCount = 0
+    self.fn_depth += 1
+    self.codegenBody(at, 0)
+    self.fn_depth -= 1
+    self.ucgEnd(at.token.ucg)
+    if self.fn_depth != 0:
+        return
+    todo Array<&Node>
+    for i in Range::new(0, self.pending.size):
+        todo.push(self.pending[i])
+    self.pending.clear()
+    for i in Range::new(0, todo.size):
+        self.codegenNode(todo[i])
+
+fn codegenNodeReturn(at &Node, kind Type):
+    if kind != Type::RETURN:
+        return
+    value Maybe<&Ucg> = Maybe<&Ucg>::none()
+    hasLeft bool = match at.left():
+                   case some(_): True
+                   case none():  False
+    if hasLeft:
+        self.codegenNode(at.left())
+        leftAt &Node = at
+        match at.left():
+            case some(got): leftAt = &got
+            case none():
+        value = leftAt.token.ucg
+    for i in Range::new(0, at.children.size):
+        self.codegenNode(at.children[i])
+    self.codegenCurrentUnwind(at)
+    noneValue Maybe<&Ucg> = Maybe<&Ucg>::none()
+    self.ucgInst(Type::RETURN, "", value, noneValue)
+
+fn codegenNodeDeclare(at &Node, kind Type):
+    if kind != Type::DECLARE:
+        return
+    hasUcg bool = match at.token.ucg:
+                  case some(_): True
+                  case none():  False
+    if hasUcg:
+        return
+    typeAt &Ucg = self.codegenTypeOf(at.data_type())
+    at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::VAR, at.token.name, typeAt, Maybe<&Ucg>::none()))
+    self.stampArray(at)

@@ -1,0 +1,41 @@
+use "./prime"
+
+fn parseExpr(minOp i32) &Node:
+    lhs &Node = self.parsePrime()
+    while True:
+        prev Token = self.peek(0)
+        if self.pos > 0:
+            prev = self.tokens[self.pos - 1]
+        isBit bool = self.peek(0).type == Type::REF
+        if isBit:
+            isBit = self.peek(0).line == prev.line
+        if isBit:
+            self.tokens[self.pos].type = Type::BAND
+        if self.precedence(self.peek(0).type) <= minOp:
+            break
+        node &Node = self.addNode(self.next())
+        node.left(lhs)
+        isIndex bool = node.token.type == Type::LBRACK
+        isCast bool = node.token.type == Type::CAST
+        if isIndex:
+            node.token.type = Type::ACCESS
+            indexAt &Node = self.parseExpr(0)
+            node.right(indexAt)
+            self.expect(Type::RBRACK, "expected ']' after the index", "]")
+        if isCast:
+            castType Maybe<&Node> = self.parseType()
+            node.right(castType)
+        if isCast:
+            hasCastType bool = match node.right():
+                               case some(_): True
+                               case none():  False
+            if not hasCastType:
+                self.fail(self.tokenOf(node), "expected a type after 'as'", "x as i32")
+        isValue bool = not isIndex
+        if isValue:
+            isValue = not isCast
+        if isValue:
+            rightAt &Node = self.parseExpr(self.precedence(node.token.type))
+            node.right(rightAt)
+        lhs = &node
+    return lhs

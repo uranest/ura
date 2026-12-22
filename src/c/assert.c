@@ -1,15 +1,11 @@
 #include "./header.h"
 
 // ASSERTS
-// Every error of the compiler is made in this file. Two kinds of code:
+//     assert_*       analyze / ura_assert
+//     ura_assert     one walk after analyze
 //
-//     assert_*      small checks, called from analyze and from ura_assert
-//     ura_assert    one walk over the tree after analyze (bottom of file)
-//
-// An error never stops the compiler: it goes on a list and we keep going,
-// so one run shows every error. main prints the list after the pass.
-//
-// Every assert_* returns false on an error, so a caller can write:
+//     x u8 = 300     error, u8 is 0..255
+//     errors stay on a list; compile keeps going
 //
 //     if (bad)
 //         return assert_error(token, "can't do that", "do this instead");
@@ -54,36 +50,33 @@ void assert_unexpected(Token *token) {
     assert_error_at(file, s, e, fmt("unexpected '%.*s'", e - s, file->buff + s), NULL);
 }
 
-// Does a number written in the code fit in its type?
-//
-//     x u8 = 300      error: 300 doesn't fit in u8
-//                     help: u8 goes from 0 to 255
-//     x i8 = -128     ok: a minus side goes one further than the plus side
+//     x u8 = 300      error, u8 is 0..255
+//     x i8 = -128     ok
 //
 //     type   bits used   max      min
 //     u8     8           255      0
 //     i8     7 (sign)    127      -128
 //
-// Types over 64 bits are not checked: the number would not fit in C.
+//     bits > 64          not checked
 void assert_fit(Node *literal, Node *type) {
     Token *token = literal->token;
     Token *kind = type->token;
     if (kind->bits > 64)
         return;
     int bits = kind->bits;
-    if (!kind->is_uint)
+    if (!(kind->flags & TOKEN_UINT))
         bits--;
     unsigned long long max = bits == 64 ? ~0ULL : (1ULL << bits) - 1;
     unsigned long long limit = max;
     char *digits = token->num;
     if (digits[0] == '-') {
         digits++;
-        limit = kind->is_uint ? 0 : max + 1;
+        limit = (kind->flags & TOKEN_UINT) ? 0 : max + 1;
     }
     unsigned long long number = strtoull(digits, NULL, 10);
     if (number <= limit)
         return;
-    long long min = kind->is_uint ? 0 : -(long long)max - 1;
+    long long min = (kind->flags & TOKEN_UINT) ? 0 : -(long long)max - 1;
     char *fix = fmt("%T goes from %lld to %llu", type, min, max);
     assert_error(token, fmt("%s doesn't fit in %T", token->num, type), fix);
 }
@@ -98,16 +91,14 @@ void assert_type(Node *value, Node *expected) {
     bool is_same = same_type(found, expected);
     bool is_wrong = !is_void && !is_same;
     if (is_wrong) {
-        // fn foo(v &i32) called as foo(a): the types are one & apart,
-        // so tell the user to write foo(&a)
+        //     foo(a)     want &i32     help: foo(&a)
         char *fix = NULL;
         bool is_ref = expected && expected->token->type == REF;
         bool is_id = value->token->type == ID;
         bool cond0 = is_ref && is_id && same_type(found, expected->data_type);
         if (cond0)
             fix = fmt("pass its address: &%s", token->name);
-        // &c where an i8[] goes, or an i32[] where a &i32 goes: one value and
-        // many are not the same thing, so the cast is written
+        //     &c as i8[]          i32[] as &i32
         bool is_array = expected && found && expected->token->type == ARRAY;
         bool is_pair = is_array && found->token->type == REF;
         is_pair = is_pair || (is_ref && found && found->token->type == ARRAY);
@@ -217,6 +208,20 @@ bool assert_name(Node *node) {
     return assert_found(token, NULL, "undeclared variable", fix);
 }
 
+bool pub_in_struct(Node *scope, Node *decl) {
+    if (scope == NULL)
+        return false;
+    for (int i = 0; i < scope->children_count; i++) {
+        Node *child = scope->children[i];
+        if (scope->token->type == STRUCT && child == decl)
+            return true;
+        bool nest = includes(child->token->type, STRUCT, MODULE, NULL);
+        if (nest && pub_in_struct(child, decl))
+            return true;
+    }
+    return false;
+}
+
 void assert_attrs(Node *node) {
     Token *token = node->token;
     if (node->children_count == 0) {
@@ -224,8 +229,13 @@ void assert_attrs(Node *node) {
         assert_error(token, fmt("struct '%s' has no attributes", token->name), fix);
     }
     for (int i = 0; i < node->children_count; i++) {
-        Token *child = node->children[i]->token;
+        Node *item = node->children[i];
+        Token *child = item->token;
+        bool is_static = child->type == ASSIGN && item->left;
+        is_static = is_static && item->left->token->type == DECLARE;
+        is_static = is_static && (item->left->token->flags & TOKEN_PUB);
         bool is_known = includes(child->type, DECLARE, FN_DEC, STRUCT, PUB, NULL);
+        is_known = is_known || is_static;
         bool is_id = child->type == ID;
         char *msg = "a struct holds only attributes and methods";
         if (is_id)
@@ -245,7 +255,9 @@ bool assert_member(Node *node) {
 
 bool assert_value(Node *value, Token *after) {
     Token *token = value->token;
+    bool is_match = token->type == MATCH && (value->token->flags & TOKEN_VALUE);
     bool is_value = !includes(token->type, RETURN, BRK, CNT, LOOP, FOR, MATCH, NULL);
+    is_value = is_value || is_match;
     if (is_value)
         return true;
     char *text = fmt("%.*s", after->e - after->s, after->file->buff + after->s);
@@ -273,25 +285,21 @@ bool assert_unary(Node *node) {
     return ok || assert_error(token, msg, NULL);
 }
 
-// Is this name already declared in the same scope, above it?
-//
 //     fn add(a i32, b i32) i32:
-//         a i32 = 5         error: 'a' is already declared (a param)
-//                           help: use a = 5
-//
-// We walk the params first, then the children, and stop at the node
-// itself: only the names above it can clash.
-//
-// Functions are different: two "add" are fine when the params differ.
+//         a i32 = 5         error, help: use a = 5
 //
 //     fn add(a i32) i32       ok
-//     fn add(a f32) f32       ok, other params
-//     fn add(a i32) i64       error: same params, only the return differs
+//     fn add(a f32) f32       ok
+//     fn add(a i32) i64       error, same params
 void assert_unique(Node *node) {
     Token *token = node->token;
     Node *scope = ura.tree;
     if (ura.scopes_count)
         scope = ura.scopes[ura.scopes_count - 1];
+    //     max::i32Type     min::i32Type     same field name, ok
+    bool skip_mod = (token->flags & TOKEN_MOD) && includes(scope->token->type, FN_DEC, PROTO, NULL);
+    if (skip_mod)
+        return;
     int params = 0;
     if (includes(scope->token->type, FN_DEC, PROTO, NULL))
         params = scope->params_count;
@@ -309,6 +317,8 @@ void assert_unique(Node *node) {
             other = other->left;
         if (other == node)
             return;
+        if ((other->token->flags & TOKEN_MOD))
+            continue;
 
         Type type = other->token->type;
         bool is_kind = type == token->type;
@@ -333,7 +343,7 @@ void assert_unique(Node *node) {
         bool cond3 = cond1 || cond2;
         if (cond3)
             msg = "'%s' can't be overloaded on its return type";
-        // "a i32 = 5": take the "= 5" from the rest of the line for the help
+        //     a i32 = 5      help: use a = 5
         char *rest = token->file->buff + token->e;
         rest = fmt("%.*s", (int)strcspn(rest, "\n"), rest);
         char *value = strchr(rest, '=');
@@ -346,14 +356,10 @@ void assert_unique(Node *node) {
     }
 }
 
-// struct child from parent: is parent a real struct, and no loop?
-//
-//     struct A from A        error: 'A' can't inherit itself
-//     struct A from B        walk up from B: B -> C -> A
-//     struct B from C        we meet A again, so it is a loop:
-//     struct C from A        error: 'A' can't inherit itself through 'B'
-//
-// head is the token index of the parent struct, -1 when there is none.
+//     struct A from A        error
+//     A from B, B from C, C from A
+//                            error, loop
+//     head                   parent token, -1 if none
 bool assert_parent(Token *parent, Token *child, int head) {
     bool is_self = strcmp2(parent->name, child->name);
     char *name = NULL;
@@ -379,19 +385,15 @@ bool assert_parent(Token *parent, Token *child, int head) {
     return ok || assert_error(parent, msg, NULL);
 }
 
-// Does outer hold inner, by value, at any depth?
-//
-//     struct A:          A holds B, B holds A:
-//         b B            the size of A needs the size of A. No end.
-//     struct B:
-//         a A            a &A or an A[] is fine: a pointer has a fixed size
-//
-// seen keeps the structs we already opened, so A -> B -> B -> ... stops.
+//     struct A:  b B
+//     struct B:  a A         error, size never ends
+//     &A   A[]               ok
+//     seen                   A -> B -> A stops
 bool holds_struct(Node *seen, Node *outer, Node *inner) {
     for (int i = 0; i < outer->children_count; i++) {
         Node *attr = outer->children[i];
         Node *type = attr->data_type;
-        bool is_attr = attr->token->type == DECLARE;
+        bool is_attr = attr->token->type == DECLARE && !(attr->token->flags & TOKEN_PUB);
         bool is_struct = is_attr && type && type->token->type == STRUCT;
         bool cond0 = !is_struct || type->declared == NULL;
         if (cond0)
@@ -419,27 +421,30 @@ void assert_size(Node *node) {
     assert_error(token, fmt("struct '%s' can't contain itself", token->name), fix);
 }
 
-bool assert_allocator(Node *expr) {
+Node *assert_struct_type(Node *expr) {
     Node *type = expr->value_type;
     if (type && type->token->type == REF)
         type = type->data_type;
-    bool is_heap = type && type->token->type == STRUCT;
-    is_heap = is_heap && type->token->name && strcmp2(type->token->name, "Heap");
-    if (is_heap)
+    bool is_struct = type && type->token->type == STRUCT && type->declared;
+    if (is_struct)
+        return type;
+    return NULL;
+}
+
+bool assert_allocator(Node *expr) {
+    if (assert_struct_type(expr))
         return true;
-    return assert_error(expr->token, "@heap takes a Heap", "a Heap = Heap::arena()");
+    return assert_error(expr->token, "@heap takes a struct",
+        "pass a struct, or a ref to one");
 }
 
 bool assert_pool(Node *expr) {
-    Node *type = expr->value_type;
-    if (type && type->token->type == REF)
-        type = type->data_type;
-    bool is_pool = type && type->token->type == STRUCT;
-    is_pool = is_pool && type->token->name && strcmp2(type->token->name, "Pool");
-    if (is_pool)
+    Node *type = assert_struct_type(expr);
+    bool has_submit = type && find_fn(type->declared, NONE, "submit", NULL, 0);
+    if (has_submit)
         return true;
-    return assert_error(expr->token, "@run takes a Pool",
-        "p Pool = Pool::async(4)");
+    return assert_error(expr->token, "@run takes a worker pool",
+        "a value with submit");
 }
 
 bool assert_struct(Node *node) {
@@ -447,7 +452,7 @@ bool assert_struct(Node *node) {
     Node *type = node->left->value_type;
     if (type == NULL)
         return false;
-    // b.at.x: at is &Point, read through the ref
+    //     b.at.x     at is &Point
     if (type->token->type == REF)
         type = type->data_type;
     bool is_struct = type && type->token->type == STRUCT;
@@ -456,9 +461,9 @@ bool assert_struct(Node *node) {
     return assert_error(token, fmt("'%T' has no attributes", type), NULL);
 }
 
-// Shape::nope, or Shape::circle with the wrong number of values. A case is
-// always written with (), and in a match the names can be left out:
-// case rect(): takes a rect and reads nothing
+//     Shape::nope()              error
+//     Shape::circle()            error, wants 1 value
+//     case rect():               ok, names left out
 bool assert_case(Node *node, Node *spec, bool is_match) {
     Token *token = node->token;
     char *owner = spec->token->name;
@@ -490,11 +495,19 @@ bool assert_case(Node *node, Node *spec, bool is_match) {
     return assert_error(token, msg, fix);
 }
 
-// p.z or {z: 1} on a struct with no z
+//     p.z          Point has no z     error
+//     {z: 1}       same
 bool assert_attr(Node *decl, Token *name, Node *attr) {
     char *owner = decl->token->name;
+    if (attr && (attr->token->flags & TOKEN_PUB)) {
+        char *fix = fmt("read it like: %s::%s", owner, name->name);
+        assert_error(name, fmt("'%s' is a static variable", name->name), fix);
+        return false;
+    }
     if (attr)
         return true;
+    if (decl->token->string)
+        owner = decl->token->string;
     assert_error(name, fmt("'%s' has no attribute '%s'", owner, name->name), NULL);
     return false;
 }
@@ -504,56 +517,67 @@ bool assert_receiver(Node *node) {
     Node *type = node->children[0]->value_type;
     if (type == NULL)
         return false;
-    bool is_ref = type->token->type == REF;
-    bool is_struct = is_ref && type->data_type->token->type == STRUCT;
-    if (is_struct)
-        return type->data_type->declared != NULL;
-    return assert_error(token, fmt("'%T' has no methods", type->data_type), NULL);
+    Node *got = type;
+    if (type->token->type == REF)
+        got = type->data_type;
+    bool is_named = got && includes(got->token->type, STRUCT, ENUM, NULL);
+    if (is_named)
+        return got->declared != NULL;
+    Node *shown = got;
+    if (shown == NULL)
+        shown = type;
+    return assert_error(token, fmt("'%T' has no methods", shown), NULL);
 }
 
-// Point::x is not a call. A struct name before :: names a pub fn.
+//     Point::x         error
+//     Point::new()     pub fn, ok
 bool assert_pub(Token *token, char *owner) {
-    char *fix = fmt("call a pub fn, like: %s::create()", owner);
-    char *msg = fmt("expected a call after '%s::'", owner);
+    char *fix = fmt("call a pub fn, like: %s::new()", owner);
+    char *name = token->name;
+    if (name == NULL)
+        name = "";
+    char *msg = fmt("'%s' has no pub variable or call '%s'", owner, name);
     return assert_error(token, msg, fix);
 }
 
-// Checks a call after find_fn. scope is the struct or mod named before ::
+//     Vec::push(1)       help: v.push(1)
+//     v.make()           help: Vec::make()
+//     v.nope()           no method
+//     math::nope()       no fn
+//     nope()             undeclared
+//     add(1)             wants 2 args
 //
-//     Vec::push(1)       push is a method, it needs a value: v.push(1)
-//     v.make()           make is 'pub fn' (static): Vec::make()
-//     v.nope()           Vec has no method 'nope'
-//     math::nope()       math has no function 'nope'
-//     nope()             undeclared function 'nope'
-//     add(1)             'add' expects 2 arguments, found 1
-//
-// A method call has the receiver as argument 0: v.push(1) is push(v, 1).
-// self takes it out of the counts, so the user sees the numbers they wrote.
+//     v.push(1)          push(v, 1)     self not counted in the error
 bool assert_call(Node *node, Node *scope) {
     Token *token = node->token;
     int self = 0;
-    if (token->is_method)
+    if ((token->flags & TOKEN_METHOD))
         self = 1;
     Node *fn = node->declared;
-    bool is_static = fn && fn->token->is_pub;
-    bool is_instance = fn && scope && scope->token->type == STRUCT && !is_static;
+    bool is_static = fn && (fn->token->flags & TOKEN_PUB);
+    bool is_owner = scope && includes(scope->token->type, STRUCT, ENUM, NULL);
+    bool is_instance = fn && is_owner && !is_static;
     if (is_instance) {
         char *owner = scope->token->name;
         char *fix = "call it on a value, or declare it 'pub fn' to make it static";
         assert_error(token, fmt("'%s::%s' needs a receiver", owner, token->name), fix);
         return false;
     }
-    bool cond0 = is_static && token->is_method;
+    bool cond0 = is_static && (token->flags & TOKEN_METHOD);
     if (cond0) {
-        Node *type = node->children[0]->value_type->data_type;
+        Node *type = node->children[0]->value_type;
+        if (type && type->token->type == REF)
+            type = type->data_type;
         char *owner = type->declared->token->name;
         char *fix = fmt("call it with ::, like: %s::%s()", owner, token->name);
         char *msg = fmt("'%s' is a 'pub fn', so it is static", token->name);
         return assert_error(token, msg, fix);
     }
-    bool cond1 = node->declared == NULL && token->is_method;
+    bool cond1 = node->declared == NULL && (token->flags & TOKEN_METHOD);
     if (cond1) {
-        Node *type = node->children[0]->value_type->data_type;
+        Node *type = node->children[0]->value_type;
+        if (type && type->token->type == REF)
+            type = type->data_type;
         char *owner = type->declared->token->name;
         assert_error(token, fmt("'%s' has no method '%s'", owner, token->name), NULL);
         return false;
@@ -569,16 +593,24 @@ bool assert_call(Node *node, Node *scope) {
         return assert_error(token, fmt("undeclared function '%s'", token->name), fix);
     }
     int expected = node->declared->params_count;
-    bool is_varg = node->declared->token->is_varg;
+    bool is_varg = (node->declared->token->flags & TOKEN_VARG);
+    bool is_pack = (node->declared->token->flags & TOKEN_PACK);
+    int least = expected;
+    if (is_pack && least > 0)
+        least -= 1;
     bool cond3 = is_varg && node->children_count >= expected;
-    bool cond4 = cond3 || expected == node->children_count;
+    bool cond5 = is_pack && node->children_count >= least;
+    bool cond4 = cond3 || cond5 || expected == node->children_count;
     if (cond4)
         return true;
     char *msg = "'%s' expects %d arguments, found %d";
-    if (is_varg)
+    if (is_varg || is_pack)
         msg = "'%s' expects at least %d arguments, found %d";
     int found = node->children_count - self;
-    return assert_error(token, fmt(msg, token->name, expected - self, found), NULL);
+    int shown = expected - self;
+    if (is_pack)
+        shown = least - self;
+    return assert_error(token, fmt(msg, token->name, shown, found), NULL);
 }
 
 bool assert_access(Node *node) {
@@ -598,18 +630,14 @@ bool assert_access(Node *node) {
     return true;
 }
 
-// &x needs something that lives in memory:
-//
 //     &a   &a[0]   &p.x   &v.get()     ok
-//     &5   &(a + b)   &make()          error: no memory to point at
-//
-// A method call is let through, a plain call is not.
+//     &5   &(a + b)   &make()          error
 bool assert_address(Node *node) {
     Token *token = node->token;
     Type type = node->left->token->type;
     if (node->left->value_type == NULL)
         return false;
-    bool is_written = type == FN_CALL && !token->is_method;
+    bool is_written = type == FN_CALL && !(token->flags & TOKEN_METHOD);
     bool cond0 = !is_written && includes(type, ID, ACCESS, DOT, FN_CALL, NULL);
     if (cond0)
         return true;
@@ -629,12 +657,10 @@ bool assert_match(Node *node) {
     return ok;
 }
 
-// An if used as a value:
-//
 //     x i32 = if a: 1 elif b: 2 else: 3
-//
-// It needs an else (or x has no value when all tests fail), every branch
-// must give a value, and all values have the type of the first one.
+//     no else            error
+//     branch with no value   error
+//     1 and "hi"         error, types differ
 bool assert_value_if(Node *node) {
     Token *token = node->token;
     Node *last = node;
@@ -660,24 +686,51 @@ bool assert_value_if(Node *node) {
     return ok;
 }
 
-// The checks that need the whole tree analyzed first. One walk, top down:
+bool assert_value_match(Node *node) {
+    bool ok = true;
+    Node *first = NULL;
+    for (int i = 0; i < node->children_count; i++) {
+        Node *branch = node->children[i];
+        Node *value = branch_value(branch);
+        bool is_decl = value && value->token->type == DECLARE;
+        if (is_decl)
+            value = NULL;
+        bool gone = value && includes(value->token->type, RETURN, BRK, CNT, NULL);
+        gone = gone || leaves(value);
+        if (gone)
+            continue;
+        if (value == NULL) {
+            assert_error(branch->token, "this branch gives no value", NULL);
+            ok = false;
+            continue;
+        }
+        if (first == NULL)
+            first = value;
+        bool cond0 = ok && first != value;
+        if (cond0)
+            assert_type(value, first->value_type);
+    }
+    if (first == NULL) {
+        assert_error(node->token, "this match gives no value", NULL);
+        return false;
+    }
+    return ok;
+}
+
+//     fn main() i32:            unique?  pub only in a struct?
+//         x u8 = 300            unique?  fits?
+//         if x > 2:             cond bool?
+//             return x          return type?
+//         foo(x)                arg types?
 //
-//     fn main() i32:            unique name? 'pub' only in a struct?
-//         x u8 = 300            unique? fits in u8?
-//         if x > 2:             cond is a bool?
-//             return x          type is the return type of main?
-//         foo(x)                every arg has the type of its param?
-//
-// The scopes are entered again like in analyze, so assert_unique and
-// find_scope see the same scope stack.
-// as is a compiler cast (i32 as i8, &T as T[]). A struct is not bits:
-//
-//     p as i8[]                         error
-//     raw = p                           operator =(left &i8[], right &Point)
+//     p as i8[]                 error
+//     raw = p                   operator =(left &i8[], right &Point)
 void assert_cast(Node *node) {
     Node *from = node->left->value_type;
     Node *to = node->value_type;
     if (from == NULL || to == NULL || same_type(from, to))
+        return;
+    if (is_any(from))
         return;
     bool has_struct = from->token->type == STRUCT || to->token->type == STRUCT;
     if (!has_struct)
@@ -700,12 +753,12 @@ void ura_assert(Node *node) {
         bool cond0 = is_struct || is_fn || is_spec;
         if (cond0)
             assert_unique(node);
-        bool cond1 = is_fn && token->is_pub;
+        bool cond1 = is_fn && (token->flags & TOKEN_PUB);
         if (cond1) {
             Node *scope = NULL;
             if (ura.scopes_count)
                 scope = ura.scopes[ura.scopes_count - 1];
-            bool is_inside = scope && scope->token->type == STRUCT;
+            bool is_inside = scope && includes(scope->token->type, STRUCT, ENUM, NULL);
             char *fix = "move it into a struct, or remove 'pub'";
             char *msg = "'pub' is only for methods inside a struct";
             assert_true(is_inside, token, msg, fix);
@@ -739,15 +792,16 @@ void ura_assert(Node *node) {
     }
     case ENUM: {
         assert_unique(node);
-        if (node->children_count == 0) {
-            char *fix = fmt("add some: enum %s: A, B", token->name);
-            assert_error(token, fmt("enum '%s' has no variants", token->name), fix);
-        }
+        int variants = 0;
         for (int i = 0; i < node->children_count; i++) {
-            Token *name = node->children[i]->token;
-            Node *value = node->children[i]->left;
+            Node *child = node->children[i];
+            if (child->token->type == FN_DEC)
+                continue;
+            variants++;
+            Token *name = child->token;
+            Node *value = child->left;
             bool is_int = value && value->token->type == INT;
-            is_int = is_int && !value->token->is_type;
+            is_int = is_int && !(value->token->flags & TOKEN_TYPE);
             Token *at = name;
             if (value)
                 at = value->token;
@@ -755,14 +809,34 @@ void ura_assert(Node *node) {
             bool ok = value == NULL || is_int;
             assert_true(ok, at, msg, NULL);
             for (int j = 0; j < i; j++) {
-                bool is_same = strcmp2(node->children[j]->token->name, name->name);
+                bool skip = node->children[j]->token->type == FN_DEC;
+                bool is_same = !skip && strcmp2(node->children[j]->token->name, name->name);
                 char *twice = fmt("'%s' is already declared", name->name);
                 assert_true(!is_same, name, twice, NULL);
             }
         }
+        if (variants == 0) {
+            char *fix = fmt("add some: enum %s: A, B", token->name);
+            assert_error(token, fmt("enum '%s' has no variants", token->name), fix);
+        }
+        enter_scope(node);
+        for (int i = 0; i < node->children_count; i++) {
+            if (node->children[i]->token->type == FN_DEC)
+                ura_assert(node->children[i]);
+        }
+        exit_scope();
         break;
     }
-    case DECLARE: assert_unique(node); break;
+    case DECLARE: {
+        assert_unique(node);
+        if ((token->flags & TOKEN_PUB)) {
+            bool is_inside = pub_in_struct(ura.tree, node);
+            char *fix = "move it into a struct, or remove 'pub'";
+            char *msg = "'pub' is only for a fn or a variable inside a struct";
+            assert_true(is_inside, token, msg, fix);
+        }
+        break;
+    }
     case INT: {
         bool cond8 = node->value_type && token->num;
         if (cond8)
@@ -813,15 +887,16 @@ void ura_assert(Node *node) {
         bool cond6 = kind == ASSIGN && node->value_type;
         if (cond6) {
             Node *want = node->left->value_type;
-            // r = &b moves the ref r: the right side must be a &T too
-            if (token->is_rebind)
+            //     r &i32 = &a
+            //     r = &b        rebind, right must be &i32
+            if ((token->flags & TOKEN_REBIND))
                 want = node->left->declared->value_type;
             assert_type(node->right, want);
         }
         break;
     }
     case STRUCT_VALUE: case SPEC_VALUE: {
-        // no struct type came from the place:  n i32 = {x: 1}
+        //     n i32 = {x: 1}     no struct from the place
         if (node->value_type == NULL) {
             char *msg = "a struct value needs a type here";
             char *fix = "give it one, like: p Point = {x: 1}";
@@ -834,13 +909,14 @@ void ura_assert(Node *node) {
         }
         for (int i = 0; i < node->children_count; i++) {
             Node *attr = node->children[i];
-            ura_assert(attr->left);
-            if (attr->declared)
+            if (attr->left)
+                ura_assert(attr->left);
+            if (attr->declared && attr->left)
                 assert_type(attr->left, attr->declared->data_type);
         }
         break;
     }
-    case NOT: case NEG: case BNOT: case CAST: case ADDR: case DOT: {
+    case NOT: case NEG: case BNOT: case CAST: case ADDR: case DOT: case ANY: {
         ura_assert(node->left);
         if (kind == NOT)
             assert_type(node->left, bool_type());
@@ -858,6 +934,27 @@ void ura_assert(Node *node) {
             cond7 = cond7 && i < node->declared->params_count;
             if (cond7)
                 assert_type(node->children[i], node->declared->params[i]->data_type);
+        }
+        break;
+    }
+    case ASSERT: {
+        for (int i = 0; i < node->children_count; i++)
+            ura_assert(node->children[i]);
+        int count = node->children_count;
+        bool ok = count == 1 || count == 2;
+        char *msg = "'assert' takes a bool, or a bool and a message";
+        char *fix = "write it like: assert(n > 0)";
+        assert_true(ok, token, msg, fix);
+        if (!ok)
+            break;
+        assert_type(node->children[0], bool_type());
+        bool has_msg = count == 2;
+        if (has_msg) {
+            Node *note = node->children[1];
+            bool is_text = note->token->type == STRING_VALUE;
+            char *why = "the assert message is a string";
+            char *hint = "write it like: assert(n > 0, \"n is 0\")";
+            assert_true(is_text, note->token, why, hint);
         }
         break;
     }

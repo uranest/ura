@@ -267,7 +267,7 @@ after 3
 0
 ```
 
-## 066 — struct: returning a struct: the create() constructor convention
+## 066 — struct: returning a struct: the new() constructor convention
 
 ```stdout
 made 4
@@ -702,13 +702,37 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: 'String' has no case 'create'
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:8:30
+error: 'String' has no case 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/types/_.ura:26:29
+   |
+26 |     reason String = String::new(cstd::strerror(cstd::errno()))
+   |                             ^^^
+help: add it: spec String: new()
+error: 'String' has no case 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/os/_.ura:7:30
   |
-8 |             res.push(String::create(ura::argv[i]))
-  |                              ^^^^^^
-help: add it: spec String: create()
-aborting due to 1 error
+7 |             res.push(String::new(ura::argv[i]))
+  |                              ^^^
+help: add it: spec String: new()
+error: 'String' has no case 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:8:40
+  |
+8 |         return OptString::some(String::new(value))
+  |                                        ^^^
+help: add it: spec String: new()
+error: 'String' has no case 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:23:47
+   |
+23 |                      case none():     String::new("")
+   |                                               ^^^
+help: add it: spec String: new()
+error: 'String' has no case 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:29:38
+   |
+29 |                 case none(): String::new(".")
+   |                                      ^^^
+help: add it: spec String: new()
+aborting due to 5 errors
 ```
 ```status
 1
@@ -719,46 +743,64 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: enum 'String' has no variant 'create'
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:8:30
+error: enum 'String' has no variant 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/types/_.ura:26:29
+   |
+26 |     reason String = String::new(cstd::strerror(cstd::errno()))
+   |                             ^^^
+help: declare it first, like: enum String: new
+error: enum 'String' has no variant 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/os/_.ura:7:30
   |
-8 |             res.push(String::create(ura::argv[i]))
-  |                              ^^^^^^
-help: declare it first, like: enum String: create
-aborting due to 1 error
+7 |             res.push(String::new(ura::argv[i]))
+  |                              ^^^
+help: declare it first, like: enum String: new
+error: enum 'String' has no variant 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:8:40
+  |
+8 |         return OptString::some(String::new(value))
+  |                                        ^^^
+help: declare it first, like: enum String: new
+error: enum 'String' has no variant 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:23:47
+   |
+23 |                      case none():     String::new("")
+   |                                               ^^^
+help: declare it first, like: enum String: new
+error: enum 'String' has no variant 'new'
+at /home/mhrima/.ura/deps/core@0.0.1/sys/process/env/_.ura:29:38
+   |
+29 |                 case none(): String::new(".")
+   |                                      ^^^
+help: declare it first, like: enum String: new
+aborting due to 5 errors
 ```
 ```status
 1
 ```
 
-## 138 — ura: ura::argc is private outside core/os
+## 138 — ura: ura::argc is public
 
 ```stdout
-```
-```stderr
-error: 'ura::argc' is private
-at test.ura:4:18
-  |
-4 |     x i32 = ura::argc
-  |                  ^^^^
-help: use os::argc or os::argv
-aborting due to 1 error
-```
-```status
 1
 ```
+```stderr
+```
+```status
+0
+```
 
-## 139 — @run: needs a Pool
+## 139 — @run: needs a worker pool
 
 ```stdout
 ```
 ```stderr
-error: @run takes a Pool
+error: @run takes a worker pool
 at test.ura:4:10
   |
 4 |     @run 1:
   |          ^
-help: p Pool = Pool::async(4)
+help: a value with submit
 aborting due to 1 error
 ```
 ```status

@@ -1,0 +1,157 @@
+fn llvmFail(form String, a i8[], b i8[]):
+    i32Ty LLVMType = self.llvm.int(32)
+    text LLVMType = self.llvm.ptr(self.llvm.int(8))
+    params Array<LLVMType>
+    params.push(i32Ty)
+    params.push(text)
+    printType LLVMType = self.llvm.func(i32Ty, params, True)
+    printFn i8[] = self.llvmExtern("dprintf", printType.raw)
+    fmtVal LLVMValue = self.llvm.text(form)
+    args Array<i8[]>
+    args.push(self.llvm.int(i32Ty, 2).raw)
+    args.push(fmtVal.raw)
+    args.push(a)
+    args.push(b)
+    self.llvmCall(printType.raw, printFn, args)
+    noneTypes Array<LLVMType>
+    abortType LLVMType = self.llvm.func(self.llvm.voidType(), noneTypes, False)
+    abortFn i8[] = self.llvmExtern("abort", abortType.raw)
+    none Array<i8[]>
+    self.llvmCall(abortType.raw, abortFn, none)
+    self.llvm.stop()
+
+fn llvmAnyCopy(at &Ucg):
+    anyGot Maybe<&Ucg> = self.llvmFindStruct("Any")
+    any &Ucg = match anyGot:
+               case none():    return
+               case some(got): got
+    ty LLVMType = asType(self.llvmTypeOf(any))
+    src LLVMValue = asValue(self.llvmSlotAt(at.left()))
+    dest LLVMValue = asValue(self.llvmAlloc(ty.raw, "any"))
+    self.llvm.store(self.llvm.zero(ty), dest)
+    zero LLVMValue = self.llvm.int(self.llvm.int(32), 0)
+    one LLVMValue = self.llvm.int(self.llvm.int(32), 1)
+    two LLVMValue = self.llvm.int(self.llvm.int(32), 2)
+    path0 Array<LLVMValue>
+    path0.push(zero)
+    path0.push(zero)
+    path1 Array<LLVMValue>
+    path1.push(zero)
+    path1.push(one)
+    path2 Array<LLVMValue>
+    path2.push(zero)
+    path2.push(two)
+    destType LLVMValue = self.llvm.gep(ty, dest, path0)
+    srcType LLVMValue = self.llvm.gep(ty, src, path0)
+    self.llvmCopyString(destType.raw, srcType.raw)
+    destSize LLVMValue = self.llvm.gep(ty, dest, path1)
+    srcSize LLVMValue = self.llvm.gep(ty, src, path1)
+    size LLVMValue = self.llvm.load(self.llvm.int(64), srcSize)
+    self.llvm.store(size, destSize)
+    destData LLVMValue = self.llvm.gep(ty, dest, path2)
+    srcData LLVMValue = self.llvm.gep(ty, src, path2)
+    ptr LLVMType = self.llvm.ptr(self.llvm.int(8))
+    srcAt LLVMValue = self.llvm.load(ptr, srcData)
+    buff LLVMValue = asValue(self.llvmMalloc(size.raw))
+    self.llvmMemcpy(buff.raw, srcAt.raw, size.raw)
+    self.llvm.store(buff, destData)
+    at.elem = self.llvm.load(ty, dest).raw
+
+fn llvmAny(at &Ucg):
+    if at.value == "Any":
+        self.llvmAnyCopy(at)
+        return
+    anyGot Maybe<&Ucg> = self.llvmFindStruct("Any")
+    any &Ucg = match anyGot:
+               case none():    return
+               case some(got): got
+    ty LLVMType = asType(self.llvmTypeOf(any))
+    dest LLVMValue = asValue(self.llvmAlloc(ty.raw, "any"))
+    self.llvm.store(self.llvm.zero(ty), dest)
+    zero LLVMValue = self.llvm.int(self.llvm.int(32), 0)
+    one LLVMValue = self.llvm.int(self.llvm.int(32), 1)
+    two LLVMValue = self.llvm.int(self.llvm.int(32), 2)
+    path0 Array<LLVMValue>
+    path0.push(zero)
+    path0.push(zero)
+    path1 Array<LLVMValue>
+    path1.push(zero)
+    path1.push(one)
+    path2 Array<LLVMValue>
+    path2.push(zero)
+    path2.push(two)
+    name LLVMValue = self.llvm.gep(ty, dest, path0)
+    text LLVMValue = self.llvm.text(at.value)
+    self.llvmSetString(name.raw, text.raw)
+    item LLVMType = asType(self.llvmTypeOf(at.right()))
+    size LLVMValue = self.llvm.size(item)
+    wide LLVMValue = self.llvm.wide(size, self.llvm.int(64))
+    atSize LLVMValue = self.llvm.gep(ty, dest, path1)
+    self.llvm.store(wide, atSize)
+    src LLVMValue = asValue(self.llvmSlotAt(at.left()))
+    buff LLVMValue = asValue(self.llvmMalloc(wide.raw))
+    self.llvmMemcpy(buff.raw, src.raw, wide.raw)
+    atData LLVMValue = self.llvm.gep(ty, dest, path2)
+    self.llvm.store(buff, atData)
+    at.elem = self.llvm.load(ty, dest).raw
+
+fn llvmAnyCast(at &Ucg):
+    anyGot Maybe<&Ucg> = self.llvmFindStruct("Any")
+    any &Ucg = match anyGot:
+               case none():    return
+               case some(got): got
+    ty LLVMType = asType(self.llvmTypeOf(any))
+    src LLVMValue = asValue(self.llvmSlotAt(at.left()))
+    zero LLVMValue = self.llvm.int(self.llvm.int(32), 0)
+    two LLVMValue = self.llvm.int(self.llvm.int(32), 2)
+    path0 Array<LLVMValue>
+    path0.push(zero)
+    path0.push(zero)
+    path2 Array<LLVMValue>
+    path2.push(zero)
+    path2.push(two)
+    name LLVMValue = self.llvm.gep(ty, src, path0)
+    have LLVMValue = asValue(self.llvmStringText(name.raw))
+    wantName String = at.name
+    if wantName.size == 0:
+        wantName = "?"
+    wantStr LLVMValue = self.llvm.text(wantName)
+    text LLVMType = self.llvm.ptr(self.llvm.int(8))
+    cmpArgs Array<LLVMType>
+    cmpArgs.push(text)
+    cmpArgs.push(text)
+    cmpType LLVMType = self.llvm.func(self.llvm.int(32), cmpArgs, False)
+    cmpFn i8[] = self.llvmExtern("strcmp", cmpType.raw)
+    args Array<i8[]>
+    args.push(have.raw)
+    args.push(wantStr.raw)
+    diff LLVMValue = asValue(self.llvmCall(cmpType.raw, cmpFn, args))
+    same LLVMValue = self.llvm.icmp(32, diff, self.llvm.int(self.llvm.int(32), 0))
+    fnAt LLVMValue = self.llvm.parent()
+    ok LLVMBlock = self.llvm.block(fnAt, "any.ok")
+    bad LLVMBlock = self.llvm.block(fnAt, "any.bad")
+    self.llvm.br(same, ok, bad)
+    self.llvm.at(bad)
+    self.llvmFail("%s as %s failed\n", have.raw, wantStr.raw)
+    self.llvm.at(ok)
+    data LLVMValue = self.llvm.gep(ty, src, path2)
+    ptr LLVMType = self.llvm.ptr(self.llvm.int(8))
+    buff LLVMValue = self.llvm.load(ptr, data)
+    want LLVMType = asType(self.llvmTypeOf(at.to_type()))
+    toType &Ucg = match at.to_type():
+                  case none():    return
+                  case some(got): got
+    isStruct bool = includes(toType.type, Type::STRUCT, Type::SPEC)
+    if isStruct:
+        typed LLVMValue = self.llvm.cast(buff, self.llvm.ptr(want))
+        dest LLVMValue = asValue(self.llvmAlloc(want.raw, "cast"))
+        self.llvm.store(self.llvm.zero(want), dest)
+        isStr bool = toType.name == "String"
+        if isStr:
+            self.llvmCopyString(dest.raw, typed.raw)
+        else:
+            self.llvmCopyStruct(dest.raw, typed.raw, at.to_type())
+        at.elem = self.llvm.load(want, dest).raw
+        return
+    typed LLVMValue = self.llvm.cast(buff, self.llvm.ptr(want))
+    at.elem = self.llvm.load(want, typed).raw

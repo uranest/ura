@@ -115,6 +115,7 @@ typedef LLVMCodeModel CodeModel;
 typedef LLVMTypeKind TypeKind;
 typedef LLVMAttributeRef AttributeRef;
 typedef LLVMMetadataRef MetadataRef;
+typedef LLVMDIBuilderRef DIBuilder;
 typedef LLVMOpcode OpCode;
 
 /* ============================================================ */
@@ -246,7 +247,14 @@ typedef struct GlobalUcg GlobalUcg;
 /*  ENUMS                                                       */
 /* ============================================================ */
 
-// a save flag is its print flag shifted by the number of stages in stages[]
+#define FLAG_HAS(bits, flag) (((bits) & (flag)) != 0)
+#define FLAG_ON(bits, flag)  ((bits) |= (flag))
+#define FLAG_OFF(bits, flag) ((bits) &= ~(flag))
+#define FLAG_PUT(bits, flag, on) ((on) ? FLAG_ON(bits, flag) : FLAG_OFF(bits, flag))
+
+//     tokens ast ucg ll     4 stages
+//     -ast     PRINT_AST  1<<1
+//     -oast    SAVE_AST   1<<5     print << 4
 enum Flag {
     PRINT_TOKENS = 1 << 0,
     PRINT_AST = 1 << 1,
@@ -257,7 +265,42 @@ enum Flag {
     SAVE_LL = 1 << 7,
     OUTPUT_EXE = 1 << 8,
     OUTPUT_SHARED = 1 << 9,
-    OUTPUT_STATIC = 1 << 10
+    OUTPUT_STATIC = 1 << 10,
+    URA_SAN = 1 << 16,
+    URA_RUN = 1 << 17,
+    URA_LIVE = 1 << 18,
+    URA_COLORS = 1 << 19,
+    URA_MAIN = 1 << 20,
+    URA_ARGS = 1 << 21,
+
+    INIT_DEP = 1 << 0,
+    INIT_AGENT = 1 << 1,
+    INIT_BACKEND = 1 << 2,
+
+    DEP_INSTALL = 1 << 0,
+    DEP_UPDATE = 1 << 1,
+    DEP_LIST = 1 << 2,
+    DEP_REMOVE = 1 << 3,
+
+    TOKEN_TYPE = 1 << 0,
+    TOKEN_UINT = 1 << 1,
+    TOKEN_CHAR = 1 << 2,
+    TOKEN_VARG = 1 << 3,
+    TOKEN_PACK = 1 << 4,
+    TOKEN_VALUE = 1 << 5,
+    TOKEN_REBIND = 1 << 6,
+    TOKEN_METHOD = 1 << 7,
+    TOKEN_PUB = 1 << 8,
+    TOKEN_INHERITED = 1 << 9,
+    TOKEN_MOD = 1 << 10,
+    TOKEN_UNPACK = 1 << 11,
+
+    UCG_SET = 1 << 0,
+    UCG_UINT = 1 << 1,
+    UCG_VARG = 1 << 2,
+    UCG_TLS = 1 << 3,
+
+    FILE_PARSED = 1 << 0
 };
 
 // clang-format off
@@ -310,7 +353,8 @@ enum Flag {
     NAME(MACRO_DEPENDENCY) \
     NAME(MACRO_URL) NAME(MACRO_PATH) NAME(MACRO_CMD) \
     /*  built-ins  */ \
-    NAME(SIZEOF) NAME(TYPEOF) NAME(CLEAN) NAME(HOLD) NAME(CAPTURE) NAME(COPY) \
+    NAME(SIZEOF) NAME(TYPEOF) NAME(CLEAN) NAME(ASSERT) NAME(HOLD) NAME(CAPTURE) \
+    NAME(COPY) \
     NAME(IS_ZERO) \
     NAME(STACK_ALLOC) NAME(HEAP_ALLOC) NAME(MEMCPY) NAME(FREE) \
     /*  keywords and program info  */ \
@@ -355,15 +399,7 @@ struct Token {
     int s;
     int e;
 
-    bool is_type;
-    bool is_uint;
-    bool is_char;
-    bool is_varg;
-    bool is_value;
-    bool is_rebind;
-    bool is_method;
-    bool is_pub;
-    bool is_inherited;
+    int flags;
     char *parent;
 
     Ucg *ucg;
@@ -391,11 +427,13 @@ struct Ucg {
 
     Type type;
     int bits;
-    bool is_set;
-    bool is_uint;
+    int flags;
     int used;
+    ucgFile *file;
+    int line;
 
-    // llvm stuff
+    //     llvm_type     lltype
+    //     llvm_compile  elem, bloc
     struct {
         TypeRef lltype;
         Value elem;
@@ -410,8 +448,8 @@ struct Ucg {
     */
     char *value;
 
-    // FN_CALL through a fn value: loaded pointer (outside the union so
-    // it does not clash with args / IF base)
+    //     f(1)     args live in the union
+    //              fn_val is the loaded pointer, outside the union
     Ucg *fn_val;
 
     union {
@@ -424,11 +462,11 @@ struct Ucg {
             union {
                 Ucg *left;
                 Ucg *data_type;
-                Ucg *to_enter; // entry
+                Ucg *to_enter; //     loop entry
                 Ucg *to_ret;
                 Ucg *to_dref;
                 Ucg *to_ref;
-                Ucg *to_end; // used in ENDIF
+                Ucg *to_end; //     ENDIF
                 Ucg *stmt;
             };
             union {
@@ -442,7 +480,6 @@ struct Ucg {
             expand(Ucg *, args);
         };
         struct { // FN_DEC, PROTO
-            bool is_varg;
             Ucg *ret;
             expand(Ucg *, params);
         };
@@ -462,7 +499,8 @@ struct ucgFile {
     char *buff;
     int len;
     expand(Token *, tokens);
-    bool parsed;
+    int flags;
+    MetadataRef debug;
 };
 
 struct UcgError {
@@ -475,10 +513,14 @@ struct UcgError {
 
 struct Node {
     Token *token;
+    Token *host;
     Node *value_type;
     // expand(Node *, locals);
 
-    // slot 1 holds children, slot 2 holds the right child, a chain or a link
+    //     left / data_type / ret_type / cond     slot 1
+    //     right / next / declared                slot 2
+    //     if:     cond + children
+    //     fn:     next chain
     union {
         Node *left;
         Node *data_type;
@@ -511,6 +553,8 @@ struct GlobalUra {
     expand(char *, locks);
     Node *scope;
     expand(Node *, templates);
+    expand(char *, template_names);
+    expand(Node *, template_nodes);
     expand(char *, instances);
 
     int exe_pos;
@@ -518,20 +562,14 @@ struct GlobalUra {
     expand(char *, paths);
     int flags;
 
-    // -san / -O0..-O3 / -Os / -Oz  (link + LLVM codegen)
-    // opt: 0 = unset, else '0'..'3' / 's' / 'z'
-    bool san;
+    //     -O2     opt '2'     unset is 0
     char opt;
+    char *exe; // -o / --o, else the first file stem
 
-    // ura run / -live
-    bool do_run;
-    bool live;
+    //     ura run main.ura -- a b     run_args a b
     expand(char *, run_args);
 
-    int line_width; 
-    bool colors;
-    bool main_found;
-    bool needs_args;
+    int line_width;
     Node *alloc_type;
     Node *thread_type;
 };
@@ -541,6 +579,11 @@ struct GlobalUcg {
     Module module;
     Builder builder;
     TargetMachine machine;
+    DIBuilder debug;
+    MetadataRef unit;
+    MetadataRef scope;
+    ucgFile *file;
+    int line;
 
     expand(ucgFile *, files);
 
@@ -564,7 +607,8 @@ struct GlobalUcg {
 /*  PROTOTYPES                                                  */
 /* ============================================================ */
 
-// defined in main.c, used by assert.c
+//     ura_analyze     main.c
+//     ura_assert      assert.c     reads ura
 extern GlobalUra ura;
 extern GlobalUcg ucg;
 extern Type base_op[];
@@ -573,6 +617,7 @@ extern Type base_op[];
 Node *add_receiver(Node *node);
 Node *analyze_copy(Node *value, Node *type, bool is_return);
 Node *analyze_operator_text(Token *token, Node *first);
+Node *any_type(void);
 Node *bool_type(void);
 Node *branch_value(Node *branch);
 Node *capture(int at, Node *found);
@@ -586,9 +631,12 @@ Node *find_named(Type type, char *name);
 Node *find_owner(Node *call);
 Node *find_parent(Node *owner);
 Node *find_scope(Type type);
+Node *find_slot_set(Node *type, Node **index, Node **value);
 Node *find_template(char *name);
 Node *fn_type_of(Node *fn);
+Node *intern_unnamed(Node *decl);
 Node *new_addr(Node *arg);
+Node *new_any(Node *value);
 Node *new_call(Token *token, Node *fn);
 Node *new_cast(Node *value, Node *type);
 Node *new_clean(Node *target);
@@ -605,7 +653,6 @@ Node *parse_fn(Node *node);
 Node *parse_fn_type(Token *token);
 Node *parse_for(Node *node);
 Node *parse_items(Node *node, Type close, char *msg, char *fix);
-Node *parse_macro_error(Node *node);
 Node *parse_operator(Node *node);
 Node *parse_prime(void);
 Node *parse_scope(Node *node, char *kind);
@@ -615,11 +662,17 @@ Node *parse_struct_value(Node *node);
 Node *parse_type(void);
 Node *parse_type_alias(Node *node);
 Node *parse_type_first(void);
+Node *parse_unnamed_type(void);
+Node *slot_index(Node *index, Node *want);
+Node *type_owner(Node *type);
 Node *widen(Node *value, Node *type);
 Token *copy_token(Token *from, Type type);
+Token *instance_host(char *name);
 Token *new_token(Type type, int s, int e);
 Token *next(void);
+Token *owner_fn(int at);
 Token *peek(int pos);
+Token *template_host(int at);
 TypeRef llvm_fn_type(Ucg *ir);
 TypeRef llvm_type(Ucg *type);
 Ucg *codegen_decl(Node *node);
@@ -629,6 +682,8 @@ Ucg *codegen_struct(Node *node);
 Ucg *codegen_type_of(Node *type);
 Ucg *codegen_unic(Ucg *code);
 Ucg *codegen_value(Node *type, char *text);
+Ucg *find_assign(Ucg *right);
+Ucg *find_struct_ucg(char *name);
 Ucg *ucg_bloc(Type type, Ucg *base);
 Ucg *ucg_fn(char *name, Ucg *ret);
 Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right);
@@ -637,23 +692,33 @@ Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint);
 Ucg *ucg_param(Ucg *fn, char *name, Ucg *type);
 Value llvm_alloc(TypeRef type, char *name);
 Value llvm_extern(char *name, TypeRef type);
+Value llvm_malloc(Value size);
+Value llvm_slot(Value value);
+Value llvm_string_text(Value str_ptr);
 Value llvm_value(Ucg *value);
 bool analyze_operands(Node *node);
 bool can_widen(Node *from, Node *to);
+bool copy_raw_file(char *src, char *dest);
 bool ends_with(char *str, char *suffix);
 bool expect(Type type, char *msg, char *fix);
 bool fill_template_decl(Node *decl, Node *got);
 bool fits_child(Node *type, Node *found, bool takes_value);
 bool fits_literal(Node *value, Node *type);
 bool fits_types(Node *fn, Node **args, int count, bool is_op);
+bool flag_is(char *arg, char *name);
 bool has_ref_type(Node *id);
+bool hosted_instance(Node *template, char *name);
 bool includes(Type to_find, ...);
 bool inside(int space);
+bool is_any(Node *type);
 bool is_byte_array(Node *type);
+bool is_dir(char *path);
 bool is_open_template(Node *type);
 bool is_operator(Token *token);
 bool is_overridden(Node *scope, int at);
 bool is_parent(Node *type, Node *found);
+bool is_unpack(Node *node);
+bool leaves(Node *node);
 bool llvm_is_float(Value value);
 bool macro_cond(Node *cond);
 bool name_is_array(char *name);
@@ -661,17 +726,29 @@ bool needs_clean(Node *type);
 bool returns_ref(Node *call);
 bool same_params(Node *left, Node *right);
 bool same_type(Node *left, Node *right);
+bool same_ucg(Ucg *left, Ucg *right);
+bool slot_owner(Node *fn, Node *type);
 bool strchr2(char *str, int to_find);
 bool strcmp2(char *left, char *right);
 bool strncmp2(char *left, char *right, size_t count);
+bool type_has_heap(Node *type);
 bool type_is_array(Node *type);
+bool ucg_lib_file(char *file, char *name);
+bool ucg_llvm_name_ok(char *name);
+bool ura_dep_is_self(char *pkg_dir, char *dep);
+bool ura_pkg_uses_at(char *pkg_root, char *dir, char *dep);
+bool ura_text_uses_at(char *text, char *dep);
 bool ura_use_file(char *path);
 bool ura_use_path(char *name);
+char *agent_pkg_dir(char *root);
 char *ast_text(void);
+char *decl_name(int at);
 char *dirname2(char *path);
 char *file_stem(char *path);
 char *find_lock(char *name);
+char *flag_name(char *arg);
 char *fmt(char *pattern, ...);
+char *folder_name(char *path);
 char *format_of(Node *type);
 char *getcwd2(void);
 char *home2(void);
@@ -679,23 +756,41 @@ char *llvm_text(void);
 char *macro_text(Node *node);
 char *newest_tag(char *dir, char *version);
 char *op_name(Type type);
+char *plain_number(char *buff, int s, int e2);
+char *read_raw_file(char *path);
 char *realpath2(char *path);
 char *relative_path(ucgFile *file);
 char *shell_line(char *cmd);
 char *to_string(Type type);
+char *type_sig(Node *type);
 char *ucg_find_lib(char *name);
 char *ucg_find_lib_in(char *dir, char *name);
+char *ucg_find_lib_path(char *spec, char *name);
 char *ucg_text(void);
+char *unnamed_sig(Node *decl);
+char *ura_cache_dep_version(char *dep);
+char *ura_compile_path(char *path);
+char *ura_dep_version(char *pkg_dir, char *dep);
+char *ura_exe_name(void);
+char *ura_find_at(char *from, char *folder);
+char *ura_lock_root(char *from);
+char *ura_pkg_lock_version(char *pkg_dir, char *dep);
 char **readdir2(char *path);
 char type_char(Token *token);
 int capture_from(Node **list, Node *fn);
 int find_dots(int at);
 int find_struct(char *name);
 int find_type_at(void);
+int find_type_from(int start);
+int host_end(int at);
+int host_index(Token *host);
+int instance_end(int start);
 int line_width(int last_line);
+int llvm_major(char *text, int start);
 int pline(char *line, int width, int number);
 int region_body_end(int s);
 int run_cmd(char **argv, char *out_path);
+int scan_digits(char *buff, int e1, int e);
 int tokenize_format(char *buff, int s, int e);
 int tokenize_id(char *buff, int s, int e);
 int tokenize_number(char *buff, int s, int e);
@@ -716,6 +811,7 @@ void analyze_operator(Node *node);
 void analyze_scope(Node *node);
 void analyze_spec_value(Node *node, Node *spec);
 void analyze_type(Node *type);
+void analyze_unpack(Node *node);
 void arena_free();
 void arena_reserve(size_t size);
 void codegen_body(Node *node, int start);
@@ -737,24 +833,40 @@ void fstring(ioFile out, char *text);
 void ftoken(ioFile out, Token *token, int pad);
 void ftype(ioFile out, Node *type);
 void fucg(ioFile out, Ucg *ucg);
+void inject_any(void);
+void inject_any_struct(void);
 void inject_instance(Node *expr, Node *want);
 void keep_type(Ucg *type);
+void llvm_any(Ucg *inst);
+void llvm_any_cast(Ucg *inst);
+void llvm_any_copy(Ucg *inst);
+void llvm_assert(Ucg *inst);
 void llvm_cast(Ucg *inst);
 void llvm_compile(void);
+void llvm_copy_string(Value dest, Value src);
+void llvm_copy_struct(Value dest, Value src, Ucg *type);
+void llvm_debug(void);
+void llvm_fail(char *form, Value a, Value b);
 void llvm_finish(void);
 void llvm_format(Ucg *inst);
 void llvm_free(Ucg *inst);
 void llvm_leave(Bloc to);
 void llvm_link(char *name);
+void llvm_loc(Ucg *inst);
+void llvm_memcpy(Value dest, Value src, Value size);
 void llvm_op(Ucg *inst);
 void llvm_optimize(void);
+void llvm_set_string(Value str_ptr, Value text);
 void llvm_start(void);
 void llvm_verify(void);
 void lock_words(char *line, char *words[4]);
 void mkdir2(char *path);
+void mkdir_tree(char *path);
 void move_inits(Node *module, Node *init);
+void move_static_inits(Node *owner, Node *init);
 void new_arena(size_t size);
 void new_instance(Node *template, Node *args, char *suffix);
+void pack_args(Node *node, int fixed);
 void parse_from(int at);
 void parse_instance(int at);
 void parse_macro(int at);
@@ -762,6 +874,8 @@ void parse_params(Node *node);
 void parse_template(int at);
 void pcode(char *text);
 void phelp(char *text);
+void plant_instances(void);
+void prepare_agent(char *root);
 void ptitle(char *title);
 void pword(char *word, int size);
 void read_lock(char *path);
@@ -770,7 +884,11 @@ void replace_tokens(int at, int end, Token **items, int count);
 void save(char *ext, char *text);
 void set_literal_type(Node *literal, Node *type);
 void stamp_array(Node *decl);
+void stamp_heap_slot(Ucg *base, Node *type);
+void stamp_value(Ucg *base, Node *type, int depth);
 void symlink2(char *src, char *dest);
+void sync_agent_guide(char *root);
+void sync_agent_guide_here(void);
 void tokenize_range(int s, int e);
 void ucg_end(Ucg *fn);
 void ucg_link(char *path);
@@ -779,9 +897,11 @@ void ucg_report_errors(void);
 void ura_analyze(Node *node);
 void ura_codegen(Node *node);
 void ura_deps(char *cmd, char **args, int count);
-void ura_init(char *name);
+void ura_init(char *name, int flags);
+void ura_init_backend(char *name, int flags);
 void ura_install(char *name, char *url, char *version);
-void ura_link_all_pkg_deps(void);
+void ura_install_deps(char *dir);
+void ura_install_ex(char *name, char *url, char *version, bool pin);
 void ura_link_one_dep(char *pkg_dir, char *dep);
 void ura_link_pkg_deps(char *pkg_dir);
 void ura_link_pkg_scan(char *pkg_root, char *dir);
@@ -792,8 +912,13 @@ void ura_normalize(Node *node);
 void ura_output(int flag, char *title, char *(* make)(void), bool is_code);
 void ura_parse(void);
 void ura_paste(void);
+void ura_pkg_drop_stale(char *pkg_dir);
+void ura_unlink_project_dep(char *name);
+void ura_unlink_symlink(char *path);
 void write_file(char *path, char *text);
 void write_lock(char *name, char *line);
+void write_tree(char *path, char *text);
+Node *assert_struct_type(Node *expr);
 bool assert_access(Node *node);
 bool assert_address(Node *node);
 bool assert_allocator(Node *expr);
@@ -819,7 +944,9 @@ bool assert_true(bool ok, Token *token, char *msg, char *fix);
 bool assert_unary(Node *node);
 bool assert_value(Node *value, Token *after);
 bool assert_value_if(Node *node);
+bool assert_value_match(Node *node);
 bool holds_struct(Node *seen, Node *outer, Node *inner);
+bool pub_in_struct(Node *scope, Node *decl);
 void assert_attrs(Node *node);
 void assert_cast(Node *node);
 void assert_copy(Node *value, Node *type);

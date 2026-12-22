@@ -21,6 +21,7 @@
 - 018 — template: Vec of T filled with Array push
 - 019 — heap: Raw alloc copy release returns Mem ok or err
 - 020 — template: Raw of i8[] rows, sizeof through T
+- 021 — template: method on a struct uses self
 
 ---
 
@@ -390,5 +391,23 @@ fn main() i32:
         case err():
             io::out("err\n")
     return 0
+```
+
+---
+
+## 021 — template: method on a struct uses self
+
+```ura
+// expect: 42
+struct Text:
+    size i32
+    template<T>:
+        fn to() T:
+            return self.size as T
+
+fn main() i32:
+    t Text
+    t.size = 42
+    return t.to<i32>()
 ```
 

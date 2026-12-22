@@ -6,10 +6,11 @@
 #
 #   build [-D DEBUG=true]       rebuild bin/ura
 #   tests [target] [number]     compile and check the tests
+#   tests2 [target] [number]    build the rewrite compiler, then run the tests with it
 #   record [target] [number]    (re)write ucg.md, llvm.md and output.md of the tests
 #   copy <ura_file> <file> <description>
 #   run <target> <number>       compile one test and run it
-#   extension                   install the VS Code extension
+#   extension                   install ura-extension from projects/apps/ura-extension
 #   set-llvm [version]          list the LLVMs, or use one in this shell (LLVM_VERSION)
 #   update                      re-source this file
 #
@@ -34,7 +35,7 @@ URA_REPO="$(cd "$URA_ROOT/.." && pwd)"
 URA_REPO_PARENT="$(dirname "$URA_REPO")"
 unset _ura_self
 
-# prompt path: relative to the repo's parent, so "ura-lang" then "ura-lang/src"
+# prompt path: relative to the repo's parent, so "ura-lang" then "ura-lang/src/c"
 _ura_prompt_path() {
     case "$PWD" in
         "$URA_REPO"|"$URA_REPO"/*) printf '%s' "${PWD#"$URA_REPO_PARENT"/}" ;;
@@ -42,21 +43,62 @@ _ura_prompt_path() {
     esac
 }
 
-# make dev: clone + ~/.ura/deps/<name> -> <name>@0.0.1
-# local dep links (core/posix -> ../posix) are created by `ura install`
+# make dev: clone packages into ~/.ura/deps, symlink them into projects/libs/,
+# clone the other uranest repos into projects/apps/. Skip ura, ura-js, and the
+# frontend tutorial. Existing folders stay. Clone failure does not stop make dev.
+# local dep links (core/@/cstd -> ../../cstd) are created by `ura install`
 _ura_link_libs() {
-    local name ver src link
+    local name ver src link dest url
     ver=0.0.1
-    mkdir -p "$HOME/.ura/deps"
-    for name in core math posix graphics; do
+    mkdir -p "$HOME/.ura/deps" "$URA_REPO/projects/libs" "$URA_REPO/projects/apps"
+    for name in core cstd graphics http json docker db orm sqlite postgres cuda gpu opencl vulkan llvm; do
         src="$HOME/.ura/deps/${name}@${ver}"
         link="$HOME/.ura/deps/$name"
+        dest="$URA_REPO/projects/libs/$name"
+        url="git@github.com:uranest/${name}.git"
         if [ ! -d "$src" ]; then
-            git clone -q "git@github.com:uranest/${name}.git" "$src" 2>/dev/null || true
+            printf 'clone %s\n' "$name"
+            if git clone -q "$url" "$src"; then
+                printf 'cloned %s\n' "$name"
+            else
+                printf 'clone failed: %s\n' "$name"
+            fi
+        else
+            printf 'skip %s\n' "$name"
         fi
         [ -d "$src" ] || continue
-        [ -d "$link" ] && [ ! -L "$link" ] && continue
-        ln -sfn "$src" "$link"
+        if [ -d "$link" ] && [ ! -L "$link" ]; then
+            :
+        else
+            ln -sfn "$src" "$link"
+        fi
+        if [ -d "$dest" ] && [ ! -L "$dest" ]; then
+            continue
+        fi
+        ln -sfn "$link" "$dest"
+    done
+    for name in 42libft agent booking calc chatroom donut Raytracer pacman snake tetris ura-extension website lantern study speed; do
+        dest="$URA_REPO/projects/apps/$name"
+        url="git@github.com:uranest/${name}.git"
+        if [ "$name" = ura-extension ]; then
+            url="git@github.com:uranest/vscode.git"
+        fi
+        if [ "$name" = lantern ] || [ "$name" = study ]; then
+            url="git@github.com:mohammedhrima/${name}.git"
+        fi
+        if [ "$name" = speed ]; then
+            url="git@github.com:mohammedhrima/ura-speed.git"
+        fi
+        if [ -e "$dest" ]; then
+            printf 'skip %s\n' "$name"
+            continue
+        fi
+        printf 'clone %s\n' "$name"
+        if git clone -q "$url" "$dest"; then
+            printf 'cloned %s\n' "$name"
+        else
+            printf 'clone failed: %s\n' "$name"
+        fi
     done
 }
 [ -n "$URA_LANG_DEV" ] && _ura_link_libs
@@ -88,6 +130,7 @@ fi
 # the commands
 build()     { lua "$URA_ROOT/main.lua" build "$@"; }
 tests()     { lua "$URA_ROOT/main.lua" tests "$@"; }
+tests2()    { lua "$URA_ROOT/main.lua" tests2 "$@"; }
 record()    { lua "$URA_ROOT/main.lua" record "$@"; }
 copy()      { lua "$URA_ROOT/main.lua" copy "$@"; }
 run()       { lua "$URA_ROOT/main.lua" run "$@"; }
@@ -105,4 +148,4 @@ set-llvm() {
 
 update() { source "$URA_ROOT/config.sh"; }
 
-printf '\033[0;32m(ura-lang)\033[0m ready — commands: build, tests, record, copy, run, extension, set-llvm, update\n'
+printf '\033[0;32m(ura-lang)\033[0m ready — commands: build, tests, tests2, record, copy, run, extension, set-llvm, update\n'

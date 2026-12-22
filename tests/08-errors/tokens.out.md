@@ -5,12 +5,12 @@
 ```stdout
 ```
 ```stderr
-error: expected a parameter before ')' for the handler
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:13:24
-   |
-13 |     argv Strings = os::args()
-   |                        ^^^^
-help: app.get("/x", req Req) Res:
+error: expected a name after 'fn'
+at test.ura:4:1
+  |
+4 | fn () i32:
+  | ^^
+help: use fn name() i32:
 aborting due to 1 error
 ```
 ```status
@@ -182,12 +182,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: expected a parameter before ')' for the handler
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:13:24
-   |
-13 |     argv Strings = os::args()
-   |                        ^^^^
-help: app.get("/x", req Req) Res:
+error: expected a name after 'fn'
+at test.ura:4:1
+  |
+4 | fn () i32:
+  | ^^
+help: use fn name() i32:
 aborting due to 1 error
 ```
 ```status
@@ -450,12 +450,12 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: expected a parameter before ')' for the handler
-at /home/mhrima/.ura/deps/core@0.0.1/core/os.ura:13:24
-   |
-13 |     argv Strings = os::args()
-   |                        ^^^^
-help: app.get("/x", req Req) Res:
+error: expected a name after 'fn'
+at test.ura:3:1
+  |
+3 | fn () i32:
+  | ^^
+help: use fn name() i32:
 aborting due to 1 error
 ```
 ```status
@@ -515,13 +515,25 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: can't assign to a value
-at test.ura:5:5
+error: undeclared variable 'a'
+at test.ura:5:9
   |
 5 |     1 = a
-  |     ^
+  |         ^
+help: declare it first, like: a i32 = 0
+error: can't assign to a value
+at test.ura:4:11
+  |
+4 |     a i32 = 1
+  |           ^
 help: assign to a variable, an attribute or an item
-aborting due to 1 error
+error: undeclared variable 'a'
+at test.ura:6:12
+  |
+6 |     return a
+  |            ^
+help: declare it first, like: a i32 = 0
+aborting due to 3 errors
 ```
 ```status
 1
@@ -932,6 +944,40 @@ at test.ura:3:14
 3 | fn process(p Widget):
   |              ^^^^^^
 help: declare it first, like: struct Widget:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 133 — lexer: a trailing underscore in a number
+
+```stdout
+```
+```stderr
+error: underscore in a number must sit between digits
+at test.ura:4:13
+  |
+4 |     n i32 = 100_
+  |             ^^^^
+help: write it like 100_000
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 134 — lexer: a double underscore in a number
+
+```stdout
+```
+```stderr
+error: underscore in a number must sit between digits
+at test.ura:4:13
+  |
+4 |     n i32 = 100__000
+  |             ^^^^^^^^
+help: write it like 100_000
 aborting due to 1 error
 ```
 ```status

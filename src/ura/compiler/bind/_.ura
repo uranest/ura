@@ -1,0 +1,15 @@
+use "@/core"
+use "../front"
+use "../node"
+
+struct Bind:
+    name String
+    node &Node
+    kind Type
+
+operator = (left &Bind, right &Bind):
+    left.name = right.name
+    left.node = right.node
+    left.kind = right.kind
+
+use "./scope"

@@ -7,9 +7,9 @@ local read_file, write_file = base.read_file, base.write_file
 local lines, command_lines, words, append = base.lines, base.command_lines, base.words, base.append
 local trim, starts_with = base.trim, base.starts_with
 local green, die = base.green, base.die
-local REPO, SRC_DIR, BIN_DIR, BIN = base.REPO, base.SRC_DIR, base.BIN_DIR, base.BIN
+local REPO, SRC_DIR, BIN_DIR, BIN, REWRITE = base.REPO, base.SRC_DIR, base.BIN_DIR, base.BIN, base.REWRITE
 
-local ENABLE_SANITIZER = true -- AddressSanitizer in every build
+local ENABLE_SANITIZER = false -- set true to hunt compiler bugs
 
 -- ---------------------------------------------------------------------------
 -- LLVM: find the versions on this machine
@@ -204,9 +204,10 @@ local function generate_prototypes()
     write_file(SRC_DIR .. "/header.h", table.concat(result, "\n") .. "\n")
 end
 
--- compiles <source> with LLVM into bin/<name>; extra_flags go to the C compiler
-local function build_binary(source, name, extra_flags)
-    local llvm_config = pick_llvm_config()
+-- compiles <source> with LLVM into bin/<name>; extra_flags go to the C compiler.
+-- llvm_config, when given, is the llvm-config to use instead of pick_llvm_config.
+local function build_binary(source, name, extra_flags, llvm_config)
+    llvm_config = llvm_config or pick_llvm_config()
 
     local function llvm(args)
         return trim(capture(quote(llvm_config) .. " " .. args))
@@ -218,6 +219,8 @@ local function build_binary(source, name, extra_flags)
 
     if ENABLE_SANITIZER then
         append(flags, { "-fsanitize=address", "-g3" })
+    else
+        append(flags, { "-O2" })
     end
 
     flags[#flags + 1] = "-Werror"
@@ -225,6 +228,15 @@ local function build_binary(source, name, extra_flags)
 
     local cflags = words(llvm("--cflags"))
     local libs, shim = link_flags(llvm)
+
+    -- clangd reads this; gitignored, paths are for this machine
+    local cmds = {}
+    for _, file in ipairs({ "main.c", "assert.c" }) do
+        cmds[#cmds + 1] = string.format(
+            '  {\n    "directory": %q,\n    "command": %q,\n    "file": %q\n  }',
+            SRC_DIR, "clang " .. table.concat(cflags, " ") .. " -c " .. file, file)
+    end
+    write_file(REPO .. "/compile_commands.json", "[\n" .. table.concat(cmds, ",\n") .. "\n]\n")
 
     generate_prototypes()
 
@@ -263,13 +275,95 @@ local function build(flags)
 end
 
 -- rebuild only when a source is newer than bin/ura
-local function build_if_changed()
-    if succeeds("test -x " .. quote(BIN)) then
-        local newer = capture("find " .. quote(SRC_DIR) .. " -maxdepth 2 \\( -name '*.c' -o -name '*.h' " ..
-            "\\) ! -name header.h -newer " .. quote(BIN) .. " -print -quit")
-        if newer == "" then return end
+local function c_compiler_stale()
+    if not succeeds("test -x " .. quote(BIN)) then
+        return true
     end
+    local newer = capture("find " .. quote(SRC_DIR) .. " -maxdepth 2 \\( -name '*.c' -o -name '*.h' " ..
+        "\\) ! -name header.h -newer " .. quote(BIN) .. " -print -quit")
+    return trim(newer) ~= ""
+end
+
+local function build_if_changed()
+    if not c_compiler_stale() then return end
     build({})
+end
+
+-- LLVM 12 llvm-config; recorded tests and the rewrite compiler need it
+local function llvm12_config()
+    return llvm_find("12") or die("build: rewrite compiler needs LLVM 12, run set-llvm 12")
+end
+
+-- folder URA_LIBC can use so has("LLVM-12") finds a library. Static LLVM 12
+-- has no libLLVM-12.so, so write a linker script with that name.
+local function llvm12_libc(llvm_config)
+    local function llvm(args)
+        return trim(capture(quote(llvm_config) .. " " .. args))
+    end
+
+    local libdir = llvm("--libdir")
+    if llvm("--shared-mode") ~= "static" then
+        return libdir
+    end
+
+    local dir = BIN_DIR .. "/llvm-12"
+    os.execute("mkdir -p " .. quote(dir))
+    local lines_out = { "GROUP (" }
+    for _, file in ipairs(words(llvm("--libfiles core native bitwriter passes ipo"))) do
+        lines_out[#lines_out + 1] = "  " .. file
+    end
+    lines_out[#lines_out + 1] = "  -lstdc++"
+    for _, lib in ipairs(words(llvm("--system-libs --link-static"))) do
+        lines_out[#lines_out + 1] = "  " .. lib
+    end
+    lines_out[#lines_out + 1] = ")"
+    write_file(dir .. "/libLLVM-12.so", table.concat(lines_out, "\n") .. "\n")
+    return dir
+end
+
+-- C compiler builds src/ura/main.ura into bin/ura-rewrite
+local function build_rewrite()
+    local llvm_config = llvm12_config()
+    if c_compiler_stale() then
+        build_binary("main.c assert.c", "ura", {}, llvm_config)
+        os.execute(
+            'mkdir -p "$HOME/.local/bin" && ln -sf ' ..
+            quote(BIN) .. ' "$HOME/.local/bin/ura"'
+        )
+    end
+    if not succeeds("test -x " .. quote(BIN)) then
+        die("build: bin/ura not found - run 'build' first")
+    end
+
+    local rewrite_dir = REPO .. "/src/ura"
+    if succeeds("test -x " .. quote(REWRITE)) then
+        local newer = capture("find " .. quote(rewrite_dir) .. " -name '*.ura' -newer " ..
+            quote(REWRITE) .. " -print -quit")
+        if trim(newer) == "" then
+            green("build: bin/ura-rewrite ready")
+            return
+        end
+    end
+
+    print("building rewrite compiler from src/ura")
+    print("using LLVM 12 (" .. llvm_config .. "); recorded tests need set-llvm 12")
+    if not base.run("cd " .. quote(rewrite_dir) .. " && " .. quote(BIN) .. " install") then
+        die("build: rewrite ura install failed")
+    end
+
+    os.execute("mkdir -p " .. quote(BIN_DIR))
+    local libc = llvm12_libc(llvm_config)
+    local ura = quote(BIN)
+    if base.have_timeout then
+        ura = "timeout 60 " .. ura
+    end
+    local env = "LLVM_VERSION=12 URA_LIBC=" .. quote(libc)
+    local compile = "cd " .. quote(rewrite_dir) .. " && " .. env .. " " .. ura ..
+        " main.ura -o " .. quote(REWRITE)
+    if not base.run(compile) then
+        die("build: rewrite compiler failed")
+    end
+    green("build: bin/ura-rewrite ready")
 end
 
 -- ---------------------------------------------------------------------------
@@ -294,9 +388,23 @@ local function set_llvm(args)
     green("set-llvm: build uses LLVM " .. trim((capture(quote(config) .. " --version"))) .. " (" .. config .. ")")
 end
 
+-- make dev clones uranest/vscode into projects/apps/ura-extension.
+-- quill, vscode, and _extension are older local folder names, kept as fallbacks.
+local function extension_dir()
+    local cloned = REPO .. "/projects/apps/ura-extension"
+    local quill = REPO .. "/projects/apps/quill"
+    local older = REPO .. "/projects/apps/vscode"
+    local legacy = REPO .. "/_extension"
+    if read_file(cloned .. "/Makefile") then return cloned end
+    if read_file(quill .. "/Makefile") then return quill end
+    if read_file(older .. "/Makefile") then return older end
+    if read_file(legacy .. "/Makefile") then return legacy end
+    die("extension: no ura-extension tree, run make dev")
+end
+
 local function extension()
-    if base.run("make -C " .. quote(REPO .. "/_extension") .. " install") then
-        green("extension: installed, reload VS Code to use it")
+    if base.run("make -C " .. quote(extension_dir()) .. " install") then
+        green("extension: installed, reload VS Code or Cursor to use it")
     else
         die("extension: failed")
     end
@@ -305,6 +413,7 @@ end
 return {
     build = build,
     build_if_changed = build_if_changed,
+    build_rewrite = build_rewrite,
     set_llvm = set_llvm,
     extension = extension,
 }

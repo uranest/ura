@@ -62,6 +62,8 @@
 - 130 — struct: from a struct that doesn't exist
 - 131 — ref: a reference function must return a reference, not a bare value
 - 132 — struct: an unknown type as a parameter
+- 133 — lexer: a trailing underscore in a number
+- 134 — lexer: a double underscore in a number
 
 ---
 
@@ -912,7 +914,7 @@ use "@/core"
 
 fn putchar(c char) i32:
     buf char[] = [c, '\0']
-    io::write(1, buf, 1)
+    cstd::write(1, buf, 1)
     return 0
 
 fn main() i32:
@@ -1013,6 +1015,30 @@ use "@/core"
 fn process(p Widget):
     return
 fn main() i32:
+    return 0
+```
+
+---
+
+## 133 — lexer: a trailing underscore in a number
+
+```ura
+// error: underscore in a number must sit between digits
+
+fn main() i32:
+    n i32 = 100_
+    return 0
+```
+
+---
+
+## 134 — lexer: a double underscore in a number
+
+```ura
+// error: underscore in a number must sit between digits
+
+fn main() i32:
+    n i32 = 100__000
     return 0
 ```
 

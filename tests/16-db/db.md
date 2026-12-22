@@ -24,10 +24,10 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    q Query = {
+    q Db::Query = {
         cmd: "select",
         table: "slots",
-        cols: "id, label",
+        cols: ["id", "label"],
         where: "taken = 0",
         order: "id"
     }
@@ -49,13 +49,13 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    a Query = {cmd: "insert", table: "t", cols: "a, b", values: "(1, 2)"}
+    a Db::Query = {cmd: "insert", table: "t", cols: ["a", "b"], values: $"(1, 2)"}
     io::out($"{a.sql()}\n")
-    b Query = {cmd: "update", table: "t", set: "b = 9", where: "a = 1"}
+    b Db::Query = {cmd: "update", table: "t", set: "b = 9", where: "a = 1"}
     io::out($"{b.sql()}\n")
-    c Query = {cmd: "delete", table: "t", where: "a = 1"}
+    c Db::Query = {cmd: "delete", table: "t", where: "a = 1"}
     io::out($"{c.sql()}\n")
-    d Query = {cmd: "create", table: "t", body: "a integer, b integer"}
+    d Db::Query = {cmd: "create", table: "t", body: "a integer, b integer"}
     io::out($"{d.sql()}\n")
     return 0
 ```
@@ -71,7 +71,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    q Query = {cmd: "select", table: "slots"}
+    q Db::Query = {cmd: "select", table: "slots"}
     io::out($"{q.sql()}\n")
     return 0
 ```
@@ -87,7 +87,7 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    q Query = {cmd: "upsert", table: "t"}
+    q Db::Query = {cmd: "upsert", table: "t"}
     io::out($"{q.sql().size}\n")
     return 0
 ```
@@ -106,26 +106,23 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::create(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-005.db"):
         case fail(_):
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "id integer primary key, n integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
-    match db.execute({cmd: "insert", table: "t", cols: "n", values: "(10), (20)"}):
+    match db.execute({cmd: "insert", table: "t", cols: ["n"], values: $"(10), (20)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
-    match db.execute({cmd: "select", table: "t", cols: "n", order: "n"}):
+    match db.execute({cmd: "select", table: "t", cols: ["n"], order: "n"}):
         case fail(_):
             return 7
         case pending():
@@ -150,32 +147,28 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::create(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-006.db"):
         case fail(_):
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "id integer primary key, n integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
-    match db.execute({cmd: "insert", table: "t", cols: "id, n", values: "(1, 5)"}):
+    match db.execute({cmd: "insert", table: "t", cols: ["id", "n"], values: $"(1, 5)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
     match db.execute({cmd: "update", table: "t", set: "n = 99", where: "id = 1"}):
         case fail(_):
             return 7
         case pending():
             return 8
-        case ok(_):
-    match db.execute({cmd: "select", table: "t", cols: "n", where: "id = 1"}):
+    match db.execute({cmd: "select", table: "t", cols: ["n"], where: "id = 1"}):
         case fail(_):
             return 9
         case pending():
@@ -198,32 +191,28 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::create(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-007.db"):
         case fail(_):
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "id integer primary key"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
-    match db.execute({cmd: "insert", table: "t", cols: "id", values: "(1), (2)"}):
+    match db.execute({cmd: "insert", table: "t", cols: ["id"], values: $"(1), (2)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
     match db.execute({cmd: "delete", table: "t", where: "id > 0"}):
         case fail(_):
             return 7
         case pending():
             return 8
-        case ok(_):
-    match db.execute({cmd: "select", table: "t", cols: "id"}):
+    match db.execute({cmd: "select", table: "t", cols: ["id"]}):
         case fail(_):
             return 9
         case pending():
@@ -246,30 +235,25 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::create(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-008.db"):
         case fail(_):
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "n integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
-    i i32 = 50
-    while i > 0:
-        q Query = {cmd: "insert", table: "t", cols: "n", values: $"({i})"}
+    for i in Range::new(50, 0):
+        q Db::Query = {cmd: "insert", table: "t", cols: ["n"], values: $"({i})"}
         match db.execute(q):
             case fail(_):
                 return 5
             case pending():
                 return 6
-            case ok(_):
-        i -= 1
-    match db.execute({cmd: "select", table: "t", cols: "n", order: "n"}):
+    match db.execute({cmd: "select", table: "t", cols: ["n"], order: "n"}):
         case fail(_):
             return 7
         case pending():
@@ -277,12 +261,10 @@ fn main() i32:
         case ok(rows):
             if rows.size() != 50:
                 return 9
-            i = 0
-            while i < 50:
+            for i in Range::new(0, 50):
                 want String = $"{i + 1}"
                 if rows[i][0] != want:
                     return 10
-                i += 1
     db.shutdown()
     io::out("ok\n")
     return 0
@@ -300,26 +282,23 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::create(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-009.db"):
         case fail(_):
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "slots", body: "id integer, taken integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
-    match db.execute({cmd: "insert", table: "slots", cols: "id, taken", values: "(1, 0), (2, 1), (3, 0), (4, 1)"}):
+    match db.execute({cmd: "insert", table: "slots", cols: ["id", "taken"], values: $"(1, 0), (2, 1), (3, 0), (4, 1)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
-    match db.execute({cmd: "select", table: "slots", cols: "id", where: "taken = 0", order: "id"}):
+    match db.execute({cmd: "select", table: "slots", cols: ["id"], where: "taken = 0", order: "id"}):
         case fail(_):
             return 7
         case pending():
@@ -328,9 +307,9 @@ fn main() i32:
             io::out($"{rows.size()}\n")
             if rows.size() != 2:
                 return 9
-            if rows[0][0] != String::create("1"):
+            if rows[0][0] != String::new("1"):
                 return 10
-            if rows[1][0] != String::create("3"):
+            if rows[1][0] != String::new("3"):
                 return 11
     db.shutdown()
     return 0
@@ -348,35 +327,31 @@ use "@/core"
 use "@/db"
 
 fn main() i32:
-    db Db = Db::create(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect("agg-010.db"):
         case fail(_):
             return 1
         case pending():
             return 2
-        case ok(_):
     match db.execute({cmd: "create", table: "t", body: "n integer"}):
         case fail(_):
             return 3
         case pending():
             return 4
-        case ok(_):
-    match db.execute({cmd: "insert", table: "t", cols: "n", values: "(42)"}):
+    match db.execute({cmd: "insert", table: "t", cols: ["n"], values: $"(42)"}):
         case fail(_):
             return 5
         case pending():
             return 6
-        case ok(_):
     db.shutdown()
 
-    db2 Db = Db::create(Driver::SQLITE)
+    db2 Db = Db::new(Db::Driver::SQLITE)
     match db2.connect("agg-010.db"):
         case fail(_):
             return 7
         case pending():
             return 8
-        case ok(_):
-    match db2.execute({cmd: "select", table: "t", cols: "n"}):
+    match db2.execute({cmd: "select", table: "t", cols: ["n"]}):
         case fail(_):
             return 9
         case pending():

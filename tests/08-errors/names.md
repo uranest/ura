@@ -26,7 +26,7 @@
 - 063 — struct: struct assignment copies by value
 - 064 — struct: a struct as a by-value parameter
 - 065 — struct: a 'ref' struct parameter mutates the caller's struct
-- 066 — struct: returning a struct: the create() constructor convention
+- 066 — struct: returning a struct: the new() constructor convention
 - 084 — name error: a struct declared twice
 - 085 — method: wrong argument count to a method
 - 086 — struct: a field declared twice
@@ -53,8 +53,8 @@
 - 135 — struct: a program struct can't reuse a core name
 - 136 — name: a spec can't reuse a core struct name
 - 137 — name: an enum can't reuse a core struct name
-- 138 — ura: ura::argc is private outside core/os
-- 139 — @run: needs a Pool
+- 138 — ura: ura::argc is public
+- 139 — @run: needs a worker pool
 - 140 — @end: orphan @end is rejected
 
 ---
@@ -221,7 +221,7 @@ use "@/core"
 struct Room:
     floor i32
 
-    pub fn create(f i32) Room:
+    pub fn new(f i32) Room:
         r Room
         r.floor = f
         return r
@@ -232,7 +232,7 @@ fn make(f i32) Room:
     return r
 
 fn main() i32:
-    io::out($"static {Room::create(7).floor}\n")
+    io::out($"static {Room::new(7).floor}\n")
     io::out($"plain  {make(3).floor}\n")
     return 0
 ```
@@ -615,7 +615,7 @@ fn main() i32:
 
 ---
 
-## 066 — struct: returning a struct: the create() constructor convention
+## 066 — struct: returning a struct: the new() constructor convention
 
 ```ura
 // stdout: made 4
@@ -626,7 +626,7 @@ struct Room:
     name  char[]
     floor i32
 
-fn create(f i32) Room:
+fn new(f i32) Room:
     r Room
     r.name  = "made"
     r.floor = f
@@ -636,7 +636,7 @@ fn describe(r Room) char[]:
     return r.name
 
 fn main() i32:
-    a Room = create(4)
+    a Room = new(4)
     io::out($"{describe(a)} {a.floor}\n")
     return 0
 ```
@@ -1009,7 +1009,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    s1 String = String::create("hello")
+    s1 String = String::new("hello")
     if s1 != null:
         io::out("never\n")
     return 0
@@ -1075,22 +1075,24 @@ fn main() i32:
 
 ---
 
-## 138 — ura: ura::argc is private outside core/os
+## 138 — ura: ura::argc is public
 
 ```ura
-// error: 'ura::argc' is private
+// stdout: 1
+// expect: 0
 use "@/core"
+
 fn main() i32:
-    x i32 = ura::argc
+    io::out($"{ura::argc}\n")
     return 0
 ```
 
 ---
 
-## 139 — @run: needs a Pool
+## 139 — @run: needs a worker pool
 
 ```ura
-// error: @run takes a Pool
+// error: @run takes a worker pool
 use "@/core"
 fn main() i32:
     @run 1:

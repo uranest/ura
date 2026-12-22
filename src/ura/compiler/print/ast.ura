@@ -1,0 +1,81 @@
+fn fnodeText(got Maybe<&Node>, indent String, branch String, parentLine i32) String:
+    at &Node = match got:
+               case none():     return ""
+               case some(item): item
+    token &Token = at.token
+    hasParent bool = parentLine != -1
+    hasLine bool = hasParent and token.line != parentLine
+    shown i32 = 0
+    if hasLine:
+        shown = token.line
+    out String = fnumText(self.lineWidth, shown, self.colors)
+    if indent.size > 0:
+        out.join(indent.chars())
+    if branch.size > 0:
+        out.join(branch.chars())
+    piece String = ftokenText(token, 0)
+    if piece.size > 0:
+        out.join(piece.chars())
+    hasType bool = match at.value_type:
+                   case some(_): True
+                   case none():  False
+    if hasType:
+        out.push(' ')
+        typed String = ftypeText(at.value_type)
+        if typed.size > 0:
+            out.join(typed.chars())
+    out.push('\n')
+    kids Array<&Node>
+    isFn bool = includes(token.type, Type::FN_DEC, Type::PROTO, Type::CASE)
+    hasLeft bool = match at.left():
+                   case some(_): True
+                   case none():  False
+    if hasLeft:
+        leftAt &Node = at
+        match at.left():
+            case some(item): leftAt = &item
+            case none():
+        kids.push(leftAt)
+    if isFn:
+        for i in Range::new(0, at.params.size):
+            kids.push(at.params[i])
+    for i in Range::new(0, at.children.size):
+        kids.push(at.children[i])
+    isLink bool = includes(token.type, Type::ID, Type::FN_CALL, Type::COPY, Type::BRK, Type::CNT)
+    isLink = isLink or includes(token.type, Type::CLEAN, Type::FOR)
+    takeRight bool = match at.right():
+                     case some(_): True
+                     case none():  False
+    if takeRight:
+        takeRight = not isFn
+    if takeRight:
+        takeRight = not isLink
+    if takeRight:
+        takeRight = not token.isType()
+    if takeRight:
+        rightAt &Node = at
+        match at.right():
+            case some(item): rightAt = &item
+            case none():
+        kids.push(rightAt)
+    kidsIndent String = indent
+    if branch == "├── ":
+        kidsIndent = $"{indent}│   "
+    if branch == "└── ":
+        kidsIndent = $"{indent}    "
+    for i in Range::new(0, kids.size):
+        kidBranch String = "├── "
+        if i == kids.size - 1:
+            kidBranch = "└── "
+        kid String = self.fnodeText(Maybe<&Node>::some(kids[i]), kidsIndent, kidBranch, token.line)
+        if kid.size > 0:
+            out.join(kid.chars())
+    return out
+
+fn fnodeText(at &Node, indent String, branch String, parentLine i32) String:
+    return self.fnodeText(Maybe<&Node>::some(at), indent, branch, parentLine)
+
+fn astText() String:
+    out String = self.fnodeText(self.tree, "", "", -1)
+    out.push('\n')
+    return out

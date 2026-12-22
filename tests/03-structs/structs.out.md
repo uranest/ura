@@ -1446,7 +1446,7 @@ aborting due to 1 error
 error: unknown module or type 'Nope'
 at test.ura:5:16
   |
-5 |     io::out($"{Nope::create()}\n")
+5 |     io::out($"{Nope::new()}\n")
   |                ^^^^
 help: declare it first, like: mod Nope:
 aborting due to 1 error
@@ -1515,21 +1515,15 @@ a >> 1: 6
 0
 ```
 
-## 120 — struct: pub inside struct must be followed by fn
+## 120 — struct: a pub variable is static and shared by every value
 
 ```stdout
+6
 ```
 ```stderr
-error: expected 'fn' after 'pub'
-at test.ura:7:5
-  |
-7 |     pub n i32
-  |     ^^^
-help: write it like: pub fn name():
-aborting due to 1 error
 ```
 ```status
-1
+0
 ```
 
 ## 121 — struct: instance method called via :: instead of .
@@ -1702,5 +1696,65 @@ worth 7
 ```
 ```status
 0
+```
+
+## 135 — unnamed struct: a fn returns {name String, age i32} and {name, age} unpacks it
+
+```stdout
+abc 123
+```
+```stderr
+```
+```status
+0
+```
+
+## 136 — unnamed struct: unpack writes names that already exist
+
+```stdout
+abc 123
+```
+```stderr
+```
+```status
+0
+```
+
+## 137 — unnamed struct: a local and a parameter use {x i32, y i32}
+
+```stdout
+3 4 7
+```
+```stderr
+```
+```status
+0
+```
+
+## 138 — struct: unpack a named struct with {name, age}
+
+```stdout
+xyz 9
+```
+```stderr
+```
+```status
+0
+```
+
+## 139 — unnamed struct error: unpack asks for a field the type does not have
+
+```stdout
+```
+```stderr
+error: '{name String, age i32}' has no attribute 'nope'
+at test.ura:5:8
+  |
+5 | {name, nope} = foo()
+  |        ^^^^
+aborting due to 1 error
+```
+```status
+1
 ```
 

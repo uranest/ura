@@ -1,0 +1,184 @@
+use "./type"
+use "./decl"
+use "./clean"
+use "./stamp"
+use "./node"
+use "./opt"
+
+fn ucgNew(kind Type) &Ucg:
+    item &Ucg = heapUcg()
+    item.type = kind
+    self.insts.push(item)
+    return item
+
+fn ucgHasWord(kind Type) bool:
+    match kind:
+        case Type::ADD: return True
+        case Type::SUB: return True
+        case Type::MUL: return True
+        case Type::DIV: return True
+        case Type::MOD: return True
+        case Type::EQ: return True
+        case Type::NQ: return True
+        case Type::GT: return True
+        case Type::LT: return True
+        case Type::GE: return True
+        case Type::LE: return True
+        case Type::AND: return True
+        case Type::BAND: return True
+        case Type::OR: return True
+        case Type::BOR: return True
+        case Type::BXOR: return True
+        case Type::LSHIFT: return True
+        case Type::RSHIFT: return True
+        case Type::NOT: return True
+        case Type::BNOT: return True
+        case Type::NEG: return True
+        case Type::DREF: return True
+        case Type::DOT: return True
+        case Type::ACCESS: return True
+        case Type::ADDR: return True
+        case Type::SIZEOF: return True
+        case Type::ANY: return True
+    return False
+
+fn ucgInst(kind Type, name String, lhs Maybe<&Ucg>, rhs Maybe<&Ucg>) &Ucg:
+    at &Ucg = self.ucgNew(kind)
+    at.name = name
+    at.left(lhs)
+    at.right(rhs)
+    at.to_call(lhs)
+    at.to_dref(lhs)
+    at.data_type(lhs)
+    at.to_type(rhs)
+    at.ret(lhs)
+    isCall bool = kind == Type::FN_CALL
+    if isCall:
+        hasLhs bool = match lhs:
+                      case some(_): True
+                      case none():  False
+        if hasLhs:
+            lhsAt &Ucg = at
+            match lhs:
+                case some(got): lhsAt = &got
+                case none():
+            ret Maybe<&Ucg> = lhsAt.ret()
+            hasRet bool = match ret:
+                          case some(_): True
+                          case none():  False
+            if hasRet:
+                retAt &Ucg = at
+                match ret:
+                    case some(got): retAt = &got
+                    case none():
+                isCall = retAt.type != Type::VOID
+            else:
+                isCall = False
+    hasWord bool = self.ucgHasWord(kind)
+    isOther bool = includes(kind, Type::ARRAY_VALUE, Type::FORMAT, Type::CAST, Type::ANY)
+    if isCall or hasWord or isOther:
+        at.inst_index = self.ucgCount
+        self.ucgCount += 1
+    self.code.push(at)
+    return at
+
+fn ucgInst(kind Type, name String, lhs &Ucg, rhs Maybe<&Ucg>) &Ucg:
+    return self.ucgInst(kind, name, Maybe<&Ucg>::some(lhs), rhs)
+
+fn ucgInst(kind Type, name String, lhs Maybe<&Ucg>, rhs &Ucg) &Ucg:
+    return self.ucgInst(kind, name, lhs, Maybe<&Ucg>::some(rhs))
+
+fn ucgInst(kind Type, name String, lhs &Ucg, rhs &Ucg) &Ucg:
+    return self.ucgInst(kind, name, Maybe<&Ucg>::some(lhs), Maybe<&Ucg>::some(rhs))
+
+fn baseOp(kind Type) Type:
+    match kind:
+        case Type::ADD_ASSIGN: return Type::ADD
+        case Type::SUB_ASSIGN: return Type::SUB
+        case Type::MUL_ASSIGN: return Type::MUL
+        case Type::DIV_ASSIGN: return Type::DIV
+        case Type::MOD_ASSIGN: return Type::MOD
+        case Type::BAND_ASSIGN: return Type::BAND
+        case Type::BOR_ASSIGN: return Type::BOR
+        case Type::BXOR_ASSIGN: return Type::BXOR
+        case Type::LSHIFT_ASSIGN: return Type::LSHIFT
+        case Type::RSHIFT_ASSIGN: return Type::RSHIFT
+    return Type::NONE
+
+fn ucgOp(kind Type, left Maybe<&Ucg>, right Maybe<&Ucg>, isUint bool) &Ucg:
+    base Type = self.baseOp(kind)
+    value Maybe<&Ucg> = right
+    op Type = kind
+    dest Maybe<&Ucg> = left
+    if base != Type::NONE:
+        loaded &Ucg = self.ucgInst(Type::DREF, "", left, Maybe<&Ucg>::none())
+        value = Maybe<&Ucg>::some(self.ucgOp(base, Maybe<&Ucg>::some(loaded), right, isUint))
+        op = Type::ASSIGN
+    at &Ucg = self.ucgInst(op, "", dest, value)
+    at.flags = Flag::UCG_UINT.put(at.flags, isUint)
+    return at
+
+fn ucgOp(kind Type, left &Ucg, right &Ucg, isUint bool) &Ucg:
+    return self.ucgOp(kind, Maybe<&Ucg>::some(left), Maybe<&Ucg>::some(right), isUint)
+
+fn ucgOp(kind Type, left &Ucg, right Maybe<&Ucg>, isUint bool) &Ucg:
+    return self.ucgOp(kind, Maybe<&Ucg>::some(left), right, isUint)
+
+fn ucgOp(kind Type, left Maybe<&Ucg>, right &Ucg, isUint bool) &Ucg:
+    return self.ucgOp(kind, left, Maybe<&Ucg>::some(right), isUint)
+
+fn codegenTree():
+    self.insts.clear()
+    self.code.clear()
+    self.pending.clear()
+    self.ucgCount = 0
+    self.fn_depth = 0
+    self.scopeStack.clear()
+    if self.wantsArgs:
+        i32t &Ucg = self.ucgNew(Type::INT)
+        i32t.bits = 32
+        argc &Ucg = self.ucgNew(Type::GLOBAL)
+        argc.name = "ura.argc"
+        argc.data_type(i32t)
+        self.argc_gb = Maybe<&Ucg>::some(argc)
+        self.code.push(argc)
+        i8t &Ucg = self.ucgNew(Type::INT)
+        i8t.bits = 8
+        one &Ucg = self.ucgNew(Type::ARRAY)
+        one.item_type(i8t)
+        list &Ucg = self.ucgNew(Type::ARRAY)
+        list.item_type(one)
+        argv &Ucg = self.ucgNew(Type::GLOBAL)
+        argv.name = "ura.argv"
+        argv.data_type(list)
+        self.argv_gb = Maybe<&Ucg>::some(argv)
+        self.code.push(argv)
+    hasAlloc bool = match self.alloc_type:
+                    case some(_): True
+                    case none():  False
+    if hasAlloc:
+        ref &Ucg = self.ucgNew(Type::REF)
+        ref.to_ref(self.codegenTypeOf(self.alloc_type))
+        alloc &Ucg = self.ucgNew(Type::GLOBAL)
+        alloc.name = "alloc.current"
+        alloc.data_type(ref)
+        alloc.flags = Flag::UCG_TLS.put(alloc.flags, True)
+        self.alloc_gb = Maybe<&Ucg>::some(alloc)
+        self.code.push(alloc)
+    hasThread bool = match self.thread_type:
+                     case some(_): True
+                     case none():  False
+    if hasThread:
+        ref &Ucg = self.ucgNew(Type::REF)
+        ref.to_ref(self.codegenTypeOf(self.thread_type))
+        thread &Ucg = self.ucgNew(Type::GLOBAL)
+        thread.name = "pool.current"
+        thread.data_type(ref)
+        thread.flags = Flag::UCG_TLS.put(thread.flags, True)
+        self.thread_gb = Maybe<&Ucg>::some(thread)
+        self.code.push(thread)
+    self.codegenNode(self.tree)
+
+fn dumpUcg():
+    text String = self.ucgText()
+    self.pcode(text)

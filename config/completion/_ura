@@ -11,22 +11,37 @@ cmds=(
   'list:show ura.lock'
   'run:compile and run'
   '-help:show help'
+  '--help:show help'
   '-version:show versions'
+  '--version:show versions'
 )
 
 flags=(
   '-tokens:print tokens'
+  '--tokens:print tokens'
   '-ast:print analyzed tree'
+  '--ast:print analyzed tree'
   '-oast:save ast'
+  '--oast:save ast'
   '-ucg:print ucg'
+  '--ucg:print ucg'
   '-oucg:save ucg'
+  '--oucg:save ucg'
   '-ll:print LLVM IR'
+  '--ll:print LLVM IR'
   '-oll:save ll'
+  '--oll:save ll'
   '-san:Address + Undefined sanitizers'
+  '--san:Address + Undefined sanitizers'
   '-O:optimize (-O2)'
+  '--O:optimize (--O2)'
   '-O0' '-O1' '-O2' '-O3' '-Os' '-Oz'
+  '--O0' '--O1' '--O2' '--O3' '--Os' '--Oz'
   '-live:watch and recompile'
-  '-help' '-version' '-h' '-v'
+  '--live:watch and recompile'
+  '-o:executable name'
+  '--o:executable name'
+  '-help' '--help' '-version' '--version' '-h' '--h' '-v' '--v'
 )
 
 _arguments -C \
@@ -48,7 +63,10 @@ case $state in
           _describe -t packages 'package' names
         fi
         ;;
-      init|list|-help|-version|-h|-v)
+      init)
+        _arguments '--dep[new library]' '--agent[prepare for an AI agent]' '-dep[new library]' '-agent[prepare for an AI agent]' '*:name:_files -/'
+        ;;
+      list|-help|--help|-version|--version|-h|--h|-v|--v)
         ;;
       *)
         _describe -t flags 'flag' flags

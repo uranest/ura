@@ -1,0 +1,10 @@
+use "@/core"
+use "../token"
+
+struct Keyword:
+    value String
+    token Token
+
+operator =(left &Keyword, right &Keyword):
+    left.value = right.value
+    left.token = right.token
