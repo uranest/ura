@@ -1,5 +1,6 @@
 # Install or remove Ura on Windows.
 # Default: download the release binary, put it on the user PATH, install editor support.
+#   irm https://uranest.github.io/website/install.ps1 | iex
 # Source: powershell -File install.ps1 -Source
 # LLVM:   powershell -File install.ps1 -Source -Llvm 18
 # Remove: powershell -File install.ps1 -Uninstall
@@ -12,8 +13,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Repo = "https://github.com/uranest/ura.git"
+$Site = if ($env:URA_SITE) { $env:URA_SITE } else { "https://uranest.github.io/website" }
 $Prefix = if ($env:URA_PREFIX) { $env:URA_PREFIX } else { Join-Path $HOME ".local" }
 $Src = if ($env:URA_SRC) { $env:URA_SRC } else { Join-Path $HOME ".ura\src" }
+$EditorsHome = if ($env:URA_EDITORS) { $env:URA_EDITORS } else { Join-Path $HOME ".ura\editors" }
 $BinDir = Join-Path $Prefix "bin"
 $Bin = Join-Path $BinDir "ura.exe"
 $Asset = "ura-windows-x86_64.exe"
@@ -74,6 +77,7 @@ function Ensure-Src {
 function Find-Vsix {
   $roots = @(
     (Join-Path $Src "editors\vscode"),
+    (Join-Path $EditorsHome "editors\vscode"),
     (Join-Path $Src "projects\apps\ura-extension")
   )
   foreach ($root in $roots) {
@@ -81,7 +85,44 @@ function Find-Vsix {
     $hit = Get-ChildItem $root -Filter "*.vsix" -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($hit) { return $hit.FullName }
   }
+  $destDir = Join-Path $EditorsHome "editors\vscode"
+  $dest = Join-Path $destDir "ura-lang-0.0.1.vsix"
+  try {
+    New-Item -ItemType Directory -Force -Path $destDir | Out-Null
+    Invoke-WebRequest -Uri "$Site/editors/vscode/ura-lang-0.0.1.vsix" -OutFile $dest -UseBasicParsing
+    if (Test-Path $dest) { return $dest }
+  } catch {
+    return $null
+  }
   return $null
+}
+
+function Fetch-SiteFile($Rel, $DestRoot) {
+  $dest = Join-Path $DestRoot ($Rel -replace "/", "\")
+  New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
+  Invoke-WebRequest -Uri "$Site/$Rel" -OutFile $dest -UseBasicParsing
+}
+
+function Fetch-Editors {
+  Write-Host "fetching editor files from $Site"
+  foreach ($rel in @(
+    "config/editors.sh",
+    "editors/README.md",
+    "editors/lsp/ura-lsp",
+    "editors/vim/syntax/ura.vim",
+    "editors/vim/ftdetect/ura.vim",
+    "editors/vim/ftplugin/ura.vim",
+    "editors/nvim/ftdetect/ura.lua",
+    "editors/nvim/ftplugin/ura.lua",
+    "editors/emacs/ura-mode.el",
+    "editors/vscode/ura-lang-0.0.1.vsix"
+  )) {
+    Fetch-SiteFile $rel $EditorsHome
+  }
+}
+
+function Have-Editors($Root) {
+  return (Test-Path (Join-Path $Root "editors\vim\syntax\ura.vim"))
 }
 
 function Copy-Tree($From, $To) {
@@ -91,7 +132,16 @@ function Copy-Tree($From, $To) {
 
 function Install-Editors {
   if ($NoEditors) { return }
-  Ensure-Src
+  $local = Find-LocalRepo
+  if ($local -and (Have-Editors $local)) {
+    $script:Src = $local
+  } else {
+    try { Ensure-Src } catch { }
+    if (-not (Have-Editors $Src)) {
+      Fetch-Editors
+      $script:Src = $EditorsHome
+    }
+  }
   $vsix = Find-Vsix
   if ($vsix) {
     if (Test-Path $Lsp) { Remove-Item $Lsp -Recurse -Force }
@@ -215,6 +265,10 @@ if ($Uninstall) {
   if ((Test-Path $Src) -and -not $local) {
     Remove-Item $Src -Recurse -Force
     Write-Host "removed $Src"
+  }
+  if (Test-Path $EditorsHome) {
+    Remove-Item $EditorsHome -Recurse -Force
+    Write-Host "removed $EditorsHome"
   }
   exit 0
 }
