@@ -32,6 +32,7 @@ fn main() i32:
             phelp(
                 "build a program\n"
                 "  ura main.ura                  makes ./main from main.ura\n"
+                "  ./main                        run it\n"
                 "  ura main.ura math.ura         more files, one program\n"
                 "  ura tests                     folder: compile tests/_.ura\n"
                 "  flags take - or --            -san and --san are the same\n"
@@ -41,7 +42,6 @@ fn main() i32:
                 "  ura run main.ura              compile then run ./main\n"
                 "  ura run main.ura -- a b       pass a b to the program\n"
                 "  ura main.ura -live            recompile when .ura files change\n"
-                "  ./main                        run it\n"
                 "\n"
                 "look inside\n"
                 "  ura main.ura -tokens          print the tokens\n"
@@ -62,6 +62,7 @@ fn main() i32:
                 "  ura update                    newest safe version of each package\n"
                 "  ura remove json               forget it\n"
                 "  ura list                      show what you have\n"
+                "  ura upgrade                   replace this ura with the latest release\n"
                 "\n"
                 "  your code:   use \"@/json\"\n"
                 "  ura.lock:    written by ura, keep it in git\n"

@@ -133,7 +133,7 @@ typedef LLVMOpcode OpCode;
 #define FUNC        __func__
 #define TAB         4
 
-#define URA_VERSION "0.0.1"
+#define URA_VERSION "0.5.0"
 #define UCG_MAX_INT_BITS 256
 
 #ifndef DEBUG
@@ -775,6 +775,8 @@ char *ura_exe_name(void);
 char *ura_find_at(char *from, char *folder);
 char *ura_lock_root(char *from);
 char *ura_pkg_lock_version(char *pkg_dir, char *dep);
+char *ura_release_asset(void);
+char *ura_self_path(void);
 char **readdir2(char *path);
 char type_char(Token *token);
 int capture_from(Node **list, Node *fn);
@@ -915,6 +917,7 @@ void ura_paste(void);
 void ura_pkg_drop_stale(char *pkg_dir);
 void ura_unlink_project_dep(char *name);
 void ura_unlink_symlink(char *path);
+void ura_upgrade(void);
 void write_file(char *path, char *text);
 void write_lock(char *name, char *line);
 void write_tree(char *path, char *text);

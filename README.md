@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.1-2F74E8" alt="version 0.0.1">
+  <img src="https://img.shields.io/badge/version-0.5.0-2F74E8" alt="version 0.5.0">
   <img src="https://img.shields.io/badge/llvm-12-555" alt="llvm 12">
   <img src="https://img.shields.io/badge/os-linux%20%7C%20macOS%20%7C%20windows-555" alt="os">
   <img src="https://img.shields.io/badge/license-MIT-2F74E8" alt="MIT">
@@ -22,7 +22,7 @@ ura install
 ura run
 ```
 
-That is one project. `ura init` also writes `tests/_.ura`. `ura tests` sees the folder and compiles that file. `ura init --backend` writes the booking HTTP layout: `backend/app.ura`, `settings`, `shared`, and a `health` module. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
+That is one project. `ura init` also writes `tests/_.ura`. `ura tests` sees the folder and compiles that file. `ura init --backend hello` writes `hello/app.ura`, `settings`, `shared`, and `modules/health`. Compile with `ura app.ura -o app`. Flags take `-` or `--`: `ura main.ura --O2`, `ura main.ura -o hello`.
 
 An AI agent needs the current language guides. Inside the project:
 
@@ -663,6 +663,10 @@ Windows:
 ```
 irm https://uranest.github.io/website/install.ps1 | iex
 ```
+
+A later release replaces the installed compiler with `ura upgrade`.
+
+Docs and the installer live at [uranest.github.io/website](https://uranest.github.io/website). The compiler repo is [uranest/ura](https://github.com/uranest/ura).
 
 Linux, macOS, or Windows. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
 

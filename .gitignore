@@ -23,11 +23,8 @@ _extension/out/
 !editors/vscode/*.vsix
 # Claude Code leftovers, including the empty folder the Linux sandbox recreates
 .claude/
-# full chat dumps live outside the repo
-.cursor/*
-!.cursor/rules/
-!.cursor/rules/**
-!.cursor/HANDOFF.md
+# Cursor rules, handoff notes, and chat dumps
+.cursor/
 AGENTS.md
 TODO.md
 LLVM_RAPPORT.md
