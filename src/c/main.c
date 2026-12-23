@@ -943,8 +943,8 @@ char *newest_tag(char *dir, char *version) {
 //     folder already there     leave it
 //     pin                      write this project's ura.lock
 //     nested deps              cache only
-//     commit                   the one ura.lock pinned: a fresh clone checks it
-//                              out, so the build matches the lock, not the tag
+//     commit                   the one this project's ura.lock pinned: a fresh
+//                              clone checks it out, so the build matches the lock
 //     shallow                  clone and check out only: no nested deps, no links
 static bool install_shallow = false;
 
@@ -1772,7 +1772,8 @@ void ura_install_deps(char *dir) {
         if (is_dep) {
             char *words[4];
             lock_words(fmt("%.*s", size - 4, at + 4), words);
-            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, words[3], false);
+            //     a package's own pins are records, often old: take its tag, or main
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, NULL, false);
         }
         at += size;
         if (at[0])
