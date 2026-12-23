@@ -557,3 +557,20 @@ aborting due to 1 error
 1
 ```
 
+## 117 — from: 'from' as a parameter name is an error, not a crash
+
+```stdout
+```
+```stderr
+error: 'from' is a keyword, not a name
+at test.ura:2:10
+  |
+2 | fn slide(from i32) i32:
+  |          ^^^^
+help: rename it, like: start   'from' only goes in: struct Dog from Animal:
+aborting due to 1 error
+```
+```status
+1
+```
+

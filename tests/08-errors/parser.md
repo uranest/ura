@@ -41,6 +41,7 @@
 - 114 — ref: a ref declaration cannot be bound to a plain value
 - 115 — ref: a non-nullable value cannot be compared to null
 - 116 — format: storing $"..." in i8[] is rejected
+- 117 — from: 'from' as a parameter name is an error, not a crash
 
 ---
 
@@ -707,6 +708,19 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     s i8[] = $"hi {1}"
+    return 0
+```
+
+---
+
+## 117 — from: 'from' as a parameter name is an error, not a crash
+
+```ura
+// error: 'from' is a keyword, not a name
+fn slide(from i32) i32:
+    return 0
+
+fn main() i32:
     return 0
 ```
 

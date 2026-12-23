@@ -686,7 +686,7 @@ aborting due to 3 errors
 ```stdout
 ```
 ```stderr
-error: struct 'String' is already declared, on line 1
+error: struct 'String' is already declared, on line 1 of @/core/container/string/_.ura
 at test.ura:3:1
   |
 3 | struct String:

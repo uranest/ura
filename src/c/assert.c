@@ -329,6 +329,13 @@ void assert_unique(Node *node) {
         bool cond0 = is_clash && is_fn;
         if (cond0)
             is_clash = same_params(other, node);
+        //     struct A: pub mode     struct File: pub mode     A.mode, File.mode
+        //     a plain mode next to File.mode                   two names too
+        char *mine = (token->flags & TOKEN_PUB) ? token->parent : NULL;
+        char *theirs = (other->token->flags & TOKEN_PUB) ? other->token->parent : NULL;
+        bool one_owner = (mine == NULL && theirs == NULL) || (mine && theirs && strcmp2(mine, theirs));
+        if (is_var && !one_owner)
+            continue;
         if (!is_clash)
             continue;
 
@@ -351,7 +358,21 @@ void assert_unique(Node *node) {
         bool cond4 = is_var && value;
         if (cond4)
             fix = fmt("use %s %s", token->name, value);
-        assert_error(token, fmt(msg, token->name, other->token->line), fix);
+        char *text = fmt(msg, token->name, other->token->line);
+        //     the other one is in a package     say which file
+        bool elsewhere = other->token->file && token->file && other->token->file != token->file;
+        //     ~/.ura/deps/core@0.0.1/container/string/_.ura  ->  @/core/container/string/_.ura
+        char *where = elsewhere ? other->token->file->path : NULL;
+        char *deps = where ? strstr(where, "/.ura/deps/") : NULL;
+        if (deps) {
+            char *pkg = deps + strlen("/.ura/deps/");
+            char *rest = strchr(pkg, '/');
+            if (rest)
+                where = fmt("@/%.*s%s", (int)strcspn(pkg, "@/"), pkg, rest);
+        }
+        if (where && strstr(msg, "on line"))
+            text = fmt("%s of %s", text, where);
+        assert_error(token, text, fix);
         return;
     }
 }

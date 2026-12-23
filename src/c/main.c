@@ -943,7 +943,12 @@ char *newest_tag(char *dir, char *version) {
 //     folder already there     leave it
 //     pin                      write this project's ura.lock
 //     nested deps              cache only
-void ura_install_ex(char *name, char *url, char *version, bool pin) {
+//     commit                   the one ura.lock pinned: a fresh clone checks it
+//                              out, so the build matches the lock, not the tag
+//     shallow                  clone and check out only: no nested deps, no links
+static bool install_shallow = false;
+
+void ura_install_ex(char *name, char *url, char *version, char *commit, bool pin) {
     if (url == NULL)
         url = fmt("https://github.com/uranest/%s", name);
     if (version == NULL)
@@ -965,15 +970,20 @@ void ura_install_ex(char *name, char *url, char *version, bool pin) {
     }
 
     if (cloned) {
+        bool pinned = commit && commit[0] && strspn(commit, "0123456789abcdef") == strlen(commit);
+        if (pinned)
+            pinned = system(fmt("git -C '%s' checkout -q '%s' 2>/dev/null", dir, commit)) == 0;
         char *tag = fmt("git -C '%s' rev-parse -q --verify 'refs/tags/%s'", dir, version);
-        bool has_tag = system(fmt("%s >/dev/null", tag)) == 0;
+        bool has_tag = !pinned && system(fmt("%s >/dev/null", tag)) == 0;
         if (has_tag)
             system(fmt("git -C '%s' checkout -q '%s'", dir, version));
     }
 
-    char *commit = shell_line(fmt("git -C '%s' rev-parse --short HEAD", dir));
+    if (install_shallow)
+        return;
+    char *head = shell_line(fmt("git -C '%s' rev-parse --short HEAD", dir));
     if (pin)
-        write_lock(name, fmt("dep %s %s %s %s", name, version, url, commit));
+        write_lock(name, fmt("dep %s %s %s %s", name, version, url, head));
     //     ~/.ura/deps/core  ->  core@0.0.1
     symlink2(fmt("%s@%s", name, version), fmt("%s/%s", deps, name));
     ura_install_deps(dir);
@@ -986,7 +996,7 @@ void ura_install_ex(char *name, char *url, char *version, bool pin) {
 }
 
 void ura_install(char *name, char *url, char *version) {
-    ura_install_ex(name, url, version, true);
+    ura_install_ex(name, url, version, NULL, true);
 }
 
 //     ~/.ura/deps/core@0.0.1     dep core     skip, same package
@@ -1388,7 +1398,7 @@ void write_tree(char *path, char *text) {
 //
 //     app.ura
 //     settings/settings.ura
-//     shared/{_.ura,body.ura,ui.ura}
+//     shared/{_.ura,body.ura}     serveUi comes from @/http
 //     modules/health/{_.ura,model.ura,service.ura,router.ura}
 void ura_init_backend(char *name, int flags) {
     if (name == NULL || name[0] == 0)
@@ -1415,22 +1425,8 @@ void ura_init_backend(char *name, int flags) {
         "        return Promise::fail(\"input wants an object\\n\")\n"
         "    return Promise::ok(doc)\n"
     );
-    write_tree(fmt("%s/shared/ui.ura", name),
-        "fn isApi(path String) bool:\n"
-        "    if path.size < 4:\n"
-        "        return False\n"
-        "    return path.substr(0, 4) == \"/api\"\n"
-        "\n"
-        "fn serveUi(req &Http::Request) Http::Response:\n"
-        "    path String = req.route()\n"
-        "    if isApi(path):\n"
-        "        fail Http::JsonReply = Http::JsonReply::fail(\"not found\")\n"
-        "        return Http::Response::notFound().reply(&fail)\n"
-        "    return Http::Response::notFound().html(\"not found\\n\")\n"
-    );
     write_tree(fmt("%s/shared/_.ura", name),
         "use \"./body\"\n"
-        "use \"./ui\"\n"
     );
     write_tree(fmt("%s/modules/health/model.ura", name),
         "struct HealthDTO from Orm::DTO:\n"
@@ -1776,7 +1772,7 @@ void ura_install_deps(char *dir) {
         if (is_dep) {
             char *words[4];
             lock_words(fmt("%.*s", size - 4, at + 4), words);
-            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, false);
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, words[3], false);
         }
         at += size;
         if (at[0])
@@ -1825,11 +1821,20 @@ void ura_deps(char *cmd, char **args, int count) {
             return;
         }
         phelp("packages\n");
+        //     this project's pins first: a package's own ura.lock may pin an
+        //     older commit of a shared dep, and the first clone of a folder wins
+        install_shallow = true;
+        for (int i = 0; i < ura.locks_count; i++) {
+            char *words[4];
+            lock_words(ura.locks[i] + strlen("dep "), words);
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, words[3], false);
+        }
+        install_shallow = false;
         for (int i = 0; i < ura.locks_count; i++) {
             char *line = ura.locks[i] + strlen("dep ");
             char *words[4];
             lock_words(line, words);
-            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, true);
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, words[3], true);
         }
         ura_link_project_deps(".");
         sync_agent_guide_here();
@@ -3207,13 +3212,17 @@ void move_static_inits(Node *owner, Node *init) {
         bool is_static = child->token->type == ASSIGN && child->left;
         is_static = is_static && child->left->token->type == DECLARE;
         is_static = is_static && (child->left->token->flags & TOKEN_PUB);
+        //     pub mode in struct File     owner File: File.mode, not a bare mode
         if (is_static) {
+            child->left->token->parent = owner->token->name;
             append(init->children, child);
             child = child->left;
         } else {
             bool is_pub = child->token->type == DECLARE && (child->token->flags & TOKEN_PUB);
-            if (is_pub)
+            if (is_pub) {
+                child->token->parent = owner->token->name;
                 append(init->cleans, child);
+            }
         }
         owner->children[count++] = child;
     }
@@ -3467,6 +3476,17 @@ int find_dots(int at) {
 //     child writes speak()    wins over inherited speak()
 //     Animal from X           X pasted into Animal first
 void parse_from(int at) {
+    //     fn slide(from i32)     'from' is the keyword, not a name: error, go on
+    bool after_struct = at >= 2 && ura.tokens[at - 1]->type == ID;
+    after_struct = after_struct && ura.tokens[at - 2]->type == STRUCT;
+    if (!after_struct) {
+        Token *word = ura.tokens[at];
+        char *fix = "rename it, like: start   'from' only goes in: struct Dog from Animal:";
+        assert_error(word, "'from' is a keyword, not a name", fix);
+        word->type = ID;
+        word->name = "from";
+        return;
+    }
     Token *child = ura.tokens[at - 1];
     int end = find_dots(at);
     expand(Token *, parents);
@@ -4109,10 +4129,32 @@ void ura_parse(void) {
         if (!is_mod)
             append(init->children, marks[i]);
     }
+    long before = init->children_count;
     for (int i = 0; i < ura.tree->children_count; i++) {
         Node *child = ura.tree->children[i];
         if (child->token->type == STRUCT)
             move_static_inits(child, init);
+    }
+    //     struct: pub mode i32 = 384     set before top-level code reads it
+    //     mod values, struct statics, then top-level code
+    long added = init->children_count - before;
+    long at = 0;
+    while (at < before) {
+        Node *head = init->children[at];
+        bool is_mod_init = head->token->type == ASSIGN && head->left;
+        is_mod_init = is_mod_init && (head->left->token->flags & TOKEN_MOD);
+        if (!is_mod_init)
+            break;
+        at++;
+    }
+    if (added > 0 && at < before) {
+        Node **statics = arena_alloc(added, sizeof(Node *));
+        for (long i = 0; i < added; i++)
+            statics[i] = init->children[before + i];
+        for (long i = before - 1; i >= at; i--)
+            init->children[i + added] = init->children[i];
+        for (long i = 0; i < added; i++)
+            init->children[at + i] = statics[i];
     }
 
     Node *entry = find_child(ura.tree, FN_DEC, "main");
@@ -4312,6 +4354,11 @@ Node *find_declare(char *name) {
             if (child->token->type == ASSIGN)
                 child = child->left;
             bool is_same = child->token->type == DECLARE;
+            //     struct File: pub mode     File's own code says mode
+            //     main only sets it         anyone else says File::mode
+            bool is_member = (child->token->flags & TOKEN_PUB) && child->token->parent;
+            if (is_same && is_member && scope->token->type != STRUCT)
+                continue;
             //     struct: pub x     visible by name     x     not
             bool is_static = scope->token->type != STRUCT || (child->token->flags & TOKEN_PUB);
             bool cond0 = is_same && is_static && strcmp2(child->token->name, name);
