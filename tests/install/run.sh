@@ -31,7 +31,14 @@ echo "os $(uname -s) $(uname -m)"
 
 expect "site install.sh hosted copy" test -f "$ROOT/install.sh"
 expect "site install.ps1 hosted copy" test -f "$ROOT/install.ps1"
-expect "vsix packaged for the installer" test -f "$ROOT/editors/vscode/ura-lang-0.5.0.vsix"
+EDITORS_SRC="$ROOT/projects/apps/editors"
+if [ ! -f "$EDITORS_SRC/install.sh" ]; then
+  EDITORS_SRC="$TMP/editors"
+  mkdir -p "$EDITORS_SRC"
+  curl -fsSL -o "$TMP/ura-editors.tar.gz" "https://uranest.github.io/website/editors/ura-editors.tar.gz"
+  tar -xzf "$TMP/ura-editors.tar.gz" -C "$EDITORS_SRC"
+fi
+expect "vsix packaged for the installer" test -f "$EDITORS_SRC/ura-lang-0.5.0.vsix" -o -f "$EDITORS_SRC/vscode/ura-lang-0.5.0.vsix"
 
 # LLVM 12 to 23 is the supported source-build range.
 if sh "$ROOT/config/install.sh" check | grep -q "LLVM 12 to 23"; then
@@ -62,7 +69,7 @@ mkdir -p "$HOME" "$URA_PREFIX/bin"
 PATH="$URA_PREFIX/bin:$PATH"
 export PATH
 
-sh "$ROOT/config/editors.sh"
+sh "$EDITORS_SRC/install.sh"
 expect "vim syntax" test -f "$HOME/.vim/syntax/ura.vim"
 expect "nvim ftplugin" test -f "$HOME/.config/nvim/ftplugin/ura.lua"
 expect "emacs mode" test -f "$HOME/.emacs.d/ura/ura-mode.el"
@@ -142,13 +149,13 @@ done
 PATH="$TMP/fakebin:$URA_PREFIX/bin:$PATH"
 export PATH
 unset URA_SKIP_VSCODE
-sh "$ROOT/config/editors.sh" > "$TMP/editors-vsix.log"
+sh "$EDITORS_SRC/install.sh" > "$TMP/editors-vsix.log"
 expect "code install-extension" grep -q -- "--install-extension" "$TMP/code.log"
 expect "cursor install-extension" grep -q -- "--install-extension" "$TMP/cursor.log"
 expect "vsix copied for editors" test -f "$HOME/.local/share/ura/ura-lang-0.5.0.vsix"
 export URA_SKIP_VSCODE=1
 
-sh "$ROOT/config/editors.sh" uninstall
+sh "$EDITORS_SRC/install.sh" uninstall
 expect "uninstall removes vim syntax" test ! -f "$HOME/.vim/syntax/ura.vim"
 expect "uninstall removes ura-lsp" test ! -x "$URA_PREFIX/bin/ura-lsp"
 

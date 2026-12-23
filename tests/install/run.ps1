@@ -37,11 +37,19 @@ $env:HOME = $homeFake
 $env:URA_PREFIX = $prefix
 
 # Editor copy without invoking the real VS Code install.
-$vsix = Get-ChildItem (Join-Path $Root "editors\vscode") -Filter "*.vsix" | Select-Object -First 1
+$editorsSrc = Join-Path $Root "projects\apps\editors"
+if (-not (Test-Path (Join-Path $editorsSrc "install.ps1"))) {
+  $editorsSrc = Join-Path $Tmp "editors"
+  New-Item -ItemType Directory -Force -Path $editorsSrc | Out-Null
+  $zip = Join-Path $Tmp "ura-editors.zip"
+  Invoke-WebRequest -Uri "https://uranest.github.io/website/editors/ura-editors.zip" -OutFile $zip -UseBasicParsing
+  Expand-Archive -Path $zip -DestinationPath $editorsSrc -Force
+}
+$vsix = Get-ChildItem $editorsSrc -Filter "*.vsix" -Recurse | Select-Object -First 1
 if ($vsix) { Ok "vsix packaged" } else { Bad "vsix packaged" }
-Copy-Item (Join-Path $Root "editors\emacs\ura-mode.el") (Join-Path $Tmp "ura-mode.el")
-if (Test-Path (Join-Path $Root "editors\vim\syntax\ura.vim")) { Ok "vim syntax packaged" } else { Bad "vim syntax packaged" }
-if (Test-Path (Join-Path $Root "editors\nvim\ftplugin\ura.lua")) { Ok "nvim plugin packaged" } else { Bad "nvim plugin packaged" }
+Copy-Item (Join-Path $editorsSrc "emacs\ura-mode.el") (Join-Path $Tmp "ura-mode.el")
+if (Test-Path (Join-Path $editorsSrc "vim\syntax\ura.vim")) { Ok "vim syntax packaged" } else { Bad "vim syntax packaged" }
+if (Test-Path (Join-Path $editorsSrc "nvim\ftplugin\ura.lua")) { Ok "nvim plugin packaged" } else { Bad "nvim plugin packaged" }
 if (Test-Path (Join-Path $Root "install.ps1")) { Ok "install.ps1 present" } else { Bad "install.ps1 present" }
 
 $hello = Join-Path $Tmp "hello.ura"
