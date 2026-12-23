@@ -943,12 +943,7 @@ char *newest_tag(char *dir, char *version) {
 //     folder already there     leave it
 //     pin                      write this project's ura.lock
 //     nested deps              cache only
-//     commit                   the one this project's ura.lock pinned: a fresh
-//                              clone checks it out, so the build matches the lock
-//     shallow                  clone and check out only: no nested deps, no links
-static bool install_shallow = false;
-
-void ura_install_ex(char *name, char *url, char *version, char *commit, bool pin) {
+void ura_install_ex(char *name, char *url, char *version, bool pin) {
     if (url == NULL)
         url = fmt("https://github.com/uranest/%s", name);
     if (version == NULL)
@@ -970,20 +965,15 @@ void ura_install_ex(char *name, char *url, char *version, char *commit, bool pin
     }
 
     if (cloned) {
-        bool pinned = commit && commit[0] && strspn(commit, "0123456789abcdef") == strlen(commit);
-        if (pinned)
-            pinned = system(fmt("git -C '%s' checkout -q '%s' 2>/dev/null", dir, commit)) == 0;
         char *tag = fmt("git -C '%s' rev-parse -q --verify 'refs/tags/%s'", dir, version);
-        bool has_tag = !pinned && system(fmt("%s >/dev/null", tag)) == 0;
+        bool has_tag = system(fmt("%s >/dev/null", tag)) == 0;
         if (has_tag)
             system(fmt("git -C '%s' checkout -q '%s'", dir, version));
     }
 
-    if (install_shallow)
-        return;
-    char *head = shell_line(fmt("git -C '%s' rev-parse --short HEAD", dir));
+    char *commit = shell_line(fmt("git -C '%s' rev-parse --short HEAD", dir));
     if (pin)
-        write_lock(name, fmt("dep %s %s %s %s", name, version, url, head));
+        write_lock(name, fmt("dep %s %s %s %s", name, version, url, commit));
     //     ~/.ura/deps/core  ->  core@0.0.1
     symlink2(fmt("%s@%s", name, version), fmt("%s/%s", deps, name));
     ura_install_deps(dir);
@@ -996,7 +986,7 @@ void ura_install_ex(char *name, char *url, char *version, char *commit, bool pin
 }
 
 void ura_install(char *name, char *url, char *version) {
-    ura_install_ex(name, url, version, NULL, true);
+    ura_install_ex(name, url, version, true);
 }
 
 //     ~/.ura/deps/core@0.0.1     dep core     skip, same package
@@ -1772,8 +1762,7 @@ void ura_install_deps(char *dir) {
         if (is_dep) {
             char *words[4];
             lock_words(fmt("%.*s", size - 4, at + 4), words);
-            //     a package's own pins are records, often old: take its tag, or main
-            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, NULL, false);
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, false);
         }
         at += size;
         if (at[0])
@@ -1822,20 +1811,11 @@ void ura_deps(char *cmd, char **args, int count) {
             return;
         }
         phelp("packages\n");
-        //     this project's pins first: a package's own ura.lock may pin an
-        //     older commit of a shared dep, and the first clone of a folder wins
-        install_shallow = true;
-        for (int i = 0; i < ura.locks_count; i++) {
-            char *words[4];
-            lock_words(ura.locks[i] + strlen("dep "), words);
-            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, words[3], false);
-        }
-        install_shallow = false;
         for (int i = 0; i < ura.locks_count; i++) {
             char *line = ura.locks[i] + strlen("dep ");
             char *words[4];
             lock_words(line, words);
-            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, words[3], true);
+            ura_install_ex(words[0], words[2][0] ? words[2] : NULL, words[1][0] ? words[1] : NULL, true);
         }
         ura_link_project_deps(".");
         sync_agent_guide_here();

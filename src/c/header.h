@@ -903,7 +903,7 @@ void ura_init(char *name, int flags);
 void ura_init_backend(char *name, int flags);
 void ura_install(char *name, char *url, char *version);
 void ura_install_deps(char *dir);
-void ura_install_ex(char *name, char *url, char *version, char *commit, bool pin);
+void ura_install_ex(char *name, char *url, char *version, bool pin);
 void ura_link_one_dep(char *pkg_dir, char *dep);
 void ura_link_pkg_deps(char *pkg_dir);
 void ura_link_pkg_scan(char *pkg_root, char *dir);
