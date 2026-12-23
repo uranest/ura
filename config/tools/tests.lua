@@ -360,6 +360,12 @@ end
 
 local function normalize(text)
     text = text:gsub("[ \t]+\n", "\n"):gsub("[ \t]+$", "")
+    -- recordings name this machine; CI and other homes print the same deps path
+    text = text:gsub("[^%s]*/%.ura/deps/", "$HOME/.ura/deps/")
+    -- timeout reports a core dump before the shell signal line
+    text = text:gsub("timeout: the monitored command dumped core\n", "")
+    text = text:gsub("Segmentation fault %(core dumped%)", "Segmentation fault")
+    text = text:gsub("Aborted %(core dumped%)", "Aborted")
     return (text:gsub("\n+$", ""))
 end
 

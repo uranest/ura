@@ -1758,3 +1758,25 @@ aborting due to 1 error
 1
 ```
 
+## 140 — struct: a pub variable is set before top-level code reads it
+
+```stdout
+384
+```
+```stderr
+```
+```status
+0
+```
+
+## 141 — struct: two structs and a plain variable can share a pub name
+
+```stdout
+7 1 2
+```
+```stderr
+```
+```status
+0
+```
+

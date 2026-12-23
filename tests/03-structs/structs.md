@@ -141,6 +141,8 @@
 - 137 — unnamed struct: a local and a parameter use {x i32, y i32}
 - 138 — struct: unpack a named struct with {name, age}
 - 139 — unnamed struct error: unpack asks for a field the type does not have
+- 140 — struct: a pub variable is set before top-level code reads it
+- 141 — struct: two structs and a plain variable can share a pub name
 
 ---
 
@@ -3857,5 +3859,49 @@ use "@/core"
 fn foo() {name String, age i32}:
     return {name: "abc", age: 123}
 {name, nope} = foo()
+```
+
+---
+
+## 140 — struct: a pub variable is set before top-level code reads it
+
+```ura
+// stdout: 384
+// expect: 0
+use "@/core"
+
+struct Perm:
+    n i32
+
+    pub bits i32 = 384
+
+io::out($"{Perm::bits}\n")
+```
+
+---
+
+## 141 — struct: two structs and a plain variable can share a pub name
+
+```ura
+// stdout: 7 1 2
+// expect: 0
+use "@/core"
+
+struct Left:
+    n i32
+
+    pub mode i32 = 1
+
+    fn get() i32:
+        return mode
+
+struct Right:
+    n i32
+
+    pub mode i32 = 2
+
+mode i32 = 7
+left Left
+io::out($"{mode} {left.get()} {Right::mode}\n")
 ```
 

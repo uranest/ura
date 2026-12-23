@@ -870,8 +870,13 @@ char *find_lock(char *name) {
     int size = strlen(head);
     for (int i = 0; i < ura.locks_count; i++) {
         char *line = ura.locks[i];
-        if (strncmp2(line, head, size))
-            return fmt("%.*s", (int)strcspn(line + size, " "), line + size);
+        if (strncmp2(line, head, size)) {
+            char *version = fmt("%.*s", (int)strcspn(line + size, " "), line + size);
+            //     dep core     the version is filled in by ura install
+            if (version[0] == 0 || strchr(version, '/'))
+                return NULL;
+            return version;
+        }
     }
     return NULL;
 }
@@ -884,13 +889,16 @@ char *find_lock(char *name) {
 //     line == NULL     drop the line     new name     append
 void write_lock(char *name, char *line) {
     read_lock("ura.lock");
-    char *head = fmt("dep %s ", name);
+    char *head = fmt("dep %s", name);
+    int head_size = strlen(head);
     char *text = "";
     int count = 0;
     for (int i = 0; i < ura.locks_count; i++) {
         char *kept = ura.locks[i];
         //     dep core ...     new line takes its place, or drops it
-        if (strncmp2(kept, head, strlen(head))) {
+        //     dep core         init wrote the name before the version was known
+        bool same = strncmp2(kept, head, head_size) && (kept[head_size] == 0 || kept[head_size] == ' ');
+        if (same) {
             kept = line;
             line = NULL;
         }
@@ -933,21 +941,109 @@ char *newest_tag(char *dir, char *version) {
     return shell_line(cmd);
 }
 
+//     0.0.1  0.1.0  0.5.0     digits and dots
+bool version_tag(char *tag) {
+    if (tag[0] < '0' || tag[0] > '9')
+        return false;
+    for (int i = 0; tag[i]; i++) {
+        if (tag[i] == '.')
+            continue;
+        if (tag[i] < '0' || tag[i] > '9')
+            return false;
+    }
+    return true;
+}
+
+//     0.1.0 newer than 0.0.1
+bool version_newer(char *got, char *best) {
+    char *a = got;
+    char *b = best;
+    while (a[0] || b[0]) {
+        int na = 0;
+        int nb = 0;
+        while (a[0] >= '0' && a[0] <= '9')
+            na = na * 10 + (*a++ - '0');
+        while (b[0] >= '0' && b[0] <= '9')
+            nb = nb * 10 + (*b++ - '0');
+        if (na != nb)
+            return na > nb;
+        if (a[0] == '.')
+            a++;
+        if (b[0] == '.')
+            b++;
+    }
+    return false;
+}
+
+//     a quote in the url would break the shell line
+bool plain_git_url(char *url) {
+    return url && url[0] && strchr(url, '\'') == NULL;
+}
+
+//     git ls-remote --tags     newest version tag, or ""
+char *latest_remote_tag(char *url) {
+    char *best = "";
+    if (!plain_git_url(url))
+        return best;
+    ioFile fp = popen(fmt("git ls-remote --tags --refs '%s' 2>/dev/null", url), "r");
+    if (fp == NULL)
+        return best;
+    char *read = NULL;
+    size_t size = 0;
+    while (getline(&read, &size, fp) > 0) {
+        char *tab = strchr(read, '\t');
+        if (tab == NULL)
+            continue;
+        char *ref = tab + 1;
+        if (!strncmp2(ref, "refs/tags/", 10))
+            continue;
+        char *tag = fmt("%.*s", (int)strcspn(ref + 10, "\r\n"), ref + 10);
+        if (!version_tag(tag))
+            continue;
+        if (best[0] == 0 || version_newer(tag, best))
+            best = tag;
+    }
+    free(read);
+    pclose(fp);
+    return best;
+}
+
+//     ref: refs/heads/main     ->  main
+char *remote_branch(char *url) {
+    if (!plain_git_url(url))
+        return "";
+    char *line = shell_line(fmt("git ls-remote --symref '%s' HEAD", url));
+    if (!strncmp2(line, "ref: refs/heads/", 16))
+        return "";
+    char *name = fmt("%.*s", (int)strcspn(line + 16, "\t\r\n"), line + 16);
+    if (name[0] == 0 || strchr(name, '\''))
+        return "";
+    return name;
+}
+
 //     ura install core
 //
-//     git clone .../core     ~/.ura/deps/core@0.0.1
-//     git checkout 0.0.1     fresh clone + tag exists
-//     ura.lock  +=  dep core 0.0.1 <url> <commit>
+//     git clone .../core     ~/.ura/deps/core@<tag>
+//     git checkout <tag>     fresh clone + tag exists
+//     ura.lock  +=  dep core <tag> <url> <commit>
 //     then core/ura.lock
 //
+//     no version     newest tag on that url, else the default branch
 //     folder already there     leave it
 //     pin                      write this project's ura.lock
 //     nested deps              cache only
 void ura_install_ex(char *name, char *url, char *version, bool pin) {
     if (url == NULL)
         url = fmt("https://github.com/uranest/%s", name);
-    if (version == NULL)
-        version = "0.0.1";
+    if (version == NULL) {
+        version = latest_remote_tag(url);
+        if (version[0] == 0)
+            version = remote_branch(url);
+        if (version[0] == 0) {
+            assert_error_at(NULL, 0, 0, fmt("can't read a version for '%s' from %s", name, url), "ura install <name> <url> <version>");
+            return;
+        }
+    }
     char *deps = fmt("%s/.ura/deps", home2());
     char *dir = fmt("%s/%s@%s", deps, name, version);
     mkdir2(fmt("%s/.ura", home2()));
@@ -1351,7 +1447,7 @@ void prepare_agent(char *root) {
     }
     if (access("ura.lock", F_OK) != 0)
         write_file("ura.lock", "");
-    write_lock("agent", "dep agent 0.0.1 https://github.com/uranest/agent");
+    write_lock("agent", "dep agent");
     ura_install("agent", NULL, NULL);
     ura_link_project_deps(".");
     sync_agent_guide(".");
@@ -1388,7 +1484,7 @@ void write_tree(char *path, char *text) {
 //
 //     app.ura
 //     settings/settings.ura
-//     shared/{_.ura,body.ura,ui.ura}
+//     shared/{_.ura,body.ura}     serveUi comes from @/http
 //     modules/health/{_.ura,model.ura,service.ura,router.ura}
 void ura_init_backend(char *name, int flags) {
     if (name == NULL || name[0] == 0)
@@ -1415,22 +1511,8 @@ void ura_init_backend(char *name, int flags) {
         "        return Promise::fail(\"input wants an object\\n\")\n"
         "    return Promise::ok(doc)\n"
     );
-    write_tree(fmt("%s/shared/ui.ura", name),
-        "fn isApi(path String) bool:\n"
-        "    if path.size < 4:\n"
-        "        return False\n"
-        "    return path.substr(0, 4) == \"/api\"\n"
-        "\n"
-        "fn serveUi(req &Http::Request) Http::Response:\n"
-        "    path String = req.route()\n"
-        "    if isApi(path):\n"
-        "        fail Http::JsonReply = Http::JsonReply::fail(\"not found\")\n"
-        "        return Http::Response::notFound().reply(&fail)\n"
-        "    return Http::Response::notFound().html(\"not found\\n\")\n"
-    );
     write_tree(fmt("%s/shared/_.ura", name),
         "use \"./body\"\n"
-        "use \"./ui\"\n"
     );
     write_tree(fmt("%s/modules/health/model.ura", name),
         "struct HealthDTO from Orm::DTO:\n"
@@ -1545,11 +1627,11 @@ void ura_init_backend(char *name, int flags) {
         assert_error_at(NULL, 0, 0, fmt("can't enter '%s'", name), NULL);
         return;
     }
-    write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
-    write_lock("http", "dep http 0.0.1 https://github.com/uranest/http");
-    write_lock("json", "dep json 0.0.1 https://github.com/uranest/json");
-    write_lock("orm", "dep orm 0.0.1 https://github.com/uranest/orm");
-    write_lock("test", "dep test 0.0.1 https://github.com/uranest/test");
+    write_lock("core", "dep core");
+    write_lock("http", "dep http");
+    write_lock("json", "dep json");
+    write_lock("orm", "dep orm");
+    write_lock("test", "dep test");
     chdir(cwd);
     if (flags & INIT_AGENT)
         prepare_agent(name);
@@ -1720,10 +1802,10 @@ void ura_init(char *name, int flags) {
         assert_error_at(NULL, 0, 0, fmt("can't enter '%s'", name), NULL);
         return;
     }
-    //     ura.lock     dep core 0.0.1 ...
-    //     ura install  pulls ~/.ura/deps from this file
-    write_lock("core", "dep core 0.0.1 https://github.com/uranest/core");
-    write_lock("test", "dep test 0.0.1 https://github.com/uranest/test");
+    //     ura.lock     dep core
+    //     ura install  reads the newest tag and fills the version
+    write_lock("core", "dep core");
+    write_lock("test", "dep test");
     chdir(cwd);
     if (flags & INIT_AGENT)
         prepare_agent(name);
@@ -3207,13 +3289,17 @@ void move_static_inits(Node *owner, Node *init) {
         bool is_static = child->token->type == ASSIGN && child->left;
         is_static = is_static && child->left->token->type == DECLARE;
         is_static = is_static && (child->left->token->flags & TOKEN_PUB);
+        //     pub mode in struct File     owner File: File.mode, not a bare mode
         if (is_static) {
+            child->left->token->parent = owner->token->name;
             append(init->children, child);
             child = child->left;
         } else {
             bool is_pub = child->token->type == DECLARE && (child->token->flags & TOKEN_PUB);
-            if (is_pub)
+            if (is_pub) {
+                child->token->parent = owner->token->name;
                 append(init->cleans, child);
+            }
         }
         owner->children[count++] = child;
     }
@@ -3467,6 +3553,17 @@ int find_dots(int at) {
 //     child writes speak()    wins over inherited speak()
 //     Animal from X           X pasted into Animal first
 void parse_from(int at) {
+    //     fn slide(from i32)     'from' is the keyword, not a name: error, go on
+    bool after_struct = at >= 2 && ura.tokens[at - 1]->type == ID;
+    after_struct = after_struct && ura.tokens[at - 2]->type == STRUCT;
+    if (!after_struct) {
+        Token *word = ura.tokens[at];
+        char *fix = "rename it, like: start   'from' only goes in: struct Dog from Animal:";
+        assert_error(word, "'from' is a keyword, not a name", fix);
+        word->type = ID;
+        word->name = "from";
+        return;
+    }
     Token *child = ura.tokens[at - 1];
     int end = find_dots(at);
     expand(Token *, parents);
@@ -4109,10 +4206,32 @@ void ura_parse(void) {
         if (!is_mod)
             append(init->children, marks[i]);
     }
+    long before = init->children_count;
     for (int i = 0; i < ura.tree->children_count; i++) {
         Node *child = ura.tree->children[i];
         if (child->token->type == STRUCT)
             move_static_inits(child, init);
+    }
+    //     struct: pub mode i32 = 384     set before top-level code reads it
+    //     mod values, struct statics, then top-level code
+    long added = init->children_count - before;
+    long at = 0;
+    while (at < before) {
+        Node *head = init->children[at];
+        bool is_mod_init = head->token->type == ASSIGN && head->left;
+        is_mod_init = is_mod_init && (head->left->token->flags & TOKEN_MOD);
+        if (!is_mod_init)
+            break;
+        at++;
+    }
+    if (added > 0 && at < before) {
+        Node **statics = arena_alloc(added, sizeof(Node *));
+        for (long i = 0; i < added; i++)
+            statics[i] = init->children[before + i];
+        for (long i = before - 1; i >= at; i--)
+            init->children[i + added] = init->children[i];
+        for (long i = 0; i < added; i++)
+            init->children[at + i] = statics[i];
     }
 
     Node *entry = find_child(ura.tree, FN_DEC, "main");
@@ -4312,6 +4431,11 @@ Node *find_declare(char *name) {
             if (child->token->type == ASSIGN)
                 child = child->left;
             bool is_same = child->token->type == DECLARE;
+            //     struct File: pub mode     File's own code says mode
+            //     main only sets it         anyone else says File::mode
+            bool is_member = (child->token->flags & TOKEN_PUB) && child->token->parent;
+            if (is_same && is_member && scope->token->type != STRUCT)
+                continue;
             //     struct: pub x     visible by name     x     not
             bool is_static = scope->token->type != STRUCT || (child->token->flags & TOKEN_PUB);
             bool cond0 = is_same && is_static && strcmp2(child->token->name, name);
@@ -8945,6 +9069,7 @@ void llvm_compile(void) {
     Module mod = ucg.module;
     Context ctx = ucg.ctx;
     Builder lmb = ucg.builder;
+    bool main_returns_zero = 0;
 
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *fn = ucg.insts[i];
@@ -8965,7 +9090,11 @@ void llvm_compile(void) {
             types[1] = LLVMPointerType(LLVMPointerType(i8, 0), 0);
             count = 2;
         }
-        fn->lltype = LLVMFunctionType(llvm_type(fn->ret), types, count, (fn->flags & UCG_VARG));
+        //     fn main():     the process status is i32, so a void main returns 0
+        TypeRef ret = llvm_type(fn->ret);
+        if (is_main && fn->ret && fn->ret->type == VOID)
+            ret = LLVMInt32TypeInContext(ctx);
+        fn->lltype = LLVMFunctionType(ret, types, count, (fn->flags & UCG_VARG));
         fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
     }
 
@@ -9034,6 +9163,7 @@ void llvm_compile(void) {
             //     store %argv, @ura.argv
             bool is_main = inst->name && strcmp2(inst->name, "main");
             bool wants_args = is_main && (ura.flags & URA_ARGS) && inst->params_count == 0;
+            main_returns_zero = is_main && inst->ret && inst->ret->type == VOID;
             if (wants_args) {
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 0), ucg.argc_gb->elem);
                 LLVMBuildStore(lmb, LLVMGetParam(inst->elem, 1), ucg.argv_gb->elem);
@@ -9059,6 +9189,8 @@ void llvm_compile(void) {
         case RETURN: {
             if (inst->to_ret)
                 LLVMBuildRet(lmb, llvm_value(inst->to_ret));
+            else if (main_returns_zero)
+                LLVMBuildRet(lmb, LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0));
             else
                 LLVMBuildRetVoid(lmb);
             break;

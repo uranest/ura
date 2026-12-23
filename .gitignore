@@ -25,6 +25,7 @@ _extension/out/
 .claude/
 # Cursor rules, handoff notes, and chat dumps
 .cursor/
+PLAN.*
 AGENTS.md
 TODO.md
 LLVM_RAPPORT.md

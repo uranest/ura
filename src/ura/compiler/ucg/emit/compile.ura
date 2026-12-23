@@ -1,5 +1,6 @@
 fn llvmCompile():
     //     dump list order     same fn / struct order as C insts
+    mainReturnsZero bool = False
     for j in Range::new(0, self.code.size):
         isFn bool = includes(self.code[j].type, Type::FN_DEC, Type::PROTO)
         if not isFn:
@@ -18,6 +19,14 @@ fn llvmCompile():
             types.push(self.llvm.int(32))
             types.push(self.llvm.ptr(self.llvm.ptr(self.llvm.int(8))))
         ret LLVMType = asType(self.llvmTypeOf(self.code[j].ret()))
+        //     fn main():     the process status is i32, so a void main returns 0
+        if isMain:
+            retAt &Ucg = self.code[j]
+            match self.code[j].ret():
+                case some(got): retAt = &got
+                case none():
+            if retAt.type == Type::VOID:
+                ret = self.llvm.int(32)
         self.code[j].lltype = self.llvm.func(ret, types, self.code[j].isVarg()).raw
         //     operator.clean     LLVMAddFunction uniquifies the name
         fnName String = self.code[j].name
@@ -64,6 +73,14 @@ fn llvmCompile():
                 param.elem = self.llvmAlloc(ty, param.name)
                 self.llvm.store(self.llvm.param(asValue(self.code[n].elem), j as u32), asValue(param.elem))
             isMain bool = self.code[n].name == "main"
+            mainReturnsZero = False
+            if isMain:
+                retAt &Ucg = self.code[n]
+                match self.code[n].ret():
+                    case some(got): retAt = &got
+                    case none():
+                if retAt.type == Type::VOID:
+                    mainReturnsZero = True
             wantsArgs bool = isMain
             if wantsArgs:
                 wantsArgs = self.wantsArgs
@@ -108,6 +125,9 @@ fn llvmCompile():
                            case none():  False
             if hasLeft:
                 self.llvm.ret(asValue(self.llvmValueOf(self.code[n].left())))
+            elif mainReturnsZero:
+                zero LLVMValue = self.llvm.int(self.llvm.int(32), 0)
+                self.llvm.ret(zero)
             else:
                 self.llvm.ret()
             continue

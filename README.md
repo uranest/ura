@@ -676,6 +676,8 @@ lua config/main.lua build
 lua config/main.lua tests
 ```
 
+GitHub runs that suite on every pull request into `main`. `main` accepts the merge only when the `tests` check passes.
+
 `make dev` clones uranest packages into `~/.ura/deps`, links those packages in `projects/libs/`, and clones the other uranest repos into `projects/apps/`.
 
 `bin/ura` is the C compiler in `src/c/`. The Ura rewrite lives in `src/ura/` and uses packages with `use "@/..."`, including `@/llvm`. Intermediate IR is Ura's own text form, then LLVM.

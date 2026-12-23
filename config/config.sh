@@ -47,18 +47,30 @@ _ura_prompt_path() {
 # clone the other uranest repos into projects/apps/. Skip ura, ura-js, and the
 # frontend tutorial. Existing folders stay. Clone failure does not stop make dev.
 # local dep links (core/@/cstd -> ../../cstd) are created by `ura install`
+#     newest version tag on the remote, else the default branch
+_ura_remote_version() {
+    local url=$1 ver
+    ver=$(git ls-remote --tags --refs "$url" 2>/dev/null | awk '{print $2}' | sed 's|^refs/tags/||' | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -n 1)
+    if [ -z "$ver" ]; then
+        ver=$(git ls-remote --symref "$url" HEAD 2>/dev/null | awk '/^ref:/ { sub("refs/heads/", "", $2); print $2; exit }')
+    fi
+    printf '%s' "$ver"
+}
+
 _ura_link_libs() {
     local name ver src link dest url
-    ver=0.0.1
     mkdir -p "$HOME/.ura/deps" "$URA_REPO/projects/libs" "$URA_REPO/projects/apps"
-    for name in core cstd graphics http json docker db orm sqlite postgres cuda gpu opencl vulkan llvm; do
-        src="$HOME/.ura/deps/${name}@${ver}"
+    for name in core cstd graphics http json docker db orm sqlite postgres cuda gpu opencl vulkan llvm ai llama mongo test; do
         link="$HOME/.ura/deps/$name"
         dest="$URA_REPO/projects/libs/$name"
         url="git@github.com:uranest/${name}.git"
+        ver=$(_ura_remote_version "$url")
+        [ -n "$ver" ] || continue
+        src="$HOME/.ura/deps/${name}@${ver}"
         if [ ! -d "$src" ]; then
             printf 'clone %s\n' "$name"
             if git clone -q "$url" "$src"; then
+                git -C "$src" rev-parse -q --verify "refs/tags/$ver" >/dev/null && git -C "$src" checkout -q "$ver"
                 printf 'cloned %s\n' "$name"
             else
                 printf 'clone failed: %s\n' "$name"
@@ -77,18 +89,20 @@ _ura_link_libs() {
         fi
         ln -sfn "$link" "$dest"
     done
-    for name in 42libft agent booking calc chatroom donut Raytracer pacman snake tetris ura-extension website lantern study speed; do
+    for name in agent editors booking calc chatroom donut Raytracer pacman snake tetris raycaster website lantern study speed; do
         dest="$URA_REPO/projects/apps/$name"
         url="git@github.com:uranest/${name}.git"
-        if [ "$name" = ura-extension ]; then
-            url="git@github.com:uranest/vscode.git"
-        fi
-        if [ "$name" = lantern ] || [ "$name" = study ]; then
-            url="git@github.com:mohammedhrima/${name}.git"
-        fi
-        if [ "$name" = speed ]; then
-            url="git@github.com:mohammedhrima/ura-speed.git"
-        fi
+        case "$name" in
+            booking|calc|chatroom|donut|pacman|snake|tetris|raycaster|lantern|study)
+                url="git@github.com:mohammedhrima/ura-${name}.git"
+                ;;
+            Raytracer)
+                url="git@github.com:mohammedhrima/ura-raytracer.git"
+                ;;
+            speed)
+                url="git@github.com:mohammedhrima/ura-speed.git"
+                ;;
+        esac
         if [ -e "$dest" ]; then
             printf 'skip %s\n' "$name"
             continue

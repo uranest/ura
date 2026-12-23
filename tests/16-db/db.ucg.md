@@ -521,7 +521,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -542,9 +542,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -1801,7 +1801,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17166 HeapChunk[]
+    declare match.17402 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -1822,9 +1822,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17166 = t29
+        match.17402 = t29
     end
-    t30 = load match.17166
+    t30 = load match.17402
     grown = t30
     if:
         t31 = load self
@@ -2121,7 +2121,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.18916 String[]
+    declare match.19152 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -2142,9 +2142,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.18916 = t29
+        match.19152 = t29
     end
-    t30 = load match.18916
+    t30 = load match.19152
     grown = t30
     if:
         t31 = load self
@@ -3193,7 +3193,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -3214,9 +3214,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -4692,7 +4692,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17385 HeapChunk[]
+    declare match.17621 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -4713,9 +4713,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17385 = t29
+        match.17621 = t29
     end
-    t30 = load match.17385
+    t30 = load match.17621
     grown = t30
     if:
         t31 = load self
@@ -5012,7 +5012,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19135 String[]
+    declare match.19371 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -5033,9 +5033,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19135 = t29
+        match.19371 = t29
     end
-    t30 = load match.19135
+    t30 = load match.19371
     grown = t30
     if:
         t31 = load self
@@ -6084,7 +6084,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -6105,9 +6105,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -7332,7 +7332,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17134 HeapChunk[]
+    declare match.17370 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -7353,9 +7353,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17134 = t29
+        match.17370 = t29
     end
-    t30 = load match.17134
+    t30 = load match.17370
     grown = t30
     if:
         t31 = load self
@@ -7652,7 +7652,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.18884 String[]
+    declare match.19120 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -7673,9 +7673,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.18884 = t29
+        match.19120 = t29
     end
-    t30 = load match.18884
+    t30 = load match.19120
     grown = t30
     if:
         t31 = load self
@@ -8724,7 +8724,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -8745,9 +8745,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -9956,7 +9956,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17134 HeapChunk[]
+    declare match.17370 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -9977,9 +9977,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17134 = t29
+        match.17370 = t29
     end
-    t30 = load match.17134
+    t30 = load match.17370
     grown = t30
     if:
         t31 = load self
@@ -10276,7 +10276,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.18884 String[]
+    declare match.19120 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -10297,9 +10297,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.18884 = t29
+        match.19120 = t29
     end
-    t30 = load match.18884
+    t30 = load match.19120
     grown = t30
     if:
         t31 = load self
@@ -11388,7 +11388,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -11409,9 +11409,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -13595,7 +13595,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11551 Array<Strings>
+    declare match.11786 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -13705,9 +13705,9 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         t189 = ref copy
         call operator=(t189, t188)
         t190 = load copy
-        match.11551 = t190
+        match.11786 = t190
     end
-    t191 = load match.11551
+    t191 = load match.11786
     rows = t191
     t192 = attr readRows.value, 0 i32
     t193 = load t192
@@ -15036,7 +15036,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14487 Sqlite
+    declare match.14722 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -15185,9 +15185,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14487 = t121
+        match.14722 = t121
     end
-    t122 = load match.14487
+    t122 = load match.14722
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -15700,7 +15700,7 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         return t24
     end
     declare got Array<Strings>
-    declare match.15382 Array<Strings>
+    declare match.15617 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -15807,9 +15807,9 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         t90 = ref copy
         call operator=(t90, t89)
         t91 = load copy
-        match.15382 = t91
+        match.15617 = t91
     end
-    t92 = load match.15382
+    t92 = load match.15617
     got = t92
     t93 = attr query.value, 0 i32
     t94 = load t93
@@ -17026,7 +17026,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17737 HeapChunk[]
+    declare match.17973 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -17047,9 +17047,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17737 = t29
+        match.17973 = t29
     end
-    t30 = load match.17737
+    t30 = load match.17973
     grown = t30
     if:
         t31 = load self
@@ -17346,7 +17346,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19487 String[]
+    declare match.19723 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -17367,9 +17367,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19487 = t29
+        match.19723 = t29
     end
-    t30 = load match.19487
+    t30 = load match.19723
     grown = t30
     if:
         t31 = load self
@@ -17685,7 +17685,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.24192 Array<String>[]
+    declare match.24428 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -17706,9 +17706,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24192 = t29
+        match.24428 = t29
     end
-    t30 = load match.24192
+    t30 = load match.24428
     grown = t30
     if:
         t31 = load self
@@ -18027,7 +18027,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.25171 i8[][]
+    declare match.25407 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -18048,9 +18048,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25171 = t29
+        match.25407 = t29
     end
-    t30 = load match.25171
+    t30 = load match.25407
     grown = t30
     if:
         t31 = load self
@@ -18341,7 +18341,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.25975 Sqlite[]
+    declare match.26211 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -18362,9 +18362,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25975 = t29
+        match.26211 = t29
     end
-    t30 = load match.25975
+    t30 = load match.26211
     grown = t30
     if:
         t31 = load self
@@ -19828,7 +19828,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -19849,9 +19849,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -22035,7 +22035,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11551 Array<Strings>
+    declare match.11786 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -22145,9 +22145,9 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         t189 = ref copy
         call operator=(t189, t188)
         t190 = load copy
-        match.11551 = t190
+        match.11786 = t190
     end
-    t191 = load match.11551
+    t191 = load match.11786
     rows = t191
     t192 = attr readRows.value, 0 i32
     t193 = load t192
@@ -23476,7 +23476,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14487 Sqlite
+    declare match.14722 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -23625,9 +23625,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14487 = t121
+        match.14722 = t121
     end
-    t122 = load match.14487
+    t122 = load match.14722
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -24140,7 +24140,7 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         return t24
     end
     declare got Array<Strings>
-    declare match.15382 Array<Strings>
+    declare match.15617 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -24247,9 +24247,9 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         t90 = ref copy
         call operator=(t90, t89)
         t91 = load copy
-        match.15382 = t91
+        match.15617 = t91
     end
-    t92 = load match.15382
+    t92 = load match.15617
     got = t92
     t93 = attr query.value, 0 i32
     t94 = load t93
@@ -25609,7 +25609,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17880 HeapChunk[]
+    declare match.18116 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -25630,9 +25630,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17880 = t29
+        match.18116 = t29
     end
-    t30 = load match.17880
+    t30 = load match.18116
     grown = t30
     if:
         t31 = load self
@@ -25929,7 +25929,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19630 String[]
+    declare match.19866 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -25950,9 +25950,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19630 = t29
+        match.19866 = t29
     end
-    t30 = load match.19630
+    t30 = load match.19866
     grown = t30
     if:
         t31 = load self
@@ -26268,7 +26268,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.24335 Array<String>[]
+    declare match.24571 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -26289,9 +26289,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24335 = t29
+        match.24571 = t29
     end
-    t30 = load match.24335
+    t30 = load match.24571
     grown = t30
     if:
         t31 = load self
@@ -26604,7 +26604,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.25314 i8[][]
+    declare match.25550 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -26625,9 +26625,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25314 = t29
+        match.25550 = t29
     end
-    t30 = load match.25314
+    t30 = load match.25550
     grown = t30
     if:
         t31 = load self
@@ -26918,7 +26918,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.26118 Sqlite[]
+    declare match.26354 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -26939,9 +26939,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.26118 = t29
+        match.26354 = t29
     end
-    t30 = load match.26118
+    t30 = load match.26354
     grown = t30
     if:
         t31 = load self
@@ -28405,7 +28405,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -28426,9 +28426,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -30612,7 +30612,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11551 Array<Strings>
+    declare match.11786 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -30722,9 +30722,9 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         t189 = ref copy
         call operator=(t189, t188)
         t190 = load copy
-        match.11551 = t190
+        match.11786 = t190
     end
-    t191 = load match.11551
+    t191 = load match.11786
     rows = t191
     t192 = attr readRows.value, 0 i32
     t193 = load t192
@@ -32053,7 +32053,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14487 Sqlite
+    declare match.14722 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -32202,9 +32202,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14487 = t121
+        match.14722 = t121
     end
-    t122 = load match.14487
+    t122 = load match.14722
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -32717,7 +32717,7 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         return t24
     end
     declare got Array<Strings>
-    declare match.15382 Array<Strings>
+    declare match.15617 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -32824,9 +32824,9 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         t90 = ref copy
         call operator=(t90, t89)
         t91 = load copy
-        match.15382 = t91
+        match.15617 = t91
     end
-    t92 = load match.15382
+    t92 = load match.15617
     got = t92
     t93 = attr query.value, 0 i32
     t94 = load t93
@@ -34159,7 +34159,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17853 HeapChunk[]
+    declare match.18089 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -34180,9 +34180,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17853 = t29
+        match.18089 = t29
     end
-    t30 = load match.17853
+    t30 = load match.18089
     grown = t30
     if:
         t31 = load self
@@ -34479,7 +34479,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19603 String[]
+    declare match.19839 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -34500,9 +34500,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19603 = t29
+        match.19839 = t29
     end
-    t30 = load match.19603
+    t30 = load match.19839
     grown = t30
     if:
         t31 = load self
@@ -34818,7 +34818,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.24308 Array<String>[]
+    declare match.24544 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -34839,9 +34839,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24308 = t29
+        match.24544 = t29
     end
-    t30 = load match.24308
+    t30 = load match.24544
     grown = t30
     if:
         t31 = load self
@@ -35160,7 +35160,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.25287 i8[][]
+    declare match.25523 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -35181,9 +35181,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25287 = t29
+        match.25523 = t29
     end
-    t30 = load match.25287
+    t30 = load match.25523
     grown = t30
     if:
         t31 = load self
@@ -35474,7 +35474,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.26091 Sqlite[]
+    declare match.26327 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -35495,9 +35495,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.26091 = t29
+        match.26327 = t29
     end
-    t30 = load match.26091
+    t30 = load match.26327
     grown = t30
     if:
         t31 = load self
@@ -36964,7 +36964,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -36985,9 +36985,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -39180,7 +39180,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11551 Array<Strings>
+    declare match.11786 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -39290,9 +39290,9 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         t189 = ref copy
         call operator=(t189, t188)
         t190 = load copy
-        match.11551 = t190
+        match.11786 = t190
     end
-    t191 = load match.11551
+    t191 = load match.11786
     rows = t191
     t192 = attr readRows.value, 0 i32
     t193 = load t192
@@ -40621,7 +40621,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14487 Sqlite
+    declare match.14722 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -40770,9 +40770,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14487 = t121
+        match.14722 = t121
     end
-    t122 = load match.14487
+    t122 = load match.14722
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -41285,7 +41285,7 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         return t24
     end
     declare got Array<Strings>
-    declare match.15382 Array<Strings>
+    declare match.15617 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -41392,9 +41392,9 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         t90 = ref copy
         call operator=(t90, t89)
         t91 = load copy
-        match.15382 = t91
+        match.15617 = t91
     end
-    t92 = load match.15382
+    t92 = load match.15617
     got = t92
     t93 = attr query.value, 0 i32
     t94 = load t93
@@ -42981,7 +42981,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17971 HeapChunk[]
+    declare match.18207 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -43002,9 +43002,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17971 = t29
+        match.18207 = t29
     end
-    t30 = load match.17971
+    t30 = load match.18207
     grown = t30
     if:
         t31 = load self
@@ -43301,7 +43301,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19721 String[]
+    declare match.19957 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -43322,9 +43322,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19721 = t29
+        match.19957 = t29
     end
-    t30 = load match.19721
+    t30 = load match.19957
     grown = t30
     if:
         t31 = load self
@@ -43640,7 +43640,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.24426 Array<String>[]
+    declare match.24662 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -43661,9 +43661,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24426 = t29
+        match.24662 = t29
     end
-    t30 = load match.24426
+    t30 = load match.24662
     grown = t30
     if:
         t31 = load self
@@ -43982,7 +43982,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.25405 i8[][]
+    declare match.25641 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -44003,9 +44003,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25405 = t29
+        match.25641 = t29
     end
-    t30 = load match.25405
+    t30 = load match.25641
     grown = t30
     if:
         t31 = load self
@@ -44296,7 +44296,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.26209 Sqlite[]
+    declare match.26445 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -44317,9 +44317,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.26209 = t29
+        match.26445 = t29
     end
-    t30 = load match.26209
+    t30 = load match.26445
     grown = t30
     if:
         t31 = load self
@@ -44689,7 +44689,7 @@ fn Array<Db::QueryJoin>.reserve(self &Array<Db::QueryJoin>, capacity i32) void:
     then t18:
     end
     declare grown QueryJoin[]
-    declare match.27644 QueryJoin[]
+    declare match.27880 QueryJoin[]
     t19 = load capacity
     t20 = call Raw<Db::QueryJoin>.alloc(t19)
     declare alloc.value Mem<Db::QueryJoin>
@@ -44710,9 +44710,9 @@ fn Array<Db::QueryJoin>.reserve(self &Array<Db::QueryJoin>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.27644 = t29
+        match.27880 = t29
     end
-    t30 = load match.27644
+    t30 = load match.27880
     grown = t30
     if:
         t31 = load self
@@ -46162,7 +46162,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -46183,9 +46183,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -48378,7 +48378,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11551 Array<Strings>
+    declare match.11786 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -48488,9 +48488,9 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         t189 = ref copy
         call operator=(t189, t188)
         t190 = load copy
-        match.11551 = t190
+        match.11786 = t190
     end
-    t191 = load match.11551
+    t191 = load match.11786
     rows = t191
     t192 = attr readRows.value, 0 i32
     t193 = load t192
@@ -49819,7 +49819,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14487 Sqlite
+    declare match.14722 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -49968,9 +49968,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14487 = t121
+        match.14722 = t121
     end
-    t122 = load match.14487
+    t122 = load match.14722
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -50483,7 +50483,7 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         return t24
     end
     declare got Array<Strings>
-    declare match.15382 Array<Strings>
+    declare match.15617 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -50590,9 +50590,9 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         t90 = ref copy
         call operator=(t90, t89)
         t91 = load copy
-        match.15382 = t91
+        match.15617 = t91
     end
-    t92 = load match.15382
+    t92 = load match.15617
     got = t92
     t93 = attr query.value, 0 i32
     t94 = load t93
@@ -51983,7 +51983,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17911 HeapChunk[]
+    declare match.18147 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -52004,9 +52004,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17911 = t29
+        match.18147 = t29
     end
-    t30 = load match.17911
+    t30 = load match.18147
     grown = t30
     if:
         t31 = load self
@@ -52303,7 +52303,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19661 String[]
+    declare match.19897 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -52324,9 +52324,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19661 = t29
+        match.19897 = t29
     end
-    t30 = load match.19661
+    t30 = load match.19897
     grown = t30
     if:
         t31 = load self
@@ -52642,7 +52642,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.24366 Array<String>[]
+    declare match.24602 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -52663,9 +52663,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24366 = t29
+        match.24602 = t29
     end
-    t30 = load match.24366
+    t30 = load match.24602
     grown = t30
     if:
         t31 = load self
@@ -52984,7 +52984,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.25345 i8[][]
+    declare match.25581 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -53005,9 +53005,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25345 = t29
+        match.25581 = t29
     end
-    t30 = load match.25345
+    t30 = load match.25581
     grown = t30
     if:
         t31 = load self
@@ -53298,7 +53298,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.26149 Sqlite[]
+    declare match.26385 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -53319,9 +53319,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.26149 = t29
+        match.26385 = t29
     end
-    t30 = load match.26149
+    t30 = load match.26385
     grown = t30
     if:
         t31 = load self
@@ -54785,7 +54785,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1532 i8[]
+    declare match.1534 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -54806,9 +54806,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1532 = t29
+        match.1534 = t29
     end
-    t30 = load match.1532
+    t30 = load match.1534
     grown = t30
     if:
         t31 = load self
@@ -56992,7 +56992,7 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         call operator.clean(t121)
     end
     declare rows Array<Strings>
-    declare match.11551 Array<Strings>
+    declare match.11786 Array<Strings>
     t122 = load self
     t123 = ref t122
     t124 = load stmt
@@ -57102,9 +57102,9 @@ fn Sqlite.runQuery(self &Sqlite, sql String, args Array<String>) Promise<Sqlite:
         t189 = ref copy
         call operator=(t189, t188)
         t190 = load copy
-        match.11551 = t190
+        match.11786 = t190
     end
-    t191 = load match.11551
+    t191 = load match.11786
     rows = t191
     t192 = attr readRows.value, 0 i32
     t193 = load t192
@@ -58433,7 +58433,7 @@ fn Db.open(self &Db, path String) Status:
     end
     t28 = load self
     t29 = attr t28, 1 i32
-    declare match.14487 Sqlite
+    declare match.14722 Sqlite
     t30 = ref path
     declare copy String
     t31 = ref copy
@@ -58582,9 +58582,9 @@ fn Db.open(self &Db, path String) Status:
         t120 = ref copy
         call operator=(t120, t119)
         t121 = load copy
-        match.14487 = t121
+        match.14722 = t121
     end
-    t122 = load match.14487
+    t122 = load match.14722
     t123 = load self
     t124 = attr t123, 1 i32
     t125 = ref t124
@@ -59097,7 +59097,7 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         return t24
     end
     declare got Array<Strings>
-    declare match.15382 Array<Strings>
+    declare match.15617 Array<Strings>
     t27 = load self
     t28 = attr t27, 1 i32
     t29 = ref t28
@@ -59204,9 +59204,9 @@ fn Db.query(self &Db, sql String) Promise<Rows>:
         t90 = ref copy
         call operator=(t90, t89)
         t91 = load copy
-        match.15382 = t91
+        match.15617 = t91
     end
-    t92 = load match.15382
+    t92 = load match.15617
     got = t92
     t93 = attr query.value, 0 i32
     t94 = load t93
@@ -60632,7 +60632,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.17946 HeapChunk[]
+    declare match.18182 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -60653,9 +60653,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17946 = t29
+        match.18182 = t29
     end
-    t30 = load match.17946
+    t30 = load match.18182
     grown = t30
     if:
         t31 = load self
@@ -60952,7 +60952,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.19696 String[]
+    declare match.19932 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -60973,9 +60973,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.19696 = t29
+        match.19932 = t29
     end
-    t30 = load match.19696
+    t30 = load match.19932
     grown = t30
     if:
         t31 = load self
@@ -61291,7 +61291,7 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
     then t18:
     end
     declare grown Array<String>[]
-    declare match.24401 Array<String>[]
+    declare match.24637 Array<String>[]
     t19 = load capacity
     t20 = call Raw<Strings>.alloc(t19)
     declare alloc.value Mem<Strings>
@@ -61312,9 +61312,9 @@ fn Array<Strings>.reserve(self &Array<Strings>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.24401 = t29
+        match.24637 = t29
     end
-    t30 = load match.24401
+    t30 = load match.24637
     grown = t30
     if:
         t31 = load self
@@ -61627,7 +61627,7 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
     then t18:
     end
     declare grown i8[][]
-    declare match.25380 i8[][]
+    declare match.25616 i8[][]
     t19 = load capacity
     t20 = call Raw<i8[]>.alloc(t19)
     declare alloc.value Mem<i8[]>
@@ -61648,9 +61648,9 @@ fn Array<i8[]>.reserve(self &Array<i8[]>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.25380 = t29
+        match.25616 = t29
     end
-    t30 = load match.25380
+    t30 = load match.25616
     grown = t30
     if:
         t31 = load self
@@ -61941,7 +61941,7 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
     then t18:
     end
     declare grown Sqlite[]
-    declare match.26184 Sqlite[]
+    declare match.26420 Sqlite[]
     t19 = load capacity
     t20 = call Raw<Sqlite>.alloc(t19)
     declare alloc.value Mem<Sqlite>
@@ -61962,9 +61962,9 @@ fn Array<Sqlite>.reserve(self &Array<Sqlite>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.26184 = t29
+        match.26420 = t29
     end
-    t30 = load match.26184
+    t30 = load match.26420
     grown = t30
     if:
         t31 = load self
