@@ -66,9 +66,43 @@ fn parseTree():
         else:
             self.addChild(init, marks[i])
 
+    before i32 = init.children.size
     for i in Range::new(0, treeAt.children.size):
         if self.kindOf(treeAt.children[i]) == Type::STRUCT:
             self.moveStaticInits(treeAt.children[i], init)
+
+    //     mod values, struct statics, then top-level code
+    added i32 = init.children.size - before
+    at i32 = 0
+    while at < before:
+        head &Node = init.children[at]
+        isModInit bool = self.kindOf(head) == Type::ASSIGN
+        if isModInit:
+            hasLeft bool = match head.left():
+                           case some(_): True
+                           case none():  False
+            isModInit = hasLeft
+        if isModInit:
+            leftAt &Node = head
+            match head.left():
+                case some(got): leftAt = &got
+                case none():
+            isModInit = leftAt.token.isMod()
+        if not isModInit:
+            break
+        at += 1
+    if added > 0:
+        if at < before:
+            ordered Array<&Node>
+            for i in Range::new(0, at):
+                ordered.push(init.children[i])
+            for i in Range::new(0, added):
+                ordered.push(init.children[before + i])
+            for i in Range::new(at, before):
+                ordered.push(init.children[i])
+            init.children.clear()
+            for i in Range::new(0, ordered.size):
+                init.children.push(ordered[i])
 
     entry Maybe<&Node> = self.findChild(treeAt, Type::FN_DEC, "main")
     hasEntry bool = match entry:

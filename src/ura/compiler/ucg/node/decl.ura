@@ -8,8 +8,10 @@ fn codegenNodeScope(at &Node, kind Type):
                           case some(_): True
                           case none():  False
             if not hasUcg:
+                self.stampUcg(child)
                 self.codegenStruct(child)
         if self.kindOf(child) == Type::ENUM:
+            self.stampUcg(child)
             for i in Range::new(0, child.children.size):
                 method &Node = child.children[i]
                 if self.kindOf(method) != Type::FN_DEC:
@@ -23,8 +25,10 @@ fn codegenNodeScope(at &Node, kind Type):
         child &Node = at.children[i]
         isFn bool = includes(self.kindOf(child), Type::FN_DEC, Type::PROTO)
         if isFn:
+            self.stampUcg(child)
             child.token.ucg = Maybe<&Ucg>::some(self.codegenDecl(child))
         if self.kindOf(child) == Type::DECLARE:
+            self.stampUcg(child)
             typeAt &Ucg = self.codegenTypeOf(child.data_type())
             child.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::GLOBAL, child.token.name, typeAt, Maybe<&Ucg>::none()))
     for i in Range::new(0, at.children.size):

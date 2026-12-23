@@ -1011,7 +1011,12 @@ at test.ura:3:16
   |
 3 |     return not x
   |                ^
-aborting due to 1 error
+error: expected 'i32', found 'bool'
+at test.ura:3:12
+  |
+3 |     return not x
+  |            ^^^
+aborting due to 2 errors
 ```
 ```status
 1

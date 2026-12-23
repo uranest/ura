@@ -1,0 +1,163 @@
+fn libFileOk(file String, name String) bool:
+    prefix String = $"lib{name}"
+    named bool = file.startsWith(prefix.chars())
+    if named:
+        if file.size <= prefix.size:
+            named = False
+        else:
+            mark char = file.data[prefix.size]
+            named = mark == '.' or mark == '-'
+    bare bool = file.startsWith(name.chars())
+    if bare:
+        if file.size <= name.size:
+            bare = False
+        else:
+            mark char = file.data[name.size]
+            bare = mark == '.' or mark == '-'
+    if not named and not bare:
+        return False
+    if file.find(".so") >= 0:
+        return True
+    if file.find(".dylib") >= 0:
+        return True
+    return file.find(".dll") >= 0
+
+fn llvmMajor(text String, start i32) i32:
+    major i32 = 0
+    started bool = False
+    i i32 = start
+    while i < text.size:
+        letter char = text.data[i]
+        digit bool = letter >= '0' and letter <= '9'
+        if digit:
+            started = True
+            major = major * 10 + (letter as i32) - ('0' as i32)
+        elif started:
+            return major
+        i += 1
+    return major
+
+fn llvmNameOk(name String) bool:
+    wantText char[] = cstd::getenv("LLVM_VERSION")
+    if wantText == []:
+        return True
+    want String = String::new(wantText)
+    if want.size == 0:
+        return True
+    if not name.startsWith("LLVM"):
+        return True
+    if name.size == 4:
+        return True
+    if name.data[4] != '-':
+        return True
+    return self.llvmMajor(name, 5) == self.llvmMajor(want, 0)
+
+fn quotePath(path String) String:
+    out String = "'"
+    for i in Range::new(0, path.size):
+        if path.data[i] == '\'':
+            out.join("'\\''")
+        else:
+            out.push(path.data[i])
+    out.push('\'')
+    return out
+
+fn listDir(dir String) Array<String>:
+    names Array<String>
+    if not fs::isDir(dir):
+        return names
+    tmp String = "/tmp/ura-find-lib.txt"
+    cmd String = $"ls -1 {self.quotePath(dir)} > {tmp} 2>/dev/null"
+    @if os == "windows":
+        cmd = $"cmd /c dir /b {self.quotePath(dir)} > {tmp} 2>nul"
+    @end
+    ran Promise<i32> = run(cmd)
+    code i32 = match ran:
+               case ok(got):   got
+               case fail(_):   1
+               case pending(): 1
+    if code != 0:
+        fs::remove(tmp)
+        return names
+    text Maybe<String> = self.slurpFile(tmp)
+    fs::remove(tmp)
+    raw String = match text:
+                 case none():    return names
+                 case some(got): got
+    start i32 = 0
+    for i in Range::new(0, raw.size + 1):
+        atEnd bool = i == raw.size
+        if not atEnd:
+            atEnd = raw.data[i] == '\n' or raw.data[i] == '\r'
+        if atEnd:
+            if i > start:
+                names.push(raw.substr(start, i - start))
+            start = i + 1
+    return names
+
+fn findLibIn(dir String, name String) String:
+    names Array<String> = self.listDir(dir)
+    for i in Range::new(0, names.size):
+        if self.libFileOk(names[i], name):
+            return fs::join(dir, names[i])
+    return ""
+
+fn findLibPath(paths String, name String) String:
+    if paths.size == 0:
+        return ""
+    start i32 = 0
+    for i in Range::new(0, paths.size + 1):
+        split bool = i == paths.size
+        if not split:
+            split = paths.data[i] == ':' or paths.data[i] == ';'
+        if split:
+            if i > start:
+                found String = self.findLibIn(paths.substr(start, i - start), name)
+                if found.size > 0:
+                    return found
+            start = i + 1
+    return ""
+
+fn findLib(name String) String:
+    if not self.llvmNameOk(name):
+        return ""
+    libcText char[] = cstd::getenv("URA_LIBC")
+    if libcText != []:
+        found String = self.findLibPath(String::new(libcText), name)
+        if found.size > 0:
+            return found
+    dirs Array<String> = [
+        "native",
+        "./native",
+        "/usr/local/lib",
+        "/opt/homebrew/lib",
+        "/usr/local/opt/llvm/lib",
+        "/opt/homebrew/opt/llvm/lib",
+        "/usr/lib/x86_64-linux-gnu",
+        "/usr/lib/aarch64-linux-gnu",
+        "/usr/lib/arm-linux-gnueabihf",
+        "/usr/lib/i386-linux-gnu",
+        "/usr/lib/riscv64-linux-gnu",
+        "/usr/lib/ppc64le-linux-gnu",
+        "/usr/lib/s390x-linux-gnu",
+        "/usr/lib64",
+        "/usr/lib",
+        "/usr/lib/llvm-18/lib",
+        "/usr/lib/llvm-17/lib",
+        "/usr/lib/llvm-16/lib",
+        "/usr/lib/llvm-15/lib",
+        "/usr/lib/llvm-14/lib",
+        "/usr/lib/llvm-12/lib",
+        "/usr/local/cuda/lib64",
+        "/usr/local/cuda/lib",
+        "/opt/cuda/lib64",
+        "/Library/Frameworks",
+        "C:/Windows/System32",
+        "/mingw64/bin",
+        "/mingw64/lib"
+    ]
+    for i in Range::new(0, dirs.size):
+        found String = self.findLibIn(dirs[i], name)
+        if found.size > 0:
+            return found
+    return ""

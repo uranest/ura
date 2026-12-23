@@ -13,10 +13,7 @@ fn llvmLink(name String) bool:
         if self.opt != 0:
             cmd = $"clang -O2 {ir} -o {name}"
         for i in Range::new(0, self.libs.size):
-            if self.libs[i].startsWith("-"):
-                cmd = $"{cmd} {self.libs[i]}"
-            else:
-                cmd = $"{cmd} -l{self.libs[i]}"
+            cmd = $"{cmd} {self.quotePath(self.libs[i])}"
         ran Promise<i32> = run(cmd)
         code i32 = match ran:
                    case ok(got):   got
@@ -36,10 +33,7 @@ fn llvmLink(name String) bool:
     elif self.opt == 122:
         cmd = $"clang -Oz {object} -o {name}"
     for i in Range::new(0, self.libs.size):
-        if self.libs[i].startsWith("-"):
-            cmd = $"{cmd} {self.libs[i]}"
-        else:
-            cmd = $"{cmd} -l{self.libs[i]}"
+        cmd = $"{cmd} {self.quotePath(self.libs[i])}"
     ran Promise<i32> = run(cmd)
     code i32 = match ran:
                case ok(got):   got

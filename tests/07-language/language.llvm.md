@@ -173116,7 +173116,7 @@ declare i8* @malloc(i64)
 %"Maybe<&Heap>.some" = type { %Heap* }
 %"Mem<char>.ok" = type { i8* }
 %Range = type { i32, i32, i32 }
-%App = type {}
+%App = type { i32 }
 %Res = type { %String, i32 }
 %Req = type { %String }
 %"Array<char>" = type { i8*, i32, i32, %"Maybe<&Heap>" }
@@ -174368,11 +174368,11 @@ entry:
   %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
   %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
   %4 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
-  store %App zeroinitializer, %App* %app, align 1
+  store %App zeroinitializer, %App* %app, align 4
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.18, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  call void @App.get(%App* %app, %String %copy1, %Res (%Req*)* @main.20.handler)
+  call void @App.get(%App* %app, %String %copy1, %Res (%Req*)* @main.22.handler)
   call void @operator.clean.3(%"Array<String>"* @os.argv)
   ret i32 0
 }
@@ -175470,7 +175470,7 @@ entry:
   ret void
 }
 
-define %Res @main.20.handler(%Req* %0) {
+define %Res @main.22.handler(%Req* %0) {
 entry:
   %req = alloca %Req*, align 8
   %attr = alloca %Res, align 8

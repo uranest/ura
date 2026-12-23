@@ -116,6 +116,7 @@ fn internUnnamed(decl &Node) &Node:
                 count += 1
     decl.token.name = $"unnamed{count}"
     decl.token.string(sig)
+    self.assertAttrs(decl)
     if hasTree:
         treeAt &Node = decl
         match self.tree:

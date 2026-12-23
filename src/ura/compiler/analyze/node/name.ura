@@ -209,7 +209,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                                case some(_): True
                                case none():  False
             if not hasSameSpec:
-                self.fail(self.tokenOf(member), $"enum '{enAt.token.name}' has no variant", "")
+                self.fail(self.tokenOf(member), $"enum '{enAt.token.name}' has no variant '{name}'", $"declare it first, like: enum {enAt.token.name}: {name}")
                 return
             en = Maybe<&Node>::none()
         hasEn = match en:
@@ -231,6 +231,8 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                 case none():
             token Token = self.tokenOf(member)
             token.type = Type::INT
+            token.name = ""
+            token.setFlag(Flag::TOKEN_TYPE, False)
             token.bits(32)
             token.num($"{variantAt.token.index}")
             typeAt &Node = self.newType(Type::ENUM, 32, False)
@@ -366,7 +368,8 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                 member.value_type = attrAt.value_type
                 at = member
                 return
-            self.fail(self.tokenOf(member), "that name is not pub", "")
+            pubName String = member.token.name
+            self.fail(self.tokenOf(member), $"'{ownerAt.token.name}' has no pub variable or call '{pubName}'", $"call a pub fn, like: {ownerAt.token.name}::new()")
             return
     scope Maybe<&Node> = owner
     prefixMissing bool = isPath
@@ -472,7 +475,15 @@ fn analyzeNodeAccess(at &Node, kind Type):
             case none():
         ok = self.kindOf(fnAt.ret_type()) == Type::REF
     if not ok:
-        self.fail(self.tokenOf(at), "no operator [] for this type", "")
+        typeShown String = self.typeSig(typeAt)
+        indexShown String = self.typeSig(rightAt.value_type)
+        msg String = $"'{typeShown}' has no operator '[]' that takes '{indexShown}'"
+        hasFn bool = match fnGot:
+                     case some(_): True
+                     case none():  False
+        if hasFn:
+            msg = $"operator [] of '{typeShown}' must take &{typeShown} and return '&'"
+        self.fail(self.tokenOf(at), msg, $"write it like: operator [] (list &{typeShown}, i i32) &i32:")
         return
     fnAt &Node = at
     match fnGot:

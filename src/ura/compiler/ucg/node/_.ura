@@ -13,6 +13,7 @@ fn codegenNode(got Maybe<&Node>):
 
 fn codegenNode(at &Node):
     kind Type = self.kindOf(at)
+    self.stampUcg(at)
     self.codegenNodeScope(at, kind)
     self.codegenNodeStruct(at, kind)
     self.codegenNodeEnum(at, kind)

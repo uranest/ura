@@ -54,18 +54,33 @@ fn resolveUse(fromFile String, name String) String:
 
 fn alreadyLoaded(path String) bool: return self.loaded.contains(path)
 
+fn expandTabs(raw String) String:
+    out String
+    i i32 = 0
+    while i < raw.size:
+        if raw.data[i] == '\t':
+            out.push(' ')
+            out.push(' ')
+            out.push(' ')
+            out.push(' ')
+        else:
+            out.push(raw.data[i])
+        i += 1
+    return out
+
 fn loadFile(path String) bool:
     real String = fs::real(path)
     if self.alreadyLoaded(real):
         return True
 
     src Maybe<String> = self.slurpFile(real)
-    text String = match src:
-                  case some(got): got
-                  case none():
-                      self.failText($"can't open {real}")
-                      self.errors[self.errors.size - 1].help = "check the path"
-                      return False
+    raw String = match src:
+                 case some(got): got
+                 case none():
+                     self.failText($"can't open {real}")
+                     self.errors[self.errors.size - 1].help = "check the path"
+                     return False
+    text String = self.expandTabs(raw)
 
     self.loaded.add(real)
     file &ucgFile = heapFile()

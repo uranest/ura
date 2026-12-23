@@ -6279,8 +6279,7 @@ void ura_analyze(Node *node) {
     }
     case NOT: {
         ura_analyze(node->left);
-        if (same_type(node->left->value_type, bool_type()))
-            node->value_type = bool_type();
+        node->value_type = bool_type();
         break;
     }
     case FORMAT: analyze_format(node); break;

@@ -10,7 +10,8 @@ fn parseBranch(node &Node) &Node:
     if isEmpty:
         isEmpty = self.peek(0).type == Type::DOTS
     if isEmpty:
-        self.fail(self.tokenOf(node), "expected a condition", "write it, like: if not missing(x):")
+        word String = self.tokenSlice(self.tokenOf(node))
+        self.fail(self.tokenOf(node), $"expected a condition after '{word}'", $"write it, like: {word} x > 0:")
     if hasCond:
         if not isEmpty:
             condAt &Node = self.parseExpr(0)
