@@ -10,7 +10,7 @@
 #   record [target] [number]    (re)write ucg.md, llvm.md and output.md of the tests
 #   copy <ura_file> <file> <description>
 #   run <target> <number>       compile one test and run it
-#   extension                   install ura-extension from projects/apps/ura-extension
+#   extension                   install editors from projects/apps/editors
 #   set-llvm [version]          list the LLVMs, or use one in this shell (LLVM_VERSION)
 #   update                      re-source this file
 #
@@ -44,8 +44,9 @@ _ura_prompt_path() {
 }
 
 # make dev: clone packages into ~/.ura/deps, symlink them into projects/libs/,
-# clone the other uranest repos into projects/apps/. Skip ura, ura-js, and the
-# frontend tutorial. Existing folders stay. Clone failure does not stop make dev.
+# clone editors, agent, and website from uranest, and the projects from
+# mohammedhrima/ura-*, into projects/apps/. Existing folders stay.
+# Clone failure does not stop make dev.
 # local dep links (core/@/cstd -> ../../cstd) are created by `ura install`
 #     newest version tag on the remote, else the default branch
 _ura_remote_version() {

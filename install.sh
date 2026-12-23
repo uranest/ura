@@ -123,52 +123,45 @@ ensure_src() {
   fi
 }
 
-have_editors() {
-  [ -f "$1/config/editors.sh" ] && [ -f "$1/editors/vim/syntax/ura.vim" ]
+editors_script() {
+  root=$1
+  if [ -f "$root/projects/apps/editors/install.sh" ]; then
+    echo "$root/projects/apps/editors/install.sh"
+    return
+  fi
+  if [ -f "$root/install.sh" ] && [ -d "$root/vim" ]; then
+    echo "$root/install.sh"
+  fi
 }
 
-fetch_file() {
-  dest=$1
-  url=$2
-  mkdir -p "$(dirname "$dest")"
-  curl -fsSL -o "$dest" "$url"
+run_editors() {
+  script=$(editors_script "$1")
+  [ -n "$script" ] || return 1
+  shift
+  URA_PREFIX="$PREFIX" sh "$script" "$@"
 }
 
 fetch_editors() {
   dest=$1
   need curl
+  need tar
   echo "fetching editor files from $SITE"
-  for rel in \
-    config/editors.sh \
-    editors/README.md \
-    editors/lsp/ura-lsp \
-    editors/vim/syntax/ura.vim \
-    editors/vim/ftdetect/ura.vim \
-    editors/vim/ftplugin/ura.vim \
-    editors/nvim/ftdetect/ura.lua \
-    editors/nvim/ftplugin/ura.lua \
-    editors/emacs/ura-mode.el \
-    editors/vscode/ura-lang-0.5.0.vsix
-  do
-    fetch_file "$dest/$rel" "$SITE/$rel"
-  done
-  chmod +x "$dest/config/editors.sh" "$dest/editors/lsp/ura-lsp"
+  tmp=$(mktemp)
+  curl -fsSL -o "$tmp" "$SITE/editors/ura-editors.tar.gz"
+  rm -rf "$dest"
+  mkdir -p "$dest"
+  tar -xzf "$tmp" -C "$dest"
+  rm -f "$tmp"
 }
 
 install_editors() {
   [ "$EDITORS" -eq 1 ] || return
   local_repo=$(here_repo || true)
-  if [ -n "$local_repo" ] && have_editors "$local_repo"; then
-    URA_PREFIX="$PREFIX" sh "$local_repo/config/editors.sh"
-    return
-  fi
-  ensure_src || true
-  if have_editors "$SRC"; then
-    URA_PREFIX="$PREFIX" sh "$SRC/config/editors.sh"
+  if [ -n "$local_repo" ] && run_editors "$local_repo"; then
     return
   fi
   fetch_editors "$EDITORS_HOME"
-  URA_PREFIX="$PREFIX" sh "$EDITORS_HOME/config/editors.sh"
+  run_editors "$EDITORS_HOME"
 }
 
 source_build() {
@@ -199,12 +192,12 @@ uninstall() {
   fi
   drop_path
   local_repo=$(here_repo || true)
-  if [ -n "$local_repo" ] && [ -f "$local_repo/config/editors.sh" ]; then
-    URA_PREFIX="$PREFIX" sh "$local_repo/config/editors.sh" uninstall
+  if [ -n "$local_repo" ] && run_editors "$local_repo" uninstall; then
+    :
+  elif [ -f "$EDITORS_HOME/install.sh" ]; then
+    run_editors "$EDITORS_HOME" uninstall
   elif [ -f "$SRC/config/editors.sh" ]; then
     URA_PREFIX="$PREFIX" sh "$SRC/config/editors.sh" uninstall
-  elif [ -f "$EDITORS_HOME/config/editors.sh" ]; then
-    URA_PREFIX="$PREFIX" sh "$EDITORS_HOME/config/editors.sh" uninstall
   fi
   if [ -d "$EDITORS_HOME" ]; then
     rm -rf "$EDITORS_HOME"
@@ -244,11 +237,14 @@ fi
 
 need curl
 tmp=$(mktemp)
-if curl -fsSL -o "$tmp" "$url" && binary_ok "$tmp"; then
-  install_bin "$tmp"
-  rm -f "$tmp"
-  install_editors
-  exit 0
+if curl -fsSL -o "$tmp" "$url"; then
+  chmod +x "$tmp"
+  if binary_ok "$tmp"; then
+    install_bin "$tmp"
+    rm -f "$tmp"
+    install_editors
+    exit 0
+  fi
 fi
 rm -f "$tmp"
 echo "no working release binary at $url"
