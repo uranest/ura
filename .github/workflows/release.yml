@@ -77,17 +77,21 @@ jobs:
       - name: Install LLVM and Lua
         shell: bash
         run: |
-          choco install llvm lua54 -y --no-progress
+          choco install llvm -y --no-progress
+          winget install --id DEVCOM.Lua --version 5.4.7 --accept-package-agreements --accept-source-agreements || true
           LLVM_ROOT="/c/Program Files/LLVM"
           echo "LLVM_CONFIG=$LLVM_ROOT/bin/llvm-config.exe" >> "$GITHUB_ENV"
           echo "$LLVM_ROOT/bin" >> "$GITHUB_PATH"
-          echo "/c/Program Files/Lua/5.4/bin" >> "$GITHUB_PATH"
-          echo "/c/Program Files (x86)/Lua/5.4" >> "$GITHUB_PATH"
       - name: Build
         shell: bash
         run: |
-          export PATH="/c/Program Files/LLVM/bin:/c/Program Files/Lua/5.4/bin:/c/Program Files (x86)/Lua/5.4:$PATH"
-          command -v lua
+          export PATH="/c/Program Files/LLVM/bin:$PATH"
+          lua_bin=$(find "/c/Program Files" "/c/Users/runneradmin/AppData/Local" -name 'lua.exe' 2>/dev/null | head -1)
+          if [ -z "$lua_bin" ]; then
+            echo "lua 5.4 not found"
+            exit 1
+          fi
+          export PATH="$(dirname "$lua_bin"):$PATH"
           lua -v
           command -v clang
           command -v llvm-config || command -v llvm-config.exe

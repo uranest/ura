@@ -76,8 +76,11 @@
 
 #if APPLE_MACHINE
 #    include <mach-o/dyld.h>
+typedef FILE *ioFile;
 #elif LINUX_MACHINE
 typedef struct _IO_FILE *ioFile;
+#elif WINDOWS_MACHINE
+typedef FILE *ioFile;
 #endif
 
 /* ============================================================ */
