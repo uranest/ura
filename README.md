@@ -12,7 +12,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.5.0-2F74E8" alt="version 0.5.0">
   <img src="https://img.shields.io/badge/llvm-12-555" alt="llvm 12">
-  <img src="https://img.shields.io/badge/os-linux%20%7C%20macOS%20%7C%20windows-555" alt="os">
+  <img src="https://img.shields.io/badge/os-linux-555" alt="os">
   <img src="https://img.shields.io/badge/license-MIT-2F74E8" alt="MIT">
 </p>
 
@@ -523,9 +523,9 @@ use "@/http"
 fn main() i32:
     app Http = Http::new()
     app.get("/", req &Http::Request) Http::Response:
-        return Http::Response::status(Http::Status::ok).html("<h1>ura</h1>")
+        return Http::Response::ok().html("<h1>ura</h1>")
     app.get("/health", req &Http::Request) Http::Response:
-        return Http::Response::status(Http::Status::ok).text("ok")
+        return Http::Response::ok().text("ok")
     match app.listen(8080):
         case fail(e):
             io::err(e.chars())
@@ -679,23 +679,17 @@ ura install http
 
 ## Build
 
-Linux / macOS:
+Linux:
 
 ```
 curl -fsSL https://uranest.github.io/website/install.sh | sh
-```
-
-Windows:
-
-```
-irm https://uranest.github.io/website/install.ps1 | iex
 ```
 
 A later release replaces the installed compiler with `ura upgrade`.
 
 Docs and the installer live at [uranest.github.io/website](https://uranest.github.io/website). The compiler repo is [uranest/ura](https://github.com/uranest/ura).
 
-Linux, macOS, or Windows. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
+Linux. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
 
 ```
 make dev

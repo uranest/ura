@@ -1,5 +1,5 @@
 # Build the release binaries the installer downloads.
-# Linux x86_64 is already on the release. This job adds the missing platforms.
+# Linux x86_64 is already on the release. macOS and Windows stay off until later.
 name: release
 
 on:
@@ -13,6 +13,7 @@ permissions:
 jobs:
   darwin-aarch64:
     name: ura-darwin-aarch64
+    if: false
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -40,6 +41,7 @@ jobs:
 
   darwin-x86_64:
     name: ura-darwin-x86_64
+    if: false
     runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
@@ -67,6 +69,7 @@ jobs:
 
   windows-x86_64:
     name: ura-windows-x86_64.exe
+    if: false
     runs-on: windows-latest
     timeout-minutes: 50
     defaults:

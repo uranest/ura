@@ -109,7 +109,7 @@ require() {
 }
 
 MANAGER=$(package_manager)
-echo "ura builds with LLVM 12 to 23 on Linux, macOS, and Windows; the recorded tests need LLVM 12 (make dev LLVM=12, or set-llvm 12 inside make dev)"
+echo "ura builds with LLVM 12 to 23 on Linux; the recorded tests need LLVM 12 (make dev LLVM=12, or set-llvm 12 inside make dev)"
 require "LLVM (with clang)" has_llvm "llvm-dev clang" "llvm-devel clang" "llvm clang" "llvm-devel clang" "llvm"
 echo "  LLVM versions found: $(llvm_versions)"
 require "Lua" has_lua "lua5.4" "lua" "lua" "lua54" "lua"
