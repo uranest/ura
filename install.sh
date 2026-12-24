@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install or remove Ura on Linux and macOS.
+# Install or remove Ura on Linux.
 # Default: download the release binary, put it on PATH, install editor support.
 #   curl -fsSL https://uranest.github.io/website/install.sh | sh
 # Source build (LLVM 12 to 23):
@@ -227,7 +227,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-echo "ura runs on Linux and macOS. Source builds use LLVM 12 to 23."
+echo "ura runs on Linux. Source builds use LLVM 12 to 23."
 
 if [ "$FROM_SOURCE" -eq 1 ]; then
   source_build

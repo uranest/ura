@@ -559,7 +559,26 @@ fn assertValueMatch(node &Node) bool:
             if not gone: gone = self.leaves(value)
         if gone: continue
 
-        if not hasValue:
+        isVoid bool = False
+        if hasValue:
+            valueAt &Node = branch
+            match value:
+                case some(got): valueAt = &got
+                case none():
+            isCall bool = self.kindOf(valueAt) == Type::FN_CALL
+            if isCall:
+                isCall = match valueAt.declared():
+                         case some(_): True
+                         case none():  False
+            if isCall:
+                declAt &Node = valueAt
+                match valueAt.declared():
+                    case some(got): declAt = &got
+                    case none():
+                isVoid = match declAt.ret_type():
+                         case some(_): False
+                         case none():  True
+        if not hasValue or isVoid:
             self.fail(self.tokenOf(branch), "this branch gives no value", "")
             ok = False
             continue

@@ -65,6 +65,8 @@ fn compilePath(path String) i32:
     if not self.llvmLink(out):
         self.report()
         return 1
+    if self.liveAfter:
+        return self.liveWatch(out)
     if self.runAfter:
         return self.runProgram(out)
     return 0

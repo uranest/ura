@@ -3313,7 +3313,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48395 HeapChunk[]
+    declare match.48618 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -3334,9 +3334,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48395 = t29
+        match.48618 = t29
     end
-    t30 = load match.48395
+    t30 = load match.48618
     grown = t30
     if:
         t31 = load self
@@ -3584,7 +3584,7 @@ fn Array<char>.reserve(self &Array<char>, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.49350 i8[]
+    declare match.49573 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -3605,9 +3605,9 @@ fn Array<char>.reserve(self &Array<char>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.49350 = t29
+        match.49573 = t29
     end
-    t30 = load match.49350
+    t30 = load match.49573
     grown = t30
     if:
         t31 = load self
@@ -3854,7 +3854,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.50154 String[]
+    declare match.50377 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -3875,9 +3875,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.50154 = t29
+        match.50377 = t29
     end
-    t30 = load match.50154
+    t30 = load match.50377
     grown = t30
     if:
         t31 = load self
@@ -4193,7 +4193,7 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
     then t18:
     end
     declare grown Json[]
-    declare match.54907 Json[]
+    declare match.55130 Json[]
     t19 = load capacity
     t20 = call Raw<Json>.alloc(t19)
     declare alloc.value Mem<Json>
@@ -4214,9 +4214,9 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.54907 = t29
+        match.55130 = t29
     end
-    t30 = load match.54907
+    t30 = load match.55130
     grown = t30
     if:
         t31 = load self
@@ -4729,7 +4729,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56494 &Map<String,String>
+    declare match.56717 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -4758,9 +4758,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56494 = t55
+        match.56717 = t55
     end
-    t56 = load match.56494
+    t56 = load match.56717
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -6602,7 +6602,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.66766 Map<String,String>[]
+    declare match.66989 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -6631,9 +6631,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.66766 = t14
+        match.66989 = t14
     end
-    t15 = load match.66766
+    t15 = load match.66989
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -10114,7 +10114,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48689 HeapChunk[]
+    declare match.48912 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -10135,9 +10135,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48689 = t29
+        match.48912 = t29
     end
-    t30 = load match.48689
+    t30 = load match.48912
     grown = t30
     if:
         t31 = load self
@@ -10434,7 +10434,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.50448 String[]
+    declare match.50671 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -10455,9 +10455,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.50448 = t29
+        match.50671 = t29
     end
-    t30 = load match.50448
+    t30 = load match.50671
     grown = t30
     if:
         t31 = load self
@@ -10940,7 +10940,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56788 &Map<String,String>
+    declare match.57011 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -10969,9 +10969,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56788 = t55
+        match.57011 = t55
     end
-    t56 = load match.56788
+    t56 = load match.57011
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -12856,7 +12856,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.67060 Map<String,String>[]
+    declare match.67283 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -12885,9 +12885,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.67060 = t14
+        match.67283 = t14
     end
-    t15 = load match.67060
+    t15 = load match.67283
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -16280,7 +16280,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48220 HeapChunk[]
+    declare match.48443 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -16301,9 +16301,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48220 = t29
+        match.48443 = t29
     end
-    t30 = load match.48220
+    t30 = load match.48443
     grown = t30
     if:
         t31 = load self
@@ -16600,7 +16600,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.49979 String[]
+    declare match.50202 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -16621,9 +16621,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.49979 = t29
+        match.50202 = t29
     end
-    t30 = load match.49979
+    t30 = load match.50202
     grown = t30
     if:
         t31 = load self
@@ -17097,7 +17097,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56319 &Map<String,String>
+    declare match.56542 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -17126,9 +17126,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56319 = t55
+        match.56542 = t55
     end
-    t56 = load match.56319
+    t56 = load match.56542
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -18939,7 +18939,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.66591 Map<String,String>[]
+    declare match.66814 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -18968,9 +18968,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.66591 = t14
+        match.66814 = t14
     end
-    t15 = load match.66591
+    t15 = load match.66814
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -22358,7 +22358,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48215 HeapChunk[]
+    declare match.48438 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -22379,9 +22379,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48215 = t29
+        match.48438 = t29
     end
-    t30 = load match.48215
+    t30 = load match.48438
     grown = t30
     if:
         t31 = load self
@@ -22678,7 +22678,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.49974 String[]
+    declare match.50197 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -22699,9 +22699,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.49974 = t29
+        match.50197 = t29
     end
-    t30 = load match.49974
+    t30 = load match.50197
     grown = t30
     if:
         t31 = load self
@@ -23175,7 +23175,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56314 &Map<String,String>
+    declare match.56537 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -23204,9 +23204,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56314 = t55
+        match.56537 = t55
     end
-    t56 = load match.56314
+    t56 = load match.56537
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -25017,7 +25017,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.66586 Map<String,String>[]
+    declare match.66809 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -25046,9 +25046,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.66586 = t14
+        match.66809 = t14
     end
-    t15 = load match.66586
+    t15 = load match.66809
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -28419,7 +28419,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48198 HeapChunk[]
+    declare match.48421 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -28440,9 +28440,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48198 = t29
+        match.48421 = t29
     end
-    t30 = load match.48198
+    t30 = load match.48421
     grown = t30
     if:
         t31 = load self
@@ -28739,7 +28739,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.49957 String[]
+    declare match.50180 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -28760,9 +28760,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.49957 = t29
+        match.50180 = t29
     end
-    t30 = load match.49957
+    t30 = load match.50180
     grown = t30
     if:
         t31 = load self
@@ -29236,7 +29236,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56297 &Map<String,String>
+    declare match.56520 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -29265,9 +29265,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56297 = t55
+        match.56520 = t55
     end
-    t56 = load match.56297
+    t56 = load match.56520
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -31078,7 +31078,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.66569 Map<String,String>[]
+    declare match.66792 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -31107,9 +31107,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.66569 = t14
+        match.66792 = t14
     end
-    t15 = load match.66569
+    t15 = load match.66792
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -34097,7 +34097,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48275 HeapChunk[]
+    declare match.48498 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -34118,9 +34118,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48275 = t29
+        match.48498 = t29
     end
-    t30 = load match.48275
+    t30 = load match.48498
     grown = t30
     if:
         t31 = load self
@@ -34417,7 +34417,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.50034 String[]
+    declare match.50257 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -34438,9 +34438,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.50034 = t29
+        match.50257 = t29
     end
-    t30 = load match.50034
+    t30 = load match.50257
     grown = t30
     if:
         t31 = load self
@@ -34747,7 +34747,7 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
     then t18:
     end
     declare grown Thread[]
-    declare match.51883 Thread[]
+    declare match.52106 Thread[]
     t19 = load capacity
     t20 = call Raw<Thread>.alloc(t19)
     declare alloc.value Mem<Thread>
@@ -34768,9 +34768,9 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.51883 = t29
+        match.52106 = t29
     end
-    t30 = load match.51883
+    t30 = load match.52106
     grown = t30
     if:
         t31 = load self
@@ -35060,7 +35060,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.52753 i32[]
+    declare match.52976 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -35081,9 +35081,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.52753 = t29
+        match.52976 = t29
     end
-    t30 = load match.52753
+    t30 = load match.52976
     grown = t30
     if:
         t31 = load self
@@ -35365,7 +35365,7 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
     then t18:
     end
     declare grown Json[]
-    declare match.54787 Json[]
+    declare match.55010 Json[]
     t19 = load capacity
     t20 = call Raw<Json>.alloc(t19)
     declare alloc.value Mem<Json>
@@ -35386,9 +35386,9 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.54787 = t29
+        match.55010 = t29
     end
-    t30 = load match.54787
+    t30 = load match.55010
     grown = t30
     if:
         t31 = load self
@@ -35892,7 +35892,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56374 &Map<String,String>
+    declare match.56597 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -35921,9 +35921,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56374 = t55
+        match.56597 = t55
     end
-    t56 = load match.56374
+    t56 = load match.56597
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -37448,7 +37448,7 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
     then t18:
     end
     declare grown Route[]
-    declare match.60588 Route[]
+    declare match.60811 Route[]
     t19 = load capacity
     t20 = call Raw<Route>.alloc(t19)
     declare alloc.value Mem<Route>
@@ -37469,9 +37469,9 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.60588 = t29
+        match.60811 = t29
     end
-    t30 = load match.60588
+    t30 = load match.60811
     grown = t30
     if:
         t31 = load self
@@ -37802,7 +37802,7 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
     then t18:
     end
     declare grown ApiNote[]
-    declare match.61798 ApiNote[]
+    declare match.62021 ApiNote[]
     t19 = load capacity
     t20 = call Raw<ApiNote>.alloc(t19)
     declare alloc.value Mem<ApiNote>
@@ -37823,9 +37823,9 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.61798 = t29
+        match.62021 = t29
     end
-    t30 = load match.61798
+    t30 = load match.62021
     grown = t30
     if:
         t31 = load self
@@ -38754,7 +38754,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.66646 Map<String,String>[]
+    declare match.66869 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -38783,9 +38783,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.66646 = t14
+        match.66869 = t14
     end
-    t15 = load match.66646
+    t15 = load match.66869
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -41990,7 +41990,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48275 HeapChunk[]
+    declare match.48498 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -42011,9 +42011,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48275 = t29
+        match.48498 = t29
     end
-    t30 = load match.48275
+    t30 = load match.48498
     grown = t30
     if:
         t31 = load self
@@ -42310,7 +42310,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.50034 String[]
+    declare match.50257 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -42331,9 +42331,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.50034 = t29
+        match.50257 = t29
     end
-    t30 = load match.50034
+    t30 = load match.50257
     grown = t30
     if:
         t31 = load self
@@ -42640,7 +42640,7 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
     then t18:
     end
     declare grown Thread[]
-    declare match.51883 Thread[]
+    declare match.52106 Thread[]
     t19 = load capacity
     t20 = call Raw<Thread>.alloc(t19)
     declare alloc.value Mem<Thread>
@@ -42661,9 +42661,9 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.51883 = t29
+        match.52106 = t29
     end
-    t30 = load match.51883
+    t30 = load match.52106
     grown = t30
     if:
         t31 = load self
@@ -42953,7 +42953,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.52753 i32[]
+    declare match.52976 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -42974,9 +42974,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.52753 = t29
+        match.52976 = t29
     end
-    t30 = load match.52753
+    t30 = load match.52976
     grown = t30
     if:
         t31 = load self
@@ -43258,7 +43258,7 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
     then t18:
     end
     declare grown Json[]
-    declare match.54787 Json[]
+    declare match.55010 Json[]
     t19 = load capacity
     t20 = call Raw<Json>.alloc(t19)
     declare alloc.value Mem<Json>
@@ -43279,9 +43279,9 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.54787 = t29
+        match.55010 = t29
     end
-    t30 = load match.54787
+    t30 = load match.55010
     grown = t30
     if:
         t31 = load self
@@ -43785,7 +43785,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56374 &Map<String,String>
+    declare match.56597 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -43814,9 +43814,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56374 = t55
+        match.56597 = t55
     end
-    t56 = load match.56374
+    t56 = load match.56597
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -45341,7 +45341,7 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
     then t18:
     end
     declare grown Route[]
-    declare match.60588 Route[]
+    declare match.60811 Route[]
     t19 = load capacity
     t20 = call Raw<Route>.alloc(t19)
     declare alloc.value Mem<Route>
@@ -45362,9 +45362,9 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.60588 = t29
+        match.60811 = t29
     end
-    t30 = load match.60588
+    t30 = load match.60811
     grown = t30
     if:
         t31 = load self
@@ -45695,7 +45695,7 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
     then t18:
     end
     declare grown ApiNote[]
-    declare match.61798 ApiNote[]
+    declare match.62021 ApiNote[]
     t19 = load capacity
     t20 = call Raw<ApiNote>.alloc(t19)
     declare alloc.value Mem<ApiNote>
@@ -45716,9 +45716,9 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.61798 = t29
+        match.62021 = t29
     end
-    t30 = load match.61798
+    t30 = load match.62021
     grown = t30
     if:
         t31 = load self
@@ -46647,7 +46647,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.66646 Map<String,String>[]
+    declare match.66869 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -46676,9 +46676,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.66646 = t14
+        match.66869 = t14
     end
-    t15 = load match.66646
+    t15 = load match.66869
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -51164,7 +51164,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48852 HeapChunk[]
+    declare match.49075 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -51185,9 +51185,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48852 = t29
+        match.49075 = t29
     end
-    t30 = load match.48852
+    t30 = load match.49075
     grown = t30
     if:
         t31 = load self
@@ -51484,7 +51484,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.50611 String[]
+    declare match.50834 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -51505,9 +51505,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.50611 = t29
+        match.50834 = t29
     end
-    t30 = load match.50611
+    t30 = load match.50834
     grown = t30
     if:
         t31 = load self
@@ -51814,7 +51814,7 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
     then t18:
     end
     declare grown Thread[]
-    declare match.52460 Thread[]
+    declare match.52683 Thread[]
     t19 = load capacity
     t20 = call Raw<Thread>.alloc(t19)
     declare alloc.value Mem<Thread>
@@ -51835,9 +51835,9 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.52460 = t29
+        match.52683 = t29
     end
-    t30 = load match.52460
+    t30 = load match.52683
     grown = t30
     if:
         t31 = load self
@@ -52127,7 +52127,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.53330 i32[]
+    declare match.53553 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -52148,9 +52148,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.53330 = t29
+        match.53553 = t29
     end
-    t30 = load match.53330
+    t30 = load match.53553
     grown = t30
     if:
         t31 = load self
@@ -52432,7 +52432,7 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
     then t18:
     end
     declare grown Json[]
-    declare match.55364 Json[]
+    declare match.55587 Json[]
     t19 = load capacity
     t20 = call Raw<Json>.alloc(t19)
     declare alloc.value Mem<Json>
@@ -52453,9 +52453,9 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.55364 = t29
+        match.55587 = t29
     end
-    t30 = load match.55364
+    t30 = load match.55587
     grown = t30
     if:
         t31 = load self
@@ -52959,7 +52959,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56951 &Map<String,String>
+    declare match.57174 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -52988,9 +52988,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56951 = t55
+        match.57174 = t55
     end
-    t56 = load match.56951
+    t56 = load match.57174
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -54515,7 +54515,7 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
     then t18:
     end
     declare grown Route[]
-    declare match.61165 Route[]
+    declare match.61388 Route[]
     t19 = load capacity
     t20 = call Raw<Route>.alloc(t19)
     declare alloc.value Mem<Route>
@@ -54536,9 +54536,9 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.61165 = t29
+        match.61388 = t29
     end
-    t30 = load match.61165
+    t30 = load match.61388
     grown = t30
     if:
         t31 = load self
@@ -54869,7 +54869,7 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
     then t18:
     end
     declare grown ApiNote[]
-    declare match.62375 ApiNote[]
+    declare match.62598 ApiNote[]
     t19 = load capacity
     t20 = call Raw<ApiNote>.alloc(t19)
     declare alloc.value Mem<ApiNote>
@@ -54890,9 +54890,9 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.62375 = t29
+        match.62598 = t29
     end
-    t30 = load match.62375
+    t30 = load match.62598
     grown = t30
     if:
         t31 = load self
@@ -55331,7 +55331,7 @@ fn Array<Any>.reserve(self &Array<Any>, capacity i32) void:
     then t18:
     end
     declare grown Any[]
-    declare match.64890 Any[]
+    declare match.65113 Any[]
     t19 = load capacity
     t20 = call Raw<Any>.alloc(t19)
     declare alloc.value Mem<Any>
@@ -55352,9 +55352,9 @@ fn Array<Any>.reserve(self &Array<Any>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.64890 = t29
+        match.65113 = t29
     end
-    t30 = load match.64890
+    t30 = load match.65113
     grown = t30
     if:
         t31 = load self
@@ -56157,7 +56157,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.67223 Map<String,String>[]
+    declare match.67446 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -56186,9 +56186,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.67223 = t14
+        match.67446 = t14
     end
-    t15 = load match.67223
+    t15 = load match.67446
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -59545,7 +59545,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48371 HeapChunk[]
+    declare match.48594 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -59566,9 +59566,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48371 = t29
+        match.48594 = t29
     end
-    t30 = load match.48371
+    t30 = load match.48594
     grown = t30
     if:
         t31 = load self
@@ -59865,7 +59865,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.50130 String[]
+    declare match.50353 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -59886,9 +59886,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.50130 = t29
+        match.50353 = t29
     end
-    t30 = load match.50130
+    t30 = load match.50353
     grown = t30
     if:
         t31 = load self
@@ -60195,7 +60195,7 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
     then t18:
     end
     declare grown Thread[]
-    declare match.51979 Thread[]
+    declare match.52202 Thread[]
     t19 = load capacity
     t20 = call Raw<Thread>.alloc(t19)
     declare alloc.value Mem<Thread>
@@ -60216,9 +60216,9 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.51979 = t29
+        match.52202 = t29
     end
-    t30 = load match.51979
+    t30 = load match.52202
     grown = t30
     if:
         t31 = load self
@@ -60508,7 +60508,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.52849 i32[]
+    declare match.53072 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -60529,9 +60529,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.52849 = t29
+        match.53072 = t29
     end
-    t30 = load match.52849
+    t30 = load match.53072
     grown = t30
     if:
         t31 = load self
@@ -60813,7 +60813,7 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
     then t18:
     end
     declare grown Json[]
-    declare match.54883 Json[]
+    declare match.55106 Json[]
     t19 = load capacity
     t20 = call Raw<Json>.alloc(t19)
     declare alloc.value Mem<Json>
@@ -60834,9 +60834,9 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.54883 = t29
+        match.55106 = t29
     end
-    t30 = load match.54883
+    t30 = load match.55106
     grown = t30
     if:
         t31 = load self
@@ -61340,7 +61340,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56470 &Map<String,String>
+    declare match.56693 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -61369,9 +61369,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56470 = t55
+        match.56693 = t55
     end
-    t56 = load match.56470
+    t56 = load match.56693
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -62896,7 +62896,7 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
     then t18:
     end
     declare grown Route[]
-    declare match.60684 Route[]
+    declare match.60907 Route[]
     t19 = load capacity
     t20 = call Raw<Route>.alloc(t19)
     declare alloc.value Mem<Route>
@@ -62917,9 +62917,9 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.60684 = t29
+        match.60907 = t29
     end
-    t30 = load match.60684
+    t30 = load match.60907
     grown = t30
     if:
         t31 = load self
@@ -63250,7 +63250,7 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
     then t18:
     end
     declare grown ApiNote[]
-    declare match.61894 ApiNote[]
+    declare match.62117 ApiNote[]
     t19 = load capacity
     t20 = call Raw<ApiNote>.alloc(t19)
     declare alloc.value Mem<ApiNote>
@@ -63271,9 +63271,9 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.61894 = t29
+        match.62117 = t29
     end
-    t30 = load match.61894
+    t30 = load match.62117
     grown = t30
     if:
         t31 = load self
@@ -64202,7 +64202,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.66742 Map<String,String>[]
+    declare match.66965 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -64231,9 +64231,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.66742 = t14
+        match.66965 = t14
     end
-    t15 = load match.66742
+    t15 = load match.66965
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -67416,7 +67416,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48202 HeapChunk[]
+    declare match.48425 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -67437,9 +67437,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48202 = t29
+        match.48425 = t29
     end
-    t30 = load match.48202
+    t30 = load match.48425
     grown = t30
     if:
         t31 = load self
@@ -67736,7 +67736,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.49961 String[]
+    declare match.50184 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -67757,9 +67757,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.49961 = t29
+        match.50184 = t29
     end
-    t30 = load match.49961
+    t30 = load match.50184
     grown = t30
     if:
         t31 = load self
@@ -68242,7 +68242,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56301 &Map<String,String>
+    declare match.56524 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -68271,9 +68271,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56301 = t55
+        match.56524 = t55
     end
-    t56 = load match.56301
+    t56 = load match.56524
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -70158,7 +70158,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.66573 Map<String,String>[]
+    declare match.66796 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -70187,9 +70187,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.66573 = t14
+        match.66796 = t14
     end
-    t15 = load match.66573
+    t15 = load match.66796
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -73963,7 +73963,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48601 HeapChunk[]
+    declare match.48824 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -73984,9 +73984,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48601 = t29
+        match.48824 = t29
     end
-    t30 = load match.48601
+    t30 = load match.48824
     grown = t30
     if:
         t31 = load self
@@ -74283,7 +74283,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.50360 String[]
+    declare match.50583 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -74304,9 +74304,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.50360 = t29
+        match.50583 = t29
     end
-    t30 = load match.50360
+    t30 = load match.50583
     grown = t30
     if:
         t31 = load self
@@ -74795,7 +74795,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56700 &Map<String,String>
+    declare match.56923 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -74824,9 +74824,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56700 = t55
+        match.56923 = t55
     end
-    t56 = load match.56700
+    t56 = load match.56923
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -76637,7 +76637,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.66972 Map<String,String>[]
+    declare match.67195 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -76666,9 +76666,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.66972 = t14
+        match.67195 = t14
     end
-    t15 = load match.66972
+    t15 = load match.67195
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -81131,7 +81131,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48941 HeapChunk[]
+    declare match.49164 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -81152,9 +81152,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48941 = t29
+        match.49164 = t29
     end
-    t30 = load match.48941
+    t30 = load match.49164
     grown = t30
     if:
         t31 = load self
@@ -81451,7 +81451,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.50700 String[]
+    declare match.50923 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -81472,9 +81472,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.50700 = t29
+        match.50923 = t29
     end
-    t30 = load match.50700
+    t30 = load match.50923
     grown = t30
     if:
         t31 = load self
@@ -81781,7 +81781,7 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
     then t18:
     end
     declare grown Thread[]
-    declare match.52549 Thread[]
+    declare match.52772 Thread[]
     t19 = load capacity
     t20 = call Raw<Thread>.alloc(t19)
     declare alloc.value Mem<Thread>
@@ -81802,9 +81802,9 @@ fn Array<Thread>.reserve(self &Array<Thread>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.52549 = t29
+        match.52772 = t29
     end
-    t30 = load match.52549
+    t30 = load match.52772
     grown = t30
     if:
         t31 = load self
@@ -82094,7 +82094,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.53419 i32[]
+    declare match.53642 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -82115,9 +82115,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.53419 = t29
+        match.53642 = t29
     end
-    t30 = load match.53419
+    t30 = load match.53642
     grown = t30
     if:
         t31 = load self
@@ -82399,7 +82399,7 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
     then t18:
     end
     declare grown Json[]
-    declare match.55453 Json[]
+    declare match.55676 Json[]
     t19 = load capacity
     t20 = call Raw<Json>.alloc(t19)
     declare alloc.value Mem<Json>
@@ -82420,9 +82420,9 @@ fn Array<Json>.reserve(self &Array<Json>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.55453 = t29
+        match.55676 = t29
     end
-    t30 = load match.55453
+    t30 = load match.55676
     grown = t30
     if:
         t31 = load self
@@ -82926,7 +82926,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.57040 &Map<String,String>
+    declare match.57263 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -82955,9 +82955,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.57040 = t55
+        match.57263 = t55
     end
-    t56 = load match.57040
+    t56 = load match.57263
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -84482,7 +84482,7 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
     then t18:
     end
     declare grown Route[]
-    declare match.61254 Route[]
+    declare match.61477 Route[]
     t19 = load capacity
     t20 = call Raw<Route>.alloc(t19)
     declare alloc.value Mem<Route>
@@ -84503,9 +84503,9 @@ fn Array<Route>.reserve(self &Array<Route>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.61254 = t29
+        match.61477 = t29
     end
-    t30 = load match.61254
+    t30 = load match.61477
     grown = t30
     if:
         t31 = load self
@@ -84836,7 +84836,7 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
     then t18:
     end
     declare grown ApiNote[]
-    declare match.62464 ApiNote[]
+    declare match.62687 ApiNote[]
     t19 = load capacity
     t20 = call Raw<ApiNote>.alloc(t19)
     declare alloc.value Mem<ApiNote>
@@ -84857,9 +84857,9 @@ fn Array<ApiNote>.reserve(self &Array<ApiNote>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.62464 = t29
+        match.62687 = t29
     end
-    t30 = load match.62464
+    t30 = load match.62687
     grown = t30
     if:
         t31 = load self
@@ -85298,7 +85298,7 @@ fn Array<Any>.reserve(self &Array<Any>, capacity i32) void:
     then t18:
     end
     declare grown Any[]
-    declare match.64979 Any[]
+    declare match.65202 Any[]
     t19 = load capacity
     t20 = call Raw<Any>.alloc(t19)
     declare alloc.value Mem<Any>
@@ -85319,9 +85319,9 @@ fn Array<Any>.reserve(self &Array<Any>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.64979 = t29
+        match.65202 = t29
     end
-    t30 = load match.64979
+    t30 = load match.65202
     grown = t30
     if:
         t31 = load self
@@ -86124,7 +86124,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.67312 Map<String,String>[]
+    declare match.67535 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -86153,9 +86153,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.67312 = t14
+        match.67535 = t14
     end
-    t15 = load match.67312
+    t15 = load match.67535
     slots = t15
     declare item &Map<String,String>
     t16 = load slots

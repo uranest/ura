@@ -63,37 +63,7 @@ fn quotePath(path String) String:
     return out
 
 fn listDir(dir String) Array<String>:
-    names Array<String>
-    if not fs::isDir(dir):
-        return names
-    tmp String = "/tmp/ura-find-lib.txt"
-    cmd String = $"ls -1 {self.quotePath(dir)} > {tmp} 2>/dev/null"
-    @if os == "windows":
-        cmd = $"cmd /c dir /b {self.quotePath(dir)} > {tmp} 2>nul"
-    @end
-    ran Promise<i32> = run(cmd)
-    code i32 = match ran:
-               case ok(got):   got
-               case fail(_):   1
-               case pending(): 1
-    if code != 0:
-        fs::remove(tmp)
-        return names
-    text Maybe<String> = self.slurpFile(tmp)
-    fs::remove(tmp)
-    raw String = match text:
-                 case none():    return names
-                 case some(got): got
-    start i32 = 0
-    for i in Range::new(0, raw.size + 1):
-        atEnd bool = i == raw.size
-        if not atEnd:
-            atEnd = raw.data[i] == '\n' or raw.data[i] == '\r'
-        if atEnd:
-            if i > start:
-                names.push(raw.substr(start, i - start))
-            start = i + 1
-    return names
+    return fs::list(dir)
 
 fn findLibIn(dir String, name String) String:
     names Array<String> = self.listDir(dir)

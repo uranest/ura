@@ -609,7 +609,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -655,7 +655,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -680,12 +680,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -2014,7 +2014,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17402 = alloca %HeapChunk*, align 8
+  %match.19049 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -2060,7 +2060,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17402, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19049, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -2085,12 +2085,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17402, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19049, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1740228 = load %HeapChunk*, %HeapChunk** %match.17402, align 8
-  store %HeapChunk* %match.1740228, %HeapChunk** %grown, align 8
+  %match.1904928 = load %HeapChunk*, %HeapChunk** %match.19049, align 8
+  store %HeapChunk* %match.1904928, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -2421,7 +2421,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19152 = alloca %String*, align 8
+  %match.20799 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -2467,7 +2467,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19152, align 8
+  store %String* null, %String** %match.20799, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -2492,12 +2492,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19152, align 8
+  store %String* %ptr27, %String** %match.20799, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1915228 = load %String*, %String** %match.19152, align 8
-  store %String* %match.1915228, %String** %grown, align 8
+  %match.2079928 = load %String*, %String** %match.20799, align 8
+  store %String* %match.2079928, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -3781,7 +3781,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -3827,7 +3827,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -3852,12 +3852,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -5372,7 +5372,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17621 = alloca %HeapChunk*, align 8
+  %match.19268 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -5418,7 +5418,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17621, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19268, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -5443,12 +5443,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17621, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19268, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1762128 = load %HeapChunk*, %HeapChunk** %match.17621, align 8
-  store %HeapChunk* %match.1762128, %HeapChunk** %grown, align 8
+  %match.1926828 = load %HeapChunk*, %HeapChunk** %match.19268, align 8
+  store %HeapChunk* %match.1926828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -5779,7 +5779,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19371 = alloca %String*, align 8
+  %match.21018 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -5825,7 +5825,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19371, align 8
+  store %String* null, %String** %match.21018, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -5850,12 +5850,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19371, align 8
+  store %String* %ptr27, %String** %match.21018, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1937128 = load %String*, %String** %match.19371, align 8
-  store %String* %match.1937128, %String** %grown, align 8
+  %match.2101828 = load %String*, %String** %match.21018, align 8
+  store %String* %match.2101828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -7117,7 +7117,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -7163,7 +7163,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -7188,12 +7188,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -8495,7 +8495,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17370 = alloca %HeapChunk*, align 8
+  %match.19017 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -8541,7 +8541,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17370, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19017, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -8566,12 +8566,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17370, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19017, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1737028 = load %HeapChunk*, %HeapChunk** %match.17370, align 8
-  store %HeapChunk* %match.1737028, %HeapChunk** %grown, align 8
+  %match.1901728 = load %HeapChunk*, %HeapChunk** %match.19017, align 8
+  store %HeapChunk* %match.1901728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -8902,7 +8902,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19120 = alloca %String*, align 8
+  %match.20767 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -8948,7 +8948,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19120, align 8
+  store %String* null, %String** %match.20767, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -8973,12 +8973,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19120, align 8
+  store %String* %ptr27, %String** %match.20767, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1912028 = load %String*, %String** %match.19120, align 8
-  store %String* %match.1912028, %String** %grown, align 8
+  %match.2076728 = load %String*, %String** %match.20767, align 8
+  store %String* %match.2076728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -10239,7 +10239,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -10285,7 +10285,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -10310,12 +10310,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -11598,7 +11598,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17370 = alloca %HeapChunk*, align 8
+  %match.19017 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -11644,7 +11644,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17370, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19017, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -11669,12 +11669,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17370, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19017, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1737028 = load %HeapChunk*, %HeapChunk** %match.17370, align 8
-  store %HeapChunk* %match.1737028, %HeapChunk** %grown, align 8
+  %match.1901728 = load %HeapChunk*, %HeapChunk** %match.19017, align 8
+  store %HeapChunk* %match.1901728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -12005,7 +12005,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19120 = alloca %String*, align 8
+  %match.20767 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -12051,7 +12051,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19120, align 8
+  store %String* null, %String** %match.20767, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -12076,12 +12076,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19120, align 8
+  store %String* %ptr27, %String** %match.20767, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1912028 = load %String*, %String** %match.19120, align 8
-  store %String* %match.1912028, %String** %grown, align 8
+  %match.2076728 = load %String*, %String** %match.20767, align 8
+  store %String* %match.2076728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -12888,7 +12888,7 @@ declare i8* @malloc(i64)
 @str.87 = private global [28 x i8] c"create table if not exists \00"
 @str.88 = private global [2 x i8] c"(\00"
 @str.89 = private global [2 x i8] c")\00"
-@str.90 = private global [34 x i8] c"db: postgres connect takes Login\0A\00"
+@str.90 = private global [31 x i8] c"db: postgres open takes Login\0A\00"
 @str.91 = private global [20 x i8] c"db: unknown driver\0A\00"
 @str.92 = private global [18 x i8] c"db: open pending\0A\00"
 @str.93 = private global [19 x i8] c"db: close pending\0A\00"
@@ -13459,7 +13459,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -13505,7 +13505,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -13530,12 +13530,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -15797,7 +15797,7 @@ entry:
   %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11786 = alloca %"Array<Strings>", align 8
+  %match.11896 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
   %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
@@ -15990,7 +15990,7 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11896, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
@@ -16102,12 +16102,12 @@ then119:                                          ; preds = %elif104
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
   %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
-  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11896, align 8
   br label %end82
 
 end82:                                            ; preds = %then119, %elif104
-  %match.11786125 = load %"Array<Strings>", %"Array<Strings>"* %match.11786, align 8
-  store %"Array<Strings>" %match.11786125, %"Array<Strings>"* %rows, align 8
+  %match.11896125 = load %"Array<Strings>", %"Array<Strings>"* %match.11896, align 8
+  store %"Array<Strings>" %match.11896125, %"Array<Strings>"* %rows, align 8
   %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr127 = load i32, i32* %attr126, align 4
   %55 = icmp eq i32 %attr127, 1
@@ -17427,7 +17427,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14722 = alloca %Sqlite, align 8
+  %match.16244 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -17453,7 +17453,7 @@ then:                                             ; preds = %entry
   %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr5 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([34 x i8], [34 x i8]* @str.90, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.90, i32 0, i32 0))
   %copy6 = load %String, %String* %copy, align 8
   %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
   store %String %copy6, %String* %attr7, align 8
@@ -17488,7 +17488,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14722, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.16244, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -17632,11 +17632,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14722, align 8
+  store %Sqlite %copy85, %Sqlite* %match.16244, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1472286 = load %Sqlite, %Sqlite* %match.14722, align 8
+  %match.1624486 = load %Sqlite, %Sqlite* %match.16244, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -17653,7 +17653,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1472286, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1624486, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -17704,23 +17704,6 @@ end97:                                            ; preds = %then108, %elif99, %
   %38 = bitcast %String* %path to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %38)
   ret %Status %attr116
-}
-
-define %Status @Db.connect(%Db* %0, %String %1) {
-entry:
-  %self = alloca %Db*, align 8
-  %path = alloca %String, align 8
-  %copy = alloca %String, align 8
-  store %Db* %0, %Db** %self, align 8
-  store %String %1, %String* %path, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %path)
-  %copy2 = load %String, %String* %copy, align 8
-  %2 = call %Status @Db.open(%Db* %self1, %String %copy2)
-  %3 = bitcast %String* %path to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  ret %Status %2
 }
 
 define %Status @Db.close(%Db* %0) {
@@ -18013,15 +17996,6 @@ end122:                                           ; preds = %then123, %end72
   ret %Status zeroinitializer
 }
 
-define %Status @Db.shutdown(%Db* %0) {
-entry:
-  %self = alloca %Db*, align 8
-  store %Db* %0, %Db** %self, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  %1 = call %Status @Db.close(%Db* %self1)
-  ret %Status %1
-}
-
 define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -18169,7 +18143,7 @@ entry:
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
   %got = alloca %"Array<Strings>", align 8
-  %match.15617 = alloca %"Array<Strings>", align 8
+  %match.17112 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
   %query.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e = alloca %String*, align 8
@@ -18223,7 +18197,7 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.17112, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
@@ -18338,12 +18312,12 @@ then62:                                           ; preds = %elif47
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
   %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
-  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.17112, align 8
   br label %end24
 
 end24:                                            ; preds = %then62, %elif47
-  %match.1561768 = load %"Array<Strings>", %"Array<Strings>"* %match.15617, align 8
-  store %"Array<Strings>" %match.1561768, %"Array<Strings>"* %got, align 8
+  %match.1711268 = load %"Array<Strings>", %"Array<Strings>"* %match.17112, align 8
+  store %"Array<Strings>" %match.1711268, %"Array<Strings>"* %got, align 8
   %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
   %attr70 = load i32, i32* %attr69, align 4
   %28 = icmp eq i32 %attr70, 1
@@ -18740,7 +18714,7 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   %db = alloca %Db, align 8
   %copy = alloca %String, align 8
-  %connect.value = alloca %Status, align 8
+  %open.value = alloca %Status, align 8
   %_ = alloca %String*, align 8
   %attr38 = alloca %Query, align 8
   %copy39 = alloca %String, align 8
@@ -18765,7 +18739,7 @@ entry:
   %execute.value187 = alloca %"Promise<Rows>", align 8
   %_194 = alloca %String*, align 8
   %rows = alloca %"Array<Strings>"*, align 8
-  %shutdown.value = alloca %Status, align 8
+  %close.value = alloca %Status, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
   store i32 84, i32* @cstd.SC_NPROCESSORS_ONLN, align 4
@@ -18791,21 +18765,21 @@ entry:
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.109, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %6 = call %Status @Db.connect(%Db* %db, %String %copy1)
-  store %Status zeroinitializer, %Status* %connect.value, align 8
-  store %Status %6, %Status* %connect.value, align 8
-  %attr = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %6 = call %Status @Db.open(%Db* %db, %String %copy1)
+  store %Status zeroinitializer, %Status* %open.value, align 8
+  store %Status %6, %Status* %open.value, align 8
+  %attr = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %7 = icmp eq i32 %attr2, 2
   br i1 %7, label %then, label %elif
 
 then:                                             ; preds = %entry
-  %attr3 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr3 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %8 = bitcast [4 x i64]* %attr3 to %Status.fail*
   store %String* null, %String** %_, align 8
   %attr4 = getelementptr inbounds %Status.fail, %Status.fail* %8, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
-  %attr5 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr5 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
   %9 = icmp eq i32 %attr6, 2
   br i1 %9, label %then8, label %end7
@@ -18815,7 +18789,7 @@ elif:                                             ; preds = %entry
   br i1 %10, label %then18, label %end
 
 then8:                                            ; preds = %then
-  %attr9 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr9 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %11 = bitcast [4 x i64]* %attr9 to %Status.fail*
   %attr10 = getelementptr inbounds %Status.fail, %Status.fail* %11, i32 0, i32 0
   %12 = bitcast %String* %attr10 to %"Array<char>"*
@@ -18842,13 +18816,13 @@ end7:                                             ; preds = %then8, %then
   ret i32 1
 
 then18:                                           ; preds = %elif
-  %attr19 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr19 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr20 = load i32, i32* %attr19, align 4
   %14 = icmp eq i32 %attr20, 2
   br i1 %14, label %then22, label %end21
 
 then22:                                           ; preds = %then18
-  %attr23 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr23 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %15 = bitcast [4 x i64]* %attr23 to %Status.fail*
   %attr24 = getelementptr inbounds %Status.fail, %Status.fail* %15, i32 0, i32 0
   %16 = bitcast %String* %attr24 to %"Array<char>"*
@@ -18875,13 +18849,13 @@ end21:                                            ; preds = %then22, %then18
   ret i32 2
 
 end:                                              ; preds = %elif
-  %attr32 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr32 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr33 = load i32, i32* %attr32, align 4
   %18 = icmp eq i32 %attr33, 2
   br i1 %18, label %then35, label %end34
 
 then35:                                           ; preds = %end
-  %attr36 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr36 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %19 = bitcast [4 x i64]* %attr36 to %Status.fail*
   %attr37 = getelementptr inbounds %Status.fail, %Status.fail* %19, i32 0, i32 0
   %20 = bitcast %String* %attr37 to %"Array<char>"*
@@ -19396,16 +19370,16 @@ then245:                                          ; preds = %elif242
   br label %end240
 
 end240:                                           ; preds = %then245, %elif242, %then241
-  %112 = call %Status @Db.shutdown(%Db* %db)
-  store %Status zeroinitializer, %Status* %shutdown.value, align 8
-  store %Status %112, %Status* %shutdown.value, align 8
-  %attr248 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 0
+  %112 = call %Status @Db.close(%Db* %db)
+  store %Status zeroinitializer, %Status* %close.value, align 8
+  store %Status %112, %Status* %close.value, align 8
+  %attr248 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 0
   %attr249 = load i32, i32* %attr248, align 4
   %113 = icmp eq i32 %attr249, 2
   br i1 %113, label %then251, label %end250
 
 then251:                                          ; preds = %end240
-  %attr252 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 1
+  %attr252 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 1
   %114 = bitcast [4 x i64]* %attr252 to %Status.fail*
   %attr253 = getelementptr inbounds %Status.fail, %Status.fail* %114, i32 0, i32 0
   %115 = bitcast %String* %attr253 to %"Array<char>"*
@@ -19505,7 +19479,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.17973 = alloca %HeapChunk*, align 8
+  %match.19620 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -19551,7 +19525,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.17973, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19620, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -19576,12 +19550,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.17973, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19620, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1797328 = load %HeapChunk*, %HeapChunk** %match.17973, align 8
-  store %HeapChunk* %match.1797328, %HeapChunk** %grown, align 8
+  %match.1962028 = load %HeapChunk*, %HeapChunk** %match.19620, align 8
+  store %HeapChunk* %match.1962028, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -19912,7 +19886,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19723 = alloca %String*, align 8
+  %match.21370 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -19958,7 +19932,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19723, align 8
+  store %String* null, %String** %match.21370, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -19983,12 +19957,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19723, align 8
+  store %String* %ptr27, %String** %match.21370, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1972328 = load %String*, %String** %match.19723, align 8
-  store %String* %match.1972328, %String** %grown, align 8
+  %match.2137028 = load %String*, %String** %match.21370, align 8
+  store %String* %match.2137028, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -20336,7 +20310,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.24428 = alloca %"Array<String>"*, align 8
+  %match.26075 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -20382,7 +20356,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.24428, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.26075, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -20407,12 +20381,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24428, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.26075, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2442828 = load %"Array<String>"*, %"Array<String>"** %match.24428, align 8
-  store %"Array<String>"* %match.2442828, %"Array<String>"** %grown, align 8
+  %match.2607528 = load %"Array<String>"*, %"Array<String>"** %match.26075, align 8
+  store %"Array<String>"* %match.2607528, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -20767,7 +20741,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.25407 = alloca i8**, align 8
+  %match.27054 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -20813,7 +20787,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.25407, align 8
+  store i8** null, i8*** %match.27054, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -20838,12 +20812,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.25407, align 8
+  store i8** %ptr27, i8*** %match.27054, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2540728 = load i8**, i8*** %match.25407, align 8
-  store i8** %match.2540728, i8*** %grown, align 8
+  %match.2705428 = load i8**, i8*** %match.27054, align 8
+  store i8** %match.2705428, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -21171,7 +21145,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.26211 = alloca %Sqlite*, align 8
+  %match.27858 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -21217,7 +21191,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.26211, align 8
+  store %Sqlite* null, %Sqlite** %match.27858, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -21242,12 +21216,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.26211, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.27858, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2621128 = load %Sqlite*, %Sqlite** %match.26211, align 8
-  store %Sqlite* %match.2621128, %Sqlite** %grown, align 8
+  %match.2785828 = load %Sqlite*, %Sqlite** %match.27858, align 8
+  store %Sqlite* %match.2785828, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -22488,7 +22462,7 @@ declare i8* @malloc(i64)
 @str.87 = private global [28 x i8] c"create table if not exists \00"
 @str.88 = private global [2 x i8] c"(\00"
 @str.89 = private global [2 x i8] c")\00"
-@str.90 = private global [34 x i8] c"db: postgres connect takes Login\0A\00"
+@str.90 = private global [31 x i8] c"db: postgres open takes Login\0A\00"
 @str.91 = private global [20 x i8] c"db: unknown driver\0A\00"
 @str.92 = private global [18 x i8] c"db: open pending\0A\00"
 @str.93 = private global [19 x i8] c"db: close pending\0A\00"
@@ -23058,7 +23032,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -23104,7 +23078,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -23129,12 +23103,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -25396,7 +25370,7 @@ entry:
   %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11786 = alloca %"Array<Strings>", align 8
+  %match.11896 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
   %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
@@ -25589,7 +25563,7 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11896, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
@@ -25701,12 +25675,12 @@ then119:                                          ; preds = %elif104
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
   %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
-  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11896, align 8
   br label %end82
 
 end82:                                            ; preds = %then119, %elif104
-  %match.11786125 = load %"Array<Strings>", %"Array<Strings>"* %match.11786, align 8
-  store %"Array<Strings>" %match.11786125, %"Array<Strings>"* %rows, align 8
+  %match.11896125 = load %"Array<Strings>", %"Array<Strings>"* %match.11896, align 8
+  store %"Array<Strings>" %match.11896125, %"Array<Strings>"* %rows, align 8
   %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr127 = load i32, i32* %attr126, align 4
   %55 = icmp eq i32 %attr127, 1
@@ -27026,7 +27000,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14722 = alloca %Sqlite, align 8
+  %match.16244 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -27052,7 +27026,7 @@ then:                                             ; preds = %entry
   %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr5 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([34 x i8], [34 x i8]* @str.90, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.90, i32 0, i32 0))
   %copy6 = load %String, %String* %copy, align 8
   %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
   store %String %copy6, %String* %attr7, align 8
@@ -27087,7 +27061,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14722, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.16244, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -27231,11 +27205,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14722, align 8
+  store %Sqlite %copy85, %Sqlite* %match.16244, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1472286 = load %Sqlite, %Sqlite* %match.14722, align 8
+  %match.1624486 = load %Sqlite, %Sqlite* %match.16244, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -27252,7 +27226,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1472286, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1624486, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -27303,23 +27277,6 @@ end97:                                            ; preds = %then108, %elif99, %
   %38 = bitcast %String* %path to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %38)
   ret %Status %attr116
-}
-
-define %Status @Db.connect(%Db* %0, %String %1) {
-entry:
-  %self = alloca %Db*, align 8
-  %path = alloca %String, align 8
-  %copy = alloca %String, align 8
-  store %Db* %0, %Db** %self, align 8
-  store %String %1, %String* %path, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %path)
-  %copy2 = load %String, %String* %copy, align 8
-  %2 = call %Status @Db.open(%Db* %self1, %String %copy2)
-  %3 = bitcast %String* %path to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  ret %Status %2
 }
 
 define %Status @Db.close(%Db* %0) {
@@ -27612,15 +27569,6 @@ end122:                                           ; preds = %then123, %end72
   ret %Status zeroinitializer
 }
 
-define %Status @Db.shutdown(%Db* %0) {
-entry:
-  %self = alloca %Db*, align 8
-  store %Db* %0, %Db** %self, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  %1 = call %Status @Db.close(%Db* %self1)
-  ret %Status %1
-}
-
 define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -27768,7 +27716,7 @@ entry:
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
   %got = alloca %"Array<Strings>", align 8
-  %match.15617 = alloca %"Array<Strings>", align 8
+  %match.17112 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
   %query.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e = alloca %String*, align 8
@@ -27822,7 +27770,7 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.17112, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
@@ -27937,12 +27885,12 @@ then62:                                           ; preds = %elif47
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
   %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
-  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.17112, align 8
   br label %end24
 
 end24:                                            ; preds = %then62, %elif47
-  %match.1561768 = load %"Array<Strings>", %"Array<Strings>"* %match.15617, align 8
-  store %"Array<Strings>" %match.1561768, %"Array<Strings>"* %got, align 8
+  %match.1711268 = load %"Array<Strings>", %"Array<Strings>"* %match.17112, align 8
+  store %"Array<Strings>" %match.1711268, %"Array<Strings>"* %got, align 8
   %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
   %attr70 = load i32, i32* %attr69, align 4
   %28 = icmp eq i32 %attr70, 1
@@ -28339,7 +28287,7 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   %db = alloca %Db, align 8
   %copy = alloca %String, align 8
-  %connect.value = alloca %Status, align 8
+  %open.value = alloca %Status, align 8
   %_ = alloca %String*, align 8
   %attr38 = alloca %Query, align 8
   %copy39 = alloca %String, align 8
@@ -28372,7 +28320,7 @@ entry:
   %execute.value257 = alloca %"Promise<Rows>", align 8
   %_264 = alloca %String*, align 8
   %rows = alloca %"Array<Strings>"*, align 8
-  %shutdown.value = alloca %Status, align 8
+  %close.value = alloca %Status, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
   store i32 84, i32* @cstd.SC_NPROCESSORS_ONLN, align 4
@@ -28398,21 +28346,21 @@ entry:
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.109, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %6 = call %Status @Db.connect(%Db* %db, %String %copy1)
-  store %Status zeroinitializer, %Status* %connect.value, align 8
-  store %Status %6, %Status* %connect.value, align 8
-  %attr = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %6 = call %Status @Db.open(%Db* %db, %String %copy1)
+  store %Status zeroinitializer, %Status* %open.value, align 8
+  store %Status %6, %Status* %open.value, align 8
+  %attr = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %7 = icmp eq i32 %attr2, 2
   br i1 %7, label %then, label %elif
 
 then:                                             ; preds = %entry
-  %attr3 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr3 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %8 = bitcast [4 x i64]* %attr3 to %Status.fail*
   store %String* null, %String** %_, align 8
   %attr4 = getelementptr inbounds %Status.fail, %Status.fail* %8, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
-  %attr5 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr5 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
   %9 = icmp eq i32 %attr6, 2
   br i1 %9, label %then8, label %end7
@@ -28422,7 +28370,7 @@ elif:                                             ; preds = %entry
   br i1 %10, label %then18, label %end
 
 then8:                                            ; preds = %then
-  %attr9 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr9 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %11 = bitcast [4 x i64]* %attr9 to %Status.fail*
   %attr10 = getelementptr inbounds %Status.fail, %Status.fail* %11, i32 0, i32 0
   %12 = bitcast %String* %attr10 to %"Array<char>"*
@@ -28449,13 +28397,13 @@ end7:                                             ; preds = %then8, %then
   ret i32 1
 
 then18:                                           ; preds = %elif
-  %attr19 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr19 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr20 = load i32, i32* %attr19, align 4
   %14 = icmp eq i32 %attr20, 2
   br i1 %14, label %then22, label %end21
 
 then22:                                           ; preds = %then18
-  %attr23 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr23 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %15 = bitcast [4 x i64]* %attr23 to %Status.fail*
   %attr24 = getelementptr inbounds %Status.fail, %Status.fail* %15, i32 0, i32 0
   %16 = bitcast %String* %attr24 to %"Array<char>"*
@@ -28482,13 +28430,13 @@ end21:                                            ; preds = %then22, %then18
   ret i32 2
 
 end:                                              ; preds = %elif
-  %attr32 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr32 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr33 = load i32, i32* %attr32, align 4
   %18 = icmp eq i32 %attr33, 2
   br i1 %18, label %then35, label %end34
 
 then35:                                           ; preds = %end
-  %attr36 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr36 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %19 = bitcast [4 x i64]* %attr36 to %Status.fail*
   %attr37 = getelementptr inbounds %Status.fail, %Status.fail* %19, i32 0, i32 0
   %20 = bitcast %String* %attr37 to %"Array<char>"*
@@ -29138,16 +29086,16 @@ then313:                                          ; preds = %elif310
   br label %end308
 
 end308:                                           ; preds = %then313, %elif310, %then309
-  %117 = call %Status @Db.shutdown(%Db* %db)
-  store %Status zeroinitializer, %Status* %shutdown.value, align 8
-  store %Status %117, %Status* %shutdown.value, align 8
-  %attr316 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 0
+  %117 = call %Status @Db.close(%Db* %db)
+  store %Status zeroinitializer, %Status* %close.value, align 8
+  store %Status %117, %Status* %close.value, align 8
+  %attr316 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 0
   %attr317 = load i32, i32* %attr316, align 4
   %118 = icmp eq i32 %attr317, 2
   br i1 %118, label %then319, label %end318
 
 then319:                                          ; preds = %end308
-  %attr320 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 1
+  %attr320 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 1
   %119 = bitcast [4 x i64]* %attr320 to %Status.fail*
   %attr321 = getelementptr inbounds %Status.fail, %Status.fail* %119, i32 0, i32 0
   %120 = bitcast %String* %attr321 to %"Array<char>"*
@@ -29247,7 +29195,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.18116 = alloca %HeapChunk*, align 8
+  %match.19763 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -29293,7 +29241,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.18116, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19763, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -29318,12 +29266,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.18116, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19763, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1811628 = load %HeapChunk*, %HeapChunk** %match.18116, align 8
-  store %HeapChunk* %match.1811628, %HeapChunk** %grown, align 8
+  %match.1976328 = load %HeapChunk*, %HeapChunk** %match.19763, align 8
+  store %HeapChunk* %match.1976328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -29654,7 +29602,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19866 = alloca %String*, align 8
+  %match.21513 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -29700,7 +29648,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19866, align 8
+  store %String* null, %String** %match.21513, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -29725,12 +29673,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19866, align 8
+  store %String* %ptr27, %String** %match.21513, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1986628 = load %String*, %String** %match.19866, align 8
-  store %String* %match.1986628, %String** %grown, align 8
+  %match.2151328 = load %String*, %String** %match.21513, align 8
+  store %String* %match.2151328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -30078,7 +30026,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.24571 = alloca %"Array<String>"*, align 8
+  %match.26218 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -30124,7 +30072,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.24571, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.26218, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -30149,12 +30097,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24571, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.26218, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2457128 = load %"Array<String>"*, %"Array<String>"** %match.24571, align 8
-  store %"Array<String>"* %match.2457128, %"Array<String>"** %grown, align 8
+  %match.2621828 = load %"Array<String>"*, %"Array<String>"** %match.26218, align 8
+  store %"Array<String>"* %match.2621828, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -30499,7 +30447,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.25550 = alloca i8**, align 8
+  %match.27197 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -30545,7 +30493,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.25550, align 8
+  store i8** null, i8*** %match.27197, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -30570,12 +30518,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.25550, align 8
+  store i8** %ptr27, i8*** %match.27197, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2555028 = load i8**, i8*** %match.25550, align 8
-  store i8** %match.2555028, i8*** %grown, align 8
+  %match.2719728 = load i8**, i8*** %match.27197, align 8
+  store i8** %match.2719728, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -30903,7 +30851,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.26354 = alloca %Sqlite*, align 8
+  %match.28001 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -30949,7 +30897,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.26354, align 8
+  store %Sqlite* null, %Sqlite** %match.28001, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -30974,12 +30922,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.26354, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.28001, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2635428 = load %Sqlite*, %Sqlite** %match.26354, align 8
-  store %Sqlite* %match.2635428, %Sqlite** %grown, align 8
+  %match.2800128 = load %Sqlite*, %Sqlite** %match.28001, align 8
+  store %Sqlite* %match.2800128, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -32220,7 +32168,7 @@ declare i8* @malloc(i64)
 @str.87 = private global [28 x i8] c"create table if not exists \00"
 @str.88 = private global [2 x i8] c"(\00"
 @str.89 = private global [2 x i8] c")\00"
-@str.90 = private global [34 x i8] c"db: postgres connect takes Login\0A\00"
+@str.90 = private global [31 x i8] c"db: postgres open takes Login\0A\00"
 @str.91 = private global [20 x i8] c"db: unknown driver\0A\00"
 @str.92 = private global [18 x i8] c"db: open pending\0A\00"
 @str.93 = private global [19 x i8] c"db: close pending\0A\00"
@@ -32787,7 +32735,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -32833,7 +32781,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -32858,12 +32806,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -35125,7 +35073,7 @@ entry:
   %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11786 = alloca %"Array<Strings>", align 8
+  %match.11896 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
   %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
@@ -35318,7 +35266,7 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11896, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
@@ -35430,12 +35378,12 @@ then119:                                          ; preds = %elif104
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
   %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
-  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11896, align 8
   br label %end82
 
 end82:                                            ; preds = %then119, %elif104
-  %match.11786125 = load %"Array<Strings>", %"Array<Strings>"* %match.11786, align 8
-  store %"Array<Strings>" %match.11786125, %"Array<Strings>"* %rows, align 8
+  %match.11896125 = load %"Array<Strings>", %"Array<Strings>"* %match.11896, align 8
+  store %"Array<Strings>" %match.11896125, %"Array<Strings>"* %rows, align 8
   %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr127 = load i32, i32* %attr126, align 4
   %55 = icmp eq i32 %attr127, 1
@@ -36755,7 +36703,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14722 = alloca %Sqlite, align 8
+  %match.16244 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -36781,7 +36729,7 @@ then:                                             ; preds = %entry
   %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr5 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([34 x i8], [34 x i8]* @str.90, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.90, i32 0, i32 0))
   %copy6 = load %String, %String* %copy, align 8
   %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
   store %String %copy6, %String* %attr7, align 8
@@ -36816,7 +36764,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14722, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.16244, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -36960,11 +36908,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14722, align 8
+  store %Sqlite %copy85, %Sqlite* %match.16244, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1472286 = load %Sqlite, %Sqlite* %match.14722, align 8
+  %match.1624486 = load %Sqlite, %Sqlite* %match.16244, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -36981,7 +36929,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1472286, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1624486, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -37032,23 +36980,6 @@ end97:                                            ; preds = %then108, %elif99, %
   %38 = bitcast %String* %path to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %38)
   ret %Status %attr116
-}
-
-define %Status @Db.connect(%Db* %0, %String %1) {
-entry:
-  %self = alloca %Db*, align 8
-  %path = alloca %String, align 8
-  %copy = alloca %String, align 8
-  store %Db* %0, %Db** %self, align 8
-  store %String %1, %String* %path, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %path)
-  %copy2 = load %String, %String* %copy, align 8
-  %2 = call %Status @Db.open(%Db* %self1, %String %copy2)
-  %3 = bitcast %String* %path to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  ret %Status %2
 }
 
 define %Status @Db.close(%Db* %0) {
@@ -37341,15 +37272,6 @@ end122:                                           ; preds = %then123, %end72
   ret %Status zeroinitializer
 }
 
-define %Status @Db.shutdown(%Db* %0) {
-entry:
-  %self = alloca %Db*, align 8
-  store %Db* %0, %Db** %self, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  %1 = call %Status @Db.close(%Db* %self1)
-  ret %Status %1
-}
-
 define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -37497,7 +37419,7 @@ entry:
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
   %got = alloca %"Array<Strings>", align 8
-  %match.15617 = alloca %"Array<Strings>", align 8
+  %match.17112 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
   %query.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e = alloca %String*, align 8
@@ -37551,7 +37473,7 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.17112, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
@@ -37666,12 +37588,12 @@ then62:                                           ; preds = %elif47
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
   %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
-  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.17112, align 8
   br label %end24
 
 end24:                                            ; preds = %then62, %elif47
-  %match.1561768 = load %"Array<Strings>", %"Array<Strings>"* %match.15617, align 8
-  store %"Array<Strings>" %match.1561768, %"Array<Strings>"* %got, align 8
+  %match.1711268 = load %"Array<Strings>", %"Array<Strings>"* %match.17112, align 8
+  store %"Array<Strings>" %match.1711268, %"Array<Strings>"* %got, align 8
   %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
   %attr70 = load i32, i32* %attr69, align 4
   %28 = icmp eq i32 %attr70, 1
@@ -38068,7 +37990,7 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   %db = alloca %Db, align 8
   %copy = alloca %String, align 8
-  %connect.value = alloca %Status, align 8
+  %open.value = alloca %Status, align 8
   %_ = alloca %String*, align 8
   %attr38 = alloca %Query, align 8
   %copy39 = alloca %String, align 8
@@ -38098,7 +38020,7 @@ entry:
   %execute.value249 = alloca %"Promise<Rows>", align 8
   %_256 = alloca %String*, align 8
   %rows = alloca %"Array<Strings>"*, align 8
-  %shutdown.value = alloca %Status, align 8
+  %close.value = alloca %Status, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
   store i32 84, i32* @cstd.SC_NPROCESSORS_ONLN, align 4
@@ -38124,21 +38046,21 @@ entry:
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.109, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %6 = call %Status @Db.connect(%Db* %db, %String %copy1)
-  store %Status zeroinitializer, %Status* %connect.value, align 8
-  store %Status %6, %Status* %connect.value, align 8
-  %attr = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %6 = call %Status @Db.open(%Db* %db, %String %copy1)
+  store %Status zeroinitializer, %Status* %open.value, align 8
+  store %Status %6, %Status* %open.value, align 8
+  %attr = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %7 = icmp eq i32 %attr2, 2
   br i1 %7, label %then, label %elif
 
 then:                                             ; preds = %entry
-  %attr3 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr3 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %8 = bitcast [4 x i64]* %attr3 to %Status.fail*
   store %String* null, %String** %_, align 8
   %attr4 = getelementptr inbounds %Status.fail, %Status.fail* %8, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
-  %attr5 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr5 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
   %9 = icmp eq i32 %attr6, 2
   br i1 %9, label %then8, label %end7
@@ -38148,7 +38070,7 @@ elif:                                             ; preds = %entry
   br i1 %10, label %then18, label %end
 
 then8:                                            ; preds = %then
-  %attr9 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr9 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %11 = bitcast [4 x i64]* %attr9 to %Status.fail*
   %attr10 = getelementptr inbounds %Status.fail, %Status.fail* %11, i32 0, i32 0
   %12 = bitcast %String* %attr10 to %"Array<char>"*
@@ -38175,13 +38097,13 @@ end7:                                             ; preds = %then8, %then
   ret i32 1
 
 then18:                                           ; preds = %elif
-  %attr19 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr19 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr20 = load i32, i32* %attr19, align 4
   %14 = icmp eq i32 %attr20, 2
   br i1 %14, label %then22, label %end21
 
 then22:                                           ; preds = %then18
-  %attr23 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr23 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %15 = bitcast [4 x i64]* %attr23 to %Status.fail*
   %attr24 = getelementptr inbounds %Status.fail, %Status.fail* %15, i32 0, i32 0
   %16 = bitcast %String* %attr24 to %"Array<char>"*
@@ -38208,13 +38130,13 @@ end21:                                            ; preds = %then22, %then18
   ret i32 2
 
 end:                                              ; preds = %elif
-  %attr32 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr32 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr33 = load i32, i32* %attr32, align 4
   %18 = icmp eq i32 %attr33, 2
   br i1 %18, label %then35, label %end34
 
 then35:                                           ; preds = %end
-  %attr36 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr36 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %19 = bitcast [4 x i64]* %attr36 to %Status.fail*
   %attr37 = getelementptr inbounds %Status.fail, %Status.fail* %19, i32 0, i32 0
   %20 = bitcast %String* %attr37 to %"Array<char>"*
@@ -38846,16 +38768,16 @@ then305:                                          ; preds = %elif302
   br label %end300
 
 end300:                                           ; preds = %then305, %elif302, %then301
-  %113 = call %Status @Db.shutdown(%Db* %db)
-  store %Status zeroinitializer, %Status* %shutdown.value, align 8
-  store %Status %113, %Status* %shutdown.value, align 8
-  %attr308 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 0
+  %113 = call %Status @Db.close(%Db* %db)
+  store %Status zeroinitializer, %Status* %close.value, align 8
+  store %Status %113, %Status* %close.value, align 8
+  %attr308 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 0
   %attr309 = load i32, i32* %attr308, align 4
   %114 = icmp eq i32 %attr309, 2
   br i1 %114, label %then311, label %end310
 
 then311:                                          ; preds = %end300
-  %attr312 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 1
+  %attr312 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 1
   %115 = bitcast [4 x i64]* %attr312 to %Status.fail*
   %attr313 = getelementptr inbounds %Status.fail, %Status.fail* %115, i32 0, i32 0
   %116 = bitcast %String* %attr313 to %"Array<char>"*
@@ -38955,7 +38877,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.18089 = alloca %HeapChunk*, align 8
+  %match.19736 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -39001,7 +38923,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.18089, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19736, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -39026,12 +38948,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.18089, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19736, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1808928 = load %HeapChunk*, %HeapChunk** %match.18089, align 8
-  store %HeapChunk* %match.1808928, %HeapChunk** %grown, align 8
+  %match.1973628 = load %HeapChunk*, %HeapChunk** %match.19736, align 8
+  store %HeapChunk* %match.1973628, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -39362,7 +39284,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19839 = alloca %String*, align 8
+  %match.21486 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -39408,7 +39330,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19839, align 8
+  store %String* null, %String** %match.21486, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -39433,12 +39355,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19839, align 8
+  store %String* %ptr27, %String** %match.21486, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1983928 = load %String*, %String** %match.19839, align 8
-  store %String* %match.1983928, %String** %grown, align 8
+  %match.2148628 = load %String*, %String** %match.21486, align 8
+  store %String* %match.2148628, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -39786,7 +39708,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.24544 = alloca %"Array<String>"*, align 8
+  %match.26191 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -39832,7 +39754,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.24544, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.26191, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -39857,12 +39779,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24544, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.26191, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2454428 = load %"Array<String>"*, %"Array<String>"** %match.24544, align 8
-  store %"Array<String>"* %match.2454428, %"Array<String>"** %grown, align 8
+  %match.2619128 = load %"Array<String>"*, %"Array<String>"** %match.26191, align 8
+  store %"Array<String>"* %match.2619128, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -40217,7 +40139,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.25523 = alloca i8**, align 8
+  %match.27170 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -40263,7 +40185,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.25523, align 8
+  store i8** null, i8*** %match.27170, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -40288,12 +40210,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.25523, align 8
+  store i8** %ptr27, i8*** %match.27170, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2552328 = load i8**, i8*** %match.25523, align 8
-  store i8** %match.2552328, i8*** %grown, align 8
+  %match.2717028 = load i8**, i8*** %match.27170, align 8
+  store i8** %match.2717028, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -40621,7 +40543,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.26327 = alloca %Sqlite*, align 8
+  %match.27974 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -40667,7 +40589,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.26327, align 8
+  store %Sqlite* null, %Sqlite** %match.27974, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -40692,12 +40614,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.26327, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.27974, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2632728 = load %Sqlite*, %Sqlite** %match.26327, align 8
-  store %Sqlite* %match.2632728, %Sqlite** %grown, align 8
+  %match.2797428 = load %Sqlite*, %Sqlite** %match.27974, align 8
+  store %Sqlite* %match.2797428, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -41941,7 +41863,7 @@ declare i8* @malloc(i64)
 @str.89 = private global [28 x i8] c"create table if not exists \00"
 @str.90 = private global [2 x i8] c"(\00"
 @str.91 = private global [2 x i8] c")\00"
-@str.92 = private global [34 x i8] c"db: postgres connect takes Login\0A\00"
+@str.92 = private global [31 x i8] c"db: postgres open takes Login\0A\00"
 @str.93 = private global [20 x i8] c"db: unknown driver\0A\00"
 @str.94 = private global [18 x i8] c"db: open pending\0A\00"
 @str.95 = private global [19 x i8] c"db: close pending\0A\00"
@@ -42509,7 +42431,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -42555,7 +42477,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -42580,12 +42502,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -44860,7 +44782,7 @@ entry:
   %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11786 = alloca %"Array<Strings>", align 8
+  %match.11896 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
   %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
@@ -45053,7 +44975,7 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11896, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
@@ -45165,12 +45087,12 @@ then119:                                          ; preds = %elif104
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
   call void @"operator=.13"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
   %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
-  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11896, align 8
   br label %end82
 
 end82:                                            ; preds = %then119, %elif104
-  %match.11786125 = load %"Array<Strings>", %"Array<Strings>"* %match.11786, align 8
-  store %"Array<Strings>" %match.11786125, %"Array<Strings>"* %rows, align 8
+  %match.11896125 = load %"Array<Strings>", %"Array<Strings>"* %match.11896, align 8
+  store %"Array<Strings>" %match.11896125, %"Array<Strings>"* %rows, align 8
   %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr127 = load i32, i32* %attr126, align 4
   %55 = icmp eq i32 %attr127, 1
@@ -46490,7 +46412,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14722 = alloca %Sqlite, align 8
+  %match.16244 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -46516,7 +46438,7 @@ then:                                             ; preds = %entry
   %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr5 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([34 x i8], [34 x i8]* @str.92, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.92, i32 0, i32 0))
   %copy6 = load %String, %String* %copy, align 8
   %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
   store %String %copy6, %String* %attr7, align 8
@@ -46551,7 +46473,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14722, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.16244, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -46695,11 +46617,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14722, align 8
+  store %Sqlite %copy85, %Sqlite* %match.16244, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1472286 = load %Sqlite, %Sqlite* %match.14722, align 8
+  %match.1624486 = load %Sqlite, %Sqlite* %match.16244, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -46716,7 +46638,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.12(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1472286, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1624486, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -46767,23 +46689,6 @@ end97:                                            ; preds = %then108, %elif99, %
   %38 = bitcast %String* %path to %"Array<char>"*
   call void @operator.clean.9(%"Array<char>"* %38)
   ret %Status %attr116
-}
-
-define %Status @Db.connect(%Db* %0, %String %1) {
-entry:
-  %self = alloca %Db*, align 8
-  %path = alloca %String, align 8
-  %copy = alloca %String, align 8
-  store %Db* %0, %Db** %self, align 8
-  store %String %1, %String* %path, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %path)
-  %copy2 = load %String, %String* %copy, align 8
-  %2 = call %Status @Db.open(%Db* %self1, %String %copy2)
-  %3 = bitcast %String* %path to %"Array<char>"*
-  call void @operator.clean.9(%"Array<char>"* %3)
-  ret %Status %2
 }
 
 define %Status @Db.close(%Db* %0) {
@@ -47076,15 +46981,6 @@ end122:                                           ; preds = %then123, %end72
   ret %Status zeroinitializer
 }
 
-define %Status @Db.shutdown(%Db* %0) {
-entry:
-  %self = alloca %Db*, align 8
-  store %Db* %0, %Db** %self, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  %1 = call %Status @Db.close(%Db* %self1)
-  ret %Status %1
-}
-
 define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -47232,7 +47128,7 @@ entry:
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
   %got = alloca %"Array<Strings>", align 8
-  %match.15617 = alloca %"Array<Strings>", align 8
+  %match.17112 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
   %query.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e = alloca %String*, align 8
@@ -47286,7 +47182,7 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.17112, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
@@ -47401,12 +47297,12 @@ then62:                                           ; preds = %elif47
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
   call void @"operator=.13"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
   %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
-  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.17112, align 8
   br label %end24
 
 end24:                                            ; preds = %then62, %elif47
-  %match.1561768 = load %"Array<Strings>", %"Array<Strings>"* %match.15617, align 8
-  store %"Array<Strings>" %match.1561768, %"Array<Strings>"* %got, align 8
+  %match.1711268 = load %"Array<Strings>", %"Array<Strings>"* %match.17112, align 8
+  store %"Array<Strings>" %match.1711268, %"Array<Strings>"* %got, align 8
   %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
   %attr70 = load i32, i32* %attr69, align 4
   %28 = icmp eq i32 %attr70, 1
@@ -47927,7 +47823,7 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   %db = alloca %Db, align 8
   %copy = alloca %String, align 8
-  %connect.value = alloca %Status, align 8
+  %open.value = alloca %Status, align 8
   %_ = alloca %String*, align 8
   %attr38 = alloca %Query, align 8
   %copy39 = alloca %String, align 8
@@ -47962,7 +47858,7 @@ entry:
   %i289 = alloca i32, align 4
   %want = alloca %String, align 8
   %copy294 = alloca %String, align 8
-  %shutdown.value = alloca %Status, align 8
+  %close.value = alloca %Status, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
   store i32 84, i32* @cstd.SC_NPROCESSORS_ONLN, align 4
@@ -47988,21 +47884,21 @@ entry:
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.111, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %6 = call %Status @Db.connect(%Db* %db, %String %copy1)
-  store %Status zeroinitializer, %Status* %connect.value, align 8
-  store %Status %6, %Status* %connect.value, align 8
-  %attr = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %6 = call %Status @Db.open(%Db* %db, %String %copy1)
+  store %Status zeroinitializer, %Status* %open.value, align 8
+  store %Status %6, %Status* %open.value, align 8
+  %attr = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %7 = icmp eq i32 %attr2, 2
   br i1 %7, label %then, label %elif
 
 then:                                             ; preds = %entry
-  %attr3 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr3 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %8 = bitcast [4 x i64]* %attr3 to %Status.fail*
   store %String* null, %String** %_, align 8
   %attr4 = getelementptr inbounds %Status.fail, %Status.fail* %8, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
-  %attr5 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr5 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
   %9 = icmp eq i32 %attr6, 2
   br i1 %9, label %then8, label %end7
@@ -48012,7 +47908,7 @@ elif:                                             ; preds = %entry
   br i1 %10, label %then18, label %end
 
 then8:                                            ; preds = %then
-  %attr9 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr9 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %11 = bitcast [4 x i64]* %attr9 to %Status.fail*
   %attr10 = getelementptr inbounds %Status.fail, %Status.fail* %11, i32 0, i32 0
   %12 = bitcast %String* %attr10 to %"Array<char>"*
@@ -48039,13 +47935,13 @@ end7:                                             ; preds = %then8, %then
   ret i32 1
 
 then18:                                           ; preds = %elif
-  %attr19 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr19 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr20 = load i32, i32* %attr19, align 4
   %14 = icmp eq i32 %attr20, 2
   br i1 %14, label %then22, label %end21
 
 then22:                                           ; preds = %then18
-  %attr23 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr23 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %15 = bitcast [4 x i64]* %attr23 to %Status.fail*
   %attr24 = getelementptr inbounds %Status.fail, %Status.fail* %15, i32 0, i32 0
   %16 = bitcast %String* %attr24 to %"Array<char>"*
@@ -48072,13 +47968,13 @@ end21:                                            ; preds = %then22, %then18
   ret i32 2
 
 end:                                              ; preds = %elif
-  %attr32 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr32 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr33 = load i32, i32* %attr32, align 4
   %18 = icmp eq i32 %attr33, 2
   br i1 %18, label %then35, label %end34
 
 then35:                                           ; preds = %end
-  %attr36 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr36 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %19 = bitcast [4 x i64]* %attr36 to %Status.fail*
   %attr37 = getelementptr inbounds %Status.fail, %Status.fail* %19, i32 0, i32 0
   %20 = bitcast %String* %attr37 to %"Array<char>"*
@@ -48796,16 +48692,16 @@ then324:                                          ; preds = %elif321
   br label %end319
 
 end319:                                           ; preds = %then324, %elif321, %then320
-  %143 = call %Status @Db.shutdown(%Db* %db)
-  store %Status zeroinitializer, %Status* %shutdown.value, align 8
-  store %Status %143, %Status* %shutdown.value, align 8
-  %attr327 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 0
+  %143 = call %Status @Db.close(%Db* %db)
+  store %Status zeroinitializer, %Status* %close.value, align 8
+  store %Status %143, %Status* %close.value, align 8
+  %attr327 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 0
   %attr328 = load i32, i32* %attr327, align 4
   %144 = icmp eq i32 %attr328, 2
   br i1 %144, label %then330, label %end329
 
 then330:                                          ; preds = %end319
-  %attr331 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 1
+  %attr331 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 1
   %145 = bitcast [4 x i64]* %attr331 to %Status.fail*
   %attr332 = getelementptr inbounds %Status.fail, %Status.fail* %145, i32 0, i32 0
   %146 = bitcast %String* %attr332 to %"Array<char>"*
@@ -48906,7 +48802,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.18207 = alloca %HeapChunk*, align 8
+  %match.19854 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -48952,7 +48848,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.18207, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19854, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -48977,12 +48873,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.18207, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19854, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1820728 = load %HeapChunk*, %HeapChunk** %match.18207, align 8
-  store %HeapChunk* %match.1820728, %HeapChunk** %grown, align 8
+  %match.1985428 = load %HeapChunk*, %HeapChunk** %match.19854, align 8
+  store %HeapChunk* %match.1985428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -49313,7 +49209,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19957 = alloca %String*, align 8
+  %match.21604 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -49359,7 +49255,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19957, align 8
+  store %String* null, %String** %match.21604, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -49384,12 +49280,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19957, align 8
+  store %String* %ptr27, %String** %match.21604, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1995728 = load %String*, %String** %match.19957, align 8
-  store %String* %match.1995728, %String** %grown, align 8
+  %match.2160428 = load %String*, %String** %match.21604, align 8
+  store %String* %match.2160428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -49737,7 +49633,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.24662 = alloca %"Array<String>"*, align 8
+  %match.26309 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -49783,7 +49679,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.24662, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.26309, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -49808,12 +49704,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24662, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.26309, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2466228 = load %"Array<String>"*, %"Array<String>"** %match.24662, align 8
-  store %"Array<String>"* %match.2466228, %"Array<String>"** %grown, align 8
+  %match.2630928 = load %"Array<String>"*, %"Array<String>"** %match.26309, align 8
+  store %"Array<String>"* %match.2630928, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -50168,7 +50064,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.25641 = alloca i8**, align 8
+  %match.27288 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -50214,7 +50110,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.25641, align 8
+  store i8** null, i8*** %match.27288, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -50239,12 +50135,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.25641, align 8
+  store i8** %ptr27, i8*** %match.27288, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2564128 = load i8**, i8*** %match.25641, align 8
-  store i8** %match.2564128, i8*** %grown, align 8
+  %match.2728828 = load i8**, i8*** %match.27288, align 8
+  store i8** %match.2728828, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -50572,7 +50468,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.26445 = alloca %Sqlite*, align 8
+  %match.28092 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -50618,7 +50514,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.26445, align 8
+  store %Sqlite* null, %Sqlite** %match.28092, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -50643,12 +50539,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.26445, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.28092, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2644528 = load %Sqlite*, %Sqlite** %match.26445, align 8
-  store %Sqlite* %match.2644528, %Sqlite** %grown, align 8
+  %match.2809228 = load %Sqlite*, %Sqlite** %match.28092, align 8
+  store %Sqlite* %match.2809228, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -51032,7 +50928,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %QueryJoin*, align 8
-  %match.27880 = alloca %QueryJoin*, align 8
+  %match.29527 = alloca %QueryJoin*, align 8
   %alloc.value = alloca %"Mem<Db::QueryJoin>", align 8
   %ptr = alloca %QueryJoin**, align 8
   %copy.value = alloca %"Mem<Db::QueryJoin>", align 8
@@ -51078,7 +50974,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %QueryJoin* null, %QueryJoin** %match.27880, align 8
+  store %QueryJoin* null, %QueryJoin** %match.29527, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Db::QueryJoin>" @"Raw<Db::QueryJoin>.alloc"(i32 %capacity17)
   store %"Mem<Db::QueryJoin>" zeroinitializer, %"Mem<Db::QueryJoin>"* %alloc.value, align 8
@@ -51103,12 +50999,12 @@ then23:                                           ; preds = %elif22
   store %QueryJoin** %attr25, %QueryJoin*** %ptr, align 8
   %ptr26 = load %QueryJoin**, %QueryJoin*** %ptr, align 8
   %ptr27 = load %QueryJoin*, %QueryJoin** %ptr26, align 8
-  store %QueryJoin* %ptr27, %QueryJoin** %match.27880, align 8
+  store %QueryJoin* %ptr27, %QueryJoin** %match.29527, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2788028 = load %QueryJoin*, %QueryJoin** %match.27880, align 8
-  store %QueryJoin* %match.2788028, %QueryJoin** %grown, align 8
+  %match.2952728 = load %QueryJoin*, %QueryJoin** %match.29527, align 8
+  store %QueryJoin* %match.2952728, %QueryJoin** %grown, align 8
   %self30 = load %"Array<Db::QueryJoin>"*, %"Array<Db::QueryJoin>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Db::QueryJoin>", %"Array<Db::QueryJoin>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -52346,7 +52242,7 @@ declare i8* @malloc(i64)
 @str.87 = private global [28 x i8] c"create table if not exists \00"
 @str.88 = private global [2 x i8] c"(\00"
 @str.89 = private global [2 x i8] c")\00"
-@str.90 = private global [34 x i8] c"db: postgres connect takes Login\0A\00"
+@str.90 = private global [31 x i8] c"db: postgres open takes Login\0A\00"
 @str.91 = private global [20 x i8] c"db: unknown driver\0A\00"
 @str.92 = private global [18 x i8] c"db: open pending\0A\00"
 @str.93 = private global [19 x i8] c"db: close pending\0A\00"
@@ -52915,7 +52811,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -52961,7 +52857,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -52986,12 +52882,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -55266,7 +55162,7 @@ entry:
   %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11786 = alloca %"Array<Strings>", align 8
+  %match.11896 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
   %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
@@ -55459,7 +55355,7 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11896, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
@@ -55571,12 +55467,12 @@ then119:                                          ; preds = %elif104
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
   %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
-  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11896, align 8
   br label %end82
 
 end82:                                            ; preds = %then119, %elif104
-  %match.11786125 = load %"Array<Strings>", %"Array<Strings>"* %match.11786, align 8
-  store %"Array<Strings>" %match.11786125, %"Array<Strings>"* %rows, align 8
+  %match.11896125 = load %"Array<Strings>", %"Array<Strings>"* %match.11896, align 8
+  store %"Array<Strings>" %match.11896125, %"Array<Strings>"* %rows, align 8
   %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr127 = load i32, i32* %attr126, align 4
   %55 = icmp eq i32 %attr127, 1
@@ -56896,7 +56792,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14722 = alloca %Sqlite, align 8
+  %match.16244 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -56922,7 +56818,7 @@ then:                                             ; preds = %entry
   %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr5 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([34 x i8], [34 x i8]* @str.90, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.90, i32 0, i32 0))
   %copy6 = load %String, %String* %copy, align 8
   %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
   store %String %copy6, %String* %attr7, align 8
@@ -56957,7 +56853,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14722, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.16244, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -57101,11 +56997,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14722, align 8
+  store %Sqlite %copy85, %Sqlite* %match.16244, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1472286 = load %Sqlite, %Sqlite* %match.14722, align 8
+  %match.1624486 = load %Sqlite, %Sqlite* %match.16244, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -57122,7 +57018,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1472286, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1624486, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -57173,23 +57069,6 @@ end97:                                            ; preds = %then108, %elif99, %
   %38 = bitcast %String* %path to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %38)
   ret %Status %attr116
-}
-
-define %Status @Db.connect(%Db* %0, %String %1) {
-entry:
-  %self = alloca %Db*, align 8
-  %path = alloca %String, align 8
-  %copy = alloca %String, align 8
-  store %Db* %0, %Db** %self, align 8
-  store %String %1, %String* %path, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %path)
-  %copy2 = load %String, %String* %copy, align 8
-  %2 = call %Status @Db.open(%Db* %self1, %String %copy2)
-  %3 = bitcast %String* %path to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  ret %Status %2
 }
 
 define %Status @Db.close(%Db* %0) {
@@ -57482,15 +57361,6 @@ end122:                                           ; preds = %then123, %end72
   ret %Status zeroinitializer
 }
 
-define %Status @Db.shutdown(%Db* %0) {
-entry:
-  %self = alloca %Db*, align 8
-  store %Db* %0, %Db** %self, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  %1 = call %Status @Db.close(%Db* %self1)
-  ret %Status %1
-}
-
 define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -57638,7 +57508,7 @@ entry:
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
   %got = alloca %"Array<Strings>", align 8
-  %match.15617 = alloca %"Array<Strings>", align 8
+  %match.17112 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
   %query.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e = alloca %String*, align 8
@@ -57692,7 +57562,7 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.17112, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
@@ -57807,12 +57677,12 @@ then62:                                           ; preds = %elif47
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
   %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
-  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.17112, align 8
   br label %end24
 
 end24:                                            ; preds = %then62, %elif47
-  %match.1561768 = load %"Array<Strings>", %"Array<Strings>"* %match.15617, align 8
-  store %"Array<Strings>" %match.1561768, %"Array<Strings>"* %got, align 8
+  %match.1711268 = load %"Array<Strings>", %"Array<Strings>"* %match.17112, align 8
+  store %"Array<Strings>" %match.1711268, %"Array<Strings>"* %got, align 8
   %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
   %attr70 = load i32, i32* %attr69, align 4
   %28 = icmp eq i32 %attr70, 1
@@ -58209,7 +58079,7 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   %db = alloca %Db, align 8
   %copy = alloca %String, align 8
-  %connect.value = alloca %Status, align 8
+  %open.value = alloca %Status, align 8
   %_ = alloca %String*, align 8
   %attr38 = alloca %Query, align 8
   %copy39 = alloca %String, align 8
@@ -58238,7 +58108,7 @@ entry:
   %rows = alloca %"Array<Strings>"*, align 8
   %new.value = alloca %String, align 8
   %new.value283 = alloca %String, align 8
-  %shutdown.value = alloca %Status, align 8
+  %close.value = alloca %Status, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
   store i32 84, i32* @cstd.SC_NPROCESSORS_ONLN, align 4
@@ -58264,21 +58134,21 @@ entry:
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.109, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %6 = call %Status @Db.connect(%Db* %db, %String %copy1)
-  store %Status zeroinitializer, %Status* %connect.value, align 8
-  store %Status %6, %Status* %connect.value, align 8
-  %attr = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %6 = call %Status @Db.open(%Db* %db, %String %copy1)
+  store %Status zeroinitializer, %Status* %open.value, align 8
+  store %Status %6, %Status* %open.value, align 8
+  %attr = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %7 = icmp eq i32 %attr2, 2
   br i1 %7, label %then, label %elif
 
 then:                                             ; preds = %entry
-  %attr3 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr3 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %8 = bitcast [4 x i64]* %attr3 to %Status.fail*
   store %String* null, %String** %_, align 8
   %attr4 = getelementptr inbounds %Status.fail, %Status.fail* %8, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
-  %attr5 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr5 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
   %9 = icmp eq i32 %attr6, 2
   br i1 %9, label %then8, label %end7
@@ -58288,7 +58158,7 @@ elif:                                             ; preds = %entry
   br i1 %10, label %then18, label %end
 
 then8:                                            ; preds = %then
-  %attr9 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr9 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %11 = bitcast [4 x i64]* %attr9 to %Status.fail*
   %attr10 = getelementptr inbounds %Status.fail, %Status.fail* %11, i32 0, i32 0
   %12 = bitcast %String* %attr10 to %"Array<char>"*
@@ -58315,13 +58185,13 @@ end7:                                             ; preds = %then8, %then
   ret i32 1
 
 then18:                                           ; preds = %elif
-  %attr19 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr19 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr20 = load i32, i32* %attr19, align 4
   %14 = icmp eq i32 %attr20, 2
   br i1 %14, label %then22, label %end21
 
 then22:                                           ; preds = %then18
-  %attr23 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr23 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %15 = bitcast [4 x i64]* %attr23 to %Status.fail*
   %attr24 = getelementptr inbounds %Status.fail, %Status.fail* %15, i32 0, i32 0
   %16 = bitcast %String* %attr24 to %"Array<char>"*
@@ -58348,13 +58218,13 @@ end21:                                            ; preds = %then22, %then18
   ret i32 2
 
 end:                                              ; preds = %elif
-  %attr32 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr32 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr33 = load i32, i32* %attr32, align 4
   %18 = icmp eq i32 %attr33, 2
   br i1 %18, label %then35, label %end34
 
 then35:                                           ; preds = %end
-  %attr36 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr36 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %19 = bitcast [4 x i64]* %attr36 to %Status.fail*
   %attr37 = getelementptr inbounds %Status.fail, %Status.fail* %19, i32 0, i32 0
   %20 = bitcast %String* %attr37 to %"Array<char>"*
@@ -59022,16 +58892,16 @@ then309:                                          ; preds = %elif306
   br label %end304
 
 end304:                                           ; preds = %then309, %elif306, %then305
-  %128 = call %Status @Db.shutdown(%Db* %db)
-  store %Status zeroinitializer, %Status* %shutdown.value, align 8
-  store %Status %128, %Status* %shutdown.value, align 8
-  %attr312 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 0
+  %128 = call %Status @Db.close(%Db* %db)
+  store %Status zeroinitializer, %Status* %close.value, align 8
+  store %Status %128, %Status* %close.value, align 8
+  %attr312 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 0
   %attr313 = load i32, i32* %attr312, align 4
   %129 = icmp eq i32 %attr313, 2
   br i1 %129, label %then315, label %end314
 
 then315:                                          ; preds = %end304
-  %attr316 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 1
+  %attr316 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 1
   %130 = bitcast [4 x i64]* %attr316 to %Status.fail*
   %attr317 = getelementptr inbounds %Status.fail, %Status.fail* %130, i32 0, i32 0
   %131 = bitcast %String* %attr317 to %"Array<char>"*
@@ -59131,7 +59001,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.18147 = alloca %HeapChunk*, align 8
+  %match.19794 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -59177,7 +59047,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.18147, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19794, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -59202,12 +59072,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.18147, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19794, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1814728 = load %HeapChunk*, %HeapChunk** %match.18147, align 8
-  store %HeapChunk* %match.1814728, %HeapChunk** %grown, align 8
+  %match.1979428 = load %HeapChunk*, %HeapChunk** %match.19794, align 8
+  store %HeapChunk* %match.1979428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -59538,7 +59408,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19897 = alloca %String*, align 8
+  %match.21544 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -59584,7 +59454,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19897, align 8
+  store %String* null, %String** %match.21544, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -59609,12 +59479,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19897, align 8
+  store %String* %ptr27, %String** %match.21544, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1989728 = load %String*, %String** %match.19897, align 8
-  store %String* %match.1989728, %String** %grown, align 8
+  %match.2154428 = load %String*, %String** %match.21544, align 8
+  store %String* %match.2154428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -59962,7 +59832,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.24602 = alloca %"Array<String>"*, align 8
+  %match.26249 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -60008,7 +59878,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.24602, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.26249, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -60033,12 +59903,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24602, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.26249, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2460228 = load %"Array<String>"*, %"Array<String>"** %match.24602, align 8
-  store %"Array<String>"* %match.2460228, %"Array<String>"** %grown, align 8
+  %match.2624928 = load %"Array<String>"*, %"Array<String>"** %match.26249, align 8
+  store %"Array<String>"* %match.2624928, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -60393,7 +60263,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.25581 = alloca i8**, align 8
+  %match.27228 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -60439,7 +60309,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.25581, align 8
+  store i8** null, i8*** %match.27228, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -60464,12 +60334,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.25581, align 8
+  store i8** %ptr27, i8*** %match.27228, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2558128 = load i8**, i8*** %match.25581, align 8
-  store i8** %match.2558128, i8*** %grown, align 8
+  %match.2722828 = load i8**, i8*** %match.27228, align 8
+  store i8** %match.2722828, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -60797,7 +60667,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.26385 = alloca %Sqlite*, align 8
+  %match.28032 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -60843,7 +60713,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.26385, align 8
+  store %Sqlite* null, %Sqlite** %match.28032, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -60868,12 +60738,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.26385, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.28032, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2638528 = load %Sqlite*, %Sqlite** %match.26385, align 8
-  store %Sqlite* %match.2638528, %Sqlite** %grown, align 8
+  %match.2803228 = load %Sqlite*, %Sqlite** %match.28032, align 8
+  store %Sqlite* %match.2803228, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -62114,7 +61984,7 @@ declare i8* @malloc(i64)
 @str.87 = private global [28 x i8] c"create table if not exists \00"
 @str.88 = private global [2 x i8] c"(\00"
 @str.89 = private global [2 x i8] c")\00"
-@str.90 = private global [34 x i8] c"db: postgres connect takes Login\0A\00"
+@str.90 = private global [31 x i8] c"db: postgres open takes Login\0A\00"
 @str.91 = private global [20 x i8] c"db: unknown driver\0A\00"
 @str.92 = private global [18 x i8] c"db: open pending\0A\00"
 @str.93 = private global [19 x i8] c"db: close pending\0A\00"
@@ -62679,7 +62549,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1534 = alloca i8*, align 8
+  %match.1537 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -62725,7 +62595,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1534, align 8
+  store i8* null, i8** %match.1537, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -62750,12 +62620,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1534, align 8
+  store i8* %ptr27, i8** %match.1537, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.153428 = load i8*, i8** %match.1534, align 8
-  store i8* %match.153428, i8** %grown, align 8
+  %match.153728 = load i8*, i8** %match.1537, align 8
+  store i8* %match.153728, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -65017,7 +64887,7 @@ entry:
   %attr57 = alloca %"Promise<Sqlite::Rows>", align 8
   %copy60 = alloca %String, align 8
   %rows = alloca %"Array<Strings>", align 8
-  %match.11786 = alloca %"Array<Strings>", align 8
+  %match.11896 = alloca %"Array<Strings>", align 8
   %copy78 = alloca %String, align 8
   %readRows.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e86 = alloca %String*, align 8
@@ -65210,7 +65080,7 @@ then73:                                           ; preds = %end32
   br label %end72
 
 end72:                                            ; preds = %then73, %end32
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.11896, align 8
   %self76 = load %Sqlite*, %Sqlite** %self, align 8
   %stmt77 = load i8*, i8** %stmt, align 8
   store %String zeroinitializer, %String* %copy78, align 8
@@ -65322,12 +65192,12 @@ then119:                                          ; preds = %elif104
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy123, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy123, %"Array<Strings>"* %got122)
   %copy124 = load %"Array<Strings>", %"Array<Strings>"* %copy123, align 8
-  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11786, align 8
+  store %"Array<Strings>" %copy124, %"Array<Strings>"* %match.11896, align 8
   br label %end82
 
 end82:                                            ; preds = %then119, %elif104
-  %match.11786125 = load %"Array<Strings>", %"Array<Strings>"* %match.11786, align 8
-  store %"Array<Strings>" %match.11786125, %"Array<Strings>"* %rows, align 8
+  %match.11896125 = load %"Array<Strings>", %"Array<Strings>"* %match.11896, align 8
+  store %"Array<Strings>" %match.11896125, %"Array<Strings>"* %rows, align 8
   %attr126 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %readRows.value, i32 0, i32 0
   %attr127 = load i32, i32* %attr126, align 4
   %55 = icmp eq i32 %attr127, 1
@@ -66647,7 +66517,7 @@ entry:
   %copy = alloca %String, align 8
   %attr14 = alloca %Status, align 8
   %copy17 = alloca %String, align 8
-  %match.14722 = alloca %Sqlite, align 8
+  %match.16244 = alloca %Sqlite, align 8
   %copy23 = alloca %String, align 8
   %open.value = alloca %"Promise<Sqlite>", align 8
   %e = alloca %String*, align 8
@@ -66673,7 +66543,7 @@ then:                                             ; preds = %entry
   %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
   %3 = bitcast [4 x i64]* %attr5 to %Status.fail*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([34 x i8], [34 x i8]* @str.90, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([31 x i8], [31 x i8]* @str.90, i32 0, i32 0))
   %copy6 = load %String, %String* %copy, align 8
   %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
   store %String %copy6, %String* %attr7, align 8
@@ -66708,7 +66578,7 @@ then13:                                           ; preds = %end
 end9:                                             ; preds = %end
   %self21 = load %Db*, %Db** %self, align 8
   %attr22 = getelementptr inbounds %Db, %Db* %self21, i32 0, i32 1
-  store %Sqlite zeroinitializer, %Sqlite* %match.14722, align 8
+  store %Sqlite zeroinitializer, %Sqlite* %match.16244, align 8
   store %String zeroinitializer, %String* %copy23, align 8
   call void @"operator=.1"(%String* %copy23, %String* %path)
   %copy24 = load %String, %String* %copy23, align 8
@@ -66852,11 +66722,11 @@ then80:                                           ; preds = %elif56
   store %Sqlite zeroinitializer, %Sqlite* %copy84, align 8
   call void @"operator=.4"(%Sqlite* %copy84, %Sqlite* %s83)
   %copy85 = load %Sqlite, %Sqlite* %copy84, align 8
-  store %Sqlite %copy85, %Sqlite* %match.14722, align 8
+  store %Sqlite %copy85, %Sqlite* %match.16244, align 8
   br label %end27
 
 end27:                                            ; preds = %then80, %elif56
-  %match.1472286 = load %Sqlite, %Sqlite* %match.14722, align 8
+  %match.1624486 = load %Sqlite, %Sqlite* %match.16244, align 8
   %self87 = load %Db*, %Db** %self, align 8
   %attr88 = getelementptr inbounds %Db, %Db* %self87, i32 0, i32 1
   call void @operator.clean.5(%Sqlite* %attr88)
@@ -66873,7 +66743,7 @@ end27:                                            ; preds = %then80, %elif56
   call void @operator.clean.11(%"Array<String>"* %attr93)
   %attr94 = getelementptr inbounds %Sqlite, %Sqlite* %attr88, i32 0, i32 1
   call void @operator.clean(%Mutex* %attr94)
-  store %Sqlite %match.1472286, %Sqlite* %attr22, align 8
+  store %Sqlite %match.1624486, %Sqlite* %attr22, align 8
   %attr95 = getelementptr inbounds %"Promise<Sqlite>", %"Promise<Sqlite>"* %open.value, i32 0, i32 0
   %attr96 = load i32, i32* %attr95, align 4
   %31 = icmp eq i32 %attr96, 1
@@ -66924,23 +66794,6 @@ end97:                                            ; preds = %then108, %elif99, %
   %38 = bitcast %String* %path to %"Array<char>"*
   call void @operator.clean.8(%"Array<char>"* %38)
   ret %Status %attr116
-}
-
-define %Status @Db.connect(%Db* %0, %String %1) {
-entry:
-  %self = alloca %Db*, align 8
-  %path = alloca %String, align 8
-  %copy = alloca %String, align 8
-  store %Db* %0, %Db** %self, align 8
-  store %String %1, %String* %path, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %path)
-  %copy2 = load %String, %String* %copy, align 8
-  %2 = call %Status @Db.open(%Db* %self1, %String %copy2)
-  %3 = bitcast %String* %path to %"Array<char>"*
-  call void @operator.clean.8(%"Array<char>"* %3)
-  ret %Status %2
 }
 
 define %Status @Db.close(%Db* %0) {
@@ -67233,15 +67086,6 @@ end122:                                           ; preds = %then123, %end72
   ret %Status zeroinitializer
 }
 
-define %Status @Db.shutdown(%Db* %0) {
-entry:
-  %self = alloca %Db*, align 8
-  store %Db* %0, %Db** %self, align 8
-  %self1 = load %Db*, %Db** %self, align 8
-  %1 = call %Status @Db.close(%Db* %self1)
-  ret %Status %1
-}
-
 define %"Array<Strings>" @Db.fromSqlite(%Db* %0, %"Array<Strings>" %1) {
 entry:
   %self = alloca %Db*, align 8
@@ -67389,7 +67233,7 @@ entry:
   %copy = alloca %String, align 8
   %copy16 = alloca %String, align 8
   %got = alloca %"Array<Strings>", align 8
-  %match.15617 = alloca %"Array<Strings>", align 8
+  %match.17112 = alloca %"Array<Strings>", align 8
   %copy20 = alloca %String, align 8
   %query.value = alloca %"Promise<Sqlite::Rows>", align 8
   %e = alloca %String*, align 8
@@ -67443,7 +67287,7 @@ then13:                                           ; preds = %end
   ret %"Promise<Rows>" %6
 
 end9:                                             ; preds = %end
-  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %match.17112, align 8
   %self18 = load %Db*, %Db** %self, align 8
   %attr19 = getelementptr inbounds %Db, %Db* %self18, i32 0, i32 1
   store %String zeroinitializer, %String* %copy20, align 8
@@ -67558,12 +67402,12 @@ then62:                                           ; preds = %elif47
   store %"Array<Strings>" zeroinitializer, %"Array<Strings>"* %copy66, align 8
   call void @"operator=.12"(%"Array<Strings>"* %copy66, %"Array<Strings>"* %rows65)
   %copy67 = load %"Array<Strings>", %"Array<Strings>"* %copy66, align 8
-  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.15617, align 8
+  store %"Array<Strings>" %copy67, %"Array<Strings>"* %match.17112, align 8
   br label %end24
 
 end24:                                            ; preds = %then62, %elif47
-  %match.1561768 = load %"Array<Strings>", %"Array<Strings>"* %match.15617, align 8
-  store %"Array<Strings>" %match.1561768, %"Array<Strings>"* %got, align 8
+  %match.1711268 = load %"Array<Strings>", %"Array<Strings>"* %match.17112, align 8
+  store %"Array<Strings>" %match.1711268, %"Array<Strings>"* %got, align 8
   %attr69 = getelementptr inbounds %"Promise<Sqlite::Rows>", %"Promise<Sqlite::Rows>"* %query.value, i32 0, i32 0
   %attr70 = load i32, i32* %attr69, align 4
   %28 = icmp eq i32 %attr70, 1
@@ -67960,7 +67804,7 @@ define i32 @main(i32 %0, i8** %1) {
 entry:
   %db = alloca %Db, align 8
   %copy = alloca %String, align 8
-  %connect.value = alloca %Status, align 8
+  %open.value = alloca %Status, align 8
   %_ = alloca %String*, align 8
   %attr38 = alloca %Query, align 8
   %copy39 = alloca %String, align 8
@@ -67976,10 +67820,10 @@ entry:
   %copy113 = alloca %String, align 8
   %execute.value117 = alloca %"Promise<Rows>", align 8
   %_124 = alloca %String*, align 8
-  %shutdown.value = alloca %Status, align 8
+  %close.value = alloca %Status, align 8
   %db2 = alloca %Db, align 8
   %copy177 = alloca %String, align 8
-  %connect.value179 = alloca %Status, align 8
+  %open.value179 = alloca %Status, align 8
   %_186 = alloca %String*, align 8
   %attr235 = alloca %Query, align 8
   %copy236 = alloca %String, align 8
@@ -67989,7 +67833,7 @@ entry:
   %execute.value248 = alloca %"Promise<Rows>", align 8
   %_255 = alloca %String*, align 8
   %rows = alloca %"Array<Strings>"*, align 8
-  %shutdown.value321 = alloca %Status, align 8
+  %close.value321 = alloca %Status, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
   store i32 84, i32* @cstd.SC_NPROCESSORS_ONLN, align 4
@@ -68015,21 +67859,21 @@ entry:
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator="(%String* %copy, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.109, i32 0, i32 0))
   %copy1 = load %String, %String* %copy, align 8
-  %6 = call %Status @Db.connect(%Db* %db, %String %copy1)
-  store %Status zeroinitializer, %Status* %connect.value, align 8
-  store %Status %6, %Status* %connect.value, align 8
-  %attr = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %6 = call %Status @Db.open(%Db* %db, %String %copy1)
+  store %Status zeroinitializer, %Status* %open.value, align 8
+  store %Status %6, %Status* %open.value, align 8
+  %attr = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %7 = icmp eq i32 %attr2, 2
   br i1 %7, label %then, label %elif
 
 then:                                             ; preds = %entry
-  %attr3 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr3 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %8 = bitcast [4 x i64]* %attr3 to %Status.fail*
   store %String* null, %String** %_, align 8
   %attr4 = getelementptr inbounds %Status.fail, %Status.fail* %8, i32 0, i32 0
   store %String* %attr4, %String** %_, align 8
-  %attr5 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr5 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr6 = load i32, i32* %attr5, align 4
   %9 = icmp eq i32 %attr6, 2
   br i1 %9, label %then8, label %end7
@@ -68039,7 +67883,7 @@ elif:                                             ; preds = %entry
   br i1 %10, label %then18, label %end
 
 then8:                                            ; preds = %then
-  %attr9 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr9 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %11 = bitcast [4 x i64]* %attr9 to %Status.fail*
   %attr10 = getelementptr inbounds %Status.fail, %Status.fail* %11, i32 0, i32 0
   %12 = bitcast %String* %attr10 to %"Array<char>"*
@@ -68066,13 +67910,13 @@ end7:                                             ; preds = %then8, %then
   ret i32 1
 
 then18:                                           ; preds = %elif
-  %attr19 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr19 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr20 = load i32, i32* %attr19, align 4
   %14 = icmp eq i32 %attr20, 2
   br i1 %14, label %then22, label %end21
 
 then22:                                           ; preds = %then18
-  %attr23 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr23 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %15 = bitcast [4 x i64]* %attr23 to %Status.fail*
   %attr24 = getelementptr inbounds %Status.fail, %Status.fail* %15, i32 0, i32 0
   %16 = bitcast %String* %attr24 to %"Array<char>"*
@@ -68099,13 +67943,13 @@ end21:                                            ; preds = %then22, %then18
   ret i32 2
 
 end:                                              ; preds = %elif
-  %attr32 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 0
+  %attr32 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 0
   %attr33 = load i32, i32* %attr32, align 4
   %18 = icmp eq i32 %attr33, 2
   br i1 %18, label %then35, label %end34
 
 then35:                                           ; preds = %end
-  %attr36 = getelementptr inbounds %Status, %Status* %connect.value, i32 0, i32 1
+  %attr36 = getelementptr inbounds %Status, %Status* %open.value, i32 0, i32 1
   %19 = bitcast [4 x i64]* %attr36 to %Status.fail*
   %attr37 = getelementptr inbounds %Status.fail, %Status.fail* %19, i32 0, i32 0
   %20 = bitcast %String* %attr37 to %"Array<char>"*
@@ -68417,16 +68261,16 @@ then168:                                          ; preds = %elif165
   br label %end163
 
 end163:                                           ; preds = %then168, %elif165, %then164
-  %63 = call %Status @Db.shutdown(%Db* %db)
-  store %Status zeroinitializer, %Status* %shutdown.value, align 8
-  store %Status %63, %Status* %shutdown.value, align 8
-  %attr171 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 0
+  %63 = call %Status @Db.close(%Db* %db)
+  store %Status zeroinitializer, %Status* %close.value, align 8
+  store %Status %63, %Status* %close.value, align 8
+  %attr171 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 0
   %attr172 = load i32, i32* %attr171, align 4
   %64 = icmp eq i32 %attr172, 2
   br i1 %64, label %then174, label %end173
 
 then174:                                          ; preds = %end163
-  %attr175 = getelementptr inbounds %Status, %Status* %shutdown.value, i32 0, i32 1
+  %attr175 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 1
   %65 = bitcast [4 x i64]* %attr175 to %Status.fail*
   %attr176 = getelementptr inbounds %Status.fail, %Status.fail* %65, i32 0, i32 0
   %66 = bitcast %String* %attr176 to %"Array<char>"*
@@ -68439,21 +68283,21 @@ end173:                                           ; preds = %then174, %end163
   store %String zeroinitializer, %String* %copy177, align 8
   call void @"operator="(%String* %copy177, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @str.117, i32 0, i32 0))
   %copy178 = load %String, %String* %copy177, align 8
-  %68 = call %Status @Db.connect(%Db* %db2, %String %copy178)
-  store %Status zeroinitializer, %Status* %connect.value179, align 8
-  store %Status %68, %Status* %connect.value179, align 8
-  %attr180 = getelementptr inbounds %Status, %Status* %connect.value179, i32 0, i32 0
+  %68 = call %Status @Db.open(%Db* %db2, %String %copy178)
+  store %Status zeroinitializer, %Status* %open.value179, align 8
+  store %Status %68, %Status* %open.value179, align 8
+  %attr180 = getelementptr inbounds %Status, %Status* %open.value179, i32 0, i32 0
   %attr181 = load i32, i32* %attr180, align 4
   %69 = icmp eq i32 %attr181, 2
   br i1 %69, label %then183, label %elif184
 
 then183:                                          ; preds = %end173
-  %attr185 = getelementptr inbounds %Status, %Status* %connect.value179, i32 0, i32 1
+  %attr185 = getelementptr inbounds %Status, %Status* %open.value179, i32 0, i32 1
   %70 = bitcast [4 x i64]* %attr185 to %Status.fail*
   store %String* null, %String** %_186, align 8
   %attr187 = getelementptr inbounds %Status.fail, %Status.fail* %70, i32 0, i32 0
   store %String* %attr187, %String** %_186, align 8
-  %attr188 = getelementptr inbounds %Status, %Status* %connect.value179, i32 0, i32 0
+  %attr188 = getelementptr inbounds %Status, %Status* %open.value179, i32 0, i32 0
   %attr189 = load i32, i32* %attr188, align 4
   %71 = icmp eq i32 %attr189, 2
   br i1 %71, label %then191, label %end190
@@ -68463,7 +68307,7 @@ elif184:                                          ; preds = %end173
   br i1 %72, label %then208, label %end182
 
 then191:                                          ; preds = %then183
-  %attr192 = getelementptr inbounds %Status, %Status* %connect.value179, i32 0, i32 1
+  %attr192 = getelementptr inbounds %Status, %Status* %open.value179, i32 0, i32 1
   %73 = bitcast [4 x i64]* %attr192 to %Status.fail*
   %attr193 = getelementptr inbounds %Status.fail, %Status.fail* %73, i32 0, i32 0
   %74 = bitcast %String* %attr193 to %"Array<char>"*
@@ -68505,13 +68349,13 @@ end190:                                           ; preds = %then191, %then183
   ret i32 7
 
 then208:                                          ; preds = %elif184
-  %attr209 = getelementptr inbounds %Status, %Status* %connect.value179, i32 0, i32 0
+  %attr209 = getelementptr inbounds %Status, %Status* %open.value179, i32 0, i32 0
   %attr210 = load i32, i32* %attr209, align 4
   %77 = icmp eq i32 %attr210, 2
   br i1 %77, label %then212, label %end211
 
 then212:                                          ; preds = %then208
-  %attr213 = getelementptr inbounds %Status, %Status* %connect.value179, i32 0, i32 1
+  %attr213 = getelementptr inbounds %Status, %Status* %open.value179, i32 0, i32 1
   %78 = bitcast [4 x i64]* %attr213 to %Status.fail*
   %attr214 = getelementptr inbounds %Status.fail, %Status.fail* %78, i32 0, i32 0
   %79 = bitcast %String* %attr214 to %"Array<char>"*
@@ -68553,13 +68397,13 @@ end211:                                           ; preds = %then212, %then208
   ret i32 8
 
 end182:                                           ; preds = %elif184
-  %attr229 = getelementptr inbounds %Status, %Status* %connect.value179, i32 0, i32 0
+  %attr229 = getelementptr inbounds %Status, %Status* %open.value179, i32 0, i32 0
   %attr230 = load i32, i32* %attr229, align 4
   %82 = icmp eq i32 %attr230, 2
   br i1 %82, label %then232, label %end231
 
 then232:                                          ; preds = %end182
-  %attr233 = getelementptr inbounds %Status, %Status* %connect.value179, i32 0, i32 1
+  %attr233 = getelementptr inbounds %Status, %Status* %open.value179, i32 0, i32 1
   %83 = bitcast [4 x i64]* %attr233 to %Status.fail*
   %attr234 = getelementptr inbounds %Status.fail, %Status.fail* %83, i32 0, i32 0
   %84 = bitcast %String* %attr234 to %"Array<char>"*
@@ -68773,16 +68617,16 @@ then318:                                          ; preds = %elif315
   br label %end313
 
 end313:                                           ; preds = %then318, %elif315, %then314
-  %120 = call %Status @Db.shutdown(%Db* %db2)
-  store %Status zeroinitializer, %Status* %shutdown.value321, align 8
-  store %Status %120, %Status* %shutdown.value321, align 8
-  %attr322 = getelementptr inbounds %Status, %Status* %shutdown.value321, i32 0, i32 0
+  %120 = call %Status @Db.close(%Db* %db2)
+  store %Status zeroinitializer, %Status* %close.value321, align 8
+  store %Status %120, %Status* %close.value321, align 8
+  %attr322 = getelementptr inbounds %Status, %Status* %close.value321, i32 0, i32 0
   %attr323 = load i32, i32* %attr322, align 4
   %121 = icmp eq i32 %attr323, 2
   br i1 %121, label %then325, label %end324
 
 then325:                                          ; preds = %end313
-  %attr326 = getelementptr inbounds %Status, %Status* %shutdown.value321, i32 0, i32 1
+  %attr326 = getelementptr inbounds %Status, %Status* %close.value321, i32 0, i32 1
   %122 = bitcast [4 x i64]* %attr326 to %Status.fail*
   %attr327 = getelementptr inbounds %Status.fail, %Status.fail* %122, i32 0, i32 0
   %123 = bitcast %String* %attr327 to %"Array<char>"*
@@ -68897,7 +68741,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.18182 = alloca %HeapChunk*, align 8
+  %match.19829 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -68943,7 +68787,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.18182, align 8
+  store %HeapChunk* null, %HeapChunk** %match.19829, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -68968,12 +68812,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.18182, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.19829, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1818228 = load %HeapChunk*, %HeapChunk** %match.18182, align 8
-  store %HeapChunk* %match.1818228, %HeapChunk** %grown, align 8
+  %match.1982928 = load %HeapChunk*, %HeapChunk** %match.19829, align 8
+  store %HeapChunk* %match.1982928, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -69304,7 +69148,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.19932 = alloca %String*, align 8
+  %match.21579 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -69350,7 +69194,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.19932, align 8
+  store %String* null, %String** %match.21579, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -69375,12 +69219,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.19932, align 8
+  store %String* %ptr27, %String** %match.21579, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1993228 = load %String*, %String** %match.19932, align 8
-  store %String* %match.1993228, %String** %grown, align 8
+  %match.2157928 = load %String*, %String** %match.21579, align 8
+  store %String* %match.2157928, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -69728,7 +69572,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<String>"*, align 8
-  %match.24637 = alloca %"Array<String>"*, align 8
+  %match.26284 = alloca %"Array<String>"*, align 8
   %alloc.value = alloca %"Mem<Strings>", align 8
   %ptr = alloca %"Array<String>"**, align 8
   %copy.value = alloca %"Mem<Strings>", align 8
@@ -69774,7 +69618,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<String>"* null, %"Array<String>"** %match.24637, align 8
+  store %"Array<String>"* null, %"Array<String>"** %match.26284, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Strings>" @"Raw<Strings>.alloc"(i32 %capacity17)
   store %"Mem<Strings>" zeroinitializer, %"Mem<Strings>"* %alloc.value, align 8
@@ -69799,12 +69643,12 @@ then23:                                           ; preds = %elif22
   store %"Array<String>"** %attr25, %"Array<String>"*** %ptr, align 8
   %ptr26 = load %"Array<String>"**, %"Array<String>"*** %ptr, align 8
   %ptr27 = load %"Array<String>"*, %"Array<String>"** %ptr26, align 8
-  store %"Array<String>"* %ptr27, %"Array<String>"** %match.24637, align 8
+  store %"Array<String>"* %ptr27, %"Array<String>"** %match.26284, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2463728 = load %"Array<String>"*, %"Array<String>"** %match.24637, align 8
-  store %"Array<String>"* %match.2463728, %"Array<String>"** %grown, align 8
+  %match.2628428 = load %"Array<String>"*, %"Array<String>"** %match.26284, align 8
+  store %"Array<String>"* %match.2628428, %"Array<String>"** %grown, align 8
   %self30 = load %"Array<Strings>"*, %"Array<Strings>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Strings>", %"Array<Strings>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -70149,7 +69993,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8**, align 8
-  %match.25616 = alloca i8**, align 8
+  %match.27263 = alloca i8**, align 8
   %alloc.value = alloca %"Mem<i8[]>", align 8
   %ptr = alloca i8***, align 8
   %copy.value = alloca %"Mem<i8[]>", align 8
@@ -70195,7 +70039,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8** null, i8*** %match.25616, align 8
+  store i8** null, i8*** %match.27263, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i8[]>" @"Raw<i8[]>.alloc"(i32 %capacity17)
   store %"Mem<i8[]>" zeroinitializer, %"Mem<i8[]>"* %alloc.value, align 8
@@ -70220,12 +70064,12 @@ then23:                                           ; preds = %elif22
   store i8*** %attr25, i8**** %ptr, align 8
   %ptr26 = load i8***, i8**** %ptr, align 8
   %ptr27 = load i8**, i8*** %ptr26, align 8
-  store i8** %ptr27, i8*** %match.25616, align 8
+  store i8** %ptr27, i8*** %match.27263, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2561628 = load i8**, i8*** %match.25616, align 8
-  store i8** %match.2561628, i8*** %grown, align 8
+  %match.2726328 = load i8**, i8*** %match.27263, align 8
+  store i8** %match.2726328, i8*** %grown, align 8
   %self30 = load %"Array<i8[]>"*, %"Array<i8[]>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i8[]>", %"Array<i8[]>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -70553,7 +70397,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Sqlite*, align 8
-  %match.26420 = alloca %Sqlite*, align 8
+  %match.28067 = alloca %Sqlite*, align 8
   %alloc.value = alloca %"Mem<Sqlite>", align 8
   %ptr = alloca %Sqlite**, align 8
   %copy.value = alloca %"Mem<Sqlite>", align 8
@@ -70599,7 +70443,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Sqlite* null, %Sqlite** %match.26420, align 8
+  store %Sqlite* null, %Sqlite** %match.28067, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Sqlite>" @"Raw<Sqlite>.alloc"(i32 %capacity17)
   store %"Mem<Sqlite>" zeroinitializer, %"Mem<Sqlite>"* %alloc.value, align 8
@@ -70624,12 +70468,12 @@ then23:                                           ; preds = %elif22
   store %Sqlite** %attr25, %Sqlite*** %ptr, align 8
   %ptr26 = load %Sqlite**, %Sqlite*** %ptr, align 8
   %ptr27 = load %Sqlite*, %Sqlite** %ptr26, align 8
-  store %Sqlite* %ptr27, %Sqlite** %match.26420, align 8
+  store %Sqlite* %ptr27, %Sqlite** %match.28067, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.2642028 = load %Sqlite*, %Sqlite** %match.26420, align 8
-  store %Sqlite* %match.2642028, %Sqlite** %grown, align 8
+  %match.2806728 = load %Sqlite*, %Sqlite** %match.28067, align 8
+  store %Sqlite* %match.2806728, %Sqlite** %grown, align 8
   %self30 = load %"Array<Sqlite>"*, %"Array<Sqlite>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Sqlite>", %"Array<Sqlite>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4

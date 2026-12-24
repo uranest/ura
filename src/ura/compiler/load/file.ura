@@ -83,6 +83,7 @@ fn loadFile(path String) bool:
     text String = self.expandTabs(raw)
 
     self.loaded.add(real)
+    self.files.push(real)
     file &ucgFile = heapFile()
     file = { path: real, buff: text, len: text.size }
     if self.sourceFile.path.size == 0:
