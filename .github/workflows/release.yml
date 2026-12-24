@@ -1,0 +1,100 @@
+# Build the release binaries the installer downloads.
+# Linux x86_64 is already on the release. This job adds the missing platforms.
+name: release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [release-binaries]
+
+permissions:
+  contents: read
+
+jobs:
+  darwin-aarch64:
+    name: ura-darwin-aarch64
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM and Lua
+        run: |
+          brew install llvm lua
+          echo "LLVM_CONFIG=$(brew --prefix llvm)/bin/llvm-config" >> "$GITHUB_ENV"
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: |
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          lua config/main.lua build
+          ./bin/ura -version
+          otool -L ./bin/ura
+          if otool -L ./bin/ura | grep -E 'libLLVM|LLVM\.dylib'; then
+            echo "release binary still depends on LLVM"
+            exit 1
+          fi
+          cp ./bin/ura ./ura-darwin-aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ura-darwin-aarch64
+          path: ura-darwin-aarch64
+
+  darwin-x86_64:
+    name: ura-darwin-x86_64
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM and Lua
+        run: |
+          brew install llvm lua
+          echo "LLVM_CONFIG=$(brew --prefix llvm)/bin/llvm-config" >> "$GITHUB_ENV"
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: |
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          lua config/main.lua build
+          ./bin/ura -version
+          otool -L ./bin/ura
+          if otool -L ./bin/ura | grep -E 'libLLVM|LLVM\.dylib'; then
+            echo "release binary still depends on LLVM"
+            exit 1
+          fi
+          cp ./bin/ura ./ura-darwin-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ura-darwin-x86_64
+          path: ura-darwin-x86_64
+
+  windows-x86_64:
+    name: ura-windows-x86_64.exe
+    runs-on: windows-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM and Lua
+        shell: bash
+        run: |
+          choco install llvm lua -y --no-progress
+          LLVM_ROOT="/c/Program Files/LLVM"
+          echo "LLVM_CONFIG=$LLVM_ROOT/bin/llvm-config.exe" >> "$GITHUB_ENV"
+          echo "$LLVM_ROOT/bin" >> "$GITHUB_PATH"
+      - name: Build
+        shell: bash
+        run: |
+          export PATH="/c/Program Files/LLVM/bin:$PATH"
+          lua config/main.lua build
+          bin=./bin/ura.exe
+          if [ ! -f "$bin" ]; then bin=./bin/ura; fi
+          "$bin" -version
+          if dumpbin //DEPENDENTS "$bin" | grep -E 'LLVM|clang'; then
+            echo "release binary still depends on LLVM"
+            exit 1
+          fi
+          cp "$bin" ./ura-windows-x86_64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ura-windows-x86_64.exe
+          path: ura-windows-x86_64.exe

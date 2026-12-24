@@ -83,12 +83,14 @@ end
 -- (or nil) that the caller removes once the compile is done
 local function link_flags(llvm)
     local libs = words(llvm("--ldflags"))
-    libs[#libs + 1] = "-Wl,-rpath," .. llvm("--libdir")
-    append(libs, words(llvm("--libs core native bitwriter passes ipo")))
+    -- Link the LLVM archives. A release binary must run without the builder's libLLVM.
+    append(libs, words(llvm("--link-static --libs core native bitwriter passes ipo")))
 
-    -- static LLVM needs the C++ runtime
-    if llvm("--shared-mode") == "static" then
-        libs[#libs + 1] = trim((capture("uname"))) == "Darwin" and "-lc++" or "-lstdc++"
+    -- Static LLVM needs the C++ runtime.
+    if trim((capture("uname"))) == "Darwin" then
+        libs[#libs + 1] = "-lc++"
+    else
+        libs[#libs + 1] = "-lstdc++"
     end
 
     -- LLVM's system libraries; one that can't be linked by name (no libX.so,
