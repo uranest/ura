@@ -96,7 +96,7 @@ local function link_flags(llvm)
     -- LLVM's system libraries; one that can't be linked by name (no libX.so,
     -- only libX.so.N) gets a link to the installed runtime in a temporary folder
     local shim
-    for _, lib in ipairs(words(llvm("--system-libs"))) do
+    for _, lib in ipairs(words(llvm("--link-static --system-libs"))) do
         libs[#libs + 1] = lib
         local name = lib:match("^%-l(.+)")
         local links = name and succeeds("echo 'int main(void) { return 0; }' | clang -x c - " ..

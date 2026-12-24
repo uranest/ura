@@ -102,7 +102,7 @@ jobs:
           export PATH="$PWD:$PATH"
           lua -v
           command -v clang
-          command -v llvm-config || command -v llvm-config.exe
+          "$LLVM_CONFIG" --version
           lua config/main.lua build
           bin=./bin/ura.exe
           if [ ! -f "$bin" ]; then bin=./bin/ura; fi
