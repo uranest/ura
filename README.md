@@ -622,11 +622,11 @@ board
 
 ## Ecosystem
 
-Reusable libraries stay in [uranest](https://github.com/uranest). Apps, games, demos, and other projects live on [mohammedhrima](https://github.com/mohammedhrima).
+Tools stay in [uranest](https://github.com/uranest). Projects built with those tools live on [mohammedhrima](https://github.com/mohammedhrima).
 
-### Libraries
+### Tools
 
-| Package | Role |
+| Tool | Role |
 |---|---|
 | [core](https://github.com/uranest/core) | growable arrays, strings, maps, files, promises and the command line |
 | [cstd](https://github.com/uranest/cstd) | C library protos: ISO C, POSIX, Windows, and `libm` |
@@ -648,18 +648,9 @@ Reusable libraries stay in [uranest](https://github.com/uranest). Apps, games, d
 | [ai](https://github.com/uranest/ai) | one chat API over Ollama and llama.cpp |
 | [llama](https://github.com/uranest/llama) | llama.cpp |
 
-### Tools
+The compiler is [ura](https://github.com/uranest/ura). Editor support is [editors](https://github.com/uranest/editors). Guides are [agent](https://github.com/uranest/agent).
 
-| Tool | Role |
-|---|---|
-| [ura](https://github.com/uranest/ura) | compiler and package manager |
-| [editors](https://github.com/uranest/editors) | editor support and `ura-lsp` |
-| [agent](https://github.com/uranest/agent) | guides and examples for writing current Ura |
-| [website](https://github.com/uranest/website) | official site, built with UraJS |
-| [ura-js](https://github.com/uranest/ura-js) | JSX, a small runtime, and routes from folders |
-| [build-your-own-frontend-framework](https://github.com/uranest/build-your-own-frontend-framework) | build a React-like framework in the browser |
-
-Projects live on [mohammedhrima](https://github.com/mohammedhrima): [ura-booking](https://github.com/mohammedhrima/ura-booking), [ura-calc](https://github.com/mohammedhrima/ura-calc), [ura-chatroom](https://github.com/mohammedhrima/ura-chatroom), [ura-donut](https://github.com/mohammedhrima/ura-donut), [ura-snake](https://github.com/mohammedhrima/ura-snake), [ura-tetris](https://github.com/mohammedhrima/ura-tetris), [ura-pacman](https://github.com/mohammedhrima/ura-pacman), [ura-raytracer](https://github.com/mohammedhrima/ura-raytracer), [ura-raycaster](https://github.com/mohammedhrima/ura-raycaster), [ura-lantern](https://github.com/mohammedhrima/ura-lantern), [ura-study](https://github.com/mohammedhrima/ura-study), [ura-speed](https://github.com/mohammedhrima/ura-speed).
+Projects built with those tools live on [mohammedhrima](https://github.com/mohammedhrima): [ura-booking](https://github.com/mohammedhrima/ura-booking), [ura-calc](https://github.com/mohammedhrima/ura-calc), [ura-chatroom](https://github.com/mohammedhrima/ura-chatroom), [ura-donut](https://github.com/mohammedhrima/ura-donut), [ura-snake](https://github.com/mohammedhrima/ura-snake), [ura-tetris](https://github.com/mohammedhrima/ura-tetris), [ura-pacman](https://github.com/mohammedhrima/ura-pacman), [ura-raytracer](https://github.com/mohammedhrima/ura-raytracer), [ura-raycaster](https://github.com/mohammedhrima/ura-raycaster), [ura-lantern](https://github.com/mohammedhrima/ura-lantern), [ura-study](https://github.com/mohammedhrima/ura-study), [ura-speed](https://github.com/mohammedhrima/ura-speed).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/mohammedhrima/ura-donut/main/assets/ura-donut.gif" width="320" alt="donut demo">
