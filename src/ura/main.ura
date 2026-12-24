@@ -3,6 +3,67 @@ use "@/cstd"
 use "@/llvm"
 use "./compiler"
 
+//     @run submits only a job with no captures
+fn liveExec():
+    path String = "/tmp/ura-live-exec.txt"
+    file File = match File::open(path):
+                case fail(_):
+                    cstd::_exit(127)
+                    return
+                case pending():
+                    cstd::_exit(127)
+                    return
+                case ok(got): got
+    text Promise<String> = file.readfull()
+    file.close()
+    raw String = match text:
+                 case fail(_):
+                     cstd::_exit(127)
+                     return
+                 case pending():
+                     cstd::_exit(127)
+                     return
+                 case ok(got): got
+    names Array<String>
+    start i32 = 0
+    for i in Range::new(0, raw.size + 1):
+        atEnd bool = i == raw.size
+        if not atEnd:
+            atEnd = raw.data[i] == '\n'
+        if atEnd:
+            if i > start:
+                names.push(raw.substr(start, i - start))
+            start = i + 1
+    if names.size == 0:
+        cstd::_exit(127)
+        return
+    argv Array<char[]>
+    for i in Range::new(0, names.size):
+        argv.push(names[i].chars())
+    argv.push([])
+    rawArgv i8[] = argv.data as i8[]
+    exe String = names[0]
+    cstd::execv(exe.chars(), rawArgv)
+    cstd::_exit(127)
+
+fn liveWrite(name String, args Array<String>):
+    path String = name
+    if not name.contains("/"):
+        path = $"./{name}"
+    text String = path
+    text.push('\n')
+    for i in Range::new(0, args.size):
+        text.join(args[i].chars())
+        text.push('\n')
+    file File = match File::create("/tmp/ura-live-exec.txt"):
+                case fail(_):
+                    return
+                case pending():
+                    return
+                case ok(got): got
+    file.write(text)
+    file.close()
+
 fn main() i32:
     //     arena Heap
     //     compiler Compiler     cleaned first, arena still holds the chunks
@@ -18,6 +79,11 @@ fn main() i32:
 
     path String = ""
     i i32 = 1
+    if os::argv[1] == "run":
+        compiler.runAfter = True
+        i = 2
+        if os::argc <= 2:
+            path = "main.ura"
     while i < os::argc:
         arg String = os::argv[i]
         if arg == "--":
@@ -41,7 +107,7 @@ fn main() i32:
                 "  ura main.ura -o hello         write ./hello (also --o hello)\n"
                 "  ura run main.ura              compile then run ./main\n"
                 "  ura run main.ura -- a b       pass a b to the program\n"
-                "  ura main.ura -live            recompile when .ura files change\n"
+                "  ura run main.ura -live        restart when .ura files change\n"
                 "\n"
                 "look inside\n"
                 "  ura main.ura -tokens          print the tokens\n"
@@ -112,6 +178,11 @@ fn main() i32:
             i += 1
             continue
 
+        if name == "live":
+            compiler.liveAfter = True
+            i += 1
+            continue
+
         if name == "o":
             if i + 1 >= os::argc:
                 compiler.failText("expected a name after -o")
@@ -146,6 +217,15 @@ fn main() i32:
         compiler.errors[0].help = "ura main.ura"
         compiler.report()
         return 1
+    if fs::isDir(path):
+        entry String = fs::join(path, "_.ura")
+        if not fs::exists(entry):
+            compiler.failText($"{path} has no _.ura")
+            compiler.errors[compiler.errors.size - 1].help = "put the program in _.ura"
+            compiler.report()
+            return 1
+        path = entry
+
 
     onlyDump bool = compiler.printTokens
     if onlyDump:

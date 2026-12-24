@@ -12,7 +12,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.5.0-2F74E8" alt="version 0.5.0">
   <img src="https://img.shields.io/badge/llvm-12-555" alt="llvm 12">
-  <img src="https://img.shields.io/badge/os-linux%20%7C%20macOS%20%7C%20windows-555" alt="os">
+  <img src="https://img.shields.io/badge/os-linux-555" alt="os">
   <img src="https://img.shields.io/badge/license-MIT-2F74E8" alt="MIT">
 </p>
 
@@ -520,21 +520,26 @@ linux
 use "@/core"
 use "@/http"
 
-fn main() i32:
-    app Http = Http::new()
-    app.get("/", req &Http::Request) Http::Response:
-        return Http::Response::status(Http::Status::ok).html("<h1>ura</h1>")
-    app.get("/health", req &Http::Request) Http::Response:
-        return Http::Response::status(Http::Status::ok).text("ok")
-    match app.listen(8080):
-        case fail(e):
-            io::err(e.chars())
-            return 1
-        case pending():
-            return 1
-        case ok():
-            return 0
-    return 0
+type Req = Http::Request
+type Res = Http::Response
+
+app Http = Http::new()
+
+app.get("/", req &Req) Res:
+    return Res::ok().html("<h1>ura</h1>")
+
+app.get("/health", req &Req) Res:
+    return Res::ok().text("ok")
+
+match app.listen(8080):
+    case fail(e):
+        io::err(e.chars())
+        return 1
+    case pending():
+        return 1
+    case ok():
+        return 0
+return 0
 ```
 
 ```
@@ -542,7 +547,7 @@ GET /        -> <h1>ura</h1>
 GET /health  -> ok
 ```
 
-`ura main.ura --live` rebuilds when a `.ura` file changes. The listening server keeps the last binary until you start `./main` again. Same idea as nodemon in Node.
+`ura run main.ura --live` watches `.ura` files while the program stays up. A change stops the program, rebuilds, and starts it again. Same idea as nodemon in Node.
 
 ---
 
@@ -633,6 +638,7 @@ Tools stay in [uranest](https://github.com/uranest). Projects built with those t
 | [graphics](https://github.com/uranest/graphics) | SDL2, raylib and OpenGL bindings |
 | [http](https://github.com/uranest/http) | HTTP/1.1 client and server |
 | [json](https://github.com/uranest/json) | JSON values |
+| [term](https://github.com/uranest/term) | boot mark and timestamped status lines |
 | [db](https://github.com/uranest/db) | SQLite and Postgres facade |
 | [sqlite](https://github.com/uranest/sqlite) | libsqlite3 driver |
 | [postgres](https://github.com/uranest/postgres) | libpq driver |
@@ -670,23 +676,17 @@ ura install http
 
 ## Build
 
-Linux / macOS:
+Linux:
 
 ```
 curl -fsSL https://uranest.github.io/website/install.sh | sh
-```
-
-Windows:
-
-```
-irm https://uranest.github.io/website/install.ps1 | iex
 ```
 
 A later release replaces the installed compiler with `ura upgrade`.
 
 Docs and the installer live at [uranest.github.io/website](https://uranest.github.io/website). The compiler repo is [uranest/ura](https://github.com/uranest/ura).
 
-Linux, macOS, or Windows. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
+Linux. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
 
 ```
 make dev

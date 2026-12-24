@@ -1,0 +1,121 @@
+# Build the release binaries the installer downloads.
+# Linux x86_64 is already on the release. macOS and Windows stay off until later.
+name: release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [release-binaries]
+
+permissions:
+  contents: read
+
+jobs:
+  darwin-aarch64:
+    name: ura-darwin-aarch64
+    if: false
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM and Lua
+        run: |
+          brew install llvm lua
+          echo "LLVM_CONFIG=$(brew --prefix llvm)/bin/llvm-config" >> "$GITHUB_ENV"
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: |
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          lua config/main.lua build
+          ./bin/ura -version
+          otool -L ./bin/ura
+          if otool -L ./bin/ura | grep -E 'libLLVM|LLVM\.dylib'; then
+            echo "release binary still depends on LLVM"
+            exit 1
+          fi
+          cp ./bin/ura ./ura-darwin-aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ura-darwin-aarch64
+          path: ura-darwin-aarch64
+
+  darwin-x86_64:
+    name: ura-darwin-x86_64
+    if: false
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM and Lua
+        run: |
+          brew install llvm lua
+          echo "LLVM_CONFIG=$(brew --prefix llvm)/bin/llvm-config" >> "$GITHUB_ENV"
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: |
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          lua config/main.lua build
+          ./bin/ura -version
+          otool -L ./bin/ura
+          if otool -L ./bin/ura | grep -E 'libLLVM|LLVM\.dylib'; then
+            echo "release binary still depends on LLVM"
+            exit 1
+          fi
+          cp ./bin/ura ./ura-darwin-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ura-darwin-x86_64
+          path: ura-darwin-x86_64
+
+  windows-x86_64:
+    name: ura-windows-x86_64.exe
+    if: false
+    runs-on: windows-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM and Lua
+        shell: bash
+        run: |
+          choco install llvm -y --no-progress
+          LLVM_ROOT="/c/Program Files/LLVM"
+          echo "LLVM_CONFIG=$LLVM_ROOT/bin/llvm-config.exe" >> "$GITHUB_ENV"
+          echo "$LLVM_ROOT/bin" >> "$GITHUB_PATH"
+      - name: Build
+        shell: bash
+        run: |
+          export PATH="/c/Program Files/LLVM/bin:$PATH"
+          curl -fsSL -o lua.tgz https://www.lua.org/ftp/lua-5.4.7.tar.gz
+          tar -xzf lua.tgz
+          clang -O2 -std=gnu99 -I lua-5.4.7/src -o lua.exe \
+            lua-5.4.7/src/lapi.c lua-5.4.7/src/lauxlib.c lua-5.4.7/src/lbaselib.c \
+            lua-5.4.7/src/lcode.c lua-5.4.7/src/lcorolib.c lua-5.4.7/src/lctype.c \
+            lua-5.4.7/src/ldblib.c lua-5.4.7/src/ldebug.c lua-5.4.7/src/ldo.c \
+            lua-5.4.7/src/ldump.c lua-5.4.7/src/lfunc.c lua-5.4.7/src/lgc.c \
+            lua-5.4.7/src/linit.c lua-5.4.7/src/liolib.c lua-5.4.7/src/llex.c \
+            lua-5.4.7/src/lmathlib.c lua-5.4.7/src/lmem.c lua-5.4.7/src/loadlib.c \
+            lua-5.4.7/src/lobject.c lua-5.4.7/src/lopcodes.c lua-5.4.7/src/loslib.c \
+            lua-5.4.7/src/lparser.c lua-5.4.7/src/lstate.c lua-5.4.7/src/lstring.c \
+            lua-5.4.7/src/lstrlib.c lua-5.4.7/src/ltable.c lua-5.4.7/src/ltablib.c \
+            lua-5.4.7/src/ltm.c lua-5.4.7/src/lundump.c lua-5.4.7/src/lutf8lib.c \
+            lua-5.4.7/src/lvm.c lua-5.4.7/src/lzio.c lua-5.4.7/src/lua.c
+          export PATH="$PWD:$PATH"
+          lua -v
+          command -v clang
+          "$LLVM_CONFIG" --version
+          lua config/main.lua build
+          bin=./bin/ura.exe
+          if [ ! -f "$bin" ]; then bin=./bin/ura; fi
+          "$bin" -version
+          if dumpbin //DEPENDENTS "$bin" | grep -E 'LLVM|clang'; then
+            echo "release binary still depends on LLVM"
+            exit 1
+          fi
+          cp "$bin" ./ura-windows-x86_64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ura-windows-x86_64.exe
+          path: ura-windows-x86_64.exe

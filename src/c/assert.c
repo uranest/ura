@@ -720,7 +720,9 @@ bool assert_value_match(Node *node) {
         gone = gone || leaves(value);
         if (gone)
             continue;
-        if (value == NULL) {
+        bool is_call = value && value->token->type == FN_CALL && value->declared;
+        bool is_void = is_call && value->declared->ret_type == NULL;
+        if (value == NULL || is_void) {
             assert_error(branch->token, "this branch gives no value", NULL);
             ok = false;
             continue;
