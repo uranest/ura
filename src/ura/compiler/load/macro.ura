@@ -20,27 +20,24 @@ fn macroText(got Maybe<&Node>) String:
         @end
     if name == "arch":
         return "x86_64"
-    return name
+    return ""
+
+fn macroKnown(got Maybe<&Node>) bool:
+    at &Node = match got:
+               case none():     return False
+               case some(item): item
+    kind Type = self.kindOf(at)
+    if kind == Type::STRING_VALUE:
+        return True
+    if kind != Type::ID:
+        return False
+    return at.token.name == "os" or at.token.name == "arch"
 
 fn macroText(at &Node) String:
     return self.macroText(Maybe<&Node>::some(at))
 
 fn hasLib(name String) bool:
-    cmd String = $"pkg-config --exists {name} >/dev/null 2>&1"
-    first Promise<i32> = run(cmd)
-    firstCode i32 = match first:
-                    case ok(got):   got
-                    case fail(_):   1
-                    case pending(): 1
-    if firstCode == 0:
-        return True
-    cmd = $"ldconfig -p 2>/dev/null | grep -q {name}"
-    second Promise<i32> = run(cmd)
-    secondCode i32 = match second:
-                     case ok(got):   got
-                     case fail(_):   1
-                     case pending(): 1
-    return secondCode == 0
+    return self.findLib(name).size > 0
 
 fn macroCond(got Maybe<&Node>) bool:
     at &Node = match got:
@@ -66,9 +63,15 @@ fn macroCond(got Maybe<&Node>) bool:
         return at.token.num != "0"
 
     if kind == Type::EQ:
+        if not self.macroKnown(at.left()) or not self.macroKnown(at.right()):
+            self.fail(self.tokenOf(at), "@if checks os, arch and has(\"lib\")", "use @if os == \"linux\" and has(\"SDL2\"):")
+            return False
         return self.macroText(at.left()) == self.macroText(at.right())
 
     if kind == Type::NQ:
+        if not self.macroKnown(at.left()) or not self.macroKnown(at.right()):
+            self.fail(self.tokenOf(at), "@if checks os, arch and has(\"lib\")", "use @if os == \"linux\" and has(\"SDL2\"):")
+            return False
         return self.macroText(at.left()) != self.macroText(at.right())
 
     if kind == Type::FN_CALL:

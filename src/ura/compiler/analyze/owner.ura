@@ -140,13 +140,23 @@ fn findOwner(call &Node) Maybe<&Node>:
     hasRecv = match recv:
               case some(_): True
               case none():  False
+    shown Maybe<&Node> = recv
+    if not hasRecv:
+        shown = call.children[0].value_type
+        hasRecv = match shown:
+                  case some(_): True
+                  case none():  False
     if not hasRecv:
         return Maybe<&Node>::none()
     recvAt = &call
-    match recv:
+    match shown:
         case some(got): recvAt = &got
         case none():
-    return recvAt.declared()
+    isNamed bool = includes(self.kindOf(recvAt), Type::STRUCT, Type::ENUM)
+    if isNamed:
+        return recvAt.declared()
+    self.fail(self.tokenOf(call), $"'{self.typeSig(shown)}' has no methods", "")
+    return Maybe<&Node>::none()
 
 fn findModule(pathGot Maybe<&Node>) Maybe<&Node>:
     hasPath bool = match pathGot:
@@ -189,7 +199,7 @@ fn findModule(pathGot Maybe<&Node>) Maybe<&Node>:
                      case some(_): True
                      case none():  False
     if not hasModule:
-        self.fail(self.tokenOf(path), "unknown module or type", "")
+        self.fail(self.tokenOf(path), $"unknown module or type '{path.token.name}'", $"declare it first, like: mod {path.token.name}:")
     return module
 
 fn findModule(path &Node) Maybe<&Node>:

@@ -539,7 +539,7 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
                             case some(_): True
                             case none():  False
             if not hasFound:
-                self.fail(self.tokenOf(field), $"unknown attribute '{field.token.name}'", "")
+                self.fail(self.tokenOf(field), $"'{decl.token.name}' has no attribute '{field.token.name}'", "")
                 continue
             foundAt &Node = field
             match found:
@@ -789,7 +789,13 @@ fn analyzeCopy(valueGot Maybe<&Node>, typeGot Maybe<&Node>, isReturn bool) Maybe
             match typeGot:
                 case some(got): typeAt = &got
                 case none():
-            self.fail(self.tokenOf(value), $"'{self.typeSig(typeAt)}' can't be copied", "define operator =")
+            shown String = self.typeSig(typeAt)
+            msg String = $"'{shown}' can't be copied: it has operator clean and no operator ="
+            fix String = $"define operator = (left &{shown}, right &{shown}), or take it as &{shown}"
+            if self.kindOf(typeAt) == Type::SPEC:
+                msg = $"'{shown}' can't be copied: a case holds something that needs a clean"
+                fix = $"move it (return it, or pass it straight on), or take it as &{shown}"
+            self.fail(self.tokenOf(value), msg, fix)
         return valueGot
     fnLive &Node = value
     match fnAt:

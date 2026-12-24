@@ -104,8 +104,11 @@ fn llvmAssert(at &Ucg):
     params.push(text)
     printType LLVMType = self.llvm.func(i32Ty, params, True)
     printFn i8[] = self.llvmExtern("dprintf", printType.raw)
-    file LLVMValue = self.llvm.text(self.path)
-    line LLVMValue = self.llvm.int(i32Ty, 0)
+    path String = "ura"
+    if at.file.path.size > 0:
+        path = fs::relative(at.file.path)
+    file LLVMValue = self.llvm.text(path)
+    line LLVMValue = self.llvm.int(i32Ty, at.line as u64)
     form String = "%s:%d: assertion failed\n"
     if at.value.size > 0:
         form = "%s:%d: assertion failed: %s\n"

@@ -238,6 +238,8 @@ LINUS
 
 ## 09 — Structs
 
+A struct needs at least one attribute. An empty struct is an error.
+
 ```ura
 use "@/core"
 
@@ -670,6 +672,8 @@ Projects live on [mohammedhrima](https://github.com/mohammedhrima): [ura-booking
 ```
 ura install http
 ```
+
+`ura install` installs Ura packages. A package that needs a C library ships a `Makefile`. If that C library is missing, the package prints the full folder path and the command to copy: `make -C` followed by that path.
 
 ---
 

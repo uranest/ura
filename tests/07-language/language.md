@@ -5076,6 +5076,8 @@ struct Res:
     status i32
 
 struct App:
+    port i32
+
     fn get(path String, h fn(&Req) Res):
         r Req = {path: path}
         out Res = h(&r)

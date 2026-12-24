@@ -11,11 +11,13 @@ fn analyzeNodeScope(at &Node, kind Type):
             self.analyzeScope(at.children[i])
         if includes(ck, Type::FN_DEC, Type::PROTO):
             self.analyzeFn(at.children[i])
-    for i in Range::new(0, at.children.size):
+    i i32 = 0
+    while i < at.children.size:
         ck Type = self.kindOf(at.children[i])
         skip bool = includes(ck, Type::DECLARE, Type::SPEC, Type::TYPE_ALIAS)
         if not skip:
             self.analyzeNode(at.children[i])
+        i += 1
 
 fn analyzeNodeStruct(at &Node, kind Type):
     if not includes(kind, Type::STRUCT, Type::MODULE, Type::ENUM):
@@ -38,8 +40,7 @@ fn analyzeNodeFnDec(at &Node, kind Type):
         ck Type = self.kindOf(at.children[i])
         if includes(ck, Type::FN_DEC, Type::PROTO):
             self.analyzeFn(at.children[i])
-    for i in Range::new(0, at.children.size):
-        self.analyzeNode(at.children[i])
+    self.analyzeChildren(at)
     self.exitScope()
 
 fn analyzeNodeReturn(at &Node, kind Type):
@@ -67,6 +68,13 @@ fn analyzeNodeReturn(at &Node, kind Type):
     match fnAt:
         case some(got): fnLive = &got
         case none():
+    leftFmt &Node = at
+    match at.left():
+        case some(got): leftFmt = &got
+        case none():
+    isFmt bool = self.kindOf(leftFmt) == Type::FORMAT
+    if isFmt and self.isByteArray(fnLive.ret_type()):
+        self.fail(self.tokenOf(leftFmt), "returning $\"...\" as i8[] frees the text", "return a String instead")
     at.left(self.analyzeCopy(at.left(), fnLive.ret_type(), True))
     self.keepRefValue(at.left(), fnLive.ret_type())
     self.setLiteralType(at.left(), fnLive.ret_type())

@@ -145,3 +145,10 @@ fn analyzeNodeFnName(at &Node, kind Type):
 fn analyzeNodeLink(at &Node, kind Type):
     if kind != Type::LINK:
         return
+    if at.token.name.size == 0:
+        return
+    path String = self.findLib(at.token.name)
+    if path.size == 0:
+        self.fail(self.tokenOf(at), $"library '{at.token.name}' not found", "install it, or set URA_LIBC to the folder that holds it")
+        return
+    at.token.string(path)

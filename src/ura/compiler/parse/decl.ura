@@ -312,8 +312,35 @@ fn isOperatorName(name String) bool:
     letter bool = cstd::isalnum(c as i32) != 0
     return not letter
 
+fn assertAttrs(node &Node):
+    if node.children.size == 0:
+        self.fail(self.tokenOf(node), $"struct '{node.token.name}' has no attributes", "add one, like: x i32")
+    for i in Range::new(0, node.children.size):
+        item &Node = node.children[i]
+        isStatic bool = self.kindOf(item) == Type::ASSIGN
+        if isStatic:
+            isStatic = match item.left():
+                       case some(_): True
+                       case none():  False
+        if isStatic:
+            leftAt &Node = item
+            match item.left():
+                case some(got): leftAt = &got
+                case none():
+            isStatic = self.kindOf(leftAt) == Type::DECLARE
+            if isStatic:
+                isStatic = leftAt.token.isPub()
+        isKnown bool = includes(self.kindOf(item), Type::DECLARE, Type::FN_DEC, Type::STRUCT, Type::PUB)
+        isKnown = isKnown or isStatic
+        isId bool = self.kindOf(item) == Type::ID
+        if isId:
+            self.fail(self.tokenOf(item), $"attribute '{item.token.name}' needs a type", "")
+        if not isId and not isKnown:
+            self.fail(self.tokenOf(item), "a struct holds only attributes and methods", "")
+
 fn parseStruct(node &Node) &Node:
     self.parseScope(node, "struct")
+    self.assertAttrs(node)
     for i in Range::new(0, node.children.size):
         isOp bool = self.kindOf(node.children[i]) == Type::FN_DEC
         if isOp:

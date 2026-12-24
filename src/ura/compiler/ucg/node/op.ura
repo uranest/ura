@@ -103,7 +103,7 @@ fn codegenNodeAllocator(at &Node, kind Type):
             slot &Ucg = self.ucgInst(Type::VAR, "alloc", typeAt, Maybe<&Ucg>::none())
             self.ucgInst(Type::ASSIGN, "", slot, expr.token.ucg)
             addr = Maybe<&Ucg>::some(self.ucgInst(Type::ADDR, "", slot, Maybe<&Ucg>::none()))
-    self.codegenCurrentPush(self.alloc_gb, at, addr, "allocSave")
+    self.codegenCurrentPush(self.alloc_gb, at, addr, "alloc_save")
     self.enterScope(at)
     left bool = False
     for i in Range::new(0, at.children.size):
@@ -114,6 +114,8 @@ fn codegenNodeAllocator(at &Node, kind Type):
     self.exitScope()
     if not left:
         self.codegenCurrentPop(self.alloc_gb, at)
+    //     @end already restored alloc.current     body end must not restore again
+    at.token.ucg = Maybe<&Ucg>::none()
 
 fn codegenNodeRun(at &Node, kind Type):
     if kind != Type::RUN:
@@ -140,7 +142,7 @@ fn codegenNodeRun(at &Node, kind Type):
             slot &Ucg = self.ucgInst(Type::VAR, "thread", typeAt, Maybe<&Ucg>::none())
             self.ucgInst(Type::ASSIGN, "", slot, expr.token.ucg)
             addr = Maybe<&Ucg>::some(self.ucgInst(Type::ADDR, "", slot, Maybe<&Ucg>::none()))
-    self.codegenCurrentPush(self.thread_gb, at, addr, "threadSave")
+    self.codegenCurrentPush(self.thread_gb, at, addr, "thread_save")
     self.enterScope(at)
     call Maybe<&Node> = Maybe<&Node>::none()
     job Maybe<&Node> = Maybe<&Node>::none()
@@ -239,3 +241,4 @@ fn codegenNodeRun(at &Node, kind Type):
             self.codegenNode(at.children[i])
     self.exitScope()
     self.codegenCurrentPop(self.thread_gb, at)
+    at.token.ucg = Maybe<&Ucg>::none()

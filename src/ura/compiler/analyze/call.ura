@@ -175,7 +175,10 @@ fn prepareRecv(node &Node):
 
     //     p.move(1)     left already analyzed, finish &p
     keepAddr bool = isAddr and not condRef and not isEnum
-    if keepAddr and self.assertAddress(recv):
+    addrOk bool = False
+    if keepAddr:
+        addrOk = self.assertAddress(recv)
+    if addrOk:
         held Maybe<&Node> = leftAt.value_type
         if self.kindOf(held) == Type::REF:
             recv.value_type = held
@@ -291,21 +294,23 @@ fn analyzeCall(node &Node, scope Maybe<&Node>):
         node.declared(sig)
         fnAt = Maybe<&Node>::some(sig)
 
-    if self.hasGot(owner) and not self.hasGot(fnAt):
-        ownerAt &Node = self.gotOr(owner, node)
-        fnAt = self.findFn(ownerAt, Type::NONE, name, args, args.size)
+    if self.hasGot(owner):
+        if not self.hasGot(fnAt):
+            ownerAt &Node = self.gotOr(owner, node)
+            fnAt = self.findFn(ownerAt, Type::NONE, name, args, args.size)
 
     //     take(Maybe::some(5))     fill Maybe from the param first
     self.analyzeCallArgs(node, start, fnAt)
-    if self.hasGot(owner) and not self.hasGot(fnVar):
-        ownerAt &Node = self.gotOr(owner, node)
-        node.declared(self.findFn(ownerAt, Type::NONE, name, args, args.size))
+    if self.hasGot(owner):
+        if not self.hasGot(fnVar):
+            ownerAt &Node = self.gotOr(owner, node)
+            node.declared(self.findFn(ownerAt, Type::NONE, name, args, args.size))
 
     //     nope()     undeclared     still report
-    ok bool = self.hasGot(owner) and self.assertCall(node, scope)
-    if not self.hasGot(owner):
-        help String = $"declare it first, like: fn {name}() i32:"
-        self.fail(self.tokenOf(node), $"undeclared function '{name}'", help)
+    //     User.get()     owner is missing     C stops before assert_call
+    ok bool = False
+    if self.hasGot(owner):
+        ok = self.assertCall(node, scope)
     if not ok: return
 
     self.convertArgs(node)

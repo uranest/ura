@@ -1,5 +1,11 @@
 fn enterScope(at &Node): self.scopeStack.push(at)
 
+fn analyzeChildren(at &Node):
+    i i32 = 0
+    while i < at.children.size:
+        self.analyzeNode(at.children[i])
+        i += 1
+
 fn exitScope():
     if self.scopeStack.size > 0:
         self.scopeStack.size -= 1

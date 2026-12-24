@@ -173,7 +173,15 @@ fn parseInstance(at i32):
     end i32 = self.pos
     item &Template = &self.templates[templateAt]
     if args.size != item.params.size:
-        self.fail(name, $"'{name.name}' takes {item.params.size} type arguments, got {args.size}", "match the template names")
+        plural String = "s"
+        if item.params.size == 1:
+            plural = ""
+        declared String = ""
+        for i in Range::new(0, item.params.size):
+            if i > 0:
+                declared = $"{declared}, "
+            declared = $"{declared}{item.params[i]}"
+        self.fail(name, $"'{name.name}' takes {item.params.size} type argument{plural}, got {args.size}", $"it is declared 'template<{declared}>'")
     suffix String = "<"
     for i in Range::new(0, args.size):
         if i > 0:
@@ -258,7 +266,7 @@ fn findInstances():
             if not isUse:
                 if not isPath:
                     if not isDecl:
-                        self.fail(tok, $"expected '<' after '{tok.name}'", $"use {tok.name}<T>")
+                        self.fail(tok, $"expected '<' after '{tok.name}'", $"use {tok.name}<T>, with the types it needs")
         i += 1
     self.pos = 0
 

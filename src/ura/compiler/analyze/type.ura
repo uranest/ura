@@ -447,6 +447,41 @@ fn analyzeType(typeAt &Node):
                     case some(got): moduleAt = &got
                     case none():
                 named = self.findChild(moduleAt, Type::SPEC, typeAt.token.name)
+        if hasModule:
+            namedNone bool = match named:
+                             case none():  True
+                             case some(_): False
+            if namedNone:
+                moduleAt &Node = typeAt
+                match module:
+                    case some(got): moduleAt = &got
+                    case none():
+                named = self.findChild(moduleAt, Type::TYPE_ALIAS, typeAt.token.name)
+        hasAlias bool = match named:
+                        case some(_): True
+                        case none():  False
+        if hasAlias:
+            namedAt &Node = typeAt
+            match named:
+                case some(got): namedAt = &got
+                case none():
+            hasAlias = self.kindOf(namedAt) == Type::TYPE_ALIAS
+            if hasAlias:
+                hasAlias = match namedAt.data_type():
+                           case some(_): True
+                           case none():  False
+        if hasAlias:
+            namedAt &Node = typeAt
+            match named:
+                case some(got): namedAt = &got
+                case none():
+            self.analyzeType(namedAt.data_type())
+            aliasType &Node = namedAt
+            match namedAt.data_type():
+                case some(got): aliasType = &got
+                case none():
+            typeAt = aliasType
+            return
         hasNamed = match named:
                    case some(_): True
                    case none():  False
@@ -475,7 +510,7 @@ fn analyzeType(typeAt &Node):
                    case some(_): True
                    case none():  False
     if not hasDecl:
-        self.fail(self.tokenOf(typeAt), $"unknown type '{typeAt.token.name}'", $"struct {typeAt.token.name}:")
+        self.fail(self.tokenOf(typeAt), $"unknown type '{typeAt.token.name}'", $"declare it first, like: struct {typeAt.token.name}:")
 
 fn analyzeFn(fnAt &Node):
     for i in Range::new(0, fnAt.params.size):

@@ -140286,7 +140286,7 @@ struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Range(start i32, stop i32, step i32)
 struct Req(path String)
 struct Res(data String, status i32)
-struct App()
+struct App(port i32)
 struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.S_IRUSR i32
@@ -141320,7 +141320,7 @@ fn main() i32:
     t19 = ref copy
     call operator=(t19, t18)
     t20 = load copy
-    call App.get(t17, t20, main.20.handler)
+    call App.get(t17, t20, main.22.handler)
     t21 = ref os.argv
     call operator.clean(t21)
     return 0 i32
@@ -142200,7 +142200,7 @@ fn Raw<String>.release(data String[]) void:
     call free(t1)
     return
 end
-fn main.20.handler(req &Req) Res:
+fn main.22.handler(req &Req) Res:
     declare attr Res
     t0 = array "hello"
     declare copy String

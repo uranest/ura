@@ -105,11 +105,39 @@ fn analyzeOperatorText(token Token, first &Node) &Node:
             ok = match fnAt.ret_type():
                  case some(_): True
                  case none():  False
+        isAgain bool = False
+        if ok:
+            fnAt &Node = value
+            match fnGot:
+                case some(got): fnAt = &got
+                case none():
+            walk &Node = value
+            while walk != first:
+                sameFn bool = match walk.declared():
+                              case some(got): sameNode(&got, fnAt)
+                              case none():    False
+                isAgain = isAgain or sameFn
+                nextWalk Maybe<&Node> = Maybe<&Node>::none()
+                if walk.children.size > 0:
+                    nextWalk = walk.children[0].left()
+                match nextWalk:
+                    case some(got): walk = &got
+                    case none():    break
+        ok = ok and not isAgain
         if isEnum:
             if not ok:
                 break
         if not ok:
-            self.fail(token, $"'{self.typeSig(typeAt)}' has no operator '$'", "")
+            typeLive &Node = value
+            match typeAt:
+                case some(got): typeLive = &got
+                case none():
+            msg String = $"'{self.typeSig(typeAt)}' has no operator '$'"
+            fix String = $"add it, like: operator $ (value &{self.typeSig(typeAt)}) i8[]:"
+            if isAgain:
+                msg = $"operator $ of '{self.typeSig(typeAt)}' comes back to itself"
+                fix = "make one of them return something else"
+            self.fail(token, msg, fix)
             break
         fnAt &Node = value
         match fnGot:
@@ -229,6 +257,35 @@ fn analyzeFormat(node &Node):
     array.data_type(self.newType(Type::INT, 8, False))
     node.value_type = Maybe<&Node>::some(array)
 
+fn assertCase(node &Node, specAt &Node, isMatch bool) bool:
+    found Maybe<&Node> = node.declared()
+    if self.kindOf(node) != Type::FN_CALL:
+        fix String = $"{specAt.token.name}::{node.token.name}()"
+        if isMatch:
+            fix = $"case {node.token.name}():"
+        self.fail(self.tokenOf(node), $"'{node.token.name}' is a case, write it with ()", fix)
+        return False
+    hasFound bool = match found:
+                    case some(_): True
+                    case none():  False
+    if not hasFound:
+        self.fail(self.tokenOf(node), $"'{specAt.token.name}' has no case '{node.token.name}'", $"add it: spec {specAt.token.name}: {node.token.name}()")
+        return False
+    foundAt &Node = node
+    match found:
+        case some(got): foundAt = &got
+        case none():
+    want i32 = foundAt.params.size
+    gotCount i32 = node.children.size
+    skipped bool = isMatch and gotCount == 0
+    if gotCount == want or skipped:
+        return True
+    plural String = "s"
+    if want == 1:
+        plural = ""
+    self.fail(self.tokenOf(node), $"'{node.token.name}' holds {want} value{plural}, found {gotCount}", $"write them all, like: {specAt.token.name}::{node.token.name}(...)")
+    return False
+
 fn analyzeSpecValue(node &Node, specAt &Node):
     member &Node = match node.right():
                    case none():    return
@@ -237,10 +294,10 @@ fn analyzeSpecValue(node &Node, specAt &Node):
         self.analyzeNode(member.children[i])
     found Maybe<&Node> = self.findChild(specAt, Type::CASE, member.token.name)
     member.declared(found)
+    if not self.assertCase(member, specAt, False):
+        return
     foundAt &Node = match found:
-                    case none():
-                        self.fail(self.tokenOf(member), $"unknown case '{member.token.name}'", "")
-                        return
+                    case none():    return
                     case some(got): got
     self.convertArgs(member)
     for i in Range::new(0, member.children.size):
@@ -267,13 +324,21 @@ fn analyzeMatchSpec(branch &Node, specGot Maybe<&Node>):
     for n in Range::new(0, branch.params.size):
         found Maybe<&Node> = self.findChild(specAt, Type::CASE, branch.params[n].token.name)
         branch.params[n].declared(found)
+        if not self.assertCase(branch.params[n], specAt, True):
+            continue
         foundAt &Node = match found:
-                        case none():
-                            self.fail(self.tokenOf(branch.params[n]), $"unknown case '{branch.params[n].token.name}'", "")
-                            continue
+                        case none():    continue
                         case some(got): got
+        isAlone bool = branch.params.size == 1 or branch.params[n].children.size == 0
+        split String = $"give it its own branch: case {branch.params[n].token.name}(...):"
+        if not self.assertTrue(isAlone, self.tokenOf(branch.params[n]), "a case with names must be alone in its branch", split):
+            continue
         for j in Range::new(0, branch.params[n].children.size):
             nameTok Token = self.tokenOf(branch.params[n].children[j])
+            nameOk bool = self.kindOf(branch.params[n].children[j]) == Type::ID
+            nameFix String = $"like: case {branch.params[n].token.name}(x):"
+            if not self.assertTrue(nameOk, nameTok, "expected a name for the value", nameFix):
+                continue
             decl &Node = self.addNode(nameTok)
             decl.token.type = Type::DECLARE
             ref &Node = self.newType(Type::REF, 0, False)

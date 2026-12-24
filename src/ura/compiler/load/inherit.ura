@@ -20,12 +20,22 @@ fn findDots(at i32) i32:
 fn pasteFrom(at i32):
     if at <= 0:
         return
+    afterStruct bool = at >= 2 and self.tokens[at - 1].type == Type::ID
+    if afterStruct:
+        afterStruct = self.tokens[at - 2].type == Type::STRUCT
+    if not afterStruct:
+        self.fail(self.tokens[at], "'from' is a keyword, not a name", "rename it, like: start   'from' only goes in: struct Dog from Animal:")
+        self.tokens[at].type = Type::ID
+        self.tokens[at].name = "from"
+        return
     child Token = self.tokens[at - 1]
     end i32 = self.findDots(at)
     parents Array<String>
+    parentToks Array<Token>
     for i in Range::new(at + 1, end):
         if self.tokens[i].type == Type::ID:
             parents.push(self.tokens[i].name)
+            parentToks.push(self.tokens[i])
     empty Array<Token>
     self.replaceTokens(at, end, empty)
     taken i32 = 0
@@ -35,8 +45,27 @@ fn pasteFrom(at i32):
     for p in Range::new(0, parents.size):
         name String = parents[p]
         head i32 = self.findStructAt(name)
-        if head < 0:
-            self.fail(child, $"unknown parent '{name}'", "")
+        parentTok Token = child
+        if p < parentToks.size:
+            parentTok = parentToks[p]
+        isSelf bool = name == child.name
+        loopName String = ""
+        if head >= 0:
+            loopName = self.tokens[head].parent
+        isLoop bool = False
+        while loopName.size > 0 and not isLoop:
+            isLoop = loopName == child.name
+            loopHead i32 = self.findStructAt(loopName)
+            loopName = ""
+            if loopHead >= 0:
+                loopName = self.tokens[loopHead].parent
+        if isSelf or isLoop or head < 0:
+            msg String = $"'{child.name}' can't inherit itself through '{name}'"
+            if isSelf:
+                msg = $"'{name}' can't inherit itself"
+            if head < 0:
+                msg = $"no struct named '{name}' to take from"
+            self.fail(parentTok, msg, "")
             continue
         if p == 0:
             childAt = self.findStructAt(child.name)

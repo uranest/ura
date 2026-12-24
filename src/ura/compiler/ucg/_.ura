@@ -5,9 +5,15 @@ use "./stamp"
 use "./node"
 use "./opt"
 
+fn stampUcg(at &Node):
+    self.ucg.file = at.token.file
+    self.ucg.line = at.token.line
+
 fn ucgNew(kind Type) &Ucg:
     item &Ucg = heapUcg()
     item.type = kind
+    item.file = self.ucg.file
+    item.line = self.ucg.line
     self.insts.push(item)
     return item
 

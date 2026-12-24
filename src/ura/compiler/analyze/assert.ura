@@ -91,7 +91,7 @@ fn assertType(value &Node, expected Maybe<&Node>):
     hasFound bool = match found:
                     case some(_): True
                     case none():  False
-    isSame bool = hasFound and hasWant and self.sameType(found, expected)
+    isSame bool = self.sameType(found, expected)
     if isVoid or isSame: return
 
     fix String = ""
@@ -270,6 +270,20 @@ fn assertUnique(node &Node):
         msg String = $"'{token.name}' is already declared, on line {other.token.line}"
         if token.type == Type::STRUCT and kind == Type::STRUCT:
             msg = $"struct '{token.name}' is already declared, on line {other.token.line}"
+        elsewhere bool = other.token.file.path != token.file.path
+        if elsewhere and msg.find("on line") >= 0:
+            where String = other.token.file.path
+            deps i32 = where.find("/.ura/deps/")
+            if deps >= 0:
+                pkg String = where.substr(deps + 11, where.size - deps - 11)
+                slash i32 = pkg.find("/")
+                nameLen i32 = slash
+                at i32 = pkg.find("@")
+                if at >= 0 and (nameLen < 0 or at < nameLen):
+                    nameLen = at
+                if slash >= 0:
+                    where = $"@/{pkg.substr(0, nameLen)}{pkg.substr(slash, pkg.size - slash)}"
+            msg = $"{msg} of {where}"
         if isFn: msg = $"'{token.name}' is already defined with these parameters"
         retDiff bool = False
         if isFn:

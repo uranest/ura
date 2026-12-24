@@ -48,6 +48,10 @@ fn analyzeNodeClean(at &Node, kind Type):
         return
     for i in Range::new(0, at.children.size):
         self.analyzeNode(at.children[i])
+    ok bool = at.children.size == 1
+    if ok:
+        ok = includes(self.kindOf(at.children[0]), Type::ID, Type::DOT, Type::ACCESS)
+    self.assertTrue(ok, self.tokenOf(at), "clean takes a variable, an attribute or an item", "write it like: clean(list.data[i])")
 
 fn analyzeNodeAssert(at &Node, kind Type):
     if kind != Type::ASSERT:
@@ -119,8 +123,7 @@ fn analyzeNodeAllocator(at &Node, kind Type):
             return
         self.alloc_type = held
         self.enterScope(at)
-        for i in Range::new(0, at.children.size):
-            self.analyzeNode(at.children[i])
+        self.analyzeChildren(at)
         self.exitScope()
         return
 

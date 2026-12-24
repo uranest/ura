@@ -1,4 +1,5 @@
 use "./file"
+use "./lib"
 use "./macro"
 use "./template"
 use "./inherit"
@@ -51,11 +52,6 @@ fn finishTokens():
     while n >= 1000:
         self.lineWidth += 1
         n = n / 10
-    for i in Range::new(0, self.tokens.size):
-        if self.tokens[i].type == Type::LINK:
-            if self.tokens[i].name.size > 0:
-                self.libs.push(self.tokens[i].name)
-
 fn prepare(path String) bool:
     self.path = path
     self.sourceFile.path = path
