@@ -78,7 +78,6 @@ jobs:
         shell: bash
         run: |
           choco install llvm -y --no-progress
-          winget install --id DEVCOM.Lua --version 5.4.7 --accept-package-agreements --accept-source-agreements || true
           LLVM_ROOT="/c/Program Files/LLVM"
           echo "LLVM_CONFIG=$LLVM_ROOT/bin/llvm-config.exe" >> "$GITHUB_ENV"
           echo "$LLVM_ROOT/bin" >> "$GITHUB_PATH"
@@ -86,12 +85,21 @@ jobs:
         shell: bash
         run: |
           export PATH="/c/Program Files/LLVM/bin:$PATH"
-          lua_bin=$(find "/c/Program Files" "/c/Users/runneradmin/AppData/Local" -name 'lua.exe' 2>/dev/null | head -1)
-          if [ -z "$lua_bin" ]; then
-            echo "lua 5.4 not found"
-            exit 1
-          fi
-          export PATH="$(dirname "$lua_bin"):$PATH"
+          curl -fsSL -o lua.tgz https://www.lua.org/ftp/lua-5.4.7.tar.gz
+          tar -xzf lua.tgz
+          clang -O2 -std=gnu99 -I lua-5.4.7/src -o lua.exe \
+            lua-5.4.7/src/lapi.c lua-5.4.7/src/lauxlib.c lua-5.4.7/src/lbaselib.c \
+            lua-5.4.7/src/lcode.c lua-5.4.7/src/lcorolib.c lua-5.4.7/src/lctype.c \
+            lua-5.4.7/src/ldblib.c lua-5.4.7/src/ldebug.c lua-5.4.7/src/ldo.c \
+            lua-5.4.7/src/ldump.c lua-5.4.7/src/lfunc.c lua-5.4.7/src/lgc.c \
+            lua-5.4.7/src/linit.c lua-5.4.7/src/liolib.c lua-5.4.7/src/llex.c \
+            lua-5.4.7/src/lmathlib.c lua-5.4.7/src/lmem.c lua-5.4.7/src/loadlib.c \
+            lua-5.4.7/src/lobject.c lua-5.4.7/src/lopcodes.c lua-5.4.7/src/loslib.c \
+            lua-5.4.7/src/lparser.c lua-5.4.7/src/lstate.c lua-5.4.7/src/lstring.c \
+            lua-5.4.7/src/lstrlib.c lua-5.4.7/src/ltable.c lua-5.4.7/src/ltablib.c \
+            lua-5.4.7/src/ltm.c lua-5.4.7/src/lundump.c lua-5.4.7/src/lutf8lib.c \
+            lua-5.4.7/src/lvm.c lua-5.4.7/src/lzio.c lua-5.4.7/src/lua.c
+          export PATH="$PWD:$PATH"
           lua -v
           command -v clang
           command -v llvm-config || command -v llvm-config.exe
