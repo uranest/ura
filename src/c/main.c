@@ -8242,7 +8242,7 @@ void ura_codegen(Node *node) {
                     got = branch->children[last];
                 bool gone = got && includes(got->token->type, RETURN, BRK, CNT, DECLARE, NULL);
                 gone = gone || leaves(got);
-                bool give = got && got->token->ucg && !gone && !is_done;
+                bool give = got && got->value_type && got->token->ucg && !gone && !is_done;
                 if (give) {
                     Ucg *src = got->token->ucg;
                     if (got->token->type == HOLD)
@@ -10039,7 +10039,7 @@ int main(int ac, char **av) {
                 "  ura main.ura -o hello         write ./hello (also --o hello)\n"
                 "  ura run main.ura              compile then run ./main\n"
                 "  ura run main.ura -- a b       pass a b to the program\n"
-                "  ura main.ura -live            recompile when .ura files change\n"
+                "  ura run main.ura -live        restart when .ura files change\n"
                 "\n"
                 "look inside\n"
                 "%s"
@@ -10206,7 +10206,7 @@ int main(int ac, char **av) {
     llvm_link(exe);
     ucg_report_errors();
     int code = 0;
-    if ((ura.flags & URA_RUN))
+    if ((ura.flags & URA_RUN) && !(ura.flags & URA_LIVE))
         code = ura_run_program(exe);
     if ((ura.flags & URA_LIVE))
         ura_live_watch(av);
@@ -10234,31 +10234,78 @@ int ura_run_program(char *name) {
     return 1;
 }
 
+//     project .ura files     open.ura may leave _.ura unused
+void ura_live_scan(char *dir) {
+    DIR *d = opendir(dir);
+    if (d == NULL)
+        return;
+    for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
+        if (entry->d_name[0] == '.' || strcmp2(entry->d_name, "@"))
+            continue;
+        char *path = fmt("%s/%s", dir, entry->d_name);
+        struct stat st;
+        if (lstat(path, &st) != 0)
+            continue;
+        if (S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode)) {
+            ura_live_scan(path);
+            continue;
+        }
+        if (ends_with(entry->d_name, ".ura"))
+            open_file(path);
+    }
+    closedir(d);
+}
+
 //     -live     file changed     re-exec this ura, same argv
+//     ura run main.ura -live     keep the program up, restart on change
 void ura_live_watch(char **av) {
-    time_t *stamps = arena_alloc(ucg.files_count + 1, sizeof(time_t));
+    ura_live_scan(getcwd2());
+    pid_t pid = 0;
+    if (ura.flags & URA_RUN) {
+        char *name = ura.exe ? ura.exe : ura_exe_name();
+        char **argv = arena_alloc(ura.run_args_count + 2, sizeof(char *));
+        bool has_slash = strchr(name, '/') != NULL;
+        argv[0] = has_slash ? name : fmt("./%s", name);
+        for (int i = 0; i < ura.run_args_count; i++)
+            argv[i + 1] = ura.run_args[i];
+        argv[ura.run_args_count + 1] = NULL;
+        pid = fork();
+        if (pid == 0) {
+            execv(argv[0], argv);
+            _exit(127);
+        }
+    }
     for (int i = 0; i < ucg.files_count; i++) {
         struct stat st;
-        stamps[i] = 0;
+        ucg.files[i]->mtime = 0;
         if (stat(ucg.files[i]->path, &st) == 0)
-            stamps[i] = st.st_mtime;
+            ucg.files[i]->mtime = st.st_mtime;
     }
     fprint(stdout, "%s watching %d file(s) — edit a .ura to rebuild\n",
         (ura.flags & URA_COLORS) ? CYAN("live") : "live", ucg.files_count);
     while (true) {
         sleep(1);
+        if (pid > 0) {
+            int status = 0;
+            if (waitpid(pid, &status, WNOHANG) == pid)
+                pid = 0;
+        }
         bool changed = false;
         for (int i = 0; i < ucg.files_count; i++) {
             struct stat st;
             if (stat(ucg.files[i]->path, &st) != 0)
                 continue;
-            if (st.st_mtime != stamps[i]) {
+            if (st.st_mtime != ucg.files[i]->mtime) {
                 changed = true;
                 break;
             }
         }
         if (!changed)
             continue;
+        if (pid > 0) {
+            kill(pid, SIGTERM);
+            waitpid(pid, NULL, 0);
+        }
         fprint(stdout, "%s change — rebuilding\n",
             (ura.flags & URA_COLORS) ? CYAN("live") : "live");
         char self[PATH_MAX];

@@ -547,7 +547,7 @@ GET /        -> <h1>ura</h1>
 GET /health  -> ok
 ```
 
-`ura main.ura --live` rebuilds when a `.ura` file changes. The listening server keeps the last binary until you start `./main` again. Same idea as nodemon in Node.
+`ura run main.ura --live` watches `.ura` files while the program stays up. A change stops the program, rebuilds, and starts it again. Same idea as nodemon in Node.
 
 ---
 
@@ -638,6 +638,7 @@ Reusable libraries stay in [uranest](https://github.com/uranest). Apps, games, d
 | [graphics](https://github.com/uranest/graphics) | SDL2, raylib and OpenGL bindings |
 | [http](https://github.com/uranest/http) | HTTP/1.1 client and server |
 | [json](https://github.com/uranest/json) | JSON values |
+| [term](https://github.com/uranest/term) | boot mark and timestamped status lines |
 | [db](https://github.com/uranest/db) | SQLite and Postgres facade |
 | [sqlite](https://github.com/uranest/sqlite) | libsqlite3 driver |
 | [postgres](https://github.com/uranest/postgres) | libpq driver |

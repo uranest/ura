@@ -27,7 +27,7 @@ fn ptitle(title String):
 
 fn saveDump(ext String, text String):
     path String = $"{stemName(self.path)}.{ext}"
-    file File = match File::new(path):
+    file File = match File::create(path):
                 case fail(why):
                     self.failText(why)
                     return

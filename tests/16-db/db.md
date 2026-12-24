@@ -107,7 +107,7 @@ use "@/db"
 
 fn main() i32:
     db Db = Db::new(Db::Driver::SQLITE)
-    match db.connect("agg-005.db"):
+    match db.open("agg-005.db"):
         case fail(_):
             return 1
         case pending():
@@ -131,7 +131,7 @@ fn main() i32:
             io::out($"{rows.size()}\n")
             io::out($"{rows[0][0]}\n")
             io::out($"{rows[1][0]}\n")
-    db.shutdown()
+    db.close()
     return 0
 ```
 
@@ -148,7 +148,7 @@ use "@/db"
 
 fn main() i32:
     db Db = Db::new(Db::Driver::SQLITE)
-    match db.connect("agg-006.db"):
+    match db.open("agg-006.db"):
         case fail(_):
             return 1
         case pending():
@@ -175,7 +175,7 @@ fn main() i32:
             return 10
         case ok(rows):
             io::out($"{rows[0][0]}\n")
-    db.shutdown()
+    db.close()
     return 0
 ```
 
@@ -192,7 +192,7 @@ use "@/db"
 
 fn main() i32:
     db Db = Db::new(Db::Driver::SQLITE)
-    match db.connect("agg-007.db"):
+    match db.open("agg-007.db"):
         case fail(_):
             return 1
         case pending():
@@ -219,7 +219,7 @@ fn main() i32:
             return 10
         case ok(rows):
             io::out($"{rows.size()}\n")
-    db.shutdown()
+    db.close()
     return 0
 ```
 
@@ -236,7 +236,7 @@ use "@/db"
 
 fn main() i32:
     db Db = Db::new(Db::Driver::SQLITE)
-    match db.connect("agg-008.db"):
+    match db.open("agg-008.db"):
         case fail(_):
             return 1
         case pending():
@@ -265,7 +265,7 @@ fn main() i32:
                 want String = $"{i + 1}"
                 if rows[i][0] != want:
                     return 10
-    db.shutdown()
+    db.close()
     io::out("ok\n")
     return 0
 ```
@@ -283,7 +283,7 @@ use "@/db"
 
 fn main() i32:
     db Db = Db::new(Db::Driver::SQLITE)
-    match db.connect("agg-009.db"):
+    match db.open("agg-009.db"):
         case fail(_):
             return 1
         case pending():
@@ -311,7 +311,7 @@ fn main() i32:
                 return 10
             if rows[1][0] != String::new("3"):
                 return 11
-    db.shutdown()
+    db.close()
     return 0
 ```
 
@@ -328,7 +328,7 @@ use "@/db"
 
 fn main() i32:
     db Db = Db::new(Db::Driver::SQLITE)
-    match db.connect("agg-010.db"):
+    match db.open("agg-010.db"):
         case fail(_):
             return 1
         case pending():
@@ -343,10 +343,10 @@ fn main() i32:
             return 5
         case pending():
             return 6
-    db.shutdown()
+    db.close()
 
     db2 Db = Db::new(Db::Driver::SQLITE)
-    match db2.connect("agg-010.db"):
+    match db2.open("agg-010.db"):
         case fail(_):
             return 7
         case pending():
@@ -358,7 +358,7 @@ fn main() i32:
             return 10
         case ok(rows):
             io::out($"{rows[0][0]}\n")
-    db2.shutdown()
+    db2.close()
     return 0
 ```
 

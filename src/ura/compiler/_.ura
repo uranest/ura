@@ -50,6 +50,7 @@ struct Compiler:
     wantsArgs bool
     compileOnly bool
     runAfter bool
+    liveAfter bool
     run_args Array<String>
     saveAst bool
     saveUcg bool

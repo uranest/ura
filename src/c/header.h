@@ -504,6 +504,7 @@ struct ucgFile {
     expand(Token *, tokens);
     int flags;
     MetadataRef debug;
+    time_t mtime;
 };
 
 struct UcgError {
@@ -917,6 +918,7 @@ void ura_link_pkg_deps(char *pkg_dir);
 void ura_link_pkg_scan(char *pkg_root, char *dir);
 void ura_link_project_deps(char *root);
 void ura_link_uses_in(char *pkg_dir, char *text);
+void ura_live_scan(char *dir);
 void ura_live_watch(char **av);
 void ura_normalize(Node *node);
 void ura_output(int flag, char *title, char *(* make)(void), bool is_code);
