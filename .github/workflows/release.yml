@@ -1,5 +1,5 @@
-# Build the release binaries the installer downloads.
-# Linux x86_64 is already on the release. macOS and Windows stay off until later.
+# Build the release binary the installer downloads, and put it on the GitHub release.
+# Every push to main publishes a new Linux x86_64 binary. macOS and Windows stay off until later.
 name: release
 
 on:
@@ -8,9 +8,60 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
+  linux-x86_64:
+    name: ura-linux-x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    # The published compiler is the LLVM 12 build.
+    container: ubuntu:22.04
+    steps:
+      - name: Install LLVM 12 and Lua
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git clang-12 llvm-12-dev lua5.4 binutils curl
+          curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+            -o /usr/share/keyrings/githubcli-archive-keyring.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+            > /etc/apt/sources.list.d/github-cli.list
+          apt-get update
+          apt-get install -y --no-install-recommends gh
+          ln -sf /usr/bin/clang-12 /usr/local/bin/clang
+          ln -sf /usr/bin/llvm-config-12 /usr/local/bin/llvm-config
+          ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
+
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          export LLVM_VERSION=12
+          lua config/main.lua build
+          ./bin/ura -version
+          if ldd ./bin/ura | grep -E 'libLLVM'; then
+            echo "release binary still depends on LLVM"
+            exit 1
+          fi
+          cp ./bin/ura ./ura-linux-x86_64
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=$(sed -n 's/.*URA_VERSION "\([^"]*\)".*/\1/p' src/c/header.h)
+          if [ -z "$ver" ]; then
+            echo "URA_VERSION missing"
+            exit 1
+          fi
+          if ! gh release view "$ver" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$ver" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "$ver" --notes "Linux x86_64 binary."
+          fi
+          gh release upload "$ver" ./ura-linux-x86_64 --repo "$GITHUB_REPOSITORY" --clobber
+
   darwin-aarch64:
     name: ura-darwin-aarch64
     if: false
