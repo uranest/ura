@@ -520,21 +520,26 @@ linux
 use "@/core"
 use "@/http"
 
-fn main() i32:
-    app Http = Http::new()
-    app.get("/", req &Http::Request) Http::Response:
-        return Http::Response::ok().html("<h1>ura</h1>")
-    app.get("/health", req &Http::Request) Http::Response:
-        return Http::Response::ok().text("ok")
-    match app.listen(8080):
-        case fail(e):
-            io::err(e.chars())
-            return 1
-        case pending():
-            return 1
-        case ok():
-            return 0
-    return 0
+type Req = Http::Request
+type Res = Http::Response
+
+app Http = Http::new()
+
+app.get("/", req &Req) Res:
+    return Res::ok().html("<h1>ura</h1>")
+
+app.get("/health", req &Req) Res:
+    return Res::ok().text("ok")
+
+match app.listen(8080):
+    case fail(e):
+        io::err(e.chars())
+        return 1
+    case pending():
+        return 1
+    case ok():
+        return 0
+return 0
 ```
 
 ```

@@ -1499,7 +1499,10 @@ void ura_init_backend(char *name, int flags) {
         "PORT i32 = 8080\n"
     );
     write_tree(fmt("%s/shared/body.ura", name),
-        "fn readDoc(req &Http::Request) Promise<Json>:\n"
+        "type Req = Http::Request\n"
+        "type Res = Http::Response\n"
+        "\n"
+        "fn readDoc(req &Req) Promise<Json>:\n"
         "    doc Json = match req.json():\n"
         "               case fail(e):\n"
         "                   return Promise::fail(e)\n"
@@ -1533,12 +1536,15 @@ void ura_init_backend(char *name, int flags) {
         "    return health\n"
     );
     write_tree(fmt("%s/modules/health/router.ura", name),
+        "type Req = Http::Request\n"
+        "type Res = Http::Response\n"
+        "\n"
         "fn routes() Http:\n"
         "    app Http\n"
         "\n"
-        "    app.get(\"/api/health\", req &Http::Request) Http::Response:\n"
+        "    app.get(\"/api/health\", req &Req) Res:\n"
         "        health HealthDTO = check()\n"
-        "        return Http::Response::ok().json(health.json())\n"
+        "        return Res::ok().json(health.json())\n"
         "\n"
         "    app.docGet<HealthDTO>(\"/api/health\")\n"
         "    return app\n"
