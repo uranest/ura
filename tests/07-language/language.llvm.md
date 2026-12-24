@@ -5558,7 +5558,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10197 = alloca %HeapChunk*, align 8
+  %match.10209 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -5604,7 +5604,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10197, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10209, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -5629,12 +5629,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10197, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10209, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1019728 = load %HeapChunk*, %HeapChunk** %match.10197, align 8
-  store %HeapChunk* %match.1019728, %HeapChunk** %grown, align 8
+  %match.1020928 = load %HeapChunk*, %HeapChunk** %match.10209, align 8
+  store %HeapChunk* %match.1020928, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -5965,7 +5965,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11947 = alloca %String*, align 8
+  %match.11959 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -6011,7 +6011,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11947, align 8
+  store %String* null, %String** %match.11959, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -6036,12 +6036,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11947, align 8
+  store %String* %ptr27, %String** %match.11959, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1194728 = load %String*, %String** %match.11947, align 8
-  store %String* %match.1194728, %String** %grown, align 8
+  %match.1195928 = load %String*, %String** %match.11959, align 8
+  store %String* %match.1195928, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -8083,7 +8083,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10266 = alloca %HeapChunk*, align 8
+  %match.10278 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -8129,7 +8129,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10266, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10278, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -8154,12 +8154,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10266, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10278, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1026628 = load %HeapChunk*, %HeapChunk** %match.10266, align 8
-  store %HeapChunk* %match.1026628, %HeapChunk** %grown, align 8
+  %match.1027828 = load %HeapChunk*, %HeapChunk** %match.10278, align 8
+  store %HeapChunk* %match.1027828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -8490,7 +8490,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12016 = alloca %String*, align 8
+  %match.12028 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -8536,7 +8536,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12016, align 8
+  store %String* null, %String** %match.12028, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -8561,12 +8561,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12016, align 8
+  store %String* %ptr27, %String** %match.12028, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1201628 = load %String*, %String** %match.12016, align 8
-  store %String* %match.1201628, %String** %grown, align 8
+  %match.1202828 = load %String*, %String** %match.12028, align 8
+  store %String* %match.1202828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -11381,7 +11381,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10369 = alloca %HeapChunk*, align 8
+  %match.10381 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -11427,7 +11427,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10369, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10381, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -11452,12 +11452,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10369, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10381, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1036928 = load %HeapChunk*, %HeapChunk** %match.10369, align 8
-  store %HeapChunk* %match.1036928, %HeapChunk** %grown, align 8
+  %match.1038128 = load %HeapChunk*, %HeapChunk** %match.10381, align 8
+  store %HeapChunk* %match.1038128, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -11788,7 +11788,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12119 = alloca %String*, align 8
+  %match.12131 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -11834,7 +11834,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12119, align 8
+  store %String* null, %String** %match.12131, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -11859,12 +11859,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12119, align 8
+  store %String* %ptr27, %String** %match.12131, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1211928 = load %String*, %String** %match.12119, align 8
-  store %String* %match.1211928, %String** %grown, align 8
+  %match.1213128 = load %String*, %String** %match.12131, align 8
+  store %String* %match.1213128, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -13980,7 +13980,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10440 = alloca %HeapChunk*, align 8
+  %match.10452 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -14026,7 +14026,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10440, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10452, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -14051,12 +14051,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10440, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10452, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1044028 = load %HeapChunk*, %HeapChunk** %match.10440, align 8
-  store %HeapChunk* %match.1044028, %HeapChunk** %grown, align 8
+  %match.1045228 = load %HeapChunk*, %HeapChunk** %match.10452, align 8
+  store %HeapChunk* %match.1045228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -14387,7 +14387,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12190 = alloca %String*, align 8
+  %match.12202 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -14433,7 +14433,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12190, align 8
+  store %String* null, %String** %match.12202, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -14458,12 +14458,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12190, align 8
+  store %String* %ptr27, %String** %match.12202, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1219028 = load %String*, %String** %match.12190, align 8
-  store %String* %match.1219028, %String** %grown, align 8
+  %match.1220228 = load %String*, %String** %match.12202, align 8
+  store %String* %match.1220228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -16351,7 +16351,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10223 = alloca %HeapChunk*, align 8
+  %match.10235 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -16397,7 +16397,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10223, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10235, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -16422,12 +16422,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10223, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10235, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1022328 = load %HeapChunk*, %HeapChunk** %match.10223, align 8
-  store %HeapChunk* %match.1022328, %HeapChunk** %grown, align 8
+  %match.1023528 = load %HeapChunk*, %HeapChunk** %match.10235, align 8
+  store %HeapChunk* %match.1023528, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -16758,7 +16758,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11973 = alloca %String*, align 8
+  %match.11985 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -16804,7 +16804,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11973, align 8
+  store %String* null, %String** %match.11985, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -16829,12 +16829,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11973, align 8
+  store %String* %ptr27, %String** %match.11985, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1197328 = load %String*, %String** %match.11973, align 8
-  store %String* %match.1197328, %String** %grown, align 8
+  %match.1198528 = load %String*, %String** %match.11985, align 8
+  store %String* %match.1198528, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -18763,7 +18763,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10258 = alloca %HeapChunk*, align 8
+  %match.10270 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -18809,7 +18809,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10258, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10270, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -18834,12 +18834,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10258, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10270, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1025828 = load %HeapChunk*, %HeapChunk** %match.10258, align 8
-  store %HeapChunk* %match.1025828, %HeapChunk** %grown, align 8
+  %match.1027028 = load %HeapChunk*, %HeapChunk** %match.10270, align 8
+  store %HeapChunk* %match.1027028, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -19170,7 +19170,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12008 = alloca %String*, align 8
+  %match.12020 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -19216,7 +19216,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12008, align 8
+  store %String* null, %String** %match.12020, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -19241,12 +19241,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12008, align 8
+  store %String* %ptr27, %String** %match.12020, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1200828 = load %String*, %String** %match.12008, align 8
-  store %String* %match.1200828, %String** %grown, align 8
+  %match.1202028 = load %String*, %String** %match.12020, align 8
+  store %String* %match.1202028, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -21218,7 +21218,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10220 = alloca %HeapChunk*, align 8
+  %match.10232 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -21264,7 +21264,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10220, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10232, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -21289,12 +21289,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10220, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10232, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1022028 = load %HeapChunk*, %HeapChunk** %match.10220, align 8
-  store %HeapChunk* %match.1022028, %HeapChunk** %grown, align 8
+  %match.1023228 = load %HeapChunk*, %HeapChunk** %match.10232, align 8
+  store %HeapChunk* %match.1023228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -21639,7 +21639,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11970 = alloca %String*, align 8
+  %match.11982 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -21685,7 +21685,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11970, align 8
+  store %String* null, %String** %match.11982, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -21710,12 +21710,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11970, align 8
+  store %String* %ptr27, %String** %match.11982, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1197028 = load %String*, %String** %match.11970, align 8
-  store %String* %match.1197028, %String** %grown, align 8
+  %match.1198228 = load %String*, %String** %match.11982, align 8
+  store %String* %match.1198228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -23605,7 +23605,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10232 = alloca %HeapChunk*, align 8
+  %match.10244 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -23651,7 +23651,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10232, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10244, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -23676,12 +23676,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10232, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10244, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1023228 = load %HeapChunk*, %HeapChunk** %match.10232, align 8
-  store %HeapChunk* %match.1023228, %HeapChunk** %grown, align 8
+  %match.1024428 = load %HeapChunk*, %HeapChunk** %match.10244, align 8
+  store %HeapChunk* %match.1024428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -24012,7 +24012,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11982 = alloca %String*, align 8
+  %match.11994 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -24058,7 +24058,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11982, align 8
+  store %String* null, %String** %match.11994, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -24083,12 +24083,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11982, align 8
+  store %String* %ptr27, %String** %match.11994, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1198228 = load %String*, %String** %match.11982, align 8
-  store %String* %match.1198228, %String** %grown, align 8
+  %match.1199428 = load %String*, %String** %match.11994, align 8
+  store %String* %match.1199428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -25960,7 +25960,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10215 = alloca %HeapChunk*, align 8
+  %match.10227 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -26006,7 +26006,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10215, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10227, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -26031,12 +26031,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10215, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10227, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1021528 = load %HeapChunk*, %HeapChunk** %match.10215, align 8
-  store %HeapChunk* %match.1021528, %HeapChunk** %grown, align 8
+  %match.1022728 = load %HeapChunk*, %HeapChunk** %match.10227, align 8
+  store %HeapChunk* %match.1022728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -26367,7 +26367,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11965 = alloca %String*, align 8
+  %match.11977 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -26413,7 +26413,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11965, align 8
+  store %String* null, %String** %match.11977, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -26438,12 +26438,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11965, align 8
+  store %String* %ptr27, %String** %match.11977, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1196528 = load %String*, %String** %match.11965, align 8
-  store %String* %match.1196528, %String** %grown, align 8
+  %match.1197728 = load %String*, %String** %match.11977, align 8
+  store %String* %match.1197728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -28315,7 +28315,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10215 = alloca %HeapChunk*, align 8
+  %match.10227 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -28361,7 +28361,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10215, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10227, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -28386,12 +28386,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10215, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10227, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1021528 = load %HeapChunk*, %HeapChunk** %match.10215, align 8
-  store %HeapChunk* %match.1021528, %HeapChunk** %grown, align 8
+  %match.1022728 = load %HeapChunk*, %HeapChunk** %match.10227, align 8
+  store %HeapChunk* %match.1022728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -28722,7 +28722,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11965 = alloca %String*, align 8
+  %match.11977 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -28768,7 +28768,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11965, align 8
+  store %String* null, %String** %match.11977, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -28793,12 +28793,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11965, align 8
+  store %String* %ptr27, %String** %match.11977, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1196528 = load %String*, %String** %match.11965, align 8
-  store %String* %match.1196528, %String** %grown, align 8
+  %match.1197728 = load %String*, %String** %match.11977, align 8
+  store %String* %match.1197728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -30701,7 +30701,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10246 = alloca %HeapChunk*, align 8
+  %match.10258 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -30747,7 +30747,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10246, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10258, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -30772,12 +30772,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10246, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10258, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1024628 = load %HeapChunk*, %HeapChunk** %match.10246, align 8
-  store %HeapChunk* %match.1024628, %HeapChunk** %grown, align 8
+  %match.1025828 = load %HeapChunk*, %HeapChunk** %match.10258, align 8
+  store %HeapChunk* %match.1025828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -31108,7 +31108,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11996 = alloca %String*, align 8
+  %match.12008 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -31154,7 +31154,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11996, align 8
+  store %String* null, %String** %match.12008, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -31179,12 +31179,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11996, align 8
+  store %String* %ptr27, %String** %match.12008, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1199628 = load %String*, %String** %match.11996, align 8
-  store %String* %match.1199628, %String** %grown, align 8
+  %match.1200828 = load %String*, %String** %match.12008, align 8
+  store %String* %match.1200828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -33096,7 +33096,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10250 = alloca %HeapChunk*, align 8
+  %match.10262 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -33142,7 +33142,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10250, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10262, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -33167,12 +33167,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10250, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10262, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1025028 = load %HeapChunk*, %HeapChunk** %match.10250, align 8
-  store %HeapChunk* %match.1025028, %HeapChunk** %grown, align 8
+  %match.1026228 = load %HeapChunk*, %HeapChunk** %match.10262, align 8
+  store %HeapChunk* %match.1026228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -33503,7 +33503,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12000 = alloca %String*, align 8
+  %match.12012 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -33549,7 +33549,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12000, align 8
+  store %String* null, %String** %match.12012, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -33574,12 +33574,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12000, align 8
+  store %String* %ptr27, %String** %match.12012, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1200028 = load %String*, %String** %match.12000, align 8
-  store %String* %match.1200028, %String** %grown, align 8
+  %match.1201228 = load %String*, %String** %match.12012, align 8
+  store %String* %match.1201228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -35460,7 +35460,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10226 = alloca %HeapChunk*, align 8
+  %match.10238 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -35506,7 +35506,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10226, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10238, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -35531,12 +35531,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10226, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10238, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1022628 = load %HeapChunk*, %HeapChunk** %match.10226, align 8
-  store %HeapChunk* %match.1022628, %HeapChunk** %grown, align 8
+  %match.1023828 = load %HeapChunk*, %HeapChunk** %match.10238, align 8
+  store %HeapChunk* %match.1023828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -35867,7 +35867,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11976 = alloca %String*, align 8
+  %match.11988 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -35913,7 +35913,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11976, align 8
+  store %String* null, %String** %match.11988, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -35938,12 +35938,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11976, align 8
+  store %String* %ptr27, %String** %match.11988, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1197628 = load %String*, %String** %match.11976, align 8
-  store %String* %match.1197628, %String** %grown, align 8
+  %match.1198828 = load %String*, %String** %match.11988, align 8
+  store %String* %match.1198828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -37811,7 +37811,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10221 = alloca %HeapChunk*, align 8
+  %match.10233 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -37857,7 +37857,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10221, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10233, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -37882,12 +37882,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10221, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10233, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1022128 = load %HeapChunk*, %HeapChunk** %match.10221, align 8
-  store %HeapChunk* %match.1022128, %HeapChunk** %grown, align 8
+  %match.1023328 = load %HeapChunk*, %HeapChunk** %match.10233, align 8
+  store %HeapChunk* %match.1023328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -38232,7 +38232,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11971 = alloca %String*, align 8
+  %match.11983 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -38278,7 +38278,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11971, align 8
+  store %String* null, %String** %match.11983, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -38303,12 +38303,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11971, align 8
+  store %String* %ptr27, %String** %match.11983, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1197128 = load %String*, %String** %match.11971, align 8
-  store %String* %match.1197128, %String** %grown, align 8
+  %match.1198328 = load %String*, %String** %match.11983, align 8
+  store %String* %match.1198328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -40161,7 +40161,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10202 = alloca %HeapChunk*, align 8
+  %match.10214 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -40207,7 +40207,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10202, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10214, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -40232,12 +40232,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10202, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10214, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1020228 = load %HeapChunk*, %HeapChunk** %match.10202, align 8
-  store %HeapChunk* %match.1020228, %HeapChunk** %grown, align 8
+  %match.1021428 = load %HeapChunk*, %HeapChunk** %match.10214, align 8
+  store %HeapChunk* %match.1021428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -40568,7 +40568,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11952 = alloca %String*, align 8
+  %match.11964 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -40614,7 +40614,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11952, align 8
+  store %String* null, %String** %match.11964, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -40639,12 +40639,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11952, align 8
+  store %String* %ptr27, %String** %match.11964, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1195228 = load %String*, %String** %match.11952, align 8
-  store %String* %match.1195228, %String** %grown, align 8
+  %match.1196428 = load %String*, %String** %match.11964, align 8
+  store %String* %match.1196428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -42518,7 +42518,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10216 = alloca %HeapChunk*, align 8
+  %match.10228 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -42564,7 +42564,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10216, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10228, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -42589,12 +42589,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10216, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10228, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1021628 = load %HeapChunk*, %HeapChunk** %match.10216, align 8
-  store %HeapChunk* %match.1021628, %HeapChunk** %grown, align 8
+  %match.1022828 = load %HeapChunk*, %HeapChunk** %match.10228, align 8
+  store %HeapChunk* %match.1022828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -42925,7 +42925,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11966 = alloca %String*, align 8
+  %match.11978 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -42971,7 +42971,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11966, align 8
+  store %String* null, %String** %match.11978, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -42996,12 +42996,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11966, align 8
+  store %String* %ptr27, %String** %match.11978, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1196628 = load %String*, %String** %match.11966, align 8
-  store %String* %match.1196628, %String** %grown, align 8
+  %match.1197828 = load %String*, %String** %match.11978, align 8
+  store %String* %match.1197828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -44968,7 +44968,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10261 = alloca %HeapChunk*, align 8
+  %match.10273 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -45014,7 +45014,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10261, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10273, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -45039,12 +45039,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10261, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10273, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1026128 = load %HeapChunk*, %HeapChunk** %match.10261, align 8
-  store %HeapChunk* %match.1026128, %HeapChunk** %grown, align 8
+  %match.1027328 = load %HeapChunk*, %HeapChunk** %match.10273, align 8
+  store %HeapChunk* %match.1027328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -45375,7 +45375,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12011 = alloca %String*, align 8
+  %match.12023 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -45421,7 +45421,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12011, align 8
+  store %String* null, %String** %match.12023, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -45446,12 +45446,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12011, align 8
+  store %String* %ptr27, %String** %match.12023, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1201128 = load %String*, %String** %match.12011, align 8
-  store %String* %match.1201128, %String** %grown, align 8
+  %match.1202328 = load %String*, %String** %match.12023, align 8
+  store %String* %match.1202328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -47405,7 +47405,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10273 = alloca %HeapChunk*, align 8
+  %match.10285 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -47451,7 +47451,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10273, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10285, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -47476,12 +47476,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10273, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10285, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1027328 = load %HeapChunk*, %HeapChunk** %match.10273, align 8
-  store %HeapChunk* %match.1027328, %HeapChunk** %grown, align 8
+  %match.1028528 = load %HeapChunk*, %HeapChunk** %match.10285, align 8
+  store %HeapChunk* %match.1028528, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -47812,7 +47812,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12023 = alloca %String*, align 8
+  %match.12035 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -47858,7 +47858,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12023, align 8
+  store %String* null, %String** %match.12035, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -47883,12 +47883,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12023, align 8
+  store %String* %ptr27, %String** %match.12035, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1202328 = load %String*, %String** %match.12023, align 8
-  store %String* %match.1202328, %String** %grown, align 8
+  %match.1203528 = load %String*, %String** %match.12035, align 8
+  store %String* %match.1203528, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -49743,7 +49743,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10208 = alloca %HeapChunk*, align 8
+  %match.10220 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -49789,7 +49789,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10208, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10220, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -49814,12 +49814,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10208, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10220, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1020828 = load %HeapChunk*, %HeapChunk** %match.10208, align 8
-  store %HeapChunk* %match.1020828, %HeapChunk** %grown, align 8
+  %match.1022028 = load %HeapChunk*, %HeapChunk** %match.10220, align 8
+  store %HeapChunk* %match.1022028, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -50150,7 +50150,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11958 = alloca %String*, align 8
+  %match.11970 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -50196,7 +50196,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11958, align 8
+  store %String* null, %String** %match.11970, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -50221,12 +50221,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11958, align 8
+  store %String* %ptr27, %String** %match.11970, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1195828 = load %String*, %String** %match.11958, align 8
-  store %String* %match.1195828, %String** %grown, align 8
+  %match.1197028 = load %String*, %String** %match.11970, align 8
+  store %String* %match.1197028, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -50501,7 +50501,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i32*, align 8
-  %match.14629 = alloca i32*, align 8
+  %match.14641 = alloca i32*, align 8
   %alloc.value = alloca %"Mem<i32>", align 8
   %ptr = alloca i32**, align 8
   %copy.value = alloca %"Mem<i32>", align 8
@@ -50547,7 +50547,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i32* null, i32** %match.14629, align 8
+  store i32* null, i32** %match.14641, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i32>" @"Raw<i32>.alloc"(i32 %capacity17)
   store %"Mem<i32>" zeroinitializer, %"Mem<i32>"* %alloc.value, align 8
@@ -50572,12 +50572,12 @@ then23:                                           ; preds = %elif22
   store i32** %attr25, i32*** %ptr, align 8
   %ptr26 = load i32**, i32*** %ptr, align 8
   %ptr27 = load i32*, i32** %ptr26, align 8
-  store i32* %ptr27, i32** %match.14629, align 8
+  store i32* %ptr27, i32** %match.14641, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1462928 = load i32*, i32** %match.14629, align 8
-  store i32* %match.1462928, i32** %grown, align 8
+  %match.1464128 = load i32*, i32** %match.14641, align 8
+  store i32* %match.1464128, i32** %grown, align 8
   %self30 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -52591,7 +52591,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10232 = alloca %HeapChunk*, align 8
+  %match.10244 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -52637,7 +52637,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10232, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10244, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -52662,12 +52662,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10232, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10244, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1023228 = load %HeapChunk*, %HeapChunk** %match.10232, align 8
-  store %HeapChunk* %match.1023228, %HeapChunk** %grown, align 8
+  %match.1024428 = load %HeapChunk*, %HeapChunk** %match.10244, align 8
+  store %HeapChunk* %match.1024428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -52998,7 +52998,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11982 = alloca %String*, align 8
+  %match.11994 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -53044,7 +53044,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11982, align 8
+  store %String* null, %String** %match.11994, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -53069,12 +53069,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11982, align 8
+  store %String* %ptr27, %String** %match.11994, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1198228 = load %String*, %String** %match.11982, align 8
-  store %String* %match.1198228, %String** %grown, align 8
+  %match.1199428 = load %String*, %String** %match.11994, align 8
+  store %String* %match.1199428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -53349,7 +53349,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i32*, align 8
-  %match.14653 = alloca i32*, align 8
+  %match.14665 = alloca i32*, align 8
   %alloc.value = alloca %"Mem<i32>", align 8
   %ptr = alloca i32**, align 8
   %copy.value = alloca %"Mem<i32>", align 8
@@ -53395,7 +53395,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i32* null, i32** %match.14653, align 8
+  store i32* null, i32** %match.14665, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i32>" @"Raw<i32>.alloc"(i32 %capacity17)
   store %"Mem<i32>" zeroinitializer, %"Mem<i32>"* %alloc.value, align 8
@@ -53420,12 +53420,12 @@ then23:                                           ; preds = %elif22
   store i32** %attr25, i32*** %ptr, align 8
   %ptr26 = load i32**, i32*** %ptr, align 8
   %ptr27 = load i32*, i32** %ptr26, align 8
-  store i32* %ptr27, i32** %match.14653, align 8
+  store i32* %ptr27, i32** %match.14665, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1465328 = load i32*, i32** %match.14653, align 8
-  store i32* %match.1465328, i32** %grown, align 8
+  %match.1466528 = load i32*, i32** %match.14665, align 8
+  store i32* %match.1466528, i32** %grown, align 8
   %self30 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -55625,7 +55625,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10365 = alloca %HeapChunk*, align 8
+  %match.10377 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -55671,7 +55671,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10365, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10377, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -55696,12 +55696,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10365, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10377, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1036528 = load %HeapChunk*, %HeapChunk** %match.10365, align 8
-  store %HeapChunk* %match.1036528, %HeapChunk** %grown, align 8
+  %match.1037728 = load %HeapChunk*, %HeapChunk** %match.10377, align 8
+  store %HeapChunk* %match.1037728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -56032,7 +56032,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12115 = alloca %String*, align 8
+  %match.12127 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -56078,7 +56078,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12115, align 8
+  store %String* null, %String** %match.12127, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -56103,12 +56103,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12115, align 8
+  store %String* %ptr27, %String** %match.12127, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1211528 = load %String*, %String** %match.12115, align 8
-  store %String* %match.1211528, %String** %grown, align 8
+  %match.1212728 = load %String*, %String** %match.12127, align 8
+  store %String* %match.1212728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -56383,7 +56383,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i32*, align 8
-  %match.14786 = alloca i32*, align 8
+  %match.14798 = alloca i32*, align 8
   %alloc.value = alloca %"Mem<i32>", align 8
   %ptr = alloca i32**, align 8
   %copy.value = alloca %"Mem<i32>", align 8
@@ -56429,7 +56429,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i32* null, i32** %match.14786, align 8
+  store i32* null, i32** %match.14798, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i32>" @"Raw<i32>.alloc"(i32 %capacity17)
   store %"Mem<i32>" zeroinitializer, %"Mem<i32>"* %alloc.value, align 8
@@ -56454,12 +56454,12 @@ then23:                                           ; preds = %elif22
   store i32** %attr25, i32*** %ptr, align 8
   %ptr26 = load i32**, i32*** %ptr, align 8
   %ptr27 = load i32*, i32** %ptr26, align 8
-  store i32* %ptr27, i32** %match.14786, align 8
+  store i32* %ptr27, i32** %match.14798, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1478628 = load i32*, i32** %match.14786, align 8
-  store i32* %match.1478628, i32** %grown, align 8
+  %match.1479828 = load i32*, i32** %match.14798, align 8
+  store i32* %match.1479828, i32** %grown, align 8
   %self30 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -56810,7 +56810,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %"Array<i32>"*, align 8
-  %match.16820 = alloca %"Array<i32>"*, align 8
+  %match.16832 = alloca %"Array<i32>"*, align 8
   %alloc.value = alloca %"Mem<Array<i32>>", align 8
   %ptr = alloca %"Array<i32>"**, align 8
   %copy.value = alloca %"Mem<Array<i32>>", align 8
@@ -56856,7 +56856,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %"Array<i32>"* null, %"Array<i32>"** %match.16820, align 8
+  store %"Array<i32>"* null, %"Array<i32>"** %match.16832, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Array<i32>>" @"Raw<Array<i32>>.alloc"(i32 %capacity17)
   store %"Mem<Array<i32>>" zeroinitializer, %"Mem<Array<i32>>"* %alloc.value, align 8
@@ -56881,12 +56881,12 @@ then23:                                           ; preds = %elif22
   store %"Array<i32>"** %attr25, %"Array<i32>"*** %ptr, align 8
   %ptr26 = load %"Array<i32>"**, %"Array<i32>"*** %ptr, align 8
   %ptr27 = load %"Array<i32>"*, %"Array<i32>"** %ptr26, align 8
-  store %"Array<i32>"* %ptr27, %"Array<i32>"** %match.16820, align 8
+  store %"Array<i32>"* %ptr27, %"Array<i32>"** %match.16832, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1682028 = load %"Array<i32>"*, %"Array<i32>"** %match.16820, align 8
-  store %"Array<i32>"* %match.1682028, %"Array<i32>"** %grown, align 8
+  %match.1683228 = load %"Array<i32>"*, %"Array<i32>"** %match.16832, align 8
+  store %"Array<i32>"* %match.1683228, %"Array<i32>"** %grown, align 8
   %self30 = load %"Array<Array<i32>>"*, %"Array<Array<i32>>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Array<i32>>", %"Array<Array<i32>>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -57200,7 +57200,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Room*, align 8
-  %match.17799 = alloca %Room*, align 8
+  %match.17811 = alloca %Room*, align 8
   %alloc.value = alloca %"Mem<Room>", align 8
   %ptr = alloca %Room**, align 8
   %copy.value = alloca %"Mem<Room>", align 8
@@ -57246,7 +57246,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Room* null, %Room** %match.17799, align 8
+  store %Room* null, %Room** %match.17811, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Room>" @"Raw<Room>.alloc"(i32 %capacity17)
   store %"Mem<Room>" zeroinitializer, %"Mem<Room>"* %alloc.value, align 8
@@ -57271,12 +57271,12 @@ then23:                                           ; preds = %elif22
   store %Room** %attr25, %Room*** %ptr, align 8
   %ptr26 = load %Room**, %Room*** %ptr, align 8
   %ptr27 = load %Room*, %Room** %ptr26, align 8
-  store %Room* %ptr27, %Room** %match.17799, align 8
+  store %Room* %ptr27, %Room** %match.17811, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1779928 = load %Room*, %Room** %match.17799, align 8
-  store %Room* %match.1779928, %Room** %grown, align 8
+  %match.1781128 = load %Room*, %Room** %match.17811, align 8
+  store %Room* %match.1781128, %Room** %grown, align 8
   %self30 = load %"Array<Room>"*, %"Array<Room>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Room>", %"Array<Room>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -59480,7 +59480,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10180 = alloca %HeapChunk*, align 8
+  %match.10192 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -59526,7 +59526,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10180, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10192, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -59551,12 +59551,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10180, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10192, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1018028 = load %HeapChunk*, %HeapChunk** %match.10180, align 8
-  store %HeapChunk* %match.1018028, %HeapChunk** %grown, align 8
+  %match.1019228 = load %HeapChunk*, %HeapChunk** %match.10192, align 8
+  store %HeapChunk* %match.1019228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -59887,7 +59887,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11930 = alloca %String*, align 8
+  %match.11942 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -59933,7 +59933,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11930, align 8
+  store %String* null, %String** %match.11942, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -59958,12 +59958,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11930, align 8
+  store %String* %ptr27, %String** %match.11942, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1193028 = load %String*, %String** %match.11930, align 8
-  store %String* %match.1193028, %String** %grown, align 8
+  %match.1194228 = load %String*, %String** %match.11942, align 8
+  store %String* %match.1194228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -61802,7 +61802,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10193 = alloca %HeapChunk*, align 8
+  %match.10205 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -61848,7 +61848,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10193, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10205, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -61873,12 +61873,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10193, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10205, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1019328 = load %HeapChunk*, %HeapChunk** %match.10193, align 8
-  store %HeapChunk* %match.1019328, %HeapChunk** %grown, align 8
+  %match.1020528 = load %HeapChunk*, %HeapChunk** %match.10205, align 8
+  store %HeapChunk* %match.1020528, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -62209,7 +62209,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11943 = alloca %String*, align 8
+  %match.11955 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -62255,7 +62255,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11943, align 8
+  store %String* null, %String** %match.11955, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -62280,12 +62280,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11943, align 8
+  store %String* %ptr27, %String** %match.11955, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1194328 = load %String*, %String** %match.11943, align 8
-  store %String* %match.1194328, %String** %grown, align 8
+  %match.1195528 = load %String*, %String** %match.11955, align 8
+  store %String* %match.1195528, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -64728,7 +64728,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10641 = alloca %HeapChunk*, align 8
+  %match.10653 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -64774,7 +64774,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10641, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10653, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -64799,12 +64799,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10641, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10653, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1064128 = load %HeapChunk*, %HeapChunk** %match.10641, align 8
-  store %HeapChunk* %match.1064128, %HeapChunk** %grown, align 8
+  %match.1065328 = load %HeapChunk*, %HeapChunk** %match.10653, align 8
+  store %HeapChunk* %match.1065328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -65135,7 +65135,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12391 = alloca %String*, align 8
+  %match.12403 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -65181,7 +65181,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12391, align 8
+  store %String* null, %String** %match.12403, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -65206,12 +65206,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12391, align 8
+  store %String* %ptr27, %String** %match.12403, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1239128 = load %String*, %String** %match.12391, align 8
-  store %String* %match.1239128, %String** %grown, align 8
+  %match.1240328 = load %String*, %String** %match.12403, align 8
+  store %String* %match.1240328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -67607,7 +67607,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10299 = alloca %HeapChunk*, align 8
+  %match.10311 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -67653,7 +67653,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10299, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10311, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -67678,12 +67678,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10299, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10311, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1029928 = load %HeapChunk*, %HeapChunk** %match.10299, align 8
-  store %HeapChunk* %match.1029928, %HeapChunk** %grown, align 8
+  %match.1031128 = load %HeapChunk*, %HeapChunk** %match.10311, align 8
+  store %HeapChunk* %match.1031128, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -68014,7 +68014,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12049 = alloca %String*, align 8
+  %match.12061 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -68060,7 +68060,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12049, align 8
+  store %String* null, %String** %match.12061, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -68085,12 +68085,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12049, align 8
+  store %String* %ptr27, %String** %match.12061, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1204928 = load %String*, %String** %match.12049, align 8
-  store %String* %match.1204928, %String** %grown, align 8
+  %match.1206128 = load %String*, %String** %match.12061, align 8
+  store %String* %match.1206128, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -70133,7 +70133,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10246 = alloca %HeapChunk*, align 8
+  %match.10258 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -70179,7 +70179,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10246, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10258, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -70204,12 +70204,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10246, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10258, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1024628 = load %HeapChunk*, %HeapChunk** %match.10246, align 8
-  store %HeapChunk* %match.1024628, %HeapChunk** %grown, align 8
+  %match.1025828 = load %HeapChunk*, %HeapChunk** %match.10258, align 8
+  store %HeapChunk* %match.1025828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -70540,7 +70540,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11996 = alloca %String*, align 8
+  %match.12008 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -70586,7 +70586,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11996, align 8
+  store %String* null, %String** %match.12008, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -70611,12 +70611,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11996, align 8
+  store %String* %ptr27, %String** %match.12008, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1199628 = load %String*, %String** %match.11996, align 8
-  store %String* %match.1199628, %String** %grown, align 8
+  %match.1200828 = load %String*, %String** %match.12008, align 8
+  store %String* %match.1200828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -72498,7 +72498,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10240 = alloca %HeapChunk*, align 8
+  %match.10252 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -72544,7 +72544,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10240, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10252, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -72569,12 +72569,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10240, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10252, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1024028 = load %HeapChunk*, %HeapChunk** %match.10240, align 8
-  store %HeapChunk* %match.1024028, %HeapChunk** %grown, align 8
+  %match.1025228 = load %HeapChunk*, %HeapChunk** %match.10252, align 8
+  store %HeapChunk* %match.1025228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -72905,7 +72905,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11990 = alloca %String*, align 8
+  %match.12002 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -72951,7 +72951,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11990, align 8
+  store %String* null, %String** %match.12002, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -72976,12 +72976,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11990, align 8
+  store %String* %ptr27, %String** %match.12002, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1199028 = load %String*, %String** %match.11990, align 8
-  store %String* %match.1199028, %String** %grown, align 8
+  %match.1200228 = load %String*, %String** %match.12002, align 8
+  store %String* %match.1200228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -73256,7 +73256,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Node*, align 8
-  %match.16695 = alloca %Node*, align 8
+  %match.16707 = alloca %Node*, align 8
   %alloc.value = alloca %"Mem<Node>", align 8
   %ptr = alloca %Node**, align 8
   %copy.value = alloca %"Mem<Node>", align 8
@@ -73302,7 +73302,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Node* null, %Node** %match.16695, align 8
+  store %Node* null, %Node** %match.16707, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Node>" @"Raw<Node>.alloc"(i32 %capacity17)
   store %"Mem<Node>" zeroinitializer, %"Mem<Node>"* %alloc.value, align 8
@@ -73327,12 +73327,12 @@ then23:                                           ; preds = %elif22
   store %Node** %attr25, %Node*** %ptr, align 8
   %ptr26 = load %Node**, %Node*** %ptr, align 8
   %ptr27 = load %Node*, %Node** %ptr26, align 8
-  store %Node* %ptr27, %Node** %match.16695, align 8
+  store %Node* %ptr27, %Node** %match.16707, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1669528 = load %Node*, %Node** %match.16695, align 8
-  store %Node* %match.1669528, %Node** %grown, align 8
+  %match.1670728 = load %Node*, %Node** %match.16707, align 8
+  store %Node* %match.1670728, %Node** %grown, align 8
   %self30 = load %"Array<Node>"*, %"Array<Node>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Node>", %"Array<Node>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -75286,7 +75286,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10211 = alloca %HeapChunk*, align 8
+  %match.10223 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -75332,7 +75332,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10211, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10223, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -75357,12 +75357,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10211, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10223, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1021128 = load %HeapChunk*, %HeapChunk** %match.10211, align 8
-  store %HeapChunk* %match.1021128, %HeapChunk** %grown, align 8
+  %match.1022328 = load %HeapChunk*, %HeapChunk** %match.10223, align 8
+  store %HeapChunk* %match.1022328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -75693,7 +75693,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11961 = alloca %String*, align 8
+  %match.11973 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -75739,7 +75739,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11961, align 8
+  store %String* null, %String** %match.11973, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -75764,12 +75764,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11961, align 8
+  store %String* %ptr27, %String** %match.11973, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1196128 = load %String*, %String** %match.11961, align 8
-  store %String* %match.1196128, %String** %grown, align 8
+  %match.1197328 = load %String*, %String** %match.11973, align 8
+  store %String* %match.1197328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -76044,7 +76044,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i32*, align 8
-  %match.14632 = alloca i32*, align 8
+  %match.14644 = alloca i32*, align 8
   %alloc.value = alloca %"Mem<i32>", align 8
   %ptr = alloca i32**, align 8
   %copy.value = alloca %"Mem<i32>", align 8
@@ -76090,7 +76090,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i32* null, i32** %match.14632, align 8
+  store i32* null, i32** %match.14644, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i32>" @"Raw<i32>.alloc"(i32 %capacity17)
   store %"Mem<i32>" zeroinitializer, %"Mem<i32>"* %alloc.value, align 8
@@ -76115,12 +76115,12 @@ then23:                                           ; preds = %elif22
   store i32** %attr25, i32*** %ptr, align 8
   %ptr26 = load i32**, i32*** %ptr, align 8
   %ptr27 = load i32*, i32** %ptr26, align 8
-  store i32* %ptr27, i32** %match.14632, align 8
+  store i32* %ptr27, i32** %match.14644, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1463228 = load i32*, i32** %match.14632, align 8
-  store i32* %match.1463228, i32** %grown, align 8
+  %match.1464428 = load i32*, i32** %match.14644, align 8
+  store i32* %match.1464428, i32** %grown, align 8
   %self30 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -78168,7 +78168,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10309 = alloca %HeapChunk*, align 8
+  %match.10321 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -78214,7 +78214,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10309, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10321, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -78239,12 +78239,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10309, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10321, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1030928 = load %HeapChunk*, %HeapChunk** %match.10309, align 8
-  store %HeapChunk* %match.1030928, %HeapChunk** %grown, align 8
+  %match.1032128 = load %HeapChunk*, %HeapChunk** %match.10321, align 8
+  store %HeapChunk* %match.1032128, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -78575,7 +78575,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12059 = alloca %String*, align 8
+  %match.12071 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -78621,7 +78621,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12059, align 8
+  store %String* null, %String** %match.12071, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -78646,12 +78646,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12059, align 8
+  store %String* %ptr27, %String** %match.12071, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1205928 = load %String*, %String** %match.12059, align 8
-  store %String* %match.1205928, %String** %grown, align 8
+  %match.1207128 = load %String*, %String** %match.12071, align 8
+  store %String* %match.1207128, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -78926,7 +78926,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Tree*, align 8
-  %match.16764 = alloca %Tree*, align 8
+  %match.16776 = alloca %Tree*, align 8
   %alloc.value = alloca %"Mem<Tree>", align 8
   %ptr = alloca %Tree**, align 8
   %copy.value = alloca %"Mem<Tree>", align 8
@@ -78972,7 +78972,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Tree* null, %Tree** %match.16764, align 8
+  store %Tree* null, %Tree** %match.16776, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Tree>" @"Raw<Tree>.alloc"(i32 %capacity17)
   store %"Mem<Tree>" zeroinitializer, %"Mem<Tree>"* %alloc.value, align 8
@@ -78997,12 +78997,12 @@ then23:                                           ; preds = %elif22
   store %Tree** %attr25, %Tree*** %ptr, align 8
   %ptr26 = load %Tree**, %Tree*** %ptr, align 8
   %ptr27 = load %Tree*, %Tree** %ptr26, align 8
-  store %Tree* %ptr27, %Tree** %match.16764, align 8
+  store %Tree* %ptr27, %Tree** %match.16776, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1676428 = load %Tree*, %Tree** %match.16764, align 8
-  store %Tree* %match.1676428, %Tree** %grown, align 8
+  %match.1677628 = load %Tree*, %Tree** %match.16776, align 8
+  store %Tree* %match.1677628, %Tree** %grown, align 8
   %self30 = load %"Array<Tree>"*, %"Array<Tree>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Tree>", %"Array<Tree>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -81008,7 +81008,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10265 = alloca %HeapChunk*, align 8
+  %match.10277 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -81054,7 +81054,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10265, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10277, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -81079,12 +81079,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10265, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10277, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1026528 = load %HeapChunk*, %HeapChunk** %match.10265, align 8
-  store %HeapChunk* %match.1026528, %HeapChunk** %grown, align 8
+  %match.1027728 = load %HeapChunk*, %HeapChunk** %match.10277, align 8
+  store %HeapChunk* %match.1027728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -81415,7 +81415,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12015 = alloca %String*, align 8
+  %match.12027 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -81461,7 +81461,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12015, align 8
+  store %String* null, %String** %match.12027, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -81486,12 +81486,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12015, align 8
+  store %String* %ptr27, %String** %match.12027, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1201528 = load %String*, %String** %match.12015, align 8
-  store %String* %match.1201528, %String** %grown, align 8
+  %match.1202728 = load %String*, %String** %match.12027, align 8
+  store %String* %match.1202728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -81766,7 +81766,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Node*, align 8
-  %match.16720 = alloca %Node*, align 8
+  %match.16732 = alloca %Node*, align 8
   %alloc.value = alloca %"Mem<Node>", align 8
   %ptr = alloca %Node**, align 8
   %copy.value = alloca %"Mem<Node>", align 8
@@ -81812,7 +81812,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Node* null, %Node** %match.16720, align 8
+  store %Node* null, %Node** %match.16732, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Node>" @"Raw<Node>.alloc"(i32 %capacity17)
   store %"Mem<Node>" zeroinitializer, %"Mem<Node>"* %alloc.value, align 8
@@ -81837,12 +81837,12 @@ then23:                                           ; preds = %elif22
   store %Node** %attr25, %Node*** %ptr, align 8
   %ptr26 = load %Node**, %Node*** %ptr, align 8
   %ptr27 = load %Node*, %Node** %ptr26, align 8
-  store %Node* %ptr27, %Node** %match.16720, align 8
+  store %Node* %ptr27, %Node** %match.16732, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1672028 = load %Node*, %Node** %match.16720, align 8
-  store %Node* %match.1672028, %Node** %grown, align 8
+  %match.1673228 = load %Node*, %Node** %match.16732, align 8
+  store %Node* %match.1673228, %Node** %grown, align 8
   %self30 = load %"Array<Node>"*, %"Array<Node>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Node>", %"Array<Node>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -83800,7 +83800,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10237 = alloca %HeapChunk*, align 8
+  %match.10249 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -83846,7 +83846,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10237, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10249, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -83871,12 +83871,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10237, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10249, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1023728 = load %HeapChunk*, %HeapChunk** %match.10237, align 8
-  store %HeapChunk* %match.1023728, %HeapChunk** %grown, align 8
+  %match.1024928 = load %HeapChunk*, %HeapChunk** %match.10249, align 8
+  store %HeapChunk* %match.1024928, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -84207,7 +84207,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11987 = alloca %String*, align 8
+  %match.11999 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -84253,7 +84253,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11987, align 8
+  store %String* null, %String** %match.11999, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -84278,12 +84278,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11987, align 8
+  store %String* %ptr27, %String** %match.11999, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1198728 = load %String*, %String** %match.11987, align 8
-  store %String* %match.1198728, %String** %grown, align 8
+  %match.1199928 = load %String*, %String** %match.11999, align 8
+  store %String* %match.1199928, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -84558,7 +84558,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Node*, align 8
-  %match.16692 = alloca %Node*, align 8
+  %match.16704 = alloca %Node*, align 8
   %alloc.value = alloca %"Mem<Node>", align 8
   %ptr = alloca %Node**, align 8
   %copy.value = alloca %"Mem<Node>", align 8
@@ -84604,7 +84604,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Node* null, %Node** %match.16692, align 8
+  store %Node* null, %Node** %match.16704, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Node>" @"Raw<Node>.alloc"(i32 %capacity17)
   store %"Mem<Node>" zeroinitializer, %"Mem<Node>"* %alloc.value, align 8
@@ -84629,12 +84629,12 @@ then23:                                           ; preds = %elif22
   store %Node** %attr25, %Node*** %ptr, align 8
   %ptr26 = load %Node**, %Node*** %ptr, align 8
   %ptr27 = load %Node*, %Node** %ptr26, align 8
-  store %Node* %ptr27, %Node** %match.16692, align 8
+  store %Node* %ptr27, %Node** %match.16704, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1669228 = load %Node*, %Node** %match.16692, align 8
-  store %Node* %match.1669228, %Node** %grown, align 8
+  %match.1670428 = load %Node*, %Node** %match.16704, align 8
+  store %Node* %match.1670428, %Node** %grown, align 8
   %self30 = load %"Array<Node>"*, %"Array<Node>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Node>", %"Array<Node>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -86633,7 +86633,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10255 = alloca %HeapChunk*, align 8
+  %match.10267 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -86679,7 +86679,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10255, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10267, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -86704,12 +86704,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10255, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10267, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1025528 = load %HeapChunk*, %HeapChunk** %match.10255, align 8
-  store %HeapChunk* %match.1025528, %HeapChunk** %grown, align 8
+  %match.1026728 = load %HeapChunk*, %HeapChunk** %match.10267, align 8
+  store %HeapChunk* %match.1026728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -87040,7 +87040,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12005 = alloca %String*, align 8
+  %match.12017 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -87086,7 +87086,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12005, align 8
+  store %String* null, %String** %match.12017, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -87111,12 +87111,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12005, align 8
+  store %String* %ptr27, %String** %match.12017, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1200528 = load %String*, %String** %match.12005, align 8
-  store %String* %match.1200528, %String** %grown, align 8
+  %match.1201728 = load %String*, %String** %match.12017, align 8
+  store %String* %match.1201728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -87391,7 +87391,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Item*, align 8
-  %match.16710 = alloca %Item*, align 8
+  %match.16722 = alloca %Item*, align 8
   %alloc.value = alloca %"Mem<Item>", align 8
   %ptr = alloca %Item**, align 8
   %copy.value = alloca %"Mem<Item>", align 8
@@ -87437,7 +87437,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Item* null, %Item** %match.16710, align 8
+  store %Item* null, %Item** %match.16722, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Item>" @"Raw<Item>.alloc"(i32 %capacity17)
   store %"Mem<Item>" zeroinitializer, %"Mem<Item>"* %alloc.value, align 8
@@ -87462,12 +87462,12 @@ then23:                                           ; preds = %elif22
   store %Item** %attr25, %Item*** %ptr, align 8
   %ptr26 = load %Item**, %Item*** %ptr, align 8
   %ptr27 = load %Item*, %Item** %ptr26, align 8
-  store %Item* %ptr27, %Item** %match.16710, align 8
+  store %Item* %ptr27, %Item** %match.16722, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1671028 = load %Item*, %Item** %match.16710, align 8
-  store %Item* %match.1671028, %Item** %grown, align 8
+  %match.1672228 = load %Item*, %Item** %match.16722, align 8
+  store %Item* %match.1672228, %Item** %grown, align 8
   %self30 = load %"Array<Item>"*, %"Array<Item>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Item>", %"Array<Item>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -89451,7 +89451,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10241 = alloca %HeapChunk*, align 8
+  %match.10253 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -89497,7 +89497,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10241, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10253, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -89522,12 +89522,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10241, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10253, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1024128 = load %HeapChunk*, %HeapChunk** %match.10241, align 8
-  store %HeapChunk* %match.1024128, %HeapChunk** %grown, align 8
+  %match.1025328 = load %HeapChunk*, %HeapChunk** %match.10253, align 8
+  store %HeapChunk* %match.1025328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -89858,7 +89858,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11991 = alloca %String*, align 8
+  %match.12003 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -89904,7 +89904,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11991, align 8
+  store %String* null, %String** %match.12003, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -89929,12 +89929,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11991, align 8
+  store %String* %ptr27, %String** %match.12003, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1199128 = load %String*, %String** %match.11991, align 8
-  store %String* %match.1199128, %String** %grown, align 8
+  %match.1200328 = load %String*, %String** %match.12003, align 8
+  store %String* %match.1200328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -90209,7 +90209,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Node*, align 8
-  %match.16696 = alloca %Node*, align 8
+  %match.16708 = alloca %Node*, align 8
   %alloc.value = alloca %"Mem<Node>", align 8
   %ptr = alloca %Node**, align 8
   %copy.value = alloca %"Mem<Node>", align 8
@@ -90255,7 +90255,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Node* null, %Node** %match.16696, align 8
+  store %Node* null, %Node** %match.16708, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Node>" @"Raw<Node>.alloc"(i32 %capacity17)
   store %"Mem<Node>" zeroinitializer, %"Mem<Node>"* %alloc.value, align 8
@@ -90280,12 +90280,12 @@ then23:                                           ; preds = %elif22
   store %Node** %attr25, %Node*** %ptr, align 8
   %ptr26 = load %Node**, %Node*** %ptr, align 8
   %ptr27 = load %Node*, %Node** %ptr26, align 8
-  store %Node* %ptr27, %Node** %match.16696, align 8
+  store %Node* %ptr27, %Node** %match.16708, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1669628 = load %Node*, %Node** %match.16696, align 8
-  store %Node* %match.1669628, %Node** %grown, align 8
+  %match.1670828 = load %Node*, %Node** %match.16708, align 8
+  store %Node* %match.1670828, %Node** %grown, align 8
   %self30 = load %"Array<Node>"*, %"Array<Node>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Node>", %"Array<Node>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -92261,7 +92261,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10242 = alloca %HeapChunk*, align 8
+  %match.10254 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -92307,7 +92307,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10242, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10254, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -92332,12 +92332,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10242, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10254, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1024228 = load %HeapChunk*, %HeapChunk** %match.10242, align 8
-  store %HeapChunk* %match.1024228, %HeapChunk** %grown, align 8
+  %match.1025428 = load %HeapChunk*, %HeapChunk** %match.10254, align 8
+  store %HeapChunk* %match.1025428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -92668,7 +92668,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11992 = alloca %String*, align 8
+  %match.12004 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -92714,7 +92714,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11992, align 8
+  store %String* null, %String** %match.12004, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -92739,12 +92739,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11992, align 8
+  store %String* %ptr27, %String** %match.12004, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1199228 = load %String*, %String** %match.11992, align 8
-  store %String* %match.1199228, %String** %grown, align 8
+  %match.1200428 = load %String*, %String** %match.12004, align 8
+  store %String* %match.1200428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -93019,7 +93019,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Node*, align 8
-  %match.16697 = alloca %Node*, align 8
+  %match.16709 = alloca %Node*, align 8
   %alloc.value = alloca %"Mem<Node>", align 8
   %ptr = alloca %Node**, align 8
   %copy.value = alloca %"Mem<Node>", align 8
@@ -93065,7 +93065,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Node* null, %Node** %match.16697, align 8
+  store %Node* null, %Node** %match.16709, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Node>" @"Raw<Node>.alloc"(i32 %capacity17)
   store %"Mem<Node>" zeroinitializer, %"Mem<Node>"* %alloc.value, align 8
@@ -93090,12 +93090,12 @@ then23:                                           ; preds = %elif22
   store %Node** %attr25, %Node*** %ptr, align 8
   %ptr26 = load %Node**, %Node*** %ptr, align 8
   %ptr27 = load %Node*, %Node** %ptr26, align 8
-  store %Node* %ptr27, %Node** %match.16697, align 8
+  store %Node* %ptr27, %Node** %match.16709, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1669728 = load %Node*, %Node** %match.16697, align 8
-  store %Node* %match.1669728, %Node** %grown, align 8
+  %match.1670928 = load %Node*, %Node** %match.16709, align 8
+  store %Node* %match.1670928, %Node** %grown, align 8
   %self30 = load %"Array<Node>"*, %"Array<Node>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Node>", %"Array<Node>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -95111,7 +95111,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10262 = alloca %HeapChunk*, align 8
+  %match.10274 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -95157,7 +95157,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10262, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10274, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -95182,12 +95182,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10262, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10274, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1026228 = load %HeapChunk*, %HeapChunk** %match.10262, align 8
-  store %HeapChunk* %match.1026228, %HeapChunk** %grown, align 8
+  %match.1027428 = load %HeapChunk*, %HeapChunk** %match.10274, align 8
+  store %HeapChunk* %match.1027428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -95518,7 +95518,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12012 = alloca %String*, align 8
+  %match.12024 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -95564,7 +95564,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12012, align 8
+  store %String* null, %String** %match.12024, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -95589,12 +95589,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12012, align 8
+  store %String* %ptr27, %String** %match.12024, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1201228 = load %String*, %String** %match.12012, align 8
-  store %String* %match.1201228, %String** %grown, align 8
+  %match.1202428 = load %String*, %String** %match.12024, align 8
+  store %String* %match.1202428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -95869,7 +95869,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Node*, align 8
-  %match.16717 = alloca %Node*, align 8
+  %match.16729 = alloca %Node*, align 8
   %alloc.value = alloca %"Mem<Node>", align 8
   %ptr = alloca %Node**, align 8
   %copy.value = alloca %"Mem<Node>", align 8
@@ -95915,7 +95915,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Node* null, %Node** %match.16717, align 8
+  store %Node* null, %Node** %match.16729, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Node>" @"Raw<Node>.alloc"(i32 %capacity17)
   store %"Mem<Node>" zeroinitializer, %"Mem<Node>"* %alloc.value, align 8
@@ -95940,12 +95940,12 @@ then23:                                           ; preds = %elif22
   store %Node** %attr25, %Node*** %ptr, align 8
   %ptr26 = load %Node**, %Node*** %ptr, align 8
   %ptr27 = load %Node*, %Node** %ptr26, align 8
-  store %Node* %ptr27, %Node** %match.16717, align 8
+  store %Node* %ptr27, %Node** %match.16729, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1671728 = load %Node*, %Node** %match.16717, align 8
-  store %Node* %match.1671728, %Node** %grown, align 8
+  %match.1672928 = load %Node*, %Node** %match.16729, align 8
+  store %Node* %match.1672928, %Node** %grown, align 8
   %self30 = load %"Array<Node>"*, %"Array<Node>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Node>", %"Array<Node>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -97956,7 +97956,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10268 = alloca %HeapChunk*, align 8
+  %match.10280 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -98002,7 +98002,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10268, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10280, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -98027,12 +98027,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10268, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10280, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1026828 = load %HeapChunk*, %HeapChunk** %match.10268, align 8
-  store %HeapChunk* %match.1026828, %HeapChunk** %grown, align 8
+  %match.1028028 = load %HeapChunk*, %HeapChunk** %match.10280, align 8
+  store %HeapChunk* %match.1028028, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -98363,7 +98363,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12018 = alloca %String*, align 8
+  %match.12030 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -98409,7 +98409,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12018, align 8
+  store %String* null, %String** %match.12030, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -98434,12 +98434,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12018, align 8
+  store %String* %ptr27, %String** %match.12030, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1201828 = load %String*, %String** %match.12018, align 8
-  store %String* %match.1201828, %String** %grown, align 8
+  %match.1203028 = load %String*, %String** %match.12030, align 8
+  store %String* %match.1203028, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -98714,7 +98714,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Tree*, align 8
-  %match.16723 = alloca %Tree*, align 8
+  %match.16735 = alloca %Tree*, align 8
   %alloc.value = alloca %"Mem<Tree>", align 8
   %ptr = alloca %Tree**, align 8
   %copy.value = alloca %"Mem<Tree>", align 8
@@ -98760,7 +98760,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Tree* null, %Tree** %match.16723, align 8
+  store %Tree* null, %Tree** %match.16735, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Tree>" @"Raw<Tree>.alloc"(i32 %capacity17)
   store %"Mem<Tree>" zeroinitializer, %"Mem<Tree>"* %alloc.value, align 8
@@ -98785,12 +98785,12 @@ then23:                                           ; preds = %elif22
   store %Tree** %attr25, %Tree*** %ptr, align 8
   %ptr26 = load %Tree**, %Tree*** %ptr, align 8
   %ptr27 = load %Tree*, %Tree** %ptr26, align 8
-  store %Tree* %ptr27, %Tree** %match.16723, align 8
+  store %Tree* %ptr27, %Tree** %match.16735, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1672328 = load %Tree*, %Tree** %match.16723, align 8
-  store %Tree* %match.1672328, %Tree** %grown, align 8
+  %match.1673528 = load %Tree*, %Tree** %match.16735, align 8
+  store %Tree* %match.1673528, %Tree** %grown, align 8
   %self30 = load %"Array<Tree>"*, %"Array<Tree>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Tree>", %"Array<Tree>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -100796,7 +100796,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10261 = alloca %HeapChunk*, align 8
+  %match.10273 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -100842,7 +100842,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10261, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10273, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -100867,12 +100867,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10261, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10273, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1026128 = load %HeapChunk*, %HeapChunk** %match.10261, align 8
-  store %HeapChunk* %match.1026128, %HeapChunk** %grown, align 8
+  %match.1027328 = load %HeapChunk*, %HeapChunk** %match.10273, align 8
+  store %HeapChunk* %match.1027328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -101203,7 +101203,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12011 = alloca %String*, align 8
+  %match.12023 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -101249,7 +101249,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12011, align 8
+  store %String* null, %String** %match.12023, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -101274,12 +101274,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12011, align 8
+  store %String* %ptr27, %String** %match.12023, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1201128 = load %String*, %String** %match.12011, align 8
-  store %String* %match.1201128, %String** %grown, align 8
+  %match.1202328 = load %String*, %String** %match.12023, align 8
+  store %String* %match.1202328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -101554,7 +101554,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Node*, align 8
-  %match.16716 = alloca %Node*, align 8
+  %match.16728 = alloca %Node*, align 8
   %alloc.value = alloca %"Mem<Node>", align 8
   %ptr = alloca %Node**, align 8
   %copy.value = alloca %"Mem<Node>", align 8
@@ -101600,7 +101600,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Node* null, %Node** %match.16716, align 8
+  store %Node* null, %Node** %match.16728, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Node>" @"Raw<Node>.alloc"(i32 %capacity17)
   store %"Mem<Node>" zeroinitializer, %"Mem<Node>"* %alloc.value, align 8
@@ -101625,12 +101625,12 @@ then23:                                           ; preds = %elif22
   store %Node** %attr25, %Node*** %ptr, align 8
   %ptr26 = load %Node**, %Node*** %ptr, align 8
   %ptr27 = load %Node*, %Node** %ptr26, align 8
-  store %Node* %ptr27, %Node** %match.16716, align 8
+  store %Node* %ptr27, %Node** %match.16728, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1671628 = load %Node*, %Node** %match.16716, align 8
-  store %Node* %match.1671628, %Node** %grown, align 8
+  %match.1672828 = load %Node*, %Node** %match.16728, align 8
+  store %Node* %match.1672828, %Node** %grown, align 8
   %self30 = load %"Array<Node>"*, %"Array<Node>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Node>", %"Array<Node>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -103791,7 +103791,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10414 = alloca %HeapChunk*, align 8
+  %match.10426 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -103837,7 +103837,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10414, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10426, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -103862,12 +103862,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10414, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10426, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1041428 = load %HeapChunk*, %HeapChunk** %match.10414, align 8
-  store %HeapChunk* %match.1041428, %HeapChunk** %grown, align 8
+  %match.1042628 = load %HeapChunk*, %HeapChunk** %match.10426, align 8
+  store %HeapChunk* %match.1042628, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -104198,7 +104198,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12164 = alloca %String*, align 8
+  %match.12176 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -104244,7 +104244,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12164, align 8
+  store %String* null, %String** %match.12176, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -104269,12 +104269,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12164, align 8
+  store %String* %ptr27, %String** %match.12176, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1216428 = load %String*, %String** %match.12164, align 8
-  store %String* %match.1216428, %String** %grown, align 8
+  %match.1217628 = load %String*, %String** %match.12176, align 8
+  store %String* %match.1217628, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -104549,7 +104549,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Tree*, align 8
-  %match.16869 = alloca %Tree*, align 8
+  %match.16881 = alloca %Tree*, align 8
   %alloc.value = alloca %"Mem<Tree>", align 8
   %ptr = alloca %Tree**, align 8
   %copy.value = alloca %"Mem<Tree>", align 8
@@ -104595,7 +104595,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Tree* null, %Tree** %match.16869, align 8
+  store %Tree* null, %Tree** %match.16881, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Tree>" @"Raw<Tree>.alloc"(i32 %capacity17)
   store %"Mem<Tree>" zeroinitializer, %"Mem<Tree>"* %alloc.value, align 8
@@ -104620,12 +104620,12 @@ then23:                                           ; preds = %elif22
   store %Tree** %attr25, %Tree*** %ptr, align 8
   %ptr26 = load %Tree**, %Tree*** %ptr, align 8
   %ptr27 = load %Tree*, %Tree** %ptr26, align 8
-  store %Tree* %ptr27, %Tree** %match.16869, align 8
+  store %Tree* %ptr27, %Tree** %match.16881, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1686928 = load %Tree*, %Tree** %match.16869, align 8
-  store %Tree* %match.1686928, %Tree** %grown, align 8
+  %match.1688128 = load %Tree*, %Tree** %match.16881, align 8
+  store %Tree* %match.1688128, %Tree** %grown, align 8
   %self30 = load %"Array<Tree>"*, %"Array<Tree>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Tree>", %"Array<Tree>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -106621,7 +106621,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10258 = alloca %HeapChunk*, align 8
+  %match.10270 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -106667,7 +106667,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10258, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10270, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -106692,12 +106692,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10258, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10270, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1025828 = load %HeapChunk*, %HeapChunk** %match.10258, align 8
-  store %HeapChunk* %match.1025828, %HeapChunk** %grown, align 8
+  %match.1027028 = load %HeapChunk*, %HeapChunk** %match.10270, align 8
+  store %HeapChunk* %match.1027028, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -107028,7 +107028,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12008 = alloca %String*, align 8
+  %match.12020 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -107074,7 +107074,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12008, align 8
+  store %String* null, %String** %match.12020, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -107099,12 +107099,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12008, align 8
+  store %String* %ptr27, %String** %match.12020, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1200828 = load %String*, %String** %match.12008, align 8
-  store %String* %match.1200828, %String** %grown, align 8
+  %match.1202028 = load %String*, %String** %match.12020, align 8
+  store %String* %match.1202028, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -107379,7 +107379,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Node*, align 8
-  %match.16713 = alloca %Node*, align 8
+  %match.16725 = alloca %Node*, align 8
   %alloc.value = alloca %"Mem<Node>", align 8
   %ptr = alloca %Node**, align 8
   %copy.value = alloca %"Mem<Node>", align 8
@@ -107425,7 +107425,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Node* null, %Node** %match.16713, align 8
+  store %Node* null, %Node** %match.16725, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Node>" @"Raw<Node>.alloc"(i32 %capacity17)
   store %"Mem<Node>" zeroinitializer, %"Mem<Node>"* %alloc.value, align 8
@@ -107450,12 +107450,12 @@ then23:                                           ; preds = %elif22
   store %Node** %attr25, %Node*** %ptr, align 8
   %ptr26 = load %Node**, %Node*** %ptr, align 8
   %ptr27 = load %Node*, %Node** %ptr26, align 8
-  store %Node* %ptr27, %Node** %match.16713, align 8
+  store %Node* %ptr27, %Node** %match.16725, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1671328 = load %Node*, %Node** %match.16713, align 8
-  store %Node* %match.1671328, %Node** %grown, align 8
+  %match.1672528 = load %Node*, %Node** %match.16725, align 8
+  store %Node* %match.1672528, %Node** %grown, align 8
   %self30 = load %"Array<Node>"*, %"Array<Node>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Node>", %"Array<Node>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -109514,7 +109514,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10231 = alloca %HeapChunk*, align 8
+  %match.10243 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -109560,7 +109560,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10231, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10243, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -109585,12 +109585,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10231, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10243, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1023128 = load %HeapChunk*, %HeapChunk** %match.10231, align 8
-  store %HeapChunk* %match.1023128, %HeapChunk** %grown, align 8
+  %match.1024328 = load %HeapChunk*, %HeapChunk** %match.10243, align 8
+  store %HeapChunk* %match.1024328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -109921,7 +109921,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11981 = alloca %String*, align 8
+  %match.11993 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -109967,7 +109967,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11981, align 8
+  store %String* null, %String** %match.11993, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -109992,12 +109992,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11981, align 8
+  store %String* %ptr27, %String** %match.11993, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1198128 = load %String*, %String** %match.11981, align 8
-  store %String* %match.1198128, %String** %grown, align 8
+  %match.1199328 = load %String*, %String** %match.11993, align 8
+  store %String* %match.1199328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -111909,7 +111909,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10193 = alloca %HeapChunk*, align 8
+  %match.10205 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -111955,7 +111955,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10193, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10205, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -111980,12 +111980,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10193, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10205, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1019328 = load %HeapChunk*, %HeapChunk** %match.10193, align 8
-  store %HeapChunk* %match.1019328, %HeapChunk** %grown, align 8
+  %match.1020528 = load %HeapChunk*, %HeapChunk** %match.10205, align 8
+  store %HeapChunk* %match.1020528, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -112316,7 +112316,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11943 = alloca %String*, align 8
+  %match.11955 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -112362,7 +112362,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11943, align 8
+  store %String* null, %String** %match.11955, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -112387,12 +112387,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11943, align 8
+  store %String* %ptr27, %String** %match.11955, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1194328 = load %String*, %String** %match.11943, align 8
-  store %String* %match.1194328, %String** %grown, align 8
+  %match.1195528 = load %String*, %String** %match.11955, align 8
+  store %String* %match.1195528, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -114604,7 +114604,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10331 = alloca %HeapChunk*, align 8
+  %match.10343 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -114650,7 +114650,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10331, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10343, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -114675,12 +114675,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10331, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10343, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1033128 = load %HeapChunk*, %HeapChunk** %match.10331, align 8
-  store %HeapChunk* %match.1033128, %HeapChunk** %grown, align 8
+  %match.1034328 = load %HeapChunk*, %HeapChunk** %match.10343, align 8
+  store %HeapChunk* %match.1034328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -115011,7 +115011,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12081 = alloca %String*, align 8
+  %match.12093 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -115057,7 +115057,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12081, align 8
+  store %String* null, %String** %match.12093, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -115082,12 +115082,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12081, align 8
+  store %String* %ptr27, %String** %match.12093, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1208128 = load %String*, %String** %match.12081, align 8
-  store %String* %match.1208128, %String** %grown, align 8
+  %match.1209328 = load %String*, %String** %match.12093, align 8
+  store %String* %match.1209328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -117447,7 +117447,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10330 = alloca %HeapChunk*, align 8
+  %match.10342 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -117493,7 +117493,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10330, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10342, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -117518,12 +117518,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10330, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10342, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1033028 = load %HeapChunk*, %HeapChunk** %match.10330, align 8
-  store %HeapChunk* %match.1033028, %HeapChunk** %grown, align 8
+  %match.1034228 = load %HeapChunk*, %HeapChunk** %match.10342, align 8
+  store %HeapChunk* %match.1034228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -117854,7 +117854,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12080 = alloca %String*, align 8
+  %match.12092 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -117900,7 +117900,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12080, align 8
+  store %String* null, %String** %match.12092, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -117925,12 +117925,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12080, align 8
+  store %String* %ptr27, %String** %match.12092, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1208028 = load %String*, %String** %match.12080, align 8
-  store %String* %match.1208028, %String** %grown, align 8
+  %match.1209228 = load %String*, %String** %match.12092, align 8
+  store %String* %match.1209228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -120804,7 +120804,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10470 = alloca %HeapChunk*, align 8
+  %match.10482 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -120850,7 +120850,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10470, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10482, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -120875,12 +120875,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10470, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10482, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1047028 = load %HeapChunk*, %HeapChunk** %match.10470, align 8
-  store %HeapChunk* %match.1047028, %HeapChunk** %grown, align 8
+  %match.1048228 = load %HeapChunk*, %HeapChunk** %match.10482, align 8
+  store %HeapChunk* %match.1048228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -121211,7 +121211,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12220 = alloca %String*, align 8
+  %match.12232 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -121257,7 +121257,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12220, align 8
+  store %String* null, %String** %match.12232, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -121282,12 +121282,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12220, align 8
+  store %String* %ptr27, %String** %match.12232, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1222028 = load %String*, %String** %match.12220, align 8
-  store %String* %match.1222028, %String** %grown, align 8
+  %match.1223228 = load %String*, %String** %match.12232, align 8
+  store %String* %match.1223228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -123845,7 +123845,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10396 = alloca %HeapChunk*, align 8
+  %match.10408 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -123891,7 +123891,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10396, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10408, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -123916,12 +123916,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10396, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10408, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1039628 = load %HeapChunk*, %HeapChunk** %match.10396, align 8
-  store %HeapChunk* %match.1039628, %HeapChunk** %grown, align 8
+  %match.1040828 = load %HeapChunk*, %HeapChunk** %match.10408, align 8
+  store %HeapChunk* %match.1040828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -124252,7 +124252,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12146 = alloca %String*, align 8
+  %match.12158 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -124298,7 +124298,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12146, align 8
+  store %String* null, %String** %match.12158, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -124323,12 +124323,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12146, align 8
+  store %String* %ptr27, %String** %match.12158, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1214628 = load %String*, %String** %match.12146, align 8
-  store %String* %match.1214628, %String** %grown, align 8
+  %match.1215828 = load %String*, %String** %match.12158, align 8
+  store %String* %match.1215828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -126802,7 +126802,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10418 = alloca %HeapChunk*, align 8
+  %match.10430 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -126848,7 +126848,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10418, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10430, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -126873,12 +126873,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10418, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10430, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1041828 = load %HeapChunk*, %HeapChunk** %match.10418, align 8
-  store %HeapChunk* %match.1041828, %HeapChunk** %grown, align 8
+  %match.1043028 = load %HeapChunk*, %HeapChunk** %match.10430, align 8
+  store %HeapChunk* %match.1043028, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -127209,7 +127209,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12168 = alloca %String*, align 8
+  %match.12180 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -127255,7 +127255,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12168, align 8
+  store %String* null, %String** %match.12180, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -127280,12 +127280,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12168, align 8
+  store %String* %ptr27, %String** %match.12180, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1216828 = load %String*, %String** %match.12168, align 8
-  store %String* %match.1216828, %String** %grown, align 8
+  %match.1218028 = load %String*, %String** %match.12180, align 8
+  store %String* %match.1218028, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -129342,7 +129342,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10294 = alloca %HeapChunk*, align 8
+  %match.10306 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -129388,7 +129388,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10294, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10306, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -129413,12 +129413,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10294, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10306, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1029428 = load %HeapChunk*, %HeapChunk** %match.10294, align 8
-  store %HeapChunk* %match.1029428, %HeapChunk** %grown, align 8
+  %match.1030628 = load %HeapChunk*, %HeapChunk** %match.10306, align 8
+  store %HeapChunk* %match.1030628, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -129749,7 +129749,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12044 = alloca %String*, align 8
+  %match.12056 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -129795,7 +129795,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12044, align 8
+  store %String* null, %String** %match.12056, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -129820,12 +129820,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12044, align 8
+  store %String* %ptr27, %String** %match.12056, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1204428 = load %String*, %String** %match.12044, align 8
-  store %String* %match.1204428, %String** %grown, align 8
+  %match.1205628 = load %String*, %String** %match.12056, align 8
+  store %String* %match.1205628, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -133270,7 +133270,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10459 = alloca %HeapChunk*, align 8
+  %match.10471 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -133316,7 +133316,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10459, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10471, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -133341,12 +133341,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10459, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10471, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1045928 = load %HeapChunk*, %HeapChunk** %match.10459, align 8
-  store %HeapChunk* %match.1045928, %HeapChunk** %grown, align 8
+  %match.1047128 = load %HeapChunk*, %HeapChunk** %match.10471, align 8
+  store %HeapChunk* %match.1047128, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -133677,7 +133677,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12209 = alloca %String*, align 8
+  %match.12221 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -133723,7 +133723,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12209, align 8
+  store %String* null, %String** %match.12221, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -133748,12 +133748,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12209, align 8
+  store %String* %ptr27, %String** %match.12221, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1220928 = load %String*, %String** %match.12209, align 8
-  store %String* %match.1220928, %String** %grown, align 8
+  %match.1222128 = load %String*, %String** %match.12221, align 8
+  store %String* %match.1222128, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -135749,7 +135749,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10270 = alloca %HeapChunk*, align 8
+  %match.10282 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -135795,7 +135795,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10270, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10282, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -135820,12 +135820,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10270, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10282, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1027028 = load %HeapChunk*, %HeapChunk** %match.10270, align 8
-  store %HeapChunk* %match.1027028, %HeapChunk** %grown, align 8
+  %match.1028228 = load %HeapChunk*, %HeapChunk** %match.10282, align 8
+  store %HeapChunk* %match.1028228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -136156,7 +136156,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12020 = alloca %String*, align 8
+  %match.12032 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -136202,7 +136202,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12020, align 8
+  store %String* null, %String** %match.12032, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -136227,12 +136227,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12020, align 8
+  store %String* %ptr27, %String** %match.12032, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1202028 = load %String*, %String** %match.12020, align 8
-  store %String* %match.1202028, %String** %grown, align 8
+  %match.1203228 = load %String*, %String** %match.12032, align 8
+  store %String* %match.1203228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -138157,7 +138157,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10264 = alloca %HeapChunk*, align 8
+  %match.10276 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -138203,7 +138203,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10264, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10276, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -138228,12 +138228,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10264, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10276, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1026428 = load %HeapChunk*, %HeapChunk** %match.10264, align 8
-  store %HeapChunk* %match.1026428, %HeapChunk** %grown, align 8
+  %match.1027628 = load %HeapChunk*, %HeapChunk** %match.10276, align 8
+  store %HeapChunk* %match.1027628, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -138564,7 +138564,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12014 = alloca %String*, align 8
+  %match.12026 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -138610,7 +138610,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12014, align 8
+  store %String* null, %String** %match.12026, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -138635,12 +138635,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12014, align 8
+  store %String* %ptr27, %String** %match.12026, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1201428 = load %String*, %String** %match.12014, align 8
-  store %String* %match.1201428, %String** %grown, align 8
+  %match.1202628 = load %String*, %String** %match.12026, align 8
+  store %String* %match.1202628, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -140758,7 +140758,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10420 = alloca %HeapChunk*, align 8
+  %match.10432 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -140804,7 +140804,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10420, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10432, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -140829,12 +140829,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10420, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10432, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1042028 = load %HeapChunk*, %HeapChunk** %match.10420, align 8
-  store %HeapChunk* %match.1042028, %HeapChunk** %grown, align 8
+  %match.1043228 = load %HeapChunk*, %HeapChunk** %match.10432, align 8
+  store %HeapChunk* %match.1043228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -141165,7 +141165,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12170 = alloca %String*, align 8
+  %match.12182 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -141211,7 +141211,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12170, align 8
+  store %String* null, %String** %match.12182, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -141236,12 +141236,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12170, align 8
+  store %String* %ptr27, %String** %match.12182, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1217028 = load %String*, %String** %match.12170, align 8
-  store %String* %match.1217028, %String** %grown, align 8
+  %match.1218228 = load %String*, %String** %match.12182, align 8
+  store %String* %match.1218228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -143192,7 +143192,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10296 = alloca %HeapChunk*, align 8
+  %match.10308 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -143238,7 +143238,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10296, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10308, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -143263,12 +143263,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10296, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10308, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1029628 = load %HeapChunk*, %HeapChunk** %match.10296, align 8
-  store %HeapChunk* %match.1029628, %HeapChunk** %grown, align 8
+  %match.1030828 = load %HeapChunk*, %HeapChunk** %match.10308, align 8
+  store %HeapChunk* %match.1030828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -143599,7 +143599,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12046 = alloca %String*, align 8
+  %match.12058 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -143645,7 +143645,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12046, align 8
+  store %String* null, %String** %match.12058, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -143670,12 +143670,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12046, align 8
+  store %String* %ptr27, %String** %match.12058, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1204628 = load %String*, %String** %match.12046, align 8
-  store %String* %match.1204628, %String** %grown, align 8
+  %match.1205828 = load %String*, %String** %match.12058, align 8
+  store %String* %match.1205828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -145648,7 +145648,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10290 = alloca %HeapChunk*, align 8
+  %match.10302 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -145694,7 +145694,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10290, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10302, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -145719,12 +145719,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10290, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10302, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1029028 = load %HeapChunk*, %HeapChunk** %match.10290, align 8
-  store %HeapChunk* %match.1029028, %HeapChunk** %grown, align 8
+  %match.1030228 = load %HeapChunk*, %HeapChunk** %match.10302, align 8
+  store %HeapChunk* %match.1030228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -146055,7 +146055,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12040 = alloca %String*, align 8
+  %match.12052 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -146101,7 +146101,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12040, align 8
+  store %String* null, %String** %match.12052, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -146126,12 +146126,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12040, align 8
+  store %String* %ptr27, %String** %match.12052, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1204028 = load %String*, %String** %match.12040, align 8
-  store %String* %match.1204028, %String** %grown, align 8
+  %match.1205228 = load %String*, %String** %match.12052, align 8
+  store %String* %match.1205228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -147988,7 +147988,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10208 = alloca %HeapChunk*, align 8
+  %match.10220 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -148034,7 +148034,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10208, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10220, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -148059,12 +148059,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10208, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10220, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1020828 = load %HeapChunk*, %HeapChunk** %match.10208, align 8
-  store %HeapChunk* %match.1020828, %HeapChunk** %grown, align 8
+  %match.1022028 = load %HeapChunk*, %HeapChunk** %match.10220, align 8
+  store %HeapChunk* %match.1022028, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -148395,7 +148395,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11958 = alloca %String*, align 8
+  %match.11970 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -148441,7 +148441,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11958, align 8
+  store %String* null, %String** %match.11970, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -148466,12 +148466,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11958, align 8
+  store %String* %ptr27, %String** %match.11970, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1195828 = load %String*, %String** %match.11958, align 8
-  store %String* %match.1195828, %String** %grown, align 8
+  %match.1197028 = load %String*, %String** %match.11970, align 8
+  store %String* %match.1197028, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -150454,7 +150454,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10225 = alloca %HeapChunk*, align 8
+  %match.10237 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -150500,7 +150500,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10225, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10237, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -150525,12 +150525,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10225, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10237, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1022528 = load %HeapChunk*, %HeapChunk** %match.10225, align 8
-  store %HeapChunk* %match.1022528, %HeapChunk** %grown, align 8
+  %match.1023728 = load %HeapChunk*, %HeapChunk** %match.10237, align 8
+  store %HeapChunk* %match.1023728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -150931,7 +150931,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11975 = alloca %String*, align 8
+  %match.11987 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -150977,7 +150977,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11975, align 8
+  store %String* null, %String** %match.11987, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -151002,12 +151002,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11975, align 8
+  store %String* %ptr27, %String** %match.11987, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1197528 = load %String*, %String** %match.11975, align 8
-  store %String* %match.1197528, %String** %grown, align 8
+  %match.1198728 = load %String*, %String** %match.11987, align 8
+  store %String* %match.1198728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -153078,7 +153078,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.11054 = alloca %HeapChunk*, align 8
+  %match.11066 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -153124,7 +153124,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.11054, align 8
+  store %HeapChunk* null, %HeapChunk** %match.11066, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -153149,12 +153149,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.11054, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.11066, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1105428 = load %HeapChunk*, %HeapChunk** %match.11054, align 8
-  store %HeapChunk* %match.1105428, %HeapChunk** %grown, align 8
+  %match.1106628 = load %HeapChunk*, %HeapChunk** %match.11066, align 8
+  store %HeapChunk* %match.1106628, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -153555,7 +153555,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12813 = alloca %String*, align 8
+  %match.12825 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -153601,7 +153601,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12813, align 8
+  store %String* null, %String** %match.12825, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -153626,12 +153626,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12813, align 8
+  store %String* %ptr27, %String** %match.12825, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1281328 = load %String*, %String** %match.12813, align 8
-  store %String* %match.1281328, %String** %grown, align 8
+  %match.1282528 = load %String*, %String** %match.12825, align 8
+  store %String* %match.1282528, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -153906,7 +153906,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i32*, align 8
-  %match.15532 = alloca i32*, align 8
+  %match.15544 = alloca i32*, align 8
   %alloc.value = alloca %"Mem<i32>", align 8
   %ptr = alloca i32**, align 8
   %copy.value = alloca %"Mem<i32>", align 8
@@ -153952,7 +153952,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i32* null, i32** %match.15532, align 8
+  store i32* null, i32** %match.15544, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i32>" @"Raw<i32>.alloc"(i32 %capacity17)
   store %"Mem<i32>" zeroinitializer, %"Mem<i32>"* %alloc.value, align 8
@@ -153977,12 +153977,12 @@ then23:                                           ; preds = %elif22
   store i32** %attr25, i32*** %ptr, align 8
   %ptr26 = load i32**, i32*** %ptr, align 8
   %ptr27 = load i32*, i32** %ptr26, align 8
-  store i32* %ptr27, i32** %match.15532, align 8
+  store i32* %ptr27, i32** %match.15544, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1553228 = load i32*, i32** %match.15532, align 8
-  store i32* %match.1553228, i32** %grown, align 8
+  %match.1554428 = load i32*, i32** %match.15544, align 8
+  store i32* %match.1554428, i32** %grown, align 8
   %self30 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -156113,7 +156113,7 @@ entry:
   %empty = alloca %Pool, align 8
   %held = alloca %"Maybe<&Workers>", align 8
   %group = alloca %Workers*, align 8
-  %match.4633 = alloca %Workers*, align 8
+  %match.4643 = alloca %Workers*, align 8
   %item = alloca %Workers**, align 8
   %handle = alloca i8*, align 8
   %started = alloca i32, align 4
@@ -156137,7 +156137,7 @@ then:                                             ; preds = %entry
 end:                                              ; preds = %then, %entry
   %2 = call %"Maybe<&Workers>" @"Raw<Workers>.one"()
   store %"Maybe<&Workers>" %2, %"Maybe<&Workers>"* %held, align 8
-  store %Workers* null, %Workers** %match.4633, align 8
+  store %Workers* null, %Workers** %match.4643, align 8
   %attr = getelementptr inbounds %"Maybe<&Workers>", %"Maybe<&Workers>"* %held, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %3 = icmp eq i32 %attr2, 0
@@ -156159,12 +156159,12 @@ then6:                                            ; preds = %elif
   store %Workers** %attr8, %Workers*** %item, align 8
   %item9 = load %Workers**, %Workers*** %item, align 8
   %item10 = load %Workers*, %Workers** %item9, align 8
-  store %Workers* %item10, %Workers** %match.4633, align 8
+  store %Workers* %item10, %Workers** %match.4643, align 8
   br label %end3
 
 end3:                                             ; preds = %then6, %elif
-  %match.463311 = load %Workers*, %Workers** %match.4633, align 8
-  store %Workers* %match.463311, %Workers** %group, align 8
+  %match.464311 = load %Workers*, %Workers** %match.4643, align 8
+  store %Workers* %match.464311, %Workers** %group, align 8
   %group12 = load %Workers*, %Workers** %group, align 8
   %6 = bitcast %Workers* %group12 to i8*
   store i8* %6, i8** %handle, align 8
@@ -157011,7 +157011,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10204 = alloca %HeapChunk*, align 8
+  %match.10216 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -157057,7 +157057,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10204, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10216, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -157082,12 +157082,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10204, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10216, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1020428 = load %HeapChunk*, %HeapChunk** %match.10204, align 8
-  store %HeapChunk* %match.1020428, %HeapChunk** %grown, align 8
+  %match.1021628 = load %HeapChunk*, %HeapChunk** %match.10216, align 8
+  store %HeapChunk* %match.1021628, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -157418,7 +157418,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11954 = alloca %String*, align 8
+  %match.11966 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -157464,7 +157464,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11954, align 8
+  store %String* null, %String** %match.11966, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -157489,12 +157489,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11954, align 8
+  store %String* %ptr27, %String** %match.11966, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1195428 = load %String*, %String** %match.11954, align 8
-  store %String* %match.1195428, %String** %grown, align 8
+  %match.1196628 = load %String*, %String** %match.11966, align 8
+  store %String* %match.1196628, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -157769,7 +157769,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Job*, align 8
-  %match.12957 = alloca %Job*, align 8
+  %match.12969 = alloca %Job*, align 8
   %alloc.value = alloca %"Mem<Job>", align 8
   %ptr = alloca %Job**, align 8
   %copy.value = alloca %"Mem<Job>", align 8
@@ -157815,7 +157815,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Job* null, %Job** %match.12957, align 8
+  store %Job* null, %Job** %match.12969, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Job>" @"Raw<Job>.alloc"(i32 %capacity17)
   store %"Mem<Job>" zeroinitializer, %"Mem<Job>"* %alloc.value, align 8
@@ -157840,12 +157840,12 @@ then23:                                           ; preds = %elif22
   store %Job** %attr25, %Job*** %ptr, align 8
   %ptr26 = load %Job**, %Job*** %ptr, align 8
   %ptr27 = load %Job*, %Job** %ptr26, align 8
-  store %Job* %ptr27, %Job** %match.12957, align 8
+  store %Job* %ptr27, %Job** %match.12969, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1295728 = load %Job*, %Job** %match.12957, align 8
-  store %Job* %match.1295728, %Job** %grown, align 8
+  %match.1296928 = load %Job*, %Job** %match.12969, align 8
+  store %Job* %match.1296928, %Job** %grown, align 8
   %self30 = load %"Array<Job>"*, %"Array<Job>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Job>", %"Array<Job>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -158228,7 +158228,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Thread*, align 8
-  %match.13761 = alloca %Thread*, align 8
+  %match.13773 = alloca %Thread*, align 8
   %alloc.value = alloca %"Mem<Thread>", align 8
   %ptr = alloca %Thread**, align 8
   %copy.value = alloca %"Mem<Thread>", align 8
@@ -158274,7 +158274,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Thread* null, %Thread** %match.13761, align 8
+  store %Thread* null, %Thread** %match.13773, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Thread>" @"Raw<Thread>.alloc"(i32 %capacity17)
   store %"Mem<Thread>" zeroinitializer, %"Mem<Thread>"* %alloc.value, align 8
@@ -158299,12 +158299,12 @@ then23:                                           ; preds = %elif22
   store %Thread** %attr25, %Thread*** %ptr, align 8
   %ptr26 = load %Thread**, %Thread*** %ptr, align 8
   %ptr27 = load %Thread*, %Thread** %ptr26, align 8
-  store %Thread* %ptr27, %Thread** %match.13761, align 8
+  store %Thread* %ptr27, %Thread** %match.13773, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1376128 = load %Thread*, %Thread** %match.13761, align 8
-  store %Thread* %match.1376128, %Thread** %grown, align 8
+  %match.1377328 = load %Thread*, %Thread** %match.13773, align 8
+  store %Thread* %match.1377328, %Thread** %grown, align 8
   %self30 = load %"Array<Thread>"*, %"Array<Thread>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Thread>", %"Array<Thread>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -158589,7 +158589,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i32*, align 8
-  %match.14625 = alloca i32*, align 8
+  %match.14637 = alloca i32*, align 8
   %alloc.value = alloca %"Mem<i32>", align 8
   %ptr = alloca i32**, align 8
   %copy.value = alloca %"Mem<i32>", align 8
@@ -158635,7 +158635,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i32* null, i32** %match.14625, align 8
+  store i32* null, i32** %match.14637, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i32>" @"Raw<i32>.alloc"(i32 %capacity17)
   store %"Mem<i32>" zeroinitializer, %"Mem<i32>"* %alloc.value, align 8
@@ -158660,12 +158660,12 @@ then23:                                           ; preds = %elif22
   store i32** %attr25, i32*** %ptr, align 8
   %ptr26 = load i32**, i32*** %ptr, align 8
   %ptr27 = load i32*, i32** %ptr26, align 8
-  store i32* %ptr27, i32** %match.14625, align 8
+  store i32* %ptr27, i32** %match.14637, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1462528 = load i32*, i32** %match.14625, align 8
-  store i32* %match.1462528, i32** %grown, align 8
+  %match.1463728 = load i32*, i32** %match.14637, align 8
+  store i32* %match.1463728, i32** %grown, align 8
   %self30 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -158995,14 +158995,14 @@ end6:                                             ; preds = %end
 define %"Maybe<&Workers>" @"Raw<Workers>.one"() {
 entry:
   %slots = alloca %Workers*, align 8
-  %match.15382 = alloca %Workers*, align 8
+  %match.15394 = alloca %Workers*, align 8
   %alloc.value = alloca %"Mem<Workers>", align 8
   %empty = alloca %"Maybe<&Workers>", align 8
   %attr2 = alloca %"Maybe<&Workers>", align 8
   %got = alloca %Workers**, align 8
   %item = alloca %Workers*, align 8
   %attr14 = alloca %"Maybe<&Workers>", align 8
-  store %Workers* null, %Workers** %match.15382, align 8
+  store %Workers* null, %Workers** %match.15394, align 8
   %0 = call %"Mem<Workers>" @"Raw<Workers>.alloc"(i32 1)
   store %"Mem<Workers>" zeroinitializer, %"Mem<Workers>"* %alloc.value, align 8
   store %"Mem<Workers>" %0, %"Mem<Workers>"* %alloc.value, align 8
@@ -159034,12 +159034,12 @@ then7:                                            ; preds = %elif
   store %Workers** %attr9, %Workers*** %got, align 8
   %got10 = load %Workers**, %Workers*** %got, align 8
   %got11 = load %Workers*, %Workers** %got10, align 8
-  store %Workers* %got11, %Workers** %match.15382, align 8
+  store %Workers* %got11, %Workers** %match.15394, align 8
   br label %end
 
 end:                                              ; preds = %then7, %elif
-  %match.1538212 = load %Workers*, %Workers** %match.15382, align 8
-  store %Workers* %match.1538212, %Workers** %slots, align 8
+  %match.1539412 = load %Workers*, %Workers** %match.15394, align 8
+  store %Workers* %match.1539412, %Workers** %slots, align 8
   %slots13 = load %Workers*, %Workers** %slots, align 8
   %access = getelementptr inbounds %Workers, %Workers* %slots13, i32 0
   store %Workers* %access, %Workers** %item, align 8
@@ -161280,7 +161280,7 @@ entry:
   %empty = alloca %Pool, align 8
   %held = alloca %"Maybe<&Workers>", align 8
   %group = alloca %Workers*, align 8
-  %match.4633 = alloca %Workers*, align 8
+  %match.4643 = alloca %Workers*, align 8
   %item = alloca %Workers**, align 8
   %handle = alloca i8*, align 8
   %started = alloca i32, align 4
@@ -161304,7 +161304,7 @@ then:                                             ; preds = %entry
 end:                                              ; preds = %then, %entry
   %2 = call %"Maybe<&Workers>" @"Raw<Workers>.one"()
   store %"Maybe<&Workers>" %2, %"Maybe<&Workers>"* %held, align 8
-  store %Workers* null, %Workers** %match.4633, align 8
+  store %Workers* null, %Workers** %match.4643, align 8
   %attr = getelementptr inbounds %"Maybe<&Workers>", %"Maybe<&Workers>"* %held, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %3 = icmp eq i32 %attr2, 0
@@ -161326,12 +161326,12 @@ then6:                                            ; preds = %elif
   store %Workers** %attr8, %Workers*** %item, align 8
   %item9 = load %Workers**, %Workers*** %item, align 8
   %item10 = load %Workers*, %Workers** %item9, align 8
-  store %Workers* %item10, %Workers** %match.4633, align 8
+  store %Workers* %item10, %Workers** %match.4643, align 8
   br label %end3
 
 end3:                                             ; preds = %then6, %elif
-  %match.463311 = load %Workers*, %Workers** %match.4633, align 8
-  store %Workers* %match.463311, %Workers** %group, align 8
+  %match.464311 = load %Workers*, %Workers** %match.4643, align 8
+  store %Workers* %match.464311, %Workers** %group, align 8
   %group12 = load %Workers*, %Workers** %group, align 8
   %6 = bitcast %Workers* %group12 to i8*
   store i8* %6, i8** %handle, align 8
@@ -161973,7 +161973,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10199 = alloca %HeapChunk*, align 8
+  %match.10211 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -162019,7 +162019,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10199, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10211, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -162044,12 +162044,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10199, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10211, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1019928 = load %HeapChunk*, %HeapChunk** %match.10199, align 8
-  store %HeapChunk* %match.1019928, %HeapChunk** %grown, align 8
+  %match.1021128 = load %HeapChunk*, %HeapChunk** %match.10211, align 8
+  store %HeapChunk* %match.1021128, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -162380,7 +162380,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11949 = alloca %String*, align 8
+  %match.11961 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -162426,7 +162426,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11949, align 8
+  store %String* null, %String** %match.11961, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -162451,12 +162451,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11949, align 8
+  store %String* %ptr27, %String** %match.11961, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1194928 = load %String*, %String** %match.11949, align 8
-  store %String* %match.1194928, %String** %grown, align 8
+  %match.1196128 = load %String*, %String** %match.11961, align 8
+  store %String* %match.1196128, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -162926,7 +162926,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Thread*, align 8
-  %match.13756 = alloca %Thread*, align 8
+  %match.13768 = alloca %Thread*, align 8
   %alloc.value = alloca %"Mem<Thread>", align 8
   %ptr = alloca %Thread**, align 8
   %copy.value = alloca %"Mem<Thread>", align 8
@@ -162972,7 +162972,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Thread* null, %Thread** %match.13756, align 8
+  store %Thread* null, %Thread** %match.13768, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Thread>" @"Raw<Thread>.alloc"(i32 %capacity17)
   store %"Mem<Thread>" zeroinitializer, %"Mem<Thread>"* %alloc.value, align 8
@@ -162997,12 +162997,12 @@ then23:                                           ; preds = %elif22
   store %Thread** %attr25, %Thread*** %ptr, align 8
   %ptr26 = load %Thread**, %Thread*** %ptr, align 8
   %ptr27 = load %Thread*, %Thread** %ptr26, align 8
-  store %Thread* %ptr27, %Thread** %match.13756, align 8
+  store %Thread* %ptr27, %Thread** %match.13768, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1375628 = load %Thread*, %Thread** %match.13756, align 8
-  store %Thread* %match.1375628, %Thread** %grown, align 8
+  %match.1376828 = load %Thread*, %Thread** %match.13768, align 8
+  store %Thread* %match.1376828, %Thread** %grown, align 8
   %self30 = load %"Array<Thread>"*, %"Array<Thread>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Thread>", %"Array<Thread>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -163429,14 +163429,14 @@ end6:                                             ; preds = %end
 define %"Maybe<&Workers>" @"Raw<Workers>.one"() {
 entry:
   %slots = alloca %Workers*, align 8
-  %match.15377 = alloca %Workers*, align 8
+  %match.15389 = alloca %Workers*, align 8
   %alloc.value = alloca %"Mem<Workers>", align 8
   %empty = alloca %"Maybe<&Workers>", align 8
   %attr2 = alloca %"Maybe<&Workers>", align 8
   %got = alloca %Workers**, align 8
   %item = alloca %Workers*, align 8
   %attr14 = alloca %"Maybe<&Workers>", align 8
-  store %Workers* null, %Workers** %match.15377, align 8
+  store %Workers* null, %Workers** %match.15389, align 8
   %0 = call %"Mem<Workers>" @"Raw<Workers>.alloc"(i32 1)
   store %"Mem<Workers>" zeroinitializer, %"Mem<Workers>"* %alloc.value, align 8
   store %"Mem<Workers>" %0, %"Mem<Workers>"* %alloc.value, align 8
@@ -163468,12 +163468,12 @@ then7:                                            ; preds = %elif
   store %Workers** %attr9, %Workers*** %got, align 8
   %got10 = load %Workers**, %Workers*** %got, align 8
   %got11 = load %Workers*, %Workers** %got10, align 8
-  store %Workers* %got11, %Workers** %match.15377, align 8
+  store %Workers* %got11, %Workers** %match.15389, align 8
   br label %end
 
 end:                                              ; preds = %then7, %elif
-  %match.1537712 = load %Workers*, %Workers** %match.15377, align 8
-  store %Workers* %match.1537712, %Workers** %slots, align 8
+  %match.1538912 = load %Workers*, %Workers** %match.15389, align 8
+  store %Workers* %match.1538912, %Workers** %slots, align 8
   %slots13 = load %Workers*, %Workers** %slots, align 8
   %access = getelementptr inbounds %Workers, %Workers* %slots13, i32 0
   store %Workers* %access, %Workers** %item, align 8
@@ -165497,7 +165497,7 @@ entry:
   %empty = alloca %Pool, align 8
   %held = alloca %"Maybe<&Workers>", align 8
   %group = alloca %Workers*, align 8
-  %match.4632 = alloca %Workers*, align 8
+  %match.4642 = alloca %Workers*, align 8
   %item = alloca %Workers**, align 8
   %handle = alloca i8*, align 8
   %started = alloca i32, align 4
@@ -165521,7 +165521,7 @@ then:                                             ; preds = %entry
 end:                                              ; preds = %then, %entry
   %2 = call %"Maybe<&Workers>" @"Raw<Workers>.one"()
   store %"Maybe<&Workers>" %2, %"Maybe<&Workers>"* %held, align 8
-  store %Workers* null, %Workers** %match.4632, align 8
+  store %Workers* null, %Workers** %match.4642, align 8
   %attr = getelementptr inbounds %"Maybe<&Workers>", %"Maybe<&Workers>"* %held, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %3 = icmp eq i32 %attr2, 0
@@ -165543,12 +165543,12 @@ then6:                                            ; preds = %elif
   store %Workers** %attr8, %Workers*** %item, align 8
   %item9 = load %Workers**, %Workers*** %item, align 8
   %item10 = load %Workers*, %Workers** %item9, align 8
-  store %Workers* %item10, %Workers** %match.4632, align 8
+  store %Workers* %item10, %Workers** %match.4642, align 8
   br label %end3
 
 end3:                                             ; preds = %then6, %elif
-  %match.463211 = load %Workers*, %Workers** %match.4632, align 8
-  store %Workers* %match.463211, %Workers** %group, align 8
+  %match.464211 = load %Workers*, %Workers** %match.4642, align 8
+  store %Workers* %match.464211, %Workers** %group, align 8
   %group12 = load %Workers*, %Workers** %group, align 8
   %6 = bitcast %Workers* %group12 to i8*
   store i8* %6, i8** %handle, align 8
@@ -165762,7 +165762,7 @@ entry:
   %empty = alloca %Pool, align 8
   %held = alloca %"Maybe<&Procs>", align 8
   %group = alloca %Procs*, align 8
-  %match.4867 = alloca %Procs*, align 8
+  %match.4877 = alloca %Procs*, align 8
   %item = alloca %Procs**, align 8
   %handle = alloca i8*, align 8
   %attr13 = alloca %Pool, align 8
@@ -165779,7 +165779,7 @@ then:                                             ; preds = %entry
 end:                                              ; preds = %then, %entry
   %2 = call %"Maybe<&Procs>" @"Raw<Procs>.one"()
   store %"Maybe<&Procs>" %2, %"Maybe<&Procs>"* %held, align 8
-  store %Procs* null, %Procs** %match.4867, align 8
+  store %Procs* null, %Procs** %match.4877, align 8
   %attr = getelementptr inbounds %"Maybe<&Procs>", %"Maybe<&Procs>"* %held, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %3 = icmp eq i32 %attr2, 0
@@ -165801,12 +165801,12 @@ then6:                                            ; preds = %elif
   store %Procs** %attr8, %Procs*** %item, align 8
   %item9 = load %Procs**, %Procs*** %item, align 8
   %item10 = load %Procs*, %Procs** %item9, align 8
-  store %Procs* %item10, %Procs** %match.4867, align 8
+  store %Procs* %item10, %Procs** %match.4877, align 8
   br label %end3
 
 end3:                                             ; preds = %then6, %elif
-  %match.486711 = load %Procs*, %Procs** %match.4867, align 8
-  store %Procs* %match.486711, %Procs** %group, align 8
+  %match.487711 = load %Procs*, %Procs** %match.4877, align 8
+  store %Procs* %match.487711, %Procs** %group, align 8
   %group12 = load %Procs*, %Procs** %group, align 8
   %6 = bitcast %Procs* %group12 to i8*
   store i8* %6, i8** %handle, align 8
@@ -166215,7 +166215,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10194 = alloca %HeapChunk*, align 8
+  %match.10206 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -166261,7 +166261,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10194, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10206, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -166286,12 +166286,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10194, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10206, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1019428 = load %HeapChunk*, %HeapChunk** %match.10194, align 8
-  store %HeapChunk* %match.1019428, %HeapChunk** %grown, align 8
+  %match.1020628 = load %HeapChunk*, %HeapChunk** %match.10206, align 8
+  store %HeapChunk* %match.1020628, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -166622,7 +166622,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11944 = alloca %String*, align 8
+  %match.11956 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -166668,7 +166668,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11944, align 8
+  store %String* null, %String** %match.11956, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -166693,12 +166693,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11944, align 8
+  store %String* %ptr27, %String** %match.11956, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1194428 = load %String*, %String** %match.11944, align 8
-  store %String* %match.1194428, %String** %grown, align 8
+  %match.1195628 = load %String*, %String** %match.11956, align 8
+  store %String* %match.1195628, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -167168,7 +167168,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Thread*, align 8
-  %match.13751 = alloca %Thread*, align 8
+  %match.13763 = alloca %Thread*, align 8
   %alloc.value = alloca %"Mem<Thread>", align 8
   %ptr = alloca %Thread**, align 8
   %copy.value = alloca %"Mem<Thread>", align 8
@@ -167214,7 +167214,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Thread* null, %Thread** %match.13751, align 8
+  store %Thread* null, %Thread** %match.13763, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Thread>" @"Raw<Thread>.alloc"(i32 %capacity17)
   store %"Mem<Thread>" zeroinitializer, %"Mem<Thread>"* %alloc.value, align 8
@@ -167239,12 +167239,12 @@ then23:                                           ; preds = %elif22
   store %Thread** %attr25, %Thread*** %ptr, align 8
   %ptr26 = load %Thread**, %Thread*** %ptr, align 8
   %ptr27 = load %Thread*, %Thread** %ptr26, align 8
-  store %Thread* %ptr27, %Thread** %match.13751, align 8
+  store %Thread* %ptr27, %Thread** %match.13763, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1375128 = load %Thread*, %Thread** %match.13751, align 8
-  store %Thread* %match.1375128, %Thread** %grown, align 8
+  %match.1376328 = load %Thread*, %Thread** %match.13763, align 8
+  store %Thread* %match.1376328, %Thread** %grown, align 8
   %self30 = load %"Array<Thread>"*, %"Array<Thread>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Thread>", %"Array<Thread>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -167671,14 +167671,14 @@ end6:                                             ; preds = %end
 define %"Maybe<&Workers>" @"Raw<Workers>.one"() {
 entry:
   %slots = alloca %Workers*, align 8
-  %match.15372 = alloca %Workers*, align 8
+  %match.15384 = alloca %Workers*, align 8
   %alloc.value = alloca %"Mem<Workers>", align 8
   %empty = alloca %"Maybe<&Workers>", align 8
   %attr2 = alloca %"Maybe<&Workers>", align 8
   %got = alloca %Workers**, align 8
   %item = alloca %Workers*, align 8
   %attr14 = alloca %"Maybe<&Workers>", align 8
-  store %Workers* null, %Workers** %match.15372, align 8
+  store %Workers* null, %Workers** %match.15384, align 8
   %0 = call %"Mem<Workers>" @"Raw<Workers>.alloc"(i32 1)
   store %"Mem<Workers>" zeroinitializer, %"Mem<Workers>"* %alloc.value, align 8
   store %"Mem<Workers>" %0, %"Mem<Workers>"* %alloc.value, align 8
@@ -167710,12 +167710,12 @@ then7:                                            ; preds = %elif
   store %Workers** %attr9, %Workers*** %got, align 8
   %got10 = load %Workers**, %Workers*** %got, align 8
   %got11 = load %Workers*, %Workers** %got10, align 8
-  store %Workers* %got11, %Workers** %match.15372, align 8
+  store %Workers* %got11, %Workers** %match.15384, align 8
   br label %end
 
 end:                                              ; preds = %then7, %elif
-  %match.1537212 = load %Workers*, %Workers** %match.15372, align 8
-  store %Workers* %match.1537212, %Workers** %slots, align 8
+  %match.1538412 = load %Workers*, %Workers** %match.15384, align 8
+  store %Workers* %match.1538412, %Workers** %slots, align 8
   %slots13 = load %Workers*, %Workers** %slots, align 8
   %access = getelementptr inbounds %Workers, %Workers* %slots13, i32 0
   store %Workers* %access, %Workers** %item, align 8
@@ -167797,14 +167797,14 @@ end6:                                             ; preds = %end
 define %"Maybe<&Procs>" @"Raw<Procs>.one"() {
 entry:
   %slots = alloca %Procs*, align 8
-  %match.15514 = alloca %Procs*, align 8
+  %match.15526 = alloca %Procs*, align 8
   %alloc.value = alloca %"Mem<Procs>", align 8
   %empty = alloca %"Maybe<&Procs>", align 8
   %attr2 = alloca %"Maybe<&Procs>", align 8
   %got = alloca %Procs**, align 8
   %item = alloca %Procs*, align 8
   %attr14 = alloca %"Maybe<&Procs>", align 8
-  store %Procs* null, %Procs** %match.15514, align 8
+  store %Procs* null, %Procs** %match.15526, align 8
   %0 = call %"Mem<Procs>" @"Raw<Procs>.alloc"(i32 1)
   store %"Mem<Procs>" zeroinitializer, %"Mem<Procs>"* %alloc.value, align 8
   store %"Mem<Procs>" %0, %"Mem<Procs>"* %alloc.value, align 8
@@ -167836,12 +167836,12 @@ then7:                                            ; preds = %elif
   store %Procs** %attr9, %Procs*** %got, align 8
   %got10 = load %Procs**, %Procs*** %got, align 8
   %got11 = load %Procs*, %Procs** %got10, align 8
-  store %Procs* %got11, %Procs** %match.15514, align 8
+  store %Procs* %got11, %Procs** %match.15526, align 8
   br label %end
 
 end:                                              ; preds = %then7, %elif
-  %match.1551412 = load %Procs*, %Procs** %match.15514, align 8
-  store %Procs* %match.1551412, %Procs** %slots, align 8
+  %match.1552612 = load %Procs*, %Procs** %match.15526, align 8
+  store %Procs* %match.1552612, %Procs** %slots, align 8
   %slots13 = load %Procs*, %Procs** %slots, align 8
   %access = getelementptr inbounds %Procs, %Procs* %slots13, i32 0
   store %Procs* %access, %Procs** %item, align 8
@@ -169635,7 +169635,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10201 = alloca %HeapChunk*, align 8
+  %match.10213 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -169681,7 +169681,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10201, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10213, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -169706,12 +169706,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10201, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10213, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1020128 = load %HeapChunk*, %HeapChunk** %match.10201, align 8
-  store %HeapChunk* %match.1020128, %HeapChunk** %grown, align 8
+  %match.1021328 = load %HeapChunk*, %HeapChunk** %match.10213, align 8
+  store %HeapChunk* %match.1021328, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -170042,7 +170042,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11951 = alloca %String*, align 8
+  %match.11963 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -170088,7 +170088,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11951, align 8
+  store %String* null, %String** %match.11963, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -170113,12 +170113,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11951, align 8
+  store %String* %ptr27, %String** %match.11963, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1195128 = load %String*, %String** %match.11951, align 8
-  store %String* %match.1195128, %String** %grown, align 8
+  %match.1196328 = load %String*, %String** %match.11963, align 8
+  store %String* %match.1196328, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -172061,7 +172061,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10256 = alloca %HeapChunk*, align 8
+  %match.10268 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -172107,7 +172107,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10256, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10268, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -172132,12 +172132,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10256, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10268, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1025628 = load %HeapChunk*, %HeapChunk** %match.10256, align 8
-  store %HeapChunk* %match.1025628, %HeapChunk** %grown, align 8
+  %match.1026828 = load %HeapChunk*, %HeapChunk** %match.10268, align 8
+  store %HeapChunk* %match.1026828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -172468,7 +172468,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12006 = alloca %String*, align 8
+  %match.12018 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -172514,7 +172514,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12006, align 8
+  store %String* null, %String** %match.12018, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -172539,12 +172539,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12006, align 8
+  store %String* %ptr27, %String** %match.12018, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1200628 = load %String*, %String** %match.12006, align 8
-  store %String* %match.1200628, %String** %grown, align 8
+  %match.1201828 = load %String*, %String** %match.12018, align 8
+  store %String* %match.1201828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -174450,7 +174450,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10226 = alloca %HeapChunk*, align 8
+  %match.10238 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -174496,7 +174496,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10226, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10238, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -174521,12 +174521,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10226, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10238, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1022628 = load %HeapChunk*, %HeapChunk** %match.10226, align 8
-  store %HeapChunk* %match.1022628, %HeapChunk** %grown, align 8
+  %match.1023828 = load %HeapChunk*, %HeapChunk** %match.10238, align 8
+  store %HeapChunk* %match.1023828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -174857,7 +174857,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11976 = alloca %String*, align 8
+  %match.11988 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -174903,7 +174903,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11976, align 8
+  store %String* null, %String** %match.11988, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -174928,12 +174928,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11976, align 8
+  store %String* %ptr27, %String** %match.11988, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1197628 = load %String*, %String** %match.11976, align 8
-  store %String* %match.1197628, %String** %grown, align 8
+  %match.1198828 = load %String*, %String** %match.11988, align 8
+  store %String* %match.1198828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -176677,7 +176677,7 @@ entry:
 define i32 @main(i32 %0, i8** %1) {
 entry:
   %n = alloca i32, align 4
-  %match.10078 = alloca i32, align 4
+  %match.10090 = alloca i32, align 4
   %attr = alloca %"Maybe<i32>", align 8
   %some.value = alloca %"Maybe<i32>", align 8
   %v = alloca i32*, align 8
@@ -176694,7 +176694,7 @@ entry:
   %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
   %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
   %4 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
-  store i32 0, i32* %match.10078, align 4
+  store i32 0, i32* %match.10090, align 4
   store %"Maybe<i32>" zeroinitializer, %"Maybe<i32>"* %attr, align 4
   %attr1 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr, i32 0, i32 0
   store i32 1, i32* %attr1, align 4
@@ -176718,7 +176718,7 @@ then:                                             ; preds = %entry
   store i32* %attr8, i32** %v, align 8
   %v9 = load i32*, i32** %v, align 8
   %v10 = load i32, i32* %v9, align 4
-  store i32 %v10, i32* %match.10078, align 4
+  store i32 %v10, i32* %match.10090, align 4
   br label %end
 
 elif:                                             ; preds = %entry
@@ -176726,12 +176726,12 @@ elif:                                             ; preds = %entry
   br i1 %8, label %then11, label %end
 
 then11:                                           ; preds = %elif
-  store i32 0, i32* %match.10078, align 4
+  store i32 0, i32* %match.10090, align 4
   br label %end
 
 end:                                              ; preds = %then11, %elif, %then
-  %match.1007812 = load i32, i32* %match.10078, align 4
-  store i32 %match.1007812, i32* %n, align 4
+  %match.1009012 = load i32, i32* %match.10090, align 4
+  store i32 %match.1009012, i32* %n, align 4
   %n13 = load i32, i32* %n, align 4
   %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.14, i32 0, i32 0), i32 %n13, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.15, i32 0, i32 0))
   %10 = add i32 %9, 1
@@ -176817,7 +176817,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10215 = alloca %HeapChunk*, align 8
+  %match.10227 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -176863,7 +176863,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10215, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10227, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -176888,12 +176888,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10215, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10227, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1021528 = load %HeapChunk*, %HeapChunk** %match.10215, align 8
-  store %HeapChunk* %match.1021528, %HeapChunk** %grown, align 8
+  %match.1022728 = load %HeapChunk*, %HeapChunk** %match.10227, align 8
+  store %HeapChunk* %match.1022728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -177224,7 +177224,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11965 = alloca %String*, align 8
+  %match.11977 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -177270,7 +177270,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11965, align 8
+  store %String* null, %String** %match.11977, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -177295,12 +177295,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11965, align 8
+  store %String* %ptr27, %String** %match.11977, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1196528 = load %String*, %String** %match.11965, align 8
-  store %String* %match.1196528, %String** %grown, align 8
+  %match.1197728 = load %String*, %String** %match.11977, align 8
+  store %String* %match.1197728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -179027,7 +179027,7 @@ entry:
 define i32 @main(i32 %0, i8** %1) {
 entry:
   %n = alloca i32, align 4
-  %match.10078 = alloca i32, align 4
+  %match.10090 = alloca i32, align 4
   %attr = alloca %"Maybe<i32>", align 8
   %none.value = alloca %"Maybe<i32>", align 8
   %v = alloca i32*, align 8
@@ -179044,7 +179044,7 @@ entry:
   %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
   %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
   %4 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
-  store i32 0, i32* %match.10078, align 4
+  store i32 0, i32* %match.10090, align 4
   store %"Maybe<i32>" zeroinitializer, %"Maybe<i32>"* %attr, align 4
   %attr1 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr, i32 0, i32 0
   store i32 0, i32* %attr1, align 4
@@ -179066,7 +179066,7 @@ then:                                             ; preds = %entry
   store i32* %attr7, i32** %v, align 8
   %v8 = load i32*, i32** %v, align 8
   %v9 = load i32, i32* %v8, align 4
-  store i32 %v9, i32* %match.10078, align 4
+  store i32 %v9, i32* %match.10090, align 4
   br label %end
 
 elif:                                             ; preds = %entry
@@ -179078,8 +179078,8 @@ then10:                                           ; preds = %elif
   ret i32 1
 
 end:                                              ; preds = %elif, %then
-  %match.1007811 = load i32, i32* %match.10078, align 4
-  store i32 %match.1007811, i32* %n, align 4
+  %match.1009011 = load i32, i32* %match.10090, align 4
+  store i32 %match.1009011, i32* %n, align 4
   %n12 = load i32, i32* %n, align 4
   %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.14, i32 0, i32 0), i32 %n12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.15, i32 0, i32 0))
   %10 = add i32 %9, 1
@@ -179165,7 +179165,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10215 = alloca %HeapChunk*, align 8
+  %match.10227 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -179211,7 +179211,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10215, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10227, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -179236,12 +179236,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10215, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10227, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1021528 = load %HeapChunk*, %HeapChunk** %match.10215, align 8
-  store %HeapChunk* %match.1021528, %HeapChunk** %grown, align 8
+  %match.1022728 = load %HeapChunk*, %HeapChunk** %match.10227, align 8
+  store %HeapChunk* %match.1022728, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -179572,7 +179572,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11965 = alloca %String*, align 8
+  %match.11977 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -179618,7 +179618,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11965, align 8
+  store %String* null, %String** %match.11977, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -179643,12 +179643,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11965, align 8
+  store %String* %ptr27, %String** %match.11977, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1196528 = load %String*, %String** %match.11965, align 8
-  store %String* %match.1196528, %String** %grown, align 8
+  %match.1197728 = load %String*, %String** %match.11977, align 8
+  store %String* %match.1197728, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -181392,7 +181392,7 @@ entry:
 define i32 @main(i32 %0, i8** %1) {
 entry:
   %n = alloca i32, align 4
-  %match.10082 = alloca i32, align 4
+  %match.10094 = alloca i32, align 4
   %attr = alloca %"Maybe<i32>", align 8
   %none.value = alloca %"Maybe<i32>", align 8
   %v = alloca i32*, align 8
@@ -181409,7 +181409,7 @@ entry:
   %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
   %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
   %4 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
-  store i32 0, i32* %match.10082, align 4
+  store i32 0, i32* %match.10094, align 4
   store %"Maybe<i32>" zeroinitializer, %"Maybe<i32>"* %attr, align 4
   %attr1 = getelementptr inbounds %"Maybe<i32>", %"Maybe<i32>"* %attr, i32 0, i32 0
   store i32 0, i32* %attr1, align 4
@@ -181431,7 +181431,7 @@ then:                                             ; preds = %entry
   store i32* %attr7, i32** %v, align 8
   %v8 = load i32*, i32** %v, align 8
   %v9 = load i32, i32* %v8, align 4
-  store i32 %v9, i32* %match.10082, align 4
+  store i32 %v9, i32* %match.10094, align 4
   br label %end
 
 elif:                                             ; preds = %entry
@@ -181440,12 +181440,12 @@ elif:                                             ; preds = %entry
 
 then10:                                           ; preds = %elif
   %9 = call i32 @halt()
-  store i32 %9, i32* %match.10082, align 4
+  store i32 %9, i32* %match.10094, align 4
   br label %end
 
 end:                                              ; preds = %then10, %elif, %then
-  %match.1008211 = load i32, i32* %match.10082, align 4
-  store i32 %match.1008211, i32* %n, align 4
+  %match.1009411 = load i32, i32* %match.10094, align 4
+  store i32 %match.1009411, i32* %n, align 4
   %n12 = load i32, i32* %n, align 4
   %10 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0), i32 %n12, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.16, i32 0, i32 0))
   %11 = add i32 %10, 1
@@ -181531,7 +181531,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10218 = alloca %HeapChunk*, align 8
+  %match.10230 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -181577,7 +181577,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10218, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10230, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -181602,12 +181602,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10218, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10230, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1021828 = load %HeapChunk*, %HeapChunk** %match.10218, align 8
-  store %HeapChunk* %match.1021828, %HeapChunk** %grown, align 8
+  %match.1023028 = load %HeapChunk*, %HeapChunk** %match.10230, align 8
+  store %HeapChunk* %match.1023028, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -181938,7 +181938,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11968 = alloca %String*, align 8
+  %match.11980 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -181984,7 +181984,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11968, align 8
+  store %String* null, %String** %match.11980, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -182009,12 +182009,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11968, align 8
+  store %String* %ptr27, %String** %match.11980, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1196828 = load %String*, %String** %match.11968, align 8
-  store %String* %match.1196828, %String** %grown, align 8
+  %match.1198028 = load %String*, %String** %match.11980, align 8
+  store %String* %match.1198028, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -183774,7 +183774,7 @@ entry:
   %t = alloca %Token*, align 8
   %hold = alloca %"Maybe<&Token>", align 8
   %attr = alloca %"Maybe<&Token>", align 8
-  %match.9824 = alloca %String, align 8
+  %match.9836 = alloca %String, align 8
   %item = alloca %Token**, align 8
   %copy = alloca %String, align 8
   %new.value = alloca %String, align 8
@@ -183789,7 +183789,7 @@ entry:
   store %Token* %t3, %Token** %attr4, align 8
   %attr5 = load %"Maybe<&Token>", %"Maybe<&Token>"* %attr, align 8
   store %"Maybe<&Token>" %attr5, %"Maybe<&Token>"* %hold, align 8
-  store %String zeroinitializer, %String* %match.9824, align 8
+  store %String zeroinitializer, %String* %match.9836, align 8
   %attr6 = getelementptr inbounds %"Maybe<&Token>", %"Maybe<&Token>"* %hold, i32 0, i32 0
   %attr7 = load i32, i32* %attr6, align 4
   %2 = icmp eq i32 %attr7, 1
@@ -183807,7 +183807,7 @@ then:                                             ; preds = %entry
   store %String zeroinitializer, %String* %copy, align 8
   call void @"operator=.1"(%String* %copy, %String* %attr12)
   %copy13 = load %String, %String* %copy, align 8
-  store %String %copy13, %String* %match.9824, align 8
+  store %String %copy13, %String* %match.9836, align 8
   br label %end
 
 elif:                                             ; preds = %entry
@@ -183819,12 +183819,12 @@ then14:                                           ; preds = %elif
   store %String zeroinitializer, %String* %new.value, align 8
   store %String %5, %String* %new.value, align 8
   %new.value15 = load %String, %String* %new.value, align 8
-  store %String %new.value15, %String* %match.9824, align 8
+  store %String %new.value15, %String* %match.9836, align 8
   br label %end
 
 end:                                              ; preds = %then14, %elif, %then
-  %match.982416 = load %String, %String* %match.9824, align 8
-  ret %String %match.982416
+  %match.983616 = load %String, %String* %match.9836, align 8
+  ret %String %match.983616
 }
 
 define void @set_text(%Token* %0, %String %1) {
@@ -183894,7 +183894,7 @@ entry:
   %node_text.value = alloca %String, align 8
   %copy3 = alloca %String, align 8
   %none = alloca %String, align 8
-  %match.10218 = alloca %String, align 8
+  %match.10230 = alloca %String, align 8
   %attr6 = alloca %"Maybe<&Token>", align 8
   %none.value = alloca %"Maybe<&Token>", align 8
   %item = alloca %Token**, align 8
@@ -183947,7 +183947,7 @@ entry:
   %19 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %18, i64 %17, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.19, i32 0, i32 0), i8* %14, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.20, i32 0, i32 0))
   call void @io.out(i8* %18)
   call void @free(i8* %18)
-  store %String zeroinitializer, %String* %match.10218, align 8
+  store %String zeroinitializer, %String* %match.10230, align 8
   store %"Maybe<&Token>" zeroinitializer, %"Maybe<&Token>"* %attr6, align 8
   %attr7 = getelementptr inbounds %"Maybe<&Token>", %"Maybe<&Token>"* %attr6, i32 0, i32 0
   store i32 0, i32* %attr7, align 4
@@ -183973,7 +183973,7 @@ then:                                             ; preds = %entry
   store %String zeroinitializer, %String* %copy17, align 8
   call void @"operator=.1"(%String* %copy17, %String* %attr16)
   %copy18 = load %String, %String* %copy17, align 8
-  store %String %copy18, %String* %match.10218, align 8
+  store %String %copy18, %String* %match.10230, align 8
   br label %end
 
 elif:                                             ; preds = %entry
@@ -183985,12 +183985,12 @@ then19:                                           ; preds = %elif
   store %String zeroinitializer, %String* %new.value, align 8
   store %String %24, %String* %new.value, align 8
   %new.value20 = load %String, %String* %new.value, align 8
-  store %String %new.value20, %String* %match.10218, align 8
+  store %String %new.value20, %String* %match.10230, align 8
   br label %end
 
 end:                                              ; preds = %then19, %elif, %then
-  %match.1021821 = load %String, %String* %match.10218, align 8
-  store %String %match.1021821, %String* %none, align 8
+  %match.1023021 = load %String, %String* %match.10230, align 8
+  store %String %match.1023021, %String* %none, align 8
   %25 = call i8* @"operator$"(%String* %none)
   %26 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.22, i32 0, i32 0), i8* %25, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.23, i32 0, i32 0))
   %27 = add i32 %26, 1
@@ -184081,7 +184081,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10369 = alloca %HeapChunk*, align 8
+  %match.10381 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -184127,7 +184127,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10369, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10381, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -184152,12 +184152,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10369, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10381, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1036928 = load %HeapChunk*, %HeapChunk** %match.10369, align 8
-  store %HeapChunk* %match.1036928, %HeapChunk** %grown, align 8
+  %match.1038128 = load %HeapChunk*, %HeapChunk** %match.10381, align 8
+  store %HeapChunk* %match.1038128, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -184488,7 +184488,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.12119 = alloca %String*, align 8
+  %match.12131 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -184534,7 +184534,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.12119, align 8
+  store %String* null, %String** %match.12131, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -184559,12 +184559,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.12119, align 8
+  store %String* %ptr27, %String** %match.12131, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1211928 = load %String*, %String** %match.12119, align 8
-  store %String* %match.1211928, %String** %grown, align 8
+  %match.1213128 = load %String*, %String** %match.12131, align 8
+  store %String* %match.1213128, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -186473,7 +186473,7 @@ entry:
   %empty = alloca %Pool, align 8
   %held = alloca %"Maybe<&Procs>", align 8
   %group = alloca %Procs*, align 8
-  %match.4868 = alloca %Procs*, align 8
+  %match.4878 = alloca %Procs*, align 8
   %item = alloca %Procs**, align 8
   %handle = alloca i8*, align 8
   %attr13 = alloca %Pool, align 8
@@ -186490,7 +186490,7 @@ then:                                             ; preds = %entry
 end:                                              ; preds = %then, %entry
   %2 = call %"Maybe<&Procs>" @"Raw<Procs>.one"()
   store %"Maybe<&Procs>" %2, %"Maybe<&Procs>"* %held, align 8
-  store %Procs* null, %Procs** %match.4868, align 8
+  store %Procs* null, %Procs** %match.4878, align 8
   %attr = getelementptr inbounds %"Maybe<&Procs>", %"Maybe<&Procs>"* %held, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %3 = icmp eq i32 %attr2, 0
@@ -186512,12 +186512,12 @@ then6:                                            ; preds = %elif
   store %Procs** %attr8, %Procs*** %item, align 8
   %item9 = load %Procs**, %Procs*** %item, align 8
   %item10 = load %Procs*, %Procs** %item9, align 8
-  store %Procs* %item10, %Procs** %match.4868, align 8
+  store %Procs* %item10, %Procs** %match.4878, align 8
   br label %end3
 
 end3:                                             ; preds = %then6, %elif
-  %match.486811 = load %Procs*, %Procs** %match.4868, align 8
-  store %Procs* %match.486811, %Procs** %group, align 8
+  %match.487811 = load %Procs*, %Procs** %match.4878, align 8
+  store %Procs* %match.487811, %Procs** %group, align 8
   %group12 = load %Procs*, %Procs** %group, align 8
   %6 = bitcast %Procs* %group12 to i8*
   store i8* %6, i8** %handle, align 8
@@ -187061,7 +187061,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10190 = alloca %HeapChunk*, align 8
+  %match.10202 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -187107,7 +187107,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10190, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10202, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -187132,12 +187132,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10190, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10202, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1019028 = load %HeapChunk*, %HeapChunk** %match.10190, align 8
-  store %HeapChunk* %match.1019028, %HeapChunk** %grown, align 8
+  %match.1020228 = load %HeapChunk*, %HeapChunk** %match.10202, align 8
+  store %HeapChunk* %match.1020228, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -187468,7 +187468,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11940 = alloca %String*, align 8
+  %match.11952 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -187514,7 +187514,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11940, align 8
+  store %String* null, %String** %match.11952, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -187539,12 +187539,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11940, align 8
+  store %String* %ptr27, %String** %match.11952, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1194028 = load %String*, %String** %match.11940, align 8
-  store %String* %match.1194028, %String** %grown, align 8
+  %match.1195228 = load %String*, %String** %match.11952, align 8
+  store %String* %match.1195228, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -187819,7 +187819,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %Job*, align 8
-  %match.12943 = alloca %Job*, align 8
+  %match.12955 = alloca %Job*, align 8
   %alloc.value = alloca %"Mem<Job>", align 8
   %ptr = alloca %Job**, align 8
   %copy.value = alloca %"Mem<Job>", align 8
@@ -187865,7 +187865,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %Job* null, %Job** %match.12943, align 8
+  store %Job* null, %Job** %match.12955, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<Job>" @"Raw<Job>.alloc"(i32 %capacity17)
   store %"Mem<Job>" zeroinitializer, %"Mem<Job>"* %alloc.value, align 8
@@ -187890,12 +187890,12 @@ then23:                                           ; preds = %elif22
   store %Job** %attr25, %Job*** %ptr, align 8
   %ptr26 = load %Job**, %Job*** %ptr, align 8
   %ptr27 = load %Job*, %Job** %ptr26, align 8
-  store %Job* %ptr27, %Job** %match.12943, align 8
+  store %Job* %ptr27, %Job** %match.12955, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1294328 = load %Job*, %Job** %match.12943, align 8
-  store %Job* %match.1294328, %Job** %grown, align 8
+  %match.1295528 = load %Job*, %Job** %match.12955, align 8
+  store %Job* %match.1295528, %Job** %grown, align 8
   %self30 = load %"Array<Job>"*, %"Array<Job>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<Job>", %"Array<Job>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -188247,7 +188247,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i32*, align 8
-  %match.14611 = alloca i32*, align 8
+  %match.14623 = alloca i32*, align 8
   %alloc.value = alloca %"Mem<i32>", align 8
   %ptr = alloca i32**, align 8
   %copy.value = alloca %"Mem<i32>", align 8
@@ -188293,7 +188293,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i32* null, i32** %match.14611, align 8
+  store i32* null, i32** %match.14623, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<i32>" @"Raw<i32>.alloc"(i32 %capacity17)
   store %"Mem<i32>" zeroinitializer, %"Mem<i32>"* %alloc.value, align 8
@@ -188318,12 +188318,12 @@ then23:                                           ; preds = %elif22
   store i32** %attr25, i32*** %ptr, align 8
   %ptr26 = load i32**, i32*** %ptr, align 8
   %ptr27 = load i32*, i32** %ptr26, align 8
-  store i32* %ptr27, i32** %match.14611, align 8
+  store i32* %ptr27, i32** %match.14623, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1461128 = load i32*, i32** %match.14611, align 8
-  store i32* %match.1461128, i32** %grown, align 8
+  %match.1462328 = load i32*, i32** %match.14623, align 8
+  store i32* %match.1462328, i32** %grown, align 8
   %self30 = load %"Array<i32>"*, %"Array<i32>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<i32>", %"Array<i32>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -188663,14 +188663,14 @@ end6:                                             ; preds = %end
 define %"Maybe<&Procs>" @"Raw<Procs>.one"() {
 entry:
   %slots = alloca %Procs*, align 8
-  %match.15510 = alloca %Procs*, align 8
+  %match.15522 = alloca %Procs*, align 8
   %alloc.value = alloca %"Mem<Procs>", align 8
   %empty = alloca %"Maybe<&Procs>", align 8
   %attr2 = alloca %"Maybe<&Procs>", align 8
   %got = alloca %Procs**, align 8
   %item = alloca %Procs*, align 8
   %attr14 = alloca %"Maybe<&Procs>", align 8
-  store %Procs* null, %Procs** %match.15510, align 8
+  store %Procs* null, %Procs** %match.15522, align 8
   %0 = call %"Mem<Procs>" @"Raw<Procs>.alloc"(i32 1)
   store %"Mem<Procs>" zeroinitializer, %"Mem<Procs>"* %alloc.value, align 8
   store %"Mem<Procs>" %0, %"Mem<Procs>"* %alloc.value, align 8
@@ -188702,12 +188702,12 @@ then7:                                            ; preds = %elif
   store %Procs** %attr9, %Procs*** %got, align 8
   %got10 = load %Procs**, %Procs*** %got, align 8
   %got11 = load %Procs*, %Procs** %got10, align 8
-  store %Procs* %got11, %Procs** %match.15510, align 8
+  store %Procs* %got11, %Procs** %match.15522, align 8
   br label %end
 
 end:                                              ; preds = %then7, %elif
-  %match.1551012 = load %Procs*, %Procs** %match.15510, align 8
-  store %Procs* %match.1551012, %Procs** %slots, align 8
+  %match.1552212 = load %Procs*, %Procs** %match.15522, align 8
+  store %Procs* %match.1552212, %Procs** %slots, align 8
   %slots13 = load %Procs*, %Procs** %slots, align 8
   %access = getelementptr inbounds %Procs, %Procs* %slots13, i32 0
   store %Procs* %access, %Procs** %item, align 8
@@ -190613,7 +190613,7 @@ entry:
   %empty = alloca %Pool, align 8
   %held = alloca %"Maybe<&Procs>", align 8
   %group = alloca %Procs*, align 8
-  %match.4867 = alloca %Procs*, align 8
+  %match.4877 = alloca %Procs*, align 8
   %item = alloca %Procs**, align 8
   %handle = alloca i8*, align 8
   %attr13 = alloca %Pool, align 8
@@ -190630,7 +190630,7 @@ then:                                             ; preds = %entry
 end:                                              ; preds = %then, %entry
   %2 = call %"Maybe<&Procs>" @"Raw<Procs>.one"()
   store %"Maybe<&Procs>" %2, %"Maybe<&Procs>"* %held, align 8
-  store %Procs* null, %Procs** %match.4867, align 8
+  store %Procs* null, %Procs** %match.4877, align 8
   %attr = getelementptr inbounds %"Maybe<&Procs>", %"Maybe<&Procs>"* %held, i32 0, i32 0
   %attr2 = load i32, i32* %attr, align 4
   %3 = icmp eq i32 %attr2, 0
@@ -190652,12 +190652,12 @@ then6:                                            ; preds = %elif
   store %Procs** %attr8, %Procs*** %item, align 8
   %item9 = load %Procs**, %Procs*** %item, align 8
   %item10 = load %Procs*, %Procs** %item9, align 8
-  store %Procs* %item10, %Procs** %match.4867, align 8
+  store %Procs* %item10, %Procs** %match.4877, align 8
   br label %end3
 
 end3:                                             ; preds = %then6, %elif
-  %match.486711 = load %Procs*, %Procs** %match.4867, align 8
-  store %Procs* %match.486711, %Procs** %group, align 8
+  %match.487711 = load %Procs*, %Procs** %match.4877, align 8
+  store %Procs* %match.487711, %Procs** %group, align 8
   %group12 = load %Procs*, %Procs** %group, align 8
   %6 = bitcast %Procs* %group12 to i8*
   store i8* %6, i8** %handle, align 8
@@ -190958,7 +190958,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.10186 = alloca %HeapChunk*, align 8
+  %match.10198 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -191004,7 +191004,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.10186, align 8
+  store %HeapChunk* null, %HeapChunk** %match.10198, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -191029,12 +191029,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.10186, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.10198, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1018628 = load %HeapChunk*, %HeapChunk** %match.10186, align 8
-  store %HeapChunk* %match.1018628, %HeapChunk** %grown, align 8
+  %match.1019828 = load %HeapChunk*, %HeapChunk** %match.10198, align 8
+  store %HeapChunk* %match.1019828, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -191365,7 +191365,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.11936 = alloca %String*, align 8
+  %match.11948 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -191411,7 +191411,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.11936, align 8
+  store %String* null, %String** %match.11948, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -191436,12 +191436,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.11936, align 8
+  store %String* %ptr27, %String** %match.11948, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.1193628 = load %String*, %String** %match.11936, align 8
-  store %String* %match.1193628, %String** %grown, align 8
+  %match.1194828 = load %String*, %String** %match.11948, align 8
+  store %String* %match.1194828, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -192032,14 +192032,14 @@ end6:                                             ; preds = %end
 define %"Maybe<&Procs>" @"Raw<Procs>.one"() {
 entry:
   %slots = alloca %Procs*, align 8
-  %match.15506 = alloca %Procs*, align 8
+  %match.15518 = alloca %Procs*, align 8
   %alloc.value = alloca %"Mem<Procs>", align 8
   %empty = alloca %"Maybe<&Procs>", align 8
   %attr2 = alloca %"Maybe<&Procs>", align 8
   %got = alloca %Procs**, align 8
   %item = alloca %Procs*, align 8
   %attr14 = alloca %"Maybe<&Procs>", align 8
-  store %Procs* null, %Procs** %match.15506, align 8
+  store %Procs* null, %Procs** %match.15518, align 8
   %0 = call %"Mem<Procs>" @"Raw<Procs>.alloc"(i32 1)
   store %"Mem<Procs>" zeroinitializer, %"Mem<Procs>"* %alloc.value, align 8
   store %"Mem<Procs>" %0, %"Mem<Procs>"* %alloc.value, align 8
@@ -192071,12 +192071,12 @@ then7:                                            ; preds = %elif
   store %Procs** %attr9, %Procs*** %got, align 8
   %got10 = load %Procs**, %Procs*** %got, align 8
   %got11 = load %Procs*, %Procs** %got10, align 8
-  store %Procs* %got11, %Procs** %match.15506, align 8
+  store %Procs* %got11, %Procs** %match.15518, align 8
   br label %end
 
 end:                                              ; preds = %then7, %elif
-  %match.1550612 = load %Procs*, %Procs** %match.15506, align 8
-  store %Procs* %match.1550612, %Procs** %slots, align 8
+  %match.1551812 = load %Procs*, %Procs** %match.15518, align 8
+  store %Procs* %match.1551812, %Procs** %slots, align 8
   %slots13 = load %Procs*, %Procs** %slots, align 8
   %access = getelementptr inbounds %Procs, %Procs* %slots13, i32 0
   store %Procs* %access, %Procs** %item, align 8

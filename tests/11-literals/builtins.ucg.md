@@ -1109,7 +1109,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10198 HeapChunk[]
+    declare match.10210 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -1130,9 +1130,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10198 = t29
+        match.10210 = t29
     end
-    t30 = load match.10198
+    t30 = load match.10210
     grown = t30
     if:
         t31 = load self
@@ -1429,7 +1429,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11948 String[]
+    declare match.11960 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -1450,9 +1450,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11948 = t29
+        match.11960 = t29
     end
-    t30 = load match.11948
+    t30 = load match.11960
     grown = t30
     if:
         t31 = load self
@@ -2993,7 +2993,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10194 HeapChunk[]
+    declare match.10206 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -3014,9 +3014,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10194 = t29
+        match.10206 = t29
     end
-    t30 = load match.10194
+    t30 = load match.10206
     grown = t30
     if:
         t31 = load self
@@ -3313,7 +3313,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11944 String[]
+    declare match.11956 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -3334,9 +3334,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11944 = t29
+        match.11956 = t29
     end
-    t30 = load match.11944
+    t30 = load match.11956
     grown = t30
     if:
         t31 = load self
