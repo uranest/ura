@@ -77,14 +77,20 @@ jobs:
       - name: Install LLVM and Lua
         shell: bash
         run: |
-          choco install llvm lua -y --no-progress
+          choco install llvm lua54 -y --no-progress
           LLVM_ROOT="/c/Program Files/LLVM"
           echo "LLVM_CONFIG=$LLVM_ROOT/bin/llvm-config.exe" >> "$GITHUB_ENV"
           echo "$LLVM_ROOT/bin" >> "$GITHUB_PATH"
+          echo "/c/Program Files/Lua/5.4/bin" >> "$GITHUB_PATH"
+          echo "/c/Program Files (x86)/Lua/5.4" >> "$GITHUB_PATH"
       - name: Build
         shell: bash
         run: |
-          export PATH="/c/Program Files/LLVM/bin:$PATH"
+          export PATH="/c/Program Files/LLVM/bin:/c/Program Files/Lua/5.4/bin:/c/Program Files (x86)/Lua/5.4:$PATH"
+          command -v lua
+          lua -v
+          command -v clang
+          command -v llvm-config || command -v llvm-config.exe
           lua config/main.lua build
           bin=./bin/ura.exe
           if [ ! -f "$bin" ]; then bin=./bin/ura; fi
