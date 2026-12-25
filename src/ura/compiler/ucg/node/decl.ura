@@ -123,9 +123,7 @@ fn codegenNodeReturn(at &Node, kind Type):
     if hasLeft:
         self.codegenNode(at.left())
         leftAt &Node = at
-        match at.left():
-            case some(got): leftAt = &got
-            case none():
+        leftAt = at.left() ? &leftAt
         value = leftAt.token.ucg
     for i in Range::new(0, at.children.size):
         self.codegenNode(at.children[i])

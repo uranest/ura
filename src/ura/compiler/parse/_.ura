@@ -38,9 +38,7 @@ fn parseTree():
             if kind == Type::ASSIGN:
                 leftGot Maybe<&Node> = child.left()
                 leftAt &Node = child
-                match leftGot:
-                    case some(got): leftAt = &got
-                    case none():
+                leftAt = leftGot ? &leftAt
                 self.addChild(treeAt, leftAt)
             else:
                 self.addChild(treeAt, child)
@@ -84,9 +82,7 @@ fn parseTree():
             isModInit = hasLeft
         if isModInit:
             leftAt &Node = head
-            match head.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = head.left() ? &leftAt
             isModInit = leftAt.token.isMod()
         if not isModInit:
             break

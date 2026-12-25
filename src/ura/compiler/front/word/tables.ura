@@ -21,6 +21,7 @@ precedence Array<i32> = [
     [Type::DIV_ASSIGN] = 1, [Type::MOD_ASSIGN] = 1,
     [Type::BAND_ASSIGN] = 1, [Type::BOR_ASSIGN] = 1, [Type::BXOR_ASSIGN] = 1,
     [Type::LSHIFT_ASSIGN] = 1, [Type::RSHIFT_ASSIGN] = 1,
+    [Type::COALESCE] = 10,
     [Type::OR] = 11, [Type::AND] = 12,
     [Type::EQ] = 21, [Type::NQ] = 21,
     [Type::GT] = 22, [Type::LT] = 22, [Type::GE] = 22, [Type::LE] = 22,
@@ -62,6 +63,7 @@ specials Array<Symbol> = [
     { text: "^", type: Type::BXOR },
     { text: "<<", type: Type::LSHIFT }, { text: ">>", type: Type::RSHIFT },
     { text: "!", type: Type::NOT }, { text: "~", type: Type::BNOT },
+    { text: "?", type: Type::COALESCE },
 
     { text: "$", type: Type::FORMAT }
 ]
@@ -246,6 +248,7 @@ types Map<Type, String> = [
     [Type::BRK] = "BRK", [Type::CNT] = "CNT",
     [Type::MATCH] = "MATCH", [Type::CASE] = "CASE",
     [Type::DEFAULT] = "DEFAULT",
+    [Type::COALESCE] = "COALESCE",
 
     [Type::END] = "END",
     [Type::LAST] = "LAST"

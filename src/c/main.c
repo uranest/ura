@@ -147,6 +147,7 @@ Keyword specials[] = {
     { "^",   { .type = BXOR } },
     { "<<",  { .type = LSHIFT } },        { ">>",  { .type = RSHIFT } },
     { "!",   { .type = NOT } },           { "~",   { .type = BNOT } },
+    { "?",   { .type = COALESCE } },
 
     // other
     { "$",   { .type = FORMAT } },
@@ -174,6 +175,7 @@ int precedence[LAST + 1] = {
     [LSHIFT_ASSIGN] = 1, [RSHIFT_ASSIGN] = 1,
 
     // logical
+    [COALESCE] = 10,
     [OR] = 11,          [AND] = 12,
 
     // comparison
@@ -1764,11 +1766,7 @@ void ura_init(char *name, int flags) {
         "    @if os == \"windows\":\n"
         "        key = \"USERNAME\"\n"
         "    @end\n"
-        "    who String = \"stranger\"\n"
-        "    match env::get(key):\n"
-        "        case some(name):\n"
-        "            who = name\n"
-        "        case none():\n"
+        "    who String = env::get(key) ? \"stranger\"\n"
         "    return who\n"
         "\n"
         "fn main() i32:\n"
@@ -1781,10 +1779,8 @@ void ura_init(char *name, int flags) {
         "    for name in sins:\n"
         "        io::out($\"  {io::dim}·{io::reset} {io::yellow}{name}{io::reset}\\n\")\n"
         "\n"
-        "    match Maybe<i32>::some(sins.size):\n"
-        "        case some(n):\n"
-        "            io::out($\"\\n{io::green}{n}{io::reset} names wait beyond the Gate.\\n\")\n"
-        "        case none():\n"
+        "    n i32 = Maybe<i32>::some(sins.size) ? 0\n"
+        "    io::out($\"\\n{io::green}{n}{io::reset} names wait beyond the Gate.\\n\")\n"
         "    return 0\n";
     write_file(main_path, sample);
 
@@ -2684,7 +2680,7 @@ Node *parse_operator(Node *node) {
     if (cond0)
         type = CLEAN;
     bool is_binary = precedence[type] > 1 && precedence[type] < precedence[CAST];
-    bool is_logic = includes(type, AND, OR, NULL);
+    bool is_logic = includes(type, AND, OR, COALESCE, NULL);
     bool is_word = includes(type, IN, CLEAN, NULL);
     bool is_op = (is_binary && !is_logic) || base_op[type] || is_word;
     is_op = is_op || type == ASSIGN;
@@ -4516,7 +4512,7 @@ bool fits_child(Node *type, Node *found, bool takes_value) {
 //     f(small)      i8 into i32
 //
 //     a + b         +(&a, &b)
-bool fits_types(Node *fn, Node **args, int count, bool is_op) {
+bool fits_types(Node *fn, Node **args, int count, bool is_op, bool text) {
     int expected = fn->params_count;
     int fixed = expected;
     if ((fn->token->flags & TOKEN_PACK) && fixed > 0)
@@ -4544,7 +4540,8 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op) {
         bool call_ref = is_ref && is_call && same_type(args[j]->declared->ret_type, type);
         same_ref = same_ref || call_ref;
         //     "hi"     i8[]     String param via operator =
-        bool is_text = !is_op && is_byte_array(found) && type && type->token->name;
+        //     ages["ada"]     operator, only when no i8[] overload fits
+        bool is_text = text && is_byte_array(found) && type && type->token->name;
         is_text = is_text && strcmp2(type->token->name, "String");
         ok = cond2 || same_ref || is_child || can_widen(found, type) || is_text;
     }
@@ -4619,13 +4616,41 @@ Node *find_fn(Node *scope, Type symbol, char *name, Node **args, int count) {
             bool is_ref1 = is_in && fn->params[1]->data_type->token->type == REF;
             bool is_ref2 = is_in && fn->params[2]->data_type->token->type == REF;
             bool has_refs = !is_in || (is_ref1 && is_ref2);
-            bool cond5 = has_refs && fits_types(fn, args, count, is_op);
+            bool cond5 = has_refs && fits_types(fn, args, count, is_op, !is_op);
             if (cond5)
                 return fn;
         }
     }
-    if (is_op)
+    //     ages["ada"]     i8[] fits a String key when no exact overload exists
+    if (is_op) {
+        for (int i = top; i >= -1; i--) {
+            Node *at = ura.tree;
+            if (i >= 0)
+                at = ura.scopes[i];
+            if (scope)
+                at = scope;
+            for (int j = 0; j < at->children_count; j++) {
+                Node *fn = at->children[j];
+                Type kind = fn->token->type;
+                bool is_fn = includes(kind, FN_DEC, PROTO, NULL);
+                bool has_name = is_fn && fn->token->name && name;
+                bool same = has_name && strcmp2(fn->token->name, name);
+                bool is_body = kind == FN_DEC;
+                bool right_size = is_body && fn->params_count == size;
+                bool cond4 = same && right_size;
+                if (!cond4)
+                    continue;
+                bool is_in = symbol == IN;
+                bool is_ref1 = is_in && fn->params[1]->data_type->token->type == REF;
+                bool is_ref2 = is_in && fn->params[2]->data_type->token->type == REF;
+                bool has_refs = !is_in || (is_ref1 && is_ref2);
+                bool cond5 = has_refs && fits_types(fn, args, count, is_op, true);
+                if (cond5)
+                    return fn;
+            }
+        }
         return NULL;
+    }
     return named;
 }
 
@@ -5544,6 +5569,10 @@ void analyze_match_spec(Node *branch, Node *spec) {
         if (!assert_true(is_alone, value->token, many, split))
             continue;
         for (int j = 0; j < value->children_count; j++) {
+            if (value->children[j]->token->type == DECLARE) {
+                at++;
+                continue;
+            }
             Token *name = value->children[j]->token;
             char *fix = fmt("like: case %s(x):", value->token->name);
             bool ok = name->type == ID;
@@ -5567,6 +5596,9 @@ void analyze_match_spec(Node *branch, Node *spec) {
 
 void analyze_call(Node *node, Node *scope) {
     //     a.next.show()     show(&a.next)     next is already &T
+    //     env::get() ? x     the match re-reads a call that already resolved
+    if (node->declared && node->value_type)
+        return;
     bool is_method = (node->token->flags & TOKEN_METHOD) && node->children_count > 0;
     int start = 0;
     if (is_method) {
@@ -5808,6 +5840,178 @@ void analyze_unpack(Node *node) {
 //     math::add(1)    ->  add(1)
 //     list[i]         ->  [](&list, i)
 //     a + b           ->  +(&a, &b)
+Node *spec_decl(Node *type) {
+    if (type == NULL || type->token->type != SPEC || type->declared == NULL)
+        return NULL;
+    if (type->declared->token->type != SPEC)
+        return NULL;
+    return type->declared;
+}
+
+Node *spec_case_at(Node *spec, int want) {
+    int seen = 0;
+    for (int i = 0; spec && i < spec->children_count; i++) {
+        Node *one = spec->children[i];
+        if (one->token->type != CASE)
+            continue;
+        if (seen == want)
+            return one;
+        seen++;
+    }
+    return NULL;
+}
+
+int spec_case_count(Node *spec) {
+    int count = 0;
+    for (int i = 0; spec && i < spec->children_count; i++) {
+        if (spec->children[i]->token->type == CASE)
+            count++;
+    }
+    return count;
+}
+
+Node *coalesce_id(Token *from, char *name) {
+    Token *token = copy_token(from, ID);
+    token->name = name;
+    return new_node(token);
+}
+
+Node *coalesce_case(Token *from, Node *one, bool named) {
+    Node *branch = new_node(copy_token(from, CASE));
+    Node *pattern = new_node(copy_token(from, FN_CALL));
+    pattern->token->name = one->token->name;
+    if (named) {
+        for (int i = 0; i < one->params_count; i++)
+            append(pattern->children, coalesce_id(from, fmt("__coalesce%d", i)));
+    }
+    append(branch->params, pattern);
+    return branch;
+}
+
+Node *coalesce_keep(Token *from, char *spec_name, Node *one) {
+    Node *call = new_node(copy_token(from, FN_CALL));
+    call->token->name = one->token->name;
+    for (int i = 0; i < one->params_count; i++)
+        append(call->children, coalesce_id(from, fmt("__coalesce%d", i)));
+    Node *path = new_node(copy_token(from, DOUBLE_DOTS));
+    path->left = coalesce_id(from, spec_name);
+    path->right = call;
+    return path;
+}
+
+//     got ? fallback
+//     the first case is the miss, and a later case keeps its value
+//     got ? other
+//     the same spec on the right keeps the spec
+void analyze_coalesce(Node *node) {
+    if (node->left == NULL || node->right == NULL) {
+        if (node->left)
+            ura_analyze(node->left);
+        if (node->right)
+            ura_analyze(node->right);
+        if (node->left == NULL || !assert_value(node->left, node->token))
+            return;
+        if (node->right == NULL)
+            assert_error(node->token, "expected a value after '?'", NULL);
+        return;
+    }
+    ura_analyze(node->left);
+    ura_analyze(node->right);
+    if (!assert_value(node->left, node->token) || !assert_value(node->right, node->token))
+        return;
+    Node *left_type = node->left->value_type;
+    Node *right_type = node->right->value_type;
+    if (left_type == NULL)
+        return;
+    Node *spec = spec_decl(left_type);
+    Node *miss = spec_case_at(spec, 0);
+    if (spec == NULL || miss == NULL) {
+        char *msg = fmt("'?' needs a spec on the left, found '%T'", left_type);
+        assert_error(node->token, msg, "write it like: got ? fallback");
+        return;
+    }
+    //     got ? {}     the literal has no type until the payload is known
+    if (right_type == NULL) {
+        int cases = spec_case_count(spec);
+        Node *payload = NULL;
+        bool same = cases >= 2;
+        for (int i = 1; same && i < cases; i++) {
+            Node *one = spec_case_at(spec, i);
+            if (one == NULL || one->params_count != 1 || one->params[0]->data_type == NULL)
+                same = false;
+            else if (payload == NULL)
+                payload = one->params[0]->data_type;
+            else if (!same_type(payload, one->params[0]->data_type))
+                same = false;
+        }
+        if (same && payload) {
+            set_literal_type(node->right, payload);
+            right_type = node->right->value_type;
+        }
+    }
+    if (right_type == NULL)
+        return;
+    bool keep = right_type->token->type == SPEC && same_type(left_type, right_type);
+    Node *payload = NULL;
+    if (!keep) {
+        int cases = spec_case_count(spec);
+        if (cases < 2) {
+            assert_error(node->token, "'?' needs a later case that holds one value", "keep the same spec on the right, or add a case with one value");
+            return;
+        }
+        for (int i = 1; i < cases; i++) {
+            Node *one = spec_case_at(spec, i);
+            if (one == NULL || one->params_count != 1 || one->params[0]->data_type == NULL) {
+                assert_error(node->token, "'?' needs each later case to hold one value", "keep the same spec on the right");
+                return;
+            }
+            if (payload == NULL)
+                payload = one->params[0]->data_type;
+            else if (!same_type(payload, one->params[0]->data_type)) {
+                assert_error(node->token, "'?' needs each later case to hold the same type", "keep the same spec on the right");
+                return;
+            }
+        }
+        set_literal_type(node->right, payload);
+        node->right = widen(node->right, payload);
+        node->right = analyze_copy(node->right, payload, false);
+        right_type = node->right->value_type;
+        bool fits = right_type && same_type(payload, right_type);
+        if (!fits && right_type && right_type->token->type == REF)
+            fits = same_type(payload, right_type->data_type);
+        if (!fits) {
+            char *msg = fmt("can't apply '?' to '%T' and '%T'", left_type, right_type);
+            assert_error(node->token, msg, "the fallback must be the later case value, or the same spec");
+            return;
+        }
+    }
+
+    Node *left = node->left;
+    Node *right = node->right;
+    Token *at = node->token;
+    char *spec_name = left_type->token->name;
+    node->token = copy_token(at, MATCH);
+    node->token->flags |= TOKEN_VALUE;
+    node->left = left;
+    node->right = NULL;
+
+    Node *missed = coalesce_case(at, miss, false);
+    append(missed->children, right);
+    append(node->children, missed);
+    int cases = spec_case_count(spec);
+    for (int i = 1; i < cases; i++) {
+        Node *one = spec_case_at(spec, i);
+        Node *hit = coalesce_case(at, one, true);
+        if (keep) {
+            append(hit->children, coalesce_keep(at, spec_name, one));
+        } else {
+            append(hit->children, coalesce_id(at, "__coalesce0"));
+        }
+        append(node->children, hit);
+    }
+    ura_analyze(node);
+}
+
 void ura_analyze(Node *node) {
     // clang-format off
     switch (node->token->type) {
@@ -6114,6 +6318,10 @@ void ura_analyze(Node *node) {
         break;
     }
     case ACCESS: {
+        //     list[i] ? fallback     the match reads the index again
+        bool ready = node->right == NULL && node->value_type;
+        if (ready)
+            break;
         ura_analyze(node->left);
         ura_analyze(node->right);
         Node *type = node->left->value_type;
@@ -6275,6 +6483,10 @@ void ura_analyze(Node *node) {
         ura_analyze(node->left);
         ura_analyze(node->right);
         node->value_type = bool_type();
+        break;
+    }
+    case COALESCE: {
+        analyze_coalesce(node);
         break;
     }
     case NEG: case BNOT: {
@@ -8503,14 +8715,114 @@ Ucg *find_struct_ucg(char *name) {
     return NULL;
 }
 
+Ucg *ucg_deref_type(Ucg *type) {
+    if (type == NULL)
+        return NULL;
+    if (type->type == REF)
+        return type->to_ref;
+    if (type->type == ARRAY)
+        return type->item_type;
+    return type;
+}
+
+Ucg *ucg_loaded_type(Ucg *at) {
+    if (at == NULL)
+        return NULL;
+    if (includes(at->type, VAR, PARAM, GLOBAL, NULL))
+        return at->data_type;
+    if (at->type == DREF)
+        return ucg_pointed(at->to_dref);
+    if (at->type == FN_CALL && at->to_call)
+        return at->to_call->ret;
+    if (at->type == VAL_CREATE)
+        return at->data_type;
+    if (at->type == CAST)
+        return at->to_type;
+    if (at->type == ADDR)
+        return ucg_loaded_type(at->left);
+    if (at->type == DOT || at->type == ACCESS)
+        return ucg_pointed(at);
+    if (at->type == ARRAY_VALUE)
+        return at->item_type;
+    if (at->data_type)
+        return at->data_type;
+    if (at->left)
+        return ucg_loaded_type(at->left);
+    return NULL;
+}
+
+Ucg *ucg_pointed(Ucg *at) {
+    if (at == NULL)
+        return NULL;
+    if (includes(at->type, VAR, PARAM, GLOBAL, NULL))
+        return at->data_type;
+    if (at->type == DREF || at->type == FN_CALL)
+        return ucg_deref_type(ucg_loaded_type(at));
+    if (at->type == ADDR) {
+        Ucg *pointed = ucg_pointed(at->left);
+        if (pointed)
+            return pointed;
+        return ucg_loaded_type(at->left);
+    }
+    if (at->type == DOT) {
+        Ucg *base = ucg_pointed(at->left);
+        if (base && base->type == REF)
+            base = base->to_ref;
+        int index = 0;
+        if (at->right && at->right->value)
+            index = atoi(at->right->value);
+        //     spec Maybe     LLVM layout is { tag, room }, not the case list
+        if (base && base->type == SPEC) {
+            if (index == 0) {
+                Ucg *tag = ucg_new(INT);
+                tag->bits = 32;
+                return tag;
+            }
+            return NULL;
+        }
+        if (base && index >= 0 && index < base->attrs_count)
+            return base->attrs[index]->data_type;
+        return NULL;
+    }
+    if (at->type == ACCESS) {
+        Ucg *loaded = ucg_loaded_type(at->left);
+        if (loaded && loaded->type == ARRAY)
+            return loaded->item_type;
+        Ucg *base = ucg_pointed(at->left);
+        if (base == NULL)
+            base = loaded;
+        return ucg_deref_type(base);
+    }
+    if (at->type == CAST)
+        return ucg_deref_type(at->to_type);
+    if (at->type == ARRAY_VALUE)
+        return at->item_type;
+    if (at->type == VAL_CREATE)
+        return ucg_deref_type(at->data_type);
+    return ucg_deref_type(ucg_loaded_type(at));
+}
+
+TypeRef llvm_pointed_type(Ucg *at) {
+    Ucg *pointed = ucg_pointed(at);
+    if (pointed)
+        return llvm_type(pointed);
+    return LLVMInt32TypeInContext(ucg.ctx);
+}
+
 Value llvm_slot(Value value) {
     TypeRef type = LLVMTypeOf(value);
-    bool is_ptr = LLVMGetTypeKind(type) == LLVMPointerTypeKind;
-    if (is_ptr && LLVMGetTypeKind(LLVMGetElementType(type)) == LLVMStructTypeKind)
-        return value;
     Value slot = llvm_alloc(type, "");
     LLVMBuildStore(ucg.builder, value, slot);
     return slot;
+}
+
+Value llvm_slot_at(Ucg *at) {
+    Value value = llvm_value(at);
+    Ucg *pointed = ucg_pointed(at);
+    bool is_struct = pointed && includes(pointed->type, STRUCT, SPEC, NULL);
+    if (is_struct && LLVMGetTypeKind(LLVMTypeOf(value)) == LLVMPointerTypeKind)
+        return value;
+    return llvm_slot(value);
 }
 
 void llvm_fail(char *form, Value a, Value b) {
@@ -8549,8 +8861,8 @@ void llvm_memcpy(Value dest, Value src, Value size) {
 }
 
 Value llvm_string_text(Value str_ptr) {
-    TypeRef str = LLVMTypeOf(str_ptr);
-    TypeRef body = LLVMGetElementType(str);
+    Ucg *found = find_struct_ucg("String");
+    TypeRef body = found ? llvm_type(found) : LLVMTypeOf(str_ptr);
     Value zero = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 0, 0);
     Value path[2] = { zero, zero };
     Value data = LLVMBuildInBoundsGEP2(ucg.builder, body, str_ptr, path, 2, "");
@@ -8603,7 +8915,7 @@ void llvm_any_copy(Ucg *inst) {
     Builder lmb = ucg.builder;
     Ucg *any = find_struct_ucg("Any");
     TypeRef type = llvm_type(any);
-    Value src = llvm_slot(llvm_value(inst->left));
+    Value src = llvm_slot_at(inst->left);
     Value dest = llvm_alloc(type, "any");
     LLVMBuildStore(lmb, LLVMConstNull(type), dest);
     Value zero = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 0, 0);
@@ -8655,7 +8967,7 @@ void llvm_any(Ucg *inst) {
     Value wide = LLVMBuildZExtOrBitCast(lmb, size, LLVMInt64TypeInContext(ucg.ctx), "");
     Value at_size = LLVMBuildInBoundsGEP2(lmb, type, dest, path1, 2, "");
     LLVMBuildStore(lmb, wide, at_size);
-    Value src = llvm_slot(llvm_value(inst->left));
+    Value src = llvm_slot_at(inst->left);
     Value buff = llvm_malloc(wide);
     llvm_memcpy(buff, src, wide);
     Value at_data = LLVMBuildInBoundsGEP2(lmb, type, dest, path2, 2, "");
@@ -8668,7 +8980,7 @@ void llvm_any_cast(Ucg *inst) {
     Context ctx = ucg.ctx;
     Ucg *any = find_struct_ucg("Any");
     TypeRef type = llvm_type(any);
-    Value src = llvm_slot(llvm_value(inst->left));
+    Value src = llvm_slot_at(inst->left);
     Value zero = LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0);
     Value two = LLVMConstInt(LLVMInt32TypeInContext(ctx), 2, 0);
     Value path0[2] = { zero, zero };
@@ -9218,7 +9530,7 @@ void llvm_compile(void) {
         }
         case DREF: {
             Ucg *var = inst->to_dref;
-            TypeRef type = LLVMGetElementType(LLVMTypeOf(var->elem));
+            TypeRef type = llvm_pointed_type(var);
             inst->name = "";
             if (var->name)
                 inst->name = var->name;
@@ -9229,7 +9541,7 @@ void llvm_compile(void) {
         //     arr[i]  ->  gep arr, i      address of item i
         case DOT: {
             Value base = llvm_value(inst->left);
-            TypeRef type = LLVMGetElementType(LLVMTypeOf(base));
+            TypeRef type = llvm_pointed_type(inst->left);
             Value zero = LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0);
             Value path[2] = { zero, llvm_value(inst->right) };
             inst->elem = LLVMBuildInBoundsGEP2(lmb, type, base, path, 2, inst->name);
@@ -9238,7 +9550,13 @@ void llvm_compile(void) {
         case ACCESS: {
             Value base = llvm_value(inst->left);
             Value at = llvm_value(inst->right);
-            TypeRef item = LLVMGetElementType(LLVMTypeOf(base));
+            Ucg *loaded = ucg_loaded_type(inst->left);
+            Ucg *item_type = NULL;
+            if (loaded && loaded->type == ARRAY)
+                item_type = loaded->item_type;
+            if (item_type == NULL)
+                item_type = ucg_deref_type(ucg_pointed(inst->left));
+            TypeRef item = item_type ? llvm_type(item_type) : LLVMInt32TypeInContext(ctx);
             inst->elem = LLVMBuildInBoundsGEP2(lmb, item, base, &at, 1, inst->name);
             break;
         }

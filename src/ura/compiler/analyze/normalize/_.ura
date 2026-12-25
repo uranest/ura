@@ -36,9 +36,7 @@ fn captureFrom(fnAt &Node) Array<&Node>:
             case none():
         if same:
             savedDecl &Node = fnAt
-            match self.captures[i].declared():
-                case some(got): savedDecl = &got
-                case none():
+            savedDecl = self.captures[i].declared() ? &savedDecl
             list.push(savedDecl)
     return list
 
@@ -54,9 +52,7 @@ fn leaves(got Maybe<&Node>) bool:
     if not isCall:
         return False
     fnAt &Node = at
-    match at.declared():
-        case some(item): fnAt = &item
-        case none():
+    fnAt = at.declared() ? &fnAt
     isFn bool = self.kindOf(fnAt) == Type::FN_DEC
     if not isFn:
         return False
@@ -122,9 +118,7 @@ fn normalizeNode(at &Node):
                                 case none():  False
                 if hasClean:
                     cleanAt &Node = at
-                    match clean:
-                        case some(got): cleanAt = &got
-                        case none():
+                    cleanAt = clean ? &cleanAt
                     self.addChild(at, cleanAt)
                 i -= 1
         isName bool = kind == Type::RETURN
@@ -136,9 +130,7 @@ fn normalizeNode(at &Node):
             isName = self.kindOf(at.left()) == Type::ID
         if isName:
             leftAt &Node = at
-            match at.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = at.left() ? &leftAt
             movedHold = leftAt.declared()
     if isBody:
         isTest bool = includes(kind, Type::IF, Type::ELIF, Type::LOOP)
@@ -195,14 +187,10 @@ fn normalizeNode(at &Node):
                                     case none():  False
                     if hasOuter:
                         outerAt &Node = child
-                        match outer:
-                            case some(got): outerAt = &got
-                            case none():
+                        outerAt = outer ? &outerAt
                         child.token.name = $"{outerAt.token.name}.{child.token.name}"
                 treeAt &Node = at
-                match self.tree:
-                    case some(got): treeAt = &got
-                    case none():
+                treeAt = self.tree ? &treeAt
                 self.addChild(treeAt, child)
                 kept Array<&Node>
                 for k in Range::new(0, at.children.size):
@@ -224,24 +212,18 @@ fn normalizeNode(at &Node):
                 if self.needsClean(child.value_type):
                     heldChild Maybe<&Node> = Maybe<&Node>::some(self.newHold(child))
                     heldAt &Node = child
-                    match heldChild:
-                        case some(got): heldAt = &got
-                        case none():
+                    heldAt = heldChild ? &heldAt
                     self.setChild(at, i, heldAt)
             childHold2 Maybe<&Node> = Maybe<&Node>::some(at.children[i])
             declHold Maybe<&Node> = childHold2
             childHoldAt &Node = at
-            match childHold2:
-                case some(got): childHoldAt = &got
-                case none():
+            childHoldAt = childHold2 ? &childHoldAt
             if self.kindOf(childHoldAt) == Type::ASSIGN:
                 declHold = childHoldAt.left()
             if self.kindOf(childHoldAt) == Type::FOR:
                 declHold = Maybe<&Node>::some(childHoldAt.children[0])
             decl &Node = childHoldAt
-            match declHold:
-                case some(got): decl = &got
-                case none():
+            decl = declHold ? &decl
             if self.kindOf(decl) == Type::DECLARE:
                 at.cleans.push(decl)
             isDone = includes(self.kindOf(childHoldAt), Type::RETURN, Type::BRK, Type::CNT)
@@ -254,9 +236,7 @@ fn normalizeNode(at &Node):
                                 case none():  False
                 if hasClean:
                     cleanAt &Node = at
-                    match clean:
-                        case some(got): cleanAt = &got
-                        case none():
+                    cleanAt = clean ? &cleanAt
                     made.push(cleanAt)
                 k -= 1
             for k in Range::new(0, made.size):
@@ -291,9 +271,7 @@ fn normalizeNode(at &Node):
                             case none():  False
             if hasMoved:
                 movedLive &Node = item
-                match movedAt:
-                    case some(got): movedLive = &got
-                    case none():
+                movedLive = movedAt ? &movedLive
                 skip = item == movedLive
             if not skip:
                 skip = match clean:
@@ -301,9 +279,7 @@ fn normalizeNode(at &Node):
                        case some(_): False
             if not skip:
                 cleanAt &Node = item
-                match clean:
-                    case some(got): cleanAt = &got
-                    case none():
+                cleanAt = clean ? &cleanAt
                 self.addChild(at, cleanAt)
             j -= 1
         untilLive Maybe<&Node> = untilHold

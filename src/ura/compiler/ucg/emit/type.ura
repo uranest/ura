@@ -142,9 +142,7 @@ fn ucgPointed(got Maybe<&Ucg>) Maybe<&Ucg>:
         if baseAt.type == Type::REF:
             peeled Maybe<&Ucg> = baseAt.to_ref()
             baseAt = &baseAt
-            match peeled:
-                case some(item): baseAt = &item
-                case none():
+            baseAt = peeled ? &baseAt
         index i32 = 0
         right Maybe<&Ucg> = at.right()
         hasRight bool = match right:
@@ -152,12 +150,16 @@ fn ucgPointed(got Maybe<&Ucg>) Maybe<&Ucg>:
                         case none():  False
         if hasRight:
             rightAt &Ucg = at
-            match right:
-                case some(item): rightAt = &item
-                case none():
+            rightAt = right ? &rightAt
             if rightAt.value.size > 0:
                 digits String = rightAt.value
                 index = digits.to<i32>()
+        if baseAt.type == Type::SPEC:
+            tag &Ucg = self.ucgNew(Type::INT)
+            tag.bits = 32
+            if index == 0:
+                return Maybe<&Ucg>::some(tag)
+            return Maybe<&Ucg>::none()
         if index >= 0:
             if index < baseAt.attrs.size:
                 return baseAt.attrs[index].data_type()
@@ -170,9 +172,7 @@ fn ucgPointed(got Maybe<&Ucg>) Maybe<&Ucg>:
                          case none():  False
         if hasLoaded:
             loadedAt &Ucg = at
-            match loaded:
-                case some(item): loadedAt = &item
-                case none():
+            loadedAt = loaded ? &loadedAt
             if loadedAt.type == Type::ARRAY:
                 return loadedAt.item_type()
         base Maybe<&Ucg> = self.ucgPointed(at.left())
@@ -222,9 +222,7 @@ fn llvmValueOf(got Maybe<&Ucg>) i8[]:
                    case none():  False
     if hasType:
         typeAt &Ucg = at
-        match typeGot:
-            case some(item): typeAt = &item
-            case none():
+        typeAt = typeGot ? &typeAt
         other = typeAt.type != Type::INT
         if other:
             other = typeAt.type != Type::FLOAT

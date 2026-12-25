@@ -62,9 +62,7 @@ fn codegenNodeAssignOp(at &Node, kind Type):
                  case none():  False
     if hasVt:
         vtAt &Node = at
-        match vt:
-            case some(got): vtAt = &got
-            case none():
+        vtAt = vt ? &vtAt
         isUint = vtAt.token.isUint()
     rightAt &Node = match at.right():
                     case none():    return
@@ -89,24 +87,18 @@ fn codegenNodeIf(at &Node, kind Type):
         if not hasBranch:
             break
         branchAt &Node = at
-        match branch:
-            case some(got): branchAt = &got
-            case none():
+        branchAt = branch ? &branchAt
         typeAt Type = self.kindOf(branchAt)
         if typeAt != Type::IF:
             next &Ucg = self.ucgBloc(typeAt, head)
             thenAt &Ucg = head
-            match then:
-                case some(got): thenAt = &got
-                case none():
+            thenAt = then ? &thenAt
             thenAt.next(next)
         if typeAt != Type::ELSE:
             self.codegenNode(branchAt.cond())
             madeThen &Ucg = self.ucgBloc(Type::THEN, head)
             condAt &Node = branchAt
-            match branchAt.cond():
-                case some(got): condAt = &got
-                case none():
+            condAt = branchAt.cond() ? &condAt
             madeThen.cond(condAt.token.ucg)
             then = Maybe<&Ucg>::some(madeThen)
         hasResult bool = match result:
@@ -116,9 +108,7 @@ fn codegenNodeIf(at &Node, kind Type):
             self.codegenBody(branchAt, 0)
         else:
             resultAt &Ucg = head
-            match result:
-                case some(got): resultAt = &got
-                case none():
+            resultAt = result ? &resultAt
             self.codegenValueBranch(branchAt, resultAt)
         branch = branchAt.next()
     self.ucgBloc(Type::ENDIF, head)
@@ -137,9 +127,7 @@ fn codegenNodeClean(at &Node, kind Type):
                      case none():  False
     if hasTarget:
         targetAt &Node = at
-        match target:
-            case some(got): targetAt = &got
-            case none():
+        targetAt = target ? &targetAt
         dest Maybe<&Ucg> = targetAt.token.ucg
         hasDest bool = match dest:
                        case some(_): True
@@ -181,9 +169,7 @@ fn codegenNodeLoop(at &Node, kind Type):
     self.codegenNode(at.cond())
     then &Ucg = self.ucgBloc(Type::THEN, head)
     condAt &Node = at
-    match at.cond():
-        case some(got): condAt = &got
-        case none():
+    condAt = at.cond() ? &condAt
     then.cond(condAt.token.ucg)
     self.codegenBody(at, 0)
     self.ucgBloc(Type::ENDLOOP, head)
@@ -204,18 +190,12 @@ fn codegenNodeFor(at &Node, kind Type):
     index &Ucg = self.ucgInst(Type::ADDR, "", counter, Maybe<&Ucg>::none())
     value &Ucg = self.ucgInst(Type::ADDR, "", item.token.ucg, Maybe<&Ucg>::none())
     declAt &Node = at
-    match at.declared():
-        case some(got): declAt = &got
-        case none():
+    declAt = at.declared() ? &declAt
     call &Ucg = self.ucgInst(Type::FN_CALL, "", declAt.token.ucg, Maybe<&Ucg>::none())
     leftAt &Node = at
-    match at.left():
-        case some(got): leftAt = &got
-        case none():
+    leftAt = at.left() ? &leftAt
     leftUcg &Ucg = call
-    match leftAt.token.ucg:
-        case some(got): leftUcg = &got
-        case none():
+    leftUcg = leftAt.token.ucg ? &leftUcg
     call.args.push(leftUcg)
     call.args.push(index)
     call.args.push(value)
@@ -236,9 +216,7 @@ fn codegenNodeBrk(at &Node, kind Type):
                    case none():  False
     if hasDecl:
         declAt &Node = at
-        match at.declared():
-            case some(got): declAt = &got
-            case none():
+        declAt = at.declared() ? &declAt
         dest = declAt.token.ucg
     self.ucgBloc(kind, dest)
 
@@ -254,31 +232,23 @@ fn codegenNodeFnCall(at &Node, kind Type):
                  case none():  False
     if isVal:
         fnVarAt &Node = at
-        match fnVar:
-            case some(got): fnVarAt = &got
-            case none():
+        fnVarAt = fnVar ? &fnVarAt
         vk Type = self.kindOf(fnVarAt)
         isVal = includes(vk, Type::DECLARE, Type::PARAM)
     if isVal:
         fnVarAt &Node = at
-        match fnVar:
-            case some(got): fnVarAt = &got
-            case none():
+        fnVarAt = fnVar ? &fnVarAt
         data Maybe<&Node> = fnVarAt.data_type()
         isVal = match data:
                 case some(_): True
                 case none():  False
         if isVal:
             dataAt &Node = at
-            match data:
-                case some(got): dataAt = &got
-                case none():
+            dataAt = data ? &dataAt
             isVal = self.kindOf(dataAt) == Type::FN_TYPE
     if isVal:
         fnVarAt &Node = at
-        match fnVar:
-            case some(got): fnVarAt = &got
-            case none():
+        fnVarAt = fnVar ? &fnVarAt
         sig &Ucg = self.codegenTypeOf(fnVarAt.data_type())
         ptr &Ucg = self.ucgInst(Type::DREF, "", fnVarAt.token.ucg, Maybe<&Ucg>::none())
         made &Ucg = self.ucgInst(Type::FN_CALL, "", sig, Maybe<&Ucg>::none())
@@ -291,9 +261,7 @@ fn codegenNodeFnCall(at &Node, kind Type):
                        case none():  False
         if hasDecl:
             declAt &Node = at
-            match decl:
-                case some(got): declAt = &got
-                case none():
+            declAt = decl ? &declAt
             call = Maybe<&Ucg>::some(self.ucgInst(Type::FN_CALL, "", declAt.token.ucg, Maybe<&Ucg>::none()))
     hasCall bool = match call:
                    case some(_): True
@@ -305,9 +273,7 @@ fn codegenNodeFnCall(at &Node, kind Type):
                   case some(got): got
     for i in Range::new(0, at.children.size):
         childUcg &Ucg = callAt
-        match at.children[i].token.ucg:
-            case some(got): childUcg = &got
-            case none():
+        childUcg = at.children[i].token.ucg ? &childUcg
         callAt.args.push(childUcg)
     at.token.ucg = call
     loadRef bool = self.returnsRef(at)

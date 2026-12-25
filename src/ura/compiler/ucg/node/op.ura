@@ -19,9 +19,7 @@ fn codegenNodeOp(at &Node, kind Type):
                  case none():  False
     if hasVt:
         vtAt &Node = at
-        match vt:
-            case some(got): vtAt = &got
-            case none():
+        vtAt = vt ? &vtAt
         isUint = vtAt.token.isUint()
     at.token.ucg = Maybe<&Ucg>::some(self.ucgOp(kind, left, right, isUint))
 
@@ -57,9 +55,7 @@ fn codegenNodeCast(at &Node, kind Type):
                     case none():  False
     if fromUint:
         typeAt &Node = at
-        match leftAt.value_type:
-            case some(got): typeAt = &got
-            case none():
+        typeAt = leftAt.value_type ? &typeAt
         fromUint = typeAt.token.isUint()
     cast.flags = Flag::UCG_UINT.put(cast.flags, fromUint)
     if self.isAnyType(leftAt.value_type):
@@ -153,9 +149,7 @@ fn codegenNodeRun(at &Node, kind Type):
                    case none():  False
     if hasCall:
         callAt &Node = at
-        match call:
-            case some(got): callAt = &got
-            case none():
+        callAt = call ? &callAt
         if self.kindOf(callAt) == Type::FN_CALL:
             job = callAt.declared()
     poolTy Maybe<&Node> = expr.value_type
@@ -164,9 +158,7 @@ fn codegenNodeRun(at &Node, kind Type):
                    case none():  False
     if hasPool:
         poolAt &Node = at
-        match poolTy:
-            case some(got): poolAt = &got
-            case none():
+        poolAt = poolTy ? &poolAt
         if self.kindOf(poolAt) == Type::REF:
             poolTy = poolAt.data_type()
     sub Maybe<&Node> = Maybe<&Node>::none()
@@ -175,17 +167,13 @@ fn codegenNodeRun(at &Node, kind Type):
               case none():  False
     if hasPool:
         poolAt &Node = at
-        match poolTy:
-            case some(got): poolAt = &got
-            case none():
+        poolAt = poolTy ? &poolAt
         hasDecl bool = match poolAt.declared():
                        case some(_): True
                        case none():  False
         if hasDecl:
             declAt &Node = at
-            match poolAt.declared():
-                case some(got): declAt = &got
-                case none():
+            declAt = poolAt.declared() ? &declAt
             sub = self.findChild(declAt, Type::FN_DEC, "submit")
     canSubmit bool = match job:
                      case some(_): True
@@ -196,45 +184,31 @@ fn codegenNodeRun(at &Node, kind Type):
                     case none():  False
     if canSubmit:
         jobAt &Node = at
-        match job:
-            case some(got): jobAt = &got
-            case none():
+        jobAt = job ? &jobAt
         canSubmit = jobAt.params.size == 0
     if canSubmit:
         jobAt &Node = at
-        match job:
-            case some(got): jobAt = &got
-            case none():
+        jobAt = job ? &jobAt
         canSubmit = match jobAt.token.ucg:
                     case some(_): True
                     case none():  False
     if canSubmit:
         subAt &Node = at
-        match sub:
-            case some(got): subAt = &got
-            case none():
+        subAt = sub ? &subAt
         canSubmit = match subAt.token.ucg:
                     case some(_): True
                     case none():  False
     if canSubmit:
         subAt &Node = at
-        match sub:
-            case some(got): subAt = &got
-            case none():
+        subAt = sub ? &subAt
         jobAt &Node = at
-        match job:
-            case some(got): jobAt = &got
-            case none():
+        jobAt = job ? &jobAt
         run &Ucg = self.ucgInst(Type::FN_CALL, "", subAt.token.ucg, Maybe<&Ucg>::none())
         addrAt &Ucg = run
-        match addr:
-            case some(got): addrAt = &got
-            case none():
+        addrAt = addr ? &addrAt
         run.args.push(addrAt)
         jobUcg &Ucg = run
-        match jobAt.token.ucg:
-            case some(got): jobUcg = &got
-            case none():
+        jobUcg = jobAt.token.ucg ? &jobUcg
         run.args.push(jobUcg)
     else:
         for i in Range::new(0, at.children.size):

@@ -42,6 +42,11 @@
 - 115 — ref: a non-nullable value cannot be compared to null
 - 116 — format: storing $"..." in i8[] is rejected
 - 117 — from: 'from' as a parameter name is an error, not a crash
+- 118 — spec: ? needs a spec on the left
+- 119 — spec: ? rejects a fallback of another type
+- 120 — spec: ? rejects a later case with no value
+- 121 — spec: operator ? is rejected
+- 122 — spec: ? with nothing on the right is an error
 
 ---
 
@@ -722,5 +727,74 @@ fn slide(from i32) i32:
 
 fn main() i32:
     return 0
+```
+
+---
+
+## 118 — spec: ? needs a spec on the left
+
+```ura
+// error: '?' needs a spec on the left, found 'i32'
+use "@/core"
+
+fn main() i32:
+    n i32 = 1 ? 2
+    return n
+```
+
+---
+
+## 119 — spec: ? rejects a fallback of another type
+
+```ura
+// error: can't apply '?' to 'Maybe<i32>' and 'i8[]'
+use "@/core"
+
+fn main() i32:
+    n i32 = Maybe<i32>::none() ? "no"
+    return n
+```
+
+---
+
+## 120 — spec: ? rejects a later case with no value
+
+```ura
+// error: '?' needs each later case to hold one value
+spec Flag:
+    on()
+    off()
+
+fn main() i32:
+    n i32 = Flag::on() ? 1
+    return n
+```
+
+---
+
+## 121 — spec: operator ? is rejected
+
+```ura
+// error: expected an operator after 'operator'
+use "@/core"
+
+operator ? (left Maybe<i32>, right i32) i32:
+    return right
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 122 — spec: ? with nothing on the right is an error
+
+```ura
+// error: expected a value after '?'
+use "@/core"
+
+fn main() i32:
+    n i32 = Maybe<i32>::none() ?
+    return n
 ```
 

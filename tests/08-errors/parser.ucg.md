@@ -39892,3 +39892,28 @@ end
 ```ucg
 ```
 
+## 118 — spec: ? needs a spec on the left
+
+```ucg
+```
+
+## 119 — spec: ? rejects a fallback of another type
+
+```ucg
+```
+
+## 120 — spec: ? rejects a later case with no value
+
+```ucg
+```
+
+## 121 — spec: operator ? is rejected
+
+```ucg
+```
+
+## 122 — spec: ? with nothing on the right is an error
+
+```ucg
+```
+

@@ -47,9 +47,7 @@ fn ftypeText(typeGot Maybe<&Node>) String:
                        case none():  False
         if hasData:
             dataAt &Node = typeAt
-            match typeAt.data_type():
-                case some(got): dataAt = &got
-                case none():
+            dataAt = typeAt.data_type() ? &dataAt
             if dataAt.token.type != Type::VOID:
                 out.push(' ')
                 ret String = ftypeText(typeAt.data_type())
@@ -64,9 +62,7 @@ fn ftypeText(typeGot Maybe<&Node>) String:
         unnamed = token.name.startsWith("unnamed")
     if unnamed:
         decl &Node = typeAt
-        match typeAt.declared():
-            case some(got): decl = &got
-            case none():
+        decl = typeAt.declared() ? &decl
         out String = "{"
         for i in Range::new(0, decl.children.size):
             field &Node = decl.children[i]

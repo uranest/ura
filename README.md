@@ -389,11 +389,8 @@ fn main() i32:
     ports.put("http", 80)
     ports.put("https", 443)
 
-    match ports.get("https"):
-        case some(n):
-            io::out($"https {n}\n")
-        case none():
-            io::out("unknown\n")
+    https i32 = ports.get("https") ? 0
+    io::out($"https {https}\n")
 
     io::out($"entries: {ports.size()}\n")
     return 0

@@ -6,9 +6,7 @@ fn hasRefType(id &Node) bool:
     if not hasDecl:
         return False
     declAt &Node = id
-    match decl:
-        case some(got): declAt = &got
-        case none():
+    declAt = decl ? &declAt
     typeAt Maybe<&Node> = declAt.value_type
     hasType bool = match typeAt:
                    case some(_): True
@@ -35,9 +33,7 @@ fn returnsRef(got Maybe<&Node>) bool:
     if not hasFn:
         return False
     fnLive &Node = call
-    match fnAt:
-        case some(item): fnLive = &item
-        case none():
+    fnLive = fnAt ? &fnLive
     ret Maybe<&Node> = fnLive.ret_type()
     hasRet bool = match ret:
                   case some(_): True
@@ -78,28 +74,20 @@ fn keepRefValue(valueGot Maybe<&Node>, wantGot Maybe<&Node>):
         sameRef = self.hasRefType(value)
     if sameRef:
         declAt &Node = value
-        match value.declared():
-            case some(got): declAt = &got
-            case none():
+        declAt = value.declared() ? &declAt
         sameRef = self.sameType(declAt.value_type, wantGot)
     if sameRef:
         declAt &Node = value
-        match value.declared():
-            case some(got): declAt = &got
-            case none():
+        declAt = value.declared() ? &declAt
         value.value_type = declAt.value_type
     callRef bool = self.returnsRef(value)
     if callRef:
         declAt &Node = value
-        match value.declared():
-            case some(got): declAt = &got
-            case none():
+        declAt = value.declared() ? &declAt
         callRef = self.sameType(declAt.ret_type(), wantGot)
     if callRef:
         declAt &Node = value
-        match value.declared():
-            case some(got): declAt = &got
-            case none():
+        declAt = value.declared() ? &declAt
         value.value_type = declAt.ret_type()
 
 fn findOwner(call &Node) Maybe<&Node>:
@@ -132,9 +120,7 @@ fn findOwner(call &Node) Maybe<&Node>:
     if not hasRecv:
         return Maybe<&Node>::none()
     recvAt &Node = call
-    match recv:
-        case some(got): recvAt = &got
-        case none():
+    recvAt = recv ? &recvAt
     if self.kindOf(recvAt) == Type::REF:
         recv = recvAt.data_type()
     hasRecv = match recv:
@@ -149,9 +135,7 @@ fn findOwner(call &Node) Maybe<&Node>:
     if not hasRecv:
         return Maybe<&Node>::none()
     recvAt = &call
-    match shown:
-        case some(got): recvAt = &got
-        case none():
+    recvAt = shown ? &recvAt
     isNamed bool = includes(self.kindOf(recvAt), Type::STRUCT, Type::ENUM)
     if isNamed:
         return recvAt.declared()
@@ -181,9 +165,7 @@ fn findModule(pathGot Maybe<&Node>) Maybe<&Node>:
         if not hasOuter:
             return Maybe<&Node>::none()
         outerAt &Node = path
-        match outer:
-            case some(got): outerAt = &got
-            case none():
+        outerAt = outer ? &outerAt
         rightAt Maybe<&Node> = path.right()
         hasRight bool = match rightAt:
                         case some(_): True
@@ -191,9 +173,7 @@ fn findModule(pathGot Maybe<&Node>) Maybe<&Node>:
         if not hasRight:
             return Maybe<&Node>::none()
         rightLive &Node = path
-        match rightAt:
-            case some(got): rightLive = &got
-            case none():
+        rightLive = rightAt ? &rightLive
         module = self.findChild(outerAt, Type::MODULE, rightLive.token.name)
     hasModule bool = match module:
                      case some(_): True
