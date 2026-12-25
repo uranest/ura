@@ -4,11 +4,7 @@ fn hasGot(got Maybe<&Node>) bool:
            case none():  False
 
 fn gotOr(got Maybe<&Node>, orElse &Node) &Node:
-    at &Node = orElse
-    match got:
-        case some(item): at = &item
-        case none():
-    return at
+    return got ? &orElse
 
 //     print(n i8)     n goes through cast_vararg
 fn convertArgs(node &Node):
@@ -41,9 +37,7 @@ fn convertArgs(node &Node):
         typeAt Maybe<&Node> = fnAt.params[i].data_type()
         copied Maybe<&Node> = self.analyzeCopy(arg, typeAt, False)
         arg = node.children[i]
-        match copied:
-            case some(got): arg = &got
-            case none():
+        arg = copied ? &arg
 
         wantRef bool = self.kindOf(typeAt) == Type::REF
         isName bool = self.kindOf(arg) == Type::ID and self.hasGot(arg.declared())
@@ -60,9 +54,7 @@ fn convertArgs(node &Node):
             if callRef: arg.value_type = declAt.ret_type()
 
         self.setLiteralType(arg, typeAt)
-        match self.widen(arg, typeAt):
-            case some(got): arg = &got
-            case none():
+        arg = self.widen(arg, typeAt) ? &arg
         if self.fitsChild(typeAt, arg.value_type, False):
             arg = self.newCast(arg, typeAt)
         self.setChild(node, i, arg)
@@ -162,9 +154,7 @@ fn prepareRecv(node &Node):
 
     //     a.next.show()     ->  show(&a.next)     next is already &T
     leftAt &Node = recv
-    match recv.left():
-        case some(got): leftAt = &got
-        case none():
+    leftAt = recv.left() ? &leftAt
     condRef bool = isAddr and self.kindOf(leftAt.value_type) == Type::REF
     if condRef: self.setChild(node, 0, leftAt)
 
@@ -261,6 +251,16 @@ fn keepPushItem(node &Node):
 
 fn analyzeCall(node &Node, scope Maybe<&Node>):
     //     a.next.show()     show(&a.next)     next is already &T
+    //     env::get() ? x     the match re-reads a call that already resolved
+    already bool = False
+    match node.declared():
+        case some(_):
+            match node.value_type:
+                case some(_): already = True
+                case none():
+        case none():
+    if already:
+        return
     isMethod bool = node.token.isMethod() and node.children.size > 0
     start i32 = 0
     if isMethod:

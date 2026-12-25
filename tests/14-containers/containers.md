@@ -45,11 +45,9 @@ fn main() i32:
     m.put(2, 20)
     m.put(3, 30)
     v i32 = 0
-    match m.get(2):
-        case some(x):
-            v = x
-        case none():
-            return 1
+    if not m.contains(2):
+        return 1
+    v = m.get(2) ? 0
     io::out($"{m.size()} {m.contains(1)} {m.contains(9)} {v}\n")
     return 0
 ```
@@ -68,11 +66,9 @@ fn main() i32:
     m.put(5, 1)
     m.put(5, 99)
     v i32 = 0
-    match m.get(5):
-        case some(x):
-            v = x
-        case none():
-            return 1
+    if not m.contains(5):
+        return 1
+    v = m.get(5) ? 0
     io::out($"{m.size()} {v}\n")
     return 0
 ```
@@ -93,11 +89,9 @@ fn main() i32:
     again bool = m.remove(4)
     m.put(4, 7)
     v i32 = 0
-    match m.get(4):
-        case some(x):
-            v = x
-        case none():
-            return 1
+    if not m.contains(4):
+        return 1
+    v = m.get(4) ? 0
     io::out($"{gone} {again} {m.contains(4)} {v}\n")
     return 0
 ```
@@ -114,10 +108,7 @@ use "@/core"
 fn main() i32:
     m Map<i32, i32> = Map::new()
     hit bool = False
-    match m.get(1):
-        case some(_):
-            hit = True
-        case none():
+    hit = m.contains(1)
     gone bool = m.remove(1)
     m.put(2, 2)
     m.clear()
@@ -144,12 +135,11 @@ fn main() i32:
         return 1
     i = 0
     while i < 100:
-        match m.get(i):
-            case some(v):
-                if v != i * 3:
-                    return 2
-            case none():
-                return 3
+        if not m.contains(i):
+            return 3
+        v i32 = m.get(i) ? 0
+        if v != i * 3:
+            return 2
         i += 1
     i = 0
     while i < 100:
@@ -179,12 +169,11 @@ fn main() i32:
         return 1
     i = 0
     while i < 80:
-        match m.get(i):
-            case some(v):
-                if v != i + 1:
-                    return 2
-            case none():
-                return 3
+        if not m.contains(i):
+            return 3
+        v i32 = m.get(i) ? 0
+        if v != i + 1:
+            return 2
         i += 1
     i = 79
     while i >= 0:
@@ -247,11 +236,9 @@ fn main() i32:
     m.put(20, 20)
     m.put(30, 30)
     v i32 = 0
-    match m.get(30):
-        case some(x):
-            v = x
-        case none():
-            return 1
+    if not m.contains(30):
+        return 1
+    v = m.get(30) ? 0
     io::out($"{empty_sz} {m.size()} {v}\n")
     return 0
 ```
@@ -272,11 +259,9 @@ fn main() i32:
     m.put(String::new("linus"), 3)
     m.remove(String::new("ada"))
     v i32 = 0
-    match m.get(String::new("grace")):
-        case some(x):
-            v = x
-        case none():
-            return 1
+    if not m.contains(String::new("grace")):
+        return 1
+    v = m.get(String::new("grace")) ? 0
     has_ada bool = m.contains(String::new("ada"))
     io::out($"{m.size()} {v} {has_ada}\n")
     if v != 2:
@@ -306,11 +291,10 @@ fn main() i32:
             m.put(k, k * 7)
         else:
             if op == 1:
-                match m.get(k):
-                    case some(v):
-                        if v != k * 7:
-                            return 1
-                    case none():
+                if m.contains(k):
+                    v i32 = m.get(k) ? 0
+                    if v != k * 7:
+                        return 1
             else:
                 m.remove(k)
         n += 1
@@ -318,12 +302,9 @@ fn main() i32:
     i i32 = 0
     while i < 200:
         if m.contains(i):
-            match m.get(i):
-                case some(v):
-                    if v != i * 7:
-                        return 2
-                case none():
-                    return 3
+            v i32 = m.get(i) ? 0
+            if v != i * 7:
+                return 2
         i += 1
 
     m.clear()
@@ -359,11 +340,9 @@ fn main() i32:
     sum i32 = 0
     i = 0
     while i < 200:
-        match m.get(i):
-            case some(v):
-                sum += v
-            case none():
-                return 1
+        if not m.contains(i):
+            return 1
+        sum += m.get(i) ? 0
         i += 1
 
     io::out($"{m.size()} {sum}\n")
@@ -499,12 +478,11 @@ fn main() i32:
         return 1
     i = 0
     while i < n:
-        match m.get(i):
-            case some(v):
-                if v != i * 2:
-                    return 2
-            case none():
-                return 3
+        if not m.contains(i):
+            return 3
+        v i32 = m.get(i) ? 0
+        if v != i * 2:
+            return 2
         i += 1
     io::out("ok\n")
     return 0
@@ -594,12 +572,11 @@ fn main() i32:
                 if m.contains(k):
                     return 1
             else:
-                match m.get(k):
-                    case some(v):
-                        if v != round * 100 + k:
-                            return 2
-                    case none():
-                        return 3
+                if not m.contains(k):
+                    return 3
+                v i32 = m.get(k) ? 0
+                if v != round * 100 + k:
+                    return 2
             k += 1
         round += 1
     m.clear()
@@ -676,12 +653,11 @@ fn main() i32:
     m.put(String::new("three"), String::new("gamma"))
     m.put(String::new("two"), String::new("BETA"))
 
-    match m.get(String::new("two")):
-        case some(v):
-            if v != String::new("BETA"):
-                return 1
-        case none():
-            return 2
+    if not m.contains(String::new("two")):
+        return 2
+    v String = m.get(String::new("two")) ? ""
+    if v != String::new("BETA"):
+        return 1
 
     if not m.remove(String::new("one")):
         return 3
@@ -725,13 +701,12 @@ fn main() i32:
                 m.remove(k)
                 truth[k] = -1
             else:
-                match m.get(k):
-                    case some(v):
-                        if truth[k] < 0 or v != truth[k]:
-                            return 1
-                    case none():
-                        if truth[k] >= 0:
-                            return 2
+                if m.contains(k):
+                    v i32 = m.get(k) ? 0
+                    if truth[k] < 0 or v != truth[k]:
+                        return 1
+                elif truth[k] >= 0:
+                    return 2
         n += 1
 
     live i32 = 0
@@ -739,12 +714,11 @@ fn main() i32:
     while i < 300:
         if truth[i] >= 0:
             live += 1
-            match m.get(i):
-                case some(v):
-                    if v != truth[i]:
-                        return 3
-                case none():
-                    return 4
+            if not m.contains(i):
+                return 4
+            v i32 = m.get(i) ? 0
+            if v != truth[i]:
+                return 3
         else:
             if m.contains(i):
                 return 5
@@ -904,22 +878,16 @@ fn main() i32:
         ["http"] = 80,
         ["https"] = 443
     ]
-    match ports.get("https"):
-        case some(n):
-            io::out($"https {n}\n")
-        case none():
-            io::out("missing\n")
+    https i32 = ports.get("https") ? 0
+    io::out($"https {https}\n")
     io::out($"entries: {ports.size()}\n")
 
     ages Map<i32, String> = [
         [36] = "ada",
         [45] = "grace"
     ]
-    match ages.get(45):
-        case some(name):
-            io::out($"{name.chars()} {ages.size()}\n")
-        case none():
-            io::out("missing\n")
+    name String = ages.get(45) ? "missing"
+    io::out($"{name.chars()} {ages.size()}\n")
     return 0
 ```
 
@@ -944,18 +912,14 @@ fn main() i32:
     src.put("hopper", 3)
 
     n i32 = 0
-    match dst.get("ada"):
-        case some(v):
-            n = v
-        case none():
-            return 1
+    if not dst.contains("ada"):
+        return 1
+    n = dst.get("ada") ? 0
     io::out($"{dst.size()} {n}\n")
 
-    match src.get("ada"):
-        case some(v):
-            n = v
-        case none():
-            return 2
+    if not src.contains("ada"):
+        return 2
+    n = src.get("ada") ? 0
     io::out($"{src.size()} {n}\n")
 
     dst = src

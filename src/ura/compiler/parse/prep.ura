@@ -97,9 +97,7 @@ fn addReceiver(got Maybe<&Node>) Maybe<&Node>:
         isCall = self.kindOf(node.right()) == Type::FN_CALL
     if isCall:
         call &Node = node
-        match node.right():
-            case some(gotRight): call = &gotRight
-            case none():
+        call = node.right() ? &call
         call.token.setFlag(Flag::TOKEN_METHOD, True)
         recvTok Token = self.tokenOf(node)
         recvTok.type = Type::ADDR
@@ -123,25 +121,19 @@ fn addReceiver(got Maybe<&Node>) Maybe<&Node>:
     for i in Range::new(0, node.children.size):
         childAt Maybe<&Node> = self.addReceiver(Maybe<&Node>::some(node.children[i]))
         childLive &Node = node.children[i]
-        match childAt:
-            case some(gotChild): childLive = &gotChild
-            case none():
+        childLive = childAt ? &childLive
         self.setChild(node, i, childLive)
     for i in Range::new(0, node.params.size):
         paramAt Maybe<&Node> = self.addReceiver(Maybe<&Node>::some(node.params[i]))
         paramLive &Node = node.params[i]
-        match paramAt:
-            case some(gotParam): paramLive = &gotParam
-            case none():
+        paramLive = paramAt ? &paramLive
         self.setParam(node, i, paramLive)
     return Maybe<&Node>::some(node)
 
 fn addReceiver(at &Node) &Node:
     got Maybe<&Node> = self.addReceiver(Maybe<&Node>::some(at))
     live &Node = at
-    match got:
-        case some(item): live = &item
-        case none():
+    live = got ? &live
     return live
 
 fn moveStaticInits(owner &Node, init &Node):
@@ -154,16 +146,12 @@ fn moveStaticInits(owner &Node, init &Node):
             isStatic = self.kindOf(owner.children[i].left()) == Type::DECLARE
         if isStatic:
             leftAt &Node = owner.children[i]
-            match owner.children[i].left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = owner.children[i].left() ? &leftAt
             isStatic = leftAt.token.isPub()
         if isStatic:
             self.addChild(init, owner.children[i])
             leftAt &Node = owner.children[i]
-            match owner.children[i].left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = owner.children[i].left() ? &leftAt
             kept.push(leftAt)
         else:
             isPub bool = self.kindOf(owner.children[i]) == Type::DECLARE
@@ -186,9 +174,7 @@ fn moveInits(module &Node, init &Node):
         if self.kindOf(module.children[i]) == Type::ASSIGN:
             self.addChild(init, module.children[i])
             decl &Node = module.children[i]
-            match module.children[i].left():
-                case some(got): decl = &got
-                case none():
+            decl = module.children[i].left() ? &decl
             decl.token.setFlag(Flag::TOKEN_MOD, True)
             kept.push(decl)
             continue

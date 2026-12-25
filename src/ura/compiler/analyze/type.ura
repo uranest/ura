@@ -25,9 +25,7 @@ fn cloneType(got Maybe<&Node>) Maybe<&Node>:
     for i in Range::new(0, at.children.size):
         child Maybe<&Node> = self.cloneType(Maybe<&Node>::some(at.children[i]))
         childAt &Node = at.children[i]
-        match child:
-            case some(item): childAt = &item
-            case none():
+        childAt = child ? &childAt
         self.addChild(copy, childAt)
     return Maybe<&Node>::some(copy)
 
@@ -77,13 +75,9 @@ fn isParent(typeGot Maybe<&Node>, foundGot Maybe<&Node>) bool:
         if more:
             typeDecl Maybe<&Node> = typeAt.declared()
             ownerLive = &found
-            match owner:
-                case some(got): ownerLive = &got
-                case none():
+            ownerLive = owner ? &ownerLive
             typeLive &Node = typeAt
-            match typeDecl:
-                case some(got): typeLive = &got
-                case none():
+            typeLive = typeDecl ? &typeLive
             more = ownerLive != typeLive
         if not more:
             break
@@ -245,9 +239,7 @@ fn newCast(value &Node, typeAt &Node) &Node:
 
 fn newCast(value &Node, typeGot Maybe<&Node>) &Node:
     typeAt &Node = value
-    match typeGot:
-        case some(got): typeAt = &got
-        case none():
+    typeAt = typeGot ? &typeAt
     hasType bool = match typeGot:
                    case some(_): True
                    case none():  False
@@ -277,9 +269,7 @@ fn widen(valueGot Maybe<&Node>, typeGot Maybe<&Node>) Maybe<&Node>:
     if not self.canWiden(value.value_type, typeGot):
         return valueGot
     typeAt &Node = value
-    match typeGot:
-        case some(got): typeAt = &got
-        case none():
+    typeAt = typeGot ? &typeAt
     return Maybe<&Node>::some(self.newCast(value, typeAt))
 
 fn widen(value &Node, typeGot Maybe<&Node>) Maybe<&Node>:
@@ -333,18 +323,14 @@ fn analyzeType(typeAt &Node):
                     case none():  False
     if hasAlias:
         aliasAt &Node = typeAt
-        match alias:
-            case some(got): aliasAt = &got
-            case none():
+        aliasAt = alias ? &aliasAt
         hasAliasType bool = match aliasAt.data_type():
                             case some(_): True
                             case none():  False
         if hasAliasType:
             self.analyzeType(aliasAt.data_type())
             target &Node = typeAt
-            match aliasAt.data_type():
-                case some(got): target = &got
-                case none():
+            target = aliasAt.data_type() ? &target
             typeAt = target
             return
     typeAt.declared(self.findNamed(Type::STRUCT, typeAt.token.name))
@@ -362,9 +348,7 @@ fn analyzeType(typeAt &Node):
                      case some(_): True
                      case none():  False
     treeAt &Node = typeAt
-    match self.tree:
-        case some(got): treeAt = &got
-        case none():
+    treeAt = self.tree ? &treeAt
     hasTree bool = match self.tree:
                    case some(_): True
                    case none():  False
@@ -391,9 +375,7 @@ fn analyzeType(typeAt &Node):
                     case none():  False
     if hasNamed:
         namedAt &Node = typeAt
-        match named:
-            case some(got): namedAt = &got
-            case none():
+        namedAt = named ? &namedAt
         typeAt.token.type = self.kindOf(namedAt)
         if self.kindOf(typeAt) == Type::ENUM:
             typeAt.token.bits(32)
@@ -411,9 +393,7 @@ fn analyzeType(typeAt &Node):
             if not more:
                 break
             moduleAt &Node = typeAt
-            match module:
-                case some(got): moduleAt = &got
-                case none():
+            moduleAt = module ? &moduleAt
             module = self.findChild(moduleAt, Type::MODULE, typeAt.children[i].token.name)
             i += 1
         typeAt.declared(Maybe<&Node>::none())
@@ -423,9 +403,7 @@ fn analyzeType(typeAt &Node):
                          case none():  False
         if hasModule:
             moduleAt &Node = typeAt
-            match module:
-                case some(got): moduleAt = &got
-                case none():
+            moduleAt = module ? &moduleAt
             named = self.findChild(moduleAt, Type::STRUCT, typeAt.token.name)
         if hasModule:
             namedNone bool = match named:
@@ -433,9 +411,7 @@ fn analyzeType(typeAt &Node):
                              case some(_): False
             if namedNone:
                 moduleAt &Node = typeAt
-                match module:
-                    case some(got): moduleAt = &got
-                    case none():
+                moduleAt = module ? &moduleAt
                 named = self.findChild(moduleAt, Type::ENUM, typeAt.token.name)
         if hasModule:
             namedNone bool = match named:
@@ -443,9 +419,7 @@ fn analyzeType(typeAt &Node):
                              case some(_): False
             if namedNone:
                 moduleAt &Node = typeAt
-                match module:
-                    case some(got): moduleAt = &got
-                    case none():
+                moduleAt = module ? &moduleAt
                 named = self.findChild(moduleAt, Type::SPEC, typeAt.token.name)
         if hasModule:
             namedNone bool = match named:
@@ -453,18 +427,14 @@ fn analyzeType(typeAt &Node):
                              case some(_): False
             if namedNone:
                 moduleAt &Node = typeAt
-                match module:
-                    case some(got): moduleAt = &got
-                    case none():
+                moduleAt = module ? &moduleAt
                 named = self.findChild(moduleAt, Type::TYPE_ALIAS, typeAt.token.name)
         hasAlias bool = match named:
                         case some(_): True
                         case none():  False
         if hasAlias:
             namedAt &Node = typeAt
-            match named:
-                case some(got): namedAt = &got
-                case none():
+            namedAt = named ? &namedAt
             hasAlias = self.kindOf(namedAt) == Type::TYPE_ALIAS
             if hasAlias:
                 hasAlias = match namedAt.data_type():
@@ -472,14 +442,10 @@ fn analyzeType(typeAt &Node):
                            case none():  False
         if hasAlias:
             namedAt &Node = typeAt
-            match named:
-                case some(got): namedAt = &got
-                case none():
+            namedAt = named ? &namedAt
             self.analyzeType(namedAt.data_type())
             aliasType &Node = namedAt
-            match namedAt.data_type():
-                case some(got): aliasType = &got
-                case none():
+            aliasType = namedAt.data_type() ? &aliasType
             typeAt = aliasType
             return
         hasNamed = match named:
@@ -487,9 +453,7 @@ fn analyzeType(typeAt &Node):
                    case none():  False
         if hasNamed:
             namedAt &Node = typeAt
-            match named:
-                case some(got): namedAt = &got
-                case none():
+            namedAt = named ? &namedAt
             typeAt.token.type = self.kindOf(namedAt)
             if self.kindOf(typeAt) == Type::ENUM:
                 typeAt.token.bits(32)

@@ -181,15 +181,11 @@ fn llvmFindAssign(right Maybe<&Ucg>) Maybe<&Ucg>:
                      case none():  False
         if isRef:
             wantAt &Ucg = self.insts[i]
-            match want:
-                case some(got): wantAt = &got
-                case none():
+            wantAt = want ? &wantAt
             isRef = wantAt.type == Type::REF
         if isRef:
             wantAt &Ucg = self.insts[i]
-            match want:
-                case some(got): wantAt = &got
-                case none():
+            wantAt = want ? &wantAt
             if self.sameUcg(wantAt.to_ref(), right):
                 return Maybe<&Ucg>::some(self.insts[i])
     return Maybe<&Ucg>::none()

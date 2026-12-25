@@ -28,9 +28,7 @@ fn ucgEnd(fnGot Maybe<&Ucg>):
                       case none():  False
         if hasRet:
             retAt &Ucg = fnAt
-            match ret:
-                case some(got): retAt = &got
-                case none():
+            retAt = ret ? &retAt
             if retAt.type != Type::VOID:
                 made &Ucg = self.ucgNew(Type::VAL_CREATE)
                 made.value = "0"
@@ -59,9 +57,7 @@ fn codegenDest(leftGot Maybe<&Node>) Maybe<&Ucg>:
     if kind == Type::DOT:
         base Maybe<&Ucg> = self.codegenDest(left.left())
         leftNode &Node = left
-        match left.left():
-            case some(got): leftNode = &got
-            case none():
+        leftNode = left.left() ? &leftNode
         baseType Maybe<&Node> = leftNode.value_type
         isRef bool = match baseType:
                      case some(_): True
@@ -85,13 +81,9 @@ fn codegenDest(leftGot Maybe<&Node>) Maybe<&Ucg>:
         self.codegenNode(left.left())
         self.codegenNode(left.right())
         leftNode &Node = left
-        match left.left():
-            case some(got): leftNode = &got
-            case none():
+        leftNode = left.left() ? &leftNode
         rightNode &Node = left
-        match left.right():
-            case some(got): rightNode = &got
-            case none():
+        rightNode = left.right() ? &rightNode
         array Maybe<&Ucg> = leftNode.token.ucg
         right Maybe<&Ucg> = rightNode.token.ucg
         return Maybe<&Ucg>::some(self.ucgInst(Type::ACCESS, "access", array, right))
@@ -179,9 +171,7 @@ fn codegenUnic(code Maybe<&Ucg>) &Ucg:
         if count > 1:
             next &Ucg = self.ucgBloc(Type::ELIF, head)
             thenAt &Ucg = head
-            match then:
-                case some(got): thenAt = &got
-                case none():
+            thenAt = then ? &thenAt
             thenAt.next(next)
         limit &Ucg = self.codegenValue(i32t, $"{below[count - 1]}")
         cond &Ucg = self.ucgOp(Type::LT, n, limit, False)

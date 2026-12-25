@@ -57,21 +57,15 @@ fn analyzeNodeReturn(at &Node, kind Type):
                  case none():  False
     if hasFn:
         fnLive &Node = at
-        match fnAt:
-            case some(got): fnLive = &got
-            case none():
+        fnLive = fnAt ? &fnLive
         self.injectInstance(at.left(), fnLive.ret_type())
     self.analyzeNode(at.left())
     if not hasFn:
         return
     fnLive &Node = at
-    match fnAt:
-        case some(got): fnLive = &got
-        case none():
+    fnLive = fnAt ? &fnLive
     leftFmt &Node = at
-    match at.left():
-        case some(got): leftFmt = &got
-        case none():
+    leftFmt = at.left() ? &leftFmt
     isFmt bool = self.kindOf(leftFmt) == Type::FORMAT
     if isFmt and self.isByteArray(fnLive.ret_type()):
         self.fail(self.tokenOf(leftFmt), "returning $\"...\" as i8[] frees the text", "return a String instead")

@@ -65,18 +65,14 @@ fn ucgInst(kind Type, name String, lhs Maybe<&Ucg>, rhs Maybe<&Ucg>) &Ucg:
                       case none():  False
         if hasLhs:
             lhsAt &Ucg = at
-            match lhs:
-                case some(got): lhsAt = &got
-                case none():
+            lhsAt = lhs ? &lhsAt
             ret Maybe<&Ucg> = lhsAt.ret()
             hasRet bool = match ret:
                           case some(_): True
                           case none():  False
             if hasRet:
                 retAt &Ucg = at
-                match ret:
-                    case some(got): retAt = &got
-                    case none():
+                retAt = ret ? &retAt
                 isCall = retAt.type != Type::VOID
             else:
                 isCall = False

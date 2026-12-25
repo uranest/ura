@@ -1,0 +1,239 @@
+fn specDecl(typeGot Maybe<&Node>) Maybe<&Node>:
+    typeAt &Node = match typeGot:
+                   case none():    return Maybe<&Node>::none()
+                   case some(got): got
+    if self.kindOf(typeAt) != Type::SPEC:
+        return Maybe<&Node>::none()
+    specGot Maybe<&Node> = typeAt.declared()
+    specAt &Node = match specGot:
+                   case none():    return Maybe<&Node>::none()
+                   case some(got): got
+    if self.kindOf(specAt) != Type::SPEC:
+        return Maybe<&Node>::none()
+    return specGot
+
+fn specCaseCount(specAt &Node) i32:
+    count i32 = 0
+    for i in Range::new(0, specAt.children.size):
+        if self.kindOf(specAt.children[i]) == Type::CASE:
+            count += 1
+    return count
+
+fn specCaseAt(specAt &Node, want i32) Maybe<&Node>:
+    seen i32 = 0
+    for i in Range::new(0, specAt.children.size):
+        one &Node = specAt.children[i]
+        if self.kindOf(one) != Type::CASE:
+            continue
+        if seen == want:
+            return Maybe<&Node>::some(one)
+        seen += 1
+    return Maybe<&Node>::none()
+
+fn coalesceId(at &Node, name String) &Node:
+    id &Node = self.addNode(self.tokenOf(at))
+    id.token.type = Type::ID
+    id.token.name = name
+    return id
+
+fn coalesceCase(at &Node, one &Node, named bool) &Node:
+    branch &Node = self.addNode(self.tokenOf(at))
+    branch.token.type = Type::CASE
+    pattern &Node = self.addNode(self.tokenOf(at))
+    pattern.token.type = Type::FN_CALL
+    pattern.token.name = one.token.name
+    if named:
+        for i in Range::new(0, one.params.size):
+            self.addChild(pattern, self.coalesceId(at, $"__coalesce{i}"))
+    self.addParam(branch, pattern)
+    return branch
+
+fn coalesceKeep(at &Node, specName String, one &Node) &Node:
+    call &Node = self.addNode(self.tokenOf(at))
+    call.token.type = Type::FN_CALL
+    call.token.name = one.token.name
+    for i in Range::new(0, one.params.size):
+        self.addChild(call, self.coalesceId(at, $"__coalesce{i}"))
+    path &Node = self.addNode(self.tokenOf(at))
+    path.token.type = Type::DOUBLE_DOTS
+    named &Node = self.coalesceId(at, specName)
+    path.left(named)
+    path.right(call)
+    return path
+
+//     got ? fallback
+//     the first case is the miss, and a later case keeps its value
+//     got ? other
+//     the same spec on the right keeps the spec
+fn analyzeNodeCoalesce(at &Node, kind Type):
+    if kind != Type::COALESCE:
+        return
+    self.analyzeNode(at.left())
+    self.analyzeNode(at.right())
+    if not self.assertValue(at.left(), self.tokenOf(at)):
+        return
+    if not self.assertValue(at.right(), self.tokenOf(at)):
+        return
+    leftAt &Node = match at.left():
+                   case none():    return
+                   case some(got): got
+    rightAt &Node = match at.right():
+                    case none():    return
+                    case some(got): got
+    leftType Maybe<&Node> = leftAt.value_type
+    rightType Maybe<&Node> = rightAt.value_type
+    hasLeft bool = match leftType:
+                   case some(_): True
+                   case none():  False
+    hasRight bool = match rightType:
+                    case some(_): True
+                    case none():  False
+    if not hasLeft:
+        return
+    specGot Maybe<&Node> = self.specDecl(leftType)
+    specAt &Node = match specGot:
+                   case none():
+                       self.fail(self.tokenOf(at), $"'?' needs a spec on the left, found '{self.typeSig(leftType)}'", "write it like: got ? fallback")
+                       return
+                   case some(got): got
+    missGot Maybe<&Node> = self.specCaseAt(specAt, 0)
+    missAt &Node = match missGot:
+                   case none():
+                       self.fail(self.tokenOf(at), $"'?' needs a spec on the left, found '{self.typeSig(leftType)}'", "write it like: got ? fallback")
+                       return
+                   case some(got): got
+
+    keep bool = False
+    rightLive &Node = rightAt
+    match rightType:
+        case some(got):
+            rightLive = &got
+            if self.kindOf(rightLive) == Type::SPEC:
+                keep = self.sameType(leftType, rightType)
+        case none():
+
+    payload Maybe<&Node> = Maybe<&Node>::none()
+    if not hasRight and not keep:
+        fillCases i32 = self.specCaseCount(specAt)
+        same bool = fillCases >= 2
+        fillAt i32 = 1
+        while same and fillAt < fillCases:
+            oneGot Maybe<&Node> = self.specCaseAt(specAt, fillAt)
+            match oneGot:
+                case none():
+                    same = False
+                case some(one):
+                    if one.params.size != 1:
+                        same = False
+                    else:
+                        field Maybe<&Node> = one.params[0].data_type()
+                        hasField bool = match field:
+                                        case some(_): True
+                                        case none():  False
+                        if not hasField:
+                            same = False
+                        else:
+                            hasPayload bool = match payload:
+                                              case some(_): True
+                                              case none():  False
+                            if not hasPayload:
+                                payload = field
+                            else:
+                                if not self.sameType(payload, field):
+                                    same = False
+            fillAt += 1
+        if same:
+            self.setLiteralType(rightAt, payload)
+            rightType = rightAt.value_type
+            hasRight = match rightType:
+                       case some(_): True
+                       case none():  False
+            keep = False
+            rightLive = rightAt
+            match rightType:
+                case some(got):
+                    rightLive = &got
+                    if self.kindOf(rightLive) == Type::SPEC:
+                        keep = self.sameType(leftType, rightType)
+                case none():
+    if not hasRight:
+        return
+    if not keep:
+        cases i32 = self.specCaseCount(specAt)
+        if cases < 2:
+            self.fail(self.tokenOf(at), "'?' needs a later case that holds one value", "keep the same spec on the right, or add a case with one value")
+            return
+        i i32 = 1
+        while i < cases:
+            oneGot Maybe<&Node> = self.specCaseAt(specAt, i)
+            one &Node = match oneGot:
+                        case none():
+                            self.fail(self.tokenOf(at), "'?' needs each later case to hold one value", "keep the same spec on the right")
+                            return
+                        case some(got): got
+            if one.params.size != 1:
+                self.fail(self.tokenOf(at), "'?' needs each later case to hold one value", "keep the same spec on the right")
+                return
+            field Maybe<&Node> = one.params[0].data_type()
+            hasField bool = match field:
+                            case some(_): True
+                            case none():  False
+            if not hasField:
+                self.fail(self.tokenOf(at), "'?' needs each later case to hold one value", "keep the same spec on the right")
+                return
+            hasPayload bool = match payload:
+                              case some(_): True
+                              case none():  False
+            if not hasPayload:
+                payload = field
+            else:
+                if not self.sameType(payload, field):
+                    self.fail(self.tokenOf(at), "'?' needs each later case to hold the same type", "keep the same spec on the right")
+                    return
+            i += 1
+        self.setLiteralType(rightAt, payload)
+        widened Maybe<&Node> = self.widen(rightAt, payload)
+        rightAt = widened ? &rightAt
+        copied Maybe<&Node> = self.analyzeCopy(rightAt, payload, False)
+        rightAt = copied ? &rightAt
+        at.right(rightAt)
+        rightType = rightAt.value_type
+        fits bool = self.sameType(payload, rightType)
+        if not fits:
+            fitLive &Node = rightAt
+            fitLive = rightType ? &fitLive
+            if self.kindOf(fitLive) == Type::REF:
+                fits = self.sameType(payload, fitLive.data_type())
+        if not fits:
+            self.fail(self.tokenOf(at), $"can't apply '?' to '{self.typeSig(leftType)}' and '{self.typeSig(rightType)}'", "the fallback must be the later case value, or the same spec")
+            return
+
+    left &Node = leftAt
+    right &Node = rightAt
+    specName String = ""
+    match leftType:
+        case some(got): specName = got.token.name
+        case none():
+
+    at.token.type = Type::MATCH
+    at.token.setFlag(Flag::TOKEN_VALUE, True)
+    at.left(left)
+    at.right(Maybe<&Node>::none())
+
+    missed &Node = self.coalesceCase(at, missAt, False)
+    self.addChild(missed, right)
+    self.addChild(at, missed)
+    cases i32 = self.specCaseCount(specAt)
+    n i32 = 1
+    while n < cases:
+        oneGot Maybe<&Node> = self.specCaseAt(specAt, n)
+        one &Node = missAt
+        one = oneGot ? &one
+        hit &Node = self.coalesceCase(at, one, True)
+        if keep:
+            self.addChild(hit, self.coalesceKeep(at, specName, one))
+        else:
+            self.addChild(hit, self.coalesceId(at, "__coalesce0"))
+        self.addChild(at, hit)
+        n += 1
+    self.analyzeNodeMatch(at, Type::MATCH)

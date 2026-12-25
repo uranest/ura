@@ -370,6 +370,7 @@ enum Flag {
     NAME(IF) NAME(ELIF) NAME(ELSE) NAME(THEN) NAME(ENDIF) \
     NAME(LOOP) NAME(ENDLOOP) NAME(BRK) NAME(CNT) \
     NAME(MATCH) NAME(CASE) NAME(DEFAULT) \
+    NAME(COALESCE) \
     /*  markers  */ \
     NAME(END) \
     NAME(LAST)
@@ -626,6 +627,9 @@ Node *bool_type(void);
 Node *branch_value(Node *branch);
 Node *capture(int at, Node *found);
 Node *cast_vararg(Node *value);
+Node *coalesce_case(Token *from, Node *one, bool named);
+Node *coalesce_id(Token *from, char *name);
+Node *coalesce_keep(Token *from, char *spec_name, Node *one);
 Node *find_child(Node *scope, Type type, char *name);
 Node *find_clean(Node *owner);
 Node *find_declare(char *name);
@@ -668,6 +672,8 @@ Node *parse_type_alias(Node *node);
 Node *parse_type_first(void);
 Node *parse_unnamed_type(void);
 Node *slot_index(Node *index, Node *want);
+Node *spec_case_at(Node *spec, int want);
+Node *spec_decl(Node *type);
 Node *type_owner(Node *type);
 Node *widen(Node *value, Node *type);
 Token *copy_token(Token *from, Type type);
@@ -678,6 +684,7 @@ Token *owner_fn(int at);
 Token *peek(int pos);
 Token *template_host(int at);
 TypeRef llvm_fn_type(Ucg *ir);
+TypeRef llvm_pointed_type(Ucg *at);
 TypeRef llvm_type(Ucg *type);
 Ucg *codegen_decl(Node *node);
 Ucg *codegen_dest(Node *left);
@@ -689,15 +696,19 @@ Ucg *codegen_value(Node *type, char *text);
 Ucg *find_assign(Ucg *right);
 Ucg *find_struct_ucg(char *name);
 Ucg *ucg_bloc(Type type, Ucg *base);
+Ucg *ucg_deref_type(Ucg *type);
 Ucg *ucg_fn(char *name, Ucg *ret);
 Ucg *ucg_inst(Type type, char *name, Ucg *left, Ucg *right);
+Ucg *ucg_loaded_type(Ucg *at);
 Ucg *ucg_new(Type type);
 Ucg *ucg_op(Type type, Ucg *left, Ucg *right, bool is_uint);
 Ucg *ucg_param(Ucg *fn, char *name, Ucg *type);
+Ucg *ucg_pointed(Ucg *at);
 Value llvm_alloc(TypeRef type, char *name);
 Value llvm_extern(char *name, TypeRef type);
 Value llvm_malloc(Value size);
 Value llvm_slot(Value value);
+Value llvm_slot_at(Ucg *at);
 Value llvm_string_text(Value str_ptr);
 Value llvm_value(Ucg *value);
 bool analyze_operands(Node *node);
@@ -708,7 +719,7 @@ bool expect(Type type, char *msg, char *fix);
 bool fill_template_decl(Node *decl, Node *got);
 bool fits_child(Node *type, Node *found, bool takes_value);
 bool fits_literal(Node *value, Node *type);
-bool fits_types(Node *fn, Node **args, int count, bool is_op);
+bool fits_types(Node *fn, Node **args, int count, bool is_op, bool text);
 bool flag_is(char *arg, char *name);
 bool has_ref_type(Node *id);
 bool hosted_instance(Node *template, char *name);
@@ -802,6 +813,7 @@ int pline(char *line, int width, int number);
 int region_body_end(int s);
 int run_cmd(char **argv, char *out_path);
 int scan_digits(char *buff, int e1, int e);
+int spec_case_count(Node *spec);
 int tokenize_format(char *buff, int s, int e);
 int tokenize_id(char *buff, int s, int e);
 int tokenize_number(char *buff, int s, int e);
@@ -814,6 +826,7 @@ ucgFile *open_file(char *path);
 void *arena_alloc(size_t asked_count, size_t asked_size);
 void add_self(Node *node);
 void analyze_call(Node *node, Node *scope);
+void analyze_coalesce(Node *node);
 void analyze_fn(Node *fn);
 void analyze_format(Node *node);
 void analyze_format_value(Node *node, Node *value);

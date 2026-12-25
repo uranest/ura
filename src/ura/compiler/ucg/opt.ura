@@ -90,9 +90,7 @@ fn ucgOptimize():
             isDirect bool = False
             if isCall:
                 callAt &Ucg = inst
-                match inst.to_call():
-                    case some(got): callAt = &got
-                    case none():
+                callAt = inst.to_call() ? &callAt
                 isDirect = includes(callAt.type, Type::FN_DEC, Type::PROTO)
                 if isDirect and callAt.used == 0:
                     callAt.used = 1
@@ -110,9 +108,7 @@ fn ucgOptimize():
                             case none():  False
             if isAssign and hasRight:
                 rightAt &Ucg = inst
-                match inst.right():
-                    case some(got): rightAt = &got
-                    case none():
+                rightAt = inst.right() ? &rightAt
                 isFnRight bool = includes(rightAt.type, Type::FN_DEC, Type::PROTO)
                 if isFnRight and rightAt.used == 0:
                     rightAt.used = 1
@@ -123,9 +119,7 @@ fn ucgOptimize():
                            case none():  False
             if isCast and hasLeft:
                 leftAt &Ucg = inst
-                match inst.left():
-                    case some(got): leftAt = &got
-                    case none():
+                leftAt = inst.left() ? &leftAt
                 isFnLeft bool = includes(leftAt.type, Type::FN_DEC, Type::PROTO)
                 if isFnLeft and leftAt.used == 0:
                     leftAt.used = 1
@@ -163,9 +157,7 @@ fn ucgOptimize():
                        case none():  False
         if isStore and hasLeft:
             leftAt &Ucg = inst
-            match inst.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = inst.left() ? &leftAt
             isStore = leftAt.type == Type::GLOBAL
         if not isPack and not isStore:
             self.ucgMarkGlobal(inst.left())
@@ -194,9 +186,7 @@ fn ucgOptimize():
                             case none():  False
         if dropStore and hasStoreLeft:
             leftAt &Ucg = inst
-            match inst.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = inst.left() ? &leftAt
             dropStore = leftAt.type == Type::GLOBAL and leftAt.used == 0
         if not hasStoreLeft:
             dropStore = False

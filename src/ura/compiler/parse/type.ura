@@ -75,9 +75,7 @@ fn parseFnType() Maybe<&Node>:
         if not hasParam:
             break
         paramAt &Node = node
-        match param:
-            case some(got): paramAt = &got
-            case none():
+        paramAt = param ? &paramAt
         self.addChild(node, paramAt)
         if self.peek(0).type != Type::COMA:
             break
@@ -101,9 +99,7 @@ fn internUnnamed(decl &Node) &Node:
                    case none():  False
     if hasTree:
         treeAt &Node = decl
-        match self.tree:
-            case some(got): treeAt = &got
-            case none():
+        treeAt = self.tree ? &treeAt
         for i in Range::new(0, treeAt.children.size):
             isStruct bool = self.kindOf(treeAt.children[i]) == Type::STRUCT
             if isStruct:
@@ -119,9 +115,7 @@ fn internUnnamed(decl &Node) &Node:
     self.assertAttrs(decl)
     if hasTree:
         treeAt &Node = decl
-        match self.tree:
-            case some(got): treeAt = &got
-            case none():
+        treeAt = self.tree ? &treeAt
         self.addChild(treeAt, decl)
     return decl
 
@@ -163,9 +157,7 @@ fn typeSig(got Maybe<&Node>) String:
                        case none():  False
         if hasData:
             dataAt &Node = at
-            match at.data_type():
-                case some(item): dataAt = &item
-                case none():
+            dataAt = at.data_type() ? &dataAt
             if self.kindOf(dataAt) != Type::VOID:
                 text = $"{text} {self.typeSig(at.data_type())}"
         return text

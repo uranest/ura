@@ -30,9 +30,7 @@ fn normalizeNodeModule(at &Node, kind Type) bool:
             self.normalizeNode(at.children[i])
         else:
             treeAt &Node = at
-            match self.tree:
-                case some(got): treeAt = &got
-                case none():
+            treeAt = self.tree ? &treeAt
             self.addChild(treeAt, at.children[i])
     return True
 
@@ -63,46 +61,34 @@ fn normalizeNodeAssign(at &Node, kind Type) bool:
     isRaw bool = self.kindOf(at.left()) == Type::ACCESS
     if isRaw:
         leftAt &Node = at
-        match at.left():
-            case some(got): leftAt = &got
-            case none():
+        leftAt = at.left() ? &leftAt
         isRaw = match leftAt.left():
                 case some(_): True
                 case none():  False
     if isRaw:
         leftAt &Node = at
-        match at.left():
-            case some(got): leftAt = &got
-            case none():
+        leftAt = at.left() ? &leftAt
         baseLeft &Node = at
-        match leftAt.left():
-            case some(got): baseLeft = &got
-            case none():
+        baseLeft = leftAt.left() ? &baseLeft
         base Maybe<&Node> = baseLeft.value_type
         isRaw = match base:
                 case some(_): True
                 case none():  False
         if isRaw:
             baseAt &Node = at
-            match base:
-                case some(got): baseAt = &got
-                case none():
+            baseAt = base ? &baseAt
             isRaw = self.kindOf(baseAt) == Type::ARRAY
     if not isFirst:
         if not isRaw:
             leftAt &Node = at
-            match at.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = at.left() ? &leftAt
             clean Maybe<&Node> = self.newClean(leftAt)
             hasClean bool = match clean:
                             case some(_): True
                             case none():  False
             if hasClean:
                 cleanAt &Node = at
-                match clean:
-                    case some(got): cleanAt = &got
-                    case none():
+                cleanAt = clean ? &cleanAt
                 self.addChild(at, cleanAt)
     return True
 
@@ -146,16 +132,12 @@ fn normalizeNodeRun(at &Node, kind Type) bool:
                  case none():  False
     if isJob:
         jobAt &Node = at
-        match job:
-            case some(got): jobAt = &got
-            case none():
+        jobAt = job ? &jobAt
         isJob = self.kindOf(jobAt) == Type::FN_DEC
     if not isJob:
         return True
     jobAt &Node = at
-    match job:
-        case some(got): jobAt = &got
-        case none():
+    jobAt = job ? &jobAt
     outer Maybe<&Node> = self.findScope(Type::FN_DEC)
     base String = "job"
     hasOuter bool = match outer:
@@ -163,15 +145,11 @@ fn normalizeNodeRun(at &Node, kind Type) bool:
                     case none():  False
     if hasOuter:
         outerAt &Node = at
-        match outer:
-            case some(got): outerAt = &got
-            case none():
+        outerAt = outer ? &outerAt
         base = outerAt.token.name
     jobAt.token.name = $"{base}.{at.token.line}.job"
     treeAt &Node = at
-    match self.tree:
-        case some(got): treeAt = &got
-        case none():
+    treeAt = self.tree ? &treeAt
     self.addChild(treeAt, jobAt)
     call &Node = self.addNode(self.tokenOf(jobAt))
     call.token.type = Type::FN_CALL
@@ -184,9 +162,7 @@ fn normalizeNodeRun(at &Node, kind Type) bool:
     isCall bool = self.kindOf(pool) == Type::FN_CALL
     if isCall:
         poolAt &Node = at
-        match pool:
-            case some(got): poolAt = &got
-            case none():
+        poolAt = pool ? &poolAt
         isCall = match poolAt.value_type:
                  case some(_): True
                  case none():  False
@@ -194,9 +170,7 @@ fn normalizeNodeRun(at &Node, kind Type) bool:
         isCall = not self.returnsRef(pool)
     if isCall:
         poolAt &Node = at
-        match pool:
-            case some(got): poolAt = &got
-            case none():
+        poolAt = pool ? &poolAt
         if self.needsClean(poolAt.value_type):
             at.left(self.newHold(poolAt))
     return True
@@ -219,9 +193,7 @@ fn normalizeNodeAddr(at &Node, kind Type) bool:
             if held.children.size > 0:
                 holdChild &Node = held.children[0]
                 atLeft &Node = at
-                match at.left():
-                    case some(got): atLeft = &got
-                    case none():
+                atLeft = at.left() ? &atLeft
                 same = holdChild == atLeft
             else:
                 same = False
@@ -234,9 +206,7 @@ fn normalizeNodeAddr(at &Node, kind Type) bool:
     isAddr = isAddr or self.returnsRef(at.left())
     if not isAddr:
         leftAt &Node = at
-        match at.left():
-            case some(got): leftAt = &got
-            case none():
+        leftAt = at.left() ? &leftAt
         at.left(self.newHold(leftAt))
     return True
 
@@ -275,15 +245,11 @@ fn normalizeNodeFnCall(at &Node, kind Type) bool:
                                 case none():  False
                 if hasOuter:
                     outerAt &Node = child
-                    match outer:
-                        case some(got): outerAt = &got
-                        case none():
+                    outerAt = outer ? &outerAt
                     base = outerAt.token.name
                 child.token.name = $"{base}.{child.token.line}.handler"
                 treeAt &Node = child
-                match self.tree:
-                    case some(got): treeAt = &got
-                    case none():
+                treeAt = self.tree ? &treeAt
                 self.addChild(treeAt, child)
                 id &Node = self.addNode(self.tokenOf(child))
                 id.token.type = Type::ID
@@ -303,15 +269,11 @@ fn normalizeNodeFnCall(at &Node, kind Type) bool:
             slot = self.kindOf(child.left()) == Type::ARRAY_VALUE
         if slot:
             childLeft &Node = child
-            match child.left():
-                case some(got): childLeft = &got
-                case none():
+            childLeft = child.left() ? &childLeft
             slot = childLeft.children.size == 1
         if slot:
             childLeft &Node = child
-            match child.left():
-                case some(got): childLeft = &got
-                case none():
+            childLeft = child.left() ? &childLeft
             self.normalizeNode(childLeft.children[0])
             self.normalizeNode(child.right())
             continue
@@ -328,9 +290,7 @@ fn normalizeNodeFnCall(at &Node, kind Type) bool:
                      case none():  False
     if hasCallee:
         calleeAt &Node = at
-        match callee:
-            case some(got): calleeAt = &got
-            case none():
+        calleeAt = callee ? &calleeAt
         list Array<&Node> = self.captureFrom(calleeAt)
         for n in Range::new(0, list.size):
             id &Node = self.addNode(self.tokenOf(list[n]))
@@ -342,9 +302,7 @@ fn normalizeNodeFnCall(at &Node, kind Type) bool:
                          case none():  False
             if hasVt:
                 vtAt &Node = list[n]
-                match list[n].value_type:
-                    case some(got): vtAt = &got
-                    case none():
+                vtAt = list[n].value_type ? &vtAt
                 if self.kindOf(vtAt) == Type::REF:
                     id.value_type = vtAt.data_type()
             self.normalizeNode(id)
@@ -356,18 +314,14 @@ fn normalizeNodeMatch(at &Node, kind Type) bool:
         return False
     self.normalizeNode(at.left())
     leftAt &Node = at
-    match at.left():
-        case some(got): leftAt = &got
-        case none():
+    leftAt = at.left() ? &leftAt
     subject Maybe<&Node> = leftAt.value_type
     isSpec bool = match subject:
                   case some(_): True
                   case none():  False
     if isSpec:
         subjectAt &Node = at
-        match subject:
-            case some(got): subjectAt = &got
-            case none():
+        subjectAt = subject ? &subjectAt
         isSpec = self.kindOf(subjectAt) == Type::SPEC
     leftKind Type = self.kindOf(at.left())
     needHold bool = isSpec

@@ -2559,3 +2559,111 @@ job
 0
 ```
 
+## 188 — Maybe: ? keeps a present i32 and falls back on none
+
+```stdout
+4
+7
+```
+```stderr
+```
+```status
+0
+```
+
+## 189 — Maybe: ? copies a String fallback
+
+```stdout
+.
+home
+
+```
+```stderr
+```
+```status
+0
+```
+
+## 190 — Maybe: ? keeps the same Maybe on the right
+
+```stdout
+3
+```
+```stderr
+```
+```status
+0
+```
+
+## 191 — Maybe: a chain of ? ends in the item type
+
+```stdout
+5
+2
+```
+```stderr
+```
+```status
+0
+```
+
+## 192 — Maybe: ? skips the right side when the left is some
+
+```stdout
+1
+```
+```stderr
+```
+```status
+0
+```
+
+## 193 — Maybe: ? works through a type alias
+
+```stdout
+2
+```
+```stderr
+```
+```status
+0
+```
+
+## 194 — spec: ? uses the first case as the miss
+
+```stdout
+3
+21
+8
+```
+```stderr
+```
+```status
+0
+```
+
+## 195 — Maybe: ? falls back to a struct literal
+
+```stdout
+0
+4
+text
+```
+```stderr
+```
+```status
+0
+```
+
+## 196 — Maybe: ? reads an array item once
+
+```stdout
+4
+7
+```
+```stderr
+```
+```status
+0
+```
+

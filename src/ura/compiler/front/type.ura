@@ -60,6 +60,7 @@ enum Type:
     IF, ELIF, ELSE, THEN, ENDIF,
     LOOP, ENDLOOP, BRK, CNT,
     MATCH, CASE, DEFAULT,
+    COALESCE,
 
     END,
     LAST

@@ -7,9 +7,7 @@ fn analyzeNodeAdd(at &Node, kind Type):
                        case none():  False
         if hasLeft:
             leftAt &Node = at
-            match at.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = at.left() ? &leftAt
             at.value_type = leftAt.value_type
 
 fn analyzeNodeEq(at &Node, kind Type):
@@ -82,9 +80,7 @@ fn structTypeOf(expr &Node) Maybe<&Node>:
                    case none():  False
     if hasType:
         live &Node = expr
-        match typeAt:
-            case some(got): live = &got
-            case none():
+        live = typeAt ? &live
         if self.kindOf(live) == Type::REF:
             typeAt = live.data_type()
     hasType = match typeAt:
@@ -93,9 +89,7 @@ fn structTypeOf(expr &Node) Maybe<&Node>:
     if not hasType:
         return Maybe<&Node>::none()
     live &Node = expr
-    match typeAt:
-        case some(got): live = &got
-        case none():
+    live = typeAt ? &live
     isStruct bool = self.kindOf(live) == Type::STRUCT
     if isStruct:
         isStruct = match live.declared():
@@ -110,9 +104,7 @@ fn analyzeNodeAllocator(at &Node, kind Type):
         return
     self.analyzeNode(at.left())
     expr &Node = at
-    match at.left():
-        case some(got): expr = &got
-        case none():
+    expr = at.left() ? &expr
     held Maybe<&Node> = self.structTypeOf(expr)
     if kind == Type::ALLOCATOR:
         ok bool = match held:

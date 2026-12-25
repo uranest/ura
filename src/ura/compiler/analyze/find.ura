@@ -75,13 +75,9 @@ fn sameType(leftGot Maybe<&Node>, rightGot Maybe<&Node>) bool:
         rightDecl Maybe<&Node> = right.declared()
         sameNode bool = False
         leftLive &Node = left
-        match leftDecl:
-            case some(got): leftLive = &got
-            case none():
+        leftLive = leftDecl ? &leftLive
         rightLive &Node = right
-        match rightDecl:
-            case some(got): rightLive = &got
-            case none():
+        rightLive = rightDecl ? &rightLive
         leftHas bool = match leftDecl:
                        case some(_): True
                        case none():  False
@@ -124,9 +120,7 @@ fn fnTypeOf(fnAt &Node) &Node:
     for i in Range::new(0, fnAt.params.size):
         paramType Maybe<&Node> = fnAt.params[i].data_type()
         paramAt &Node = fnAt.params[i]
-        match paramType:
-            case some(got): paramAt = &got
-            case none():
+        paramAt = paramType ? &paramAt
         hasParam bool = match paramType:
                         case some(_): True
                         case none():  False
@@ -149,13 +143,9 @@ fn capture(at i32, found &Node) &Node:
                 seenDecl Maybe<&Node> = self.captures[j].declared()
                 same bool = False
                 leftAt &Node = found
-                match seenLeft:
-                    case some(got): leftAt = &got
-                    case none():
+                leftAt = seenLeft ? &leftAt
                 declAt &Node = found
-                match seenDecl:
-                    case some(got): declAt = &got
-                    case none():
+                declAt = seenDecl ? &declAt
                 leftHas bool = match seenLeft:
                                case some(_): True
                                case none():  False
@@ -192,9 +182,7 @@ fn findDeclare(name String) Maybe<&Node>:
             decl &Node = scope.children[j]
             if self.kindOf(decl) == Type::ASSIGN:
                 leftGot Maybe<&Node> = decl.left()
-                match leftGot:
-                    case some(got): decl = &got
-                    case none():
+                decl = leftGot ? &decl
             isSame bool = self.kindOf(decl) == Type::DECLARE
             isStatic bool = self.kindOf(scope) != Type::STRUCT
             if not isStatic:
@@ -226,7 +214,7 @@ fn findDeclare(name String) Maybe<&Node>:
         return global
     return below
 
-fn fitsTypes(fnAt &Node, args Array<&Node>, count i32, isOp bool) bool:
+fn fitsTypes(fnAt &Node, args Array<&Node>, count i32, isOp bool, text bool) bool:
     expected i32 = fnAt.params.size
     fixed i32 = expected
     if fnAt.token.isPack():
@@ -263,16 +251,12 @@ fn fitsTypes(fnAt &Node, args Array<&Node>, count i32, isOp bool) bool:
             takesRef = hasFound
         if takesRef:
             foundAt &Node = args[j]
-            match found:
-                case some(got): foundAt = &got
-                case none():
+            foundAt = found ? &foundAt
             takesRef = self.kindOf(foundAt) != Type::REF
         isChild bool = self.fitsChild(typeAt, found, isOp)
         if takesRef:
             typeLive &Node = fnAt
-            match typeAt:
-                case some(got): typeLive = &got
-                case none():
+            typeLive = typeAt ? &typeLive
             typeAt = typeLive.data_type()
         cond bool = self.fitsLiteral(args[j], typeAt) or self.sameType(found, typeAt)
         isName bool = self.kindOf(args[j]) == Type::ID
@@ -286,20 +270,16 @@ fn fitsTypes(fnAt &Node, args Array<&Node>, count i32, isOp bool) bool:
             sameRef = self.hasRefType(args[j])
         if sameRef:
             declAt &Node = args[j]
-            match args[j].declared():
-                case some(got): declAt = &got
-                case none():
+            declAt = args[j].declared() ? &declAt
             held Maybe<&Node> = declAt.value_type
             sameRef = self.sameType(held, typeAt)
         callRef bool = isRef and self.returnsRef(args[j])
         if callRef:
             declAt &Node = args[j]
-            match args[j].declared():
-                case some(got): declAt = &got
-                case none():
+            declAt = args[j].declared() ? &declAt
             callRef = self.sameType(declAt.ret_type(), typeAt)
         sameRef = sameRef or callRef
-        isText bool = not isOp
+        isText bool = text
         if isText:
             isText = self.isByteArray(found)
         if isText:
@@ -309,9 +289,7 @@ fn fitsTypes(fnAt &Node, args Array<&Node>, count i32, isOp bool) bool:
             isText = hasType
         if isText:
             typeLive &Node = fnAt
-            match typeAt:
-                case some(got): typeLive = &got
-                case none():
+            typeLive = typeAt ? &typeLive
             isText = typeLive.token.name == "String"
         ok = cond or sameRef or isChild or self.canWiden(found, typeAt) or isText
         j += 1
@@ -342,9 +320,7 @@ fn findFn(scope Maybe<&Node>, symbol Type, name String, args Array<&Node>, count
             at = self.scopeStack[i]
         if hasScope:
             at = &treeAt
-            match scope:
-                case some(got): at = &got
-                case none():
+            at = scope ? &at
         for n in Range::new(0, at.children.size):
             kind Type = self.kindOf(at.children[n])
             isFn bool = includes(kind, Type::FN_DEC, Type::PROTO)
@@ -379,10 +355,53 @@ fn findFn(scope Maybe<&Node>, symbol Type, name String, args Array<&Node>, count
                               case none():    False
                               case some(got): self.kindOf(got) == Type::REF
             if hasRefs:
-                if self.fitsTypes(at.children[n], args, count, isOp):
+                if self.fitsTypes(at.children[n], args, count, isOp, not isOp):
                     return Maybe<&Node>::some(at.children[n])
         i -= 1
+    //     ages["ada"]     i8[] fits a String key when no exact overload exists
     if isOp:
+        i = top
+        while i >= -1:
+            treeAt &Node = match self.tree:
+                           case none():    return Maybe<&Node>::none()
+                           case some(got): got
+            at &Node = treeAt
+            if i >= 0:
+                at = self.scopeStack[i]
+            if hasScope:
+                at = &treeAt
+                at = scope ? &at
+            for n in Range::new(0, at.children.size):
+                kind Type = self.kindOf(at.children[n])
+                isFn bool = includes(kind, Type::FN_DEC, Type::PROTO)
+                hasName bool = isFn
+                if hasName:
+                    hasName = at.children[n].token.name == word
+                isBody bool = kind == Type::FN_DEC
+                rightSize bool = isBody
+                if rightSize:
+                    rightSize = at.children[n].params.size == size
+                cond bool = hasName
+                if cond:
+                    cond = rightSize
+                if not cond:
+                    continue
+                isIn bool = symbol == Type::IN
+                hasRefs bool = not isIn
+                if isIn:
+                    p1 Maybe<&Node> = at.children[n].params[1].data_type()
+                    p2 Maybe<&Node> = at.children[n].params[2].data_type()
+                    hasRefs = match p1:
+                              case none():    False
+                              case some(got): self.kindOf(got) == Type::REF
+                    if hasRefs:
+                        hasRefs = match p2:
+                                  case none():    False
+                                  case some(got): self.kindOf(got) == Type::REF
+                if hasRefs:
+                    if self.fitsTypes(at.children[n], args, count, isOp, True):
+                        return Maybe<&Node>::some(at.children[n])
+            i -= 1
         return Maybe<&Node>::none()
     return named
 
