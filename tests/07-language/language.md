@@ -189,6 +189,15 @@
 - 185 — match: a value match copies a String field
 - 186 — @run: Pool::process().wait joins the child
 - 187 — Pool: process() starts one worker
+- 188 — Maybe: ? keeps a present i32 and falls back on none
+- 189 — Maybe: ? copies a String fallback
+- 190 — Maybe: ? keeps the same Maybe on the right
+- 191 — Maybe: a chain of ? ends in the item type
+- 192 — Maybe: ? skips the right side when the left is some
+- 193 — Maybe: ? works through a type alias
+- 194 — spec: ? uses the first case as the miss
+- 195 — Maybe: ? falls back to a struct literal
+- 196 — Maybe: ? reads an array item once
 
 ---
 
@@ -4860,11 +4869,7 @@ fn main() i32:
 use "@/core"
 
 fn take(m Maybe<i32>) i32:
-    match m:
-        case some(n):
-            return n
-        case none():
-            return 0
+    return m ? 0
 
 fn make() Maybe<i32>:
     return Maybe::some(7)
@@ -4898,10 +4903,7 @@ use "@/core"
 
 fn main() i32:
     a Maybe = Maybe<i32>::some(5)
-    match a:
-        case some(n):
-            io::out($"{n}\n")
-        case none():
+    io::out($"{a ? 0}\n")
     return 0
 ```
 
@@ -5100,7 +5102,7 @@ fn main() i32:
 use "@/core"
 
 fn main() i32:
-    n i32 = match Maybe<i32>::some(7): case some(v): v case none(): 0
+    n i32 = Maybe<i32>::some(7) ? 0
     io::out($"{n}\n")
     return 0
 ```
@@ -5135,9 +5137,7 @@ fn halt() i32:
     return 1
 
 fn main() i32:
-    n i32 = match Maybe<i32>::none():
-            case some(v): v
-            case none(): halt()
+    n i32 = Maybe<i32>::none() ? halt()
     io::out($"{n}\n")
     return 0
 ```
@@ -5207,6 +5207,194 @@ use "@/core"
 fn main() i32:
     p Pool = Pool::process()
     io::out($"{p.size()}\n")
+    return 0
+```
+
+---
+
+## 188 — Maybe: ? keeps a present i32 and falls back on none
+
+```ura
+// stdout: 4
+// stdout: 7
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    a i32 = Maybe<i32>::some(4) ? 0
+    b i32 = Maybe<i32>::none() ? 7
+    io::out($"{a}\n")
+    io::out($"{b}\n")
+    return 0
+```
+
+---
+
+## 189 — Maybe: ? copies a String fallback
+
+```ura
+// stdout: .
+// stdout: home
+// stdout: 
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    missing String = Maybe<String>::none() ? "."
+    kept String = Maybe<String>::some("home") ? "."
+    empty String = Maybe<String>::some("") ? "no"
+    io::out($"{missing}\n")
+    io::out($"{kept}\n")
+    io::out($"{empty}\n")
+    return 0
+```
+
+---
+
+## 190 — Maybe: ? keeps the same Maybe on the right
+
+```ura
+// stdout: 3
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    found Maybe<i32> = Maybe<i32>::none() ? Maybe<i32>::some(3)
+    io::out($"{found ? 0}\n")
+    return 0
+```
+
+---
+
+## 191 — Maybe: a chain of ? ends in the item type
+
+```ura
+// stdout: 5
+// stdout: 2
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    a i32 = Maybe<i32>::none() ? Maybe<i32>::none() ? 5
+    b i32 = Maybe<i32>::none() ? Maybe<i32>::some(2) ? 9
+    io::out($"{a}\n")
+    io::out($"{b}\n")
+    return 0
+```
+
+---
+
+## 192 — Maybe: ? skips the right side when the left is some
+
+```ura
+// stdout: 1
+// expect: 0
+use "@/core"
+
+fn mark() i32:
+    io::out("called\n")
+    return 9
+
+fn main() i32:
+    n i32 = Maybe<i32>::some(1) ? mark()
+    io::out($"{n}\n")
+    return 0
+```
+
+---
+
+## 193 — Maybe: ? works through a type alias
+
+```ura
+// stdout: 2
+// expect: 0
+use "@/core"
+
+type Opt = Maybe<i32>
+
+fn main() i32:
+    n i32 = Opt::none() ? 2
+    io::out($"{n}\n")
+    return 0
+```
+
+---
+
+## 194 — spec: ? uses the first case as the miss
+
+```ura
+// stdout: 3
+// stdout: 21
+// stdout: 8
+// expect: 0
+use "@/core"
+
+spec Age:
+    none()
+    ok(years i32)
+
+fn main() i32:
+    missing i32 = Age::none() ? 3
+    found i32 = Age::ok(21) ? 3
+    held Age = Age::none() ? Age::ok(8)
+    io::out($"{missing}\n")
+    io::out($"{found}\n")
+    match held:
+        case ok(years):
+            io::out($"{years}\n")
+        case none():
+            io::out("none\n")
+    return 0
+```
+
+---
+
+## 195 — Maybe: ? falls back to a struct literal
+
+```ura
+// stdout: 0
+// stdout: 4
+// stdout: text
+// expect: 0
+use "@/core"
+
+struct Col:
+    kind String
+    need bool
+
+operator = (left &Col, right &Col):
+    left.kind = right.kind
+    left.need = right.need
+
+fn main() i32:
+    cols Map<String, Col>
+    missing Col = cols.get("id") ? {}
+    io::out($"{missing.kind.size}\n")
+    cols.put("id", {kind: "text", need: True})
+    found Col = cols.get("id") ? {}
+    io::out($"{found.kind.size}\n")
+    something String = "text"
+    named Col = cols.get("gone") ? {kind: something, need: True}
+    io::out($"{named.kind}\n")
+    return 0
+```
+
+---
+
+## 196 — Maybe: ? reads an array item once
+
+```ura
+// stdout: 4
+// stdout: 7
+// expect: 0
+use "@/core"
+
+fn main() i32:
+    xs Array<Maybe<i32>>
+    xs.push(Maybe::some(4))
+    xs.push(Maybe<i32>::none())
+    io::out($"{xs[0] ? 0}\n")
+    io::out($"{xs[1] ? 7}\n")
     return 0
 ```
 

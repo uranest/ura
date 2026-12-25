@@ -2,6 +2,7 @@ use "./decl"
 use "./value"
 use "./name"
 use "./op"
+use "./coalesce"
 use "./flow"
 
 fn analyzeNode(got Maybe<&Node>):
@@ -33,6 +34,7 @@ fn analyzeNode(at &Node):
     self.analyzeNodeAdd(at, kind)
     self.analyzeNodeEq(at, kind)
     self.analyzeNodeAnd(at, kind)
+    self.analyzeNodeCoalesce(at, kind)
     self.analyzeNodeNeg(at, kind)
     self.analyzeNodeNot(at, kind)
     self.analyzeNodeFormat(at, kind)

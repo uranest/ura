@@ -96,9 +96,7 @@ fn codegenStruct(node &Node) &Ucg:
         if self.kindOf(child) == Type::FN_DEC:
             child.token.ucg = Maybe<&Ucg>::some(self.codegenDecl(child))
             fnAt &Ucg = at
-            match child.token.ucg:
-                case some(got): fnAt = &got
-                case none():
+            fnAt = child.token.ucg ? &fnAt
             fnAt.name = $"{at.name}.{child.token.name}"
     //     Heap.chunks Array<HeapChunk>     HeapChunk, then Heap
     self.code.push(at)

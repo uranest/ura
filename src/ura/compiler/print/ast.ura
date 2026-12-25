@@ -32,9 +32,7 @@ fn fnodeText(got Maybe<&Node>, indent String, branch String, parentLine i32) Str
                    case none():  False
     if hasLeft:
         leftAt &Node = at
-        match at.left():
-            case some(item): leftAt = &item
-            case none():
+        leftAt = at.left() ? &leftAt
         kids.push(leftAt)
     if isFn:
         for i in Range::new(0, at.params.size):
@@ -54,9 +52,7 @@ fn fnodeText(got Maybe<&Node>, indent String, branch String, parentLine i32) Str
         takeRight = not token.isType()
     if takeRight:
         rightAt &Node = at
-        match at.right():
-            case some(item): rightAt = &item
-            case none():
+        rightAt = at.right() ? &rightAt
         kids.push(rightAt)
     kidsIndent String = indent
     if branch == "├── ":

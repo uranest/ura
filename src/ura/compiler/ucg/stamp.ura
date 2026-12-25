@@ -21,9 +21,7 @@ fn typeIsArray(typeGot Maybe<&Node>) bool:
         if not hasUp:
             break
         upAt &Node = typeAt
-        match up:
-            case some(got): upAt = &got
-            case none():
+        upAt = up ? &upAt
         if self.nameIsArray(upAt.token.name):
             return True
         up = self.findParent(upAt)
@@ -71,25 +69,19 @@ fn stampHeapSlot(base Maybe<&Ucg>, typeGot Maybe<&Node>):
                   case none():  False
     if isSpec:
         heapAt &Node = ownerAt
-        match heap:
-            case some(got): heapAt = &got
-            case none():
+        heapAt = heap ? &heapAt
         data Maybe<&Node> = heapAt.data_type()
         isSpec = match data:
                  case some(_): True
                  case none():  False
         if isSpec:
             dataAt &Node = ownerAt
-            match data:
-                case some(got): dataAt = &got
-                case none():
+            dataAt = data ? &dataAt
             isSpec = self.kindOf(dataAt) == Type::SPEC
     if not isSpec:
         return
     heapAt &Node = ownerAt
-    match heap:
-        case some(got): heapAt = &got
-        case none():
+    heapAt = heap ? &heapAt
     self.codegenTypeOf(heapAt.data_type())
     dataAt &Node = match heapAt.data_type():
                    case none():    return
@@ -211,9 +203,7 @@ fn codegenValueBranch(branch &Node, result Maybe<&Ucg>):
                 case none():  False
     if give:
         gotAt &Node = branch
-        match got:
-            case some(item): gotAt = &item
-            case none():
+        gotAt = got ? &gotAt
         give = match gotAt.token.ucg:
                case some(_): True
                case none():  False
@@ -221,9 +211,7 @@ fn codegenValueBranch(branch &Node, result Maybe<&Ucg>):
         give = not isDone
     if give:
         gotAt &Node = branch
-        match got:
-            case some(item): gotAt = &item
-            case none():
+        gotAt = got ? &gotAt
         src Maybe<&Ucg> = gotAt.token.ucg
         if self.kindOf(gotAt) == Type::HOLD:
             src = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", src, Maybe<&Ucg>::none()))
@@ -234,9 +222,7 @@ fn codegenValueBranch(branch &Node, result Maybe<&Ucg>):
                   case none():  False
     if hasGot:
         gotAt &Node = branch
-        match got:
-            case some(item): gotAt = &item
-            case none():
+        gotAt = got ? &gotAt
         if self.kindOf(gotAt) == Type::HOLD:
             moved = got
     j = last + 1
@@ -259,13 +245,9 @@ fn codegenValueBranch(branch &Node, result Maybe<&Ucg>):
             skip = sameDecl and sameMoved
             if skip:
                 declAt &Node = child
-                match childDecl:
-                    case some(gotDecl): declAt = &gotDecl
-                    case none():
+                declAt = childDecl ? &declAt
                 movedAt &Node = child
-                match moved:
-                    case some(item): movedAt = &item
-                    case none():
+                movedAt = moved ? &movedAt
                 skip = declAt == movedAt
         if not skip:
             self.codegenNode(child)

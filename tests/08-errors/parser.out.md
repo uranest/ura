@@ -574,3 +574,120 @@ aborting due to 1 error
 1
 ```
 
+## 118 — spec: ? needs a spec on the left
+
+```stdout
+```
+```stderr
+error: '?' needs a spec on the left, found 'i32'
+at test.ura:5:15
+  |
+5 |     n i32 = 1 ? 2
+  |               ^
+help: write it like: got ? fallback
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 119 — spec: ? rejects a fallback of another type
+
+```stdout
+```
+```stderr
+error: can't apply '?' to 'Maybe<i32>' and 'i8[]'
+at test.ura:5:32
+  |
+5 |     n i32 = Maybe<i32>::none() ? "no"
+  |                                ^
+help: the fallback must be the later case value, or the same spec
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 120 — spec: ? rejects a later case with no value
+
+```stdout
+```
+```stderr
+error: '?' needs each later case to hold one value
+at test.ura:7:24
+  |
+7 |     n i32 = Flag::on() ? 1
+  |                        ^
+help: keep the same spec on the right
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 121 — spec: operator ? is rejected
+
+```stdout
+```
+```stderr
+error: expected an operator after 'operator'
+at test.ura:4:1
+  |
+4 | operator ? (left Maybe<i32>, right i32) i32:
+  | ^^^^^^^^
+help: write one, like: operator + (left &Vec, right &Vec) Vec:
+error: expected '(' after the function name
+at test.ura:4:10
+  |
+4 | operator ? (left Maybe<i32>, right i32) i32:
+  |          ^
+help: use operator() ? (left Maybe<i32>, right i32) i32:
+error: expected ':' after the function header
+at test.ura:4:10
+  |
+4 | operator ? (left Maybe<i32>, right i32) i32:
+  |          ^
+help: use operator: ? (left Maybe<i32>, right i32) i32:
+error: expected ')' to close the group
+at test.ura:4:28
+  |
+4 | operator ? (left Maybe<i32>, right i32) i32:
+  |                            ^
+help: use operator ? (left Maybe<i32>), right i32) i32:
+error: unexpected ','
+at test.ura:4:28
+  |
+4 | operator ? (left Maybe<i32>, right i32) i32:
+  |                            ^
+error: unexpected ')'
+at test.ura:4:39
+  |
+4 | operator ? (left Maybe<i32>, right i32) i32:
+  |                                       ^
+error: unexpected ':'
+at test.ura:4:44
+  |
+4 | operator ? (left Maybe<i32>, right i32) i32:
+  |                                            ^
+aborting due to 7 errors
+```
+```status
+1
+```
+
+## 122 — spec: ? with nothing on the right is an error
+
+```stdout
+```
+```stderr
+error: expected a value after '?'
+at test.ura:5:32
+  |
+5 |     n i32 = Maybe<i32>::none() ?
+  |                                ^
+aborting due to 1 error
+```
+```status
+1
+```
+

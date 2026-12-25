@@ -29,27 +29,19 @@ fn analyzeNodeArrayValue(at &Node, kind Type):
                    case none():  False
         if slot:
             leftAt &Node = child
-            match child.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = child.left() ? &leftAt
             slot = self.kindOf(leftAt) == Type::ARRAY_VALUE
         if slot:
             leftAt &Node = child
-            match child.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = child.left() ? &leftAt
             slot = leftAt.children.size == 1
         if slot:
             leftAt &Node = child
-            match child.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = child.left() ? &leftAt
             self.analyzeNode(leftAt.children[0])
             self.analyzeNode(child.right())
             rightAt &Node = child
-            match child.right():
-                case some(got): rightAt = &got
-                case none():
+            rightAt = child.right() ? &rightAt
             child.value_type = rightAt.value_type
             continue
         self.analyzeNode(child)
@@ -82,9 +74,7 @@ fn analyzeNodeSizeof(at &Node, kind Type):
     if hasLeft:
         self.analyzeNode(at.left())
         leftAt &Node = at
-        match at.left():
-            case some(got): leftAt = &got
-            case none():
+        leftAt = at.left() ? &leftAt
         at.right(leftAt.value_type)
     self.analyzeType(at.right())
     if kind != Type::TYPEOF:
@@ -136,9 +126,7 @@ fn analyzeNodeFnName(at &Node, kind Type):
                  case none():  False
     if hasFn:
         fnLive &Node = at
-        match fnAt:
-            case some(got): fnLive = &got
-            case none():
+        fnLive = fnAt ? &fnLive
         at.token.string(fnLive.token.name)
     self.analyzeNode(at)
 

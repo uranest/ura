@@ -22,9 +22,7 @@ fn llvmCompile():
         //     fn main():     the process status is i32, so a void main returns 0
         if isMain:
             retAt &Ucg = self.code[j]
-            match self.code[j].ret():
-                case some(got): retAt = &got
-                case none():
+            retAt = self.code[j].ret() ? &retAt
             if retAt.type == Type::VOID:
                 ret = self.llvm.int(32)
         self.code[j].lltype = self.llvm.func(ret, types, self.code[j].isVarg()).raw
@@ -76,9 +74,7 @@ fn llvmCompile():
             mainReturnsZero = False
             if isMain:
                 retAt &Ucg = self.code[n]
-                match self.code[n].ret():
-                    case some(got): retAt = &got
-                    case none():
+                retAt = self.code[n].ret() ? &retAt
                 if retAt.type == Type::VOID:
                     mainReturnsZero = True
             wantsArgs bool = isMain
@@ -88,22 +84,16 @@ fn llvmCompile():
                 wantsArgs = self.code[n].params.size == 0
             if wantsArgs:
                 argcAt &Ucg = self.code[n]
-                match self.argc_gb:
-                    case some(got): argcAt = &got
-                    case none():
+                argcAt = self.argc_gb ? &argcAt
                 argvAt &Ucg = self.code[n]
-                match self.argv_gb:
-                    case some(got): argvAt = &got
-                    case none():
+                argvAt = self.argv_gb ? &argvAt
                 self.llvm.store(self.llvm.param(asValue(self.code[n].elem), 0), asValue(argcAt.elem))
                 self.llvm.store(self.llvm.param(asValue(self.code[n].elem), 1), asValue(argvAt.elem))
             continue
 
         if kind == Type::FN_CALL:
             fnAt &Ucg = self.code[n]
-            match self.code[n].to_call():
-                case some(got): fnAt = &got
-                case none():
+            fnAt = self.code[n].to_call() ? &fnAt
             args Array<i8[]>
             for i in Range::new(0, self.code[n].args.size):
                 args.push(self.llvmValueOf(self.code[n].args[i]))
@@ -112,9 +102,7 @@ fn llvmCompile():
             if fnAt.type == Type::FN_TYPE:
                 fty = self.llvmFnTypeOf(fnAt)
                 fnVal &Ucg = fnAt
-                match self.code[n].fn_val:
-                    case some(got): fnVal = &got
-                    case none():
+                fnVal = self.code[n].fn_val ? &fnVal
                 callee = fnVal.elem
             self.code[n].elem = self.llvmCall(fty, callee, args)
             continue
@@ -150,9 +138,7 @@ fn llvmCompile():
 
         if kind == Type::DREF:
             slot &Ucg = self.code[n]
-            match self.code[n].to_dref():
-                case some(got): slot = &got
-                case none():
+            slot = self.code[n].to_dref() ? &slot
             ty LLVMType = asType(self.llvmPointedType(slot))
             //     load p     named after the variable
             //     load load p     the inner load already took the name
@@ -186,9 +172,7 @@ fn llvmCompile():
                              case none():  False
             if hasLoaded:
                 loadedAt &Ucg = self.code[n]
-                match loaded:
-                    case some(got): loadedAt = &got
-                    case none():
+                loadedAt = loaded ? &loadedAt
                 if loadedAt.type == Type::ARRAY:
                     itemAt = loadedAt.item_type()
             hasItem bool = match itemAt:
@@ -286,9 +270,7 @@ fn llvmCompile():
 
         if kind == Type::THEN:
             head &Ucg = self.code[n]
-            match self.code[n].base():
-                case some(got): head = &got
-                case none():
+            head = self.code[n].base() ? &head
             fnAt LLVMValue = self.llvm.parent()
             then LLVMBlock = self.llvm.block(fnAt, "then")
             other LLVMBlock = asBlock(head.bloc)
@@ -298,9 +280,7 @@ fn llvmCompile():
                            case none():  False
             if hasNext:
                 nextAt &Ucg = self.code[n]
-                match next:
-                    case some(got): nextAt = &got
-                    case none():
+                nextAt = next ? &nextAt
                 name String = "else"
                 if nextAt.type == Type::ELIF:
                     name = "elif"
@@ -312,18 +292,14 @@ fn llvmCompile():
 
         if includes(kind, Type::ELIF, Type::ELSE):
             head &Ucg = self.code[n]
-            match self.code[n].base():
-                case some(got): head = &got
-                case none():
+            head = self.code[n].base() ? &head
             self.llvmLeave(head.bloc)
             self.llvm.at(asBlock(self.code[n].bloc))
             continue
 
         if kind == Type::ENDIF:
             head &Ucg = self.code[n]
-            match self.code[n].base():
-                case some(got): head = &got
-                case none():
+            head = self.code[n].base() ? &head
             end LLVMBlock = asBlock(head.bloc)
             self.llvmLeave(end.raw)
             self.llvm.move(end, self.llvm.here())
@@ -341,9 +317,7 @@ fn llvmCompile():
 
         if kind == Type::ENDLOOP:
             head &Ucg = self.code[n]
-            match self.code[n].base():
-                case some(got): head = &got
-                case none():
+            head = self.code[n].base() ? &head
             self.llvmLeave(head.caller_bloc)
             self.llvm.move(asBlock(head.bloc), self.llvm.here())
             self.llvm.at(asBlock(head.bloc))
@@ -351,16 +325,12 @@ fn llvmCompile():
 
         if kind == Type::BRK:
             head &Ucg = self.code[n]
-            match self.code[n].base():
-                case some(got): head = &got
-                case none():
+            head = self.code[n].base() ? &head
             self.llvm.br(asBlock(head.bloc))
             continue
 
         if kind == Type::CNT:
             head &Ucg = self.code[n]
-            match self.code[n].base():
-                case some(got): head = &got
-                case none():
+            head = self.code[n].base() ? &head
             self.llvm.br(asBlock(head.caller_bloc))
             continue

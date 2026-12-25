@@ -49224,3 +49224,28 @@ declare i8* @malloc(i64)
 ```llvm
 ```
 
+## 118 — spec: ? needs a spec on the left
+
+```llvm
+```
+
+## 119 — spec: ? rejects a fallback of another type
+
+```llvm
+```
+
+## 120 — spec: ? rejects a later case with no value
+
+```llvm
+```
+
+## 121 — spec: operator ? is rejected
+
+```llvm
+```
+
+## 122 — spec: ? with nothing on the right is an error
+
+```llvm
+```
+

@@ -102,17 +102,13 @@ fn parseCall(node &Node) &Node:
         self.fail(self.tokenOf(node), "expected a parameter before ')' for the handler", "app.get(\"/x\", req Req) Res:")
         return node
     lastAt &Node = node
-    match last:
-        case some(got): lastAt = &got
-        case none():
+    lastAt = last ? &lastAt
     tok Token = self.tokenOf(node)
     tok.type = Type::FN_DEC
     tok.name = "handler"
     fnAt &Node = self.addNode(tok)
     retAt &Node = node
-    match ret:
-        case some(got): retAt = &got
-        case none():
+    retAt = ret ? &retAt
     if self.kindOf(retAt) != Type::VOID:
         fnAt.ret_type(retAt)
     lastAt.token.type = Type::PARAM
@@ -140,9 +136,7 @@ fn parseFn(node &Node) &Node:
                   case none():  False
     if hasRet:
         retAt &Node = node
-        match ret:
-            case some(got): retAt = &got
-            case none():
+        retAt = ret ? &retAt
         if self.kindOf(retAt) == Type::VOID:
             node.ret_type(Maybe<&Node>::none())
     if node.token.type == Type::PROTO:
@@ -188,7 +182,7 @@ fn parseOperator(node &Node) &Node:
     isBinary bool = prec > 1
     if isBinary:
         isBinary = prec < self.precedence(Type::CAST)
-    isLogic bool = includes(kind, Type::AND, Type::OR)
+    isLogic bool = includes(kind, Type::AND, Type::OR, Type::COALESCE)
     isWord bool = includes(kind, Type::IN, Type::CLEAN)
     isOp bool = isBinary
     if isLogic:
@@ -251,9 +245,7 @@ fn parseEnum(node &Node) &Node:
             variant.left(variantValue)
             if self.kindOf(variant.left()) == Type::INT:
                 leftAt &Node = variant
-                match variant.left():
-                    case some(got): leftAt = &got
-                    case none():
+                leftAt = variant.left() ? &leftAt
                 digits String = leftAt.token.num
                 value = digits.to<i32>()
         variant.token.index(value)
@@ -324,9 +316,7 @@ fn assertAttrs(node &Node):
                        case none():  False
         if isStatic:
             leftAt &Node = item
-            match item.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = item.left() ? &leftAt
             isStatic = self.kindOf(leftAt) == Type::DECLARE
             if isStatic:
                 isStatic = leftAt.token.isPub()

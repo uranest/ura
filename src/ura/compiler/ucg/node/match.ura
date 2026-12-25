@@ -20,9 +20,7 @@ fn codegenNodeMatch(at &Node, kind Type):
                   case none():  False
     if isSpec:
         typeLive &Node = at
-        match typeAt:
-            case some(got): typeLive = &got
-            case none():
+        typeLive = typeAt ? &typeLive
         isSpec = self.kindOf(typeLive) == Type::SPEC
     i32t &Node = self.newType(Type::INT, 32, False)
     base Maybe<&Ucg> = Maybe<&Ucg>::none()
@@ -47,18 +45,14 @@ fn codegenNodeMatch(at &Node, kind Type):
                 kindBr = Type::ELSE
             next &Ucg = self.ucgBloc(kindBr, head)
             thenAt &Ucg = head
-            match then:
-                case some(got): thenAt = &got
-                case none():
+            thenAt = then ? &thenAt
             thenAt.next(next)
         cond Maybe<&Ucg> = Maybe<&Ucg>::none()
         for j in Range::new(0, branch.params.size):
             value Maybe<&Ucg> = Maybe<&Ucg>::none()
             if isSpec:
                 paramDecl &Node = branch
-                match branch.params[j].declared():
-                    case some(got): paramDecl = &got
-                    case none():
+                paramDecl = branch.params[j].declared() ? &paramDecl
                 value = Maybe<&Ucg>::some(self.codegenValue(i32t, $"{paramDecl.token.index}"))
             else:
                 self.codegenNode(branch.params[j])
@@ -82,9 +76,7 @@ fn codegenNodeMatch(at &Node, kind Type):
                 room &Ucg = self.ucgInst(Type::DOT, "attr", base, self.codegenValue(i32t, "1"))
                 ref &Ucg = self.ucgNew(Type::REF)
                 paramDecl &Node = branch
-                match branch.params[j].declared():
-                    case some(got): paramDecl = &got
-                    case none():
+                paramDecl = branch.params[j].declared() ? &paramDecl
                 ref.to_ref(paramDecl.token.ucg)
                 data &Ucg = self.ucgInst(Type::CAST, "", room, ref)
                 for k in Range::new(0, branch.params[j].children.size):
@@ -132,9 +124,7 @@ fn codegenNodeMatch(at &Node, kind Type):
                         case none():  False
             if gone:
                 gotAt &Node = branch
-                match got:
-                    case some(item): gotAt = &item
-                    case none():
+                gotAt = got ? &gotAt
                 gk Type = self.kindOf(gotAt)
                 gone = includes(gk, Type::RETURN, Type::BRK, Type::CNT, Type::DECLARE)
                 gone = gone or self.leaves(got)
@@ -143,9 +133,7 @@ fn codegenNodeMatch(at &Node, kind Type):
                         case none():  False
             if give:
                 gotAt &Node = branch
-                match got:
-                    case some(item): gotAt = &item
-                    case none():
+                gotAt = got ? &gotAt
                 give = match gotAt.token.ucg:
                        case some(_): True
                        case none():  False
@@ -155,9 +143,7 @@ fn codegenNodeMatch(at &Node, kind Type):
                 give = not isDone
             if give:
                 gotAt &Node = branch
-                match got:
-                    case some(item): gotAt = &item
-                    case none():
+                gotAt = got ? &gotAt
                 src Maybe<&Ucg> = gotAt.token.ucg
                 if self.kindOf(gotAt) == Type::HOLD:
                     src = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", src, Maybe<&Ucg>::none()))
@@ -168,9 +154,7 @@ fn codegenNodeMatch(at &Node, kind Type):
                           case none():  False
             if hasGot:
                 gotAt &Node = branch
-                match got:
-                    case some(item): gotAt = &item
-                    case none():
+                gotAt = got ? &gotAt
                 if self.kindOf(gotAt) == Type::HOLD:
                     moved = got
             j = last + 1
@@ -193,13 +177,9 @@ fn codegenNodeMatch(at &Node, kind Type):
                     skip = sameDecl and sameMoved
                     if skip:
                         declAt &Node = child
-                        match childDecl:
-                            case some(gotDecl): declAt = &gotDecl
-                            case none():
+                        declAt = childDecl ? &declAt
                         movedAt &Node = child
-                        match moved:
-                            case some(item): movedAt = &item
-                            case none():
+                        movedAt = moved ? &movedAt
                         skip = declAt == movedAt
                 if not skip:
                     self.codegenNode(child)

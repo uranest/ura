@@ -17,9 +17,7 @@ fn analyzeNodeId(at &Node, kind Type):
                    case none():  False
         if hasFound:
             foundAt &Node = at
-            match found:
-                case some(got): foundAt = &got
-                case none():
+            foundAt = found ? &foundAt
             at.declared(found)
             at.value_type = Maybe<&Node>::some(self.fnTypeOf(foundAt))
             return
@@ -29,18 +27,14 @@ fn analyzeNodeId(at &Node, kind Type):
     if not self.assertName(at):
         return
     declAt &Node = at
-    match at.declared():
-        case some(got): declAt = &got
-        case none():
+    declAt = at.declared() ? &declAt
     typeAt Maybe<&Node> = declAt.value_type
     hasType bool = match typeAt:
                    case some(_): True
                    case none():  False
     if hasType:
         typeLive &Node = at
-        match typeAt:
-            case some(got): typeLive = &got
-            case none():
+        typeLive = typeAt ? &typeLive
         if self.kindOf(typeLive) == Type::REF:
             typeAt = typeLive.data_type()
     at.value_type = typeAt
@@ -81,9 +75,7 @@ fn analyzeNodeDot(at &Node, kind Type):
     if not self.assertAttr(declAt, self.tokenOf(rightAt), attr):
         return
     attrAt &Node = at
-    match attr:
-        case some(got): attrAt = &got
-        case none():
+    attrAt = attr ? &attrAt
     at.token.index(attrAt.token.index)
     at.value_type = attrAt.data_type()
 
@@ -97,9 +89,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
     if not hasLeft:
         return
     left &Node = at
-    match leftGot:
-        case some(got): left = &got
-        case none():
+    left = leftGot ? &left
     leftKind Type = self.kindOf(left)
     isPath bool = leftKind == Type::DOUBLE_DOTS
     module Maybe<&Node> = Maybe<&Node>::none()
@@ -112,9 +102,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                             case none():  False
         if hasLeftRight:
             leftRight &Node = left
-            match left.right():
-                case some(got): leftRight = &got
-                case none():
+            leftRight = left.right() ? &leftRight
             step = leftRight.token.name
     inside Maybe<&Node> = Maybe<&Node>::none()
     hasModule bool = match module:
@@ -123,9 +111,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
     if hasModule:
         if step.size > 0:
             moduleAt &Node = at
-            match module:
-                case some(got): moduleAt = &got
-                case none():
+            moduleAt = module ? &moduleAt
             inside = self.findChild(moduleAt, Type::ENUM, step)
     if hasModule:
         if step.size > 0:
@@ -134,9 +120,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                              case none():  False
             if not hasInside:
                 moduleAt &Node = at
-                match module:
-                    case some(got): moduleAt = &got
-                    case none():
+                moduleAt = module ? &moduleAt
                 inside = self.findChild(moduleAt, Type::SPEC, step)
     if hasModule:
         if step.size > 0:
@@ -145,9 +129,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                              case none():  False
             if not hasInside:
                 moduleAt &Node = at
-                match module:
-                    case some(got): moduleAt = &got
-                    case none():
+                moduleAt = module ? &moduleAt
                 inside = self.findChild(moduleAt, Type::STRUCT, step)
     en Maybe<&Node> = Maybe<&Node>::none()
     if leftKind == Type::ID:
@@ -161,9 +143,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                          case none():  False
         if hasInside:
             insideAt &Node = at
-            match inside:
-                case some(got): insideAt = &got
-                case none():
+            insideAt = inside ? &insideAt
             if self.kindOf(insideAt) == Type::ENUM:
                 en = inside
     rightGot Maybe<&Node> = at.right()
@@ -173,9 +153,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
     if not hasRight:
         return
     member &Node = at
-    match rightGot:
-        case some(got): member = &got
-        case none():
+    member = rightGot ? &member
     isCall bool = self.kindOf(member) == Type::FN_CALL
     sameSpec Maybe<&Node> = Maybe<&Node>::none()
     if leftKind == Type::ID:
@@ -196,9 +174,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
             case none():  False
     if hasEn:
         enAt &Node = at
-        match en:
-            case some(got): enAt = &got
-            case none():
+        enAt = en ? &enAt
         name String = member.token.name
         variant Maybe<&Node> = self.findChild(enAt, Type::ID, name)
         hasVariant bool = match variant:
@@ -222,13 +198,9 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                      case none():  False
         if hasVariant:
             variantAt &Node = at
-            match variant:
-                case some(got): variantAt = &got
-                case none():
+            variantAt = variant ? &variantAt
             enAt = &at
-            match en:
-                case some(got): enAt = &got
-                case none():
+            enAt = en ? &enAt
             token Token = self.tokenOf(member)
             token.type = Type::INT
             token.name = ""
@@ -254,9 +226,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                          case none():  False
         if hasInside:
             insideAt &Node = at
-            match inside:
-                case some(got): insideAt = &got
-                case none():
+            insideAt = inside ? &insideAt
             if self.kindOf(insideAt) == Type::SPEC:
                 specAt = inside
     hasSpec = match specAt:
@@ -270,9 +240,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                             case none():  False
             if hasAlias:
                 aliasAt &Node = at
-                match alias:
-                    case some(got): aliasAt = &got
-                    case none():
+                aliasAt = alias ? &aliasAt
                 self.analyzeType(aliasAt.data_type())
                 target Maybe<&Node> = aliasAt.data_type()
                 hasTarget bool = match target:
@@ -280,9 +248,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                                  case none():  False
                 if hasTarget:
                     targetAt &Node = at
-                    match target:
-                        case some(got): targetAt = &got
-                        case none():
+                    targetAt = target ? &targetAt
                     if self.kindOf(targetAt) == Type::SPEC:
                         specAt = targetAt.declared()
     hasSpec = match specAt:
@@ -290,9 +256,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
               case none():  False
     if hasSpec:
         specLive &Node = at
-        match specAt:
-            case some(got): specLive = &got
-            case none():
+        specLive = specAt ? &specLive
         self.analyzeSpecValue(at, specLive)
         return
     owner Maybe<&Node> = Maybe<&Node>::none()
@@ -307,9 +271,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                          case none():  False
         if hasInside:
             insideAt &Node = at
-            match inside:
-                case some(got): insideAt = &got
-                case none():
+            insideAt = inside ? &insideAt
             if self.kindOf(insideAt) == Type::STRUCT:
                 owner = inside
     hasOwner = match owner:
@@ -323,9 +285,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                             case none():  False
             if hasAlias:
                 aliasAt &Node = at
-                match alias:
-                    case some(got): aliasAt = &got
-                    case none():
+                aliasAt = alias ? &aliasAt
                 self.analyzeType(aliasAt.data_type())
                 target Maybe<&Node> = aliasAt.data_type()
                 hasTarget bool = match target:
@@ -333,9 +293,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                                  case none():  False
                 if hasTarget:
                     targetAt &Node = at
-                    match target:
-                        case some(got): targetAt = &got
-                        case none():
+                    targetAt = target ? &targetAt
                     if self.kindOf(targetAt) == Type::STRUCT:
                         owner = targetAt.declared()
     hasOwner = match owner:
@@ -344,9 +302,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
     if hasOwner:
         if self.kindOf(member) != Type::FN_CALL:
             ownerAt &Node = at
-            match owner:
-                case some(got): ownerAt = &got
-                case none():
+            ownerAt = owner ? &ownerAt
             attr Maybe<&Node> = Maybe<&Node>::none()
             if member.token.name.size > 0:
                 attr = self.findChild(ownerAt, Type::DECLARE, member.token.name)
@@ -355,15 +311,11 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                             case none():  False
             if isStatic:
                 attrAt &Node = member
-                match attr:
-                    case some(got): attrAt = &got
-                    case none():
+                attrAt = attr ? &attrAt
                 isStatic = attrAt.token.isPub()
             if isStatic:
                 attrAt &Node = member
-                match attr:
-                    case some(got): attrAt = &got
-                    case none():
+                attrAt = attr ? &attrAt
                 member.declared(attr)
                 member.value_type = attrAt.value_type
                 at = member
@@ -387,25 +339,19 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
     if hasScope:
         if self.kindOf(member) == Type::FN_CALL:
             scopeAt &Node = at
-            match scope:
-                case some(got): scopeAt = &got
-                case none():
+            scopeAt = scope ? &scopeAt
             self.analyzeCall(member, scopeAt)
     if hasScope:
         if self.kindOf(member) == Type::ID:
             scopeAt &Node = at
-            match scope:
-                case some(got): scopeAt = &got
-                case none():
+            scopeAt = scope ? &scopeAt
             member.declared(self.findChild(scopeAt, Type::DECLARE, member.token.name))
             hasMemberDecl bool = match member.declared():
                                  case some(_): True
                                  case none():  False
             if hasMemberDecl:
                 memberDecl &Node = member
-                match member.declared():
-                    case some(got): memberDecl = &got
-                    case none():
+                memberDecl = member.declared() ? &memberDecl
                 member.value_type = memberDecl.value_type
     if hasScope:
         at = member
@@ -428,22 +374,16 @@ fn analyzeNodeAccess(at &Node, kind Type):
     if not hasRight:
         return
     leftAt &Node = at
-    match leftGot:
-        case some(got): leftAt = &got
-        case none():
+    leftAt = leftGot ? &leftAt
     rightAt &Node = at
-    match rightGot:
-        case some(got): rightAt = &got
-        case none():
+    rightAt = rightGot ? &rightAt
     typeAt Maybe<&Node> = leftAt.value_type
     isStruct bool = match typeAt:
                     case some(_): True
                     case none():  False
     if isStruct:
         typeLive &Node = at
-        match typeAt:
-            case some(got): typeLive = &got
-            case none():
+        typeLive = typeAt ? &typeLive
         isStruct = self.kindOf(typeLive) == Type::STRUCT
     if not isStruct:
         if self.assertAccess(at):
@@ -462,17 +402,13 @@ fn analyzeNodeAccess(at &Node, kind Type):
               case none():  False
     if ok:
         fnAt &Node = at
-        match fnGot:
-            case some(got): fnAt = &got
-            case none():
+        fnAt = fnGot ? &fnAt
         ok = match fnAt.ret_type():
              case some(_): True
              case none():  False
     if ok:
         fnAt &Node = at
-        match fnGot:
-            case some(got): fnAt = &got
-            case none():
+        fnAt = fnGot ? &fnAt
         ok = self.kindOf(fnAt.ret_type()) == Type::REF
     if not ok:
         typeShown String = self.typeSig(typeAt)
@@ -486,9 +422,7 @@ fn analyzeNodeAccess(at &Node, kind Type):
         self.fail(self.tokenOf(at), msg, $"write it like: operator [] (list &{typeShown}, i i32) &i32:")
         return
     fnAt &Node = at
-    match fnGot:
-        case some(got): fnAt = &got
-        case none():
+    fnAt = fnGot ? &fnAt
     call &Node = self.addNode(self.tokenOf(at))
     call.token.type = Type::FN_CALL
     call.token.name = fnAt.token.name
@@ -499,9 +433,7 @@ fn analyzeNodeAccess(at &Node, kind Type):
     at.left(call)
     at.right(Maybe<&Node>::none())
     retAt &Node = at
-    match fnAt.ret_type():
-        case some(got): retAt = &got
-        case none():
+    retAt = fnAt.ret_type() ? &retAt
     at.value_type = retAt.data_type()
     arr Maybe<&Node> = typeAt
     hasArr bool = match arr:
@@ -509,9 +441,7 @@ fn analyzeNodeAccess(at &Node, kind Type):
                   case none():  False
     if hasArr:
         arrAt &Node = at
-        match arr:
-            case some(got): arrAt = &got
-            case none():
+        arrAt = arr ? &arrAt
         if self.kindOf(arrAt) == Type::REF:
             arr = arrAt.data_type()
     hasDecl bool = match arr:
@@ -519,21 +449,15 @@ fn analyzeNodeAccess(at &Node, kind Type):
                    case none():  False
     if hasDecl:
         arrAt &Node = at
-        match arr:
-            case some(got): arrAt = &got
-            case none():
+        arrAt = arr ? &arrAt
         hasDecl = match arrAt.declared():
                   case some(_): True
                   case none():  False
     if hasDecl:
         arrAt &Node = at
-        match arr:
-            case some(got): arrAt = &got
-            case none():
+        arrAt = arr ? &arrAt
         declAt &Node = arrAt
-        match arrAt.declared():
-            case some(got): declAt = &got
-            case none():
+        declAt = arrAt.declared() ? &declAt
         empty Array<&Node>
         push Maybe<&Node> = self.findFn(declAt, Type::NONE, "push", empty, 0)
         hasItem bool = match push:
@@ -541,15 +465,11 @@ fn analyzeNodeAccess(at &Node, kind Type):
                        case none():  False
         if hasItem:
             pushAt &Node = at
-            match push:
-                case some(got): pushAt = &got
-                case none():
+            pushAt = push ? &pushAt
             hasItem = pushAt.params.size >= 2
         if hasItem:
             pushAt &Node = at
-            match push:
-                case some(got): pushAt = &got
-                case none():
+            pushAt = push ? &pushAt
             at.value_type = pushAt.params[1].data_type()
     call.value_type = at.value_type
 

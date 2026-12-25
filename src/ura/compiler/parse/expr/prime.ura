@@ -18,9 +18,7 @@ fn parsePrime() &Node:
                           case none():  False
         if hasDeclare:
             declareAt &Node = node
-            match declare:
-                case some(got): declareAt = &got
-                case none():
+            declareAt = declare ? &declareAt
             return declareAt
     kind Type = token.type
     if includes(kind, Type::INT, Type::FLOAT, Type::STRING_VALUE):
@@ -41,9 +39,7 @@ fn parsePrime() &Node:
         if self.kindOf(inner) == Type::ASSIGN:
             leftGot Maybe<&Node> = inner.left()
             decl = &inner
-            match leftGot:
-                case some(got): decl = &got
-                case none():
+            decl = leftGot ? &decl
         isFn bool = self.kindOf(decl) == Type::FN_DEC
         isVar bool = self.kindOf(decl) == Type::DECLARE
         if not isFn:

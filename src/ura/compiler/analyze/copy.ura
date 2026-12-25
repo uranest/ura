@@ -15,9 +15,7 @@ fn fillTemplateDecl(declGot Maybe<&Node>, got Maybe<&Node>) bool:
         if not hasLeaf:
             break
         leafAt &Node = decl
-        match leaf:
-            case some(item): leafAt = &item
-            case none():
+        leafAt = leaf ? &leafAt
         kind Type = self.kindOf(leafAt)
         peel bool = includes(kind, Type::REF, Type::ARRAY)
         if not peel:
@@ -29,9 +27,7 @@ fn fillTemplateDecl(declGot Maybe<&Node>, got Maybe<&Node>) bool:
     if not hasLeaf:
         return False
     leafAt &Node = decl
-    match leaf:
-        case some(item): leafAt = &item
-        case none():
+    leafAt = leaf ? &leafAt
     want Maybe<&Node> = got
     while True:
         hasWant bool = match want:
@@ -40,9 +36,7 @@ fn fillTemplateDecl(declGot Maybe<&Node>, got Maybe<&Node>) bool:
         if not hasWant:
             break
         wantAt &Node = decl
-        match want:
-            case some(item): wantAt = &item
-            case none():
+        wantAt = want ? &wantAt
         kind Type = self.kindOf(wantAt)
         peel bool = includes(kind, Type::REF, Type::ARRAY)
         if not peel:
@@ -54,9 +48,7 @@ fn fillTemplateDecl(declGot Maybe<&Node>, got Maybe<&Node>) bool:
     if not hasWant:
         return False
     wantAt &Node = decl
-    match want:
-        case some(item): wantAt = &item
-        case none():
+    wantAt = want ? &wantAt
     name String = leafAt.token.name
     gotName String = wantAt.token.name
     prefix String = $"{name}<"
@@ -87,9 +79,7 @@ fn injectInstance(exprGot Maybe<&Node>, wantGot Maybe<&Node>):
                  case none():    return
                  case some(got): got
     target &Node = expr
-    match wantGot:
-        case some(got): target = &got
-        case none():
+    target = wantGot ? &target
     if self.kindOf(target) == Type::REF:
         peeled Maybe<&Node> = target.data_type()
         hasPeeled bool = match peeled:
@@ -98,9 +88,7 @@ fn injectInstance(exprGot Maybe<&Node>, wantGot Maybe<&Node>):
         if not hasPeeled:
             return
         target = &expr
-        match peeled:
-            case some(got): target = &got
-            case none():
+        target = peeled ? &target
     if target.token.name.size == 0:
         return
     if target.token.name.find("<") < 0:
@@ -117,9 +105,7 @@ fn injectInstance(exprGot Maybe<&Node>, wantGot Maybe<&Node>):
         if not more:
             break
         at = &expr
-        match at.left():
-            case some(got): at = &got
-            case none():
+        at = at.left() ? &at
     isPath bool = self.kindOf(at) == Type::DOUBLE_DOTS
     if isPath:
         isPath = match at.left():
@@ -128,9 +114,7 @@ fn injectInstance(exprGot Maybe<&Node>, wantGot Maybe<&Node>):
     if not isPath:
         return
     id &Node = at
-    match at.left():
-        case some(got): id = &got
-        case none():
+    id = at.left() ? &id
     if self.kindOf(id) != Type::ID:
         return
     if id.token.name.size == 0:
@@ -153,9 +137,7 @@ fn slotOwner(fnAt &Node, typeAt &Node) bool:
     if not has:
         return False
     owner &Node = fnAt
-    match fnAt.params[0].data_type():
-        case some(got): owner = &got
-        case none():
+    owner = fnAt.params[0].data_type() ? &owner
     if self.kindOf(owner) == Type::REF:
         inner Maybe<&Node> = owner.data_type()
         hasInner bool = match inner:
@@ -163,9 +145,7 @@ fn slotOwner(fnAt &Node, typeAt &Node) bool:
                         case none():  False
         if not hasInner:
             return False
-        match inner:
-            case some(got): owner = &got
-            case none():
+        owner = inner ? &owner
     return self.sameType(Maybe<&Node>::some(owner), Maybe<&Node>::some(typeAt))
 
 fn slotIndex(index &Node, wantGot Maybe<&Node>) &Node:
@@ -174,18 +154,14 @@ fn slotIndex(index &Node, wantGot Maybe<&Node>) &Node:
                   case none():  False
     if isEnum:
         enumAt &Node = index
-        match index.value_type:
-            case some(got): enumAt = &got
-            case none():
+        enumAt = index.value_type ? &enumAt
         isEnum = self.kindOf(enumAt) == Type::ENUM
     wantInt bool = match wantGot:
                    case some(_): True
                    case none():  False
     if wantInt:
         wantAt &Node = index
-        match wantGot:
-            case some(got): wantAt = &got
-            case none():
+        wantAt = wantGot ? &wantAt
         wantInt = self.kindOf(wantAt) == Type::INT
         if wantInt:
             wantInt = wantAt.token.bits == 32
@@ -194,18 +170,12 @@ fn slotIndex(index &Node, wantGot Maybe<&Node>) &Node:
     if isEnum:
         if wantInt:
             wantAt &Node = index
-            match wantGot:
-                case some(got): wantAt = &got
-                case none():
+            wantAt = wantGot ? &wantAt
             return self.newCast(index, wantAt)
     self.setLiteralType(Maybe<&Node>::some(index), wantGot)
     got &Node = index
-    match self.widen(index, wantGot):
-        case some(item): got = &item
-        case none():
-    match self.analyzeCopy(Maybe<&Node>::some(got), wantGot, False):
-        case some(item): got = &item
-        case none():
+    got = self.widen(index, wantGot) ? &got
+    got = self.analyzeCopy(Maybe<&Node>::some(got), wantGot, False) ? &got
     return got
 
 fn findSlotSet(typeAt &Node, child &Node) Maybe<&Node>:
@@ -215,9 +185,7 @@ fn findSlotSet(typeAt &Node, child &Node) Maybe<&Node>:
     if not hasLeft:
         return Maybe<&Node>::none()
     leftAt &Node = child
-    match child.left():
-        case some(got): leftAt = &got
-        case none():
+    leftAt = child.left() ? &leftAt
     if leftAt.children.size == 0:
         return Maybe<&Node>::none()
     hasRight bool = match child.right():
@@ -257,31 +225,21 @@ fn findSlotSet(typeAt &Node, child &Node) Maybe<&Node>:
             if not hasValue:
                 continue
             indexAt &Node = fnAt
-            match wantIndex:
-                case some(got): indexAt = &got
-                case none():
+            indexAt = wantIndex ? &indexAt
             valueAt &Node = fnAt
-            match wantValue:
-                case some(got): valueAt = &got
-                case none():
+            valueAt = wantValue ? &valueAt
             if self.kindOf(indexAt) == Type::REF:
                 wantIndex = indexAt.data_type()
             if self.kindOf(valueAt) == Type::REF:
                 wantValue = valueAt.data_type()
             index &Node = leftAt.children[0]
             value &Node = child
-            match child.right():
-                case some(got): value = &got
-                case none():
+            value = child.right() ? &value
             tryIndex &Node = self.slotIndex(index, wantIndex)
             tryValue &Node = value
             self.setLiteralType(Maybe<&Node>::some(tryValue), wantValue)
-            match self.widen(tryValue, wantValue):
-                case some(got): tryValue = &got
-                case none():
-            match self.analyzeCopy(Maybe<&Node>::some(tryValue), wantValue, False):
-                case some(got): tryValue = &got
-                case none():
+            tryValue = self.widen(tryValue, wantValue) ? &tryValue
+            tryValue = self.analyzeCopy(Maybe<&Node>::some(tryValue), wantValue, False) ? &tryValue
             indexOk bool = match tryIndex.value_type:
                            case some(_): True
                            case none():  False
@@ -319,9 +277,7 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
             if not hasBranch:
                 break
             branchAt &Node = literal
-            match branch:
-                case some(got): branchAt = &got
-                case none():
+            branchAt = branch ? &branchAt
             value Maybe<&Node> = self.branchValue(branchAt)
             hasValue bool = match value:
                             case some(_): True
@@ -348,15 +304,11 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
                       case none():  False
     if wantStruct:
         typeAt &Node = literal
-        match typeGot:
-            case some(got): typeAt = &got
-            case none():
+        typeAt = typeGot ? &typeAt
         wantStruct = self.kindOf(typeAt) == Type::STRUCT
     if wantStruct:
         typeAt &Node = literal
-        match typeGot:
-            case some(got): typeAt = &got
-            case none():
+        typeAt = typeGot ? &typeAt
         wantStruct = match typeAt.declared():
                      case some(_): True
                      case none():  False
@@ -377,15 +329,11 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
                   case none():  False
         if one:
             leftAt &Node = child
-            match child.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = child.left() ? &leftAt
             one = self.kindOf(leftAt) == Type::ARRAY_VALUE
         if one:
             leftAt &Node = child
-            match child.left():
-                case some(got): leftAt = &got
-                case none():
+            leftAt = child.left() ? &leftAt
             one = leftAt.children.size == 1
         if one:
             anySlot = True
@@ -401,9 +349,7 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
             ok bool = True
             chosen Maybe<&Node> = Maybe<&Node>::none()
             typeAt &Node = literal
-            match typeGot:
-                case some(got): typeAt = &got
-                case none():
+            typeAt = typeGot ? &typeAt
             slotI i32 = 0
             while slotI < literal.children.size:
                 child &Node = literal.children[slotI]
@@ -434,9 +380,7 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
                        case none():  False
         if hasType:
             typeAt &Node = literal
-            match typeGot:
-                case some(got): typeAt = &got
-                case none():
+            typeAt = typeGot ? &typeAt
             if self.kindOf(typeAt) == Type::ARRAY:
                 for i in Range::new(0, literal.children.size):
                     self.setLiteralType(Maybe<&Node>::some(literal.children[i]), typeAt.data_type())
@@ -445,51 +389,37 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
     if isArray:
         if wantStruct:
             typeAt &Node = literal
-            match typeGot:
-                case some(got): typeAt = &got
-                case none():
+            typeAt = typeGot ? &typeAt
             declAt &Node = typeAt
-            match typeAt.declared():
-                case some(got): declAt = &got
-                case none():
+            declAt = typeAt.declared() ? &declAt
             push Maybe<&Node> = self.findFn(declAt, Type::NONE, "push", literal.children, 0)
             hasItem bool = match push:
                            case some(_): True
                            case none():  False
             if hasItem:
                 pushAt &Node = literal
-                match push:
-                    case some(got): pushAt = &got
-                    case none():
+                pushAt = push ? &pushAt
                 hasItem = pushAt.params.size >= 2
             item Maybe<&Node> = Maybe<&Node>::none()
             if hasItem:
                 pushAt &Node = literal
-                match push:
-                    case some(got): pushAt = &got
-                    case none():
+                pushAt = push ? &pushAt
                 item = pushAt.params[1].data_type()
             takesValue bool = match item:
                               case some(_): True
                               case none():  False
             if takesValue:
                 itemAt &Node = literal
-                match item:
-                    case some(got): itemAt = &got
-                    case none():
+                itemAt = item ? &itemAt
                 takesValue = self.kindOf(itemAt) != Type::REF
             fits bool = takesValue
             for i in Range::new(0, literal.children.size):
                 child &Node = literal.children[i]
                 self.setLiteralType(Maybe<&Node>::some(child), item)
                 child = &child
-                match self.widen(child, item):
-                    case some(got): child = &got
-                    case none():
+                child = self.widen(child, item) ? &child
                 child = &child
-                match self.analyzeCopy(Maybe<&Node>::some(child), item, False):
-                    case some(got): child = &got
-                    case none():
+                child = self.analyzeCopy(Maybe<&Node>::some(child), item, False) ? &child
                 self.setChild(literal, i, child)
                 hasChildType bool = match child.value_type:
                                     case some(_): True
@@ -511,27 +441,19 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
                case none():  False
     if cond:
         typeAt &Node = literal
-        match typeGot:
-            case some(got): typeAt = &got
-            case none():
+        typeAt = typeGot ? &typeAt
         cond = self.kindOf(typeAt) == Type::STRUCT
     if cond:
         typeAt &Node = literal
-        match typeGot:
-            case some(got): typeAt = &got
-            case none():
+        typeAt = typeGot ? &typeAt
         cond = match typeAt.declared():
                case some(_): True
                case none():  False
     if cond:
         typeAt &Node = literal
-        match typeGot:
-            case some(got): typeAt = &got
-            case none():
+        typeAt = typeGot ? &typeAt
         decl &Node = typeAt
-        match typeAt.declared():
-            case some(got): decl = &got
-            case none():
+        decl = typeAt.declared() ? &decl
         for i in Range::new(0, literal.children.size):
             field &Node = literal.children[i]
             found Maybe<&Node> = self.findChild(decl, Type::DECLARE, field.token.name)
@@ -542,9 +464,7 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
                 self.fail(self.tokenOf(field), $"'{decl.token.name}' has no attribute '{field.token.name}'", "")
                 continue
             foundAt &Node = field
-            match found:
-                case some(got): foundAt = &got
-                case none():
+            foundAt = found ? &foundAt
             want Maybe<&Node> = foundAt.data_type()
             field.declared(found)
             field.token.index(foundAt.token.index)
@@ -575,16 +495,12 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
         if hasMathRight:
             self.setLiteralType(literal.right(), typeGot)
         leftAt &Node = literal
-        match literal.left():
-            case some(got): leftAt = &got
-            case none():
+        leftAt = literal.left() ? &leftAt
         isLeft bool = self.sameType(leftAt.value_type, typeGot)
         isRight bool = True
         if hasMathRight:
             rightAt &Node = literal
-            match literal.right():
-                case some(got): rightAt = &got
-                case none():
+            rightAt = literal.right() ? &rightAt
             isRight = self.sameType(rightAt.value_type, typeGot)
         condFit bool = isLeft
         if condFit:
@@ -619,9 +535,7 @@ fn needsClean(typeGot Maybe<&Node>) bool:
                  case none():  False
     if isSpec:
         specAt &Node = typeAt
-        match typeAt.declared():
-            case some(got): specAt = &got
-            case none():
+        specAt = typeAt.declared() ? &specAt
         for j in Range::new(0, specAt.children.size):
             for i in Range::new(0, specAt.children[j].params.size):
                 if self.needsClean(specAt.children[j].params[i].data_type()):
@@ -641,9 +555,7 @@ fn needsClean(typeGot Maybe<&Node>) bool:
         if not hasOwner:
             break
         ownerAt &Node = typeAt
-        match owner:
-            case some(got): ownerAt = &got
-            case none():
+        ownerAt = owner ? &ownerAt
         hasClean bool = match self.findClean(ownerAt):
                         case some(_): True
                         case none():  False
@@ -651,9 +563,7 @@ fn needsClean(typeGot Maybe<&Node>) bool:
             return True
         owner = self.findParent(ownerAt)
     decl &Node = typeAt
-    match typeAt.declared():
-        case some(got): decl = &got
-        case none():
+    decl = typeAt.declared() ? &decl
     for i in Range::new(0, decl.children.size):
         isField bool = self.kindOf(decl.children[i]) == Type::DECLARE
         if isField:
@@ -687,9 +597,7 @@ fn findClean(owner &Node) Maybe<&Node>:
         if not hasType:
             continue
         typeLive &Node = param
-        match typeAt:
-            case some(got): typeLive = &got
-            case none():
+        typeLive = typeAt ? &typeLive
         inner Maybe<&Node> = typeLive.data_type()
         hasInner bool = match inner:
                         case some(_): True
@@ -697,15 +605,11 @@ fn findClean(owner &Node) Maybe<&Node>:
         if not hasInner:
             continue
         innerAt &Node = param
-        match inner:
-            case some(got): innerAt = &got
-            case none():
+        innerAt = inner ? &innerAt
         innerDecl Maybe<&Node> = innerAt.declared()
         same bool = False
         innerLive &Node = owner
-        match innerDecl:
-            case some(got): innerLive = &got
-            case none():
+        innerLive = innerDecl ? &innerLive
         hasInnerDecl bool = match innerDecl:
                             case some(_): True
                             case none():  False
@@ -730,9 +634,7 @@ fn analyzeCopy(valueGot Maybe<&Node>, typeGot Maybe<&Node>, isReturn bool) Maybe
                    case none():  False
     if isNamed:
         typeAt &Node = value
-        match typeGot:
-            case some(got): typeAt = &got
-            case none():
+        typeAt = typeGot ? &typeAt
         kind Type = self.kindOf(typeAt)
         isNamed = includes(kind, Type::STRUCT, Type::SPEC)
     isStruct bool = isNamed
@@ -786,9 +688,7 @@ fn analyzeCopy(valueGot Maybe<&Node>, typeGot Maybe<&Node>, isReturn bool) Maybe
             cond = self.needsClean(typeGot)
         if cond:
             typeAt &Node = value
-            match typeGot:
-                case some(got): typeAt = &got
-                case none():
+            typeAt = typeGot ? &typeAt
             shown String = self.typeSig(typeAt)
             msg String = $"'{shown}' can't be copied: it has operator clean and no operator ="
             fix String = $"define operator = (left &{shown}, right &{shown}), or take it as &{shown}"
@@ -798,9 +698,7 @@ fn analyzeCopy(valueGot Maybe<&Node>, typeGot Maybe<&Node>, isReturn bool) Maybe
             self.fail(self.tokenOf(value), msg, fix)
         return valueGot
     fnLive &Node = value
-    match fnAt:
-        case some(got): fnLive = &got
-        case none():
+    fnLive = fnAt ? &fnLive
     other &Node = value
     param Maybe<&Node> = fnLive.params[1].data_type()
     hasParam bool = match param:
@@ -808,9 +706,7 @@ fn analyzeCopy(valueGot Maybe<&Node>, typeGot Maybe<&Node>, isReturn bool) Maybe
                     case none():  False
     if hasParam:
         paramAt &Node = value
-        match param:
-            case some(got): paramAt = &got
-            case none():
+        paramAt = param ? &paramAt
         if self.kindOf(paramAt) == Type::REF:
             other = self.newAddr(value)
     copy &Node = self.addNode(self.tokenOf(value))

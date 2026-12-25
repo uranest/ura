@@ -58,9 +58,7 @@ fn analyzeOperatorText(token Token, first &Node) &Node:
                       case none():  False
         if isEnum:
             typeLive &Node = value
-            match typeAt:
-                case some(got): typeLive = &got
-                case none():
+            typeLive = typeAt ? &typeLive
             isEnum = self.kindOf(typeLive) == Type::ENUM
         need bool = match typeAt:
                     case some(_): True
@@ -77,40 +75,30 @@ fn analyzeOperatorText(token Token, first &Node) &Node:
                      case none():  False
         if isRef:
             fnAt &Node = value
-            match fnGot:
-                case some(got): fnAt = &got
-                case none():
+            fnAt = fnGot ? &fnAt
             isRef = fnAt.params.size > 0
         if isRef:
             fnAt &Node = value
-            match fnGot:
-                case some(got): fnAt = &got
-                case none():
+            fnAt = fnGot ? &fnAt
             p Maybe<&Node> = fnAt.params[0].data_type()
             isRef = match p:
                     case some(_): True
                     case none():  False
             if isRef:
                 pAt &Node = value
-                match p:
-                    case some(got): pAt = &got
-                    case none():
+                pAt = p ? &pAt
                 isRef = self.kindOf(pAt) == Type::REF
         ok bool = isRef
         if ok:
             fnAt &Node = value
-            match fnGot:
-                case some(got): fnAt = &got
-                case none():
+            fnAt = fnGot ? &fnAt
             ok = match fnAt.ret_type():
                  case some(_): True
                  case none():  False
         isAgain bool = False
         if ok:
             fnAt &Node = value
-            match fnGot:
-                case some(got): fnAt = &got
-                case none():
+            fnAt = fnGot ? &fnAt
             walk &Node = value
             while walk != first:
                 sameFn bool = match walk.declared():
@@ -129,9 +117,7 @@ fn analyzeOperatorText(token Token, first &Node) &Node:
                 break
         if not ok:
             typeLive &Node = value
-            match typeAt:
-                case some(got): typeLive = &got
-                case none():
+            typeLive = typeAt ? &typeLive
             msg String = $"'{self.typeSig(typeAt)}' has no operator '$'"
             fix String = $"add it, like: operator $ (value &{self.typeSig(typeAt)}) i8[]:"
             if isAgain:
@@ -140,9 +126,7 @@ fn analyzeOperatorText(token Token, first &Node) &Node:
             self.fail(token, msg, fix)
             break
         fnAt &Node = value
-        match fnGot:
-            case some(got): fnAt = &got
-            case none():
+        fnAt = fnGot ? &fnAt
         call &Node = self.addNode(token)
         call.token.type = Type::FN_CALL
         call.token.name = fnAt.token.name
@@ -159,9 +143,7 @@ fn analyzeFormatValue(node &Node, value &Node):
                     case none():  False
     if isStruct:
         typeLive &Node = value
-        match typeAt:
-            case some(got): typeLive = &got
-            case none():
+        typeLive = typeAt ? &typeLive
         isStruct = self.kindOf(typeLive) == Type::STRUCT
     isPlain bool = isStruct
     if isPlain:
@@ -221,9 +203,7 @@ fn analyzeFormat(node &Node):
                        case none():  False
         if hasType:
             typeLive &Node = value
-            match value.value_type:
-                case some(got): typeLive = &got
-                case none():
+            typeLive = value.value_type ? &typeLive
             bits = typeLive.token.bits
         isLetter bool = bits == 21
         if bits != 1:
@@ -234,9 +214,7 @@ fn analyzeFormat(node &Node):
                           case none():  False
                 if hasType:
                     typeLive &Node = value
-                    match typeAt:
-                        case some(got): typeLive = &got
-                        case none():
+                    typeLive = typeAt ? &typeLive
                     isSmallInt bool = self.kindOf(typeLive) == Type::INT
                     if isSmallInt:
                         isSmallInt = bits < 32
@@ -272,9 +250,7 @@ fn assertCase(node &Node, specAt &Node, isMatch bool) bool:
         self.fail(self.tokenOf(node), $"'{specAt.token.name}' has no case '{node.token.name}'", $"add it: spec {specAt.token.name}: {node.token.name}()")
         return False
     foundAt &Node = node
-    match found:
-        case some(got): foundAt = &got
-        case none():
+    foundAt = found ? &foundAt
     want i32 = foundAt.params.size
     gotCount i32 = node.children.size
     skipped bool = isMatch and gotCount == 0
@@ -334,6 +310,9 @@ fn analyzeMatchSpec(branch &Node, specGot Maybe<&Node>):
         if not self.assertTrue(isAlone, self.tokenOf(branch.params[n]), "a case with names must be alone in its branch", split):
             continue
         for j in Range::new(0, branch.params[n].children.size):
+            if self.kindOf(branch.params[n].children[j]) == Type::DECLARE:
+                at += 1
+                continue
             nameTok Token = self.tokenOf(branch.params[n].children[j])
             nameOk bool = self.kindOf(branch.params[n].children[j]) == Type::ID
             nameFix String = $"like: case {branch.params[n].token.name}(x):"

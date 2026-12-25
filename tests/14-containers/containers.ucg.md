@@ -1008,57 +1008,67 @@ fn main() i32:
     call Map<i32,i32>.put(t20, 3 i32, 30 i32)
     declare v i32
     v = 0 i32
-    t21 = ref m
-    t22 = call Map<i32,i32>.get(t21, 2 i32)
-    declare get.value Maybe<i32>
-    get.value = t22
-    t23 = attr get.value, 0 i32
-    t24 = load t23
     if:
-        t25 = eq t24, 1 i32
-    then t25:
-        t26 = attr get.value, 1 i32
-        t27 = cast t26 to &Maybe<i32>.some
-        declare x &i32
-        t28 = attr t27, 0 i32
-        x = t28
-        t29 = load x
-        t30 = load t29
-        v = t30
-    elif:
-        t31 = eq t24, 0 i32
-    then t31:
-        t32 = ref m
-        call operator.clean(t32)
-        t33 = attr m, 8 i32
-        t34 = ref t33
-        call operator.clean(t34)
-        t35 = ref os.argv
-        call operator.clean(t35)
+        t21 = ref m
+        t22 = call Map<i32,i32>.contains(t21, 2 i32)
+        t23 = not t22
+    then t23:
+        t24 = ref m
+        call operator.clean(t24)
+        t25 = attr m, 8 i32
+        t26 = ref t25
+        call operator.clean(t26)
+        t27 = ref os.argv
+        call operator.clean(t27)
         return 1 i32
     end
-    t36 = array ""
-    t37 = ref m
-    t38 = call Map<i32,i32>.size(t37)
-    t39 = array " "
-    t40 = ref m
-    t41 = call Map<i32,i32>.contains(t40, 1 i32)
-    t42 = array " "
-    t43 = ref m
-    t44 = call Map<i32,i32>.contains(t43, 9 i32)
-    t45 = array " "
-    t46 = load v
-    t47 = array "\n"
-    t48 = format "%s%d%s%s%s%s%s%d%s", t36, t38, t39, t41, t42, t44, t45, t46, t47
-    call io.out(t48)
-    free t48
-    t49 = ref m
-    call operator.clean(t49)
-    t50 = attr m, 8 i32
-    t51 = ref t50
-    call operator.clean(t51)
-    t52 = ref os.argv
-    call operator.clean(t52)
+    declare match.10124 i32
+    t28 = ref m
+    t29 = call Map<i32,i32>.get(t28, 2 i32)
+    declare get.value Maybe<i32>
+    get.value = t29
+    t30 = attr get.value, 0 i32
+    t31 = load t30
+    if:
+        t32 = eq t31, 0 i32
+    then t32:
+        match.10124 = 0 i32
+    elif:
+        t33 = eq t31, 1 i32
+    then t33:
+        t34 = attr get.value, 1 i32
+        t35 = cast t34 to &Maybe<i32>.some
+        declare __coalesce0 &i32
+        t36 = attr t35, 0 i32
+        __coalesce0 = t36
+        t37 = load __coalesce0
+        t38 = load t37
+        match.10124 = t38
+    end
+    t39 = load match.10124
+    v = t39
+    t40 = array ""
+    t41 = ref m
+    t42 = call Map<i32,i32>.size(t41)
+    t43 = array " "
+    t44 = ref m
+    t45 = call Map<i32,i32>.contains(t44, 1 i32)
+    t46 = array " "
+    t47 = ref m
+    t48 = call Map<i32,i32>.contains(t47, 9 i32)
+    t49 = array " "
+    t50 = load v
+    t51 = array "\n"
+    t52 = format "%s%d%s%s%s%s%s%d%s", t40, t42, t43, t45, t46, t48, t49, t50, t51
+    call io.out(t52)
+    free t52
+    t53 = ref m
+    call operator.clean(t53)
+    t54 = attr m, 8 i32
+    t55 = ref t54
+    call operator.clean(t55)
+    t56 = ref os.argv
+    call operator.clean(t56)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -1154,7 +1164,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10256 HeapChunk[]
+    declare match.10266 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -1175,9 +1185,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10256 = t29
+        match.10266 = t29
     end
-    t30 = load match.10256
+    t30 = load match.10266
     grown = t30
     if:
         t31 = load self
@@ -1474,7 +1484,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12006 String[]
+    declare match.12016 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -1495,9 +1505,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12006 = t29
+        match.12016 = t29
     end
-    t30 = load match.12006
+    t30 = load match.12016
     grown = t30
     if:
         t31 = load self
@@ -1756,7 +1766,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14677 i32[]
+    declare match.14687 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -1777,9 +1787,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14677 = t29
+        match.14687 = t29
     end
-    t30 = load match.14677
+    t30 = load match.14687
     grown = t30
     if:
         t31 = load self
@@ -2110,7 +2120,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16804 &Map<i32,i32>
+    declare match.16814 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -2133,9 +2143,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16804 = t47
+        match.16814 = t47
     end
-    t48 = load match.16804
+    t48 = load match.16814
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -3760,7 +3770,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20079 Map<i32,i32>[]
+    declare match.20089 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -3789,9 +3799,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20079 = t14
+        match.20089 = t14
     end
-    t15 = load match.20079
+    t15 = load match.20089
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -4823,51 +4833,61 @@ fn main() i32:
     call Map<i32,i32>.put(t19, 5 i32, 99 i32)
     declare v i32
     v = 0 i32
-    t20 = ref m
-    t21 = call Map<i32,i32>.get(t20, 5 i32)
-    declare get.value Maybe<i32>
-    get.value = t21
-    t22 = attr get.value, 0 i32
-    t23 = load t22
     if:
-        t24 = eq t23, 1 i32
-    then t24:
-        t25 = attr get.value, 1 i32
-        t26 = cast t25 to &Maybe<i32>.some
-        declare x &i32
-        t27 = attr t26, 0 i32
-        x = t27
-        t28 = load x
-        t29 = load t28
-        v = t29
-    elif:
-        t30 = eq t23, 0 i32
-    then t30:
-        t31 = ref m
-        call operator.clean(t31)
-        t32 = attr m, 8 i32
-        t33 = ref t32
-        call operator.clean(t33)
-        t34 = ref os.argv
-        call operator.clean(t34)
+        t20 = ref m
+        t21 = call Map<i32,i32>.contains(t20, 5 i32)
+        t22 = not t21
+    then t22:
+        t23 = ref m
+        call operator.clean(t23)
+        t24 = attr m, 8 i32
+        t25 = ref t24
+        call operator.clean(t25)
+        t26 = ref os.argv
+        call operator.clean(t26)
         return 1 i32
     end
-    t35 = array ""
-    t36 = ref m
-    t37 = call Map<i32,i32>.size(t36)
-    t38 = array " "
-    t39 = load v
-    t40 = array "\n"
-    t41 = format "%s%d%s%d%s", t35, t37, t38, t39, t40
-    call io.out(t41)
-    free t41
-    t42 = ref m
-    call operator.clean(t42)
-    t43 = attr m, 8 i32
-    t44 = ref t43
-    call operator.clean(t44)
-    t45 = ref os.argv
-    call operator.clean(t45)
+    declare match.10122 i32
+    t27 = ref m
+    t28 = call Map<i32,i32>.get(t27, 5 i32)
+    declare get.value Maybe<i32>
+    get.value = t28
+    t29 = attr get.value, 0 i32
+    t30 = load t29
+    if:
+        t31 = eq t30, 0 i32
+    then t31:
+        match.10122 = 0 i32
+    elif:
+        t32 = eq t30, 1 i32
+    then t32:
+        t33 = attr get.value, 1 i32
+        t34 = cast t33 to &Maybe<i32>.some
+        declare __coalesce0 &i32
+        t35 = attr t34, 0 i32
+        __coalesce0 = t35
+        t36 = load __coalesce0
+        t37 = load t36
+        match.10122 = t37
+    end
+    t38 = load match.10122
+    v = t38
+    t39 = array ""
+    t40 = ref m
+    t41 = call Map<i32,i32>.size(t40)
+    t42 = array " "
+    t43 = load v
+    t44 = array "\n"
+    t45 = format "%s%d%s%d%s", t39, t41, t42, t43, t44
+    call io.out(t45)
+    free t45
+    t46 = ref m
+    call operator.clean(t46)
+    t47 = attr m, 8 i32
+    t48 = ref t47
+    call operator.clean(t48)
+    t49 = ref os.argv
+    call operator.clean(t49)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -4963,7 +4983,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10248 HeapChunk[]
+    declare match.10258 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -4984,9 +5004,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10248 = t29
+        match.10258 = t29
     end
-    t30 = load match.10248
+    t30 = load match.10258
     grown = t30
     if:
         t31 = load self
@@ -5283,7 +5303,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11998 String[]
+    declare match.12008 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -5304,9 +5324,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11998 = t29
+        match.12008 = t29
     end
-    t30 = load match.11998
+    t30 = load match.12008
     grown = t30
     if:
         t31 = load self
@@ -5565,7 +5585,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14669 i32[]
+    declare match.14679 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -5586,9 +5606,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14669 = t29
+        match.14679 = t29
     end
-    t30 = load match.14669
+    t30 = load match.14679
     grown = t30
     if:
         t31 = load self
@@ -5919,7 +5939,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16796 &Map<i32,i32>
+    declare match.16806 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -5942,9 +5962,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16796 = t47
+        match.16806 = t47
     end
-    t48 = load match.16796
+    t48 = load match.16806
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -6180,6 +6200,31 @@ fn Map<i32,i32>.size(self &Map<i32,i32>) i32:
     t1 = attr t0, 7 i32
     t2 = load t1
     return t2
+end
+fn Map<i32,i32>.contains(self &Map<i32,i32>, key i32) u1:
+    t0 = load self
+    t1 = ref t0
+    t2 = load key
+    t3 = call Map<i32,i32>.find(t1, t2)
+    declare find.value Maybe<&Map<i32,i32>>
+    find.value = t3
+    t4 = attr find.value, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr find.value, 1 i32
+        t8 = cast t7 to &Maybe<&Map<i32,i32>>.some
+        declare node &&Map<i32,i32>
+        t9 = attr t8, 0 i32
+        node = t9
+        return 1 u1
+    elif:
+        t10 = eq t5, 0 i32
+    then t10:
+        return 0 u1
+    end
+    return 0 u1
 end
 fn Map<i32,i32>.get(self &Map<i32,i32>, key i32) Maybe<i32>:
     t0 = load self
@@ -7544,7 +7589,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20071 Map<i32,i32>[]
+    declare match.20081 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -7573,9 +7618,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20071 = t14
+        match.20081 = t14
     end
-    t15 = load match.20071
+    t15 = load match.20081
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -8615,55 +8660,65 @@ fn main() i32:
     call Map<i32,i32>.put(t23, 4 i32, 7 i32)
     declare v i32
     v = 0 i32
-    t24 = ref m
-    t25 = call Map<i32,i32>.get(t24, 4 i32)
-    declare get.value Maybe<i32>
-    get.value = t25
-    t26 = attr get.value, 0 i32
-    t27 = load t26
     if:
-        t28 = eq t27, 1 i32
-    then t28:
-        t29 = attr get.value, 1 i32
-        t30 = cast t29 to &Maybe<i32>.some
-        declare x &i32
-        t31 = attr t30, 0 i32
-        x = t31
-        t32 = load x
-        t33 = load t32
-        v = t33
-    elif:
-        t34 = eq t27, 0 i32
-    then t34:
-        t35 = ref m
-        call operator.clean(t35)
-        t36 = attr m, 8 i32
-        t37 = ref t36
-        call operator.clean(t37)
-        t38 = ref os.argv
-        call operator.clean(t38)
+        t24 = ref m
+        t25 = call Map<i32,i32>.contains(t24, 4 i32)
+        t26 = not t25
+    then t26:
+        t27 = ref m
+        call operator.clean(t27)
+        t28 = attr m, 8 i32
+        t29 = ref t28
+        call operator.clean(t29)
+        t30 = ref os.argv
+        call operator.clean(t30)
         return 1 i32
     end
-    t39 = array ""
-    t40 = load gone
-    t41 = array " "
-    t42 = load again
-    t43 = array " "
-    t44 = ref m
-    t45 = call Map<i32,i32>.contains(t44, 4 i32)
-    t46 = array " "
-    t47 = load v
-    t48 = array "\n"
-    t49 = format "%s%s%s%s%s%s%s%d%s", t39, t40, t41, t42, t43, t45, t46, t47, t48
-    call io.out(t49)
-    free t49
-    t50 = ref m
-    call operator.clean(t50)
-    t51 = attr m, 8 i32
-    t52 = ref t51
-    call operator.clean(t52)
-    t53 = ref os.argv
-    call operator.clean(t53)
+    declare match.10130 i32
+    t31 = ref m
+    t32 = call Map<i32,i32>.get(t31, 4 i32)
+    declare get.value Maybe<i32>
+    get.value = t32
+    t33 = attr get.value, 0 i32
+    t34 = load t33
+    if:
+        t35 = eq t34, 0 i32
+    then t35:
+        match.10130 = 0 i32
+    elif:
+        t36 = eq t34, 1 i32
+    then t36:
+        t37 = attr get.value, 1 i32
+        t38 = cast t37 to &Maybe<i32>.some
+        declare __coalesce0 &i32
+        t39 = attr t38, 0 i32
+        __coalesce0 = t39
+        t40 = load __coalesce0
+        t41 = load t40
+        match.10130 = t41
+    end
+    t42 = load match.10130
+    v = t42
+    t43 = array ""
+    t44 = load gone
+    t45 = array " "
+    t46 = load again
+    t47 = array " "
+    t48 = ref m
+    t49 = call Map<i32,i32>.contains(t48, 4 i32)
+    t50 = array " "
+    t51 = load v
+    t52 = array "\n"
+    t53 = format "%s%s%s%s%s%s%s%d%s", t43, t44, t45, t46, t47, t49, t50, t51, t52
+    call io.out(t53)
+    free t53
+    t54 = ref m
+    call operator.clean(t54)
+    t55 = attr m, 8 i32
+    t56 = ref t55
+    call operator.clean(t56)
+    t57 = ref os.argv
+    call operator.clean(t57)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -8759,7 +8814,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10260 HeapChunk[]
+    declare match.10270 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -8780,9 +8835,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10260 = t29
+        match.10270 = t29
     end
-    t30 = load match.10260
+    t30 = load match.10270
     grown = t30
     if:
         t31 = load self
@@ -9079,7 +9134,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12010 String[]
+    declare match.12020 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -9100,9 +9155,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12010 = t29
+        match.12020 = t29
     end
-    t30 = load match.12010
+    t30 = load match.12020
     grown = t30
     if:
         t31 = load self
@@ -9361,7 +9416,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14681 i32[]
+    declare match.14691 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -9382,9 +9437,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14681 = t29
+        match.14691 = t29
     end
-    t30 = load match.14681
+    t30 = load match.14691
     grown = t30
     if:
         t31 = load self
@@ -9775,7 +9830,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16808 &Map<i32,i32>
+    declare match.16818 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -9798,9 +9853,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16808 = t47
+        match.16818 = t47
     end
-    t48 = load match.16808
+    t48 = load match.16818
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -12179,7 +12234,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20083 Map<i32,i32>[]
+    declare match.20093 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -12208,9 +12263,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20083 = t14
+        match.20093 = t14
     end
-    t15 = load match.20083
+    t15 = load match.20093
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -12256,9 +12311,6 @@ struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Maybe<&Map<i32,i32>>.none()
 struct Maybe<&Map<i32,i32>>.some(value &Map<i32,i32>)
 spec Maybe<&Map<i32,i32>>(Maybe<&Map<i32,i32>>.none, Maybe<&Map<i32,i32>>.some)
-struct Maybe<i32>.none()
-struct Maybe<i32>.some(value i32)
-spec Maybe<i32>(Maybe<i32>.none, Maybe<i32>.some)
 struct Map<i32,i32>(key i32, value i32, left Maybe<&Map<i32,i32>>, right Maybe<&Map<i32,i32>>, parent Maybe<&Map<i32,i32>>, red u1, root Maybe<&Map<i32,i32>>, count i32, seq Array<i32>, heap Maybe<&Heap>)
 global cstd.S_IRUSR i32
 global cstd.S_IWUSR i32
@@ -13239,50 +13291,34 @@ fn main() i32:
     declare hit u1
     hit = 0 u1
     t18 = ref m
-    t19 = call Map<i32,i32>.get(t18, 1 i32)
-    declare get.value Maybe<i32>
-    get.value = t19
-    t20 = attr get.value, 0 i32
-    t21 = load t20
-    if:
-        t22 = eq t21, 1 i32
-    then t22:
-        t23 = attr get.value, 1 i32
-        t24 = cast t23 to &Maybe<i32>.some
-        declare _ &i32
-        t25 = attr t24, 0 i32
-        _ = t25
-        hit = 1 u1
-    elif:
-        t26 = eq t21, 0 i32
-    then t26:
-    end
+    t19 = call Map<i32,i32>.contains(t18, 1 i32)
+    hit = t19
     declare gone u1
-    t27 = ref m
-    t28 = call Map<i32,i32>.remove(t27, 1 i32)
-    gone = t28
+    t20 = ref m
+    t21 = call Map<i32,i32>.remove(t20, 1 i32)
+    gone = t21
+    t22 = ref m
+    call Map<i32,i32>.put(t22, 2 i32, 2 i32)
+    t23 = ref m
+    call Map<i32,i32>.clear(t23)
+    t24 = array "none "
+    t25 = load hit
+    t26 = array " "
+    t27 = load gone
+    t28 = array " "
     t29 = ref m
-    call Map<i32,i32>.put(t29, 2 i32, 2 i32)
-    t30 = ref m
-    call Map<i32,i32>.clear(t30)
-    t31 = array "none "
-    t32 = load hit
-    t33 = array " "
-    t34 = load gone
-    t35 = array " "
-    t36 = ref m
-    t37 = call Map<i32,i32>.isEmpty(t36)
-    t38 = array "\n"
-    t39 = format "%s%s%s%s%s%s%s", t31, t32, t33, t34, t35, t37, t38
-    call io.out(t39)
-    free t39
-    t40 = ref m
-    call operator.clean(t40)
-    t41 = attr m, 8 i32
-    t42 = ref t41
-    call operator.clean(t42)
-    t43 = ref os.argv
-    call operator.clean(t43)
+    t30 = call Map<i32,i32>.isEmpty(t29)
+    t31 = array "\n"
+    t32 = format "%s%s%s%s%s%s%s", t24, t25, t26, t27, t28, t30, t31
+    call io.out(t32)
+    free t32
+    t33 = ref m
+    call operator.clean(t33)
+    t34 = attr m, 8 i32
+    t35 = ref t34
+    call operator.clean(t35)
+    t36 = ref os.argv
+    call operator.clean(t36)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -13378,7 +13414,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10244 HeapChunk[]
+    declare match.10228 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -13399,9 +13435,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10244 = t29
+        match.10228 = t29
     end
-    t30 = load match.10244
+    t30 = load match.10228
     grown = t30
     if:
         t31 = load self
@@ -13698,7 +13734,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.11994 String[]
+    declare match.11978 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -13719,9 +13755,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.11994 = t29
+        match.11978 = t29
     end
-    t30 = load match.11994
+    t30 = load match.11978
     grown = t30
     if:
         t31 = load self
@@ -13980,7 +14016,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14665 i32[]
+    declare match.14649 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -14001,9 +14037,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14665 = t29
+        match.14649 = t29
     end
-    t30 = load match.14665
+    t30 = load match.14649
     grown = t30
     if:
         t31 = load self
@@ -14394,7 +14430,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16792 &Map<i32,i32>
+    declare match.16776 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -14417,9 +14453,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16792 = t47
+        match.16776 = t47
     end
-    t48 = load match.16792
+    t48 = load match.16776
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -14727,7 +14763,7 @@ fn Map<i32,i32>.isEmpty(self &Map<i32,i32>) u1:
     t3 = eq t2, 0 i32
     return t3
 end
-fn Map<i32,i32>.get(self &Map<i32,i32>, key i32) Maybe<i32>:
+fn Map<i32,i32>.contains(self &Map<i32,i32>, key i32) u1:
     t0 = load self
     t1 = ref t0
     t2 = load key
@@ -14744,31 +14780,13 @@ fn Map<i32,i32>.get(self &Map<i32,i32>, key i32) Maybe<i32>:
         declare node &&Map<i32,i32>
         t9 = attr t8, 0 i32
         node = t9
-        declare attr Maybe<i32>
-        t10 = attr attr, 0 i32
-        t10 = 1 i32
-        t11 = attr attr, 1 i32
-        t12 = cast t11 to &Maybe<i32>.some
-        t13 = load node
-        t14 = load t13
-        t15 = attr t14, 1 i32
-        t16 = load t15
-        t17 = attr t12, 0 i32
-        t17 = t16
-        t18 = load attr
-        return t18
+        return 1 u1
     elif:
-        t19 = eq t5, 0 i32
-    then t19:
-        declare attr Maybe<i32>
-        t20 = attr attr, 0 i32
-        t20 = 0 i32
-        t21 = attr attr, 1 i32
-        t22 = cast t21 to &Maybe<i32>.none
-        t23 = load attr
-        return t23
+        t10 = eq t5, 0 i32
+    then t10:
+        return 0 u1
     end
-    return 0 Maybe<i32>
+    return 0 u1
 end
 fn Map<i32,i32>.isRed(self &Map<i32,i32>, edge Maybe<&Map<i32,i32>>) u1:
     t0 = attr edge, 0 i32
@@ -16780,7 +16798,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20067 Map<i32,i32>[]
+    declare match.20051 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -16809,9 +16827,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20067 = t14
+        match.20051 = t14
     end
-    t15 = load match.20067
+    t15 = load match.20051
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -17871,94 +17889,108 @@ fn main() i32:
         t33 = load i
         t34 = lt t33, 100 i32
     then t34:
-        t35 = ref m
-        t36 = load i
-        t37 = call Map<i32,i32>.get(t35, t36)
-        declare get.value Maybe<i32>
-        get.value = t37
-        t38 = attr get.value, 0 i32
-        t39 = load t38
         if:
-            t40 = eq t39, 1 i32
-        then t40:
-            t41 = attr get.value, 1 i32
-            t42 = cast t41 to &Maybe<i32>.some
-            declare v &i32
-            t43 = attr t42, 0 i32
-            v = t43
-            if:
-                t44 = load v
-                t45 = load t44
-                t46 = load i
-                t47 = mul t46, 3 i32
-                t48 = nq t45, t47
-            then t48:
-                t49 = ref m
-                call operator.clean(t49)
-                t50 = attr m, 8 i32
-                t51 = ref t50
-                call operator.clean(t51)
-                t52 = ref os.argv
-                call operator.clean(t52)
-                return 2 i32
-            end
-        elif:
-            t53 = eq t39, 0 i32
-        then t53:
-            t54 = ref m
-            call operator.clean(t54)
-            t55 = attr m, 8 i32
-            t56 = ref t55
-            call operator.clean(t56)
-            t57 = ref os.argv
-            call operator.clean(t57)
+            t35 = ref m
+            t36 = load i
+            t37 = call Map<i32,i32>.contains(t35, t36)
+            t38 = not t37
+        then t38:
+            t39 = ref m
+            call operator.clean(t39)
+            t40 = attr m, 8 i32
+            t41 = ref t40
+            call operator.clean(t41)
+            t42 = ref os.argv
+            call operator.clean(t42)
             return 3 i32
         end
-        t58 = load i
-        t59 = add t58, 1 i32
-        i = t59
+        declare v i32
+        declare match.10152 i32
+        t43 = ref m
+        t44 = load i
+        t45 = call Map<i32,i32>.get(t43, t44)
+        declare get.value Maybe<i32>
+        get.value = t45
+        t46 = attr get.value, 0 i32
+        t47 = load t46
+        if:
+            t48 = eq t47, 0 i32
+        then t48:
+            match.10152 = 0 i32
+        elif:
+            t49 = eq t47, 1 i32
+        then t49:
+            t50 = attr get.value, 1 i32
+            t51 = cast t50 to &Maybe<i32>.some
+            declare __coalesce0 &i32
+            t52 = attr t51, 0 i32
+            __coalesce0 = t52
+            t53 = load __coalesce0
+            t54 = load t53
+            match.10152 = t54
+        end
+        t55 = load match.10152
+        v = t55
+        if:
+            t56 = load v
+            t57 = load i
+            t58 = mul t57, 3 i32
+            t59 = nq t56, t58
+        then t59:
+            t60 = ref m
+            call operator.clean(t60)
+            t61 = attr m, 8 i32
+            t62 = ref t61
+            call operator.clean(t62)
+            t63 = ref os.argv
+            call operator.clean(t63)
+            return 2 i32
+        end
+        t64 = load i
+        t65 = add t64, 1 i32
+        i = t65
     end
     i = 0 i32
     while:
-        t60 = load i
-        t61 = lt t60, 100 i32
-    then t61:
+        t66 = load i
+        t67 = lt t66, 100 i32
+    then t67:
         if:
-            t62 = ref m
-            t63 = load i
-            t64 = call Map<i32,i32>.remove(t62, t63)
-            t65 = not t64
-        then t65:
-            t66 = ref m
-            call operator.clean(t66)
-            t67 = attr m, 8 i32
-            t68 = ref t67
-            call operator.clean(t68)
-            t69 = ref os.argv
-            call operator.clean(t69)
+            t68 = ref m
+            t69 = load i
+            t70 = call Map<i32,i32>.remove(t68, t69)
+            t71 = not t70
+        then t71:
+            t72 = ref m
+            call operator.clean(t72)
+            t73 = attr m, 8 i32
+            t74 = ref t73
+            call operator.clean(t74)
+            t75 = ref os.argv
+            call operator.clean(t75)
             return 4 i32
         end
-        t70 = load i
-        t71 = add t70, 1 i32
-        i = t71
+        t76 = load i
+        t77 = add t76, 1 i32
+        i = t77
     end
-    t72 = array "100 "
-    t73 = ref m
-    t74 = call Map<i32,i32>.size(t73)
-    t75 = array " "
-    t76 = ref m
-    t77 = call Map<i32,i32>.isEmpty(t76)
-    t78 = array "\n"
-    t79 = format "%s%d%s%s%s", t72, t74, t75, t77, t78
-    call io.out(t79)
-    free t79
-    t80 = ref m
-    call operator.clean(t80)
-    t81 = attr m, 8 i32
-    t82 = ref t81
-    call operator.clean(t82)
-    t83 = ref os.argv
-    call operator.clean(t83)
+    t78 = array "100 "
+    t79 = ref m
+    t80 = call Map<i32,i32>.size(t79)
+    t81 = array " "
+    t82 = ref m
+    t83 = call Map<i32,i32>.isEmpty(t82)
+    t84 = array "\n"
+    t85 = format "%s%d%s%s%s", t78, t80, t81, t83, t84
+    call io.out(t85)
+    free t85
+    t86 = ref m
+    call operator.clean(t86)
+    t87 = attr m, 8 i32
+    t88 = ref t87
+    call operator.clean(t88)
+    t89 = ref os.argv
+    call operator.clean(t89)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -18054,7 +18086,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10319 HeapChunk[]
+    declare match.10333 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -18075,9 +18107,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10319 = t29
+        match.10333 = t29
     end
-    t30 = load match.10319
+    t30 = load match.10333
     grown = t30
     if:
         t31 = load self
@@ -18374,7 +18406,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12069 String[]
+    declare match.12083 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -18395,9 +18427,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12069 = t29
+        match.12083 = t29
     end
-    t30 = load match.12069
+    t30 = load match.12083
     grown = t30
     if:
         t31 = load self
@@ -18656,7 +18688,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14740 i32[]
+    declare match.14754 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -18677,9 +18709,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14740 = t29
+        match.14754 = t29
     end
-    t30 = load match.14740
+    t30 = load match.14754
     grown = t30
     if:
         t31 = load self
@@ -19070,7 +19102,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16867 &Map<i32,i32>
+    declare match.16881 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -19093,9 +19125,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16867 = t47
+        match.16881 = t47
     end
-    t48 = load match.16867
+    t48 = load match.16881
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -19408,6 +19440,31 @@ fn Map<i32,i32>.isEmpty(self &Map<i32,i32>) u1:
     t2 = load t1
     t3 = eq t2, 0 i32
     return t3
+end
+fn Map<i32,i32>.contains(self &Map<i32,i32>, key i32) u1:
+    t0 = load self
+    t1 = ref t0
+    t2 = load key
+    t3 = call Map<i32,i32>.find(t1, t2)
+    declare find.value Maybe<&Map<i32,i32>>
+    find.value = t3
+    t4 = attr find.value, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr find.value, 1 i32
+        t8 = cast t7 to &Maybe<&Map<i32,i32>>.some
+        declare node &&Map<i32,i32>
+        t9 = attr t8, 0 i32
+        node = t9
+        return 1 u1
+    elif:
+        t10 = eq t5, 0 i32
+    then t10:
+        return 0 u1
+    end
+    return 0 u1
 end
 fn Map<i32,i32>.get(self &Map<i32,i32>, key i32) Maybe<i32>:
     t0 = load self
@@ -21462,7 +21519,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20142 Map<i32,i32>[]
+    declare match.20156 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -21491,9 +21548,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20142 = t14
+        match.20156 = t14
     end
-    t15 = load match.20142
+    t15 = load match.20156
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -22553,91 +22610,105 @@ fn main() i32:
         t33 = load i
         t34 = lt t33, 80 i32
     then t34:
-        t35 = ref m
-        t36 = load i
-        t37 = call Map<i32,i32>.get(t35, t36)
-        declare get.value Maybe<i32>
-        get.value = t37
-        t38 = attr get.value, 0 i32
-        t39 = load t38
         if:
-            t40 = eq t39, 1 i32
-        then t40:
-            t41 = attr get.value, 1 i32
-            t42 = cast t41 to &Maybe<i32>.some
-            declare v &i32
-            t43 = attr t42, 0 i32
-            v = t43
-            if:
-                t44 = load v
-                t45 = load t44
-                t46 = load i
-                t47 = add t46, 1 i32
-                t48 = nq t45, t47
-            then t48:
-                t49 = ref m
-                call operator.clean(t49)
-                t50 = attr m, 8 i32
-                t51 = ref t50
-                call operator.clean(t51)
-                t52 = ref os.argv
-                call operator.clean(t52)
-                return 2 i32
-            end
-        elif:
-            t53 = eq t39, 0 i32
-        then t53:
-            t54 = ref m
-            call operator.clean(t54)
-            t55 = attr m, 8 i32
-            t56 = ref t55
-            call operator.clean(t56)
-            t57 = ref os.argv
-            call operator.clean(t57)
+            t35 = ref m
+            t36 = load i
+            t37 = call Map<i32,i32>.contains(t35, t36)
+            t38 = not t37
+        then t38:
+            t39 = ref m
+            call operator.clean(t39)
+            t40 = attr m, 8 i32
+            t41 = ref t40
+            call operator.clean(t41)
+            t42 = ref os.argv
+            call operator.clean(t42)
             return 3 i32
         end
-        t58 = load i
-        t59 = add t58, 1 i32
-        i = t59
+        declare v i32
+        declare match.10152 i32
+        t43 = ref m
+        t44 = load i
+        t45 = call Map<i32,i32>.get(t43, t44)
+        declare get.value Maybe<i32>
+        get.value = t45
+        t46 = attr get.value, 0 i32
+        t47 = load t46
+        if:
+            t48 = eq t47, 0 i32
+        then t48:
+            match.10152 = 0 i32
+        elif:
+            t49 = eq t47, 1 i32
+        then t49:
+            t50 = attr get.value, 1 i32
+            t51 = cast t50 to &Maybe<i32>.some
+            declare __coalesce0 &i32
+            t52 = attr t51, 0 i32
+            __coalesce0 = t52
+            t53 = load __coalesce0
+            t54 = load t53
+            match.10152 = t54
+        end
+        t55 = load match.10152
+        v = t55
+        if:
+            t56 = load v
+            t57 = load i
+            t58 = add t57, 1 i32
+            t59 = nq t56, t58
+        then t59:
+            t60 = ref m
+            call operator.clean(t60)
+            t61 = attr m, 8 i32
+            t62 = ref t61
+            call operator.clean(t62)
+            t63 = ref os.argv
+            call operator.clean(t63)
+            return 2 i32
+        end
+        t64 = load i
+        t65 = add t64, 1 i32
+        i = t65
     end
     i = 79 i32
     while:
-        t60 = load i
-        t61 = ge t60, 0 i32
-    then t61:
+        t66 = load i
+        t67 = ge t66, 0 i32
+    then t67:
         if:
-            t62 = ref m
-            t63 = load i
-            t64 = call Map<i32,i32>.remove(t62, t63)
-            t65 = not t64
-        then t65:
-            t66 = ref m
-            call operator.clean(t66)
-            t67 = attr m, 8 i32
-            t68 = ref t67
-            call operator.clean(t68)
-            t69 = ref os.argv
-            call operator.clean(t69)
+            t68 = ref m
+            t69 = load i
+            t70 = call Map<i32,i32>.remove(t68, t69)
+            t71 = not t70
+        then t71:
+            t72 = ref m
+            call operator.clean(t72)
+            t73 = attr m, 8 i32
+            t74 = ref t73
+            call operator.clean(t74)
+            t75 = ref os.argv
+            call operator.clean(t75)
             return 4 i32
         end
-        t70 = load i
-        t71 = sub t70, 1 i32
-        i = t71
+        t76 = load i
+        t77 = sub t76, 1 i32
+        i = t77
     end
-    t72 = array "80 "
-    t73 = ref m
-    t74 = call Map<i32,i32>.size(t73)
-    t75 = array "\n"
-    t76 = format "%s%d%s", t72, t74, t75
-    call io.out(t76)
-    free t76
-    t77 = ref m
-    call operator.clean(t77)
-    t78 = attr m, 8 i32
-    t79 = ref t78
-    call operator.clean(t79)
-    t80 = ref os.argv
-    call operator.clean(t80)
+    t78 = array "80 "
+    t79 = ref m
+    t80 = call Map<i32,i32>.size(t79)
+    t81 = array "\n"
+    t82 = format "%s%d%s", t78, t80, t81
+    call io.out(t82)
+    free t82
+    t83 = ref m
+    call operator.clean(t83)
+    t84 = attr m, 8 i32
+    t85 = ref t84
+    call operator.clean(t85)
+    t86 = ref os.argv
+    call operator.clean(t86)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -22733,7 +22804,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10316 HeapChunk[]
+    declare match.10330 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -22754,9 +22825,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10316 = t29
+        match.10330 = t29
     end
-    t30 = load match.10316
+    t30 = load match.10330
     grown = t30
     if:
         t31 = load self
@@ -23053,7 +23124,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12066 String[]
+    declare match.12080 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -23074,9 +23145,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12066 = t29
+        match.12080 = t29
     end
-    t30 = load match.12066
+    t30 = load match.12080
     grown = t30
     if:
         t31 = load self
@@ -23335,7 +23406,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14737 i32[]
+    declare match.14751 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -23356,9 +23427,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14737 = t29
+        match.14751 = t29
     end
-    t30 = load match.14737
+    t30 = load match.14751
     grown = t30
     if:
         t31 = load self
@@ -23749,7 +23820,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16864 &Map<i32,i32>
+    declare match.16878 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -23772,9 +23843,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16864 = t47
+        match.16878 = t47
     end
-    t48 = load match.16864
+    t48 = load match.16878
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -24080,6 +24151,31 @@ fn Map<i32,i32>.size(self &Map<i32,i32>) i32:
     t1 = attr t0, 7 i32
     t2 = load t1
     return t2
+end
+fn Map<i32,i32>.contains(self &Map<i32,i32>, key i32) u1:
+    t0 = load self
+    t1 = ref t0
+    t2 = load key
+    t3 = call Map<i32,i32>.find(t1, t2)
+    declare find.value Maybe<&Map<i32,i32>>
+    find.value = t3
+    t4 = attr find.value, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr find.value, 1 i32
+        t8 = cast t7 to &Maybe<&Map<i32,i32>>.some
+        declare node &&Map<i32,i32>
+        t9 = attr t8, 0 i32
+        node = t9
+        return 1 u1
+    elif:
+        t10 = eq t5, 0 i32
+    then t10:
+        return 0 u1
+    end
+    return 0 u1
 end
 fn Map<i32,i32>.get(self &Map<i32,i32>, key i32) Maybe<i32>:
     t0 = load self
@@ -26134,7 +26230,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20139 Map<i32,i32>[]
+    declare match.20153 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -26163,9 +26259,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20139 = t14
+        match.20153 = t14
     end
-    t15 = load match.20139
+    t15 = load match.20153
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -31838,53 +31934,63 @@ fn main() i32:
     call Map<i32,i32>.put(t30, 30 i32, 30 i32)
     declare v i32
     v = 0 i32
-    t31 = ref m
-    t32 = call Map<i32,i32>.get(t31, 30 i32)
-    declare get.value Maybe<i32>
-    get.value = t32
-    t33 = attr get.value, 0 i32
-    t34 = load t33
     if:
-        t35 = eq t34, 1 i32
-    then t35:
-        t36 = attr get.value, 1 i32
-        t37 = cast t36 to &Maybe<i32>.some
-        declare x &i32
-        t38 = attr t37, 0 i32
-        x = t38
-        t39 = load x
-        t40 = load t39
-        v = t40
-    elif:
-        t41 = eq t34, 0 i32
-    then t41:
-        t42 = ref m
-        call operator.clean(t42)
-        t43 = attr m, 8 i32
-        t44 = ref t43
-        call operator.clean(t44)
-        t45 = ref os.argv
-        call operator.clean(t45)
+        t31 = ref m
+        t32 = call Map<i32,i32>.contains(t31, 30 i32)
+        t33 = not t32
+    then t33:
+        t34 = ref m
+        call operator.clean(t34)
+        t35 = attr m, 8 i32
+        t36 = ref t35
+        call operator.clean(t36)
+        t37 = ref os.argv
+        call operator.clean(t37)
         return 1 i32
     end
-    t46 = array ""
-    t47 = load empty_sz
-    t48 = array " "
-    t49 = ref m
-    t50 = call Map<i32,i32>.size(t49)
-    t51 = array " "
-    t52 = load v
-    t53 = array "\n"
-    t54 = format "%s%d%s%d%s%d%s", t46, t47, t48, t50, t51, t52, t53
-    call io.out(t54)
-    free t54
-    t55 = ref m
-    call operator.clean(t55)
-    t56 = attr m, 8 i32
-    t57 = ref t56
-    call operator.clean(t57)
-    t58 = ref os.argv
-    call operator.clean(t58)
+    declare match.10144 i32
+    t38 = ref m
+    t39 = call Map<i32,i32>.get(t38, 30 i32)
+    declare get.value Maybe<i32>
+    get.value = t39
+    t40 = attr get.value, 0 i32
+    t41 = load t40
+    if:
+        t42 = eq t41, 0 i32
+    then t42:
+        match.10144 = 0 i32
+    elif:
+        t43 = eq t41, 1 i32
+    then t43:
+        t44 = attr get.value, 1 i32
+        t45 = cast t44 to &Maybe<i32>.some
+        declare __coalesce0 &i32
+        t46 = attr t45, 0 i32
+        __coalesce0 = t46
+        t47 = load __coalesce0
+        t48 = load t47
+        match.10144 = t48
+    end
+    t49 = load match.10144
+    v = t49
+    t50 = array ""
+    t51 = load empty_sz
+    t52 = array " "
+    t53 = ref m
+    t54 = call Map<i32,i32>.size(t53)
+    t55 = array " "
+    t56 = load v
+    t57 = array "\n"
+    t58 = format "%s%d%s%d%s%d%s", t50, t51, t52, t54, t55, t56, t57
+    call io.out(t58)
+    free t58
+    t59 = ref m
+    call operator.clean(t59)
+    t60 = attr m, 8 i32
+    t61 = ref t60
+    call operator.clean(t61)
+    t62 = ref os.argv
+    call operator.clean(t62)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -31980,7 +32086,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10272 HeapChunk[]
+    declare match.10282 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -32001,9 +32107,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10272 = t29
+        match.10282 = t29
     end
-    t30 = load match.10272
+    t30 = load match.10282
     grown = t30
     if:
         t31 = load self
@@ -32300,7 +32406,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12022 String[]
+    declare match.12032 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -32321,9 +32427,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12022 = t29
+        match.12032 = t29
     end
-    t30 = load match.12022
+    t30 = load match.12032
     grown = t30
     if:
         t31 = load self
@@ -32582,7 +32688,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14693 i32[]
+    declare match.14703 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -32603,9 +32709,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14693 = t29
+        match.14703 = t29
     end
-    t30 = load match.14693
+    t30 = load match.14703
     grown = t30
     if:
         t31 = load self
@@ -32936,7 +33042,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16820 &Map<i32,i32>
+    declare match.16830 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -32959,9 +33065,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16820 = t47
+        match.16830 = t47
     end
-    t48 = load match.16820
+    t48 = load match.16830
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -33197,6 +33303,31 @@ fn Map<i32,i32>.size(self &Map<i32,i32>) i32:
     t1 = attr t0, 7 i32
     t2 = load t1
     return t2
+end
+fn Map<i32,i32>.contains(self &Map<i32,i32>, key i32) u1:
+    t0 = load self
+    t1 = ref t0
+    t2 = load key
+    t3 = call Map<i32,i32>.find(t1, t2)
+    declare find.value Maybe<&Map<i32,i32>>
+    find.value = t3
+    t4 = attr find.value, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr find.value, 1 i32
+        t8 = cast t7 to &Maybe<&Map<i32,i32>>.some
+        declare node &&Map<i32,i32>
+        t9 = attr t8, 0 i32
+        node = t9
+        return 1 u1
+    elif:
+        t10 = eq t5, 0 i32
+    then t10:
+        return 0 u1
+    end
+    return 0 u1
 end
 fn Map<i32,i32>.get(self &Map<i32,i32>, key i32) Maybe<i32>:
     t0 = load self
@@ -34561,7 +34692,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20095 Map<i32,i32>[]
+    declare match.20105 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -34590,9 +34721,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20095 = t14
+        match.20105 = t14
     end
-    t15 = load match.20095
+    t15 = load match.20105
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -35766,86 +35897,98 @@ fn main() i32:
     t30 = call Map<String,i32>.remove(t27, t29)
     declare v i32
     v = 0 i32
-    t31 = ref m
-    t32 = array "grace"
-    t33 = call String.new(t32)
-    t34 = call Map<String,i32>.get(t31, t33)
-    declare get.value Maybe<i32>
-    get.value = t34
-    t35 = attr get.value, 0 i32
-    t36 = load t35
     if:
-        t37 = eq t36, 1 i32
-    then t37:
-        t38 = attr get.value, 1 i32
-        t39 = cast t38 to &Maybe<i32>.some
-        declare x &i32
-        t40 = attr t39, 0 i32
-        x = t40
-        t41 = load x
-        t42 = load t41
-        v = t42
-    elif:
-        t43 = eq t36, 0 i32
-    then t43:
-        t44 = ref m
-        call operator.clean(t44)
-        t45 = attr m, 8 i32
-        t46 = ref t45
-        call operator.clean(t46)
-        t47 = attr m, 0 i32
-        t48 = ref t47
-        t49 = cast t48 to &Array<char>
-        call operator.clean(t49)
-        t50 = ref os.argv
-        call operator.clean(t50)
+        t31 = ref m
+        t32 = array "grace"
+        t33 = call String.new(t32)
+        t34 = call Map<String,i32>.contains(t31, t33)
+        t35 = not t34
+    then t35:
+        t36 = ref m
+        call operator.clean(t36)
+        t37 = attr m, 8 i32
+        t38 = ref t37
+        call operator.clean(t38)
+        t39 = attr m, 0 i32
+        t40 = ref t39
+        t41 = cast t40 to &Array<char>
+        call operator.clean(t41)
+        t42 = ref os.argv
+        call operator.clean(t42)
         return 1 i32
     end
-    declare has_ada u1
-    t51 = ref m
-    t52 = array "ada"
-    t53 = call String.new(t52)
-    t54 = call Map<String,i32>.contains(t51, t53)
-    has_ada = t54
-    t55 = array ""
-    t56 = ref m
-    t57 = call Map<String,i32>.size(t56)
-    t58 = array " "
-    t59 = load v
-    t60 = array " "
-    t61 = load has_ada
-    t62 = array "\n"
-    t63 = format "%s%d%s%d%s%s%s", t55, t57, t58, t59, t60, t61, t62
-    call io.out(t63)
-    free t63
+    declare match.10140 i32
+    t43 = ref m
+    t44 = array "grace"
+    t45 = call String.new(t44)
+    t46 = call Map<String,i32>.get(t43, t45)
+    declare get.value Maybe<i32>
+    get.value = t46
+    t47 = attr get.value, 0 i32
+    t48 = load t47
     if:
-        t64 = load v
-        t65 = nq t64, 2 i32
-    then t65:
-        t66 = ref m
-        call operator.clean(t66)
-        t67 = attr m, 8 i32
-        t68 = ref t67
-        call operator.clean(t68)
-        t69 = attr m, 0 i32
-        t70 = ref t69
-        t71 = cast t70 to &Array<char>
-        call operator.clean(t71)
-        t72 = ref os.argv
+        t49 = eq t48, 0 i32
+    then t49:
+        match.10140 = 0 i32
+    elif:
+        t50 = eq t48, 1 i32
+    then t50:
+        t51 = attr get.value, 1 i32
+        t52 = cast t51 to &Maybe<i32>.some
+        declare __coalesce0 &i32
+        t53 = attr t52, 0 i32
+        __coalesce0 = t53
+        t54 = load __coalesce0
+        t55 = load t54
+        match.10140 = t55
+    end
+    t56 = load match.10140
+    v = t56
+    declare has_ada u1
+    t57 = ref m
+    t58 = array "ada"
+    t59 = call String.new(t58)
+    t60 = call Map<String,i32>.contains(t57, t59)
+    has_ada = t60
+    t61 = array ""
+    t62 = ref m
+    t63 = call Map<String,i32>.size(t62)
+    t64 = array " "
+    t65 = load v
+    t66 = array " "
+    t67 = load has_ada
+    t68 = array "\n"
+    t69 = format "%s%d%s%d%s%s%s", t61, t63, t64, t65, t66, t67, t68
+    call io.out(t69)
+    free t69
+    if:
+        t70 = load v
+        t71 = nq t70, 2 i32
+    then t71:
+        t72 = ref m
         call operator.clean(t72)
+        t73 = attr m, 8 i32
+        t74 = ref t73
+        call operator.clean(t74)
+        t75 = attr m, 0 i32
+        t76 = ref t75
+        t77 = cast t76 to &Array<char>
+        call operator.clean(t77)
+        t78 = ref os.argv
+        call operator.clean(t78)
         return 2 i32
     end
-    t73 = ref m
-    call operator.clean(t73)
-    t74 = attr m, 8 i32
-    t75 = ref t74
-    call operator.clean(t75)
-    t76 = attr m, 0 i32
-    t77 = ref t76
-    t78 = cast t77 to &Array<char>
-    call operator.clean(t78)
-    t79 = ref os.argv
+    t79 = ref m
     call operator.clean(t79)
+    t80 = attr m, 8 i32
+    t81 = ref t80
+    call operator.clean(t81)
+    t82 = attr m, 0 i32
+    t83 = ref t82
+    t84 = cast t83 to &Array<char>
+    call operator.clean(t84)
+    t85 = ref os.argv
+    call operator.clean(t85)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -35941,7 +36084,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10295 HeapChunk[]
+    declare match.10307 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -35962,9 +36105,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10295 = t29
+        match.10307 = t29
     end
-    t30 = load match.10295
+    t30 = load match.10307
     grown = t30
     if:
         t31 = load self
@@ -36261,7 +36404,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12045 String[]
+    declare match.12057 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -36282,9 +36425,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12045 = t29
+        match.12057 = t29
     end
-    t30 = load match.12045
+    t30 = load match.12057
     grown = t30
     if:
         t31 = load self
@@ -36729,7 +36872,7 @@ fn Map<String,i32>.alloc(self &Map<String,i32>, key String, value i32) Maybe<&Ma
         held = t36
     end
     declare node &Map<String,i32>
-    declare match.16852 &Map<String,i32>
+    declare match.16864 &Map<String,i32>
     t37 = attr held, 0 i32
     t38 = load t37
     if:
@@ -36755,9 +36898,9 @@ fn Map<String,i32>.alloc(self &Map<String,i32>, key String, value i32) Maybe<&Ma
         got = t49
         t50 = load got
         t51 = load t50
-        match.16852 = t51
+        match.16864 = t51
     end
-    t52 = load match.16852
+    t52 = load match.16864
     node = t52
     t53 = load node
     t54 = attr t53, 0 i32
@@ -39129,7 +39272,7 @@ fn Raw<Map<String,i32>>.alloc(count i32) Mem<Map<String,i32>>:
 end
 fn Raw<Map<String,i32>>.one() Maybe<&Map<String,i32>>:
     declare slots Map<String,i32>[]
-    declare match.20241 Map<String,i32>[]
+    declare match.20253 Map<String,i32>[]
     t0 = call Raw<Map<String,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,i32>>
     alloc.value = t0
@@ -39158,9 +39301,9 @@ fn Raw<Map<String,i32>>.one() Maybe<&Map<String,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20241 = t14
+        match.20253 = t14
     end
-    t15 = load match.20241
+    t15 = load match.20253
     slots = t15
     declare item &Map<String,i32>
     t16 = load slots
@@ -40226,135 +40369,147 @@ fn main() i32:
                 t38 = load op
                 t39 = eq t38, 1 i32
             then t39:
-                t40 = ref m
-                t41 = load k
-                t42 = call Map<i32,i32>.get(t40, t41)
-                declare get.value Maybe<i32>
-                get.value = t42
-                t43 = attr get.value, 0 i32
-                t44 = load t43
                 if:
-                    t45 = eq t44, 1 i32
-                then t45:
-                    t46 = attr get.value, 1 i32
-                    t47 = cast t46 to &Maybe<i32>.some
-                    declare v &i32
-                    t48 = attr t47, 0 i32
-                    v = t48
+                    t40 = ref m
+                    t41 = load k
+                    t42 = call Map<i32,i32>.contains(t40, t41)
+                then t42:
+                    declare v i32
+                    declare match.10148 i32
+                    t43 = ref m
+                    t44 = load k
+                    t45 = call Map<i32,i32>.get(t43, t44)
+                    declare get.value Maybe<i32>
+                    get.value = t45
+                    t46 = attr get.value, 0 i32
+                    t47 = load t46
                     if:
-                        t49 = load v
-                        t50 = load t49
-                        t51 = load k
-                        t52 = mul t51, 7 i32
-                        t53 = nq t50, t52
-                    then t53:
-                        t54 = ref m
-                        call operator.clean(t54)
-                        t55 = attr m, 8 i32
-                        t56 = ref t55
-                        call operator.clean(t56)
-                        t57 = ref os.argv
-                        call operator.clean(t57)
+                        t48 = eq t47, 0 i32
+                    then t48:
+                        match.10148 = 0 i32
+                    elif:
+                        t49 = eq t47, 1 i32
+                    then t49:
+                        t50 = attr get.value, 1 i32
+                        t51 = cast t50 to &Maybe<i32>.some
+                        declare __coalesce0 &i32
+                        t52 = attr t51, 0 i32
+                        __coalesce0 = t52
+                        t53 = load __coalesce0
+                        t54 = load t53
+                        match.10148 = t54
+                    end
+                    t55 = load match.10148
+                    v = t55
+                    if:
+                        t56 = load v
+                        t57 = load k
+                        t58 = mul t57, 7 i32
+                        t59 = nq t56, t58
+                    then t59:
+                        t60 = ref m
+                        call operator.clean(t60)
+                        t61 = attr m, 8 i32
+                        t62 = ref t61
+                        call operator.clean(t62)
+                        t63 = ref os.argv
+                        call operator.clean(t63)
                         return 1 i32
                     end
-                elif:
-                    t58 = eq t44, 0 i32
-                then t58:
                 end
             else:
-                t59 = ref m
-                t60 = load k
-                t61 = call Map<i32,i32>.remove(t59, t60)
+                t64 = ref m
+                t65 = load k
+                t66 = call Map<i32,i32>.remove(t64, t65)
             end
         end
-        t62 = load n
-        t63 = add t62, 1 i32
-        n = t63
+        t67 = load n
+        t68 = add t67, 1 i32
+        n = t68
     end
     declare i i32
     i = 0 i32
     while:
-        t64 = load i
-        t65 = lt t64, 200 i32
-    then t65:
+        t69 = load i
+        t70 = lt t69, 200 i32
+    then t70:
         if:
-            t66 = ref m
-            t67 = load i
-            t68 = call Map<i32,i32>.contains(t66, t67)
-        then t68:
-            t69 = ref m
-            t70 = load i
-            t71 = call Map<i32,i32>.get(t69, t70)
+            t71 = ref m
+            t72 = load i
+            t73 = call Map<i32,i32>.contains(t71, t72)
+        then t73:
+            declare v i32
+            declare match.10212 i32
+            t74 = ref m
+            t75 = load i
+            t76 = call Map<i32,i32>.get(t74, t75)
             declare get.value Maybe<i32>
-            get.value = t71
-            t72 = attr get.value, 0 i32
-            t73 = load t72
+            get.value = t76
+            t77 = attr get.value, 0 i32
+            t78 = load t77
             if:
-                t74 = eq t73, 1 i32
-            then t74:
-                t75 = attr get.value, 1 i32
-                t76 = cast t75 to &Maybe<i32>.some
-                declare v &i32
-                t77 = attr t76, 0 i32
-                v = t77
-                if:
-                    t78 = load v
-                    t79 = load t78
-                    t80 = load i
-                    t81 = mul t80, 7 i32
-                    t82 = nq t79, t81
-                then t82:
-                    t83 = ref m
-                    call operator.clean(t83)
-                    t84 = attr m, 8 i32
-                    t85 = ref t84
-                    call operator.clean(t85)
-                    t86 = ref os.argv
-                    call operator.clean(t86)
-                    return 2 i32
-                end
+                t79 = eq t78, 0 i32
+            then t79:
+                match.10212 = 0 i32
             elif:
-                t87 = eq t73, 0 i32
-            then t87:
-                t88 = ref m
-                call operator.clean(t88)
-                t89 = attr m, 8 i32
-                t90 = ref t89
-                call operator.clean(t90)
-                t91 = ref os.argv
+                t80 = eq t78, 1 i32
+            then t80:
+                t81 = attr get.value, 1 i32
+                t82 = cast t81 to &Maybe<i32>.some
+                declare __coalesce0 &i32
+                t83 = attr t82, 0 i32
+                __coalesce0 = t83
+                t84 = load __coalesce0
+                t85 = load t84
+                match.10212 = t85
+            end
+            t86 = load match.10212
+            v = t86
+            if:
+                t87 = load v
+                t88 = load i
+                t89 = mul t88, 7 i32
+                t90 = nq t87, t89
+            then t90:
+                t91 = ref m
                 call operator.clean(t91)
-                return 3 i32
+                t92 = attr m, 8 i32
+                t93 = ref t92
+                call operator.clean(t93)
+                t94 = ref os.argv
+                call operator.clean(t94)
+                return 2 i32
             end
         end
-        t92 = load i
-        t93 = add t92, 1 i32
-        i = t93
+        t95 = load i
+        t96 = add t95, 1 i32
+        i = t96
     end
-    t94 = ref m
-    call Map<i32,i32>.clear(t94)
+    t97 = ref m
+    call Map<i32,i32>.clear(t97)
     if:
-        t95 = ref m
-        t96 = call Map<i32,i32>.isEmpty(t95)
-        t97 = not t96
-    then t97:
         t98 = ref m
-        call operator.clean(t98)
-        t99 = attr m, 8 i32
-        t100 = ref t99
-        call operator.clean(t100)
-        t101 = ref os.argv
+        t99 = call Map<i32,i32>.isEmpty(t98)
+        t100 = not t99
+    then t100:
+        t101 = ref m
         call operator.clean(t101)
+        t102 = attr m, 8 i32
+        t103 = ref t102
+        call operator.clean(t103)
+        t104 = ref os.argv
+        call operator.clean(t104)
         return 4 i32
     end
-    t102 = array "ok\n"
-    call io.out(t102)
-    t103 = ref m
-    call operator.clean(t103)
-    t104 = attr m, 8 i32
-    t105 = ref t104
-    call operator.clean(t105)
-    t106 = ref os.argv
+    t105 = array "ok\n"
+    call io.out(t105)
+    t106 = ref m
     call operator.clean(t106)
+    t107 = attr m, 8 i32
+    t108 = ref t107
+    call operator.clean(t108)
+    t109 = ref os.argv
+    call operator.clean(t109)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -40450,7 +40605,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10366 HeapChunk[]
+    declare match.10378 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -40471,9 +40626,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10366 = t29
+        match.10378 = t29
     end
-    t30 = load match.10366
+    t30 = load match.10378
     grown = t30
     if:
         t31 = load self
@@ -40770,7 +40925,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12116 String[]
+    declare match.12128 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -40791,9 +40946,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12116 = t29
+        match.12128 = t29
     end
-    t30 = load match.12116
+    t30 = load match.12128
     grown = t30
     if:
         t31 = load self
@@ -41052,7 +41207,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14787 i32[]
+    declare match.14799 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -41073,9 +41228,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14787 = t29
+        match.14799 = t29
     end
-    t30 = load match.14787
+    t30 = load match.14799
     grown = t30
     if:
         t31 = load self
@@ -41466,7 +41621,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16914 &Map<i32,i32>
+    declare match.16926 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -41489,9 +41644,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16914 = t47
+        match.16926 = t47
     end
-    t48 = load match.16914
+    t48 = load match.16926
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -43877,7 +44032,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20189 Map<i32,i32>[]
+    declare match.20201 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -43906,9 +44061,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20189 = t14
+        match.20201 = t14
     end
-    t15 = load match.20189
+    t15 = load match.20201
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -44977,71 +45132,82 @@ fn main() i32:
         t38 = load i
         t39 = lt t38, 200 i32
     then t39:
-        t40 = ref m
-        t41 = load i
-        t42 = call Map<i32,i32>.get(t40, t41)
-        declare get.value Maybe<i32>
-        get.value = t42
-        t43 = attr get.value, 0 i32
-        t44 = load t43
         if:
-            t45 = eq t44, 1 i32
-        then t45:
-            t46 = attr get.value, 1 i32
-            t47 = cast t46 to &Maybe<i32>.some
-            declare v &i32
-            t48 = attr t47, 0 i32
-            v = t48
-            t49 = load v
-            t50 = load t49
-            t51 = load sum
-            t52 = add t51, t50
-            sum = t52
-        elif:
-            t53 = eq t44, 0 i32
-        then t53:
-            t54 = ref m
-            call operator.clean(t54)
-            t55 = attr m, 8 i32
-            t56 = ref t55
-            call operator.clean(t56)
-            t57 = ref os.argv
-            call operator.clean(t57)
+            t40 = ref m
+            t41 = load i
+            t42 = call Map<i32,i32>.contains(t40, t41)
+            t43 = not t42
+        then t43:
+            t44 = ref m
+            call operator.clean(t44)
+            t45 = attr m, 8 i32
+            t46 = ref t45
+            call operator.clean(t46)
+            t47 = ref os.argv
+            call operator.clean(t47)
             return 1 i32
         end
-        t58 = load i
-        t59 = add t58, 1 i32
-        i = t59
+        declare match.10160 i32
+        t48 = ref m
+        t49 = load i
+        t50 = call Map<i32,i32>.get(t48, t49)
+        declare get.value Maybe<i32>
+        get.value = t50
+        t51 = attr get.value, 0 i32
+        t52 = load t51
+        if:
+            t53 = eq t52, 0 i32
+        then t53:
+            match.10160 = 0 i32
+        elif:
+            t54 = eq t52, 1 i32
+        then t54:
+            t55 = attr get.value, 1 i32
+            t56 = cast t55 to &Maybe<i32>.some
+            declare __coalesce0 &i32
+            t57 = attr t56, 0 i32
+            __coalesce0 = t57
+            t58 = load __coalesce0
+            t59 = load t58
+            match.10160 = t59
+        end
+        t60 = load match.10160
+        t61 = load sum
+        t62 = add t61, t60
+        sum = t62
+        t63 = load i
+        t64 = add t63, 1 i32
+        i = t64
     end
-    t60 = array ""
-    t61 = ref m
-    t62 = call Map<i32,i32>.size(t61)
-    t63 = array " "
-    t64 = load sum
-    t65 = array "\n"
-    t66 = format "%s%d%s%d%s", t60, t62, t63, t64, t65
-    call io.out(t66)
-    free t66
+    t65 = array ""
+    t66 = ref m
+    t67 = call Map<i32,i32>.size(t66)
+    t68 = array " "
+    t69 = load sum
+    t70 = array "\n"
+    t71 = format "%s%d%s%d%s", t65, t67, t68, t69, t70
+    call io.out(t71)
+    free t71
     if:
-        t67 = load sum
-        t68 = nq t67, 19900 i32
-    then t68:
-        t69 = ref m
-        call operator.clean(t69)
-        t70 = attr m, 8 i32
-        t71 = ref t70
-        call operator.clean(t71)
-        t72 = ref os.argv
-        call operator.clean(t72)
+        t72 = load sum
+        t73 = nq t72, 19900 i32
+    then t73:
+        t74 = ref m
+        call operator.clean(t74)
+        t75 = attr m, 8 i32
+        t76 = ref t75
+        call operator.clean(t76)
+        t77 = ref os.argv
+        call operator.clean(t77)
         return 2 i32
     end
-    t73 = ref m
-    call operator.clean(t73)
-    t74 = attr m, 8 i32
-    t75 = ref t74
-    call operator.clean(t75)
-    t76 = ref os.argv
-    call operator.clean(t76)
+    t78 = ref m
+    call operator.clean(t78)
+    t79 = attr m, 8 i32
+    t80 = ref t79
+    call operator.clean(t80)
+    t81 = ref os.argv
+    call operator.clean(t81)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -45137,7 +45303,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10305 HeapChunk[]
+    declare match.10316 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -45158,9 +45324,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10305 = t29
+        match.10316 = t29
     end
-    t30 = load match.10305
+    t30 = load match.10316
     grown = t30
     if:
         t31 = load self
@@ -45457,7 +45623,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12055 String[]
+    declare match.12066 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -45478,9 +45644,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12055 = t29
+        match.12066 = t29
     end
-    t30 = load match.12055
+    t30 = load match.12066
     grown = t30
     if:
         t31 = load self
@@ -45739,7 +45905,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14726 i32[]
+    declare match.14737 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -45760,9 +45926,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14726 = t29
+        match.14737 = t29
     end
-    t30 = load match.14726
+    t30 = load match.14737
     grown = t30
     if:
         t31 = load self
@@ -46153,7 +46319,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16853 &Map<i32,i32>
+    declare match.16864 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -46176,9 +46342,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16853 = t47
+        match.16864 = t47
     end
-    t48 = load match.16853
+    t48 = load match.16864
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -46484,6 +46650,31 @@ fn Map<i32,i32>.size(self &Map<i32,i32>) i32:
     t1 = attr t0, 7 i32
     t2 = load t1
     return t2
+end
+fn Map<i32,i32>.contains(self &Map<i32,i32>, key i32) u1:
+    t0 = load self
+    t1 = ref t0
+    t2 = load key
+    t3 = call Map<i32,i32>.find(t1, t2)
+    declare find.value Maybe<&Map<i32,i32>>
+    find.value = t3
+    t4 = attr find.value, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr find.value, 1 i32
+        t8 = cast t7 to &Maybe<&Map<i32,i32>>.some
+        declare node &&Map<i32,i32>
+        t9 = attr t8, 0 i32
+        node = t9
+        return 1 u1
+    elif:
+        t10 = eq t5, 0 i32
+    then t10:
+        return 0 u1
+    end
+    return 0 u1
 end
 fn Map<i32,i32>.get(self &Map<i32,i32>, key i32) Maybe<i32>:
     t0 = load self
@@ -48538,7 +48729,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20128 Map<i32,i32>[]
+    declare match.20139 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -48567,9 +48758,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20128 = t14
+        match.20139 = t14
     end
-    t15 = load match.20128
+    t15 = load match.20139
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -69613,62 +69804,76 @@ fn main() i32:
         t45 = load n
         t46 = lt t44, t45
     then t46:
-        t47 = ref m
-        t48 = load i
-        t49 = call Map<i32,i32>.get(t47, t48)
-        declare get.value Maybe<i32>
-        get.value = t49
-        t50 = attr get.value, 0 i32
-        t51 = load t50
         if:
-            t52 = eq t51, 1 i32
-        then t52:
-            t53 = attr get.value, 1 i32
-            t54 = cast t53 to &Maybe<i32>.some
-            declare v &i32
-            t55 = attr t54, 0 i32
-            v = t55
-            if:
-                t56 = load v
-                t57 = load t56
-                t58 = load i
-                t59 = mul t58, 2 i32
-                t60 = nq t57, t59
-            then t60:
-                t61 = ref m
-                call operator.clean(t61)
-                t62 = attr m, 8 i32
-                t63 = ref t62
-                call operator.clean(t63)
-                t64 = ref os.argv
-                call operator.clean(t64)
-                return 2 i32
-            end
-        elif:
-            t65 = eq t51, 0 i32
-        then t65:
-            t66 = ref m
-            call operator.clean(t66)
-            t67 = attr m, 8 i32
-            t68 = ref t67
-            call operator.clean(t68)
-            t69 = ref os.argv
-            call operator.clean(t69)
+            t47 = ref m
+            t48 = load i
+            t49 = call Map<i32,i32>.contains(t47, t48)
+            t50 = not t49
+        then t50:
+            t51 = ref m
+            call operator.clean(t51)
+            t52 = attr m, 8 i32
+            t53 = ref t52
+            call operator.clean(t53)
+            t54 = ref os.argv
+            call operator.clean(t54)
             return 3 i32
         end
-        t70 = load i
-        t71 = add t70, 1 i32
-        i = t71
+        declare v i32
+        declare match.10172 i32
+        t55 = ref m
+        t56 = load i
+        t57 = call Map<i32,i32>.get(t55, t56)
+        declare get.value Maybe<i32>
+        get.value = t57
+        t58 = attr get.value, 0 i32
+        t59 = load t58
+        if:
+            t60 = eq t59, 0 i32
+        then t60:
+            match.10172 = 0 i32
+        elif:
+            t61 = eq t59, 1 i32
+        then t61:
+            t62 = attr get.value, 1 i32
+            t63 = cast t62 to &Maybe<i32>.some
+            declare __coalesce0 &i32
+            t64 = attr t63, 0 i32
+            __coalesce0 = t64
+            t65 = load __coalesce0
+            t66 = load t65
+            match.10172 = t66
+        end
+        t67 = load match.10172
+        v = t67
+        if:
+            t68 = load v
+            t69 = load i
+            t70 = mul t69, 2 i32
+            t71 = nq t68, t70
+        then t71:
+            t72 = ref m
+            call operator.clean(t72)
+            t73 = attr m, 8 i32
+            t74 = ref t73
+            call operator.clean(t74)
+            t75 = ref os.argv
+            call operator.clean(t75)
+            return 2 i32
+        end
+        t76 = load i
+        t77 = add t76, 1 i32
+        i = t77
     end
-    t72 = array "ok\n"
-    call io.out(t72)
-    t73 = ref m
-    call operator.clean(t73)
-    t74 = attr m, 8 i32
-    t75 = ref t74
-    call operator.clean(t75)
-    t76 = ref os.argv
-    call operator.clean(t76)
+    t78 = array "ok\n"
+    call io.out(t78)
+    t79 = ref m
+    call operator.clean(t79)
+    t80 = attr m, 8 i32
+    t81 = ref t80
+    call operator.clean(t81)
+    t82 = ref os.argv
+    call operator.clean(t82)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -69764,7 +69969,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10307 HeapChunk[]
+    declare match.10321 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -69785,9 +69990,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10307 = t29
+        match.10321 = t29
     end
-    t30 = load match.10307
+    t30 = load match.10321
     grown = t30
     if:
         t31 = load self
@@ -70084,7 +70289,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12057 String[]
+    declare match.12071 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -70105,9 +70310,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12057 = t29
+        match.12071 = t29
     end
-    t30 = load match.12057
+    t30 = load match.12071
     grown = t30
     if:
         t31 = load self
@@ -70366,7 +70571,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14728 i32[]
+    declare match.14742 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -70387,9 +70592,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14728 = t29
+        match.14742 = t29
     end
-    t30 = load match.14728
+    t30 = load match.14742
     grown = t30
     if:
         t31 = load self
@@ -70720,7 +70925,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16855 &Map<i32,i32>
+    declare match.16869 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -70743,9 +70948,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16855 = t47
+        match.16869 = t47
     end
-    t48 = load match.16855
+    t48 = load match.16869
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -70981,6 +71186,31 @@ fn Map<i32,i32>.size(self &Map<i32,i32>) i32:
     t1 = attr t0, 7 i32
     t2 = load t1
     return t2
+end
+fn Map<i32,i32>.contains(self &Map<i32,i32>, key i32) u1:
+    t0 = load self
+    t1 = ref t0
+    t2 = load key
+    t3 = call Map<i32,i32>.find(t1, t2)
+    declare find.value Maybe<&Map<i32,i32>>
+    find.value = t3
+    t4 = attr find.value, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr find.value, 1 i32
+        t8 = cast t7 to &Maybe<&Map<i32,i32>>.some
+        declare node &&Map<i32,i32>
+        t9 = attr t8, 0 i32
+        node = t9
+        return 1 u1
+    elif:
+        t10 = eq t5, 0 i32
+    then t10:
+        return 0 u1
+    end
+    return 0 u1
 end
 fn Map<i32,i32>.get(self &Map<i32,i32>, key i32) Maybe<i32>:
     t0 = load self
@@ -72345,7 +72575,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20130 Map<i32,i32>[]
+    declare match.20144 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -72374,9 +72604,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20130 = t14
+        match.20144 = t14
     end
-    t15 = load match.20130
+    t15 = load match.20144
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -82688,85 +82918,99 @@ fn main() i32:
                     return 1 i32
                 end
             else:
-                t52 = ref m
-                t53 = load k
-                t54 = call Map<i32,i32>.get(t52, t53)
-                declare get.value Maybe<i32>
-                get.value = t54
-                t55 = attr get.value, 0 i32
-                t56 = load t55
                 if:
-                    t57 = eq t56, 1 i32
-                then t57:
-                    t58 = attr get.value, 1 i32
-                    t59 = cast t58 to &Maybe<i32>.some
-                    declare v &i32
-                    t60 = attr t59, 0 i32
-                    v = t60
-                    if:
-                        t61 = load v
-                        t62 = load t61
-                        t63 = load round
-                        t64 = mul t63, 100 i32
-                        t65 = load k
-                        t66 = add t64, t65
-                        t67 = nq t62, t66
-                    then t67:
-                        t68 = ref m
-                        call operator.clean(t68)
-                        t69 = attr m, 8 i32
-                        t70 = ref t69
-                        call operator.clean(t70)
-                        t71 = ref os.argv
-                        call operator.clean(t71)
-                        return 2 i32
-                    end
-                elif:
-                    t72 = eq t56, 0 i32
-                then t72:
-                    t73 = ref m
-                    call operator.clean(t73)
-                    t74 = attr m, 8 i32
-                    t75 = ref t74
-                    call operator.clean(t75)
-                    t76 = ref os.argv
-                    call operator.clean(t76)
+                    t52 = ref m
+                    t53 = load k
+                    t54 = call Map<i32,i32>.contains(t52, t53)
+                    t55 = not t54
+                then t55:
+                    t56 = ref m
+                    call operator.clean(t56)
+                    t57 = attr m, 8 i32
+                    t58 = ref t57
+                    call operator.clean(t58)
+                    t59 = ref os.argv
+                    call operator.clean(t59)
                     return 3 i32
                 end
+                declare v i32
+                declare match.10184 i32
+                t60 = ref m
+                t61 = load k
+                t62 = call Map<i32,i32>.get(t60, t61)
+                declare get.value Maybe<i32>
+                get.value = t62
+                t63 = attr get.value, 0 i32
+                t64 = load t63
+                if:
+                    t65 = eq t64, 0 i32
+                then t65:
+                    match.10184 = 0 i32
+                elif:
+                    t66 = eq t64, 1 i32
+                then t66:
+                    t67 = attr get.value, 1 i32
+                    t68 = cast t67 to &Maybe<i32>.some
+                    declare __coalesce0 &i32
+                    t69 = attr t68, 0 i32
+                    __coalesce0 = t69
+                    t70 = load __coalesce0
+                    t71 = load t70
+                    match.10184 = t71
+                end
+                t72 = load match.10184
+                v = t72
+                if:
+                    t73 = load v
+                    t74 = load round
+                    t75 = mul t74, 100 i32
+                    t76 = load k
+                    t77 = add t75, t76
+                    t78 = nq t73, t77
+                then t78:
+                    t79 = ref m
+                    call operator.clean(t79)
+                    t80 = attr m, 8 i32
+                    t81 = ref t80
+                    call operator.clean(t81)
+                    t82 = ref os.argv
+                    call operator.clean(t82)
+                    return 2 i32
+                end
             end
-            t77 = load k
-            t78 = add t77, 1 i32
-            k = t78
+            t83 = load k
+            t84 = add t83, 1 i32
+            k = t84
         end
-        t79 = load round
-        t80 = add t79, 1 i32
-        round = t80
+        t85 = load round
+        t86 = add t85, 1 i32
+        round = t86
     end
-    t81 = ref m
-    call Map<i32,i32>.clear(t81)
+    t87 = ref m
+    call Map<i32,i32>.clear(t87)
     if:
-        t82 = ref m
-        t83 = call Map<i32,i32>.isEmpty(t82)
-        t84 = not t83
-    then t84:
-        t85 = ref m
-        call operator.clean(t85)
-        t86 = attr m, 8 i32
-        t87 = ref t86
-        call operator.clean(t87)
-        t88 = ref os.argv
-        call operator.clean(t88)
+        t88 = ref m
+        t89 = call Map<i32,i32>.isEmpty(t88)
+        t90 = not t89
+    then t90:
+        t91 = ref m
+        call operator.clean(t91)
+        t92 = attr m, 8 i32
+        t93 = ref t92
+        call operator.clean(t93)
+        t94 = ref os.argv
+        call operator.clean(t94)
         return 4 i32
     end
-    t89 = array "ok\n"
-    call io.out(t89)
-    t90 = ref m
-    call operator.clean(t90)
-    t91 = attr m, 8 i32
-    t92 = ref t91
-    call operator.clean(t92)
-    t93 = ref os.argv
-    call operator.clean(t93)
+    t95 = array "ok\n"
+    call io.out(t95)
+    t96 = ref m
+    call operator.clean(t96)
+    t97 = attr m, 8 i32
+    t98 = ref t97
+    call operator.clean(t98)
+    t99 = ref os.argv
+    call operator.clean(t99)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -82862,7 +83106,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10342 HeapChunk[]
+    declare match.10356 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -82883,9 +83127,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10342 = t29
+        match.10356 = t29
     end
-    t30 = load match.10342
+    t30 = load match.10356
     grown = t30
     if:
         t31 = load self
@@ -83182,7 +83426,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12092 String[]
+    declare match.12106 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -83203,9 +83447,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12092 = t29
+        match.12106 = t29
     end
-    t30 = load match.12092
+    t30 = load match.12106
     grown = t30
     if:
         t31 = load self
@@ -83464,7 +83708,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14763 i32[]
+    declare match.14777 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -83485,9 +83729,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14763 = t29
+        match.14777 = t29
     end
-    t30 = load match.14763
+    t30 = load match.14777
     grown = t30
     if:
         t31 = load self
@@ -83878,7 +84122,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.16890 &Map<i32,i32>
+    declare match.16904 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -83901,9 +84145,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.16890 = t47
+        match.16904 = t47
     end
-    t48 = load match.16890
+    t48 = load match.16904
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -86289,7 +86533,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20165 Map<i32,i32>[]
+    declare match.20179 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -86318,9 +86562,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20165 = t14
+        match.20179 = t14
     end
-    t15 = load match.20165
+    t15 = load match.20179
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -92195,118 +92439,124 @@ fn main() i32:
     t36 = array "BETA"
     t37 = call String.new(t36)
     call Map<String,String>.put(t33, t35, t37)
-    t38 = ref m
-    t39 = array "two"
-    t40 = call String.new(t39)
-    t41 = call Map<String,String>.get(t38, t40)
-    declare get.value Maybe<String>
-    get.value = t41
-    t42 = attr get.value, 0 i32
-    t43 = load t42
     if:
-        t44 = eq t43, 1 i32
-    then t44:
-        t45 = attr get.value, 1 i32
-        t46 = cast t45 to &Maybe<String>.some
-        declare v &String
-        t47 = attr t46, 0 i32
-        v = t47
-        if:
-            t48 = load v
-            t49 = ref t48
-            t50 = array "BETA"
-            t51 = call String.new(t50)
-            declare new.value String
-            new.value = t51
-            t52 = ref new.value
-            t53 = call operator!=(t49, t52)
-        then t53:
-            t54 = ref new.value
-            t55 = cast t54 to &Array<char>
-            call operator.clean(t55)
-            t56 = attr get.value, 0 i32
-            t57 = load t56
-            if:
-                t58 = eq t57, 1 i32
-            then t58:
-                t59 = attr get.value, 1 i32
-                t60 = cast t59 to &Maybe<String>.some
-                t61 = attr t60, 0 i32
-                t62 = ref t61
-                t63 = cast t62 to &Array<char>
-                call operator.clean(t63)
-            end
-            t64 = ref m
-            call operator.clean(t64)
-            t65 = attr m, 8 i32
-            t66 = ref t65
-            call operator.clean(t66)
-            t67 = attr m, 1 i32
-            t68 = ref t67
-            t69 = cast t68 to &Array<char>
-            call operator.clean(t69)
-            t70 = attr m, 0 i32
-            t71 = ref t70
-            t72 = cast t71 to &Array<char>
-            call operator.clean(t72)
-            t73 = ref os.argv
-            call operator.clean(t73)
-            return 1 i32
-        end
-        t74 = ref new.value
-        t75 = cast t74 to &Array<char>
-        call operator.clean(t75)
-    elif:
-        t76 = eq t43, 0 i32
-    then t76:
-        t77 = attr get.value, 0 i32
-        t78 = load t77
-        if:
-            t79 = eq t78, 1 i32
-        then t79:
-            t80 = attr get.value, 1 i32
-            t81 = cast t80 to &Maybe<String>.some
-            t82 = attr t81, 0 i32
-            t83 = ref t82
-            t84 = cast t83 to &Array<char>
-            call operator.clean(t84)
-        end
-        t85 = ref m
-        call operator.clean(t85)
-        t86 = attr m, 8 i32
-        t87 = ref t86
-        call operator.clean(t87)
-        t88 = attr m, 1 i32
-        t89 = ref t88
-        t90 = cast t89 to &Array<char>
-        call operator.clean(t90)
-        t91 = attr m, 0 i32
-        t92 = ref t91
-        t93 = cast t92 to &Array<char>
-        call operator.clean(t93)
-        t94 = ref os.argv
-        call operator.clean(t94)
+        t38 = ref m
+        t39 = array "two"
+        t40 = call String.new(t39)
+        t41 = call Map<String,String>.contains(t38, t40)
+        t42 = not t41
+    then t42:
+        t43 = ref m
+        call operator.clean(t43)
+        t44 = attr m, 8 i32
+        t45 = ref t44
+        call operator.clean(t45)
+        t46 = attr m, 1 i32
+        t47 = ref t46
+        t48 = cast t47 to &Array<char>
+        call operator.clean(t48)
+        t49 = attr m, 0 i32
+        t50 = ref t49
+        t51 = cast t50 to &Array<char>
+        call operator.clean(t51)
+        t52 = ref os.argv
+        call operator.clean(t52)
         return 2 i32
     end
-    t95 = attr get.value, 0 i32
-    t96 = load t95
+    declare v String
+    declare match.10148 String
+    t53 = ref m
+    t54 = array "two"
+    t55 = call String.new(t54)
+    t56 = call Map<String,String>.get(t53, t55)
+    declare get.value Maybe<String>
+    get.value = t56
+    t57 = attr get.value, 0 i32
+    t58 = load t57
     if:
-        t97 = eq t96, 1 i32
-    then t97:
-        t98 = attr get.value, 1 i32
-        t99 = cast t98 to &Maybe<String>.some
-        t100 = attr t99, 0 i32
-        t101 = ref t100
-        t102 = cast t101 to &Array<char>
-        call operator.clean(t102)
+        t59 = eq t58, 0 i32
+    then t59:
+        t60 = array ""
+        declare copy String
+        t61 = ref copy
+        call operator=(t61, t60)
+        t62 = load copy
+        match.10148 = t62
+    elif:
+        t63 = eq t58, 1 i32
+    then t63:
+        t64 = attr get.value, 1 i32
+        t65 = cast t64 to &Maybe<String>.some
+        declare __coalesce0 &String
+        t66 = attr t65, 0 i32
+        __coalesce0 = t66
+        t67 = load __coalesce0
+        t68 = ref t67
+        declare copy String
+        t69 = ref copy
+        call operator=(t69, t68)
+        t70 = load copy
+        match.10148 = t70
+    end
+    t71 = load match.10148
+    v = t71
+    t72 = attr get.value, 0 i32
+    t73 = load t72
+    if:
+        t74 = eq t73, 1 i32
+    then t74:
+        t75 = attr get.value, 1 i32
+        t76 = cast t75 to &Maybe<String>.some
+        t77 = attr t76, 0 i32
+        t78 = ref t77
+        t79 = cast t78 to &Array<char>
+        call operator.clean(t79)
     end
     if:
-        t103 = ref m
-        t104 = array "one"
-        t105 = call String.new(t104)
-        t106 = call Map<String,String>.remove(t103, t105)
-        t107 = not t106
-    then t107:
+        t80 = ref v
+        t81 = array "BETA"
+        t82 = call String.new(t81)
+        declare new.value String
+        new.value = t82
+        t83 = ref new.value
+        t84 = call operator!=(t80, t83)
+    then t84:
+        t85 = ref new.value
+        t86 = cast t85 to &Array<char>
+        call operator.clean(t86)
+        t87 = ref v
+        t88 = cast t87 to &Array<char>
+        call operator.clean(t88)
+        t89 = ref m
+        call operator.clean(t89)
+        t90 = attr m, 8 i32
+        t91 = ref t90
+        call operator.clean(t91)
+        t92 = attr m, 1 i32
+        t93 = ref t92
+        t94 = cast t93 to &Array<char>
+        call operator.clean(t94)
+        t95 = attr m, 0 i32
+        t96 = ref t95
+        t97 = cast t96 to &Array<char>
+        call operator.clean(t97)
+        t98 = ref os.argv
+        call operator.clean(t98)
+        return 1 i32
+    end
+    t99 = ref new.value
+    t100 = cast t99 to &Array<char>
+    call operator.clean(t100)
+    if:
+        t101 = ref m
+        t102 = array "one"
+        t103 = call String.new(t102)
+        t104 = call Map<String,String>.remove(t101, t103)
+        t105 = not t104
+    then t105:
+        t106 = ref v
+        t107 = cast t106 to &Array<char>
+        call operator.clean(t107)
         t108 = ref m
         call operator.clean(t108)
         t109 = attr m, 8 i32
@@ -92330,62 +92580,71 @@ fn main() i32:
         t120 = call String.new(t119)
         t121 = call Map<String,String>.contains(t118, t120)
     then t121:
-        t122 = ref m
-        call operator.clean(t122)
-        t123 = attr m, 8 i32
-        t124 = ref t123
+        t122 = ref v
+        t123 = cast t122 to &Array<char>
+        call operator.clean(t123)
+        t124 = ref m
         call operator.clean(t124)
-        t125 = attr m, 1 i32
+        t125 = attr m, 8 i32
         t126 = ref t125
-        t127 = cast t126 to &Array<char>
-        call operator.clean(t127)
-        t128 = attr m, 0 i32
-        t129 = ref t128
-        t130 = cast t129 to &Array<char>
-        call operator.clean(t130)
-        t131 = ref os.argv
-        call operator.clean(t131)
+        call operator.clean(t126)
+        t127 = attr m, 1 i32
+        t128 = ref t127
+        t129 = cast t128 to &Array<char>
+        call operator.clean(t129)
+        t130 = attr m, 0 i32
+        t131 = ref t130
+        t132 = cast t131 to &Array<char>
+        call operator.clean(t132)
+        t133 = ref os.argv
+        call operator.clean(t133)
         return 4 i32
     end
     if:
-        t132 = ref m
-        t133 = call Map<String,String>.size(t132)
-        t134 = nq t133, 2 i32
-    then t134:
-        t135 = ref m
-        call operator.clean(t135)
-        t136 = attr m, 8 i32
-        t137 = ref t136
-        call operator.clean(t137)
-        t138 = attr m, 1 i32
-        t139 = ref t138
-        t140 = cast t139 to &Array<char>
-        call operator.clean(t140)
-        t141 = attr m, 0 i32
-        t142 = ref t141
-        t143 = cast t142 to &Array<char>
-        call operator.clean(t143)
-        t144 = ref os.argv
+        t134 = ref m
+        t135 = call Map<String,String>.size(t134)
+        t136 = nq t135, 2 i32
+    then t136:
+        t137 = ref v
+        t138 = cast t137 to &Array<char>
+        call operator.clean(t138)
+        t139 = ref m
+        call operator.clean(t139)
+        t140 = attr m, 8 i32
+        t141 = ref t140
+        call operator.clean(t141)
+        t142 = attr m, 1 i32
+        t143 = ref t142
+        t144 = cast t143 to &Array<char>
         call operator.clean(t144)
+        t145 = attr m, 0 i32
+        t146 = ref t145
+        t147 = cast t146 to &Array<char>
+        call operator.clean(t147)
+        t148 = ref os.argv
+        call operator.clean(t148)
         return 5 i32
     end
-    t145 = array "ok\n"
-    call io.out(t145)
-    t146 = ref m
-    call operator.clean(t146)
-    t147 = attr m, 8 i32
-    t148 = ref t147
-    call operator.clean(t148)
-    t149 = attr m, 1 i32
-    t150 = ref t149
+    t149 = array "ok\n"
+    call io.out(t149)
+    t150 = ref v
     t151 = cast t150 to &Array<char>
     call operator.clean(t151)
-    t152 = attr m, 0 i32
-    t153 = ref t152
-    t154 = cast t153 to &Array<char>
+    t152 = ref m
+    call operator.clean(t152)
+    t153 = attr m, 8 i32
+    t154 = ref t153
     call operator.clean(t154)
-    t155 = ref os.argv
-    call operator.clean(t155)
+    t155 = attr m, 1 i32
+    t156 = ref t155
+    t157 = cast t156 to &Array<char>
+    call operator.clean(t157)
+    t158 = attr m, 0 i32
+    t159 = ref t158
+    t160 = cast t159 to &Array<char>
+    call operator.clean(t160)
+    t161 = ref os.argv
+    call operator.clean(t161)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -92481,7 +92740,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10409 HeapChunk[]
+    declare match.10424 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -92502,9 +92761,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10409 = t29
+        match.10424 = t29
     end
-    t30 = load match.10409
+    t30 = load match.10424
     grown = t30
     if:
         t31 = load self
@@ -92801,7 +93060,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12159 String[]
+    declare match.12174 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -92822,9 +93081,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12159 = t29
+        match.12174 = t29
     end
-    t30 = load match.12159
+    t30 = load match.12174
     grown = t30
     if:
         t31 = load self
@@ -93272,7 +93531,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.16969 &Map<String,String>
+    declare match.16984 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -93301,9 +93560,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.16969 = t55
+        match.16984 = t55
     end
-    t56 = load match.16969
+    t56 = load match.16984
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -95720,7 +95979,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.20421 Map<String,String>[]
+    declare match.20436 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -95749,9 +96008,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20421 = t14
+        match.20436 = t14
     end
-    t15 = load match.20421
+    t15 = load match.20436
     slots = t15
     declare item &Map<String,String>
     t16 = load slots
@@ -96852,196 +97111,222 @@ fn main() i32:
                 t63 = load t62
                 t62 = -1 i32
             else:
-                t64 = ref m
-                t65 = load k
-                t66 = call Map<i32,i32>.get(t64, t65)
-                declare get.value Maybe<i32>
-                get.value = t66
-                t67 = attr get.value, 0 i32
-                t68 = load t67
                 if:
-                    t69 = eq t68, 1 i32
-                then t69:
-                    t70 = attr get.value, 1 i32
-                    t71 = cast t70 to &Maybe<i32>.some
-                    declare v &i32
-                    t72 = attr t71, 0 i32
-                    v = t72
+                    t64 = ref m
+                    t65 = load k
+                    t66 = call Map<i32,i32>.contains(t64, t65)
+                then t66:
+                    declare v i32
+                    declare match.10183 i32
+                    t67 = ref m
+                    t68 = load k
+                    t69 = call Map<i32,i32>.get(t67, t68)
+                    declare get.value Maybe<i32>
+                    get.value = t69
+                    t70 = attr get.value, 0 i32
+                    t71 = load t70
                     if:
-                        t73 = ref truth
-                        t74 = load k
-                        t75 = call operator[](t73, t74)
-                        t76 = load t75
-                        t77 = load t75
-                        t78 = lt t77, 0 i32
-                        t79 = load v
-                        t80 = load t79
-                        t81 = ref truth
-                        t82 = load k
-                        t83 = call operator[](t81, t82)
-                        t84 = load t83
-                        t85 = load t83
-                        t86 = nq t80, t85
-                        t87 = or t78, t86
-                    then t87:
-                        t88 = ref truth
-                        call operator.clean(t88)
-                        t89 = ref m
-                        call operator.clean(t89)
-                        t90 = attr m, 8 i32
-                        t91 = ref t90
-                        call operator.clean(t91)
-                        t92 = ref os.argv
-                        call operator.clean(t92)
+                        t72 = eq t71, 0 i32
+                    then t72:
+                        match.10183 = 0 i32
+                    elif:
+                        t73 = eq t71, 1 i32
+                    then t73:
+                        t74 = attr get.value, 1 i32
+                        t75 = cast t74 to &Maybe<i32>.some
+                        declare __coalesce0 &i32
+                        t76 = attr t75, 0 i32
+                        __coalesce0 = t76
+                        t77 = load __coalesce0
+                        t78 = load t77
+                        match.10183 = t78
+                    end
+                    t79 = load match.10183
+                    v = t79
+                    if:
+                        t80 = ref truth
+                        t81 = load k
+                        t82 = call operator[](t80, t81)
+                        t83 = load t82
+                        t84 = load t82
+                        t85 = lt t84, 0 i32
+                        t86 = load v
+                        t87 = ref truth
+                        t88 = load k
+                        t89 = call operator[](t87, t88)
+                        t90 = load t89
+                        t91 = load t89
+                        t92 = nq t86, t91
+                        t93 = or t85, t92
+                    then t93:
+                        t94 = ref truth
+                        call operator.clean(t94)
+                        t95 = ref m
+                        call operator.clean(t95)
+                        t96 = attr m, 8 i32
+                        t97 = ref t96
+                        call operator.clean(t97)
+                        t98 = ref os.argv
+                        call operator.clean(t98)
                         return 1 i32
                     end
                 elif:
-                    t93 = eq t68, 0 i32
-                then t93:
-                    if:
-                        t94 = ref truth
-                        t95 = load k
-                        t96 = call operator[](t94, t95)
-                        t97 = load t96
-                        t98 = load t96
-                        t99 = ge t98, 0 i32
-                    then t99:
-                        t100 = ref truth
-                        call operator.clean(t100)
-                        t101 = ref m
-                        call operator.clean(t101)
-                        t102 = attr m, 8 i32
-                        t103 = ref t102
-                        call operator.clean(t103)
-                        t104 = ref os.argv
-                        call operator.clean(t104)
-                        return 2 i32
-                    end
+                    t99 = ref truth
+                    t100 = load k
+                    t101 = call operator[](t99, t100)
+                    t102 = load t101
+                    t103 = load t101
+                    t104 = ge t103, 0 i32
+                then t104:
+                    t105 = ref truth
+                    call operator.clean(t105)
+                    t106 = ref m
+                    call operator.clean(t106)
+                    t107 = attr m, 8 i32
+                    t108 = ref t107
+                    call operator.clean(t108)
+                    t109 = ref os.argv
+                    call operator.clean(t109)
+                    return 2 i32
                 end
             end
         end
-        t105 = load n
-        t106 = add t105, 1 i32
-        n = t106
+        t110 = load n
+        t111 = add t110, 1 i32
+        n = t111
     end
     declare live i32
     live = 0 i32
     i = 0 i32
     while:
-        t107 = load i
-        t108 = lt t107, 300 i32
-    then t108:
+        t112 = load i
+        t113 = lt t112, 300 i32
+    then t113:
         if:
-            t109 = ref truth
-            t110 = load i
-            t111 = call operator[](t109, t110)
-            t112 = load t111
-            t113 = load t111
-            t114 = ge t113, 0 i32
-        then t114:
-            t115 = load live
-            t116 = add t115, 1 i32
-            live = t116
-            t117 = ref m
-            t118 = load i
-            t119 = call Map<i32,i32>.get(t117, t118)
-            declare get.value Maybe<i32>
-            get.value = t119
-            t120 = attr get.value, 0 i32
-            t121 = load t120
+            t114 = ref truth
+            t115 = load i
+            t116 = call operator[](t114, t115)
+            t117 = load t116
+            t118 = load t116
+            t119 = ge t118, 0 i32
+        then t119:
+            t120 = load live
+            t121 = add t120, 1 i32
+            live = t121
             if:
-                t122 = eq t121, 1 i32
-            then t122:
-                t123 = attr get.value, 1 i32
-                t124 = cast t123 to &Maybe<i32>.some
-                declare v &i32
-                t125 = attr t124, 0 i32
-                v = t125
-                if:
-                    t126 = load v
-                    t127 = load t126
-                    t128 = ref truth
-                    t129 = load i
-                    t130 = call operator[](t128, t129)
-                    t131 = load t130
-                    t132 = load t130
-                    t133 = nq t127, t132
-                then t133:
-                    t134 = ref truth
-                    call operator.clean(t134)
-                    t135 = ref m
-                    call operator.clean(t135)
-                    t136 = attr m, 8 i32
-                    t137 = ref t136
-                    call operator.clean(t137)
-                    t138 = ref os.argv
-                    call operator.clean(t138)
-                    return 3 i32
-                end
-            elif:
-                t139 = eq t121, 0 i32
-            then t139:
-                t140 = ref truth
-                call operator.clean(t140)
-                t141 = ref m
-                call operator.clean(t141)
-                t142 = attr m, 8 i32
-                t143 = ref t142
-                call operator.clean(t143)
-                t144 = ref os.argv
-                call operator.clean(t144)
+                t122 = ref m
+                t123 = load i
+                t124 = call Map<i32,i32>.contains(t122, t123)
+                t125 = not t124
+            then t125:
+                t126 = ref truth
+                call operator.clean(t126)
+                t127 = ref m
+                call operator.clean(t127)
+                t128 = attr m, 8 i32
+                t129 = ref t128
+                call operator.clean(t129)
+                t130 = ref os.argv
+                call operator.clean(t130)
                 return 4 i32
+            end
+            declare v i32
+            declare match.10297 i32
+            t131 = ref m
+            t132 = load i
+            t133 = call Map<i32,i32>.get(t131, t132)
+            declare get.value Maybe<i32>
+            get.value = t133
+            t134 = attr get.value, 0 i32
+            t135 = load t134
+            if:
+                t136 = eq t135, 0 i32
+            then t136:
+                match.10297 = 0 i32
+            elif:
+                t137 = eq t135, 1 i32
+            then t137:
+                t138 = attr get.value, 1 i32
+                t139 = cast t138 to &Maybe<i32>.some
+                declare __coalesce0 &i32
+                t140 = attr t139, 0 i32
+                __coalesce0 = t140
+                t141 = load __coalesce0
+                t142 = load t141
+                match.10297 = t142
+            end
+            t143 = load match.10297
+            v = t143
+            if:
+                t144 = load v
+                t145 = ref truth
+                t146 = load i
+                t147 = call operator[](t145, t146)
+                t148 = load t147
+                t149 = load t147
+                t150 = nq t144, t149
+            then t150:
+                t151 = ref truth
+                call operator.clean(t151)
+                t152 = ref m
+                call operator.clean(t152)
+                t153 = attr m, 8 i32
+                t154 = ref t153
+                call operator.clean(t154)
+                t155 = ref os.argv
+                call operator.clean(t155)
+                return 3 i32
             end
         else:
             if:
-                t145 = ref m
-                t146 = load i
-                t147 = call Map<i32,i32>.contains(t145, t146)
-            then t147:
-                t148 = ref truth
-                call operator.clean(t148)
-                t149 = ref m
-                call operator.clean(t149)
-                t150 = attr m, 8 i32
-                t151 = ref t150
-                call operator.clean(t151)
-                t152 = ref os.argv
-                call operator.clean(t152)
+                t156 = ref m
+                t157 = load i
+                t158 = call Map<i32,i32>.contains(t156, t157)
+            then t158:
+                t159 = ref truth
+                call operator.clean(t159)
+                t160 = ref m
+                call operator.clean(t160)
+                t161 = attr m, 8 i32
+                t162 = ref t161
+                call operator.clean(t162)
+                t163 = ref os.argv
+                call operator.clean(t163)
                 return 5 i32
             end
         end
-        t153 = load i
-        t154 = add t153, 1 i32
-        i = t154
+        t164 = load i
+        t165 = add t164, 1 i32
+        i = t165
     end
     if:
-        t155 = ref m
-        t156 = call Map<i32,i32>.size(t155)
-        t157 = load live
-        t158 = nq t156, t157
-    then t158:
-        t159 = ref truth
-        call operator.clean(t159)
-        t160 = ref m
-        call operator.clean(t160)
-        t161 = attr m, 8 i32
-        t162 = ref t161
-        call operator.clean(t162)
-        t163 = ref os.argv
-        call operator.clean(t163)
+        t166 = ref m
+        t167 = call Map<i32,i32>.size(t166)
+        t168 = load live
+        t169 = nq t167, t168
+    then t169:
+        t170 = ref truth
+        call operator.clean(t170)
+        t171 = ref m
+        call operator.clean(t171)
+        t172 = attr m, 8 i32
+        t173 = ref t172
+        call operator.clean(t173)
+        t174 = ref os.argv
+        call operator.clean(t174)
         return 6 i32
     end
-    t164 = array "ok\n"
-    call io.out(t164)
-    t165 = ref truth
-    call operator.clean(t165)
-    t166 = ref m
-    call operator.clean(t166)
-    t167 = attr m, 8 i32
-    t168 = ref t167
-    call operator.clean(t168)
-    t169 = ref os.argv
-    call operator.clean(t169)
+    t175 = array "ok\n"
+    call io.out(t175)
+    t176 = ref truth
+    call operator.clean(t176)
+    t177 = ref m
+    call operator.clean(t177)
+    t178 = attr m, 8 i32
+    t179 = ref t178
+    call operator.clean(t179)
+    t180 = ref os.argv
+    call operator.clean(t180)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -97137,7 +97422,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10462 HeapChunk[]
+    declare match.10488 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -97158,9 +97443,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10462 = t29
+        match.10488 = t29
     end
-    t30 = load match.10462
+    t30 = load match.10488
     grown = t30
     if:
         t31 = load self
@@ -97457,7 +97742,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12212 String[]
+    declare match.12238 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -97478,9 +97763,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12212 = t29
+        match.12238 = t29
     end
-    t30 = load match.12212
+    t30 = load match.12238
     grown = t30
     if:
         t31 = load self
@@ -97739,7 +98024,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14883 i32[]
+    declare match.14909 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -97760,9 +98045,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14883 = t29
+        match.14909 = t29
     end
-    t30 = load match.14883
+    t30 = load match.14909
     grown = t30
     if:
         t31 = load self
@@ -98153,7 +98438,7 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         held = t34
     end
     declare node &Map<i32,i32>
-    declare match.17010 &Map<i32,i32>
+    declare match.17036 &Map<i32,i32>
     t35 = attr held, 0 i32
     t36 = load t35
     if:
@@ -98176,9 +98461,9 @@ fn Map<i32,i32>.alloc(self &Map<i32,i32>, key i32, value i32) Maybe<&Map<i32,i32
         got = t45
         t46 = load got
         t47 = load t46
-        match.17010 = t47
+        match.17036 = t47
     end
-    t48 = load match.17010
+    t48 = load match.17036
     node = t48
     t49 = load node
     t50 = attr t49, 0 i32
@@ -100563,7 +100848,7 @@ fn Raw<Map<i32,i32>>.alloc(count i32) Mem<Map<i32,i32>>:
 end
 fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
     declare slots Map<i32,i32>[]
-    declare match.20285 Map<i32,i32>[]
+    declare match.20311 Map<i32,i32>[]
     t0 = call Raw<Map<i32,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,i32>>
     alloc.value = t0
@@ -100592,9 +100877,9 @@ fn Raw<Map<i32,i32>>.one() Maybe<&Map<i32,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20285 = t14
+        match.20311 = t14
     end
-    t15 = load match.20285
+    t15 = load match.20311
     slots = t15
     declare item &Map<i32,i32>
     t16 = load slots
@@ -118780,6 +119065,8 @@ fn main() i32:
     call operator[]=(t24, t23, 443 i32)
     t25 = load list
     ports = t25
+    declare https i32
+    declare match.10125 i32
     t26 = ref ports
     t27 = array "https"
     declare copy String
@@ -118792,114 +119079,134 @@ fn main() i32:
     t31 = attr get.value, 0 i32
     t32 = load t31
     if:
-        t33 = eq t32, 1 i32
+        t33 = eq t32, 0 i32
     then t33:
-        t34 = attr get.value, 1 i32
-        t35 = cast t34 to &Maybe<i32>.some
-        declare n &i32
-        t36 = attr t35, 0 i32
-        n = t36
-        t37 = array "https "
-        t38 = load n
-        t39 = load t38
-        t40 = array "\n"
-        t41 = format "%s%d%s", t37, t39, t40
-        call io.out(t41)
-        free t41
+        match.10125 = 0 i32
     elif:
-        t42 = eq t32, 0 i32
-    then t42:
-        t43 = array "missing\n"
-        call io.out(t43)
+        t34 = eq t32, 1 i32
+    then t34:
+        t35 = attr get.value, 1 i32
+        t36 = cast t35 to &Maybe<i32>.some
+        declare __coalesce0 &i32
+        t37 = attr t36, 0 i32
+        __coalesce0 = t37
+        t38 = load __coalesce0
+        t39 = load t38
+        match.10125 = t39
     end
-    t44 = array "entries: "
-    t45 = ref ports
-    t46 = call Map<String,i32>.size(t45)
-    t47 = array "\n"
-    t48 = format "%s%d%s", t44, t46, t47
-    call io.out(t48)
-    free t48
+    t40 = load match.10125
+    https = t40
+    t41 = array "https "
+    t42 = load https
+    t43 = array "\n"
+    t44 = format "%s%d%s", t41, t42, t43
+    call io.out(t44)
+    free t44
+    t45 = array "entries: "
+    t46 = ref ports
+    t47 = call Map<String,i32>.size(t46)
+    t48 = array "\n"
+    t49 = format "%s%d%s", t45, t47, t48
+    call io.out(t49)
+    free t49
     declare ages Map<i32,String>
     declare list Map<i32,String>
-    t49 = array "ada"
+    t50 = array "ada"
     declare copy String
-    t50 = ref copy
-    call operator=(t50, t49)
-    t51 = load copy
-    t52 = ref list
-    call operator[]=(t52, 36 i32, t51)
-    t53 = array "grace"
+    t51 = ref copy
+    call operator=(t51, t50)
+    t52 = load copy
+    t53 = ref list
+    call operator[]=(t53, 36 i32, t52)
+    t54 = array "grace"
     declare copy String
-    t54 = ref copy
-    call operator=(t54, t53)
-    t55 = load copy
-    t56 = ref list
-    call operator[]=(t56, 45 i32, t55)
-    t57 = load list
-    ages = t57
-    t58 = ref ages
-    t59 = call Map<i32,String>.get(t58, 45 i32)
+    t55 = ref copy
+    call operator=(t55, t54)
+    t56 = load copy
+    t57 = ref list
+    call operator[]=(t57, 45 i32, t56)
+    t58 = load list
+    ages = t58
+    declare name String
+    declare match.10187 String
+    t59 = ref ages
+    t60 = call Map<i32,String>.get(t59, 45 i32)
     declare get.value Maybe<String>
-    get.value = t59
-    t60 = attr get.value, 0 i32
-    t61 = load t60
+    get.value = t60
+    t61 = attr get.value, 0 i32
+    t62 = load t61
     if:
-        t62 = eq t61, 1 i32
-    then t62:
-        t63 = attr get.value, 1 i32
-        t64 = cast t63 to &Maybe<String>.some
-        declare name &String
-        t65 = attr t64, 0 i32
-        name = t65
-        t66 = array ""
-        t67 = load name
-        t68 = ref t67
-        t69 = call String.chars(t68)
-        t70 = array " "
-        t71 = ref ages
-        t72 = call Map<i32,String>.size(t71)
-        t73 = array "\n"
-        t74 = format "%s%s%s%d%s", t66, t69, t70, t72, t73
-        call io.out(t74)
-        free t74
+        t63 = eq t62, 0 i32
+    then t63:
+        t64 = array "missing"
+        declare copy String
+        t65 = ref copy
+        call operator=(t65, t64)
+        t66 = load copy
+        match.10187 = t66
     elif:
-        t75 = eq t61, 0 i32
-    then t75:
-        t76 = array "missing\n"
-        call io.out(t76)
+        t67 = eq t62, 1 i32
+    then t67:
+        t68 = attr get.value, 1 i32
+        t69 = cast t68 to &Maybe<String>.some
+        declare __coalesce0 &String
+        t70 = attr t69, 0 i32
+        __coalesce0 = t70
+        t71 = load __coalesce0
+        t72 = ref t71
+        declare copy String
+        t73 = ref copy
+        call operator=(t73, t72)
+        t74 = load copy
+        match.10187 = t74
     end
-    t77 = attr get.value, 0 i32
-    t78 = load t77
+    t75 = load match.10187
+    name = t75
+    t76 = attr get.value, 0 i32
+    t77 = load t76
     if:
-        t79 = eq t78, 1 i32
-    then t79:
-        t80 = attr get.value, 1 i32
-        t81 = cast t80 to &Maybe<String>.some
-        t82 = attr t81, 0 i32
-        t83 = ref t82
-        t84 = cast t83 to &Array<char>
-        call operator.clean(t84)
+        t78 = eq t77, 1 i32
+    then t78:
+        t79 = attr get.value, 1 i32
+        t80 = cast t79 to &Maybe<String>.some
+        t81 = attr t80, 0 i32
+        t82 = ref t81
+        t83 = cast t82 to &Array<char>
+        call operator.clean(t83)
     end
-    t85 = ref ages
-    call operator.clean(t85)
-    t86 = attr ages, 8 i32
-    t87 = ref t86
-    call operator.clean(t87)
-    t88 = attr ages, 1 i32
-    t89 = ref t88
-    t90 = cast t89 to &Array<char>
-    call operator.clean(t90)
-    t91 = ref ports
-    call operator.clean(t91)
-    t92 = attr ports, 8 i32
-    t93 = ref t92
+    t84 = array ""
+    t85 = ref name
+    t86 = call String.chars(t85)
+    t87 = array " "
+    t88 = ref ages
+    t89 = call Map<i32,String>.size(t88)
+    t90 = array "\n"
+    t91 = format "%s%s%s%d%s", t84, t86, t87, t89, t90
+    call io.out(t91)
+    free t91
+    t92 = ref name
+    t93 = cast t92 to &Array<char>
     call operator.clean(t93)
-    t94 = attr ports, 0 i32
-    t95 = ref t94
-    t96 = cast t95 to &Array<char>
+    t94 = ref ages
+    call operator.clean(t94)
+    t95 = attr ages, 8 i32
+    t96 = ref t95
     call operator.clean(t96)
-    t97 = ref os.argv
-    call operator.clean(t97)
+    t97 = attr ages, 1 i32
+    t98 = ref t97
+    t99 = cast t98 to &Array<char>
+    call operator.clean(t99)
+    t100 = ref ports
+    call operator.clean(t100)
+    t101 = attr ports, 8 i32
+    t102 = ref t101
+    call operator.clean(t102)
+    t103 = attr ports, 0 i32
+    t104 = ref t103
+    t105 = cast t104 to &Array<char>
+    call operator.clean(t105)
+    t106 = ref os.argv
+    call operator.clean(t106)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -118995,7 +119302,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10339 HeapChunk[]
+    declare match.10361 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -119016,9 +119323,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10339 = t29
+        match.10361 = t29
     end
-    t30 = load match.10339
+    t30 = load match.10361
     grown = t30
     if:
         t31 = load self
@@ -119315,7 +119622,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12089 String[]
+    declare match.12111 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -119336,9 +119643,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12089 = t29
+        match.12111 = t29
     end
-    t30 = load match.12089
+    t30 = load match.12111
     grown = t30
     if:
         t31 = load self
@@ -119597,7 +119904,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.14760 i32[]
+    declare match.14782 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -119618,9 +119925,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.14760 = t29
+        match.14782 = t29
     end
-    t30 = load match.14760
+    t30 = load match.14782
     grown = t30
     if:
         t31 = load self
@@ -119911,7 +120218,7 @@ fn Map<String,i32>.alloc(self &Map<String,i32>, key String, value i32) Maybe<&Ma
         held = t36
     end
     declare node &Map<String,i32>
-    declare match.16896 &Map<String,i32>
+    declare match.16918 &Map<String,i32>
     t37 = attr held, 0 i32
     t38 = load t37
     if:
@@ -119937,9 +120244,9 @@ fn Map<String,i32>.alloc(self &Map<String,i32>, key String, value i32) Maybe<&Ma
         got = t49
         t50 = load got
         t51 = load t50
-        match.16896 = t51
+        match.16918 = t51
     end
-    t52 = load match.16896
+    t52 = load match.16918
     node = t52
     t53 = load node
     t54 = attr t53, 0 i32
@@ -121336,7 +121643,7 @@ fn Map<i32,String>.alloc(self &Map<i32,String>, key i32, value String) Maybe<&Ma
         held = t36
     end
     declare node &Map<i32,String>
-    declare match.19434 &Map<i32,String>
+    declare match.19456 &Map<i32,String>
     t37 = attr held, 0 i32
     t38 = load t37
     if:
@@ -121362,9 +121669,9 @@ fn Map<i32,String>.alloc(self &Map<i32,String>, key i32, value String) Maybe<&Ma
         got = t49
         t50 = load got
         t51 = load t50
-        match.19434 = t51
+        match.19456 = t51
     end
-    t52 = load match.19434
+    t52 = load match.19456
     node = t52
     t53 = load node
     t54 = attr t53, 0 i32
@@ -123024,7 +123331,7 @@ fn Raw<Map<String,i32>>.alloc(count i32) Mem<Map<String,i32>>:
 end
 fn Raw<Map<String,i32>>.one() Maybe<&Map<String,i32>>:
     declare slots Map<String,i32>[]
-    declare match.22772 Map<String,i32>[]
+    declare match.22794 Map<String,i32>[]
     t0 = call Raw<Map<String,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,i32>>
     alloc.value = t0
@@ -123053,9 +123360,9 @@ fn Raw<Map<String,i32>>.one() Maybe<&Map<String,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.22772 = t14
+        match.22794 = t14
     end
-    t15 = load match.22772
+    t15 = load match.22794
     slots = t15
     declare item &Map<String,i32>
     t16 = load slots
@@ -123125,7 +123432,7 @@ fn Raw<Map<i32,String>>.alloc(count i32) Mem<Map<i32,String>>:
 end
 fn Raw<Map<i32,String>>.one() Maybe<&Map<i32,String>>:
     declare slots Map<i32,String>[]
-    declare match.22914 Map<i32,String>[]
+    declare match.22936 Map<i32,String>[]
     t0 = call Raw<Map<i32,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<i32,String>>
     alloc.value = t0
@@ -123154,9 +123461,9 @@ fn Raw<Map<i32,String>>.one() Maybe<&Map<i32,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.22914 = t14
+        match.22936 = t14
     end
-    t15 = load match.22914
+    t15 = load match.22936
     slots = t15
     declare item &Map<i32,String>
     t16 = load slots
@@ -124349,160 +124656,190 @@ fn main() i32:
     call Map<String,i32>.put(t33, t36, 3 i32)
     declare n i32
     n = 0 i32
-    t37 = ref dst
-    t38 = array "ada"
-    declare copy String
-    t39 = ref copy
-    call operator=(t39, t38)
-    t40 = load copy
-    t41 = call Map<String,i32>.get(t37, t40)
-    declare get.value Maybe<i32>
-    get.value = t41
-    t42 = attr get.value, 0 i32
-    t43 = load t42
     if:
-        t44 = eq t43, 1 i32
-    then t44:
-        t45 = attr get.value, 1 i32
-        t46 = cast t45 to &Maybe<i32>.some
-        declare v &i32
-        t47 = attr t46, 0 i32
-        v = t47
-        t48 = load v
-        t49 = load t48
-        n = t49
-    elif:
-        t50 = eq t43, 0 i32
-    then t50:
-        t51 = ref dst
+        t37 = ref dst
+        t38 = array "ada"
+        declare copy String
+        t39 = ref copy
+        call operator=(t39, t38)
+        t40 = load copy
+        t41 = call Map<String,i32>.contains(t37, t40)
+        t42 = not t41
+    then t42:
+        t43 = ref dst
+        call operator.clean(t43)
+        t44 = attr dst, 8 i32
+        t45 = ref t44
+        call operator.clean(t45)
+        t46 = attr dst, 0 i32
+        t47 = ref t46
+        t48 = cast t47 to &Array<char>
+        call operator.clean(t48)
+        t49 = ref src
+        call operator.clean(t49)
+        t50 = attr src, 8 i32
+        t51 = ref t50
         call operator.clean(t51)
-        t52 = attr dst, 8 i32
+        t52 = attr src, 0 i32
         t53 = ref t52
-        call operator.clean(t53)
-        t54 = attr dst, 0 i32
-        t55 = ref t54
-        t56 = cast t55 to &Array<char>
-        call operator.clean(t56)
-        t57 = ref src
-        call operator.clean(t57)
-        t58 = attr src, 8 i32
-        t59 = ref t58
-        call operator.clean(t59)
-        t60 = attr src, 0 i32
-        t61 = ref t60
-        t62 = cast t61 to &Array<char>
-        call operator.clean(t62)
-        t63 = ref os.argv
-        call operator.clean(t63)
+        t54 = cast t53 to &Array<char>
+        call operator.clean(t54)
+        t55 = ref os.argv
+        call operator.clean(t55)
         return 1 i32
     end
-    t64 = array ""
-    t65 = ref dst
-    t66 = call Map<String,i32>.size(t65)
-    t67 = array " "
-    t68 = load n
-    t69 = array "\n"
-    t70 = format "%s%d%s%d%s", t64, t66, t67, t68, t69
-    call io.out(t70)
-    free t70
-    t71 = ref src
-    t72 = array "ada"
+    declare match.10171 i32
+    t56 = ref dst
+    t57 = array "ada"
     declare copy String
-    t73 = ref copy
-    call operator=(t73, t72)
-    t74 = load copy
-    t75 = call Map<String,i32>.get(t71, t74)
+    t58 = ref copy
+    call operator=(t58, t57)
+    t59 = load copy
+    t60 = call Map<String,i32>.get(t56, t59)
     declare get.value Maybe<i32>
-    get.value = t75
-    t76 = attr get.value, 0 i32
-    t77 = load t76
+    get.value = t60
+    t61 = attr get.value, 0 i32
+    t62 = load t61
     if:
-        t78 = eq t77, 1 i32
-    then t78:
-        t79 = attr get.value, 1 i32
-        t80 = cast t79 to &Maybe<i32>.some
-        declare v &i32
-        t81 = attr t80, 0 i32
-        v = t81
-        t82 = load v
-        t83 = load t82
-        n = t83
+        t63 = eq t62, 0 i32
+    then t63:
+        match.10171 = 0 i32
     elif:
-        t84 = eq t77, 0 i32
-    then t84:
-        t85 = ref dst
-        call operator.clean(t85)
-        t86 = attr dst, 8 i32
-        t87 = ref t86
-        call operator.clean(t87)
-        t88 = attr dst, 0 i32
-        t89 = ref t88
-        t90 = cast t89 to &Array<char>
+        t64 = eq t62, 1 i32
+    then t64:
+        t65 = attr get.value, 1 i32
+        t66 = cast t65 to &Maybe<i32>.some
+        declare __coalesce0 &i32
+        t67 = attr t66, 0 i32
+        __coalesce0 = t67
+        t68 = load __coalesce0
+        t69 = load t68
+        match.10171 = t69
+    end
+    t70 = load match.10171
+    n = t70
+    t71 = array ""
+    t72 = ref dst
+    t73 = call Map<String,i32>.size(t72)
+    t74 = array " "
+    t75 = load n
+    t76 = array "\n"
+    t77 = format "%s%d%s%d%s", t71, t73, t74, t75, t76
+    call io.out(t77)
+    free t77
+    if:
+        t78 = ref src
+        t79 = array "ada"
+        declare copy String
+        t80 = ref copy
+        call operator=(t80, t79)
+        t81 = load copy
+        t82 = call Map<String,i32>.contains(t78, t81)
+        t83 = not t82
+    then t83:
+        t84 = ref dst
+        call operator.clean(t84)
+        t85 = attr dst, 8 i32
+        t86 = ref t85
+        call operator.clean(t86)
+        t87 = attr dst, 0 i32
+        t88 = ref t87
+        t89 = cast t88 to &Array<char>
+        call operator.clean(t89)
+        t90 = ref src
         call operator.clean(t90)
-        t91 = ref src
-        call operator.clean(t91)
-        t92 = attr src, 8 i32
-        t93 = ref t92
-        call operator.clean(t93)
-        t94 = attr src, 0 i32
-        t95 = ref t94
-        t96 = cast t95 to &Array<char>
+        t91 = attr src, 8 i32
+        t92 = ref t91
+        call operator.clean(t92)
+        t93 = attr src, 0 i32
+        t94 = ref t93
+        t95 = cast t94 to &Array<char>
+        call operator.clean(t95)
+        t96 = ref os.argv
         call operator.clean(t96)
-        t97 = ref os.argv
-        call operator.clean(t97)
         return 2 i32
     end
-    t98 = array ""
-    t99 = ref src
-    t100 = call Map<String,i32>.size(t99)
-    t101 = array " "
-    t102 = load n
-    t103 = array "\n"
-    t104 = format "%s%d%s%d%s", t98, t100, t101, t102, t103
-    call io.out(t104)
-    free t104
-    t105 = ref src
-    declare copy Map<String,i32>
-    t106 = ref copy
-    call operator=(t106, t105)
-    t107 = load copy
-    t108 = ref dst
-    call operator.clean(t108)
-    t109 = attr dst, 8 i32
-    t110 = ref t109
-    call operator.clean(t110)
-    t111 = attr dst, 0 i32
-    t112 = ref t111
-    t113 = cast t112 to &Array<char>
-    call operator.clean(t113)
-    dst = t107
-    t114 = array ""
-    t115 = ref dst
-    t116 = call Map<String,i32>.size(t115)
+    declare match.10242 i32
+    t97 = ref src
+    t98 = array "ada"
+    declare copy String
+    t99 = ref copy
+    call operator=(t99, t98)
+    t100 = load copy
+    t101 = call Map<String,i32>.get(t97, t100)
+    declare get.value Maybe<i32>
+    get.value = t101
+    t102 = attr get.value, 0 i32
+    t103 = load t102
+    if:
+        t104 = eq t103, 0 i32
+    then t104:
+        match.10242 = 0 i32
+    elif:
+        t105 = eq t103, 1 i32
+    then t105:
+        t106 = attr get.value, 1 i32
+        t107 = cast t106 to &Maybe<i32>.some
+        declare __coalesce0 &i32
+        t108 = attr t107, 0 i32
+        __coalesce0 = t108
+        t109 = load __coalesce0
+        t110 = load t109
+        match.10242 = t110
+    end
+    t111 = load match.10242
+    n = t111
+    t112 = array ""
+    t113 = ref src
+    t114 = call Map<String,i32>.size(t113)
+    t115 = array " "
+    t116 = load n
     t117 = array "\n"
-    t118 = format "%s%d%s", t114, t116, t117
+    t118 = format "%s%d%s%d%s", t112, t114, t115, t116, t117
     call io.out(t118)
     free t118
-    t119 = ref dst
-    call operator.clean(t119)
-    t120 = attr dst, 8 i32
-    t121 = ref t120
-    call operator.clean(t121)
-    t122 = attr dst, 0 i32
-    t123 = ref t122
-    t124 = cast t123 to &Array<char>
+    t119 = ref src
+    declare copy Map<String,i32>
+    t120 = ref copy
+    call operator=(t120, t119)
+    t121 = load copy
+    t122 = ref dst
+    call operator.clean(t122)
+    t123 = attr dst, 8 i32
+    t124 = ref t123
     call operator.clean(t124)
-    t125 = ref src
-    call operator.clean(t125)
-    t126 = attr src, 8 i32
-    t127 = ref t126
+    t125 = attr dst, 0 i32
+    t126 = ref t125
+    t127 = cast t126 to &Array<char>
     call operator.clean(t127)
-    t128 = attr src, 0 i32
-    t129 = ref t128
-    t130 = cast t129 to &Array<char>
-    call operator.clean(t130)
-    t131 = ref os.argv
-    call operator.clean(t131)
+    dst = t121
+    t128 = array ""
+    t129 = ref dst
+    t130 = call Map<String,i32>.size(t129)
+    t131 = array "\n"
+    t132 = format "%s%d%s", t128, t130, t131
+    call io.out(t132)
+    free t132
+    t133 = ref dst
+    call operator.clean(t133)
+    t134 = attr dst, 8 i32
+    t135 = ref t134
+    call operator.clean(t135)
+    t136 = attr dst, 0 i32
+    t137 = ref t136
+    t138 = cast t137 to &Array<char>
+    call operator.clean(t138)
+    t139 = ref src
+    call operator.clean(t139)
+    t140 = attr src, 8 i32
+    t141 = ref t140
+    call operator.clean(t141)
+    t142 = attr src, 0 i32
+    t143 = ref t142
+    t144 = cast t143 to &Array<char>
+    call operator.clean(t144)
+    t145 = ref os.argv
+    call operator.clean(t145)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -124598,7 +124935,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.10388 HeapChunk[]
+    declare match.10418 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -124619,9 +124956,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.10388 = t29
+        match.10418 = t29
     end
-    t30 = load match.10388
+    t30 = load match.10418
     grown = t30
     if:
         t31 = load self
@@ -124918,7 +125255,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.12138 String[]
+    declare match.12168 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -124939,9 +125276,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.12138 = t29
+        match.12168 = t29
     end
-    t30 = load match.12138
+    t30 = load match.12168
     grown = t30
     if:
         t31 = load self
@@ -125350,7 +125687,7 @@ fn Map<String,i32>.alloc(self &Map<String,i32>, key String, value i32) Maybe<&Ma
         held = t36
     end
     declare node &Map<String,i32>
-    declare match.16945 &Map<String,i32>
+    declare match.16975 &Map<String,i32>
     t37 = attr held, 0 i32
     t38 = load t37
     if:
@@ -125376,9 +125713,9 @@ fn Map<String,i32>.alloc(self &Map<String,i32>, key String, value i32) Maybe<&Ma
         got = t49
         t50 = load got
         t51 = load t50
-        match.16945 = t51
+        match.16975 = t51
     end
-    t52 = load match.16945
+    t52 = load match.16975
     node = t52
     t53 = load node
     t54 = attr t53, 0 i32
@@ -125770,6 +126107,44 @@ fn Map<String,i32>.size(self &Map<String,i32>) i32:
     t1 = attr t0, 7 i32
     t2 = load t1
     return t2
+end
+fn Map<String,i32>.contains(self &Map<String,i32>, key String) u1:
+    t0 = load self
+    t1 = ref t0
+    t2 = ref key
+    declare copy String
+    t3 = ref copy
+    call operator=(t3, t2)
+    t4 = load copy
+    t5 = call Map<String,i32>.find(t1, t4)
+    declare find.value Maybe<&Map<String,i32>>
+    find.value = t5
+    t6 = attr find.value, 0 i32
+    t7 = load t6
+    if:
+        t8 = eq t7, 1 i32
+    then t8:
+        t9 = attr find.value, 1 i32
+        t10 = cast t9 to &Maybe<&Map<String,i32>>.some
+        declare node &&Map<String,i32>
+        t11 = attr t10, 0 i32
+        node = t11
+        t12 = ref key
+        t13 = cast t12 to &Array<char>
+        call operator.clean(t13)
+        return 1 u1
+    elif:
+        t14 = eq t7, 0 i32
+    then t14:
+        t15 = ref key
+        t16 = cast t15 to &Array<char>
+        call operator.clean(t16)
+        return 0 u1
+    end
+    t17 = ref key
+    t18 = cast t17 to &Array<char>
+    call operator.clean(t18)
+    return 0 u1
 end
 fn Map<String,i32>.get(self &Map<String,i32>, key String) Maybe<i32>:
     t0 = load self
@@ -127080,7 +127455,7 @@ fn Raw<Map<String,i32>>.alloc(count i32) Mem<Map<String,i32>>:
 end
 fn Raw<Map<String,i32>>.one() Maybe<&Map<String,i32>>:
     declare slots Map<String,i32>[]
-    declare match.20334 Map<String,i32>[]
+    declare match.20364 Map<String,i32>[]
     t0 = call Raw<Map<String,i32>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,i32>>
     alloc.value = t0
@@ -127109,9 +127484,9 @@ fn Raw<Map<String,i32>>.one() Maybe<&Map<String,i32>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.20334 = t14
+        match.20364 = t14
     end
-    t15 = load match.20334
+    t15 = load match.20364
     slots = t15
     declare item &Map<String,i32>
     t16 = load slots

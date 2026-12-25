@@ -69,26 +69,20 @@ fn ucgText() String:
                            case none():  False
             if hasCall:
                 callAt &Ucg = inst
-                match inst.to_call():
-                    case some(got): callAt = &got
-                    case none():
+                callAt = inst.to_call() ? &callAt
                 ret = callAt.ret()
             hasRet bool = match ret:
                           case some(_): True
                           case none():  False
             if hasRet:
                 retAt &Ucg = inst
-                match ret:
-                    case some(got): retAt = &got
-                    case none():
+                retAt = ret ? &retAt
                 if retAt.type != Type::VOID:
                     dest = $"t{inst.inst_index} = "
             name String = ""
             if hasCall:
                 callAt &Ucg = inst
-                match inst.to_call():
-                    case some(got): callAt = &got
-                    case none():
+                callAt = inst.to_call() ? &callAt
                 name = callAt.name
             if name.size == 0:
                 name = "(null)"

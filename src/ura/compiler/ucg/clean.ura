@@ -50,23 +50,17 @@ fn codegenClean(target Maybe<&Ucg>, typeGot Maybe<&Node>):
         if not hasUp:
             break
         upAt &Node = typeAt
-        match up:
-            case some(got): upAt = &got
-            case none():
+        upAt = up ? &upAt
         clean Maybe<&Node> = self.findClean(upAt)
         hasClean bool = match clean:
                         case some(_): True
                         case none():  False
         if hasClean:
             cleanAt &Node = typeAt
-            match clean:
-                case some(got): cleanAt = &got
-                case none():
+            cleanAt = clean ? &cleanAt
             addr &Ucg = self.ucgInst(Type::ADDR, "", target, Maybe<&Ucg>::none())
             ownerAt &Node = typeAt
-            match owner:
-                case some(got): ownerAt = &got
-                case none():
+            ownerAt = owner ? &ownerAt
             if upAt != ownerAt:
                 want &Ucg = self.codegenTypeOf(cleanAt.params[0].data_type())
                 addr = self.ucgInst(Type::CAST, "", addr, want)
@@ -118,20 +112,14 @@ fn codegenCleanSpec(target Maybe<&Ucg>, specGot Maybe<&Node>):
             head = Maybe<&Ucg>::some(self.ucgBloc(Type::IF, Maybe<&Ucg>::none()))
         else:
             headAt &Ucg = tag
-            match head:
-                case some(got): headAt = &got
-                case none():
+            headAt = head ? &headAt
             next &Ucg = self.ucgBloc(Type::ELIF, headAt)
             thenAt &Ucg = headAt
-            match then:
-                case some(got): thenAt = &got
-                case none():
+            thenAt = then ? &thenAt
             thenAt.next(next)
         same &Ucg = self.ucgInst(Type::EQ, "", stored, self.codegenValue(i32t, $"{child.token.index}"))
         headAt &Ucg = tag
-        match head:
-            case some(got): headAt = &got
-            case none():
+        headAt = head ? &headAt
         madeThen &Ucg = self.ucgBloc(Type::THEN, headAt)
         madeThen.cond(same)
         then = Maybe<&Ucg>::some(madeThen)
@@ -151,9 +139,7 @@ fn codegenCleanSpec(target Maybe<&Ucg>, specGot Maybe<&Node>):
                    case none():  False
     if hasHead:
         headAt &Ucg = tag
-        match head:
-            case some(got): headAt = &got
-            case none():
+        headAt = head ? &headAt
         self.ucgBloc(Type::ENDIF, headAt)
 
 fn codegenCurrentPush(gb Maybe<&Ucg>, node &Node, addr Maybe<&Ucg>, saveName String):
