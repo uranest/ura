@@ -1,0 +1,445 @@
+use "@/core"
+use "./type"
+use "./flag"
+
+TAB i32 = 4
+UCG_MAX_INT_BITS i32 = 256
+
+struct Token:
+    type Type
+    name String
+    file &ucgFile
+    line i32
+    space i32
+    s i32
+    e i32
+    flags i32
+    parent String
+    ucg &Ucg
+    tk_index i32
+    bits i32
+    num String
+    index i32
+    string String
+
+operator =(left &Token, right &Token):
+    left.type = right.type
+    left.name = right.name
+    left.file = right.file
+    left.line = right.line
+    left.space = right.space
+    left.s = right.s
+    left.e = right.e
+    left.flags = right.flags
+    left.parent = right.parent
+    left.ucg = right.ucg
+    left.tk_index = right.tk_index
+    left.bits = right.bits
+    left.num = right.num
+    left.index = right.index
+    left.string = right.string
+
+struct UcgError:
+    file &ucgFile
+    s i32
+    e i32
+    msg String
+    help String
+
+operator =(left &UcgError, right &UcgError):
+    left.file = right.file
+    left.s = right.s
+    left.e = right.e
+    left.msg = right.msg
+    left.help = right.help
+
+struct ucgFile:
+    path String
+    buff String
+    len i32
+    tokens Array<&Token>
+    flags i32
+    debug i8[]
+    mtime i64
+
+operator =(left &ucgFile, right &ucgFile):
+    left.path = right.path
+    left.buff = right.buff
+    left.len = right.len
+    left.tokens = right.tokens
+    left.flags = right.flags
+    left.debug = right.debug
+    left.mtime = right.mtime
+
+//     left / data_type / ret_type / cond     same slot in C
+//     right / next / declared                same slot in C
+struct Node:
+    token &Token
+    host &Token
+    value_type &Node
+    left &Node
+    right &Node
+    children Array<&Node>
+    params Array<&Node>
+    cleans Array<&Node>
+
+operator =(left &Node, right &Node):
+    left.token = right.token
+    left.host = right.host
+    left.value_type = right.value_type
+    left.left = right.left
+    left.right = right.right
+    left.children = right.children
+    left.params = right.params
+    left.cleans = right.cleans
+
+//     C stores these in one union. Each Ucg uses the names of its own kind.
+struct Ucg:
+    inst_index i32
+    name String
+    type Type
+    bits i32
+    flags i32
+    used i32
+    file &ucgFile
+    line i32
+    lltype i8[]
+    elem i8[]
+    bloc i8[]
+    caller_bloc i8[]
+    value String
+    fn_val &Ucg
+    cond &Ucg
+    base &Ucg
+    next &Ucg
+    left &Ucg
+    data_type &Ucg
+    to_enter &Ucg
+    to_ret &Ucg
+    to_dref &Ucg
+    to_ref &Ucg
+    to_end &Ucg
+    stmt &Ucg
+    right &Ucg
+    to_type &Ucg
+    index &Ucg
+    to_call &Ucg
+    args Array<&Ucg>
+    ret &Ucg
+    params Array<&Ucg>
+    item_type &Ucg
+    items Array<&Ucg>
+    attrs Array<&Ucg>
+    attr_index i32
+
+operator =(left &Ucg, right &Ucg):
+    left.inst_index = right.inst_index
+    left.name = right.name
+    left.type = right.type
+    left.bits = right.bits
+    left.flags = right.flags
+    left.used = right.used
+    left.file = right.file
+    left.line = right.line
+    left.lltype = right.lltype
+    left.elem = right.elem
+    left.bloc = right.bloc
+    left.caller_bloc = right.caller_bloc
+    left.value = right.value
+    left.fn_val = right.fn_val
+    left.cond = right.cond
+    left.base = right.base
+    left.next = right.next
+    left.left = right.left
+    left.data_type = right.data_type
+    left.to_enter = right.to_enter
+    left.to_ret = right.to_ret
+    left.to_dref = right.to_dref
+    left.to_ref = right.to_ref
+    left.to_end = right.to_end
+    left.stmt = right.stmt
+    left.right = right.right
+    left.to_type = right.to_type
+    left.index = right.index
+    left.to_call = right.to_call
+    left.args = right.args
+    left.ret = right.ret
+    left.params = right.params
+    left.item_type = right.item_type
+    left.items = right.items
+    left.attrs = right.attrs
+    left.attr_index = right.attr_index
+
+struct GlobalUra:
+    file &ucgFile
+    line i32
+    space i32
+    tokens Array<&Token>
+    tree &Node
+    scopes Array<&Node>
+    holds Array<&Node>
+    captures Array<&Node>
+    locks Array<String>
+    scope &Node
+    templates Array<&Node>
+    template_names Array<String>
+    template_nodes Array<&Node>
+    instances Array<String>
+    exe_pos i32
+    paths Array<String>
+    flags i32
+    opt char
+    exe String
+    run_args Array<String>
+    line_width i32
+    alloc_type &Node
+    thread_type &Node
+
+struct GlobalUcg:
+    ctx i8[]
+    module i8[]
+    builder i8[]
+    machine i8[]
+    debug i8[]
+    unit i8[]
+    scope i8[]
+    file &ucgFile
+    line i32
+    files Array<&ucgFile>
+    ints Array<&Ucg>
+    uints Array<&Ucg>
+    floats Array<&Ucg>
+    insts Array<&Ucg>
+    pending Array<&Node>
+    fn_depth i32
+    numbers i32
+    errors Array<UcgError>
+    argc_gb &Ucg
+    argv_gb &Ucg
+    alloc_gb &Ucg
+    thread_gb &Ucg
+    libs Array<String>
+
+struct Keyword:
+    value String
+    token Token
+
+operator =(left &Keyword, right &Keyword):
+    left.value = right.value
+    left.token = right.token
+
+ura GlobalUra
+ucg GlobalUcg
+debug_index i32 = 0
+
+keywords Array<Keyword> = [
+    { value: "void", token: { type: Type::VOID, flags: 1 } },
+    { value: "bool", token: { type: Type::INT, flags: 3, bits: 1 } },
+    { value: "i1", token: { type: Type::INT, flags: 3, bits: 1 } },
+    { value: "char", token: { type: Type::INT, flags: 5, bits: 8 } },
+    { value: "i8", token: { type: Type::INT, flags: 1, bits: 8 } },
+    { value: "i16", token: { type: Type::INT, flags: 1, bits: 16 } },
+    { value: "i32", token: { type: Type::INT, flags: 1, bits: 32 } },
+    { value: "i64", token: { type: Type::INT, flags: 1, bits: 64 } },
+    { value: "i128", token: { type: Type::INT, flags: 1, bits: 128 } },
+    { value: "i256", token: { type: Type::INT, flags: 1, bits: 256 } },
+    { value: "u8", token: { type: Type::INT, flags: 3, bits: 8 } },
+    { value: "u16", token: { type: Type::INT, flags: 3, bits: 16 } },
+    { value: "u32", token: { type: Type::INT, flags: 3, bits: 32 } },
+    { value: "u64", token: { type: Type::INT, flags: 3, bits: 64 } },
+    { value: "u128", token: { type: Type::INT, flags: 3, bits: 128 } },
+    { value: "u256", token: { type: Type::INT, flags: 3, bits: 256 } },
+    { value: "unic", token: { type: Type::INT, flags: 1, bits: 21 } },
+    { value: "f16", token: { type: Type::FLOAT, flags: 1, bits: 16 } },
+    { value: "f32", token: { type: Type::FLOAT, flags: 1, bits: 32 } },
+    { value: "f64", token: { type: Type::FLOAT, flags: 1, bits: 64 } },
+    { value: "f80", token: { type: Type::FLOAT, flags: 1, bits: 80 } },
+    { value: "f128", token: { type: Type::FLOAT, flags: 1, bits: 128 } },
+    { value: "True", token: { type: Type::INT, flags: 2, bits: 1, num: "1" } },
+    { value: "False", token: { type: Type::INT, flags: 2, bits: 1, num: "0" } },
+    { value: "struct", token: { type: Type::STRUCT } },
+    { value: "enum", token: { type: Type::ENUM } },
+    { value: "spec", token: { type: Type::SPEC } },
+    { value: "fn", token: { type: Type::FN_DEC } },
+    { value: "proto", token: { type: Type::PROTO } },
+    { value: "operator", token: { type: Type::OPERATOR } },
+    { value: "template", token: { type: Type::TEMPLATE } },
+    { value: "pub", token: { type: Type::PUB } },
+    { value: "use", token: { type: Type::USE } },
+    { value: "link", token: { type: Type::LINK } },
+    { value: "mod", token: { type: Type::MODULE } },
+    { value: "and", token: { type: Type::AND } },
+    { value: "or", token: { type: Type::OR } },
+    { value: "not", token: { type: Type::NOT } },
+    { value: "is", token: { type: Type::EQ } },
+    { value: "as", token: { type: Type::CAST } },
+    { value: "sizeof", token: { type: Type::SIZEOF } },
+    { value: "typeof", token: { type: Type::TYPEOF } },
+    { value: "assert", token: { type: Type::ASSERT } },
+    { value: "if", token: { type: Type::IF } },
+    { value: "elif", token: { type: Type::ELIF } },
+    { value: "else", token: { type: Type::ELSE } },
+    { value: "while", token: { type: Type::LOOP } },
+    { value: "for", token: { type: Type::FOR } },
+    { value: "in", token: { type: Type::IN } },
+    { value: "break", token: { type: Type::BRK } },
+    { value: "continue", token: { type: Type::CNT } },
+    { value: "match", token: { type: Type::MATCH } },
+    { value: "case", token: { type: Type::CASE } },
+    { value: "default", token: { type: Type::DEFAULT } },
+    { value: "return", token: { type: Type::RETURN } },
+    { value: "from", token: { type: Type::FROM } },
+    { value: "@if", token: { type: Type::MACRO_IF } },
+    { value: "@elif", token: { type: Type::MACRO_ELIF } },
+    { value: "@heap", token: { type: Type::ALLOCATOR } },
+    { value: "@run", token: { type: Type::RUN } },
+    { value: "@else", token: { type: Type::MACRO_ELSE } },
+    { value: "@end", token: { type: Type::MACRO_END } },
+    { value: "@name", token: { type: Type::MACRO_NAME } },
+    { value: "@version", token: { type: Type::MACRO_VERSION } },
+    { value: "@entry", token: { type: Type::MACRO_ENTRY } },
+    { value: "@script", token: { type: Type::MACRO_SCRIPT } },
+    { value: "@dep", token: { type: Type::MACRO_DEPENDENCY } },
+    { value: "@url", token: { type: Type::MACRO_URL } },
+    { value: "@cmd", token: { type: Type::MACRO_CMD } },
+    { value: "@path", token: { type: Type::MACRO_PATH } }
+]
+
+specials Array<Keyword> = [
+    { value: "(", token: { type: Type::LPARENT } },
+    { value: ")", token: { type: Type::RPARENT } },
+    { value: "[", token: { type: Type::LBRACK } },
+    { value: "]", token: { type: Type::RBRACK } },
+    { value: "{", token: { type: Type::LCBRACK } },
+    { value: "}", token: { type: Type::RCBRACK } },
+    { value: "::", token: { type: Type::DOUBLE_DOTS } },
+    { value: ":", token: { type: Type::DOTS } },
+    { value: "...", token: { type: Type::VARIADIC } },
+    { value: ".", token: { type: Type::DOT } },
+    { value: ",", token: { type: Type::COMA } },
+    { value: "=", token: { type: Type::ASSIGN } },
+    { value: "+=", token: { type: Type::ADD_ASSIGN } },
+    { value: "-=", token: { type: Type::SUB_ASSIGN } },
+    { value: "*=", token: { type: Type::MUL_ASSIGN } },
+    { value: "/=", token: { type: Type::DIV_ASSIGN } },
+    { value: "%=", token: { type: Type::MOD_ASSIGN } },
+    { value: "<<=", token: { type: Type::LSHIFT_ASSIGN } },
+    { value: ">>=", token: { type: Type::RSHIFT_ASSIGN } },
+    { value: "&=", token: { type: Type::BAND_ASSIGN } },
+    { value: "|=", token: { type: Type::BOR_ASSIGN } },
+    { value: "^=", token: { type: Type::BXOR_ASSIGN } },
+    { value: "+", token: { type: Type::ADD } },
+    { value: "-", token: { type: Type::SUB } },
+    { value: "*", token: { type: Type::MUL } },
+    { value: "/", token: { type: Type::DIV } },
+    { value: "%", token: { type: Type::MOD } },
+    { value: "==", token: { type: Type::EQ } },
+    { value: "!=", token: { type: Type::NQ } },
+    { value: ">=", token: { type: Type::GE } },
+    { value: "<=", token: { type: Type::LE } },
+    { value: ">", token: { type: Type::GT } },
+    { value: "<", token: { type: Type::LT } },
+    { value: "&&", token: { type: Type::AND } },
+    { value: "||", token: { type: Type::OR } },
+    { value: "&", token: { type: Type::REF } },
+    { value: "|", token: { type: Type::BOR } },
+    { value: "^", token: { type: Type::BXOR } },
+    { value: "<<", token: { type: Type::LSHIFT } },
+    { value: ">>", token: { type: Type::RSHIFT } },
+    { value: "!", token: { type: Type::NOT } },
+    { value: "~", token: { type: Type::BNOT } },
+    { value: "?", token: { type: Type::COALESCE } },
+    { value: "$", token: { type: Type::FORMAT } }
+]
+
+sources Array<Keyword> = [
+    { value: "line", token: { type: Type::LINE_NUMBER } },
+    { value: "filename", token: { type: Type::FILE_NAME } },
+    { value: "function", token: { type: Type::FN_NAME } },
+    { value: "argc", token: { type: Type::ARGC } },
+    { value: "argv", token: { type: Type::ARGV } }
+]
+
+precedence Array<i32>
+base_op Array<Type>
+ucg_words Array<String>
+
+fn init_tables():
+    last i32 = Type::LAST as i32
+    precedence.resize(last + 1)
+    base_op.resize(last + 1)
+    ucg_words.resize(last + 1)
+    precedence[Type::ASSIGN as i32] = 1
+    precedence[Type::ADD_ASSIGN as i32] = 1
+    precedence[Type::SUB_ASSIGN as i32] = 1
+    precedence[Type::MUL_ASSIGN as i32] = 1
+    precedence[Type::DIV_ASSIGN as i32] = 1
+    precedence[Type::MOD_ASSIGN as i32] = 1
+    precedence[Type::BAND_ASSIGN as i32] = 1
+    precedence[Type::BOR_ASSIGN as i32] = 1
+    precedence[Type::BXOR_ASSIGN as i32] = 1
+    precedence[Type::LSHIFT_ASSIGN as i32] = 1
+    precedence[Type::RSHIFT_ASSIGN as i32] = 1
+    precedence[Type::COALESCE as i32] = 10
+    precedence[Type::OR as i32] = 11
+    precedence[Type::AND as i32] = 12
+    precedence[Type::EQ as i32] = 21
+    precedence[Type::NQ as i32] = 21
+    precedence[Type::GT as i32] = 22
+    precedence[Type::LT as i32] = 22
+    precedence[Type::GE as i32] = 22
+    precedence[Type::LE as i32] = 22
+    precedence[Type::BOR as i32] = 23
+    precedence[Type::BXOR as i32] = 24
+    precedence[Type::BAND as i32] = 25
+    precedence[Type::LSHIFT as i32] = 28
+    precedence[Type::RSHIFT as i32] = 28
+    precedence[Type::ADD as i32] = 30
+    precedence[Type::SUB as i32] = 30
+    precedence[Type::MUL as i32] = 31
+    precedence[Type::DIV as i32] = 31
+    precedence[Type::MOD as i32] = 31
+    precedence[Type::CAST as i32] = 35
+    precedence[Type::DOT as i32] = 51
+    precedence[Type::DOUBLE_DOTS as i32] = 51
+    precedence[Type::LBRACK as i32] = 51
+    base_op[Type::ADD_ASSIGN as i32] = Type::ADD
+    base_op[Type::SUB_ASSIGN as i32] = Type::SUB
+    base_op[Type::MUL_ASSIGN as i32] = Type::MUL
+    base_op[Type::DIV_ASSIGN as i32] = Type::DIV
+    base_op[Type::MOD_ASSIGN as i32] = Type::MOD
+    base_op[Type::BAND_ASSIGN as i32] = Type::BAND
+    base_op[Type::BOR_ASSIGN as i32] = Type::BOR
+    base_op[Type::BXOR_ASSIGN as i32] = Type::BXOR
+    base_op[Type::LSHIFT_ASSIGN as i32] = Type::LSHIFT
+    base_op[Type::RSHIFT_ASSIGN as i32] = Type::RSHIFT
+    ucg_words[Type::ADD as i32] = "add"
+    ucg_words[Type::SUB as i32] = "sub"
+    ucg_words[Type::MUL as i32] = "mul"
+    ucg_words[Type::DIV as i32] = "div"
+    ucg_words[Type::MOD as i32] = "mod"
+    ucg_words[Type::EQ as i32] = "eq"
+    ucg_words[Type::NQ as i32] = "nq"
+    ucg_words[Type::GT as i32] = "gt"
+    ucg_words[Type::LT as i32] = "lt"
+    ucg_words[Type::GE as i32] = "ge"
+    ucg_words[Type::LE as i32] = "le"
+    ucg_words[Type::AND as i32] = "and"
+    ucg_words[Type::BAND as i32] = "and"
+    ucg_words[Type::OR as i32] = "or"
+    ucg_words[Type::BOR as i32] = "or"
+    ucg_words[Type::BXOR as i32] = "xor"
+    ucg_words[Type::LSHIFT as i32] = "shl"
+    ucg_words[Type::RSHIFT as i32] = "shr"
+    ucg_words[Type::NOT as i32] = "not"
+    ucg_words[Type::BNOT as i32] = "not"
+    ucg_words[Type::NEG as i32] = "neg"
+    ucg_words[Type::DREF as i32] = "load"
+    ucg_words[Type::DOT as i32] = "attr"
+    ucg_words[Type::ACCESS as i32] = "access"
+    ucg_words[Type::ADDR as i32] = "ref"
+    ucg_words[Type::SIZEOF as i32] = "sizeof"
+    ucg_words[Type::ANY as i32] = "any"
+    ucg.ints.resize(UCG_MAX_INT_BITS + 1)
+    ucg.uints.resize(UCG_MAX_INT_BITS + 1)
+    ucg.floats.resize(UCG_MAX_INT_BITS + 1)

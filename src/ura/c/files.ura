@@ -1,0 +1,270 @@
+use "@/core"
+use "@/cstd"
+use "./type"
+use "./flag"
+use "./types"
+use "./mem"
+use "./lex"
+
+fn realpath2(path String) String:
+    real char[] = cstd::realpath(path.chars() as char[], [] as char[])
+    empty char[]
+    if ((&real) as i8[]) == ((&empty) as i8[]):
+        return path
+    copy String
+    copy.join(real)
+    cstd::free(real as i8[])
+    return copy
+
+fn is_dir(path String) bool:
+    st cstd::stat
+    if cstd::stat(path.chars() as char[], &st) != 0:
+        return False
+    return (st.st_mode as i32 & cstd::S_IFMT) == cstd::S_IFDIR
+
+fn open_file(path String) &ucgFile:
+    real String = realpath2(path)
+    i i32 = 0
+    while i < ucg.files.size:
+        if strcmp2(ucg.files[i].path, real):
+            return ucg.files[i]
+        i += 1
+    zero &ucgFile
+    if is_dir(real):
+        return zero
+    fp i8[] = cstd::fopen(real.chars() as char[], "r")
+    empty i8[]
+    if fp == empty:
+        return zero
+    cstd::fseek(fp, 0, cstd::SEEK_END)
+    raw_size i64 = cstd::ftell(fp)
+    cstd::rewind(fp)
+    raw i8[] = cstd::malloc((raw_size + 1) as u64)
+    cstd::fread(raw as char[], raw_size as u64, 1, fp)
+    cstd::fclose(fp)
+    file_raw i8[] = arena_alloc(1, sizeof(ucgFile) as u64)
+    file &ucgFile = file_raw as &ucgFile
+    file.path = real
+    n i32 = 0
+    while n < raw_size:
+        byte char = (raw as char[])[n]
+        if byte == '\t':
+            t i32 = 0
+            while t < TAB:
+                file.buff.push(' ')
+                t += 1
+        else:
+            file.buff.push(byte)
+        n += 1
+    cstd::free(raw)
+    file.len = file.buff.size
+    ucg.files.push(file)
+    return file
+
+fn dirname2(path String) String:
+    i i32 = path.size - 1
+    while i >= 0:
+        if path.data[i] == '/':
+            break
+        i -= 1
+    if i < 0:
+        return "."
+    if i == 0:
+        return "/"
+    return slice(path, 0, i)
+
+fn home2() String:
+    home char[] = cstd::getenv("HOME")
+    empty char[]
+    if ((&home) as i8[]) == ((&empty) as i8[]):
+        home = cstd::getenv("USERPROFILE")
+    if ((&home) as i8[]) == ((&empty) as i8[]):
+        return "."
+    out String
+    out.join(home)
+    return out
+
+fn has_file(path String) bool:
+    return cstd::access(path.chars() as char[], cstd::F_OK) == 0
+
+fn read_raw_file(path String) String:
+    text String
+    fp i8[] = cstd::fopen(path.chars() as char[], "rb")
+    empty i8[]
+    if fp == empty:
+        return text
+    if cstd::fseek(fp, 0, cstd::SEEK_END) != 0:
+        cstd::fclose(fp)
+        return text
+    size i64 = cstd::ftell(fp)
+    if size < 0:
+        cstd::fclose(fp)
+        return text
+    cstd::rewind(fp)
+    raw i8[] = cstd::malloc((size + 1) as u64)
+    got u64 = cstd::fread(raw as char[], 1, size as u64, fp)
+    cstd::fclose(fp)
+    if got != size as u64:
+        cstd::free(raw)
+        return text
+    i i32 = 0
+    while i < size:
+        text.push((raw as char[])[i])
+        i += 1
+    cstd::free(raw)
+    return text
+
+raw_missing bool = False
+
+fn read_lock(path String):
+    if ura.locks.size > 0:
+        return
+    if not has_file(path):
+        return
+    pos String = read_raw_file(path)
+    i i32 = 0
+    while i < pos.size:
+        start i32 = i
+        while i < pos.size and pos.data[i] != '\n':
+            i += 1
+        if i > start:
+            ura.locks.push(slice(pos, start, i))
+        if i < pos.size:
+            i += 1
+
+fn find_lock(name String) String:
+    if ura.paths.size == 0:
+        return ""
+    read_lock($"{dirname2(ura.paths[0])}/ura.lock")
+    head String = $"dep {name} "
+    i i32 = 0
+    while i < ura.locks.size:
+        line String = ura.locks[i]
+        if strncmp2(line, head, head.size):
+            rest String = slice(line, head.size, line.size)
+            stop i32 = 0
+            while stop < rest.size and rest.data[stop] != ' ':
+                stop += 1
+            version String = slice(rest, 0, stop)
+            if version.size == 0 or strchr2(version, '/'):
+                return ""
+            return version
+        i += 1
+    return ""
+
+fn replace_tokens(pos i32, end i32, items Array<&Token>, count i32):
+    copy Array<&Token>
+    k i32 = 0
+    while k < count:
+        copy.push(items[k])
+        k += 1
+    next_tokens Array<&Token>
+    i i32 = 0
+    while i < pos:
+        next_tokens.push(ura.tokens[i])
+        i += 1
+    k = 0
+    while k < count:
+        next_tokens.push(copy[k])
+        k += 1
+    i = end
+    while i < ura.tokens.size:
+        next_tokens.push(ura.tokens[i])
+        i += 1
+    ura.tokens = next_tokens
+
+fn ura_find_at(start String, folder String) String:
+    dir String = start
+    while True:
+        path String = $"{dir}/@/{folder}/_.ura"
+        if has_file(path):
+            return path
+        path = $"{dir}/@/{folder}.ura"
+        if has_file(path):
+            return path
+        up String = dirname2(dir)
+        if strcmp2(up, dir):
+            return ""
+        dir = up
+    return ""
+
+fn ura_use_path(name String) bool:
+    prev &ucgFile = ura.file
+    line i32 = ura.line
+    space i32 = ura.space
+    first i32 = ura.tokens.size
+    path String = $"{dirname2(prev.path)}/{name}.ura"
+    if not has_file(path):
+        path = $"{dirname2(prev.path)}/{name}/_.ura"
+    if strncmp2(name, "@/", 2):
+        folder String = slice(name, 2, name.size)
+        local String = ura_find_at(dirname2(prev.path), folder)
+        if local.size > 0:
+            path = local
+        else:
+            version String = find_lock(folder)
+            if version.size > 0:
+                folder = $"{slice(name, 2, name.size)}@{version}"
+            path = $"{home2()}/.ura/deps/{folder}/_.ura"
+            if not has_file(path):
+                path = $"{home2()}/.ura/deps/{folder}/{slice(name, 2, name.size)}.ura"
+    ok bool = ura_use_file(path)
+    i i32 = first
+    while i < ura.tokens.size:
+        ura.tokens[i].space += space
+        i += 1
+    ura.file = prev
+    ura.line = line
+    ura.space = space
+    return ok
+
+fn ura_paste():
+    i i32 = 0
+    while i < ura.tokens.size:
+        is_use bool = ura.tokens[i].type == Type::USE
+        has_next bool = i + 1 < ura.tokens.size
+        is_path bool = False
+        if is_use and has_next:
+            is_path = ura.tokens[i + 1].type == Type::STRING_VALUE
+        if not is_path:
+            i += 1
+            continue
+        token &Token = ura.tokens[i]
+        path &Token = ura.tokens[i + 1]
+        first i32 = ura.tokens.size
+        ura.file = token.file
+        ura.line = token.line
+        ura.space = token.space
+        ok bool = ura_use_path(path.string)
+        if not ok:
+            text String = path.string
+            fix String = ""
+            if strncmp2(text, "@/", 2):
+                fix = $"install it first, like: ura install {slice(text, 2, text.size)}"
+            assert_error(path, $"can't find '{text}'", fix)
+        count i32 = ura.tokens.size - first
+        items Array<&Token>
+        k i32 = 0
+        while k < count:
+            items.push(ura.tokens[first + k])
+            k += 1
+        kept Array<&Token>
+        n i32 = 0
+        while n < first:
+            kept.push(ura.tokens[n])
+            n += 1
+        ura.tokens = kept
+        replace_tokens(i, i + 2, items, count)
+
+fn ura_use_file(path String) bool:
+    file &ucgFile = open_file(path)
+    if none_file(file):
+        return False
+    if flag_has(file.flags, Flag::FILE_PARSED):
+        return True
+    file.flags = flag_on(file.flags, Flag::FILE_PARSED)
+    ura.file = file
+    ura.line = 1
+    ura.space = 0
+    tokenize_range(0, file.len)
+    return True

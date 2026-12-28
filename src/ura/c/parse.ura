@@ -1,0 +1,1988 @@
+use "@/core"
+use "@/cstd"
+use "./type"
+use "./flag"
+use "./types"
+use "./mem"
+use "./lex"
+use "./files"
+use "./libs"
+
+fn assert_unexpected(token &Token):
+    file &ucgFile = token.file
+    s i32 = token.s
+    e i32 = token.e
+    assert_error_at(file, s, e, $"unexpected '{slice(file.buff, s, e)}'", "")
+
+fn assert_attrs(node &Node):
+    token &Token = node.token
+    if node.children.size == 0:
+        assert_error(token, $"struct '{token.name}' has no attributes", "add one, like: x i32")
+    i i32 = 0
+    while i < node.children.size:
+        item &Node = node.children[i]
+        child &Token = item.token
+        is_static bool = child.type == Type::ASSIGN and not none_node(item.left)
+        if is_static:
+            is_static = item.left.token.type == Type::DECLARE
+        if is_static:
+            is_static = flag_has(item.left.token.flags, Flag::TOKEN_PUB)
+        is_known bool = includes(child.type, Type::DECLARE, Type::FN_DEC, Type::STRUCT, Type::PUB)
+        is_known = is_known or is_static
+        is_id bool = child.type == Type::ID
+        msg String = "a struct holds only attributes and methods"
+        if is_id:
+            assert_error(child, $"attribute '{child.name}' needs a type", "")
+        is_other bool = not is_id and not is_known
+        if is_other:
+            assert_error(child, msg, "")
+        i += 1
+
+fn assert_parent(parent &Token, child &Token, head i32) bool:
+    is_self bool = strcmp2(parent.name, child.name)
+    name String = ""
+    if head >= 0:
+        name = ura.tokens[head].parent
+    is_loop bool = False
+    while True:
+        cond0 bool = name.size > 0 and not is_loop
+        if not cond0:
+            break
+        is_loop = strcmp2(name, child.name)
+        pos i32 = find_struct(name)
+        name = ""
+        if pos >= 0:
+            name = ura.tokens[pos].parent
+    msg String = $"'{child.name}' can't inherit itself through '{parent.name}'"
+    if is_self:
+        msg = $"'{parent.name}' can't inherit itself"
+    if head < 0:
+        msg = $"no struct named '{parent.name}' to take from"
+    ok bool = not is_self and not is_loop and head >= 0
+    if ok:
+        return True
+    return assert_error(parent, msg, "")
+
+fn assert_targs(tmpl &Node, args &Node) bool:
+    want i32 = tmpl.params.size
+    got i32 = args.children.size
+    if got == want:
+        return True
+    return False
+
+fn new_node(token &Token) &Node:
+    raw i8[] = arena_alloc(1, sizeof(Node) as u64)
+    node &Node = raw as &Node
+    node.token = token
+    return node
+
+fn peek(pos i32) &Token:
+    return ura.tokens[ura.exe_pos + pos]
+
+fn next() &Token:
+    token &Token = peek(0)
+    if token.type != Type::LAST:
+        ura.exe_pos += 1
+    return token
+
+fn inside(space i32) bool:
+    return peek(0).space > space
+
+fn expect(kind Type, msg String, fix String) bool:
+    if peek(0).type == kind:
+        next()
+        return True
+    prev &Token = ura.tokens[ura.exe_pos - 1]
+    pos &Token = prev
+    if peek(0).line == prev.line:
+        pos = peek(0)
+    buff String = prev.file.buff
+    s i32 = prev.s
+    while True:
+        cond0 bool = s > 0 and ch(buff, s - 1) != '\n'
+        if not cond0:
+            break
+        s -= 1
+    while s < buff.size and ch(buff, s) == ' ':
+        s += 1
+    e1 i32 = prev.e
+    e2 i32 = e1
+    while e2 < buff.size and ch(buff, e2) != '\n':
+        e2 += 1
+    help String = $"use {slice(buff, s, e1)}{fix}{slice(buff, e1, e2)}"
+    return assert_error(pos, msg, help)
+
+fn find_types():
+    i i32 = 0
+    while i + 1 < ura.tokens.size:
+        is_alias bool = ura.tokens[i].type == Type::ID and strcmp2(ura.tokens[i].name, "type")
+        if is_alias:
+            is_alias = i + 2 < ura.tokens.size and ura.tokens[i + 2].type == Type::ASSIGN
+        is_decl bool = includes(ura.tokens[i].type, Type::STRUCT, Type::ENUM, Type::SPEC, Type::TYPE_ALIAS)
+        cond0 bool = False
+        if is_decl or is_alias:
+            cond0 = ura.tokens[i + 1].type == Type::ID
+        if not cond0:
+            i += 1
+            continue
+        name String = ura.tokens[i + 1].name
+        j i32 = 0
+        while j < ura.tokens.size:
+            is_name bool = ura.tokens[j].type == Type::ID and strcmp2(ura.tokens[j].name, name)
+            if is_name:
+                ura.tokens[j].flags = flag_on(ura.tokens[j].flags, Flag::TOKEN_TYPE)
+            j += 1
+        i += 1
+
+fn find_type_from(start i32) i32:
+    pos i32 = start
+    while True:
+        cond0 bool = peek(pos).type == Type::ID and peek(pos + 1).type == Type::DOUBLE_DOTS
+        if not cond0:
+            break
+        pos += 2
+    if flag_has(peek(pos).flags, Flag::TOKEN_TYPE):
+        return pos
+    return -1
+
+fn find_type_at() i32:
+    return find_type_from(0)
+
+fn new_type(kind Type, bits i32, is_uint bool) &Node:
+    token &Token = copy_token(none_token_value(), kind)
+    token.bits = bits
+    token.flags = flag_on(token.flags, Flag::TOKEN_TYPE)
+    token.flags = flag_put(token.flags, Flag::TOKEN_UINT, is_uint)
+    return new_node(token)
+
+fn none_token_value() &Token:
+    zero &Token
+    return zero
+
+
+fn parse_decl_type() &Node:
+    got &Node = parse_type()
+    prev &Token = ura.tokens[ura.exe_pos - 1]
+    is_name bool = peek(0).type == Type::ID and peek(1).type != Type::DOUBLE_DOTS
+    cond0 bool = none_node(got) and is_name and peek(0).line == prev.line
+    if cond0:
+        got = new_node(copy_token(next(), Type::STRUCT))
+    return got
+
+fn parse_fn_type(token &Token) &Node:
+    token.type = Type::FN_TYPE
+    token.flags = flag_on(token.flags, Flag::TOKEN_TYPE)
+    token.name = "fn"
+    node &Node = new_node(token)
+    next()
+    while not includes(peek(0).type, Type::RPARENT, Type::LAST):
+        param &Node = parse_type()
+        if none_node(param):
+            break
+        node.children.push(param)
+        if peek(0).type != Type::COMA:
+            break
+        next()
+    expect(Type::RPARENT, "expected ')' after fn parameter types", ")")
+    node.left = parse_type()
+    if none_node(node.left):
+        node.left = new_type(Type::VOID, 0, False)
+    return node
+
+
+fn parse_type() &Node:
+    if peek(0).type == Type::FN_DEC and peek(1).type == Type::LPARENT:
+        return parse_fn_type(next())
+    if peek(0).type == Type::LCBRACK:
+        return parse_unnamed_type()
+    if peek(0).type == Type::LPARENT:
+        pos i32 = ura.exe_pos
+        next()
+        got &Node = parse_type()
+        closed bool = False
+        if not none_node(got):
+            closed = peek(0).type == Type::RPARENT
+        if not closed:
+            ura.exe_pos = pos
+            zero &Node
+            return zero
+        next()
+        while True:
+            cond5 bool = peek(0).type == Type::LBRACK and peek(1).type == Type::RBRACK
+            if not cond5:
+                break
+            array &Node = new_type(Type::ARRAY, 0, False)
+            array.token.s = next().s
+            array.token.e = next().e
+            array.left = got
+            got = array
+        return got
+    next_is_type bool = find_type_from(1) >= 0
+    is_and bool = peek(0).type == Type::AND and next_is_type
+    is_one bool = peek(0).type == Type::REF and next_is_type
+    is_two bool = peek(0).type == Type::REF and peek(1).type == Type::REF
+    is_error bool = is_and or is_two
+    if is_error:
+        bad &Token = next()
+        end &Token = bad
+        if is_two:
+            end = next()
+        ref &Node = new_type(Type::REF, 0, False)
+        ref.token.file = bad.file
+        ref.token.s = bad.s
+        ref.token.e = end.e
+        assert_error(ref.token, "a ref can't point to a ref", "write one &: &i32")
+        ref.left = parse_type()
+        return ref
+    if is_one:
+        ref &Node = new_type(Type::REF, 0, False)
+        amp &Token = next()
+        ref.token.s = amp.s
+        ref.token.e = amp.e
+        ref.left = parse_type()
+        return ref
+    at2 i32 = find_type_at()
+    if at2 < 0:
+        zero &Node
+        return zero
+    got2 &Node = new_node(peek(at2))
+    i i32 = 0
+    while i < at2:
+        got2.children.push(new_node(next()))
+        next()
+        i += 2
+    next()
+    if got2.token.type == Type::ID:
+        got2.token = copy_token(got2.token, Type::STRUCT)
+    while True:
+        cond0 bool = peek(0).type == Type::LBRACK and peek(1).type == Type::RBRACK
+        if not cond0:
+            break
+        array &Node = new_type(Type::ARRAY, 0, False)
+        array.token.s = next().s
+        array.token.e = next().e
+        array.left = got2
+        got2 = array
+    return got2
+
+
+fn parse_params(node &Node):
+    while peek(0).type == Type::ID:
+        name &Token = next()
+        name.type = Type::PARAM
+        param &Node = new_node(name)
+        param.left = parse_decl_type()
+        if none_node(param.left):
+            assert_error(name, $"expected a type after '{name.name}'", "")
+        node.params.push(param)
+        if peek(0).type != Type::COMA:
+            break
+        next()
+    if peek(0).type == Type::VARIADIC:
+        dots &Token = next()
+        node.token.flags = flag_on(node.token.flags, Flag::TOKEN_VARG)
+        if peek(0).type != Type::RPARENT:
+            assert_error(dots, "'...' must be the last parameter", "move it to the end")
+            while not includes(peek(0).type, Type::RPARENT, Type::LAST):
+                next()
+        is_fn bool = node.token.type == Type::FN_DEC
+        if is_fn:
+            assert_error(dots, "a Ura fn packs extras with '...args'", "write proto for C '...'")
+
+fn parse_items(node &Node, close Type, msg String, fix String) &Node:
+    is_call bool = node.token.type == Type::FN_CALL
+    while not includes(peek(0).type, close, Type::LAST):
+        node.children.push(parse_expr(0))
+        if peek(0).type != Type::COMA:
+            break
+        comma &Token = next()
+        cond0 bool = is_call and peek(0).type == close
+        if cond0:
+            assert_error(comma, "expected an argument after ','", "remove the ','")
+    expect(close, msg, fix)
+    return node
+
+fn parse_struct_value(node &Node) &Node:
+    node.token.type = Type::STRUCT_VALUE
+    while peek(0).type == Type::ID:
+        attr &Node = new_node(next())
+        attr.token.type = Type::ATTR
+        sep &Token = peek(0)
+        is_sep bool = includes(sep.type, Type::DOTS, Type::ASSIGN)
+        is_bare bool = includes(sep.type, Type::COMA, Type::RCBRACK)
+        if not is_bare:
+            if not is_sep:
+                expect(Type::DOTS, "expected ':' or '=' after the attribute name", ":")
+            if is_sep:
+                next()
+            has_value bool = not includes(peek(0).type, Type::COMA, Type::RCBRACK, Type::LAST)
+            if has_value:
+                attr.left = parse_expr(0)
+        node.children.push(attr)
+        if peek(0).type != Type::COMA:
+            break
+        next()
+    expect(Type::RCBRACK, "expected '}' to close the struct value", "}")
+    return node
+
+fn type_char(token &Token) char:
+    if flag_has(token.flags, Flag::TOKEN_UINT):
+        return 'u'
+    return 'i'
+
+fn type_sig(got &Node) String:
+    if none_node(got):
+        return "?"
+    token &Token = got.token
+    if token.type == Type::REF:
+        return $"&{type_sig(got.left)}"
+    if token.type == Type::ARRAY:
+        return $"{type_sig(got.left)}[]"
+    if token.type == Type::FN_TYPE:
+        text String = "fn("
+        i i32 = 0
+        while i < got.children.size:
+            if i > 0:
+                text = $"{text}, "
+            text = $"{text}{type_sig(got.children[i])}"
+            i += 1
+        text = $"{text})"
+        if not none_node(got.left) and got.left.token.type != Type::VOID:
+            text = $"{text} {type_sig(got.left)}"
+        return text
+    if token.name.size > 0:
+        return token.name
+    if token.type == Type::VOID:
+        return "void"
+    is_bool bool = token.type == Type::INT and token.bits == 1 and flag_has(token.flags, Flag::TOKEN_UINT)
+    if is_bool:
+        return "bool"
+    if token.type == Type::FLOAT:
+        return $"f{token.bits}"
+    if token.type == Type::INT:
+        return $"{type_char(token)}{token.bits}"
+    return $"{token.bits}"
+
+fn unnamed_sig(decl &Node) String:
+    sig String = "{"
+    i i32 = 0
+    while i < decl.children.size:
+        field &Node = decl.children[i]
+        if i > 0:
+            sig = $"{sig}, "
+        sig = $"{sig}{field.token.name} {type_sig(field.left)}"
+        i += 1
+    return $"{sig}}"
+
+fn intern_unnamed(decl &Node) &Node:
+    sig String = unnamed_sig(decl)
+    count i32 = 0
+    i i32 = 0
+    while i < ura.tree.children.size:
+        child &Node = ura.tree.children[i]
+        is_struct bool = child.token.type == Type::STRUCT
+        is_same bool = is_struct and child.token.string.size > 0 and strcmp2(child.token.string, sig)
+        if is_same:
+            return child
+        is_unnamed bool = is_struct and child.token.name.size > 0 and strncmp2(child.token.name, "unnamed", 7)
+        if is_unnamed:
+            count += 1
+        i += 1
+    decl.token.name = $"unnamed{count}"
+    decl.token.string = sig
+    assert_attrs(decl)
+    ura.tree.children.push(decl)
+    return decl
+
+fn parse_unnamed_type() &Node:
+    open &Token = next()
+    decl &Node = new_node(copy_token(open, Type::STRUCT))
+    while peek(0).type == Type::ID:
+        name &Token = next()
+        name.type = Type::DECLARE
+        field &Node = new_node(name)
+        field.left = parse_decl_type()
+        if none_node(field.left):
+            assert_error(name, $"expected a type after '{name.name}'", "")
+        decl.children.push(field)
+        if peek(0).type != Type::COMA:
+            break
+        next()
+    expect(Type::RCBRACK, "expected '}' to close the unnamed struct type", "}")
+    found &Node = intern_unnamed(decl)
+    got &Node = new_node(copy_token(found.token, Type::STRUCT))
+    got.token.flags = flag_on(got.token.flags, Flag::TOKEN_TYPE)
+    got.right = found
+    while True:
+        is_array bool = peek(0).type == Type::LBRACK and peek(1).type == Type::RBRACK
+        if not is_array:
+            break
+        array &Node = new_type(Type::ARRAY, 0, False)
+        array.token.s = next().s
+        array.token.e = next().e
+        array.left = got
+        got = array
+    return got
+
+fn parse_call(node &Node) &Node:
+    node.token.type = Type::FN_CALL
+    next()
+    parse_items(node, Type::RPARENT, "expected ')' after the arguments", ")")
+    save i32 = ura.exe_pos
+    close &Token = ura.tokens[save - 1]
+    same_line bool = peek(0).line == close.line
+    if not same_line:
+        return node
+    ret &Node = parse_type()
+    is_handler bool = False
+    if not none_node(ret):
+        is_handler = peek(0).type == Type::DOTS and peek(0).line == close.line
+    if not is_handler:
+        ura.exe_pos = save
+        return node
+    next()
+    zero &Node
+    last &Node = zero
+    if node.children.size > 0:
+        last = node.children[node.children.size - 1]
+    is_param bool = False
+    if not none_node(last):
+        is_param = last.token.type == Type::DECLARE
+    if not is_param:
+        assert_error(node.token, "expected a parameter before ')' for the handler", "app.get(\"/x\", req Req) Res:")
+        return node
+    tok &Token = copy_token(node.token, Type::FN_DEC)
+    tok.name = "handler"
+    tok.space = node.token.space
+    fn_node &Node = new_node(tok)
+    if ret.token.type != Type::VOID:
+        fn_node.left = ret
+    last.token.type = Type::PARAM
+    fn_node.params.push(last)
+    node.children.pop()
+    while inside(tok.space):
+        fn_node.children.push(parse_expr(0))
+    node.children.push(fn_node)
+    return node
+
+fn parse_fn(node &Node) &Node:
+    token &Token = node.token
+    if peek(0).type == Type::ID:
+        token.name = next().name
+    if token.name.size == 0:
+        assert_error(token, "expected a name after 'fn'", "use fn name() i32:")
+        token.name = "?"
+    if expect(Type::LPARENT, "expected '(' after the function name", "()"):
+        parse_params(node)
+        expect(Type::RPARENT, "expected ')' after the parameters", ")")
+    node.left = parse_decl_type()
+    ret &Node = node.left
+    is_void bool = False
+    if not none_node(ret):
+        is_void = ret.token.type == Type::VOID
+    if is_void:
+        zero &Node
+        node.left = zero
+    if token.type == Type::PROTO:
+        return node
+    expect(Type::DOTS, "expected ':' after the function header", ":")
+    while inside(token.space):
+        node.children.push(parse_expr(0))
+    return node
+
+fn parse_for(node &Node) &Node:
+    token &Token = node.token
+    name &Token = copy_token(token, Type::DECLARE)
+    name.name = "x"
+    is_name bool = peek(0).type == Type::ID
+    if not is_name:
+        expect(Type::ID, "expected a name after 'for'", " x")
+    if is_name:
+        name = next()
+        name.type = Type::DECLARE
+    node.children.push(new_node(name))
+    expect(Type::IN, "expected 'in' after the loop name", " in")
+    node.left = parse_expr(0)
+    expect(Type::DOTS, "expected ':' after the for line", ":")
+    while inside(token.space):
+        node.children.push(parse_expr(0))
+    return node
+
+fn parse_operator(node &Node) &Node:
+    token &Token = node.token
+    token.type = Type::FN_DEC
+    token.name = "operator"
+    symbol &Token = peek(0)
+    kind Type = symbol.type
+    if kind == Type::REF:
+        kind = Type::BAND
+    cond0 bool = kind == Type::ID and strcmp2(symbol.name, "clean")
+    if cond0:
+        kind = Type::CLEAN
+    is_binary bool = precedence[kind as i32] > 1 and precedence[kind as i32] < precedence[Type::CAST as i32]
+    is_logic bool = includes(kind, Type::AND, Type::OR, Type::COALESCE)
+    is_word bool = includes(kind, Type::IN, Type::CLEAN)
+    is_op bool = (is_binary and not is_logic) or base_op[kind as i32] != Type::NONE or is_word
+    is_op = is_op or kind == Type::ASSIGN
+    is_op = is_op or kind == Type::FORMAT
+    is_index bool = kind == Type::LBRACK and peek(1).type == Type::RBRACK
+    is_index_set bool = is_index and peek(2).type == Type::ASSIGN
+    is_op = is_op or is_index
+    if not is_op:
+        assert_error(token, "expected an operator after 'operator'", "write one, like: operator + (left &Vec, right &Vec) Vec:")
+        return parse_fn(node)
+    last &Token = next()
+    if is_index:
+        last = next()
+    if is_index_set:
+        last = next()
+    buff String = symbol.file.buff
+    dot String = ""
+    if is_word:
+        dot = "."
+    token.name = $"operator{dot}{slice(buff, symbol.s, last.e)}"
+    return parse_fn(node)
+
+fn parse_scope(node &Node, kind String) &Node:
+    token &Token = node.token
+    if peek(0).type == Type::ID:
+        token.name = next().name
+    if token.name.size == 0:
+        assert_error(token, $"expected a {kind} name after '{kind}'", $"use {kind} Name:")
+        token.name = "?"
+    expect(Type::DOTS, $"expected ':' after the {kind} name", ":")
+    while inside(token.space):
+        node.children.push(parse_expr(0))
+    return node
+
+
+fn parse_enum(node &Node) &Node:
+    token &Token = node.token
+    if peek(0).type == Type::ID:
+        token.name = next().name
+    expect(Type::DOTS, "expected ':' after the enum name", ":")
+    value i32 = 0
+    while True:
+        name &Token = peek(0)
+        is_near bool = name.line == token.line or inside(token.space)
+        cond0 bool = name.type != Type::ID or not is_near
+        if cond0:
+            break
+        variant &Node = new_node(next())
+        if peek(0).type == Type::ASSIGN:
+            next()
+            variant.left = parse_prime()
+            if variant.left.token.type == Type::INT:
+                value = cstd::atoi(variant.left.token.num.chars() as char[])
+        name.index = value
+        value += 1
+        node.children.push(variant)
+        if peek(0).type == Type::COMA:
+            next()
+    while inside(token.space):
+        node.children.push(parse_expr(0))
+    return node
+
+fn parse_spec(node &Node) &Node:
+    token &Token = node.token
+    if peek(0).type == Type::ID:
+        token.name = next().name
+    expect(Type::DOTS, "expected ':' after the spec name", ":")
+    tag i32 = 0
+    while True:
+        name &Token = peek(0)
+        cond0 bool = name.type != Type::ID or not inside(token.space)
+        if cond0:
+            break
+        one &Node = new_node(next())
+        name.type = Type::CASE
+        name.index = tag
+        tag += 1
+        if expect(Type::LPARENT, "expected '(' after the case name", "()"):
+            parse_params(one)
+            expect(Type::RPARENT, "expected ')' after the case data", ")")
+        node.children.push(one)
+    return node
+
+fn parse_type_alias(node &Node) &Node:
+    token &Token = node.token
+    if peek(0).type == Type::ID:
+        token.name = next().name
+    else:
+        assert_error(token, "expected a name after 'type'", "type Name = T")
+    expect(Type::ASSIGN, "expected '=' after the type name", "=")
+    node.left = parse_type()
+    if none_node(node.left):
+        assert_error(peek(0), "expected a type after '='", "type Name = T")
+    return node
+
+fn is_operator(token &Token) bool:
+    name String = token.name
+    has_name bool = name.size > 0
+    has_head bool = has_name and strncmp2(name, "operator", 8)
+    has_mark bool = False
+    if has_head and name.size > 8:
+        has_mark = cstd::isalnum(code(name.data[8])) == 0
+    return has_mark
+
+fn parse_struct(node &Node) &Node:
+    token &Token = node.token
+    parse_scope(node, "struct")
+    assert_attrs(node)
+    i i32 = 0
+    while i < node.children.size:
+        method &Node = node.children[i]
+        is_op bool = method.token.type == Type::FN_DEC and is_operator(method.token)
+        if is_op:
+            name String = token.name
+            assert_error(method.token, "'operator' must be declared outside the struct", $"move it out, like: operator + (left &{name}, right &{name}) {name}:")
+        i += 1
+    return node
+
+fn parse_branch(node &Node) &Node:
+    token &Token = node.token
+    is_case bool = token.type == Type::CASE
+    has_cond bool = not includes(token.type, Type::ELSE, Type::DEFAULT, Type::CASE)
+    is_empty bool = has_cond and peek(0).type == Type::DOTS
+    if is_empty:
+        word String = slice(token.file.buff, token.s, token.e)
+        assert_error(token, $"expected a condition after '{word}'", $"write it, like: {word} x > 0:")
+    if has_cond and not is_empty:
+        node.left = parse_expr(0)
+    cond0 bool = is_case and peek(0).type == Type::DOTS
+    if cond0:
+        assert_error(token, "expected a value after 'case'", "write the value, like: case 1:")
+    while True:
+        cond1 bool = is_case and peek(0).type != Type::DOTS
+        if not cond1:
+            break
+        node.params.push(parse_expr(0))
+        if peek(0).type != Type::COMA:
+            break
+        next()
+    expect(Type::DOTS, "expected ':' after the condition", ":")
+    dots &Token = ura.tokens[ura.exe_pos - 1]
+    while True:
+        cond2 bool = peek(0).line == dots.line
+        cond3 bool = not includes(peek(0).type, Type::ELIF, Type::ELSE, Type::CASE, Type::DEFAULT)
+        cond4 bool = not cond2 or not cond3
+        if cond4:
+            break
+        node.children.push(parse_expr(0))
+    is_inline bool = node.children.size > 0
+    while True:
+        cond5 bool = not is_inline and inside(token.space)
+        if not cond5:
+            break
+        node.children.push(parse_expr(0))
+    head &Token = peek(0)
+    is_aligned bool = head.space == token.space or head.line == token.line
+    cond6 bool = includes(head.type, Type::ELIF, Type::ELSE) and is_aligned
+    cond7 bool = cond6 and includes(token.type, Type::IF, Type::ELIF)
+    if cond7:
+        node.right = parse_branch(new_node(next()))
+    return node
+
+fn parse_type_first() &Node:
+    pos i32 = ura.exe_pos
+    ura.exe_pos -= 1
+    first &Token = peek(0)
+    got &Node = parse_type()
+    name &Token = peek(0)
+    is_name bool = False
+    if not none_node(got):
+        is_name = name.type == Type::ID and name.line == first.line
+    if not is_name:
+        ura.exe_pos = pos
+        zero &Node
+        return zero
+    buff String = first.file.buff
+    last &Token = ura.tokens[ura.exe_pos - 1]
+    kind String = slice(buff, first.s, last.e)
+    end i32 = name.e
+    while end < buff.size and ch(buff, end) != '\n':
+        end += 1
+    fix String = $"{name.name} {kind}{slice(buff, name.e, end)}"
+    assert_error(first, "the type goes after the name", fix)
+    next()
+    name.type = Type::DECLARE
+    declare &Node = new_node(name)
+    declare.left = got
+    return declare
+
+fn parse_prime() &Node:
+    token &Token = next()
+    node &Node = new_node(token)
+    is_alias bool = token.type == Type::ID and strcmp2(token.name, "type")
+    if is_alias:
+        is_alias = peek(0).type == Type::ID and peek(1).type == Type::ASSIGN
+    if is_alias:
+        token.type = Type::TYPE_ALIAS
+        return parse_type_alias(node)
+    if flag_has(token.flags, Flag::TOKEN_TYPE):
+        declare &Node = parse_type_first()
+        if not none_node(declare):
+            return declare
+    if includes(token.type, Type::INT, Type::FLOAT, Type::STRING_VALUE, Type::BRK, Type::CNT):
+        return node
+    if token.type == Type::FN_DEC or token.type == Type::PROTO:
+        return parse_fn(node)
+    if token.type == Type::OPERATOR:
+        return parse_operator(node)
+    if token.type == Type::PUB:
+        node = parse_prime()
+        decl &Node = node
+        if node.token.type == Type::ASSIGN:
+            decl = node.left
+        is_fn bool = decl.token.type == Type::FN_DEC
+        is_var bool = decl.token.type == Type::DECLARE
+        if not is_fn and not is_var:
+            assert_error(token, "expected 'fn' or a variable after 'pub'", "write it like: pub fn name():   or   pub name i32")
+            return node
+        decl.token.flags = flag_on(decl.token.flags, Flag::TOKEN_PUB)
+        return node
+    if token.type == Type::STRUCT:
+        return parse_struct(node)
+    if token.type == Type::ENUM:
+        return parse_enum(node)
+    if token.type == Type::SPEC:
+        return parse_spec(node)
+    if token.type == Type::TYPE_ALIAS:
+        return parse_type_alias(node)
+    if token.type == Type::MODULE:
+        return parse_scope(node, "mod")
+    if token.type == Type::LINK:
+        if peek(0).type == Type::STRING_VALUE:
+            node.token.name = next().string
+        else:
+            expect(Type::STRING_VALUE, "expected a library name after 'link'", " \"name\"")
+        return node
+    if token.type == Type::IF:
+        prev &Token = ura.tokens[ura.exe_pos - 2]
+        sameFile bool = same_file(prev.file, token.file)
+        node.token.flags = flag_put(node.token.flags, Flag::TOKEN_VALUE, sameFile and prev.line == token.line and prev.type != Type::DOTS)
+        return parse_branch(node)
+    if includes(token.type, Type::LOOP, Type::CASE, Type::DEFAULT):
+        return parse_branch(node)
+    if token.type == Type::FOR:
+        return parse_for(node)
+    if token.type == Type::MATCH:
+        prev &Token = ura.tokens[ura.exe_pos - 2]
+        sameFile bool = same_file(prev.file, token.file)
+        node.token.flags = flag_put(node.token.flags, Flag::TOKEN_VALUE, sameFile and prev.line == token.line and prev.type != Type::DOTS)
+        node.left = parse_expr(0)
+        expect(Type::DOTS, "expected ':' after the value to match", ":")
+        dots &Token = ura.tokens[ura.exe_pos - 1]
+        while True:
+            head &Token = peek(0)
+            indented bool = inside(token.space)
+            same bool = head.line == dots.line
+            is_branch bool = includes(head.type, Type::CASE, Type::DEFAULT)
+            inline_case bool = same and is_branch
+            cond0 bool = not indented and not inline_case
+            if cond0:
+                break
+            node.children.push(parse_expr(0))
+        return node
+    if token.type == Type::SIZEOF or token.type == Type::TYPEOF:
+        word String = "sizeof"
+        if token.type == Type::TYPEOF:
+            word = "typeof"
+        expect(Type::LPARENT, $"expected '(' after '{word}'", "(")
+        node.right = parse_type()
+        if none_node(node.right):
+            node.left = parse_expr(0)
+        expect(Type::RPARENT, "expected ')' after the type or value", ")")
+        return node
+    if token.type == Type::ASSERT:
+        expect(Type::LPARENT, "expected '(' after 'assert'", "(")
+        parse_items(node, Type::RPARENT, "expected ')' after the arguments", ")")
+        return node
+    if token.type == Type::NOT:
+        node.left = parse_expr(precedence[Type::AND as i32])
+        return node
+    if token.type == Type::BNOT:
+        node.left = parse_expr(precedence[Type::MUL as i32])
+        return node
+    if token.type == Type::FORMAT:
+        if peek(0).type != Type::LPARENT:
+            node.children.push(parse_expr(precedence[Type::MUL as i32]))
+            return node
+        parse_call(node)
+        node.token.type = Type::FORMAT
+        return node
+    if token.type == Type::REF:
+        token.type = Type::ADDR
+        node.left = parse_expr(precedence[Type::CAST as i32])
+        return node
+    if token.type == Type::ADD:
+        return parse_expr(precedence[Type::MUL as i32])
+    if token.type == Type::SUB:
+        number &Token = peek(0)
+        cond0 bool = number.type == Type::INT and not flag_has(number.flags, Flag::TOKEN_TYPE)
+        cond1 bool = cond0 and number.line == token.line
+        if not cond1:
+            token.type = Type::NEG
+            node.left = parse_expr(precedence[Type::MUL as i32])
+            return node
+        next()
+        negative &Token = copy_token(number, Type::INT)
+        negative.s = token.s
+        negative.bits = number.bits
+        negative.flags = flag_put(negative.flags, Flag::TOKEN_UINT, flag_has(number.flags, Flag::TOKEN_UINT))
+        negative.num = $"-{number.num}"
+        return new_node(negative)
+    if token.type == Type::LBRACK:
+        token.type = Type::ARRAY_VALUE
+        return parse_items(node, Type::RBRACK, "expected ']' after the items", "]")
+    if token.type == Type::LCBRACK:
+        return parse_struct_value(node)
+    if token.type == Type::LPARENT:
+        group &Node = parse_expr(0)
+        expect(Type::RPARENT, "expected ')' to close the group", ")")
+        return group
+    if token.type == Type::ID:
+        is_source bool = peek(0).type == Type::DOUBLE_DOTS and peek(1).type == Type::ID
+        cond2 bool = is_source and strcmp2(token.name, "ura")
+        if cond2:
+            next()
+            member &Token = next()
+            kind Type = Type::ERR
+            i i32 = 0
+            while i < sources.size:
+                if strcmp2(sources[i].value, member.name):
+                    kind = sources[i].token.type
+                i += 1
+            if kind == Type::ERR:
+                assert_error(member, $"unknown 'ura::{member.name}'", "use ura::line, ura::filename, ura::function, ura::argc or ura::argv")
+                token.num = "0"
+                token.bits = 32
+                kind = Type::INT
+            token.type = kind
+            return node
+        is_call bool = peek(0).type == Type::LPARENT and peek(0).line == token.line
+        look i32 = 0
+        depth i32 = 0
+        if is_call:
+            while True:
+                kind Type = peek(look).type
+                is_open bool = kind == Type::LPARENT
+                is_close bool = kind == Type::RPARENT
+                is_end bool = includes(kind, Type::LAST)
+                if is_open:
+                    depth += 1
+                if is_close:
+                    depth -= 1
+                done bool = depth == 0 or is_end
+                if done:
+                    break
+                look += 1
+            after bool = peek(look).type == Type::RPARENT and peek(look + 1).type == Type::LBRACK
+            if after:
+                is_call = False
+        before Type = Type::NONE
+        if ura.exe_pos > 1:
+            before = ura.tokens[ura.exe_pos - 2].type
+        is_member bool = includes(before, Type::DOT, Type::DOUBLE_DOTS)
+        is_clean bool = is_call and not is_member and strcmp2(token.name, "clean")
+        if is_clean:
+            parse_call(node)
+            node.token.type = Type::CLEAN
+            return node
+        if is_call:
+            return parse_call(node)
+        next_is_type bool = find_type_from(1) >= 0
+        is_one bool = peek(0).type == Type::REF and next_is_type
+        is_two bool = peek(0).type == Type::REF and peek(1).type == Type::REF
+        is_and bool = peek(0).type == Type::AND and next_is_type
+        is_ref bool = is_one or is_two or is_and
+        is_fn_type bool = peek(0).type == Type::FN_DEC and peek(1).type == Type::LPARENT
+        is_paren bool = peek(0).type == Type::LPARENT
+        is_unnamed bool = peek(0).type == Type::LCBRACK
+        is_type bool = find_type_at() >= 0 or peek(0).type == Type::ID or is_fn_type or is_paren or is_unnamed
+        cond3 bool = False
+        if is_type or is_ref:
+            cond3 = peek(0).line == token.line
+        if cond3:
+            token.type = Type::DECLARE
+            node.left = parse_decl_type()
+        return node
+    if token.type == Type::RETURN:
+        if peek(0).line == token.line:
+            node.left = parse_expr(0)
+        return node
+    if token.type == Type::ALLOCATOR or token.type == Type::RUN:
+        word String = "@heap"
+        if token.type == Type::RUN:
+            word = "@run"
+        node.left = parse_expr(0)
+        expect(Type::DOTS, $"expected ':' after {word}", ":")
+        while True:
+            kind Type = peek(0).type
+            if includes(kind, Type::MACRO_END, Type::LAST):
+                break
+            node.children.push(parse_expr(0))
+        expect(Type::MACRO_END, $"expected @end after {word}", "@end")
+        return node
+    if token.type == Type::MACRO_END:
+        assert_error(token, "orphan @end", "remove it, or open with @if / @heap / @run")
+        return node
+    assert_unexpected(token)
+    return node
+
+fn parse_expr(min_op i32) &Node:
+    left &Node = parse_prime()
+    while True:
+        prev &Token = ura.tokens[ura.exe_pos - 1]
+        cond0 bool = peek(0).type == Type::REF and peek(0).line == prev.line
+        if cond0:
+            peek(0).type = Type::BAND
+        if precedence[peek(0).type as i32] <= min_op:
+            break
+        node &Node = new_node(next())
+        node.left = left
+        is_index bool = node.token.type == Type::LBRACK
+        is_cast bool = node.token.type == Type::CAST
+        if is_index:
+            node.token.type = Type::ACCESS
+            node.right = parse_expr(0)
+            expect(Type::RBRACK, "expected ']' after the index", "]")
+        if is_cast:
+            node.right = parse_type()
+        is_missing bool = is_cast and none_node(node.right)
+        if is_missing:
+            assert_error(node.token, "expected a type after 'as'", "x as i32")
+        is_value bool = not is_index and not is_cast
+        if is_value:
+            node.right = parse_expr(precedence[node.token.type as i32])
+        left = node
+    return left
+
+fn move_static_inits(owner &Node, init &Node):
+    kept Array<&Node>
+    i i32 = 0
+    while i < owner.children.size:
+        child &Node = owner.children[i]
+        if child.token.type == Type::STRUCT:
+            move_static_inits(child, init)
+        is_static bool = child.token.type == Type::ASSIGN and not none_node(child.left)
+        if is_static:
+            is_static = child.left.token.type == Type::DECLARE
+        if is_static:
+            is_static = flag_has(child.left.token.flags, Flag::TOKEN_PUB)
+        if is_static:
+            child.left.token.parent = owner.token.name
+            init.children.push(child)
+            child = child.left
+        else:
+            is_pub bool = child.token.type == Type::DECLARE and flag_has(child.token.flags, Flag::TOKEN_PUB)
+            if is_pub:
+                child.token.parent = owner.token.name
+                init.cleans.push(child)
+        kept.push(child)
+        i += 1
+    owner.children = kept
+
+fn move_inits(module &Node, init &Node):
+    kept Array<&Node>
+    i i32 = 0
+    while i < module.children.size:
+        child &Node = module.children[i]
+        if child.token.type == Type::MODULE:
+            move_inits(child, init)
+        if child.token.type == Type::STRUCT:
+            move_static_inits(child, init)
+        if child.token.type == Type::ASSIGN:
+            init.children.push(child)
+            child = child.left
+            child.token.flags = flag_on(child.token.flags, Flag::TOKEN_MOD)
+            kept.push(child)
+            i += 1
+            continue
+        if child.token.type == Type::DECLARE:
+            child.token.flags = flag_on(child.token.flags, Flag::TOKEN_MOD)
+            init.cleans.push(child)
+        kept.push(child)
+        i += 1
+    module.children = kept
+
+fn os_name() String:
+    @if os == "windows":
+        return "windows"
+    @end
+    @if os == "macos":
+        return "macos"
+    @end
+    return "linux"
+
+fn macro_text(node &Node) String:
+    token &Token = node.token
+    if token.type == Type::STRING_VALUE:
+        return token.string
+    is_id bool = token.type == Type::ID
+    cond0 bool = is_id and strcmp2(token.name, "os")
+    if cond0:
+        return os_name()
+    cond1 bool = is_id and strcmp2(token.name, "arch")
+    if cond1:
+        return "x86_64"
+    return ""
+
+fn macro_cond(cond &Node) bool:
+    token &Token = cond.token
+    if token.type == Type::AND:
+        if not macro_cond(cond.left):
+            return False
+        return macro_cond(cond.right)
+    if token.type == Type::OR:
+        if macro_cond(cond.left):
+            return True
+        return macro_cond(cond.right)
+    if token.type == Type::NOT:
+        return not macro_cond(cond.left)
+    if token.type == Type::INT:
+        return not strcmp2(token.num, "0")
+    if token.type == Type::EQ or token.type == Type::NQ:
+        left String = macro_text(cond.left)
+        right String = macro_text(cond.right)
+        cond0 bool = left.size > 0 and right.size > 0
+        if cond0:
+            same bool = strcmp2(left, right)
+            if token.type == Type::EQ:
+                return same
+            return not same
+    if token.type == Type::FN_CALL:
+        is_has bool = strcmp2(token.name, "has")
+        has_name bool = cond.children.size == 1
+        if has_name:
+            has_name = cond.children[0].token.type == Type::STRING_VALUE
+        cond1 bool = is_has and has_name
+        if cond1:
+            return ucg_find_lib(cond.children[0].token.string).size > 0
+    return assert_error(token, "@if checks os, arch and has(\"lib\")", "use @if os == \"linux\" and has(\"SDL2\"):")
+
+fn find_tokens(kind Type, parse fn(i32)):
+    i i32 = 0
+    while i < ura.tokens.size:
+        if ura.tokens[i].type == kind:
+            parse(i)
+        else:
+            i += 1
+    ura.exe_pos = 0
+
+fn region_body_end(s i32) i32:
+    e i32 = s
+    depth i32 = 0
+    while ura.tokens[e].type != Type::LAST:
+        t Type = ura.tokens[e].type
+        if depth == 0 and includes(t, Type::MACRO_ELIF, Type::MACRO_ELSE, Type::MACRO_END):
+            break
+        if t == Type::MACRO_IF:
+            depth += 1
+        else:
+            if t == Type::MACRO_END:
+                depth -= 1
+        e += 1
+    return e
+
+fn parse_macro(pos i32):
+    head_space i32 = ura.tokens[pos].space
+    body_s i32 = 0
+    body_e i32 = 0
+    is_done bool = False
+    i i32 = pos
+    while True:
+        branch &Token = ura.tokens[i]
+        is_chosen bool = not is_done
+        ura.exe_pos = i + 1
+        if branch.type != Type::MACRO_ELSE:
+            is_chosen = macro_cond(parse_expr(0)) and not is_done
+        expect(Type::DOTS, "expected ':' after the macro condition", ":")
+        s i32 = ura.exe_pos
+        e i32 = region_body_end(s)
+        if is_chosen:
+            body_s = s
+            body_e = e
+        is_done = is_done or is_chosen
+        i = e
+        if ura.tokens[i].type == Type::MACRO_END:
+            i += 1
+            break
+        if includes(ura.tokens[i].type, Type::MACRO_ELIF, Type::MACRO_ELSE):
+            continue
+        assert_error(branch, "expected @end after @if", "close with @end")
+        break
+    size i32 = body_e - body_s
+    if size > 0:
+        min_space i32 = ura.tokens[body_s].space
+        k i32 = 1
+        while k < size:
+            if ura.tokens[body_s + k].space < min_space:
+                min_space = ura.tokens[body_s + k].space
+            k += 1
+        delta i32 = min_space - head_space
+        if delta > 0:
+            k = 0
+            while k < size:
+                ura.tokens[body_s + k].space -= delta
+                k += 1
+    items Array<&Token>
+    k i32 = 0
+    while k < size:
+        items.push(ura.tokens[body_s + k])
+        k += 1
+    replace_tokens(pos, i, items, size)
+
+fn find_struct(name String) i32:
+    i i32 = 0
+    while i + 1 < ura.tokens.size:
+        next_tok &Token = ura.tokens[i + 1]
+        is_head bool = ura.tokens[i].type == Type::STRUCT and next_tok.type == Type::ID
+        cond0 bool = is_head and strcmp2(next_tok.name, name)
+        if cond0:
+            return i
+        i += 1
+    return -1
+
+fn find_dots(pos i32) i32:
+    while not includes(ura.tokens[pos].type, Type::DOTS, Type::LAST):
+        pos += 1
+    return pos
+
+fn parse_from(pos i32):
+    after_struct bool = pos >= 2 and ura.tokens[pos - 1].type == Type::ID
+    if after_struct:
+        after_struct = ura.tokens[pos - 2].type == Type::STRUCT
+    if not after_struct:
+        word &Token = ura.tokens[pos]
+        assert_error(word, "'from' is a keyword, not a name", "rename it, like: start   'from' only goes in: struct Dog from Animal:")
+        word.type = Type::ID
+        word.name = "from"
+        return
+    child &Token = ura.tokens[pos - 1]
+    end i32 = find_dots(pos)
+    parents Array<&Token>
+    i i32 = pos + 1
+    while i < end:
+        if ura.tokens[i].type != Type::ID:
+            i += 1
+            continue
+        name &Token = ura.tokens[i]
+        i += 1
+        while i + 1 < end and ura.tokens[i].type == Type::DOUBLE_DOTS and ura.tokens[i + 1].type == Type::ID:
+            name = ura.tokens[i + 1]
+            i += 2
+        parents.push(name)
+    empty Array<&Token>
+    replace_tokens(pos, end, empty, 0)
+    taken i32 = 0
+    child_head &Token = ura.tokens[find_struct(child.name)]
+    p i32 = 0
+    while p < parents.size:
+        name2 String = parents[p].name
+        head i32 = find_struct(name2)
+        if not assert_parent(parents[p], child, head):
+            p += 1
+            continue
+        if p == 0:
+            child_head.parent = name2
+        if ura.tokens[head + 2].type == Type::FROM:
+            parse_from(head + 2)
+            head = find_struct(name2)
+        space i32 = ura.tokens[head].space
+        items Array<&Token>
+        j i32 = find_dots(head) + 1
+        while j < ura.tokens.size:
+            src &Token = ura.tokens[j]
+            cond0 bool = src.type == Type::LAST or src.space <= space
+            if cond0:
+                break
+            copy &Token = copy_token(src, src.type)
+            copy.space = src.space - space + child.space
+            copy.flags = flag_on(copy.flags, Flag::TOKEN_INHERITED)
+            is_name bool = src.type == Type::ID and strcmp2(src.name, name2)
+            if is_name:
+                copy.name = child.name
+            items.push(copy)
+            j += 1
+        body i32 = find_dots(find_struct(child.name)) + 1 + taken
+        replace_tokens(body, body, items, items.size)
+        taken += items.size
+        p += 1
+
+fn same_type(left &Node, right &Node) bool:
+    if none_node(left) or none_node(right):
+        return True
+    first &Token = left.token
+    second &Token = right.token
+    is_array bool = first.type == Type::ARRAY and second.type == Type::ARRAY
+    is_ref bool = first.type == Type::REF and second.type == Type::REF
+    is_decl bool = includes(first.type, Type::STRUCT, Type::ENUM, Type::SPEC)
+    is_named bool = is_decl and first.type == second.type
+    if is_array or is_ref:
+        return same_type(left.left, right.left)
+    if first.type == Type::FN_TYPE and second.type == Type::FN_TYPE:
+        if left.children.size != right.children.size:
+            return False
+        i i32 = 0
+        while i < left.children.size:
+            if not same_type(left.children[i], right.children[i]):
+                return False
+            i += 1
+        return same_type(left.left, right.left)
+    if is_named:
+        same_decl bool = same_node(left.right, right.right)
+        same_name bool = strcmp2(first.name, second.name)
+        return same_decl and same_name
+    is_same bool = first.type == second.type
+    is_bits bool = first.bits == second.bits
+    is_sign bool = flag_has(first.flags, Flag::TOKEN_UINT) == flag_has(second.flags, Flag::TOKEN_UINT)
+    return is_same and is_bits and is_sign
+
+fn same_params(left &Node, right &Node) bool:
+    ok bool = left.params.size == right.params.size
+    i i32 = 0
+    while True:
+        cond0 bool = ok and i < left.params.size
+        if not cond0:
+            break
+        first &Node = left.params[i].left
+        second &Node = right.params[i].left
+        ok = same_type(first, second)
+        i += 1
+    return ok
+
+fn is_overridden(scope &Node, pos i32) bool:
+    method &Node = scope.children[pos]
+    cond0 bool = method.token.type != Type::FN_DEC or not flag_has(method.token.flags, Flag::TOKEN_INHERITED)
+    if cond0:
+        return False
+    i i32 = pos + 1
+    while i < scope.children.size:
+        other &Node = scope.children[i]
+        is_same bool = other.token.type == Type::FN_DEC
+        if is_same:
+            is_same = strcmp2(other.token.name, method.token.name)
+        cond1 bool = is_same and same_params(other, method)
+        if cond1:
+            return True
+        i += 1
+    return False
+
+fn drop_overridden(node &Node):
+    is_struct bool = node.token.type == Type::STRUCT
+    if is_struct:
+        kept Array<&Node>
+        i i32 = 0
+        while i < node.children.size:
+            if not is_overridden(node, i):
+                kept.push(node.children[i])
+            i += 1
+        node.children = kept
+    i i32 = 0
+    while i < node.children.size:
+        drop_overridden(node.children[i])
+        i += 1
+
+fn add_self(node &Node):
+    is_struct bool = node.token.type == Type::STRUCT
+    is_enum bool = node.token.type == Type::ENUM
+    if is_struct or is_enum:
+        i i32 = 0
+        while i < node.children.size:
+            method &Node = node.children[i]
+            is_fn bool = method.token.type == Type::FN_DEC
+            is_op bool = is_fn and is_operator(method.token)
+            is_pub bool = is_fn and flag_has(method.token.flags, Flag::TOKEN_PUB)
+            skip bool = not is_fn or is_op or is_pub
+            if not skip:
+                name &Token = copy_token(method.token, Type::PARAM)
+                name.name = "self"
+                got &Node = new_type(Type::STRUCT, 0, False)
+                got.token.name = node.token.name
+                one &Node = new_node(name)
+                if is_enum:
+                    one.left = got
+                if is_struct:
+                    one.left = new_type(Type::REF, 0, False)
+                    one.left.left = got
+                method.params.push(one)
+                j i32 = method.params.size - 1
+                while j > 0:
+                    method.params.data[j] = method.params[j - 1]
+                    j -= 1
+                method.params.data[0] = one
+            i += 1
+    n i32 = 0
+    while n < node.children.size:
+        add_self(node.children[n])
+        n += 1
+
+fn add_receiver(node &Node) &Node:
+    if none_node(node):
+        return node
+    is_dot bool = node.token.type == Type::DOT
+    is_call bool = False
+    if is_dot and not none_node(node.right):
+        is_call = node.right.token.type == Type::FN_CALL
+    if is_call:
+        call &Node = node.right
+        call.token.flags = flag_on(call.token.flags, Flag::TOKEN_METHOD)
+        receiver &Node = new_node(copy_token(node.token, Type::ADDR))
+        receiver.left = add_receiver(node.left)
+        receiver.token.flags = flag_on(receiver.token.flags, Flag::TOKEN_METHOD)
+        call.children.push(receiver)
+        i i32 = call.children.size - 1
+        while i > 0:
+            call.children.data[i] = call.children[i - 1]
+            i -= 1
+        call.children.data[0] = receiver
+        node = call
+    if not is_call:
+        node.left = add_receiver(node.left)
+    node.right = add_receiver(node.right)
+    i i32 = 0
+    while i < node.children.size:
+        node.children.data[i] = add_receiver(node.children[i])
+        i += 1
+    j i32 = 0
+    while j < node.params.size:
+        node.params.data[j] = add_receiver(node.params[j])
+        j += 1
+    return node
+
+fn template_host(pos i32) &Token:
+    space i32 = ura.tokens[pos].space
+    i i32 = pos - 1
+    while i >= 0:
+        token &Token = ura.tokens[i]
+        left bool = token.space < space
+        if left:
+            if token.type == Type::STRUCT:
+                return token
+            is_scope bool = includes(token.type, Type::FN_DEC, Type::PROTO, Type::OPERATOR, Type::MODULE)
+            is_scope = is_scope or includes(token.type, Type::ENUM, Type::SPEC, Type::IF, Type::MATCH)
+            is_scope = is_scope or includes(token.type, Type::FOR, Type::LOOP, Type::ELSE)
+            if is_scope:
+                zero &Token
+                return zero
+        i -= 1
+    zero &Token
+    return zero
+
+fn parse_template(pos i32):
+    ura.exe_pos = pos
+    token &Token = next()
+    tmpl &Node = new_node(token)
+    tmpl.host = template_host(pos)
+    expect(Type::LT, "expected '<' after 'template'", "<T>")
+    while not includes(peek(0).type, Type::GT, Type::DOTS, Type::LAST):
+        param &Token = next()
+        if param.type != Type::ID:
+            assert_error(param, "expected names after template", "use template<T, V>")
+        tmpl.params.push(new_node(param))
+        if peek(0).type != Type::COMA:
+            break
+        next()
+    expect(Type::GT, "expected '>' after the template names", ">")
+    expect(Type::DOTS, "expected ':' after 'template'", ":")
+    space i32 = peek(0).space
+    while inside(token.space):
+        prev &Token = ura.tokens[ura.exe_pos - 1]
+        curr &Token = next()
+        is_head bool = curr.space == space and curr.line != prev.line
+        kind Type = curr.type
+        is_decl bool = includes(kind, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::PROTO, Type::PUB, Type::OPERATOR, Type::MODULE)
+        cond0 bool = is_head and not is_decl
+        if cond0:
+            assert_error(curr, "expected struct, mod or fn after template", "")
+        tmpl.children.push(new_node(curr))
+    ura.templates.push(tmpl)
+    if tmpl.children.size > 0:
+        decl_space i32 = tmpl.children[0].token.space
+        j i32 = 0
+        while j + 1 < tmpl.children.size:
+            head &Token = tmpl.children[j].token
+            declared &Token = tmpl.children[j + 1].token
+            is_decl bool = includes(head.type, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::MODULE)
+            named bool = is_decl and head.space == decl_space and declared.type == Type::ID
+            if named:
+                ura.template_names.push(declared.name)
+                ura.template_nodes.push(tmpl)
+            j += 1
+    empty Array<&Token>
+    replace_tokens(pos, ura.exe_pos, empty, 0)
+
+fn find_template(name String) &Node:
+    i i32 = 0
+    while i < ura.template_names.size:
+        if strcmp2(ura.template_names[i], name):
+            return ura.template_nodes[i]
+        i += 1
+    zero &Node
+    return zero
+
+fn new_instance(tmpl &Node, args &Node, suffix String):
+    items Array<&Token>
+    space i32 = tmpl.children[0].token.space
+    i i32 = 0
+    while i < tmpl.children.size:
+        src &Token = tmpl.children[i].token
+        is_amp bool = src.type == Type::REF and i + 1 < tmpl.children.size
+        j i32 = 0
+        if is_amp:
+            nxt &Token = tmpl.children[i + 1].token
+            nk i32 = -1
+            j = 0
+            while True:
+                cond4 bool = nxt.type == Type::ID and j < tmpl.params.size
+                if not cond4:
+                    break
+                if strcmp2(tmpl.params[j].token.name, nxt.name):
+                    nk = j
+                j += 1
+            has_arg bool = nk >= 0 and args.children[nk].children.size > 0
+            arg_ref bool = False
+            if has_arg:
+                arg_ref = args.children[nk].children[0].token.type == Type::REF
+            if arg_ref:
+                i += 1
+                continue
+        k i32 = -1
+        j = 0
+        while True:
+            cond0 bool = src.type == Type::ID and j < tmpl.params.size
+            if not cond0:
+                break
+            if strcmp2(tmpl.params[j].token.name, src.name):
+                k = j
+            j += 1
+        has_sub bool = k >= 0 and args.children[k].children.size > 0
+        sub_ref bool = False
+        if has_sub:
+            sub_ref = args.children[k].children[0].token.type == Type::REF
+        next_arr bool = i + 1 < tmpl.children.size
+        if next_arr:
+            next_arr = tmpl.children[i + 1].token.type == Type::LBRACK
+        wrap bool = sub_ref and next_arr
+        if wrap:
+            open &Token = copy_token(src, Type::LPARENT)
+            open.space = src.space - space
+            items.push(open)
+        j = 0
+        while True:
+            cond1 bool = k >= 0 and j < args.children[k].children.size
+            if not cond1:
+                break
+            arg &Token = args.children[k].children[j].token
+            copy &Token = copy_token(arg, arg.type)
+            copy.line = src.line
+            copy.space = src.space - space
+            items.push(copy)
+            j += 1
+        if wrap:
+            close &Token = copy_token(src, Type::RPARENT)
+            close.space = src.space - space
+            items.push(close)
+        if k >= 0:
+            i += 1
+            continue
+        copy2 &Token = copy_token(src, src.type)
+        copy2.space = src.space - space
+        is_bare bool = i + 1 == tmpl.children.size
+        if not is_bare:
+            is_bare = tmpl.children[i + 1].token.type != Type::LT
+        cond2 bool = src.type == Type::ID and is_bare
+        cond3 bool = False
+        if cond2:
+            found &Node = find_template(src.name)
+            cond3 = same_node(found, tmpl)
+        if cond3:
+            copy2.name = $"{src.name}{suffix}"
+        items.push(copy2)
+        i += 1
+    last i32 = ura.tokens.size - 1
+    while ura.tokens[last].type != Type::LAST:
+        last -= 1
+    replace_tokens(last, last, items, items.size)
+
+fn parse_instance(pos i32):
+    name &Token = ura.tokens[pos]
+    tmpl &Node = find_template(name.name)
+    args &Node = new_node(name)
+    arg &Node = new_node(name)
+    ura.exe_pos = pos + 1
+    expect(Type::LT, $"expected '<' after '{name.name}'", "<T>")
+    while not includes(peek(0).type, Type::GT, Type::RSHIFT, Type::LAST):
+        pos i32 = ura.exe_pos
+        is_use bool = peek(0).type == Type::ID and peek(1).type == Type::LT
+        cond0 bool = False
+        if is_use:
+            cond0 = not none_node(find_template(peek(0).name))
+        if cond0:
+            parse_instance(pos)
+        ura.exe_pos = pos
+        if peek(0).type == Type::COMA:
+            args.children.push(arg)
+            arg = new_node(name)
+            next()
+            continue
+        arg.children.push(new_node(next()))
+    if arg.children.size > 0:
+        args.children.push(arg)
+    is_shift bool = peek(0).type == Type::RSHIFT
+    if is_shift:
+        shift &Token = peek(0)
+        second &Token = copy_token(shift, Type::GT)
+        second.s = shift.s + 1
+        shift.type = Type::GT
+        shift.e = shift.s + 1
+        halves Array<&Token>
+        halves.push(shift)
+        halves.push(second)
+        replace_tokens(ura.exe_pos, ura.exe_pos + 1, halves, 2)
+    expect(Type::GT, $"expected '>' after the types of '{name.name}'", ">")
+    end i32 = ura.exe_pos
+    assert_targs(tmpl, args)
+    suffix String = "<"
+    i i32 = 0
+    j i32 = 0
+    while True:
+        cond1 bool = i < tmpl.params.size and i < args.children.size
+        if not cond1:
+            break
+        text String = ""
+        j = 0
+        while j < args.children[i].children.size:
+            part &Token = args.children[i].children[j].token
+            word String = part.name
+            if part.type != Type::ID:
+                word = slice(part.file.buff, part.s, part.e)
+            text = $"{text}{word}"
+            j += 1
+        sep String = ""
+        if i > 0:
+            sep = ","
+        suffix = $"{suffix}{sep}{text}"
+        i += 1
+    suffix = $"{suffix}>"
+    use_tok &Token = copy_token(name, Type::ID)
+    use_tok.name = $"{name.name}{suffix}"
+    use_tok.e = ura.tokens[end - 1].e
+    space i32 = tmpl.children[0].token.space
+    is_new bool = True
+    j = 0
+    while j + 1 < tmpl.children.size:
+        head &Token = tmpl.children[j].token
+        declared &Token = tmpl.children[j + 1].token
+        is_decl bool = includes(head.type, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::MODULE)
+        cond3 bool = is_decl and head.space == space and declared.type == Type::ID
+        if cond3:
+            full String = $"{declared.name}{suffix}"
+            n i32 = 0
+            while n < ura.instances.size:
+                if strcmp2(ura.instances[n], full):
+                    is_new = False
+                n += 1
+        j += 1
+    one Array<&Token>
+    one.push(use_tok)
+    replace_tokens(pos, end, one, 1)
+    cond2 bool = not is_new or args.children.size < tmpl.params.size
+    if cond2:
+        return
+    j = 0
+    while j + 1 < tmpl.children.size:
+        head2 &Token = tmpl.children[j].token
+        declared2 &Token = tmpl.children[j + 1].token
+        is_decl2 bool = includes(head2.type, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::MODULE)
+        cond4 bool = is_decl2 and head2.space == space and declared2.type == Type::ID
+        if cond4:
+            ura.instances.push($"{declared2.name}{suffix}")
+        j += 1
+    new_instance(tmpl, args, suffix)
+
+fn find_instances():
+    i i32 = 0
+    while i < ura.tokens.size:
+        token &Token = ura.tokens[i]
+        zero &Node
+        tmpl &Node = zero
+        if token.type == Type::ID:
+            tmpl = find_template(token.name)
+        zero_tok &Token
+        next_tok &Token = zero_tok
+        if i + 1 < ura.tokens.size:
+            next_tok = ura.tokens[i + 1]
+        is_use bool = False
+        if not none_node(tmpl) and not none_token(next_tok):
+            is_use = next_tok.type == Type::LT
+        if is_use:
+            parse_instance(i)
+        is_path bool = False
+        if not none_token(next_tok):
+            is_path = next_tok.type == Type::DOUBLE_DOTS
+        prev &Token = zero_tok
+        if i > 0:
+            prev = ura.tokens[i - 1]
+        is_decl bool = False
+        if not none_token(prev) and not none_token(next_tok):
+            is_decl = prev.type == Type::ID and next_tok.type == Type::ASSIGN
+        cond0 bool = False
+        if not none_node(tmpl) and not is_use and not is_path and not is_decl:
+            cond0 = True
+        if cond0:
+            assert_error(token, $"expected '<' after '{token.name}'", $"use {token.name}<T>, with the types it needs")
+        i += 1
+    ura.exe_pos = 0
+
+fn hosted_instance(tmpl &Node, name String) bool:
+    has_body bool = False
+    if not none_token(tmpl.host) and tmpl.children.size > 0:
+        has_body = True
+    if not has_body:
+        return False
+    space i32 = tmpl.children[0].token.space
+    j i32 = 0
+    while j + 1 < tmpl.children.size:
+        head &Token = tmpl.children[j].token
+        declared &Token = tmpl.children[j + 1].token
+        is_decl bool = includes(head.type, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::MODULE)
+        cond0 bool = is_decl and head.space == space and declared.type == Type::ID
+        if cond0:
+            n i32 = declared.name.size
+            same bool = strncmp2(name, declared.name, n)
+            if same and name.size > n and name.data[n] == '<':
+                return True
+        j += 1
+    return False
+
+fn instance_host(name String) &Token:
+    i i32 = 0
+    while i < ura.templates.size:
+        tmpl &Node = ura.templates[i]
+        if hosted_instance(tmpl, name):
+            return tmpl.host
+        i += 1
+    zero &Token
+    return zero
+
+fn decl_name(pos i32) String:
+    head &Token = ura.tokens[pos]
+    name_at i32 = pos + 1
+    kind Type = head.type
+    is_pub bool = head.type == Type::PUB and pos + 2 < ura.tokens.size
+    if is_pub:
+        name_at = pos + 2
+        kind = ura.tokens[pos + 1].type
+    is_decl bool = includes(kind, Type::STRUCT, Type::SPEC, Type::FN_DEC, Type::PROTO, Type::MODULE)
+    has_name bool = is_decl and name_at < ura.tokens.size
+    if has_name:
+        has_name = ura.tokens[name_at].type == Type::ID
+    if not has_name:
+        return ""
+    return ura.tokens[name_at].name
+
+fn host_index(host &Token) i32:
+    i i32 = 0
+    while i < ura.tokens.size:
+        if same_token(ura.tokens[i], host):
+            return i
+        i += 1
+    return -1
+
+fn host_end(pos i32) i32:
+    host &Token = ura.tokens[pos]
+    end i32 = find_dots(pos) + 1
+    while end < ura.tokens.size:
+        token &Token = ura.tokens[end]
+        done bool = token.type == Type::LAST or token.space <= host.space
+        if done:
+            break
+        end += 1
+    return end
+
+fn instance_end(start i32) i32:
+    head &Token = ura.tokens[start]
+    end i32 = start + 1
+    seen_body bool = False
+    while end < ura.tokens.size:
+        token &Token = ura.tokens[end]
+        if token.type == Type::LAST:
+            break
+        deeper bool = token.space > head.space
+        if deeper:
+            seen_body = True
+            end += 1
+            continue
+        next_decl bool = seen_body or decl_name(end).size > 0 or token.type == Type::OPERATOR
+        if next_decl:
+            break
+        end += 1
+    return end
+
+fn plant_instances():
+    i i32 = 0
+    while i < ura.tokens.size:
+        token &Token = ura.tokens[i]
+        name String = ""
+        top bool = token.space == 0
+        if top:
+            name = decl_name(i)
+        zero &Token
+        host &Token = zero
+        if name.size > 0:
+            host = instance_host(name)
+        if none_token(host):
+            i += 1
+            continue
+        start i32 = i
+        end i32 = instance_end(start)
+        count i32 = end - start
+        items Array<&Token>
+        add i32 = host.space + 1
+        k i32 = 0
+        while k < count:
+            items.push(ura.tokens[start + k])
+            items[k].space += add
+            k += 1
+        pos i32 = host_index(host)
+        empty Array<&Token>
+        replace_tokens(start, end, empty, 0)
+        if pos >= 0:
+            insert i32 = host_end(pos)
+            replace_tokens(insert, insert, items, count)
+        i = 0
+    ura.exe_pos = 0
+
+fn owner_fn(pos i32) &Token:
+    i i32 = pos
+    while i >= 0:
+        kind Type = ura.tokens[i].type
+        if includes(kind, Type::FN_DEC, Type::PROTO, Type::OPERATOR):
+            return ura.tokens[i]
+        i -= 1
+    zero &Token
+    return zero
+
+fn inject_any_struct():
+    last_at i32 = ura.tokens.size
+    i i32 = 0
+    while i < ura.tokens.size:
+        if ura.tokens[i].type == Type::LAST:
+            last_at = i
+        i += 1
+    zero &Token
+    last &Token = zero
+    has_last bool = last_at < ura.tokens.size
+    if has_last:
+        last = ura.tokens[last_at]
+    prev &ucgFile = ura.file
+    line i32 = ura.line
+    space i32 = ura.space
+    file_raw i8[] = arena_alloc(1, sizeof(ucgFile) as u64)
+    file &ucgFile = file_raw as &ucgFile
+    file.path = "<any>"
+    file.buff = "struct Any:\n    type String\n    size u64\n    data i8[]\n"
+    file.len = file.buff.size
+    ucg.files.push(file)
+    ura.file = file
+    ura.line = 1
+    ura.space = 0
+    first i32 = ura.tokens.size
+    tokenize_range(0, file.len)
+    added i32 = ura.tokens.size - first
+    items Array<&Token>
+    n i32 = 0
+    while n < added:
+        items.push(ura.tokens[first + n])
+        n += 1
+    kept Array<&Token>
+    stop i32 = first
+    if has_last:
+        stop = last_at
+    n = 0
+    while n < stop:
+        kept.push(ura.tokens[n])
+        n += 1
+    ura.tokens = kept
+    pos i32 = 0
+    if has_last:
+        pos = last_at
+    replace_tokens(pos, pos, items, added)
+    if has_last:
+        ura.tokens.push(last)
+    ura.file = prev
+    ura.line = line
+    ura.space = space
+
+fn inject_any():
+    need bool = False
+    i i32 = 0
+    while i < ura.tokens.size:
+        is_dots bool = ura.tokens[i].type == Type::VARIADIC
+        has_name bool = False
+        if is_dots and i + 1 < ura.tokens.size:
+            has_name = ura.tokens[i + 1].type == Type::ID
+        if not has_name:
+            i += 1
+            continue
+        fn_tok &Token = owner_fn(i)
+        is_proto bool = False
+        if not none_token(fn_tok):
+            is_proto = fn_tok.type == Type::PROTO
+        if is_proto:
+            assert_error(ura.tokens[i], "a proto keeps C '...'", "drop the pack name")
+            i += 1
+            continue
+        is_fn bool = False
+        if not none_token(fn_tok):
+            is_fn = includes(fn_tok.type, Type::FN_DEC, Type::OPERATOR)
+        if not is_fn:
+            i += 1
+            continue
+        fn_tok.flags = flag_on(fn_tok.flags, Flag::TOKEN_PACK)
+        need = True
+        name &Token = ura.tokens[i + 1]
+        array &Token = copy_token(name, Type::ID)
+        array.name = "Array"
+        lt &Token = copy_token(name, Type::LT)
+        any &Token = copy_token(name, Type::ID)
+        any.name = "Any"
+        gt &Token = copy_token(name, Type::GT)
+        items Array<&Token>
+        items.push(name)
+        items.push(array)
+        items.push(lt)
+        items.push(any)
+        items.push(gt)
+        replace_tokens(i, i + 2, items, 5)
+        i += 5
+    if need:
+        inject_any_struct()
+
+fn find_child(scope &Node, kind Type, name String) &Node:
+    i i32 = 0
+    while i < scope.children.size:
+        child &Node = scope.children[i]
+        is_same bool = child.token.type == kind
+        cond0 bool = is_same and strcmp2(child.token.name, name)
+        if cond0:
+            return child
+        i += 1
+    zero &Node
+    return zero
+
+fn ura_parse():
+    root &Token = new_token(Type::SCOPE, 0, 0)
+    root.name = "ura-scope"
+    ura.tree = new_node(root)
+    find_tokens(Type::MACRO_IF, parse_macro)
+    find_tokens(Type::TEMPLATE, parse_template)
+    inject_any()
+    find_instances()
+    plant_instances()
+    find_types()
+    find_tokens(Type::FROM, parse_from)
+    zero &Token
+    main_token &Token = copy_token(zero, Type::FN_DEC)
+    main_token.name = "main"
+    main_token.file = ura.file
+    main_token.line = 1
+    init &Node = new_node(main_token)
+    init.left = new_type(Type::INT, 32, False)
+    tops Array<&Token>
+    i i32 = 0
+    n i32 = 0
+    while peek(0).type != Type::LAST:
+        first i32 = ura.exe_pos
+        child &Node = parse_expr(0)
+        kind Type = child.token.type
+        is_def bool = includes(kind, Type::FN_DEC, Type::PROTO, Type::STRUCT, Type::ENUM, Type::SPEC, Type::TYPE_ALIAS, Type::MODULE, Type::LINK)
+        decl &Node = child
+        if kind == Type::ASSIGN:
+            decl = child.left
+        target &Node = init
+        if is_def:
+            target = ura.tree
+        target.children.push(child)
+        is_mod bool = kind == Type::MODULE
+        if is_mod:
+            init.children.push(child)
+        cond0 bool = not is_def and decl.token.type == Type::DECLARE
+        if cond0:
+            ura.tree.children.push(decl)
+        i = first
+        while True:
+            cond1 bool = not is_def and i < ura.exe_pos
+            if not cond1:
+                break
+            if ura.tokens[i].type == Type::RETURN:
+                tops.push(ura.tokens[i])
+            i += 1
+    marks Array<&Node> = init.children
+    init.children.clear()
+    i = 0
+    while i < marks.size:
+        is_mod bool = marks[i].token.type == Type::MODULE
+        if is_mod:
+            move_inits(marks[i], init)
+        if not is_mod:
+            init.children.push(marks[i])
+        i += 1
+    before i32 = init.children.size
+    i = 0
+    while i < ura.tree.children.size:
+        child &Node = ura.tree.children[i]
+        if child.token.type == Type::STRUCT:
+            move_static_inits(child, init)
+        i += 1
+    added i32 = init.children.size - before
+    pos i32 = 0
+    while pos < before:
+        head &Node = init.children[pos]
+        is_mod_init bool = head.token.type == Type::ASSIGN and not none_node(head.left)
+        if is_mod_init:
+            is_mod_init = flag_has(head.left.token.flags, Flag::TOKEN_MOD)
+        if not is_mod_init:
+            break
+        pos += 1
+    if added > 0 and pos < before:
+        statics Array<&Node>
+        n = 0
+        while n < added:
+            statics.push(init.children[before + n])
+            n += 1
+        n = before - 1
+        while n >= pos:
+            init.children.data[n + added] = init.children[n]
+            n -= 1
+        n = 0
+        while n < added:
+            init.children.data[pos + n] = statics[n]
+            n += 1
+    entry &Node = find_child(ura.tree, Type::FN_DEC, "main")
+    ura.flags = flag_put(ura.flags, Flag::URA_MAIN, not none_node(entry))
+    has_return bool = tops.size > 0
+    is_clean bool = ucg.errors.size == 0
+    is_error bool = flag_has(ura.flags, Flag::URA_MAIN) and has_return and is_clean
+    if is_error:
+        n = 0
+        while n < tops.size:
+            assert_error(tops[n], "'return' outside of a function", "top-level code returns only in a file without main")
+            n += 1
+    cond2 bool = none_node(entry) and init.children.size > 0
+    if cond2:
+        ura.tree.children.push(init)
+        return
+    if none_node(entry):
+        return
+    i = 0
+    while i < entry.children.size:
+        init.children.push(entry.children[i])
+        i += 1
+    i = 0
+    while i < init.cleans.size:
+        entry.cleans.push(init.cleans[i])
+        i += 1
+    entry.children = init.children
