@@ -32,7 +32,10 @@ local function llvm_list()
     for v = 3, 40 do names[#names + 1] = "llvm-config-" .. v end
     local command = "for c in " .. table.concat(names, " ") .. "; do command -v $c; done; " ..
         "ls /usr/lib/llvm-*/bin/llvm-config /usr/local/opt/llvm*/bin/llvm-config " ..
-        '/opt/homebrew/opt/llvm*/bin/llvm-config "$HOME"/.local/opt/llvm*/bin/llvm-config 2>/dev/null; true'
+        '/opt/homebrew/opt/llvm*/bin/llvm-config "$HOME"/.local/opt/llvm*/bin/llvm-config ' ..
+        '/opt/local/bin/llvm-config-mp-* /opt/local/libexec/llvm*/bin/llvm-config ' ..
+        '"/c/Program Files/LLVM/bin/llvm-config.exe" /mingw64/bin/llvm-config.exe /ucrt64/bin/llvm-config.exe ' ..
+        '/clang64/bin/llvm-config.exe /clangarm64/bin/llvm-config.exe 2>/dev/null; true'
 
     local found, seen = {}, {}
     for _, config in ipairs(command_lines(command)) do
@@ -87,10 +90,12 @@ local function link_flags(llvm)
     append(libs, words(llvm("--link-static --libs core native bitwriter passes ipo")))
 
     -- Static LLVM needs the C++ runtime.
-    if trim((capture("uname"))) == "Darwin" then
+    if base.OS == "macos" then
         libs[#libs + 1] = "-lc++"
-    else
+    elseif base.OS == "linux" then
         libs[#libs + 1] = "-lstdc++"
+    else
+        libs[#libs + 1] = "-static"
     end
 
     -- LLVM's system libraries; one that can't be linked by name (no libX.so,
@@ -101,7 +106,7 @@ local function link_flags(llvm)
         local name = lib:match("^%-l(.+)")
         local links = name and succeeds("echo 'int main(void) { return 0; }' | clang -x c - " ..
             quote(lib) .. " -o /dev/null")
-        if name and not links then
+        if name and not links and base.OS == "linux" then
             for _, entry in ipairs(lines((capture("ldconfig -p 2>/dev/null")))) do
                 local file, runtime = entry:match("^%s*(%S+)%s.*=>%s*(%S+)$")
                 if file and starts_with(file, "lib" .. name .. ".so.") then
@@ -109,7 +114,7 @@ local function link_flags(llvm)
                         shim = trim((capture("mktemp -d")))
                         table.insert(libs, 1, "-L" .. shim)
                     end
-                    os.execute("ln -sf " .. quote(runtime) .. " " .. quote(shim .. "/lib" .. name .. ".so"))
+                    base.run("ln -sf " .. quote(runtime) .. " " .. quote(shim .. "/lib" .. name .. ".so"))
                     break
                 end
             end
@@ -242,7 +247,7 @@ local function build_binary(source, name, extra_flags, llvm_config)
 
     generate_prototypes()
 
-    os.execute("mkdir -p " .. quote(BIN_DIR))
+    base.run("mkdir -p " .. quote(BIN_DIR))
 
     local ok = base.run(
         "cd " .. quote(SRC_DIR) .. " && clang " ..
@@ -250,11 +255,11 @@ local function build_binary(source, name, extra_flags, llvm_config)
         quote_all(cflags) .. " " ..
         quote_all(words(source)) .. " " ..
         quote_all(libs) ..
-        " -o " .. quote(BIN_DIR .. "/" .. name)
+        " -o " .. quote(BIN_DIR .. "/" .. name .. base.EXE)
     )
 
     if shim then
-        os.execute("rm -rf " .. quote(shim))
+        base.run("rm -rf " .. quote(shim))
     end
 
     if not ok then
@@ -267,13 +272,15 @@ end
 local function build(flags)
     build_binary("main.c assert.c platform.c", "ura", flags)
 
+    if base.OS == "windows" then return end
+
     -- `ura` from any folder: ~/.local/bin is on PATH
-    os.execute(
+    base.run(
         'mkdir -p "$HOME/.local/bin" && ln -sf ' ..
         quote(BIN) .. ' "$HOME/.local/bin/ura"'
     )
     -- prod shell completion (bash + zsh under ~/.local/share)
-    os.execute("sh " .. quote(REPO .. "/config/completion/install.sh"))
+    base.run("sh " .. quote(REPO .. "/config/completion/install.sh"))
 end
 
 -- rebuild only when a source is newer than bin/ura
@@ -301,10 +308,12 @@ local function build_rewrite()
     local llvm_config = llvm12_config()
     if c_compiler_stale() then
         build_binary("main.c assert.c platform.c", "ura", {}, llvm_config)
-        os.execute(
-            'mkdir -p "$HOME/.local/bin" && ln -sf ' ..
-            quote(BIN) .. ' "$HOME/.local/bin/ura"'
-        )
+        if base.OS ~= "windows" then
+            base.run(
+                'mkdir -p "$HOME/.local/bin" && ln -sf ' ..
+                quote(BIN) .. ' "$HOME/.local/bin/ura"'
+            )
+        end
     end
     if not succeeds("test -x " .. quote(BIN)) then
         die("build: bin/ura not found - run 'build' first")
@@ -326,10 +335,10 @@ local function build_rewrite()
         die("build: rewrite ura install failed")
     end
 
-    os.execute("mkdir -p " .. quote(BIN_DIR))
+    base.run("mkdir -p " .. quote(BIN_DIR))
     local ura = quote(BIN)
     if base.have_timeout then
-        ura = "timeout 60 " .. ura
+        ura = base.TIMEOUT .. " 60 " .. ura
     end
     local env = "LLVM_VERSION=12"
     local compile = "cd " .. quote(rewrite_dir) .. " && " .. env .. " " .. ura ..

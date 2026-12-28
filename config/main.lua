@@ -9,9 +9,11 @@
 --                              output with <name>.ucg.md, <name>.llvm.md and <name>.out.md (and "// stdout:", "// expect:");
 --                              failures also land in <repo>/failed.log (full diffs) for sharing
 --   tests2 [target] [number]   build the rewrite compiler in src/ura, then run the same tests with it
+--   platforms [arch|all] [target|libs|all] [number]
+--                              build and test on another Linux architecture in Docker with QEMU
 --   record [target] [number]   rebuild, then (re)write <name>.ucg.md, <name>.llvm.md and <name>.out.md for the tests
 --   copy <ura_file> <file> <description>
---                              add <ura_file> to tests/<file>/ as a new entry
+--                              add <ura_file> to tests/<file>.md as a new entry
 --                              (an entry with the same description is replaced)
 --   run <target> <number>      compile one entry and run its program in the terminal
 --   extension                  package the VS Code extension and install it
@@ -19,10 +21,11 @@
 --
 -- The code lives in tools/: base.lua (helpers, paths), build.lua, tests.lua.
 
-package.path = (arg[0]:match("^(.*)/[^/]*$") or ".") .. "/tools/?.lua;" .. package.path
+package.path = (arg[0]:gsub("\\", "/"):match("^(.*)/[^/]*$") or ".") .. "/tools/?.lua;" .. package.path
 
 local build = require("build")
 local tests = require("tests")
+local platforms = require("platforms")
 
 local commands = {
     build = build.build,
@@ -30,6 +33,7 @@ local commands = {
     extension = build.extension,
     tests = tests.tests,
     tests2 = tests.tests2,
+    platforms = platforms.platforms,
     record = tests.record,
     copy = tests.copy,
     run = tests.run,
@@ -37,7 +41,7 @@ local commands = {
 
 local command = commands[arg[1] or ""]
 if not command then
-    print("commands: build, tests, tests2, record, copy, run, extension, set-llvm")
+    print("commands: build, tests, tests2, platforms, record, copy, run, extension, set-llvm")
     os.exit(1)
 end
 command({ (table.unpack or unpack)(arg, 2) })

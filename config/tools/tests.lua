@@ -79,7 +79,8 @@ local function compile_case(code, check_leaks)
     write_file(dir .. "/test.ura", code)
 
     -- a compiler or program that loops forever fails its test instead of the whole run
-    local limit = have_timeout and "timeout 10 " or ""
+    -- URA_TIMEOUT gives slow emulated machines more time
+    local limit = have_timeout and base.TIMEOUT .. " " .. (tonumber(os.getenv("URA_TIMEOUT")) or 10) .. " " or ""
     local cd = "cd " .. quote(dir) .. " && " .. limit
 
     -- the compiler runs from the test's folder, so messages say "test.ura:2:11",
@@ -101,8 +102,8 @@ local function compile_case(code, check_leaks)
             if text then input[#input + 1] = text .. "\n" end
         end
         write_file(dir .. "/stdin.txt", table.concat(input))
-        result.stdout, result.status = capture(cd .. "./test < stdin.txt 2>err.txt")
-        result.stderr = read_file(dir .. "/err.txt") or ""
+        result.stdout, result.status = capture(cd .. "./test" .. base.EXE .. " < stdin.txt 2>err.txt")
+        result.stderr = (read_file(dir .. "/err.txt") or ""):gsub("\r\n", "\n")
     end
 
     -- only a program that reaches an allocator can leak: the others skip valgrind
@@ -112,11 +113,11 @@ local function compile_case(code, check_leaks)
     if result.ok and check_leaks and have_valgrind and allocates then
         local run = "valgrind -q --leak-check=full --errors-for-leak-kinds=definite"
         run = run .. " --log-file=leaks.txt ./test < stdin.txt >/dev/null 2>&1"
-        capture(cd:gsub("timeout 10", "timeout 60") .. run)
+        capture(cd:gsub("timeout 10", "timeout 60", 1) .. run)
         result.leaks = read_file(dir .. "/leaks.txt") or ""
     end
 
-    os.execute("rm -rf " .. quote(dir))
+    base.run("rm -rf " .. quote(dir))
     return result
 end
 
@@ -143,11 +144,11 @@ local function print_failure(stderr)
 end
 
 local function show_diff(expected, actual)
-    local a, b = os.tmpname(), os.tmpname()
+    local a, b = trim((capture("mktemp"))), trim((capture("mktemp")))
     write_file(a, expected .. "\n")
     write_file(b, actual .. "\n")
     -- more lines in the log than the terminal; terminal stays short
-    local output = capture("diff " .. a .. " " .. b)
+    local output = capture("diff " .. quote(a) .. " " .. quote(b))
     os.remove(a)
     os.remove(b)
     local n = 0
@@ -226,7 +227,7 @@ end
 
 -- writes the test file: header, "## index" bullet list, then every entry after a "---" rule
 local function write_tests(md_path, sections)
-    local out = { "# " .. label_of(md_path):match("^[^/]+"), "", "## index", "" }
+    local out = { "# " .. label_of(md_path), "", "## index", "" }
     for _, section in ipairs(sections) do
         out[#out + 1] = "- " .. section.number .. " — " .. section.description
     end
@@ -312,8 +313,9 @@ end
 
 -- The test files <target> names, and <number> padded to 3 digits:
 --   (nothing)  every .md under tests/, except tests/pending/
---   01-basics  every .md in tests/01-basics/
---   01-basics 42  only the file of tests/01-basics/ that holds entry 042
+--   lang       every .md in tests/lang/
+--   lang/basics or basics   that one file
+--   lang/basics 42          only entry 042 of that file
 local function select_tests(target, number)
     if number then
         number = string.format("%03d", tonumber(number) or die("not a number: " .. number))
@@ -341,7 +343,7 @@ local function select_tests(target, number)
     end
 
     if #files == 0 then die("no tests named '" .. (target or "") .. "' in tests/") end
-    if number and #files ~= 1 then die("a test number needs one folder, like: 01-basics " .. tonumber(number)) end
+    if number and #files ~= 1 then die("a test number needs one file, like: lang/basics " .. tonumber(number)) end
     return files, number
 end
 
@@ -366,6 +368,8 @@ local function normalize(text)
     text = text:gsub("timeout: the monitored command dumped core\n", "")
     text = text:gsub("Segmentation fault %(core dumped%)", "Segmentation fault")
     text = text:gsub("Aborted %(core dumped%)", "Aborted")
+    -- QEMU reports the crash before the shell does
+    text = text:gsub("[^\n]*qemu: uncaught target signal[^\n]*\n", "")
     return (text:gsub("\n+$", ""))
 end
 
@@ -399,6 +403,9 @@ local function check_run(code, result, name, link)
     return true
 end
 
+-- exact ucg and LLVM IR only on LLVM 12, linux, x86_64; elsewhere output and status
+local checked = RECORDINGS
+
 -- runs one entry and prints its result line; true when it passed:
 -- the ucg, the LLVM IR and the output must match the recordings
 local function test_entry(md_path, section, all)
@@ -411,7 +418,7 @@ local function test_entry(md_path, section, all)
 
     local result = compile_case(code, true)
     local passed = true
-    for _, kind in ipairs(RECORDINGS) do
+    for _, kind in ipairs(checked) do
         local recording = find_section(all[kind], section.number)
         local recorded = ""
         if recording then recorded = table.concat(recording.lines, "\n", 3) end
@@ -434,6 +441,11 @@ end
 
 local function run_tests(args, cmd)
     require_compiler()
+    local version = capture(quote(COMPILER) .. " -version 2>&1")
+    local reference = base.OS == "linux" and base.ARCH == "x86_64" and version:find("LLVM 12.", 1, true)
+    -- platform containers carry no ucg or llvm recordings
+    reference = reference and os.getenv("URA_OUTPUT") == nil
+    checked = reference and RECORDINGS or { "output" }
     print()
 
     fail_fp = assert(io.open(FAIL_LOG, "w"))
@@ -491,6 +503,10 @@ end
 local function record(args)
     build.build({})
     require_compiler()
+    local version = capture(quote(COMPILER) .. " -version 2>&1")
+    if base.OS ~= "linux" or base.ARCH ~= "x86_64" or not version:find("LLVM 12.", 1, true) then
+        die("record: recordings need LLVM 12 on linux x86_64")
+    end
     print()
 
     local files, number = select_tests(args[1], args[2])
@@ -544,7 +560,7 @@ local function copy(args)
     local code = read_file(ura_file) or die("copy: no such file: " .. ura_file)
     -- level becomes a path below tests/: folders are fine, leaving tests/ isn't
     if starts_with(level, "/") or starts_with(level, ".") or level:find("/%.") then
-        die("copy: give a path inside tests/, like 01-basics")
+        die("copy: give a path inside tests/, like lang/basics")
     end
 
     require_compiler()
@@ -557,7 +573,7 @@ local function copy(args)
             if find_by_description(parse_sections(file), description) then break end
         end
     end
-    os.execute("mkdir -p " .. quote(md_path:match("^(.*)/[^/]*$")))
+    base.run("mkdir -p " .. quote(md_path:match("^(.*)/[^/]*$")))
 
     -- a failed compile is recorded too, as an error test
     local result = compile_case(code)
@@ -591,7 +607,7 @@ end
 
 -- compiles one entry and runs its program with the terminal as stdin and stdout
 local function run(args)
-    if not (args[1] and args[2]) then die("run: give a file and a number, like: run m13 41") end
+    if not (args[1] and args[2]) then die("run: give a file and a number, like: run lang/basics 41") end
     build.build({})
     local files, number = select_tests(args[1], args[2])
     local section = find_section(parse_sections(files[1]), number)
@@ -600,11 +616,11 @@ local function run(args)
     write_file(dir .. "/test.ura", entry_code(section))
 
     if not succeeds("cd " .. quote(dir) .. " && " .. quote(COMPILER) .. " test.ura </dev/null") then
-        os.execute("rm -rf " .. quote(dir))
+        base.run("rm -rf " .. quote(dir))
         die("run: test " .. number .. " doesn't compile")
     end
-    local _, code = base.run("cd " .. quote(dir) .. " && ./test")
-    os.execute("rm -rf " .. quote(dir))
+    local _, code = base.run("cd " .. quote(dir) .. " && ./test" .. base.EXE)
+    base.run("rm -rf " .. quote(dir))
     print("exit code: " .. tostring(code))
 end
 

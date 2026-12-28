@@ -53,7 +53,7 @@ fn llvmNameOk(name String) bool:
     return self.llvmMajor(name, 5) == self.llvmMajor(want, 0)
 
 fn quotePath(path String) String:
-    @if os == "windows":
+    @if os("windows"):
         return $"\"{path}\""
     @end
     out String = "'"
@@ -78,7 +78,7 @@ fn findLibIn(dir String, name String) String:
 fn shellLine(cmd String) String:
     tmp String = $"/tmp/ura-shell-{id()}.txt"
     line String = $"{cmd} > {tmp} 2>/dev/null"
-    @if os == "windows":
+    @if os("windows"):
         tmp = $"ura-shell-{id()}.txt"
         line = $"{cmd} > {tmp} 2>NUL"
     @end
@@ -112,7 +112,7 @@ fn scanLlvm(dir String):
                 if not home:
                     continue
                 config = fs::join(config, "bin/llvm-config")
-                @if os == "windows":
+                @if os("windows"):
                     config = $"{config}.exe"
                 @end
             if not fs::exists(config):
@@ -128,7 +128,7 @@ fn scanLlvm(dir String):
             lib String = self.shellLine($"{self.quotePath(config)} --libdir")
             path = self.findLibIn(lib, $"LLVM-{major}")
             core String = fs::join(lib, "libLLVMCore.a")
-            @if os == "windows":
+            @if os("windows"):
                 core = fs::join(lib, "LLVMCore.lib")
                 path = self.findLibIn(fs::dirName(config), "LLVM")
             @else:
@@ -152,10 +152,10 @@ fn findLib(asked String, file String) String:
     home String = env::home()
     dirs Array<String> = [$"{home}/.local/lib"]
     split char = ':'
-    @if os == "windows":
+    @if os("windows"):
         split = ';'
         more Array<String> = ["C:/Windows/System32", "C:/msys64/mingw64/bin", "C:/msys64/ucrt64/bin", "C:/msys64/clang64/bin", "/mingw64/bin", "/mingw64/lib"]
-    @elif os == "macos":
+    @elif os("macos"):
         more Array<String> = ["/opt/homebrew/lib", "/usr/local/lib", "/opt/local/lib", "/usr/lib"]
     @else:
         more Array<String> = [
@@ -197,7 +197,7 @@ fn findLib(asked String, file String) String:
     envPath Maybe<String> = env::get("PATH")
     bins String = envPath ? ""
     scan bool = isLlvm and not self.llvmsRead
-    @if os == "windows":
+    @if os("windows"):
         scan = scan or not isLlvm
     @end
     if scan:
@@ -238,7 +238,7 @@ fn findLib(asked String, file String) String:
         found String = self.findLibIn(dirs[i], name)
         if found.size > 0:
             return found
-    @if os == "macos":
+    @if os("macos"):
         frame String = $"/System/Library/Frameworks/{name}.framework"
         if fs::isDir(frame):
             return frame
@@ -253,9 +253,9 @@ fn linkArgs(exe String) String:
         if fs::baseName(lib).startsWith("llvm-config"):
             config String = self.quotePath(lib)
             cxx String = "-lstdc++"
-            @if os == "macos":
+            @if os("macos"):
                 cxx = "-lc++"
-            @elif os == "windows":
+            @elif os("windows"):
                 cxx = ""
             @end
             files String = self.shellLine($"{config} --link-static --libfiles core native bitwriter passes ipo")
@@ -269,7 +269,7 @@ fn linkArgs(exe String) String:
                 if cut:
                     if k > start:
                         word String = text.substr(start, k - start)
-                        @if os == "linux":
+                        @if os("linux"):
                             if word.startsWith("-l"):
                                 found String = self.findLib(word.substr(2, word.size - 2), "")
                                 if found.size > 0:
@@ -283,7 +283,7 @@ fn linkArgs(exe String) String:
             out = $"{out} -framework {base.substr(0, base.size - 10)}"
             continue
         out = $"{out} {self.quotePath(lib)}"
-        @if os == "windows":
+        @if os("windows"):
             if fs::baseName(dir) == "native":
                 run($"copy /Y \"{dir}\\*.dll\" \"{fs::dirName(exe)}\" > NUL")
         @else:
@@ -291,7 +291,7 @@ fn linkArgs(exe String) String:
             if not system:
                 rpath String = self.quotePath($"-Wl,-rpath,{dir}")
                 out = $"{out} {rpath}"
-                @if os == "linux":
+                @if os("linux"):
                     out = $"{out} -Wl,--disable-new-dtags"
                 @end
         @end

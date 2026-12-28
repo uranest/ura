@@ -1738,7 +1738,7 @@ void ura_init(char *name, int flags) {
         "\n"
         "fn alchemist() String:\n"
         "    key String = \"USER\"\n"
-        "    @if os == \"windows\":\n"
+        "    @if os(\"windows\"):\n"
         "        key = \"USERNAME\"\n"
         "    @end\n"
         "    who String = env::get(key) ? \"stranger\"\n"
@@ -3243,28 +3243,14 @@ void move_inits(Node *module, Node *init) {
     module->children_count = count;
 }
 
-char *macro_text(Node *node) {
-    Token *token = node->token;
-    if (token->type == STRING_VALUE)
-        return token->string;
-    bool is_id = token->type == ID;
-    bool cond0 = is_id && strcmp2(token->name, "os");
-    if (cond0) {
-        return OS_NAME;
-    }
-    bool cond1 = is_id && strcmp2(token->name, "arch");
-    if (cond1) {
-        return ARCH_NAME;
-    }
-    return NULL;
-}
-
 //     @if
 //
-//     @if os == "linux"          os, arch
-//     @if has("SDL2")            is a C library there
+//     @if os("linux")            os
+//     @if arch("x86_64")         arch
+//     @if lib("SDL2")            is a C library there
+//     @if bin("clang")           is a program on PATH
 //     @if 1                      a number
-//     @if os == "macos" and not has("SDL2")
+//     @if os("macos") and not lib("SDL2")
 bool macro_cond(Node *cond) {
     Token *token = cond->token;
     switch (token->type) { // clang-format off
@@ -3272,28 +3258,28 @@ bool macro_cond(Node *cond) {
     case OR: return macro_cond(cond->left) || macro_cond(cond->right);
     case NOT: return !macro_cond(cond->left);
     case INT: return !strcmp2(token->num, "0");
-    case EQ: case NQ: {
-        char *left = macro_text(cond->left);
-        char *right = macro_text(cond->right);
-        bool cond0 = left && right;
-        if (cond0)
-            return strcmp2(left, right) == (token->type == EQ);
-        break;
-    }
     case FN_CALL: {
-        bool is_has = strcmp2(token->name, "has");
         bool has_name = cond->children_count == 1;
         if (has_name)
             has_name = cond->children[0]->token->type == STRING_VALUE;
-        bool cond1 = is_has && has_name;
-        if (cond1)
-            return ucg_find_lib(cond->children[0]->token->string, token->file) != NULL;
+        if (!has_name)
+            break;
+
+        char *name = cond->children[0]->token->string;
+        if (strcmp2(token->name, "os"))
+            return strcmp2(name, OS_NAME);
+        if (strcmp2(token->name, "arch"))
+            return strcmp2(name, ARCH_NAME);
+        if (strcmp2(token->name, "lib"))
+            return ucg_find_lib(name, token->file) != NULL;
+        if (strcmp2(token->name, "bin"))
+            return find_binary(name) != NULL;
         break;
     }
     default: break;
     } // clang-format on
-    char *fix = "use @if os == \"linux\" and has(\"SDL2\"):";
-    return assert_error(token, "@if checks os, arch and has(\"lib\")", fix);
+    char *fix = "use @if os(\"linux\") and lib(\"SDL2\"):";
+    return assert_error(token, "@if checks os(\"name\"), arch(\"name\"), lib(\"name\") and bin(\"name\")", fix);
 }
 
 //     tokens:   a b [c d e] f g          replace_tokens(2, 5, {x, y}, 2)
@@ -3340,8 +3326,8 @@ void find_tokens(Type type, void (*parse)(int)) {
     ura.exe_pos = 0;
 }
 
-//     @if os == "linux":
-//         @if has("SDL2"):
+//     @if os("linux"):
+//         @if lib("SDL2"):
 //         @end
 //     @else:          <- stop here, depth 0
 //     @end
@@ -3362,7 +3348,7 @@ int region_body_end(int s) {
     return e;
 }
 
-//     @if os == "linux":
+//     @if os("linux"):
 //     print("a")
 //     @else:
 //     print("b")
@@ -4685,29 +4671,9 @@ void analyze_type(Node *type) {
     assert_found(token, type->declared, "unknown type", fix);
 }
 
-//     proto malloc(size size_t)     u64 in ura, 32 bits in C on i686
-//     long                          32 bits in C on Windows and 32-bit targets
-bool is_c32(Node *type) {
-    char *name = type && type->token->type == STRUCT ? type->token->name : NULL;
-    if (name == NULL)
-        return false;
-    if (strcmp2(name, "size_t") || strcmp2(name, "ssize_t"))
-        return sizeof(size_t) == 4;
-    if (strcmp2(name, "long") || strcmp2(name, "ulong"))
-        return sizeof(long) == 4;
-    return false;
-}
-
 void analyze_fn(Node *fn) {
-    bool is_proto = fn->token->type == PROTO;
-    for (int i = 0; i < fn->params_count; i++) {
-        Node *param = fn->params[i];
-        if (is_proto && is_c32(param->data_type))
-            param->token->flags |= TOKEN_C32;
-        analyze_type(param->data_type);
-    }
-    if (is_proto && is_c32(fn->ret_type))
-        fn->token->flags |= TOKEN_C32;
+    for (int i = 0; i < fn->params_count; i++)
+        analyze_type(fn->params[i]->data_type);
     analyze_type(fn->ret_type);
 }
 
@@ -7229,10 +7195,12 @@ Ucg *codegen_decl(Node *node) {
         Node *param = node->params[i];
         Ucg *type = codegen_type_of(param->data_type);
         param->token->ucg = ucg_param(fn, param->token->name, type);
-        FLAG_PUT(param->token->ucg->flags, UCG_C32, (param->token->flags & TOKEN_C32));
     }
     fn->type = node->token->type;
-    FLAG_PUT(fn->flags, UCG_C32, (node->token->flags & TOKEN_C32));
+    if (fn->type == PROTO) {
+        set_c_widths(fn);
+        fn->name = c_symbol(fn->name);
+    }
     FLAG_PUT(fn->flags, UCG_VARG, (node->token->flags & TOKEN_VARG));
     return fn;
 }
@@ -9009,7 +8977,7 @@ void llvm_start(void) {
     LLVMInitializeNativeTarget();
     LLVMInitializeNativeAsmPrinter();
 
-    char *triple = LLVMGetDefaultTargetTriple();
+    char *triple = target_triple();
     Target target;
     char *error = NULL;
     if (LLVMGetTargetFromTriple(triple, &target, &error)) {
@@ -9033,9 +9001,7 @@ void llvm_start(void) {
         level = LLVMCodeGenLevelAggressive;
     else if (ura.opt && strchr2("2sz", ura.opt))
         level = LLVMCodeGenLevelDefault;
-    RelocMode reloc = LLVMRelocPIC;
-    CodeModel model = LLVMCodeModelDefault;
-    ucg.machine = LLVMCreateTargetMachine(target, triple, "", "", level, reloc, model);
+    ucg.machine = create_target_machine(target, triple, level);
 
     TargetData layout = LLVMCreateTargetDataLayout(ucg.machine);
     LLVMSetTarget(ucg.module, triple);
@@ -9278,8 +9244,8 @@ void llvm_compile(void) {
         TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
         for (int j = 0; j < count; j++) {
             types[j] = llvm_type(fn->params[j]->data_type);
-            if (fn->params[j]->flags & UCG_C32)
-                types[j] = LLVMInt32TypeInContext(ctx);
+            if (fn->params[j]->flags & UCG_C_WIDTH)
+                types[j] = c_width_type(fn->params[j]->data_type);
         }
         //     ura::argc     main becomes main(i32 argc, i8** argv)
         bool is_main = fn->name && strcmp2(fn->name, "main");
@@ -9293,21 +9259,14 @@ void llvm_compile(void) {
         }
         //     fn main():     the process status is i32, so a void main returns 0
         TypeRef ret = llvm_type(fn->ret);
-        if ((is_main && fn->ret && fn->ret->type == VOID) || (fn->flags & UCG_C32))
+        if (is_main && fn->ret && fn->ret->type == VOID)
             ret = LLVMInt32TypeInContext(ctx);
+        if (fn->flags & UCG_C_WIDTH)
+            ret = c_width_type(fn->ret);
         fn->lltype = LLVMFunctionType(ret, types, count, (fn->flags & UCG_VARG));
         fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
-        //     C callers expect small integers widened
-        if (!X86_MACHINE && fn->type == PROTO) {
-            for (int j = -1; j < fn->params_count; j++) {
-                Ucg *type = j < 0 ? fn->ret : fn->params[j]->data_type;
-                if (type == NULL || type->type != INT || type->bits >= 32)
-                    continue;
-                char *kind = (type->flags & UCG_UINT) || type->bits == 1 ? "zeroext" : "signext";
-                unsigned id = LLVMGetEnumAttributeKindForName(kind, strlen(kind));
-                LLVMAddAttributeAtIndex(fn->elem, j + 1, LLVMCreateEnumAttribute(ctx, id, 0));
-            }
-        }
+        if (fn->type == PROTO)
+            set_c_convention(fn);
     }
 
     //     struct Window: ... 40 bytes     bodies first
@@ -9388,8 +9347,8 @@ void llvm_compile(void) {
             Value *args = arena_alloc(count + 1, sizeof(Value));
             for (int j = 0; j < count; j++) {
                 args[j] = llvm_value(inst->args[j]);
-                if (fn->type == PROTO && j < fn->params_count && (fn->params[j]->flags & UCG_C32))
-                    args[j] = LLVMBuildTrunc(lmb, args[j], LLVMInt32TypeInContext(ctx), "");
+                if (fn->type == PROTO && j < fn->params_count && (fn->params[j]->flags & UCG_C_WIDTH))
+                    args[j] = LLVMBuildIntCast2(lmb, args[j], c_width_type(fn->params[j]->data_type), false, "");
             }
             TypeRef fty = fn->lltype;
             Value callee = fn->elem;
@@ -9399,7 +9358,9 @@ void llvm_compile(void) {
                 callee = inst->fn_val->elem;
             }
             inst->elem = LLVMBuildCall2(lmb, fty, callee, args, count, "");
-            if (fn->type == PROTO && (fn->flags & UCG_C32))
+            if (fn->type == PROTO)
+                LLVMSetInstructionCallConv(inst->elem, LLVMGetFunctionCallConv(callee));
+            if (fn->type == PROTO && (fn->flags & UCG_C_WIDTH))
                 inst->elem = LLVMBuildIntCast2(lmb, inst->elem, llvm_type(fn->ret), !(fn->ret->flags & UCG_UINT), "");
             break;
         }
@@ -9804,9 +9765,13 @@ void llvm_link(char *name) {
     }
     append(argv, input);
     append(argv, "-o");
-    append(argv, name);
+    append(argv, ends_with(name, EXE_EXTENSION) ? name : fmt("%s%s", name, EXE_EXTENSION));
     for (int i = 0; i < ucg.libs_count; i++) {
         char *lib = ucg.libs[i];
+        if (strncmp2(lib, "-l", 2)) {
+            append(argv, lib);
+            continue;
+        }
         char *dir = realpath2(dirname2(lib));
         //     static LLVM     its .a files, the C++ runtime, its system libraries
         if (strncmp2(folder_name(lib), "llvm-config", 11)) {

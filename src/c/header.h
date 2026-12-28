@@ -135,10 +135,8 @@ typedef LLVMTargetRef Target;
 typedef LLVMTargetMachineRef TargetMachine;
 typedef LLVMCodeGenOptLevel CodeGenOptLevel;
 typedef LLVMCodeGenFileType CodeGenFileType;
-typedef LLVMRelocMode RelocMode;
 typedef LLVMIntPredicate IntPredicate;
 typedef LLVMRealPredicate RealPredicate;
-typedef LLVMCodeModel CodeModel;
 typedef LLVMTypeKind TypeKind;
 typedef LLVMAttributeRef AttributeRef;
 typedef LLVMMetadataRef MetadataRef;
@@ -321,13 +319,12 @@ enum Flag {
     TOKEN_INHERITED = 1 << 9,
     TOKEN_MOD = 1 << 10,
     TOKEN_UNPACK = 1 << 11,
-    TOKEN_C32 = 1 << 12,
 
     UCG_SET = 1 << 0,
     UCG_UINT = 1 << 1,
     UCG_VARG = 1 << 2,
     UCG_TLS = 1 << 3,
-    UCG_C32 = 1 << 4,
+    UCG_C_WIDTH = 1 << 4,
 
     FILE_PARSED = 1 << 0
 };
@@ -767,7 +764,6 @@ bool includes(Type to_find, ...);
 bool inside(int space);
 bool is_any(Node *type);
 bool is_byte_array(Node *type);
-bool is_c32(Node *type);
 bool is_dir(char *path);
 bool is_open_template(Node *type);
 bool is_operator(Token *token);
@@ -810,7 +806,6 @@ char *folder_name(char *path);
 char *format_of(Node *type);
 char *latest_remote_tag(char *url);
 char *llvm_text(void);
-char *macro_text(Node *node);
 char *newest_tag(char *dir, char *version);
 char *op_name(Type type);
 char *plain_number(char *buff, int s, int e2);
@@ -1011,8 +1006,12 @@ void assert_type(Node *value, Node *expected);
 void assert_unexpected(Token *token);
 void assert_unique(Node *node);
 void ura_assert(Node *node);
+TargetMachine create_target_machine(Target target, char *triple, CodeGenOptLevel level);
+TypeRef c_width_type(Ucg *type);
 bool replace_file(char *from, char *to);
+char *c_symbol(char *name);
 char *dirname2(char *path);
+char *find_binary(char *name);
 char *find_system_library(char *name);
 char *getcwd2(void);
 char *home2(void);
@@ -1021,6 +1020,7 @@ char *library_runtime_path(char *folder, char *program);
 char *realpath2(char *path);
 char *set_path_separator(char *path, char separator);
 char *shell_cmd(char *cmd);
+char *target_triple(void);
 char *ura_release_asset(void);
 char *ura_self_path(void);
 char **library_folders(void);
@@ -1036,6 +1036,8 @@ void kill_cmd(pid_t pid);
 void llvm_optimize(void);
 void mkdir2(char *path);
 void remove2(char *path);
+void set_c_convention(Ucg *fn);
+void set_c_widths(Ucg *fn);
 void sleep2(int seconds);
 void symlink2(char *src, char *dest);
 void ura_unlink_symlink(char *path);

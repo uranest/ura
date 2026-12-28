@@ -15,17 +15,52 @@ local function quote_all(list)
     return table.concat(out, " ")
 end
 
+local WINDOWS = package.config:sub(1, 1) == "\\"
+local EXE = WINDOWS and ".exe" or ""
+
+-- On Windows the shell commands run in the sh of Git for Windows or MSYS2.
+local shell_script
+local function shell(command)
+    if not WINDOWS then return command end
+    if not shell_script then
+        local candidates = {}
+        for folder in (os.getenv("PATH") or ""):gmatch("[^;]+") do
+            candidates[#candidates + 1] = folder .. "\\sh.exe"
+        end
+        candidates[#candidates + 1] = (os.getenv("ProgramFiles") or "C:\\Program Files") .. "\\Git\\bin\\sh.exe"
+        candidates[#candidates + 1] = "C:\\msys64\\usr\\bin\\sh.exe"
+        local sh
+        for _, path in ipairs(candidates) do
+            local file = io.open(path, "rb")
+            if file then file:close(); sh = path; break end
+        end
+        if not sh then
+            io.stderr:write("Windows needs Git for Windows or MSYS2 to run config/main.lua\n")
+            os.exit(1)
+        end
+        local temp = (os.getenv("TEMP") or "."):gsub("\\", "/")
+        shell_script = { sh = sh, path = temp .. "/ura-shell-" .. os.time() .. ".sh" }
+    end
+    local file = assert(io.open(shell_script.path, "wb"))
+    -- paths printed by pwd and mktemp must be ones Windows programs can open
+    file:write('PATH="/usr/bin:/bin:$PATH"\npwd() { command pwd -W; }\nmktemp() { cygpath -m "$(command mktemp "$@")"; }\n')
+    file:write(command .. "\n")
+    file:close()
+    return '""' .. shell_script.sh .. '" "' .. shell_script.path .. '""'
+end
+
 -- runs a shell command, returns whether it succeeded and its exit code
 local function run(command)
-    local ok, _, code = os.execute(command)
+    local ok, _, code = os.execute(shell(command))
     return ok == true, code or 1
 end
 
 -- runs a shell command, returns what it printed and its exit code
 local function capture(command)
-    local pipe = io.popen(command)
+    local pipe = io.popen(shell(command))
     local output = pipe:read("*a")
     local _, _, code = pipe:close()
+    if WINDOWS then output = output:gsub("\r\n", "\n") end
     return output, code or 1
 end
 
@@ -98,16 +133,20 @@ end
 -- paths: main.lua sits in <repo>/config, the C sources are in <repo>/src/c
 -- ---------------------------------------------------------------------------
 
-local CONFIG_DIR = trim(capture("cd " .. quote(arg[0]:match("^(.*)/[^/]*$") or ".") .. " && pwd"))
+local script = arg[0]:gsub("\\", "/")
+local CONFIG_DIR = trim(capture("cd " .. quote(script:match("^(.*)/[^/]*$") or ".") .. " && pwd"))
 local REPO = trim(capture("cd " .. quote(CONFIG_DIR) .. "/.. && pwd"))
 
 local SRC_DIR = REPO .. "/src/c"
 local BIN_DIR = REPO .. "/bin"
-local BIN = BIN_DIR .. "/ura"
-local REWRITE = BIN_DIR .. "/ura-rewrite"
+local BIN = BIN_DIR .. "/ura" .. EXE
+local REWRITE = BIN_DIR .. "/ura-rewrite" .. EXE
 local TESTS_DIR = REPO .. "/tests"
 
-local have_timeout = succeeds("command -v timeout")
+local OS = WINDOWS and "windows" or (trim((capture("uname -s"))) == "Darwin" and "macos" or "linux")
+local ARCH = trim((capture("uname -m")))
+local TIMEOUT = succeeds("command -v timeout") and "timeout" or (succeeds("command -v gtimeout") and "gtimeout")
+local have_timeout = TIMEOUT and true or false
 
 return {
     quote = quote, quote_all = quote_all, run = run, capture = capture, succeeds = succeeds,
@@ -117,5 +156,5 @@ return {
     green = green, red = red, die = die,
 
     REPO = REPO, SRC_DIR = SRC_DIR, BIN_DIR = BIN_DIR, BIN = BIN, REWRITE = REWRITE, TESTS_DIR = TESTS_DIR,
-    have_timeout = have_timeout,
+    have_timeout = have_timeout, TIMEOUT = TIMEOUT, OS = OS, ARCH = ARCH, EXE = EXE,
 }

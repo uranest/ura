@@ -480,6 +480,8 @@ char **library_folders(void) {
 
 #if WINDOWS_MACHINE
         "C:/Windows/System32",
+        "C:/Program Files/LLVM/bin",
+        "C:/Program Files/OpenSSL-Win64/bin",
         "C:/msys64/mingw64/bin",
         "C:/msys64/ucrt64/bin",
         "C:/msys64/clang64/bin",
@@ -516,6 +518,10 @@ char **library_folders(void) {
 }
 
 char *find_system_library(char *name) {
+#if WINDOWS_MACHINE
+    if (strcmp2(name, "cuda"))
+        name = "nvcuda";
+#endif
     char **folders = library_folders();
     for (int i = 0; folders[i]; i++) {
         char *path = ucg_find_lib_in(folders[i], name);
@@ -543,7 +549,44 @@ char *find_system_library(char *name) {
     char *framework = fmt("/System/Library/Frameworks/%s.framework", name);
     if (is_dir(framework))
         return framework;
+
+    //     macOS keeps its own libraries in the dyld cache
+    char *system[] = { "c", "m", "dl", "pthread", "z", "curl", "sqlite3", "iconv", "ncurses" };
+    for (size_t i = 0; i < sizeof(system) / sizeof(*system); i++) {
+        if (strcmp2(name, system[i]))
+            return fmt("-l%s", name);
+    }
 #endif
+
+    return NULL;
+}
+
+//     clang     /usr/bin/clang     C:/msys64/ucrt64/bin/clang.exe
+char *find_binary(char *name) {
+#if WINDOWS_MACHINE
+    char *extensions[] = { ".exe", ".cmd", ".bat", strchr(name, '.') ? "" : ".com" };
+#else
+    char *extensions[] = { "" };
+#endif
+
+    char *search = getenv("PATH");
+    char *folder = search ? fmt("%s", search) : "";
+
+    while (folder[0]) {
+        char *end = strchr(folder, PATH_SEPARATOR);
+        if (end)
+            *end = 0;
+
+        for (size_t i = 0; folder[0] && i < sizeof(extensions) / sizeof(*extensions); i++) {
+            char *path = fmt("%s/%s%s", folder, name, extensions[i]);
+            if (access(path, X_OK) == 0 && !is_dir(path))
+                return path;
+        }
+
+        if (end == NULL)
+            break;
+        folder = end + 1;
+    }
 
     return NULL;
 }
@@ -624,5 +667,170 @@ void llvm_optimize(void) {
 
     LLVMDisposePassManager(function_passes);
     LLVMDisposePassManager(module_passes);
+#endif
+}
+
+//     arm-linux-gnueabihf     armv7-unknown-linux-gnueabihf
+char *target_triple(void) {
+    char *host = LLVMGetDefaultTargetTriple();
+    char *triple = LLVMNormalizeTargetTriple(host);
+    LLVMDisposeMessage(host);
+
+#if defined(__arm__) && defined(__ARM_PCS_VFP)
+    //     hard-float arm needs the VFP registers of armv7
+    if (strncmp2(triple, "arm-", 4)) {
+        char *armv7 = LLVMCreateMessage(fmt("armv7%s", triple + 3));
+        LLVMDisposeMessage(triple);
+        triple = armv7;
+    }
+#endif
+
+    return triple;
+}
+
+TargetMachine create_target_machine(Target target, char *triple, CodeGenOptLevel level) {
+    char *features = "";
+
+#if defined(__riscv)
+    //     Linux riscv64 links only double-float objects
+    features = "+m,+a,+f,+d,+c";
+    LLVMMetadataRef abi = LLVMMDStringInContext2(ucg.ctx, "lp64d", 5);
+    LLVMAddModuleFlag(ucg.module, LLVMModuleFlagBehaviorError, "target-abi", 10, abi);
+#endif
+
+    return LLVMCreateTargetMachine(target, triple, "", features, level, LLVMRelocPIC, LLVMCodeModelDefault);
+}
+
+/* ============================================================ */
+/*  C ABI                                                       */
+/* ============================================================ */
+
+//     ura code writes u64 and i64, and C may want another width
+//     each signature starts with the return value, then one letter per parameter
+//     s size_t     l long     t time_t     i int     k SOCKET
+void set_c_widths(Ucg *fn) {
+    char *signatures[][2] = {
+        { "---s", " _strnicmp clGetDeviceInfo memchr memcmp memcpy memmove memset "
+            "strncasecmp strncat strncmp strncpy wcsncat wcsncmp wcsncpy " },
+        { "---ss", " bsearch " },
+        { "--l", " crypt_gensalt_rn fseek " },
+        { "--s", " _snprintf bson_new_from_json bzero realloc snprintf strndup " },
+        { "--ss", " qsort " },
+        { "-s", " malloc " },
+        { "-ss", " aligned_alloc calloc " },
+        { "-tt", " difftime " },
+        { "l", " atol clock ftell strtol strtoul " },
+        { "l--l", " SSL_ctrl " },
+        { "ll", " labs " },
+        { "s", " strcspn strlen strspn wcrtomb wcslen " },
+        { "s--s", " mbrtowc mbsrtowcs wcsrtombs " },
+        { "s-s", " strftime strnlen " },
+        { "s-ss", " fread fwrite " },
+        { "t", " mktime time " },
+#if WINDOWS_MACHINE
+        { "----s", " inet_ntop " },
+        { "---s", " _fullpath " },
+        { "--s", " CreateThread " },
+        { "-k", " bind closesocket connect getpeername getsockname getsockopt "
+            "ioctlsocket listen setsockopt shutdown " },
+        { "ik-i", " recv recvfrom send sendto " },
+        { "k", " socket " },
+        { "kk", " accept " },
+        { "s", " _spawnvp " },
+        { "s-s", " _cwait " },
+#else
+        { "----i", " inet_ntop " },
+        { "--l", " ftruncate seekdir " },
+        { "--s", " getcwd gethostname madvise mprotect msync munmap " },
+        { "--s---l", " mmap " },
+        { "-s", " pthread_detach pthread_join " },
+        { "-ss", " pthread_equal " },
+        { "l", " sysconf telldir " },
+        { "l-l", " lseek " },
+        { "s", " pthread_self " },
+        { "s--s", " read readlink recv recvfrom send sendto write " },
+#endif
+    };
+
+    char *key = fmt(" %s ", fn->name);
+    char *signature = NULL;
+    for (size_t i = 0; signature == NULL && i < sizeof(signatures) / sizeof(*signatures); i++) {
+        if (strstr(signatures[i][1], key))
+            signature = signatures[i][0];
+    }
+    if (signature == NULL)
+        return;
+
+    bool is_32_bit = sizeof(void *) == 4;
+    for (int i = 0; signature[i] && i <= fn->params_count; i++) {
+        Ucg *slot = i == 0 ? fn : fn->params[i - 1];
+        Ucg *type = i == 0 ? fn->ret : slot->data_type;
+        if (type == NULL || type->type != INT)
+            continue;
+
+        char kind = signature[i];
+        bool narrow = (kind == 's' && is_32_bit) || (kind == 'l' && sizeof(long) == 4)
+            || (kind == 't' && is_32_bit && !WINDOWS_MACHINE) || kind == 'i';
+        bool widen = kind == 'k' && !is_32_bit;
+
+        if ((narrow && type->bits == 64) || (widen && type->bits == 32))
+            slot->flags |= UCG_C_WIDTH;
+    }
+}
+
+TypeRef c_width_type(Ucg *type) {
+    int bits = type->bits > 32 ? 32 : 64;
+    return LLVMIntTypeInContext(ucg.ctx, bits);
+}
+
+//     C headers rename some symbols before linking
+char *c_symbol(char *name) {
+#if WINDOWS_MACHINE
+    char *renamed[][2] = {
+        { "time", "_time64" },
+        { "mktime", "_mktime64" },
+        { "difftime", "_difftime64" },
+        { "gmtime_s", "_gmtime64_s" },
+        { "localtime_s", "_localtime64_s" },
+        { "fdopen", "_fdopen" },
+        { "fileno", "_fileno" },
+        { "strdup", "_strdup" },
+    };
+
+    for (size_t i = 0; i < sizeof(renamed) / sizeof(*renamed); i++) {
+        if (strcmp2(name, renamed[i][0]))
+            return renamed[i][1];
+    }
+
+#elif APPLE_MACHINE && X86_MACHINE
+    char *inode64[] = { "stat", "fstat", "lstat", "opendir", "readdir" };
+
+    for (size_t i = 0; i < sizeof(inode64) / sizeof(*inode64); i++) {
+        if (strcmp2(name, inode64[i]))
+            return fmt("%s$INODE64", name);
+    }
+#endif
+
+    return name;
+}
+
+void set_c_convention(Ucg *fn) {
+    //     C callers expect small integers widened
+    for (int i = -1; !X86_MACHINE && i < fn->params_count; i++) {
+        Ucg *type = i < 0 ? fn->ret : fn->params[i]->data_type;
+        if (type == NULL || type->type != INT || type->bits >= 32)
+            continue;
+
+        char *kind = (type->flags & UCG_UINT) || type->bits == 1 ? "zeroext" : "signext";
+        unsigned id = LLVMGetEnumAttributeKindForName(kind, strlen(kind));
+        LLVMAddAttributeAtIndex(fn->elem, i + 1, LLVMCreateEnumAttribute(ucg.ctx, id, 0));
+    }
+
+#if WINDOWS_MACHINE && defined(__i386__)
+    //     Win32 calls on i686 are stdcall, the CRT ones in crt.ura are cdecl
+    char *path = fn->file ? fn->file->path : "";
+    bool is_win32 = strstr(path, "/windows/") && !ends_with(path, "crt.ura");
+    if (is_win32)
+        LLVMSetFunctionCallConv(fn->elem, LLVMX86StdcallCallConv);
 #endif
 }

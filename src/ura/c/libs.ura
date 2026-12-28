@@ -149,3 +149,31 @@ fn ucg_find_lib(name String) String:
             return path
         i += 1
     return ""
+
+fn find_binary(name String) String:
+    search char[] = cstd::getenv("PATH")
+    empty char[]
+    if ((&search) as i8[]) == ((&empty) as i8[]):
+        return ""
+    bins String
+    bins.join(search)
+    split char = ':'
+    file String = name
+    @if os("windows"):
+        split = ';'
+        file = $"{name}.exe"
+    @end
+    start i32 = 0
+    i i32 = 0
+    while i <= bins.size:
+        cut bool = i == bins.size
+        if not cut:
+            cut = bins.data[i] == split
+        if cut:
+            if i > start:
+                path String = $"{slice(bins, start, i)}/{file}"
+                if fs::isFile(path):
+                    return path
+            start = i + 1
+        i += 1
+    return ""

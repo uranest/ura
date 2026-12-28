@@ -1,6 +1,6 @@
 # Tests
 
-Still planning. No test files move until we implement.
+Implemented on 2026-12-28. The complex tests live in `programs/programs.md`.
 
 Opening `tests/` today shows 14 folders. Each topic is a folder that holds one `.md` file plus its recordings.
 
@@ -118,3 +118,16 @@ LLVM_VERSION=12 lua config/main.lua tests2
 Decision, 2026-12-28.
 
 Test Windows, macOS, `riscv64`, and the other architectures in VMs or emulators such as QEMU. The Windows compiler code has only been syntax-checked so far.
+
+The Linux architectures run locally in Docker with QEMU, one at a time and on at most 2 cores:
+
+```text
+lua config/main.lua platforms riscv64
+lua config/main.lua platforms all
+lua config/main.lua platforms s390x libs
+lua config/main.lua platforms s390x all
+```
+
+`libs` runs each library's `tests/_.ura`, and `all` runs the whole suite and `libs`.
+
+Windows and macOS still need a machine or VM.

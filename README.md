@@ -493,11 +493,11 @@ ada: 42
 use "@/core"
 
 fn main() i32:
-    @if os == "linux":
+    @if os("linux"):
         io::out("linux\n")
-    @elif os == "macos":
+    @elif os("macos"):
         io::out("macos\n")
-    @elif os == "windows":
+    @elif os("windows"):
         io::out("windows\n")
     @else:
         io::out("other\n")

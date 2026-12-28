@@ -1007,26 +1007,13 @@ fn move_inits(module &Node, init &Node):
     module.children = kept
 
 fn os_name() String:
-    @if os == "windows":
+    @if os("windows"):
         return "windows"
     @end
-    @if os == "macos":
+    @if os("macos"):
         return "macos"
     @end
     return "linux"
-
-fn macro_text(node &Node) String:
-    token &Token = node.token
-    if token.type == Type::STRING_VALUE:
-        return token.string
-    is_id bool = token.type == Type::ID
-    cond0 bool = is_id and strcmp2(token.name, "os")
-    if cond0:
-        return os_name()
-    cond1 bool = is_id and strcmp2(token.name, "arch")
-    if cond1:
-        return "x86_64"
-    return ""
 
 fn macro_cond(cond &Node) bool:
     token &Token = cond.token
@@ -1042,24 +1029,21 @@ fn macro_cond(cond &Node) bool:
         return not macro_cond(cond.left)
     if token.type == Type::INT:
         return not strcmp2(token.num, "0")
-    if token.type == Type::EQ or token.type == Type::NQ:
-        left String = macro_text(cond.left)
-        right String = macro_text(cond.right)
-        cond0 bool = left.size > 0 and right.size > 0
-        if cond0:
-            same bool = strcmp2(left, right)
-            if token.type == Type::EQ:
-                return same
-            return not same
     if token.type == Type::FN_CALL:
-        is_has bool = strcmp2(token.name, "has")
         has_name bool = cond.children.size == 1
         if has_name:
             has_name = cond.children[0].token.type == Type::STRING_VALUE
-        cond1 bool = is_has and has_name
-        if cond1:
-            return ucg_find_lib(cond.children[0].token.string).size > 0
-    return assert_error(token, "@if checks os, arch and has(\"lib\")", "use @if os == \"linux\" and has(\"SDL2\"):")
+        if has_name:
+            name String = cond.children[0].token.string
+            if strcmp2(token.name, "os"):
+                return strcmp2(name, os_name())
+            if strcmp2(token.name, "arch"):
+                return strcmp2(name, "x86_64")
+            if strcmp2(token.name, "lib"):
+                return ucg_find_lib(name).size > 0
+            if strcmp2(token.name, "bin"):
+                return find_binary(name).size > 0
+    return assert_error(token, "@if checks os(\"name\"), arch(\"name\"), lib(\"name\") and bin(\"name\")", "use @if os(\"linux\") and lib(\"SDL2\"):")
 
 fn find_tokens(kind Type, parse fn(i32)):
     i i32 = 0

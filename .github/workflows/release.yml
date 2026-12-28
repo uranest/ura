@@ -1,5 +1,5 @@
-# Build the release binary the installer downloads, and put it on the GitHub release.
-# Every push to main publishes a new Linux x86_64 binary. macOS and Windows stay off until later.
+# Build the release binaries the installer downloads, and put them on the GitHub release.
+# Every push to main publishes a binary for each OS and architecture.
 name: release
 
 on:
@@ -11,42 +11,125 @@ permissions:
   contents: write
 
 jobs:
-  linux-x86_64:
-    name: ura-linux-x86_64
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    # The published compiler is the LLVM 12 build.
-    container: ubuntu:22.04
+  linux:
+    name: ura-linux-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04, image: ubuntu:22.04, llvm: 12 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm, image: ubuntu:22.04, llvm: 12 }
+          - { arch: riscv64, runner: ubuntu-24.04, image: riscv64/ubuntu:24.04, llvm: 18 }
+          - { arch: i686, runner: ubuntu-24.04, image: i386/debian:bookworm, llvm: 14 }
+          - { arch: arm, runner: ubuntu-24.04-arm, image: arm32v7/debian:bookworm, llvm: 14 }
+          - { arch: ppc64le, runner: ubuntu-24.04, image: ppc64le/ubuntu:22.04, llvm: 12 }
+          - { arch: s390x, runner: ubuntu-24.04, image: s390x/ubuntu:22.04, llvm: 12 }
     steps:
-      - name: Install LLVM 12 and Lua
-        run: |
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            ca-certificates git clang-12 llvm-12-dev lua5.4 binutils curl
-          curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
-            -o /usr/share/keyrings/githubcli-archive-keyring.gpg
-          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
-            > /etc/apt/sources.list.d/github-cli.list
-          apt-get update
-          apt-get install -y --no-install-recommends gh
-          ln -sf /usr/bin/clang-12 /usr/local/bin/clang
-          ln -sf /usr/bin/llvm-config-12 /usr/local/bin/llvm-config
-          ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
-
       - uses: actions/checkout@v4
-
+      - uses: docker/setup-qemu-action@v3
       - name: Build
         run: |
-          export LLVM_VERSION=12
+          docker run --rm -v "$PWD:/ura" -w /ura -e LLVM_VERSION=${{ matrix.llvm }} ${{ matrix.image }} sh -ec '
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y --no-install-recommends ca-certificates clang-$LLVM_VERSION llvm-$LLVM_VERSION-dev lua5.4 binutils zlib1g-dev
+            ln -sf /usr/bin/clang-$LLVM_VERSION /usr/local/bin/clang
+            ln -sf /usr/bin/llvm-config-$LLVM_VERSION /usr/local/bin/llvm-config
+            ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
+            lua config/main.lua build
+            ./bin/ura -version
+            if ldd ./bin/ura | grep -E "libLLVM"; then
+              echo "release binary still depends on LLVM"
+              exit 1
+            fi
+            cp ./bin/ura ./ura-linux-${{ matrix.arch }}
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ura-linux-${{ matrix.arch }}
+          path: ura-linux-${{ matrix.arch }}
+
+  darwin:
+    name: ura-darwin-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: aarch64, runner: macos-latest }
+          - { arch: x86_64, runner: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          brew install llvm lua
+          export LLVM_CONFIG="$(brew --prefix llvm)/bin/llvm-config"
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
           lua config/main.lua build
           ./bin/ura -version
-          if ldd ./bin/ura | grep -E 'libLLVM'; then
+          otool -L ./bin/ura
+          if otool -L ./bin/ura | grep -E 'libLLVM|LLVM\.dylib'; then
             echo "release binary still depends on LLVM"
             exit 1
           fi
-          cp ./bin/ura ./ura-linux-x86_64
+          cp ./bin/ura ./ura-darwin-${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ura-darwin-${{ matrix.arch }}
+          path: ura-darwin-${{ matrix.arch }}
 
+  windows:
+    name: ura-windows-${{ matrix.arch }}.exe
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: msys2 {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: windows-latest, system: UCRT64, prefix: mingw-w64-ucrt-x86_64 }
+          - { arch: aarch64, runner: windows-11-arm, system: CLANGARM64, prefix: mingw-w64-clang-aarch64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.system }}
+          update: true
+          install: >-
+            ${{ matrix.prefix }}-clang
+            ${{ matrix.prefix }}-llvm
+            ${{ matrix.prefix }}-lua
+            diffutils
+      - name: Build
+        run: |
+          export LLVM_CONFIG="$(cygpath -m "$(command -v llvm-config)")"
+          lua config/main.lua build
+          ./bin/ura.exe -version
+          if ldd ./bin/ura.exe | grep -E 'libLLVM'; then
+            echo "release binary still depends on LLVM"
+            exit 1
+          fi
+          cp ./bin/ura.exe ./ura-windows-${{ matrix.arch }}.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ura-windows-${{ matrix.arch }}.exe
+          path: ura-windows-${{ matrix.arch }}.exe
+
+  publish:
+    needs: [linux, darwin, windows]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,115 +141,6 @@ jobs:
           fi
           if ! gh release view "$ver" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$ver" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --title "$ver" --notes "Linux x86_64 binary."
+              --title "$ver" --notes "Binaries for Linux, macOS, and Windows."
           fi
-          gh release upload "$ver" ./ura-linux-x86_64 --repo "$GITHUB_REPOSITORY" --clobber
-
-  darwin-aarch64:
-    name: ura-darwin-aarch64
-    if: false
-    runs-on: macos-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install LLVM and Lua
-        run: |
-          brew install llvm lua
-          echo "LLVM_CONFIG=$(brew --prefix llvm)/bin/llvm-config" >> "$GITHUB_ENV"
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
-      - name: Build
-        run: |
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          lua config/main.lua build
-          ./bin/ura -version
-          otool -L ./bin/ura
-          if otool -L ./bin/ura | grep -E 'libLLVM|LLVM\.dylib'; then
-            echo "release binary still depends on LLVM"
-            exit 1
-          fi
-          cp ./bin/ura ./ura-darwin-aarch64
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ura-darwin-aarch64
-          path: ura-darwin-aarch64
-
-  darwin-x86_64:
-    name: ura-darwin-x86_64
-    if: false
-    runs-on: macos-15-intel
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install LLVM and Lua
-        run: |
-          brew install llvm lua
-          echo "LLVM_CONFIG=$(brew --prefix llvm)/bin/llvm-config" >> "$GITHUB_ENV"
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
-      - name: Build
-        run: |
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          lua config/main.lua build
-          ./bin/ura -version
-          otool -L ./bin/ura
-          if otool -L ./bin/ura | grep -E 'libLLVM|LLVM\.dylib'; then
-            echo "release binary still depends on LLVM"
-            exit 1
-          fi
-          cp ./bin/ura ./ura-darwin-x86_64
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ura-darwin-x86_64
-          path: ura-darwin-x86_64
-
-  windows-x86_64:
-    name: ura-windows-x86_64.exe
-    if: false
-    runs-on: windows-latest
-    timeout-minutes: 50
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install LLVM and Lua
-        shell: bash
-        run: |
-          choco install llvm -y --no-progress
-          LLVM_ROOT="/c/Program Files/LLVM"
-          echo "LLVM_CONFIG=$LLVM_ROOT/bin/llvm-config.exe" >> "$GITHUB_ENV"
-          echo "$LLVM_ROOT/bin" >> "$GITHUB_PATH"
-      - name: Build
-        shell: bash
-        run: |
-          export PATH="/c/Program Files/LLVM/bin:$PATH"
-          curl -fsSL -o lua.tgz https://www.lua.org/ftp/lua-5.4.7.tar.gz
-          tar -xzf lua.tgz
-          clang -O2 -std=gnu99 -I lua-5.4.7/src -o lua.exe \
-            lua-5.4.7/src/lapi.c lua-5.4.7/src/lauxlib.c lua-5.4.7/src/lbaselib.c \
-            lua-5.4.7/src/lcode.c lua-5.4.7/src/lcorolib.c lua-5.4.7/src/lctype.c \
-            lua-5.4.7/src/ldblib.c lua-5.4.7/src/ldebug.c lua-5.4.7/src/ldo.c \
-            lua-5.4.7/src/ldump.c lua-5.4.7/src/lfunc.c lua-5.4.7/src/lgc.c \
-            lua-5.4.7/src/linit.c lua-5.4.7/src/liolib.c lua-5.4.7/src/llex.c \
-            lua-5.4.7/src/lmathlib.c lua-5.4.7/src/lmem.c lua-5.4.7/src/loadlib.c \
-            lua-5.4.7/src/lobject.c lua-5.4.7/src/lopcodes.c lua-5.4.7/src/loslib.c \
-            lua-5.4.7/src/lparser.c lua-5.4.7/src/lstate.c lua-5.4.7/src/lstring.c \
-            lua-5.4.7/src/lstrlib.c lua-5.4.7/src/ltable.c lua-5.4.7/src/ltablib.c \
-            lua-5.4.7/src/ltm.c lua-5.4.7/src/lundump.c lua-5.4.7/src/lutf8lib.c \
-            lua-5.4.7/src/lvm.c lua-5.4.7/src/lzio.c lua-5.4.7/src/lua.c
-          export PATH="$PWD:$PATH"
-          lua -v
-          command -v clang
-          "$LLVM_CONFIG" --version
-          lua config/main.lua build
-          bin=./bin/ura.exe
-          if [ ! -f "$bin" ]; then bin=./bin/ura; fi
-          "$bin" -version
-          if dumpbin //DEPENDENTS "$bin" | grep -E 'LLVM|clang'; then
-            echo "release binary still depends on LLVM"
-            exit 1
-          fi
-          cp "$bin" ./ura-windows-x86_64.exe
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ura-windows-x86_64.exe
-          path: ura-windows-x86_64.exe
+          gh release upload "$ver" assets/* --repo "$GITHUB_REPOSITORY" --clobber

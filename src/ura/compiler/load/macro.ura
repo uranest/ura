@@ -1,43 +1,31 @@
-fn macroText(got Maybe<&Node>) String:
-    at &Node = match got:
-               case none():     return ""
-               case some(item): item
-    kind Type = self.kindOf(at)
-    if kind == Type::STRING_VALUE:
-        return at.token.string
-    if kind != Type::ID:
-        return at.token.name
-    name String = at.token.name
-    if name == "os":
-        @if os == "linux":
-            return "linux"
-        @elif os == "macos":
-            return "macos"
-        @elif os == "windows":
-            return "windows"
-        @else:
-            return "unknown"
-        @end
-    if name == "arch":
-        return "x86_64"
-    return ""
-
-fn macroKnown(got Maybe<&Node>) bool:
-    at &Node = match got:
-               case none():     return False
-               case some(item): item
-    kind Type = self.kindOf(at)
-    if kind == Type::STRING_VALUE:
-        return True
-    if kind != Type::ID:
-        return False
-    return at.token.name == "os" or at.token.name == "arch"
-
-fn macroText(at &Node) String:
-    return self.macroText(Maybe<&Node>::some(at))
-
 fn hasLib(name String, file String) bool:
     return self.findLib(name, file).size > 0
+
+fn hasBin(name String) bool:
+    split char = ':'
+    extensions Array<String> = [""]
+    @if os("windows"):
+        split = ';'
+        extensions = [".exe", ".cmd", ".bat"]
+        if name.find(".") >= 0:
+            extensions.push("")
+    @end
+    envPath Maybe<String> = env::get("PATH")
+    bins String = envPath ? ""
+    start i32 = 0
+    for i in Range::new(0, bins.size + 1):
+        cut bool = i == bins.size
+        if not cut:
+            cut = bins.data[i] == split
+        if cut:
+            if i > start:
+                dir String = bins.substr(start, i - start)
+                for k in Range::new(0, extensions.size):
+                    path String = fs::join(dir, $"{name}{extensions[k]}")
+                    if fs::isFile(path):
+                        return True
+            start = i + 1
+    return False
 
 fn macroCond(got Maybe<&Node>) bool:
     at &Node = match got:
@@ -62,26 +50,28 @@ fn macroCond(got Maybe<&Node>) bool:
     if kind == Type::INT:
         return at.token.num != "0"
 
-    if kind == Type::EQ:
-        if not self.macroKnown(at.left()) or not self.macroKnown(at.right()):
-            self.fail(self.tokenOf(at), "@if checks os, arch and has(\"lib\")", "use @if os == \"linux\" and has(\"SDL2\"):")
-            return False
-        return self.macroText(at.left()) == self.macroText(at.right())
-
-    if kind == Type::NQ:
-        if not self.macroKnown(at.left()) or not self.macroKnown(at.right()):
-            self.fail(self.tokenOf(at), "@if checks os, arch and has(\"lib\")", "use @if os == \"linux\" and has(\"SDL2\"):")
-            return False
-        return self.macroText(at.left()) != self.macroText(at.right())
-
     if kind == Type::FN_CALL:
-        isHas bool = at.token.name == "has"
-        if isHas:
-            if at.children.size == 1:
-                arg &Node = at.children[0]
-                if self.kindOf(arg) == Type::STRING_VALUE:
-                    return self.hasLib(arg.token.string, at.token.filePath())
-    self.fail(self.tokenOf(at), "@if checks os, arch and has(\"lib\")", "use @if os == \"linux\" and has(\"SDL2\"):")
+        if at.children.size == 1:
+            arg &Node = at.children[0]
+            if self.kindOf(arg) == Type::STRING_VALUE:
+                name String = arg.token.string
+                if at.token.name == "os":
+                    @if os("linux"):
+                        return name == "linux"
+                    @elif os("macos"):
+                        return name == "macos"
+                    @elif os("windows"):
+                        return name == "windows"
+                    @else:
+                        return name == "unknown"
+                    @end
+                if at.token.name == "arch":
+                    return name == "x86_64"
+                if at.token.name == "lib":
+                    return self.hasLib(name, at.token.filePath())
+                if at.token.name == "bin":
+                    return self.hasBin(name)
+    self.fail(self.tokenOf(at), "@if checks os(\"name\"), arch(\"name\"), lib(\"name\") and bin(\"name\")", "use @if os(\"linux\") and lib(\"SDL2\"):")
     return False
 
 fn macroCond(at &Node) bool:
