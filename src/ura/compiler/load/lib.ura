@@ -53,6 +53,9 @@ fn llvmNameOk(name String) bool:
     return self.llvmMajor(name, 5) == self.llvmMajor(want, 0)
 
 fn quotePath(path String) String:
+    @if os == "windows":
+        return $"\"{path}\""
+    @end
     out String = "'"
     for i in Range::new(0, path.size):
         if path.data[i] == '\'':
@@ -72,62 +75,224 @@ fn findLibIn(dir String, name String) String:
             return fs::join(dir, names[i])
     return ""
 
-fn findLibPath(paths String, name String) String:
-    if paths.size == 0:
-        return ""
-    start i32 = 0
-    for i in Range::new(0, paths.size + 1):
-        split bool = i == paths.size
-        if not split:
-            split = paths.data[i] == ':' or paths.data[i] == ';'
-        if split:
-            if i > start:
-                found String = self.findLibIn(paths.substr(start, i - start), name)
-                if found.size > 0:
-                    return found
-            start = i + 1
-    return ""
+fn shellLine(cmd String) String:
+    tmp String = $"/tmp/ura-shell-{id()}.txt"
+    line String = $"{cmd} > {tmp} 2>/dev/null"
+    @if os == "windows":
+        tmp = $"ura-shell-{id()}.txt"
+        line = $"{cmd} > {tmp} 2>NUL"
+    @end
+    code i32 = match run(line):
+               case ok(got):   got
+               case fail(_):   1
+               case pending(): 1
+    text String = ""
+    if code == 0:
+        got Maybe<String> = self.slurpFile(tmp)
+        raw String = got ? ""
+        text = raw.trim()
+    fs::remove(tmp)
+    return text
 
-fn findLib(name String) String:
+fn scanLlvm(dir String):
+    if not fs::isDir(dir):
+        return
+    names Array<String> = self.listDir(dir)
+    for i in Range::new(0, names.size):
+        file String = names[i]
+        config String = fs::join(dir, file)
+        path String = ""
+        major i32 = 0
+        if file.startsWith("libLLVM") and self.libFileOk(file, "LLVM"):
+            major = self.llvmMajor(file, 7)
+            path = config
+        else:
+            if not file.startsWith("llvm-config"):
+                home bool = file.startsWith("llvm-") or file.startsWith("llvm@") or file == "llvm" or file == "LLVM"
+                if not home:
+                    continue
+                config = fs::join(config, "bin/llvm-config")
+                @if os == "windows":
+                    config = $"{config}.exe"
+                @end
+            if not fs::exists(config):
+                continue
+            major = self.llvmMajor(self.shellLine($"{self.quotePath(config)} --version"), 0)
+        known bool = major <= 0
+        for k in Range::new(0, self.llvmMajors.size):
+            if self.llvmMajors[k] == major:
+                known = True
+        if known:
+            continue
+        if path.size == 0:
+            lib String = self.shellLine($"{self.quotePath(config)} --libdir")
+            path = self.findLibIn(lib, $"LLVM-{major}")
+            core String = fs::join(lib, "libLLVMCore.a")
+            @if os == "windows":
+                core = fs::join(lib, "LLVMCore.lib")
+                path = self.findLibIn(fs::dirName(config), "LLVM")
+            @else:
+                if path.size == 0:
+                    path = self.findLibIn(lib, "LLVM")
+            @end
+            got i32 = self.llvmMajor(fs::baseName(path), 0)
+            if got > 0 and got != major:
+                path = ""
+            if path.size == 0 and fs::exists(core):
+                path = config
+        if path.size == 0:
+            continue
+        self.llvms.push(path)
+        self.llvmMajors.push(major)
+
+fn findLib(asked String, file String) String:
+    name String = asked
     if not self.llvmNameOk(name):
         return ""
-    libcText char[] = cstd::getenv("URA_LIBC")
-    if libcText != []:
-        found String = self.findLibPath(String::new(libcText), name)
-        if found.size > 0:
-            return found
-    dirs Array<String> = [
-        "native",
-        "./native",
-        "/usr/local/lib",
-        "/opt/homebrew/lib",
-        "/usr/local/opt/llvm/lib",
-        "/opt/homebrew/opt/llvm/lib",
-        "/usr/lib/x86_64-linux-gnu",
-        "/usr/lib/aarch64-linux-gnu",
-        "/usr/lib/arm-linux-gnueabihf",
-        "/usr/lib/i386-linux-gnu",
-        "/usr/lib/riscv64-linux-gnu",
-        "/usr/lib/ppc64le-linux-gnu",
-        "/usr/lib/s390x-linux-gnu",
-        "/usr/lib64",
-        "/usr/lib",
-        "/usr/lib/llvm-18/lib",
-        "/usr/lib/llvm-17/lib",
-        "/usr/lib/llvm-16/lib",
-        "/usr/lib/llvm-15/lib",
-        "/usr/lib/llvm-14/lib",
-        "/usr/lib/llvm-12/lib",
-        "/usr/local/cuda/lib64",
-        "/usr/local/cuda/lib",
-        "/opt/cuda/lib64",
-        "/Library/Frameworks",
-        "C:/Windows/System32",
-        "/mingw64/bin",
-        "/mingw64/lib"
-    ]
+    home String = env::home()
+    dirs Array<String> = [$"{home}/.local/lib"]
+    split char = ':'
+    @if os == "windows":
+        split = ';'
+        more Array<String> = ["C:/Windows/System32", "C:/msys64/mingw64/bin", "C:/msys64/ucrt64/bin", "C:/msys64/clang64/bin", "/mingw64/bin", "/mingw64/lib"]
+    @elif os == "macos":
+        more Array<String> = ["/opt/homebrew/lib", "/usr/local/lib", "/opt/local/lib", "/usr/lib"]
+    @else:
+        more Array<String> = [
+            "/usr/local/lib",
+            "/usr/lib/x86_64-linux-gnu",
+            "/usr/lib/aarch64-linux-gnu",
+            "/usr/lib/arm-linux-gnueabihf",
+            "/usr/lib/i386-linux-gnu",
+            "/usr/lib/riscv64-linux-gnu",
+            "/usr/lib/powerpc64le-linux-gnu",
+            "/usr/lib/s390x-linux-gnu",
+            "/usr/lib64",
+            "/usr/lib",
+            "/usr/local/cuda/lib64",
+            "/usr/local/cuda/lib",
+            "/opt/cuda/lib64"
+        ]
+    @end
+    for i in Range::new(0, more.size):
+        dirs.push(more[i])
+    isLlvm bool = name == "LLVM" or name.startsWith("LLVM-")
+    pinned Maybe<String> = env::get("LLVM_VERSION")
+    want String = pinned ? ""
+    if name == "LLVM" and want.size > 0:
+        name = $"LLVM-{self.llvmMajor(want, 0)}"
+    owners Array<String> = [file, self.path]
+    for i in Range::new(0, owners.size):
+        if owners[i].size == 0 or owners[i].startsWith("<"):
+            continue
+        dir String = fs::dirName(fs::real(owners[i]))
+        while dir != home and dir != fs::dirName(dir):
+            found String = self.findLibIn(fs::join(dir, "native"), name)
+            if found.size > 0:
+                return found
+            root bool = fs::exists(fs::join(dir, "ura.lock")) or fs::exists(fs::join(dir, "native.sh"))
+            if root or fs::exists(fs::join(dir, ".git")):
+                break
+            dir = fs::dirName(dir)
+    envPath Maybe<String> = env::get("PATH")
+    bins String = envPath ? ""
+    scan bool = isLlvm and not self.llvmsRead
+    @if os == "windows":
+        scan = scan or not isLlvm
+    @end
+    if scan:
+        start i32 = 0
+        for i in Range::new(0, bins.size + 1):
+            cut bool = i == bins.size
+            if not cut:
+                cut = bins.data[i] == split
+            if cut:
+                if i > start:
+                    dir String = bins.substr(start, i - start)
+                    if isLlvm:
+                        self.scanLlvm(dir)
+                    else:
+                        dirs.push(dir)
+                start = i + 1
+    if isLlvm:
+        if not self.llvmsRead:
+            self.llvmsRead = True
+            homes Array<String> = [$"{home}/.local/opt", $"{home}/.local/bin", "/usr/local", "/usr/local/opt", "/opt/homebrew/opt", "/opt/local/libexec", "/opt", "C:/Program Files"]
+            for i in Range::new(0, homes.size):
+                self.scanLlvm(homes[i])
+            for i in Range::new(0, dirs.size):
+                self.scanLlvm(dirs[i])
+        major i32 = self.llvmMajor(name, 4)
+        pick i32 = -1
+        for i in Range::new(0, self.llvms.size):
+            if major > 0 and self.llvmMajors[i] != major:
+                continue
+            if pick < 0:
+                pick = i
+            elif self.llvmMajors[i] > self.llvmMajors[pick]:
+                pick = i
+        if pick < 0:
+            return ""
+        return self.llvms[pick]
     for i in Range::new(0, dirs.size):
         found String = self.findLibIn(dirs[i], name)
         if found.size > 0:
             return found
+    @if os == "macos":
+        frame String = $"/System/Library/Frameworks/{name}.framework"
+        if fs::isDir(frame):
+            return frame
+    @end
     return ""
+
+fn linkArgs(exe String) String:
+    out String = ""
+    for i in Range::new(0, self.libs.size):
+        lib String = self.libs[i]
+        dir String = fs::real(fs::dirName(lib))
+        if fs::baseName(lib).startsWith("llvm-config"):
+            config String = self.quotePath(lib)
+            cxx String = "-lstdc++"
+            @if os == "macos":
+                cxx = "-lc++"
+            @elif os == "windows":
+                cxx = ""
+            @end
+            files String = self.shellLine($"{config} --link-static --libfiles core native bitwriter passes ipo")
+            system String = self.shellLine($"{config} --link-static --system-libs")
+            text String = $"{files} {cxx} {system}"
+            start i32 = 0
+            for k in Range::new(0, text.size + 1):
+                cut bool = k == text.size
+                if not cut:
+                    cut = text.data[k] == ' '
+                if cut:
+                    if k > start:
+                        word String = text.substr(start, k - start)
+                        @if os == "linux":
+                            if word.startsWith("-l"):
+                                found String = self.findLib(word.substr(2, word.size - 2), "")
+                                if found.size > 0:
+                                    word = found
+                        @end
+                        out = $"{out} {self.quotePath(word)}"
+                    start = k + 1
+            continue
+        if lib.endsWith(".framework"):
+            base String = fs::baseName(lib)
+            out = $"{out} -framework {base.substr(0, base.size - 10)}"
+            continue
+        out = $"{out} {self.quotePath(lib)}"
+        @if os == "windows":
+            if fs::baseName(dir) == "native":
+                run($"copy /Y \"{dir}\\*.dll\" \"{fs::dirName(exe)}\" > NUL")
+        @else:
+            system bool = dir == "/usr/lib" or dir == "/usr/lib64" or dir.contains("-linux-gnu")
+            if not system:
+                rpath String = self.quotePath($"-Wl,-rpath,{dir}")
+                out = $"{out} {rpath}"
+                @if os == "linux":
+                    out = $"{out} -Wl,--disable-new-dtags"
+                @end
+        @end
+    return out

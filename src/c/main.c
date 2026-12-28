@@ -920,14 +920,14 @@ void write_lock(char *name, char *line) {
 //     shell_line("git rev-parse --short HEAD")   ->   "fe64c1d"
 //     stderr / empty                             ->   ""
 char *shell_line(char *cmd) {
-    ioFile fp = popen(fmt("%s 2>/dev/null", cmd), "r");
+    ioFile fp = popen(shell_cmd(fmt("%s 2>/dev/null", cmd)), "r");
     char *read = NULL;
     size_t size = 0;
     bool ok = getline(&read, &size, fp) > 0;
     pclose(fp);
     char *line = "";
     if (ok)
-        line = fmt("%.*s", (int)strcspn(read, "\n"), read);
+        line = fmt("%.*s", (int)strcspn(read, "\r\n"), read);
     free(read);
     return line;
 }
@@ -987,7 +987,7 @@ char *latest_remote_tag(char *url) {
     char *best = "";
     if (!plain_git_url(url))
         return best;
-    ioFile fp = popen(fmt("git ls-remote --tags --refs '%s' 2>/dev/null", url), "r");
+    ioFile fp = popen(shell_cmd(fmt("git ls-remote --tags --refs '%s' 2>/dev/null", url)), "r");
     if (fp == NULL)
         return best;
     char *read = NULL;
@@ -1055,7 +1055,7 @@ void ura_install_ex(char *name, char *url, char *version, bool pin) {
     bool ok = !cloned;
     //     git clone -q 'url' 'dir'     ' in the url breaks this
     if (cloned)
-        ok = system(fmt("git clone -q '%s' '%s'", url, dir)) == 0;
+        ok = system(shell_cmd(fmt("git clone -q '%s' '%s'", url, dir))) == 0;
     if (!ok) {
         char *fix = fmt("check the url: ura install %s <url> [version]", name);
         assert_error_at(NULL, 0, 0, fmt("can't get '%s' from %s", name, url), fix);
@@ -1064,9 +1064,9 @@ void ura_install_ex(char *name, char *url, char *version, bool pin) {
 
     if (cloned) {
         char *tag = fmt("git -C '%s' rev-parse -q --verify 'refs/tags/%s'", dir, version);
-        bool has_tag = system(fmt("%s >/dev/null", tag)) == 0;
+        bool has_tag = system(shell_cmd(fmt("%s >/dev/null", tag))) == 0;
         if (has_tag)
-            system(fmt("git -C '%s' checkout -q '%s'", dir, version));
+            system(shell_cmd(fmt("git -C '%s' checkout -q '%s'", dir, version)));
     }
 
     char *commit = shell_line(fmt("git -C '%s' rev-parse --short HEAD", dir));
@@ -1144,17 +1144,6 @@ char *ura_dep_version(char *pkg_dir, char *dep) {
     return ura_cache_dep_version(dep);
 }
 
-void ura_unlink_symlink(char *path) {
-    struct stat st;
-    if (lstat(path, &st) != 0 || !S_ISLNK(st.st_mode))
-        return;
-#if WINDOWS_MACHINE
-    DeleteFileA(path);
-#else
-    unlink(path);
-#endif
-}
-
 //     ~/.ura/deps/core@0.0.1/@/cstd -> ../../cstd@0.0.1
 //     real folder stays     leftover core/cstd link dropped
 void ura_link_one_dep(char *pkg_dir, char *dep) {
@@ -1205,20 +1194,6 @@ void ura_link_uses_in(char *pkg_dir, char *text) {
         }
         at = end + 1;
     }
-}
-
-//     @/core  ->  ~/.ura/deps/core@0.0.1     unlink
-//     @/core/   real folder                  leave it
-void ura_unlink_project_dep(char *name) {
-    char *path = fmt("@/%s", name);
-    struct stat st;
-    if (lstat(path, &st) != 0 || !S_ISLNK(st.st_mode))
-        return;
-#if WINDOWS_MACHINE
-    DeleteFileA(path);
-#else
-    unlink(path);
-#endif
 }
 
 void ura_link_pkg_scan(char *pkg_root, char *dir) {
@@ -1459,7 +1434,7 @@ void prepare_agent(char *root) {
 void mkdir_tree(char *path) {
     char *copy = fmt("%s", path);
     for (int i = 1; copy[i]; i++) {
-        if (copy[i] != '/')
+        if (copy[i] != '/' || copy[i - 1] == ':')
             continue;
         copy[i] = 0;
         mkdir2(copy);
@@ -1959,7 +1934,9 @@ void ura_deps(char *cmd, char **args, int count) {
     }
     if (flags & DEP_REMOVE) {
         write_lock(name, NULL);
-        ura_unlink_project_dep(name);
+        //     @/core  ->  ~/.ura/deps/core@0.0.1     unlink
+        //     @/core/   real folder                  leave it
+        ura_unlink_symlink(fmt("@/%s", name));
         fprint(stdout, "removed %s\n", name);
         return;
     }
@@ -1977,7 +1954,7 @@ void ura_deps(char *cmd, char **args, int count) {
         if (is_other)
             continue;
         char *dir = fmt("%s/.ura/deps/%s@%s", home2(), words[0], words[1]);
-        system(fmt("git -C '%s' fetch -q --tags 2>/dev/null", dir));
+        system(shell_cmd(fmt("git -C '%s' fetch -q --tags 2>/dev/null", dir)));
         char *tag = newest_tag(dir, words[1]);
         bool is_newer = tag[0] && !strcmp2(tag, words[1]);
         if (!is_newer) {
@@ -1992,50 +1969,6 @@ void ura_deps(char *cmd, char **args, int count) {
     }
 }
 
-//     /proc/self/exe     Linux
-//     _NSGetExecutablePath     macOS
-//     GetModuleFileNameA     Windows
-char *ura_self_path(void) {
-    char buf[PATH_MAX];
-#if WINDOWS_MACHINE
-    DWORD n = GetModuleFileNameA(NULL, buf, PATH_MAX);
-    if (n == 0 || n >= PATH_MAX)
-        return NULL;
-    return fmt("%s", buf);
-#elif APPLE_MACHINE
-    uint32_t size = PATH_MAX;
-    if (_NSGetExecutablePath(buf, &size) != 0)
-        return NULL;
-    char *real = realpath(buf, NULL);
-    if (real == NULL)
-        return fmt("%s", buf);
-    char *path = fmt("%s", real);
-    free(real);
-    return path;
-#else
-    ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
-    if (n < 0)
-        return NULL;
-    buf[n] = 0;
-    return fmt("%s", buf);
-#endif
-}
-
-char *ura_release_asset(void) {
-    char *os = "linux";
-    char *arch = "x86_64";
-    char *ext = "";
-    if (WINDOWS_MACHINE) {
-        os = "windows";
-        ext = ".exe";
-    } else if (APPLE_MACHINE)
-        os = "darwin";
-#if defined(__aarch64__) || defined(_M_ARM64)
-    arch = "aarch64";
-#endif
-    return fmt("ura-%s-%s%s", os, arch, ext);
-}
-
 //     ura upgrade     latest GitHub release replaces this binary
 void ura_upgrade(void) {
     char *self = ura_self_path();
@@ -2048,55 +1981,32 @@ void ura_upgrade(void) {
     if (url == NULL || url[0] == 0)
         url = fmt("https://github.com/uranest/ura/releases/latest/download/%s", ura_release_asset());
 
-    char *tmp = fmt("%s.upgrade", self);
+    char *tmp = fmt("%s.upgrade%s", self, EXE_EXTENSION);
     fprint(stdout, "downloading %s\n", url);
-    if (system(fmt("curl -fsSL -o '%s' '%s'", tmp, url)) != 0) {
+    if (system(shell_cmd(fmt("curl -fsSL -o '%s' '%s'", tmp, url))) != 0) {
         remove(tmp);
         assert_error_at(NULL, 0, 0, "can't download the latest ura", "curl -fsSL https://uranest.github.io/website/install.sh | sh");
         return;
     }
-#if !WINDOWS_MACHINE
     chmod(tmp, 0755);
-#endif
-    if (system(fmt("'%s' -version", tmp)) != 0) {
+    if (system(shell_cmd(fmt("'%s' -version", tmp))) != 0) {
         char *prefix = dirname2(dirname2(self));
         remove(tmp);
         fprint(stdout, "release binary did not run, falling back to the website installer\n");
-#if WINDOWS_MACHINE
-        char *inst = fmt(
-            "powershell -NoProfile -Command \"$env:URA_PREFIX='%s'; irm https://uranest.github.io/website/install.ps1 | iex\"",
-            prefix
-        );
-#else
-        char *inst = fmt("URA_PREFIX='%s' sh -c \"curl -fsSL https://uranest.github.io/website/install.sh | sh\"", prefix);
-#endif
-        if (system(inst) != 0) {
+        if (system(installer_command(prefix)) != 0) {
             assert_error_at(NULL, 0, 0, "can't upgrade ura", "curl -fsSL https://uranest.github.io/website/install.sh | sh");
             return;
         }
         return;
     }
 
-#if WINDOWS_MACHINE
-    char *old = fmt("%s.old", self);
-    remove(old);
-    if (rename(self, old) != 0 || rename(tmp, self) != 0) {
-        rename(old, self);
-        remove(tmp);
-        assert_error_at(NULL, 0, 0, fmt("can't replace %s", self), "close other ura processes and retry");
-        return;
-    }
-    remove(old);
-#else
-    if (rename(tmp, self) != 0) {
-        remove(tmp);
+    if (!replace_file(tmp, self)) {
         assert_error_at(NULL, 0, 0, fmt("can't replace %s", self), "check write permission on that path");
         return;
     }
-#endif
 
     fprint(stdout, "upgraded %s\n", self);
-    system(fmt("'%s' -version", self));
+    system(shell_cmd(fmt("'%s' -version", self)));
 }
 
 //     hello/src/main.ura     use "@/core"
@@ -3340,31 +3250,11 @@ char *macro_text(Node *node) {
     bool is_id = token->type == ID;
     bool cond0 = is_id && strcmp2(token->name, "os");
     if (cond0) {
-#if defined(_WIN32)
-        return "windows";
-#elif defined(__APPLE__)
-        return "macos";
-#else
-        return "linux";
-#endif
+        return OS_NAME;
     }
     bool cond1 = is_id && strcmp2(token->name, "arch");
     if (cond1) {
-#if defined(__aarch64__) || defined(__arm64__)
-        return "arm64";
-#elif defined(__riscv) && defined(__riscv_xlen) && __riscv_xlen == 64
-        return "riscv64";
-#elif defined(__i386__)
-        return "i686";
-#elif defined(__arm__)
-        return "arm";
-#elif defined(__ppc64__)
-        return "ppc64le";
-#elif defined(__s390x__)
-        return "s390x";
-#else
-        return "x86_64";
-#endif
+        return ARCH_NAME;
     }
     return NULL;
 }
@@ -3397,7 +3287,7 @@ bool macro_cond(Node *cond) {
             has_name = cond->children[0]->token->type == STRING_VALUE;
         bool cond1 = is_has && has_name;
         if (cond1)
-            return ucg_find_lib(cond->children[0]->token->string) != NULL;
+            return ucg_find_lib(cond->children[0]->token->string, token->file) != NULL;
         break;
     }
     default: break;
@@ -4795,9 +4685,29 @@ void analyze_type(Node *type) {
     assert_found(token, type->declared, "unknown type", fix);
 }
 
+//     proto malloc(size size_t)     u64 in ura, 32 bits in C on i686
+//     long                          32 bits in C on Windows and 32-bit targets
+bool is_c32(Node *type) {
+    char *name = type && type->token->type == STRUCT ? type->token->name : NULL;
+    if (name == NULL)
+        return false;
+    if (strcmp2(name, "size_t") || strcmp2(name, "ssize_t"))
+        return sizeof(size_t) == 4;
+    if (strcmp2(name, "long") || strcmp2(name, "ulong"))
+        return sizeof(long) == 4;
+    return false;
+}
+
 void analyze_fn(Node *fn) {
-    for (int i = 0; i < fn->params_count; i++)
-        analyze_type(fn->params[i]->data_type);
+    bool is_proto = fn->token->type == PROTO;
+    for (int i = 0; i < fn->params_count; i++) {
+        Node *param = fn->params[i];
+        if (is_proto && is_c32(param->data_type))
+            param->token->flags |= TOKEN_C32;
+        analyze_type(param->data_type);
+    }
+    if (is_proto && is_c32(fn->ret_type))
+        fn->token->flags |= TOKEN_C32;
     analyze_type(fn->ret_type);
 }
 
@@ -5153,6 +5063,11 @@ Node *cast_vararg(Node *value) {
     bool is_small_float = type->token->type == FLOAT && type->token->bits < 64;
     if (is_small_int)
         return new_cast(value, new_type(INT, 32, false));
+    if (type->token->type == INT && type->token->bits > 32 && type->token->bits < 64)
+        return new_cast(value, new_type(INT, 64, (type->token->flags & TOKEN_UINT) != 0));
+    bool lacks_f80 = !X86_MACHINE || WINDOWS_MACHINE;
+    if (lacks_f80 && type->token->type == FLOAT && type->token->bits > 64)
+        return new_cast(value, new_type(FLOAT, 64, false));
     if (is_small_float)
         return new_cast(value, new_type(FLOAT, 64, false));
     return value;
@@ -5372,7 +5287,7 @@ char *format_of(Node *type) {
     if (token->type == FLOAT) {
         if (token->bits <= 64)
             return "%f";
-        if (token->bits == 80)
+        if (X86_MACHINE && !WINDOWS_MACHINE && token->bits == 80)
             return "%Lf";
         return NULL;
     }
@@ -6107,10 +6022,10 @@ void ura_analyze(Node *node) {
         Token *token = node->token;
         if (token->name == NULL)
             break;
-        token->string = ucg_find_lib(token->name);
+        token->string = ucg_find_lib(token->name, token->file);
         if (token->string == NULL) {
             char *msg = fmt("library '%s' not found", token->name);
-            char *fix = "install it, or set URA_LIBC to the folder that holds it";
+            char *fix = "install it, or put it in the package's native/ folder";
             assert_error(token, msg, fix);
         }
         break;
@@ -7314,8 +7229,10 @@ Ucg *codegen_decl(Node *node) {
         Node *param = node->params[i];
         Ucg *type = codegen_type_of(param->data_type);
         param->token->ucg = ucg_param(fn, param->token->name, type);
+        FLAG_PUT(param->token->ucg->flags, UCG_C32, (param->token->flags & TOKEN_C32));
     }
     fn->type = node->token->type;
+    FLAG_PUT(fn->flags, UCG_C32, (node->token->flags & TOKEN_C32));
     FLAG_PUT(fn->flags, UCG_VARG, (node->token->flags & TOKEN_VARG));
     return fn;
 }
@@ -8579,7 +8496,7 @@ TypeRef llvm_type(Ucg *type) {
         if (type->bits == 16) return LLVMHalfTypeInContext(ctx);
         if (type->bits == 32) return LLVMFloatTypeInContext(ctx);
         if (type->bits == 64) return LLVMDoubleTypeInContext(ctx);
-        if (type->bits == 80) return LLVMX86FP80TypeInContext(ctx);
+        if (X86_MACHINE && type->bits == 80) return LLVMX86FP80TypeInContext(ctx);
         return LLVMFP128TypeInContext(ctx);
     }
     default: return LLVMIntTypeInContext(ctx, type->bits);
@@ -8825,16 +8742,27 @@ Value llvm_slot_at(Ucg *at) {
     return llvm_slot(value);
 }
 
+//     2     Windows needs the FILE * of stderr
+Value llvm_stderr(void) {
+    TypeRef i32 = LLVMInt32TypeInContext(ucg.ctx);
+    Value two = LLVMConstInt(i32, 2, false);
+    if (!WINDOWS_MACHINE)
+        return two;
+    TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
+    TypeRef type = LLVMFunctionType(text, &i32, 1, false);
+    return LLVMBuildCall2(ucg.builder, type, llvm_extern("__acrt_iob_func", type), &two, 1, "");
+}
+
 void llvm_fail(char *form, Value a, Value b) {
     Builder lmb = ucg.builder;
     Context ctx = ucg.ctx;
     TypeRef i32 = LLVMInt32TypeInContext(ctx);
     TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
-    TypeRef print_params[] = { i32, text };
+    TypeRef print_params[] = { WINDOWS_MACHINE ? text : i32, text };
     TypeRef print_type = LLVMFunctionType(i32, print_params, 2, true);
-    Value print_fn = llvm_extern("dprintf", print_type);
+    Value print_fn = llvm_extern(WINDOWS_MACHINE ? "fprintf" : "dprintf", print_type);
     Value fmt_val = LLVMBuildGlobalStringPtr(lmb, form, "");
-    Value args[] = { LLVMConstInt(i32, 2, false), fmt_val, a, b };
+    Value args[] = { llvm_stderr(), fmt_val, a, b };
     LLVMBuildCall2(lmb, print_type, print_fn, args, 4, "");
     TypeRef abort_type = LLVMFunctionType(LLVMVoidTypeInContext(ctx), NULL, 0, false);
     Value abort_fn = llvm_extern("abort", abort_type);
@@ -8842,16 +8770,24 @@ void llvm_fail(char *form, Value a, Value b) {
     LLVMBuildUnreachable(lmb);
 }
 
+//     size_t     i64 on x86_64, i32 on i686
+TypeRef llvm_size_type(void) {
+    return LLVMIntPtrTypeInContext(ucg.ctx, LLVMGetModuleDataLayout(ucg.module));
+}
+
 Value llvm_malloc(Value size) {
-    TypeRef i64 = LLVMInt64TypeInContext(ucg.ctx);
+    TypeRef i64 = llvm_size_type();
     TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
     TypeRef alloc_type = LLVMFunctionType(text, &i64, 1, false);
     Value alloc_fn = llvm_extern("malloc", alloc_type);
     Value wide = size;
     if (LLVMGetTypeKind(LLVMTypeOf(size)) == LLVMIntegerTypeKind) {
         int bits = LLVMGetIntTypeWidth(LLVMTypeOf(size));
-        if (bits < 64)
+        int want = LLVMGetIntTypeWidth(i64);
+        if (bits < want)
             wide = LLVMBuildZExt(ucg.builder, size, i64, "");
+        else if (bits > want)
+            wide = LLVMBuildTrunc(ucg.builder, size, i64, "");
     }
     return LLVMBuildCall2(ucg.builder, alloc_type, alloc_fn, &wide, 1, "");
 }
@@ -9170,62 +9106,7 @@ void llvm_loc(Ucg *inst) {
     LLVMSetCurrentDebugLocation2(ucg.builder, loc);
 }
 
-//     -O2     LLVM 13+  default<O2>
-//             LLVM 12   PassManagerBuilder O2
-void llvm_optimize(void) {
-    if (!ura.opt || ura.opt == '0')
-        return;
-#if LLVM_VERSION_MAJOR >= 13
-    char *pipeline = "default<O2>";
-    if (ura.opt == '1')
-        pipeline = "default<O1>";
-    else if (ura.opt == '3')
-        pipeline = "default<O3>";
-    else if (ura.opt == 's')
-        pipeline = "default<Os>";
-    else if (ura.opt == 'z')
-        pipeline = "default<Oz>";
-    PassBuilderOptions options = LLVMCreatePassBuilderOptions();
-    ErrorRef err = LLVMRunPasses(ucg.module, pipeline, ucg.machine, options);
-    if (err) {
-        char *msg = LLVMGetErrorMessage(err);
-        assert_error_at(NULL, 0, 0, fmt("LLVM passes failed: %s", msg), NULL);
-        LLVMDisposeErrorMessage(msg);
-    }
-    LLVMDisposePassBuilderOptions(options);
-#else
-    unsigned level = 2;
-    unsigned size = 0;
-    if (ura.opt == '1')
-        level = 1;
-    else if (ura.opt == '3')
-        level = 3;
-    else if (ura.opt == 's')
-        size = 1;
-    else if (ura.opt == 'z')
-        size = 2;
 
-    LLVMPassManagerRef fpm = LLVMCreateFunctionPassManagerForModule(ucg.module);
-    LLVMPassManagerRef mpm = LLVMCreatePassManager();
-    LLVMPassManagerBuilderRef pmb = LLVMPassManagerBuilderCreate();
-    LLVMPassManagerBuilderSetOptLevel(pmb, level);
-    LLVMPassManagerBuilderSetSizeLevel(pmb, size);
-    LLVMPassManagerBuilderPopulateFunctionPassManager(pmb, fpm);
-    LLVMPassManagerBuilderPopulateModulePassManager(pmb, mpm);
-    LLVMPassManagerBuilderDispose(pmb);
-
-    LLVMInitializeFunctionPassManager(fpm);
-    Value fn = LLVMGetFirstFunction(ucg.module);
-    if (fn)
-        do
-            LLVMRunFunctionPassManager(fpm, fn);
-        while ((fn = LLVMGetNextFunction(fn)));
-    LLVMFinalizeFunctionPassManager(fpm);
-    LLVMRunPassManager(mpm, ucg.module);
-    LLVMDisposePassManager(fpm);
-    LLVMDisposePassManager(mpm);
-#endif
-}
 
 //     then:
 //         return 1     block already ended
@@ -9277,7 +9158,7 @@ Value llvm_extern(char *name, TypeRef type) {
 void llvm_format(Ucg *inst) {
     Builder lmb = ucg.builder;
     TypeRef i32 = LLVMInt32TypeInContext(ucg.ctx);
-    TypeRef i64 = LLVMInt64TypeInContext(ucg.ctx);
+    TypeRef i64 = llvm_size_type();
     TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ucg.ctx), 0);
     TypeRef params[] = { text, i64, text };
     TypeRef print_type = LLVMFunctionType(i32, params, 3, true);
@@ -9301,7 +9182,7 @@ void llvm_format(Ucg *inst) {
     }
     Value size = LLVMBuildCall2(lmb, print_type, print_fn, args, count, "");
     size = LLVMBuildAdd(lmb, size, LLVMConstInt(i32, 1, 0), "");
-    args[1] = LLVMBuildSExt(lmb, size, i64, "");
+    args[1] = i64 == i32 ? size : LLVMBuildSExt(lmb, size, i64, "");
     args[0] = LLVMBuildCall2(lmb, alloc_type, alloc_fn, &args[1], 1, "");
     LLVMBuildCall2(lmb, print_type, print_fn, args, count, "");
     inst->elem = args[0];
@@ -9333,9 +9214,9 @@ void llvm_assert(Ucg *inst) {
     LLVMPositionBuilderAtEnd(lmb, bad);
     TypeRef i32 = LLVMInt32TypeInContext(ctx);
     TypeRef text = LLVMPointerType(LLVMInt8TypeInContext(ctx), 0);
-    TypeRef print_params[] = { i32, text };
+    TypeRef print_params[] = { WINDOWS_MACHINE ? text : i32, text };
     TypeRef print_type = LLVMFunctionType(i32, print_params, 2, true);
-    Value print_fn = llvm_extern("dprintf", print_type);
+    Value print_fn = llvm_extern(WINDOWS_MACHINE ? "fprintf" : "dprintf", print_type);
 
     char *path = "ura";
     bool has_file = inst->file && inst->file->path;
@@ -9352,7 +9233,7 @@ void llvm_assert(Ucg *inst) {
     if (inst->value)
         count = 5;
     Value *args = arena_alloc(count, sizeof(Value));
-    args[0] = LLVMConstInt(i32, 2, false);
+    args[0] = llvm_stderr();
     args[1] = fmt_val;
     args[2] = file;
     args[3] = line;
@@ -9395,8 +9276,11 @@ void llvm_compile(void) {
             continue;
         int count = fn->params_count;
         TypeRef *types = arena_alloc(count + 1, sizeof(TypeRef));
-        for (int j = 0; j < count; j++)
+        for (int j = 0; j < count; j++) {
             types[j] = llvm_type(fn->params[j]->data_type);
+            if (fn->params[j]->flags & UCG_C32)
+                types[j] = LLVMInt32TypeInContext(ctx);
+        }
         //     ura::argc     main becomes main(i32 argc, i8** argv)
         bool is_main = fn->name && strcmp2(fn->name, "main");
         bool wants_args = is_main && (ura.flags & URA_ARGS) && count == 0;
@@ -9409,10 +9293,21 @@ void llvm_compile(void) {
         }
         //     fn main():     the process status is i32, so a void main returns 0
         TypeRef ret = llvm_type(fn->ret);
-        if (is_main && fn->ret && fn->ret->type == VOID)
+        if ((is_main && fn->ret && fn->ret->type == VOID) || (fn->flags & UCG_C32))
             ret = LLVMInt32TypeInContext(ctx);
         fn->lltype = LLVMFunctionType(ret, types, count, (fn->flags & UCG_VARG));
         fn->elem = LLVMAddFunction(mod, fn->name, fn->lltype);
+        //     C callers expect small integers widened
+        if (!X86_MACHINE && fn->type == PROTO) {
+            for (int j = -1; j < fn->params_count; j++) {
+                Ucg *type = j < 0 ? fn->ret : fn->params[j]->data_type;
+                if (type == NULL || type->type != INT || type->bits >= 32)
+                    continue;
+                char *kind = (type->flags & UCG_UINT) || type->bits == 1 ? "zeroext" : "signext";
+                unsigned id = LLVMGetEnumAttributeKindForName(kind, strlen(kind));
+                LLVMAddAttributeAtIndex(fn->elem, j + 1, LLVMCreateEnumAttribute(ctx, id, 0));
+            }
+        }
     }
 
     //     struct Window: ... 40 bytes     bodies first
@@ -9491,8 +9386,11 @@ void llvm_compile(void) {
             Ucg *fn = inst->to_call;
             int count = inst->args_count;
             Value *args = arena_alloc(count + 1, sizeof(Value));
-            for (int j = 0; j < count; j++)
+            for (int j = 0; j < count; j++) {
                 args[j] = llvm_value(inst->args[j]);
+                if (fn->type == PROTO && j < fn->params_count && (fn->params[j]->flags & UCG_C32))
+                    args[j] = LLVMBuildTrunc(lmb, args[j], LLVMInt32TypeInContext(ctx), "");
+            }
             TypeRef fty = fn->lltype;
             Value callee = fn->elem;
             //     f(1)     to_call is fn(i32) i32, fn_val is the pointer
@@ -9501,6 +9399,8 @@ void llvm_compile(void) {
                 callee = inst->fn_val->elem;
             }
             inst->elem = LLVMBuildCall2(lmb, fty, callee, args, count, "");
+            if (fn->type == PROTO && (fn->flags & UCG_C32))
+                inst->elem = LLVMBuildIntCast2(lmb, inst->elem, llvm_type(fn->ret), !(fn->ret->flags & UCG_UINT), "");
             break;
         }
         case RETURN: {
@@ -9720,33 +9620,6 @@ char *ucg_find_lib_in(char *dir, char *name) {
     return found;
 }
 
-char *ucg_find_lib_path(char *spec, char *name) {
-    if (spec == NULL)
-        return NULL;
-    if (spec[0] == 0)
-        return NULL;
-    int start = 0;
-    for (int i = 0; ; i++) {
-        bool split = strchr2(":;", spec[i]) || spec[i] == 0;
-        if (!split)
-            continue;
-        int n = i - start;
-        if (n > 0) {
-            char *dir = arena_alloc(n + 1, 1);
-            for (int j = 0; j < n; j++)
-                dir[j] = spec[start + j];
-            dir[n] = 0;
-            char *path = ucg_find_lib_in(dir, name);
-            if (path)
-                return path;
-        }
-        if (spec[i] == 0)
-            break;
-        start = i + 1;
-    }
-    return NULL;
-}
-
 //     "12.0.1"     12
 int llvm_major(char *text, int start) {
     int major = 0;
@@ -9778,48 +9651,114 @@ bool ucg_llvm_name_ok(char *name) {
     return llvm_major(name, 5) == llvm_major(want, 0);
 }
 
-char *ucg_find_lib(char *name) {
+//     /usr/bin     llvm-config-18
+//     /usr/lib     llvm-18/bin/llvm-config     libLLVM.so.22.1
+//     static LLVM  keeps its llvm-config path
+void ucg_scan_llvm(char *dir) {
+    DIR *d = opendir(dir);
+    if (d == NULL)
+        return;
+    for (struct dirent *entry = readdir(d); entry; entry = readdir(d)) {
+        char *file = entry->d_name;
+        char *config = fmt("%s/%s", dir, file);
+        char *path = NULL;
+        int major = 0;
+        if (strncmp2(file, "libLLVM", 7) && ucg_lib_file(file, "LLVM")) {
+            major = llvm_major(file, 7);
+            path = config;
+        } else {
+            if (!strncmp2(file, "llvm-config", 11)) {
+                bool is_home = strncmp2(file, "llvm-", 5) || strncmp2(file, "llvm@", 5);
+                if (!is_home && !strcmp2(file, "llvm") && !strcmp2(file, "LLVM"))
+                    continue;
+                config = fmt("%s/bin/llvm-config%s", config, EXE_EXTENSION);
+            }
+            if (access(config, F_OK) != 0)
+                continue;
+            major = llvm_major(shell_line(fmt("\"%s\" --version", config)), 0);
+        }
+        bool known = major <= 0;
+        for (int i = 0; i < ucg.llvms_count && !known; i++)
+            known = ucg.llvm_majors[i] == major;
+        if (known)
+            continue;
+        if (path == NULL) {
+            char *lib = shell_line(fmt("\"%s\" --libdir", config));
+            path = ucg_find_lib_in(lib, fmt("LLVM-%d", major));
+            if (path == NULL)
+                path = ucg_find_lib_in(WINDOWS_MACHINE ? dirname2(config) : lib, "LLVM");
+            int got = path ? llvm_major(folder_name(path), 0) : 0;
+            if (got && got != major)
+                path = NULL;
+            char *core = fmt("%s/%s", lib, WINDOWS_MACHINE ? "LLVMCore.lib" : "libLLVMCore.a");
+            if (path == NULL && access(core, F_OK) == 0)
+                path = config;
+        }
+        if (path == NULL)
+            continue;
+        append(ucg.llvms, path);
+        append(ucg.llvm_majors, major);
+    }
+    closedir(d);
+}
+
+char *ucg_find_lib(char *name, ucgFile *file) {
     if (!ucg_llvm_name_ok(name))
         return NULL;
-    char *path = ucg_find_lib_path(getenv("URA_LIBC"), name);
-    if (path)
-        return path;
-    char *dirs[] = {
-        "native",
-        "./native",
-        "/usr/local/lib",
-        "/opt/homebrew/lib",
-        "/usr/local/opt/llvm/lib",
-        "/opt/homebrew/opt/llvm/lib",
-        "/usr/lib/x86_64-linux-gnu",
-        "/usr/lib/aarch64-linux-gnu",
-        "/usr/lib/arm-linux-gnueabihf",
-        "/usr/lib/i386-linux-gnu",
-        "/usr/lib/riscv64-linux-gnu",
-        "/usr/lib/ppc64le-linux-gnu",
-        "/usr/lib/s390x-linux-gnu",
-        "/usr/lib64",
-        "/usr/lib",
-        "/usr/lib/llvm-18/lib",
-        "/usr/lib/llvm-17/lib",
-        "/usr/lib/llvm-16/lib",
-        "/usr/lib/llvm-15/lib",
-        "/usr/lib/llvm-14/lib",
-        "/usr/lib/llvm-12/lib",
-        "/usr/local/cuda/lib64",
-        "/usr/local/cuda/lib",
-        "/opt/cuda/lib64",
-        "/Library/Frameworks",
-        "C:/Windows/System32",
-        "/mingw64/bin",
-        "/mingw64/lib",
-    };
-    for (size_t i = 0; i < sizeof(dirs) / sizeof(*dirs); i++) {
-        path = ucg_find_lib_in(dirs[i], name);
-        if (path)
-            return path;
+    char **dirs = library_folders();
+    bool is_llvm = strcmp2(name, "LLVM") || (strncmp2(name, "LLVM-", 5) && isdigit(name[5]));
+    char *pinned = getenv("LLVM_VERSION");
+    if (is_llvm && name[4] == 0 && pinned && pinned[0])
+        name = fmt("LLVM-%d", llvm_major(pinned, 0));
+    //     sqlite/bindings/_.ura     sqlite/native/libsqlite3.so
+    char *from[] = {file ? file->path : "<none>", ura.paths_count ? realpath2(ura.paths[0]) : "<none>"};
+    for (int i = 0; i < 2; i++) {
+        if (from[i][0] == '<')
+            continue;
+        char *dir = dirname2(from[i]);
+        while (!strcmp2(dir, home2()) && !strcmp2(dir, dirname2(dir))) {
+            char *path = ucg_find_lib_in(fmt("%s/native", dir), name);
+            if (path)
+                return path;
+            bool is_root = access(fmt("%s/ura.lock", dir), F_OK) == 0 || access(fmt("%s/native.sh", dir), F_OK) == 0;
+            if (is_root || access(fmt("%s/.git", dir), F_OK) == 0)
+                break;
+            dir = dirname2(dir);
+        }
     }
-    return NULL;
+    if (is_llvm && !ucg.llvms_read) {
+        ucg.llvms_read = true;
+        char *path = getenv("PATH");
+        for (char *at = path ? fmt("%s", path) : ""; at[0];) {
+            char *end = strchr(at, PATH_SEPARATOR);
+            if (end)
+                *end = 0;
+            ucg_scan_llvm(at);
+            if (end == NULL)
+                break;
+            at = end + 1;
+        }
+        char *homes[] = {fmt("%s/.local/opt", home2()), fmt("%s/.local/bin", home2()), "/usr/local",
+                         "/usr/local/opt", "/opt/homebrew/opt", "/opt/local/libexec", "/opt",
+                         "C:/Program Files"};
+        for (size_t i = 0; i < sizeof(homes) / sizeof(*homes); i++)
+            ucg_scan_llvm(homes[i]);
+        for (int i = 0; dirs[i]; i++)
+            ucg_scan_llvm(dirs[i]);
+    }
+    if (is_llvm) {
+        int want = name[4] == '-' ? llvm_major(name, 5) : 0;
+        int pick = -1;
+        for (int i = 0; i < ucg.llvms_count; i++) {
+            int major = ucg.llvm_majors[i];
+            if (want && major != want)
+                continue;
+            if (pick < 0 || major > ucg.llvm_majors[pick])
+                pick = i;
+        }
+        return pick < 0 ? NULL : ucg.llvms[pick];
+    }
+    return find_system_library(name);
 }
 
 void ucg_link(char *path) {
@@ -9851,46 +9790,59 @@ void llvm_link(char *name) {
         }
     }
 
-    char **argv = arena_alloc(ucg.libs_count + 20, sizeof(char *));
-    int argc = 0;
-    argv[argc++] = "clang";
+    expand(char *, argv);
+    zero_init(argv);
+    append(argv, "clang");
     if ((ura.flags & URA_SAN)) {
-        argv[argc++] = "-g";
-        argv[argc++] = "-fsanitize=address,undefined";
-        argv[argc++] = "-fno-sanitize-recover=undefined";
-        argv[argc++] = "-fno-omit-frame-pointer";
+        append(argv, "-g");
+        append(argv, "-fsanitize=address,undefined");
+        append(argv, "-fno-sanitize-recover=undefined");
+        append(argv, "-fno-omit-frame-pointer");
     }
     if (ura.opt) {
-        if (ura.opt == 's')
-            argv[argc++] = "-Os";
-        else if (ura.opt == 'z')
-            argv[argc++] = "-Oz";
-        else
-            argv[argc++] = fmt("-O%c", ura.opt);
+        append(argv, fmt("-O%c", ura.opt));
     }
-    argv[argc++] = input;
-    argv[argc++] = "-o";
-    argv[argc++] = name;
-    for (int i = 0; i < ucg.libs_count; i++)
-        argv[argc++] = ucg.libs[i];
-    argv[argc] = NULL;
+    append(argv, input);
+    append(argv, "-o");
+    append(argv, name);
+    for (int i = 0; i < ucg.libs_count; i++) {
+        char *lib = ucg.libs[i];
+        char *dir = realpath2(dirname2(lib));
+        //     static LLVM     its .a files, the C++ runtime, its system libraries
+        if (strncmp2(folder_name(lib), "llvm-config", 11)) {
+            char *cxx = APPLE_MACHINE ? "-lc++" : WINDOWS_MACHINE ? "" : "-lstdc++";
+            char *files = shell_line(fmt("\"%s\" --link-static --libfiles core native bitwriter passes ipo", lib));
+            char *text = fmt("%s %s %s", files, cxx, shell_line(fmt("\"%s\" --link-static --system-libs", lib)));
+            for (char *word = strtok(text, " \r\n"); word; word = strtok(NULL, " \r\n")) {
+                char *found = LINUX_MACHINE && strncmp2(word, "-l", 2) ? ucg_find_lib(word + 2, NULL) : NULL;
+                append(argv, found ? found : word);
+            }
+            continue;
+        }
+        if (ends_with(lib, ".framework")) {
+            append(argv, "-framework");
+            append(argv, file_stem(lib));
+            continue;
+        }
+        append(argv, lib);
 
-    pid_t pid = fork();
-    if (pid == 0) {
-        execvp("clang", argv);
-        _exit(127);
+        char *runtime_path = library_runtime_path(dir, name);
+        if (runtime_path) {
+            append(argv, runtime_path);
+            if (LINUX_MACHINE)
+                append(argv, "-Wl,--disable-new-dtags");
+        }
     }
-    int status;
-    waitpid(pid, &status, 0);
+    append(argv, NULL);
+
+    int status = run_cmd(argv, "-");
     remove(object);
     if ((ura.flags & URA_SAN))
         remove(ir);
 
-    bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 0;
-    if (!ok)
+    if (status != 0)
         assert_error_at(NULL, 0, 0, fmt("linking %s failed", name), NULL);
 }
-
 // ERRORS
 //     error: 'operator clean' takes one &Struct and returns nothing
 //     at test.ura:7:1
@@ -10304,7 +10256,7 @@ int main(int ac, char **av) {
             break;
         }
         if (arg[0] != '-') {
-            append(ura.paths, arg);
+            append(ura.paths, set_path_separator(arg, '/'));
             continue;
         }
         char *name = flag_name(arg);
@@ -10338,7 +10290,7 @@ int main(int ac, char **av) {
                 assert_error_at(NULL, 0, 0, fmt("expected a name after %s", arg), "ura main.ura -o hello");
                 break;
             }
-            ura.exe = av[++i];
+            ura.exe = set_path_separator(av[++i], '/');
         }
         if (is_san)
             ura.flags |= URA_SAN;
@@ -10540,16 +10492,7 @@ int ura_run_program(char *name) {
     for (int i = 0; i < ura.run_args_count; i++)
         argv[i + 1] = ura.run_args[i];
     argv[ura.run_args_count + 1] = NULL;
-    pid_t pid = fork();
-    if (pid == 0) {
-        execv(argv[0], argv);
-        _exit(127);
-    }
-    int status = 0;
-    waitpid(pid, &status, 0);
-    if (WIFEXITED(status))
-        return WEXITSTATUS(status);
-    return 1;
+    return run_cmd(argv, "-");
 }
 
 //     project .ura files     open.ura may leave _.ura unused
@@ -10587,11 +10530,7 @@ void ura_live_watch(char **av) {
         for (int i = 0; i < ura.run_args_count; i++)
             argv[i + 1] = ura.run_args[i];
         argv[ura.run_args_count + 1] = NULL;
-        pid = fork();
-        if (pid == 0) {
-            execv(argv[0], argv);
-            _exit(127);
-        }
+        pid = spawn_cmd(argv);
     }
     for (int i = 0; i < ucg.files_count; i++) {
         struct stat st;
@@ -10603,11 +10542,8 @@ void ura_live_watch(char **av) {
         (ura.flags & URA_COLORS) ? CYAN("live") : "live", ucg.files_count);
     while (true) {
         sleep(1);
-        if (pid > 0) {
-            int status = 0;
-            if (waitpid(pid, &status, WNOHANG) == pid)
-                pid = 0;
-        }
+        if (pid > 0 && wait_cmd(pid, true) >= 0)
+            pid = 0;
         bool changed = false;
         for (int i = 0; i < ucg.files_count; i++) {
             struct stat st;
@@ -10620,20 +10556,19 @@ void ura_live_watch(char **av) {
         }
         if (!changed)
             continue;
-        if (pid > 0) {
-            kill(pid, SIGTERM);
-            waitpid(pid, NULL, 0);
-        }
+        if (pid > 0)
+            kill_cmd(pid);
         fprint(stdout, "%s change — rebuilding\n",
             (ura.flags & URA_COLORS) ? CYAN("live") : "live");
-        char self[PATH_MAX];
-        ssize_t n = readlink("/proc/self/exe", self, sizeof(self) - 1);
-        if (n < 0) {
+        char *self = ura_self_path();
+        if (self == NULL) {
             assert_error_at(NULL, 0, 0, "can't re-exec ura for -live", NULL);
             return;
         }
-        self[n] = 0;
-        execv(self, av);
+
+        av[0] = self;
+        exec_cmd(av);
+
         assert_error_at(NULL, 0, 0, "re-exec for -live failed", NULL);
         return;
     }
@@ -10819,26 +10754,6 @@ void save(char *ext, char *text) {
     fclose(out);
 }
 
-char *getcwd2(void) {
-    char *path = getcwd(NULL, 0);
-    if (path == NULL) {
-        eprint("%s:%d getcwd failed\n", HERE, LINE);
-        exit(1);
-    }
-    char *copy = fmt("%s", path);
-    free(path);
-    return copy;
-}
-
-char *home2(void) {
-    char *home = getenv("HOME");
-    // clang-format off
-    if (home == NULL) home = getenv("USERPROFILE");
-    if (home == NULL) home = ".";
-    // clang-format on
-    return home;
-}
-
 char *relative_path(ucgFile *file) {
     char *path = file->path;
     char *cwd = getcwd2();
@@ -10850,19 +10765,6 @@ char *relative_path(ucgFile *file) {
     return path;
 }
 
-char *dirname2(char *path) {
-    return dirname(fmt("%s", path));
-}
-
-char *realpath2(char *path) {
-    char *real = realpath(path, NULL);
-    if (real == NULL)
-        return path;
-    char *copy = fmt("%s", real);
-    free(real);
-    return copy;
-}
-
 void write_file(char *path, char *text) {
     ioFile fp = fopen(path, "w");
     if (fp == NULL) {
@@ -10871,35 +10773,6 @@ void write_file(char *path, char *text) {
     }
     fputs(text, fp);
     fclose(fp);
-}
-
-void mkdir2(char *path) {
-    bool cond0 = mkdir(path, 0755) != 0 && errno != EEXIST;
-    if (cond0) {
-        eprint("%s:%d mkdir failed\n", HERE, LINE);
-        exit(1);
-    }
-}
-
-void symlink2(char *src, char *dest) {
-#if WINDOWS_MACHINE
-    DWORD flags =
-        SYMBOLIC_LINK_FLAG_DIRECTORY | SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE;
-    RemoveDirectoryA(dest);
-    bool is_linked = CreateSymbolicLinkA(dest, src, flags) != 0;
-#else
-    unlink(dest);
-    bool is_linked = symlink(src, dest) == 0;
-#endif
-    if (!is_linked) {
-        eprint("%s:%d can't link %s to %s\n", HERE, LINE, dest, src);
-        exit(1);
-    }
-}
-
-void remove2(char *path) {
-    char *cmd[] = { "rm", "-rf", path, NULL };
-    run_cmd(cmd, NULL);
 }
 
 char **readdir2(char *path) {
@@ -10917,25 +10790,6 @@ char **readdir2(char *path) {
     return names;
 }
 
-int run_cmd(char **argv, char *out_path) {
-    pid_t pid = fork();
-    if (pid == 0) {
-        int quiet = open("/dev/null", O_WRONLY);
-        int out = quiet;
-        if (out_path != NULL)
-            out = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-        dup2(out, 1);
-        dup2(quiet, 2);
-        execvp(argv[0], argv);
-        _exit(127);
-    }
-    int status;
-    waitpid(pid, &status, 0);
-    if (!WIFEXITED(status))
-        return 1;
-    return WEXITSTATUS(status);
-}
-
 // IO
 //     "\tx = 1"      tab
 //     "    x = 1"    4 spaces, columns match the error print
@@ -10948,7 +10802,7 @@ ucgFile *open_file(char *path) {
     if (is_dir(real))
         return NULL;
 
-    ioFile fp = fopen(real, "r");
+    ioFile fp = fopen(real, WINDOWS_MACHINE ? "rb" : "r");
     if (fp == NULL)
         return NULL;
     fseek(fp, 0, SEEK_END);
@@ -11346,7 +11200,7 @@ void fucg(ioFile out, Ucg *ucg) {
         fucg(out, ucg->item_type);
         fputc('[', out);
         if (ucg->items_count)
-            fprintf(out, "%zu", ucg->items_count);
+            fprintf(out, "%ld", ucg->items_count);
         fputc(']', out);
         return;
     } // clang-format off

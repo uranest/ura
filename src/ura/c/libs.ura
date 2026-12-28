@@ -1,0 +1,151 @@
+use "@/core"
+use "@/cstd"
+use "./types"
+use "./mem"
+use "./files"
+
+fn dir_name(entry &cstd::dirent) String:
+    raw i8[] = (&entry.d_ino) as i8[]
+    out String
+    i i32 = 0
+    while i < 256:
+        c char = (raw[19 + i]) as char
+        if c == (0 as char):
+            break
+        out.push(c)
+        i += 1
+    return out
+
+fn ucg_lib_file(file String, name String) bool:
+    prefix String = $"lib{name}"
+    named bool = strncmp2(file, prefix, prefix.size)
+    if named:
+        if prefix.size >= file.size:
+            named = False
+        else:
+            mark char = file.data[prefix.size]
+            named = mark == '.' or mark == '-'
+    nlen i32 = name.size
+    bare bool = strncmp2(file, name, nlen)
+    if bare:
+        if nlen >= file.size:
+            bare = False
+        else:
+            mark2 char = file.data[nlen]
+            bare = mark2 == '.' or mark2 == '-'
+    if not named and not bare:
+        return False
+    has_so bool = False
+    i i32 = 0
+    while i + 2 < file.size:
+        if file.data[i] == '.' and file.data[i + 1] == 's' and file.data[i + 2] == 'o':
+            has_so = True
+        i += 1
+    has_dylib bool = False
+    i = 0
+    while i + 5 < file.size:
+        piece String = slice(file, i, i + 6)
+        if piece == ".dylib":
+            has_dylib = True
+        i += 1
+    has_dll bool = False
+    i = 0
+    while i + 3 < file.size:
+        piece2 String = slice(file, i, i + 4)
+        if piece2 == ".dll":
+            has_dll = True
+        i += 1
+    return has_so or has_dylib or has_dll
+
+fn ucg_find_lib_in(dir String, name String) String:
+    if dir.size == 0:
+        return ""
+    d i8[] = cstd::opendir(dir.chars() as char[])
+    empty i8[]
+    if d == empty:
+        return ""
+    found String
+    entry &cstd::dirent = cstd::readdir(d)
+    zero &cstd::dirent
+    while ((&entry) as i8[]) != ((&zero) as i8[]):
+        file String = dir_name(entry)
+        if ucg_lib_file(file, name):
+            found = $"{dir}/{file}"
+            break
+        entry = cstd::readdir(d)
+    cstd::closedir(d)
+    return found
+
+fn llvm_major(text String, start i32) i32:
+    major i32 = 0
+    started bool = False
+    i i32 = start
+    while i < text.size:
+        is_digit bool = text.data[i] >= '0' and text.data[i] <= '9'
+        if is_digit:
+            started = True
+            major = major * 10 + ((text.data[i] as i32) - ('0' as i32))
+        else:
+            if started:
+                break
+        i += 1
+    return major
+
+fn ucg_llvm_name_ok(name String) bool:
+    want_raw char[] = cstd::getenv("LLVM_VERSION")
+    empty char[]
+    if ((&want_raw) as i8[]) == ((&empty) as i8[]):
+        return True
+    want String
+    want.join(want_raw)
+    if want.size == 0:
+        return True
+    if not strncmp2(name, "LLVM", 4):
+        return True
+    if name.size == 4:
+        return True
+    if name.data[4] != '-':
+        return True
+    return llvm_major(name, 5) == llvm_major(want, 0)
+
+fn ucg_find_lib(name String) String:
+    if not ucg_llvm_name_ok(name):
+        return ""
+    path String
+    dirs Array<String> = [
+        "native",
+        "./native",
+        "/usr/local/lib",
+        "/opt/homebrew/lib",
+        "/usr/local/opt/llvm/lib",
+        "/opt/homebrew/opt/llvm/lib",
+        "/usr/lib/x86_64-linux-gnu",
+        "/usr/lib/aarch64-linux-gnu",
+        "/usr/lib/arm-linux-gnueabihf",
+        "/usr/lib/i386-linux-gnu",
+        "/usr/lib/riscv64-linux-gnu",
+        "/usr/lib/ppc64le-linux-gnu",
+        "/usr/lib/s390x-linux-gnu",
+        "/usr/lib64",
+        "/usr/lib",
+        "/usr/lib/llvm-18/lib",
+        "/usr/lib/llvm-17/lib",
+        "/usr/lib/llvm-16/lib",
+        "/usr/lib/llvm-15/lib",
+        "/usr/lib/llvm-14/lib",
+        "/usr/lib/llvm-12/lib",
+        "/usr/local/cuda/lib64",
+        "/usr/local/cuda/lib",
+        "/opt/cuda/lib64",
+        "/Library/Frameworks",
+        "C:/Windows/System32",
+        "/mingw64/bin",
+        "/mingw64/lib"
+    ]
+    i i32 = 0
+    while i < dirs.size:
+        path = ucg_find_lib_in(dirs[i], name)
+        if path.size > 0:
+            return path
+        i += 1
+    return ""

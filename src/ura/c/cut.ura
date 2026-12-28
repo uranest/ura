@@ -1,0 +1,20 @@
+use "@/core"
+use "./types"
+use "./mem"
+use "./files"
+use "./parse"
+fn keep_node(node &Node) &Node:
+    return node
+fn main() i32:
+    init_tables()
+    ura.paths.push("/tmp/lex-plain.ura")
+    ura_use_file("/tmp/lex-plain.ura")
+    tok &Token = new_token(Type::SCOPE, 0, 0)
+    node &Node = new_node(tok)
+    ura.tree = node
+    same bool = same_node(ura.tree, node)
+    io::out($"global {same}\n")
+    held &Node = ura.tree
+    same2 bool = same_node(held, node)
+    io::out($"read global {same2}\n")
+    return 0

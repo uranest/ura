@@ -167,7 +167,7 @@ local function generate_prototypes()
     end
 
     local found = {}
-    for _, file in ipairs({ "main.c", "assert.c" }) do
+    for _, file in ipairs({ "main.c", "assert.c", "platform.c" }) do
         if read_file(SRC_DIR .. "/" .. file) then append(found, prototypes(file)) end
     end
 
@@ -233,7 +233,7 @@ local function build_binary(source, name, extra_flags, llvm_config)
 
     -- clangd reads this; gitignored, paths are for this machine
     local cmds = {}
-    for _, file in ipairs({ "main.c", "assert.c" }) do
+    for _, file in ipairs({ "main.c", "assert.c", "platform.c" }) do
         cmds[#cmds + 1] = string.format(
             '  {\n    "directory": %q,\n    "command": %q,\n    "file": %q\n  }',
             SRC_DIR, "clang " .. table.concat(cflags, " ") .. " -c " .. file, file)
@@ -265,7 +265,7 @@ local function build_binary(source, name, extra_flags, llvm_config)
 end
 
 local function build(flags)
-    build_binary("main.c assert.c", "ura", flags)
+    build_binary("main.c assert.c platform.c", "ura", flags)
 
     -- `ura` from any folder: ~/.local/bin is on PATH
     os.execute(
@@ -296,38 +296,11 @@ local function llvm12_config()
     return llvm_find("12") or die("build: rewrite compiler needs LLVM 12, run set-llvm 12")
 end
 
--- folder URA_LIBC can use so has("LLVM-12") finds a library. Static LLVM 12
--- has no libLLVM-12.so, so write a linker script with that name.
-local function llvm12_libc(llvm_config)
-    local function llvm(args)
-        return trim(capture(quote(llvm_config) .. " " .. args))
-    end
-
-    local libdir = llvm("--libdir")
-    if llvm("--shared-mode") ~= "static" then
-        return libdir
-    end
-
-    local dir = BIN_DIR .. "/llvm-12"
-    os.execute("mkdir -p " .. quote(dir))
-    local lines_out = { "GROUP (" }
-    for _, file in ipairs(words(llvm("--libfiles core native bitwriter passes ipo"))) do
-        lines_out[#lines_out + 1] = "  " .. file
-    end
-    lines_out[#lines_out + 1] = "  -lstdc++"
-    for _, lib in ipairs(words(llvm("--system-libs --link-static"))) do
-        lines_out[#lines_out + 1] = "  " .. lib
-    end
-    lines_out[#lines_out + 1] = ")"
-    write_file(dir .. "/libLLVM-12.so", table.concat(lines_out, "\n") .. "\n")
-    return dir
-end
-
 -- C compiler builds src/ura/main.ura into bin/ura-rewrite
 local function build_rewrite()
     local llvm_config = llvm12_config()
     if c_compiler_stale() then
-        build_binary("main.c assert.c", "ura", {}, llvm_config)
+        build_binary("main.c assert.c platform.c", "ura", {}, llvm_config)
         os.execute(
             'mkdir -p "$HOME/.local/bin" && ln -sf ' ..
             quote(BIN) .. ' "$HOME/.local/bin/ura"'
@@ -354,12 +327,11 @@ local function build_rewrite()
     end
 
     os.execute("mkdir -p " .. quote(BIN_DIR))
-    local libc = llvm12_libc(llvm_config)
     local ura = quote(BIN)
     if base.have_timeout then
         ura = "timeout 60 " .. ura
     end
-    local env = "LLVM_VERSION=12 URA_LIBC=" .. quote(libc)
+    local env = "LLVM_VERSION=12"
     local compile = "cd " .. quote(rewrite_dir) .. " && " .. env .. " " .. ura ..
         " main.ura -o " .. quote(REWRITE)
     if not base.run(compile) then

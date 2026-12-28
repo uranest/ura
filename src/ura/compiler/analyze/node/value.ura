@@ -135,8 +135,8 @@ fn analyzeNodeLink(at &Node, kind Type):
         return
     if at.token.name.size == 0:
         return
-    path String = self.findLib(at.token.name)
+    path String = self.findLib(at.token.name, at.token.filePath())
     if path.size == 0:
-        self.fail(self.tokenOf(at), $"library '{at.token.name}' not found", "install it, or set URA_LIBC to the folder that holds it")
+        self.fail(self.tokenOf(at), $"library '{at.token.name}' not found", "install it, or put it in the package's native/ folder")
         return
     at.token.string(path)

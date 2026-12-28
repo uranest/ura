@@ -35,7 +35,9 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#include <sys/wait.h>
+#ifndef _WIN32
+#    include <sys/wait.h>
+#endif
 #include <unistd.h>
 
 // LLVM
@@ -55,48 +57,70 @@
 /*  PLATFORM                                                    */
 /* ============================================================ */
 
-#if defined(__APPLE__)
-#    define APPLE_MACHINE 1
-#else
-#    define APPLE_MACHINE 0
-#endif
-
-#if defined(__linux__)
-#    define LINUX_MACHINE 1
-#else
-#    define LINUX_MACHINE 0
-#endif
-
 #if defined(_WIN32)
+#    define APPLE_MACHINE   0
+#    define LINUX_MACHINE   0
 #    define WINDOWS_MACHINE 1
-#    include <windows.h>
-#else
+
+#    define OS_NAME        "windows"
+#    define EXE_EXTENSION  ".exe"
+#    define PATH_SEPARATOR ';'
+
+typedef FILE *ioFile;
+
+//     POSIX calls MinGW leaves out, written in platform.c
+#    define S_IFLNK    0xA000
+#    define S_ISLNK(m) (((m) & S_IFMT) == S_IFLNK)
+
+#    define lstat          lstat2
+#    define getline        getline2
+#    define sleep          sleep2
+#    define open_memstream open_memstream2
+#    define fclose(file)   fclose2(file)
+
+#elif defined(__APPLE__)
+#    define APPLE_MACHINE   1
+#    define LINUX_MACHINE   0
 #    define WINDOWS_MACHINE 0
-#endif
 
-#if APPLE_MACHINE
-#    include <mach-o/dyld.h>
+#    define OS_NAME        "macos"
+#    define EXE_EXTENSION  ""
+#    define PATH_SEPARATOR ':'
+
 typedef FILE *ioFile;
-#elif LINUX_MACHINE
-typedef struct _IO_FILE *ioFile;
-#elif WINDOWS_MACHINE
-typedef FILE *ioFile;
-#endif
 
-/* ============================================================ */
-/*  LLVM COMPATIBILITY                                          */
-/* ============================================================ */
-
-#if LLVM_VERSION_MAJOR >= 13
-#    undef LLVM_C_STRICT_PROTOTYPES_BEGIN
-#    undef LLVM_C_STRICT_PROTOTYPES_END
-#    define LLVM_C_STRICT_PROTOTYPES_BEGIN
-#    define LLVM_C_STRICT_PROTOTYPES_END
-#    include <llvm-c/Transforms/PassBuilder.h>
-typedef LLVMErrorRef ErrorRef;
-typedef LLVMPassBuilderOptionsRef PassBuilderOptions;
 #else
-#    include <llvm-c/Transforms/PassManagerBuilder.h>
+#    define APPLE_MACHINE   0
+#    define LINUX_MACHINE   1
+#    define WINDOWS_MACHINE 0
+
+#    define OS_NAME        "linux"
+#    define EXE_EXTENSION  ""
+#    define PATH_SEPARATOR ':'
+
+typedef struct _IO_FILE *ioFile;
+#endif
+
+#if defined(__aarch64__) || defined(__arm64__) || defined(_M_ARM64)
+#    define ARCH_NAME "arm64"
+#elif defined(__riscv) && defined(__riscv_xlen) && __riscv_xlen == 64
+#    define ARCH_NAME "riscv64"
+#elif defined(__i386__) || defined(_M_IX86)
+#    define ARCH_NAME "i686"
+#elif defined(__arm__)
+#    define ARCH_NAME "arm"
+#elif defined(__powerpc64__) || defined(__ppc64__)
+#    define ARCH_NAME "ppc64le"
+#elif defined(__s390x__)
+#    define ARCH_NAME "s390x"
+#else
+#    define ARCH_NAME "x86_64"
+#endif
+
+#if defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86)
+#    define X86_MACHINE 1
+#else
+#    define X86_MACHINE 0
 #endif
 
 // LLVM TYPEDEFS
@@ -297,11 +321,13 @@ enum Flag {
     TOKEN_INHERITED = 1 << 9,
     TOKEN_MOD = 1 << 10,
     TOKEN_UNPACK = 1 << 11,
+    TOKEN_C32 = 1 << 12,
 
     UCG_SET = 1 << 0,
     UCG_UINT = 1 << 1,
     UCG_VARG = 1 << 2,
     UCG_TLS = 1 << 3,
+    UCG_C32 = 1 << 4,
 
     FILE_PARSED = 1 << 0
 };
@@ -606,6 +632,17 @@ struct GlobalUcg {
     Ucg *alloc_gb;
     Ucg *thread_gb;
     expand(char *, libs);
+    //     libLLVM-18.so     or llvm-12/bin/llvm-config when LLVM is static
+    expand(char *, llvms);
+    expand(int, llvm_majors);
+    bool llvms_read;
+
+#if WINDOWS_MACHINE
+    //     open_memstream2     temp files and where their text goes
+    FILE *stream_files[4];
+    char **stream_texts[4];
+    size_t *stream_sizes[4];
+#endif
 };
 
 /* ============================================================ */
@@ -614,6 +651,7 @@ struct GlobalUcg {
 
 //     ura_analyze     main.c
 //     ura_assert      assert.c     reads ura
+//     spawn_cmd       platform.c   per OS
 extern GlobalUra ura;
 extern GlobalUcg ucg;
 extern Type base_op[];
@@ -685,6 +723,7 @@ Token *peek(int pos);
 Token *template_host(int at);
 TypeRef llvm_fn_type(Ucg *ir);
 TypeRef llvm_pointed_type(Ucg *at);
+TypeRef llvm_size_type(void);
 TypeRef llvm_type(Ucg *type);
 Ucg *codegen_decl(Node *node);
 Ucg *codegen_dest(Node *left);
@@ -709,6 +748,7 @@ Value llvm_extern(char *name, TypeRef type);
 Value llvm_malloc(Value size);
 Value llvm_slot(Value value);
 Value llvm_slot_at(Ucg *at);
+Value llvm_stderr(void);
 Value llvm_string_text(Value str_ptr);
 Value llvm_value(Ucg *value);
 bool analyze_operands(Node *node);
@@ -727,6 +767,7 @@ bool includes(Type to_find, ...);
 bool inside(int space);
 bool is_any(Node *type);
 bool is_byte_array(Node *type);
+bool is_c32(Node *type);
 bool is_dir(char *path);
 bool is_open_template(Node *type);
 bool is_operator(Token *token);
@@ -761,15 +802,12 @@ bool version_tag(char *tag);
 char *agent_pkg_dir(char *root);
 char *ast_text(void);
 char *decl_name(int at);
-char *dirname2(char *path);
 char *file_stem(char *path);
 char *find_lock(char *name);
 char *flag_name(char *arg);
 char *fmt(char *pattern, ...);
 char *folder_name(char *path);
 char *format_of(Node *type);
-char *getcwd2(void);
-char *home2(void);
 char *latest_remote_tag(char *url);
 char *llvm_text(void);
 char *macro_text(Node *node);
@@ -777,15 +815,13 @@ char *newest_tag(char *dir, char *version);
 char *op_name(Type type);
 char *plain_number(char *buff, int s, int e2);
 char *read_raw_file(char *path);
-char *realpath2(char *path);
 char *relative_path(ucgFile *file);
 char *remote_branch(char *url);
 char *shell_line(char *cmd);
 char *to_string(Type type);
 char *type_sig(Node *type);
-char *ucg_find_lib(char *name);
+char *ucg_find_lib(char *name, ucgFile *file);
 char *ucg_find_lib_in(char *dir, char *name);
-char *ucg_find_lib_path(char *spec, char *name);
 char *ucg_text(void);
 char *unnamed_sig(Node *decl);
 char *ura_cache_dep_version(char *dep);
@@ -795,8 +831,6 @@ char *ura_exe_name(void);
 char *ura_find_at(char *from, char *folder);
 char *ura_lock_root(char *from);
 char *ura_pkg_lock_version(char *pkg_dir, char *dep);
-char *ura_release_asset(void);
-char *ura_self_path(void);
 char **readdir2(char *path);
 char type_char(Token *token);
 int capture_from(Node **list, Node *fn);
@@ -811,7 +845,6 @@ int line_width(int last_line);
 int llvm_major(char *text, int start);
 int pline(char *line, int width, int number);
 int region_body_end(int s);
-int run_cmd(char **argv, char *out_path);
 int scan_digits(char *buff, int e1, int e);
 int spec_case_count(Node *spec);
 int tokenize_format(char *buff, int s, int e);
@@ -879,12 +912,10 @@ void llvm_link(char *name);
 void llvm_loc(Ucg *inst);
 void llvm_memcpy(Value dest, Value src, Value size);
 void llvm_op(Ucg *inst);
-void llvm_optimize(void);
 void llvm_set_string(Value str_ptr, Value text);
 void llvm_start(void);
 void llvm_verify(void);
 void lock_words(char *line, char *words[4]);
-void mkdir2(char *path);
 void mkdir_tree(char *path);
 void move_inits(Node *module, Node *init);
 void move_static_inits(Node *owner, Node *init);
@@ -903,14 +934,12 @@ void prepare_agent(char *root);
 void ptitle(char *title);
 void pword(char *word, int size);
 void read_lock(char *path);
-void remove2(char *path);
 void replace_tokens(int at, int end, Token **items, int count);
 void save(char *ext, char *text);
 void set_literal_type(Node *literal, Node *type);
 void stamp_array(Node *decl);
 void stamp_heap_slot(Ucg *base, Node *type);
 void stamp_value(Ucg *base, Node *type, int depth);
-void symlink2(char *src, char *dest);
 void sync_agent_guide(char *root);
 void sync_agent_guide_here(void);
 void tokenize_range(int s, int e);
@@ -918,6 +947,7 @@ void ucg_end(Ucg *fn);
 void ucg_link(char *path);
 void ucg_optimize(void);
 void ucg_report_errors(void);
+void ucg_scan_llvm(char *dir);
 void ura_analyze(Node *node);
 void ura_codegen(Node *node);
 void ura_deps(char *cmd, char **args, int count);
@@ -938,8 +968,6 @@ void ura_output(int flag, char *title, char *(* make)(void), bool is_code);
 void ura_parse(void);
 void ura_paste(void);
 void ura_pkg_drop_stale(char *pkg_dir);
-void ura_unlink_project_dep(char *name);
-void ura_unlink_symlink(char *path);
 void ura_upgrade(void);
 void write_file(char *path, char *text);
 void write_lock(char *name, char *line);
@@ -983,4 +1011,32 @@ void assert_type(Node *value, Node *expected);
 void assert_unexpected(Token *token);
 void assert_unique(Node *node);
 void ura_assert(Node *node);
+bool replace_file(char *from, char *to);
+char *dirname2(char *path);
+char *find_system_library(char *name);
+char *getcwd2(void);
+char *home2(void);
+char *installer_command(char *prefix);
+char *library_runtime_path(char *folder, char *program);
+char *realpath2(char *path);
+char *set_path_separator(char *path, char separator);
+char *shell_cmd(char *cmd);
+char *ura_release_asset(void);
+char *ura_self_path(void);
+char **library_folders(void);
+int fclose2(ioFile file);
+int lstat2(char *path, struct stat *info);
+int run_cmd(char **argv, char *out_path);
+int wait_cmd(pid_t pid, bool poll);
+ioFile open_memstream2(char **text, size_t *size);
+pid_t spawn_cmd(char **argv);
+ssize_t getline2(char **line, size_t *size, ioFile in);
+void exec_cmd(char **argv);
+void kill_cmd(pid_t pid);
+void llvm_optimize(void);
+void mkdir2(char *path);
+void remove2(char *path);
+void sleep2(int seconds);
+void symlink2(char *src, char *dest);
+void ura_unlink_symlink(char *path);
 // prototype end

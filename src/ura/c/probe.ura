@@ -1,0 +1,39 @@
+use "@/core"
+use "./types"
+use "./mem"
+use "./files"
+use "./parse"
+
+fn main() i32:
+    init_tables()
+    if os::argc < 2:
+        return 1
+    ura.paths.push(os::argv[1])
+    if not ura_use_file(os::argv[1]):
+        io::out("can't open\n")
+        return 1
+    ura_paste()
+    new_token(Type::LAST, ura.file.len, ura.file.len)
+    io::out("parsed tokens ready\n")
+    ura_parse()
+    io::out("parse done\n")
+    fn_main &Node = ura.tree.children[0]
+    ret &Node = fn_main.children[0]
+    io::out($"ret {ret.token.type as i32} left {ret.left.token.type as i32} self {same_node(ret.left, ret)}\n")
+    addn &Node = ret.left
+    is_self bool = same_node(addn.left, addn)
+    io::out($"add left self {is_self}\n")
+    if not is_self:
+        left_type i32 = addn.left.token.type as i32
+        io::out($"add left type {left_type}\n")
+    drop_overridden(ura.tree)
+    io::out("drop done\n")
+    add_self(ura.tree)
+    io::out("self done\n")
+    ura.tree = add_receiver(ura.tree)
+    io::out("recv done\n")
+    i i32 = 0
+    while i < ucg.errors.size:
+        io::out($"{ucg.errors[i].msg}\n")
+        i += 1
+    return 0

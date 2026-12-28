@@ -1,0 +1,145 @@
+use "@/core"
+use "@/cstd"
+use "./types"
+
+struct Arena:
+    buff i8[]
+    size u64
+    used u64
+    next &Arena
+
+arena_head &Arena
+arena_curr &Arena
+heap_size u64 = 0
+
+fn none_node(pos &Node) bool:
+    zero &Node
+    return ((&pos) as i8[]) == ((&zero) as i8[])
+
+fn none_token(pos &Token) bool:
+    zero &Token
+    return ((&pos) as i8[]) == ((&zero) as i8[])
+
+fn none_ucg(pos &Ucg) bool:
+    zero &Ucg
+    return ((&pos) as i8[]) == ((&zero) as i8[])
+
+fn none_file(pos &ucgFile) bool:
+    zero &ucgFile
+    return ((&pos) as i8[]) == ((&zero) as i8[])
+
+fn none_arena(pos &Arena) bool:
+    zero &Arena
+    return ((&pos) as i8[]) == ((&zero) as i8[])
+
+fn same_node(left &Node, right &Node) bool:
+    return ((&left) as i8[]) == ((&right) as i8[])
+
+fn same_token(left &Token, right &Token) bool:
+    return ((&left) as i8[]) == ((&right) as i8[])
+
+fn same_file(left &ucgFile, right &ucgFile) bool:
+    return ((&left) as i8[]) == ((&right) as i8[])
+
+//     left = node     a ref local keeps the old pointer
+fn keep_node(node &Node) &Node:
+    return node
+
+fn keep_token(token &Token) &Token:
+    return token
+
+fn keep_file(file &ucgFile) &ucgFile:
+    return file
+
+fn keep_arena(arena &Arena) &Arena:
+    return arena
+
+fn ch(buff String, i i32) char:
+    if i < 0 or i >= buff.size:
+        return 0 as char
+    return buff.data[i]
+
+fn slice(buff String, s i32, e i32) String:
+    out String
+    i i32 = s
+    while i < e and i < buff.size:
+        out.push(buff.data[i])
+        i += 1
+    return out
+
+fn code(c char) i32:
+    n i32 = c as i32
+    if n < 0:
+        n += 256
+    return n
+
+fn new_arena(size u64):
+    raw i8[] = cstd::malloc((sizeof(Arena)) as u64)
+    arena &Arena = raw as &Arena
+    arena.buff = cstd::malloc(size)
+    arena.size = size
+    arena.used = 0
+    zero &Arena
+    arena.next = zero
+    if none_arena(arena_head):
+        arena_head = arena
+    else:
+        arena_curr.next = arena
+    arena_curr = arena
+    heap_size += size
+
+fn arena_alloc(asked_count u64, asked_size u64) i8[]:
+    asked u64 = asked_count * asked_size
+    memory i8[] = cstd::malloc(asked)
+    cstd::memset(memory, 0, asked)
+    heap_size += asked
+    return memory
+
+fn arena_free():
+    arena &Arena = arena_head
+    while not none_arena(arena):
+        next &Arena = arena.next
+        cstd::free(arena.buff)
+        cstd::free((&arena) as i8[])
+        arena = next
+    zero &Arena
+    arena_head = zero
+    arena_curr = zero
+
+fn strcmp2(left String, right String) bool:
+    return left == right
+
+fn strncmp2(left String, right String, count i32) bool:
+    i i32 = 0
+    while i < count:
+        a char = ch(left, i)
+        b char = ch(right, i)
+        if a != b:
+            return False
+        if a == (0 as char):
+            return True
+        i += 1
+    return True
+
+fn strchr2(text String, to_find char) bool:
+    if to_find == (0 as char):
+        return False
+    i i32 = 0
+    while i < text.size:
+        if text.data[i] == to_find:
+            return True
+        i += 1
+    return False
+
+fn ucg_add(file &ucgFile, s i32, e i32, msg String):
+    item UcgError = { file: &file, s: s, e: e, msg: msg, help: "" }
+    ucg.errors.push(item)
+
+fn assert_error_at(file &ucgFile, s i32, e i32, msg String, fix String) bool:
+    ucg_add(file, s, e, msg)
+    if fix.size > 0:
+        ucg.errors[ucg.errors.size - 1].help = fix
+    return False
+
+fn assert_error(token &Token, msg String, fix String) bool:
+    return assert_error_at(token.file, token.s, token.e, msg, fix)

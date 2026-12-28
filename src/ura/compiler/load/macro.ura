@@ -36,8 +36,8 @@ fn macroKnown(got Maybe<&Node>) bool:
 fn macroText(at &Node) String:
     return self.macroText(Maybe<&Node>::some(at))
 
-fn hasLib(name String) bool:
-    return self.findLib(name).size > 0
+fn hasLib(name String, file String) bool:
+    return self.findLib(name, file).size > 0
 
 fn macroCond(got Maybe<&Node>) bool:
     at &Node = match got:
@@ -80,7 +80,7 @@ fn macroCond(got Maybe<&Node>) bool:
             if at.children.size == 1:
                 arg &Node = at.children[0]
                 if self.kindOf(arg) == Type::STRING_VALUE:
-                    return self.hasLib(arg.token.string)
+                    return self.hasLib(arg.token.string, at.token.filePath())
     self.fail(self.tokenOf(at), "@if checks os, arch and has(\"lib\")", "use @if os == \"linux\" and has(\"SDL2\"):")
     return False
 

@@ -1,0 +1,536 @@
+use "@/core"
+use "@/cstd"
+use "./type"
+use "./flag"
+use "./types"
+use "./mem"
+
+fn new_token(kind Type, s i32, e i32) &Token:
+    raw i8[] = arena_alloc(1, sizeof(Token) as u64)
+    token &Token = raw as &Token
+    token.type = kind
+    token.file = ura.file
+    token.line = ura.line
+    token.space = ura.space
+    token.s = s
+    token.e = e
+    debug_index += 1
+    token.tk_index = debug_index
+    ura.file.tokens.push(token)
+    ura.tokens.push(token)
+    return token
+
+fn copy_token(src &Token, kind Type) &Token:
+    raw i8[] = arena_alloc(1, sizeof(Token) as u64)
+    token &Token = raw as &Token
+    if not none_token(src):
+        token.type = src.type
+        token.name = src.name
+        token.file = src.file
+        token.line = src.line
+        token.space = src.space
+        token.s = src.s
+        token.e = src.e
+        token.flags = src.flags
+        token.parent = src.parent
+        token.ucg = src.ucg
+        token.tk_index = src.tk_index
+        token.bits = src.bits
+        token.num = src.num
+        token.index = src.index
+        token.string = src.string
+    token.type = kind
+    return token
+
+fn escape_of(c char) String:
+    if c == 'n':
+        return "\n"
+    if c == 't':
+        return "\t"
+    if c == 'r':
+        return "\r"
+    if c == 'b':
+        return "\b"
+    if c == 'f':
+        return "\f"
+    if c == 'v':
+        return "\v"
+    if c == 'a':
+        return "\a"
+    if c == '?':
+        return "?"
+    if c == '0':
+        out String
+        out.push(0 as char)
+        return out
+    if c == '"':
+        return "\""
+    if c == '\'':
+        return "'"
+    if c == '\\':
+        return "\\"
+    if c == 'e':
+        return "\033"
+    if c == '{':
+        return "{"
+    if c == '}':
+        return "}"
+    return ""
+
+fn tokenize_quoted(buff String, s i32, e i32) i32:
+    quote char = ch(buff, s)
+    is_format bool = quote == '}' or (s > 0 and ch(buff, s - 1) == '$')
+    if is_format:
+        quote = '"'
+    e1 i32 = s + 1
+    text String
+    closed bool = False
+
+    while True:
+        cond0 bool = e1 < e and ch(buff, e1) != (0 as char) and ch(buff, e1) != '\n'
+        if not cond0:
+            break
+        has_next bool = e1 + 1 < e
+        cond1 bool = has_next and ch(buff, e1) == '\\'
+        if cond1:
+            e1 += 2
+            continue
+        is_brace bool = is_format and ch(buff, e1) == '{'
+        if is_brace:
+            e1 += 1
+            closed = True
+            break
+        if ch(buff, e1) != quote:
+            e1 += 1
+            continue
+        next i32 = e1 + 1
+        while True:
+            cond2 bool = next < e and cstd::isspace(ch(buff, next) as i32) != 0
+            if not cond2:
+                break
+            next += 1
+        is_quote_next bool = next < e and ch(buff, next) == '"'
+        is_below bool = False
+        k i32 = e1 + 1
+        while k < next:
+            if ch(buff, k) == '\n':
+                is_below = True
+            k += 1
+        joins bool = quote == '"' and is_quote_next and is_below
+        if not joins:
+            e1 += 1
+            closed = True
+            break
+        e1 = next + 1
+
+    if not closed:
+        assert_error_at(ura.file, s, e1, $"unterminated {quote}", $"close it with {quote} on the same line")
+    else:
+        i i32 = s + 1
+        e2 i32 = e1 - 1
+        while i < e2:
+            cond3 bool = ch(buff, i) == '"' and i + 1 < e2
+            if cond3:
+                i += 1
+                while i < e2 and ch(buff, i) != '"':
+                    i += 1
+                i += 1
+                continue
+            cond4 bool = ch(buff, i) != '\\' or i + 1 == e2
+            if cond4:
+                text.push(ch(buff, i))
+                i += 1
+                continue
+            escape String = escape_of(ch(buff, i + 1))
+            is_error bool = escape.size == 0 and ch(buff, i + 1) != '0'
+            if is_error:
+                assert_error_at(ura.file, i, i + 2, $"unknown escape '\\{ch(buff, i + 1)}'", "")
+            if not is_error:
+                if escape.size > 0:
+                    text.push(escape.data[0])
+                else:
+                    text.push(0 as char)
+            i += 2
+
+        if quote == '"':
+            quoted &Token = new_token(Type::STRING_VALUE, s, e1)
+            quoted.string = text
+        else:
+            length i32 = 1
+            value i32 = 0
+            if text.size > 0:
+                value = code(text.data[0])
+            b0 i32 = value
+            if b0 >= 192:
+                length = 2
+                value = b0 & 31
+            if b0 >= 224:
+                length = 3
+                value = b0 & 15
+            if b0 >= 240:
+                length = 4
+                value = b0 & 7
+            n i32 = 1
+            while True:
+                cond5 bool = n < length and n < text.size
+                if not cond5:
+                    break
+                byte i32 = text.data[n] as i32
+                if byte < 0:
+                    byte += 256
+                value = value * 64 + (byte & 63)
+                n += 1
+            if text.size > length:
+                assert_error_at(ura.file, s, e1, $"a character holds one letter, found '{text}'", $"use \"{text}\" for a string")
+            token &Token = new_token(Type::INT, s, e1)
+            token.num = $"{value}"
+            token.bits = 8
+            if length > 1:
+                token.bits = 21
+            token.flags = flag_put(token.flags, Flag::TOKEN_CHAR, length == 1)
+
+    k2 i32 = s
+    while k2 < e1:
+        if ch(buff, k2) == '\n':
+            ura.line += 1
+        k2 += 1
+    return e1
+
+fn tokenize_format(buff String, s i32, e i32) i32:
+    new_token(Type::FORMAT, s, s + 1)
+    new_token(Type::LPARENT, s, s + 1)
+    e1 i32 = tokenize_quoted(buff, s + 1, e)
+    while ch(buff, e1 - 1) == '{':
+        close i32 = e1
+        while close < e and ch(buff, close) != '}' and ch(buff, close) != '\n':
+            close += 1
+        if ch(buff, close) != '}':
+            assert_error_at(ura.file, e1 - 1, e1, "expected '}'", "close it on the same line, or write \\{ for a brace")
+            e1 = close
+            break
+        new_token(Type::COMA, e1 - 1, e1)
+        tokenize_range(e1, close)
+        new_token(Type::COMA, close, close + 1)
+        e1 = tokenize_quoted(buff, close, e)
+    new_token(Type::RPARENT, e1 - 1, e1)
+    return e1
+
+fn scan_digits(buff String, e1 i32, e i32) i32:
+    while True:
+        is_digit bool = e1 < e and cstd::isdigit(ch(buff, e1) as i32) != 0
+        if is_digit:
+            e1 += 1
+            continue
+        is_sep bool = e1 < e and ch(buff, e1) == '_'
+        prev_digit bool = is_sep and cstd::isdigit(ch(buff, e1 - 1) as i32) != 0
+        next_digit bool = is_sep and e1 + 1 < e and cstd::isdigit(ch(buff, e1 + 1) as i32) != 0
+        cond0 bool = prev_digit and next_digit
+        if cond0:
+            e1 += 1
+            continue
+        spaced bool = e1 + 3 < e and ch(buff, e1) == ' '
+        group bool = spaced and cstd::isdigit(ch(buff, e1 + 1) as i32) != 0 and cstd::isdigit(ch(buff, e1 + 2) as i32) != 0 and cstd::isdigit(ch(buff, e1 + 3) as i32) != 0
+        more bool = group and e1 + 4 < e and cstd::isdigit(ch(buff, e1 + 4) as i32) != 0
+        if not group or more:
+            break
+        e1 += 4
+    return e1
+
+fn plain_number(buff String, s i32, e2 i32) String:
+    text String
+    i i32 = s
+    while i < e2:
+        drop bool = ch(buff, i) == '_' or cstd::isspace(ch(buff, i) as i32) != 0
+        if not drop:
+            text.push(ch(buff, i))
+        i += 1
+    return text
+
+fn tokenize_number(buff String, s i32, e i32) i32:
+    e1 i32 = scan_digits(buff, s + 1, e)
+    while True:
+        next i32 = e1
+        below bool = False
+        while next < e and cstd::isspace(ch(buff, next) as i32) != 0:
+            below = below or ch(buff, next) == '\n'
+            next += 1
+        joins bool = below and next < e and cstd::isdigit(ch(buff, next) as i32) != 0
+        if not joins:
+            break
+        e1 = scan_digits(buff, next, e)
+
+    has_dot bool = e1 + 1 < e and ch(buff, e1) == '.'
+    is_float bool = has_dot and cstd::isdigit(ch(buff, e1 + 1) as i32) != 0
+    if is_float:
+        e1 = scan_digits(buff, e1 + 2, e)
+
+    has_sign bool = e1 + 1 < e and strchr2("+-", ch(buff, e1 + 1))
+    digit_at i32 = e1 + 1
+    if has_sign:
+        digit_at = e1 + 2
+    is_exponent bool = e1 < e and strchr2("eE", ch(buff, e1))
+    has_digit bool = digit_at < e and cstd::isdigit(ch(buff, digit_at) as i32) != 0
+    cond0 bool = is_exponent and has_digit
+    if cond0:
+        is_float = True
+        e1 = scan_digits(buff, digit_at + 1, e)
+    e2 i32 = e1
+    bad_sep bool = e2 < e and ch(buff, e2) == '_'
+    if bad_sep:
+        e1 += 1
+        while e1 < e and (cstd::isdigit(ch(buff, e1) as i32) != 0 or ch(buff, e1) == '_'):
+            e1 += 1
+        e2 = e1
+        assert_error_at(ura.file, s, e2, "underscore in a number must sit between digits", "write it like 100_000")
+
+    has_u bool = e1 < e and ch(buff, e1) == 'u'
+    is_uint bool = not is_float and has_u
+    if is_uint:
+        e1 += 1
+
+    has_width bool = e1 < e and ch(buff, e1) == 'f'
+    bits i32 = 0
+    if has_width:
+        is_float = True
+        e1 += 1
+        while True:
+            cond1 bool = e1 < e and cstd::isdigit(ch(buff, e1) as i32) != 0
+            if not cond1:
+                break
+            bits = bits * 10 + ((ch(buff, e1) as i32) - ('0' as i32))
+            e1 += 1
+
+    kind Type = Type::INT
+    if is_float:
+        kind = Type::FLOAT
+    token &Token = new_token(kind, s, e1)
+    token.num = plain_number(buff, s, e2)
+    token.flags = flag_put(token.flags, Flag::TOKEN_UINT, is_uint)
+
+    if is_float:
+        if bits == 0:
+            bits = 32
+        if not has_width:
+            bits = 64
+        token.bits = bits
+        is_common bool = bits == 16 or bits == 32 or bits == 64
+        is_wide bool = bits == 80 or bits == 128
+        cond2 bool = not is_common and not is_wide
+        if cond2:
+            assert_error_at(ura.file, s, e1, $"invalid float width f{bits}", "use f16, f32, f64, f80 or f128")
+        k i32 = s
+        while k < e1:
+            if ch(buff, k) == '\n':
+                ura.line += 1
+            k += 1
+        return e1
+
+    max_bits i32 = 0
+    i i32 = 0
+    while i < keywords.size:
+        kind Token = keywords[i].token
+        cond3 bool = kind.type == Type::INT and flag_has(kind.flags, Flag::TOKEN_TYPE) and kind.bits > max_bits
+        if cond3:
+            max_bits = kind.bits
+        i += 1
+    digits String = token.num
+    while digits.size > 0:
+        if digits.data[0] != '0':
+            break
+        digits = slice(digits, 1, digits.size)
+
+    limit String = "1"
+    power i32 = 0
+    width i32 = 32
+    while width <= max_bits:
+        target i32 = width
+        if not is_uint:
+            target -= 1
+        while power < target:
+            size i32 = limit.size
+            double_text String
+            n i32 = 0
+            while n < size + 1:
+                double_text.push('0')
+                n += 1
+            carry i32 = 0
+            k i32 = size - 1
+            while k >= 0:
+                sum i32 = ((limit.data[k] as i32) - ('0' as i32)) * 2 + carry
+                double_text.data[k + 1] = ('0' as i32 + sum % 10) as char
+                carry = sum / 10
+                k -= 1
+            double_text.data[0] = ('0' as i32 + carry) as char
+            limit = double_text
+            if carry == 0:
+                limit = slice(limit, 1, limit.size)
+            power += 1
+        is_shorter bool = digits.size < limit.size
+        is_same_size bool = digits.size == limit.size
+        is_lower bool = False
+        if is_same_size:
+            is_lower = cstd::strcmp(digits.chars() as char[], limit.chars() as char[]) < 0
+        cond4 bool = is_shorter or is_lower
+        if cond4:
+            token.bits = width
+            k2 i32 = s
+            while k2 < e1:
+                if ch(buff, k2) == '\n':
+                    ura.line += 1
+                k2 += 1
+            return e1
+        width *= 2
+    assert_error_at(ura.file, s, e1, $"integer {token.num} is too big", $"the biggest integer is {max_bits} bits")
+    k3 i32 = s
+    while k3 < e1:
+        if ch(buff, k3) == '\n':
+            ura.line += 1
+        k3 += 1
+    return e1
+
+fn tokenize_path(buff String, keyword &Token, e i32) i32:
+    s i32 = keyword.e
+    word String = slice(buff, keyword.s, keyword.e)
+    while True:
+        cond0 bool = s < e and ch(buff, s) == ' '
+        if not cond0:
+            break
+        s += 1
+    if ch(buff, s) != '"':
+        assert_error(keyword, $"expected '\"' after '{word}'", $"write the path in quotes, like: {word} \"name\"")
+        n i32 = s
+        while n < buff.size and ch(buff, n) != '\n':
+            n += 1
+        return n
+    close i32 = s + 1
+    while True:
+        cond1 bool = close < e and ch(buff, close) != '"' and ch(buff, close) != '\n'
+        if not cond1:
+            break
+        close += 1
+    if ch(buff, close) != '"':
+        assert_error_at(ura.file, s, close, $"unterminated '{word}' path, expected closing '\"'", "")
+        return close
+    text String = slice(buff, s + 1, close)
+    path_token &Token = new_token(Type::STRING_VALUE, s, close + 1)
+    path_token.string = text
+    return close + 1
+
+fn tokenize_id(buff String, s i32, e i32) i32:
+    e1 i32 = s + 1
+    while e1 < e:
+        c i32 = ch(buff, e1) as i32
+        is_name bool = cstd::isalnum(c) != 0 or ch(buff, e1) == '_'
+        if not is_name:
+            break
+        e1 += 1
+    token &Token = new_token(Type::ID, s, e1)
+    i i32 = 0
+    while i < keywords.size:
+        value String = keywords[i].value
+        same_size bool = e1 - s == value.size
+        piece String = slice(buff, s, e1)
+        cond0 bool = same_size and piece == value
+        if cond0:
+            token.type = keywords[i].token.type
+            token.flags = keywords[i].token.flags
+            token.bits = keywords[i].token.bits
+            token.num = keywords[i].token.num
+            break
+        i += 1
+    if token.type == Type::ID:
+        token.name = slice(buff, s, e1)
+    token.file = ura.file
+    token.line = ura.line
+    token.space = ura.space
+    token.s = s
+    token.e = e1
+    if includes(token.type, Type::USE, Type::LINK):
+        return tokenize_path(buff, token, e)
+    return e1
+
+fn tokenize_special(buff String, s i32, e i32) i32:
+    found i32 = -1
+    found_size i32 = 0
+    i i32 = 0
+    while i < specials.size:
+        size i32 = specials[i].value.size
+        is_longer bool = size > found_size and size <= e - s
+        piece String = slice(buff, s, s + size)
+        cond0 bool = is_longer and piece == specials[i].value
+        if cond0:
+            found = i
+            found_size = size
+        i += 1
+    if found < 0:
+        assert_error_at(ura.file, s, s + 1, $"unexpected '{ch(buff, s)}'", "")
+        return s + 1
+    kind Type = specials[found].token.type
+    new_token(kind, s, s + found_size)
+    if kind == Type::DOTS:
+        ura.space += 1
+    return s + found_size
+
+fn tokenize_range(s i32, e i32):
+    buff String = ura.file.buff
+    while True:
+        cond0 bool = s < e and ch(buff, s) != (0 as char)
+        if not cond0:
+            break
+        c char = ch(buff, s)
+        if c == '\n':
+            indent i32 = 0
+            while ch(buff, s + 1 + indent) == ' ':
+                indent += 1
+            ura.line += 1
+            ura.space = (indent + TAB - 1) / TAB
+            s += 1 + indent
+            continue
+        if cstd::isspace(c as i32) != 0:
+            s += 1
+            continue
+        if strncmp2(slice(buff, s, s + 2), "//", 2):
+            while s < e and ch(buff, s) != '\n':
+                s += 1
+            continue
+        is_block bool = strncmp2(slice(buff, s, s + 2), "/*", 2)
+        closing i32 = -1
+        if is_block:
+            j i32 = s + 2
+            while j + 1 < e:
+                if ch(buff, j) == '*' and ch(buff, j + 1) == '/':
+                    closing = j
+                    break
+                j += 1
+        cond1 bool = is_block and closing < 0
+        if cond1:
+            assert_error_at(ura.file, s, s + 2, "unterminated comment", "close it with */")
+            s = e
+            continue
+        while True:
+            cond2 bool = is_block and s < closing
+            if not cond2:
+                break
+            if ch(buff, s) == '\n':
+                ura.line += 1
+            s += 1
+        if is_block:
+            s += 2
+            continue
+        if strncmp2(slice(buff, s, s + 2), "$\"", 2):
+            s = tokenize_format(buff, s, e)
+            continue
+        cond3 bool = c == '"' or c == '\''
+        if cond3:
+            s = tokenize_quoted(buff, s, e)
+            continue
+        if cstd::isdigit(c as i32) != 0:
+            s = tokenize_number(buff, s, e)
+            continue
+        is_letter bool = cstd::isalpha(c as i32) != 0 or c == '_'
+        is_at bool = c == '@' and cstd::isalpha(ch(buff, s + 1) as i32) != 0
+        cond4 bool = is_letter or is_at
+        if cond4:
+            s = tokenize_id(buff, s, e)
+            continue
+        s = tokenize_special(buff, s, e)
