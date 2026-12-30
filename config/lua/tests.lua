@@ -1,4 +1,4 @@
--- tools/tests.lua - everything about tests: compiling one test, the markdown
+-- lua/tests.lua - everything about tests: compiling one test, the markdown
 -- test files, and the commands tests, record, copy and run.
 
 local base = require("base")

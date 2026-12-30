@@ -1,4 +1,4 @@
--- tools/build.lua - building the compiler: LLVM discovery, build, set-llvm, extension.
+-- lua/build.lua - building the compiler: LLVM discovery, build, set-llvm, extension.
 
 local base = require("base")
 
@@ -269,18 +269,26 @@ local function build_binary(source, name, extra_flags, llvm_config)
     green("build: bin/" .. name .. " ready")
 end
 
-local function build(flags)
-    build_binary("main.c assert.c platform.c", "ura", flags)
-
+-- `ura` from any folder: a copy of bin/ura in ~/.local/bin, which is on PATH.
+-- The shell hooks only ask that copy for completions.
+local function install_binary()
+    local target = '"${URA_PREFIX:-$HOME/.local}/bin"'
+    base.run("mkdir -p " .. target .. " && rm -f " .. target .. "/ura" .. base.EXE ..
+        " && cp " .. quote(BIN) .. " " .. target .. "/ura" .. base.EXE)
     if base.OS == "windows" then return end
 
-    -- `ura` from any folder: ~/.local/bin is on PATH
-    base.run(
-        'mkdir -p "$HOME/.local/bin" && ln -sf ' ..
-        quote(BIN) .. ' "$HOME/.local/bin/ura"'
-    )
-    -- prod shell completion (bash + zsh under ~/.local/share)
-    base.run("sh " .. quote(REPO .. "/config/completion/install.sh"))
+    local data = '"${XDG_DATA_HOME:-$HOME/.local/share}"'
+    local bash, zsh = data .. "/bash-completion/completions", data .. "/zsh/site-functions"
+    base.run("mkdir -p " .. bash .. " " .. zsh ..
+        " && " .. quote(BIN) .. " -complete bash > " .. bash .. "/ura" ..
+        " && " .. quote(BIN) .. " -complete zsh > " .. zsh .. "/_ura")
+    print("completion: bash and zsh ask the installed ura")
+    print("completion: zsh needs once in ~/.zshrc: fpath=(~/.local/share/zsh/site-functions $fpath)")
+end
+
+local function build(flags)
+    build_binary("main.c assert.c platform.c", "ura", flags)
+    install_binary()
 end
 
 -- rebuild only when a source is newer than bin/ura
@@ -308,12 +316,7 @@ local function build_rewrite()
     local llvm_config = llvm12_config()
     if c_compiler_stale() then
         build_binary("main.c assert.c platform.c", "ura", {}, llvm_config)
-        if base.OS ~= "windows" then
-            base.run(
-                'mkdir -p "$HOME/.local/bin" && ln -sf ' ..
-                quote(BIN) .. ' "$HOME/.local/bin/ura"'
-            )
-        end
+        install_binary()
     end
     if not succeeds("test -x " .. quote(BIN)) then
         die("build: bin/ura not found - run 'build' first")
@@ -354,7 +357,7 @@ end
 -- ---------------------------------------------------------------------------
 
 -- with no version, lists the LLVMs on this machine (* marks the one build uses);
--- with one, checks that it exists. config.sh's set-llvm then exports LLVM_VERSION,
+-- with one, checks that it exists. dev.sh's set-llvm then exports LLVM_VERSION,
 -- because only the shell can change its own environment.
 local function set_llvm(args)
     local want = args[1]

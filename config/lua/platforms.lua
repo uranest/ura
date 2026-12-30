@@ -1,4 +1,4 @@
--- tools/platforms.lua - build ura and run tests on other Linux architectures
+-- lua/platforms.lua - build ura and run tests on other Linux architectures
 -- in Docker, with QEMU for the ones this machine can't run natively.
 --
 --   lua config/main.lua platforms [arch|all] [target|libs|all] [number]

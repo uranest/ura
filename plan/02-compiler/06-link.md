@@ -1,6 +1,6 @@
 # Link without clang
 
-Still planning.
+Implemented on 2026-12-28 in `link_command` in `src/c/platform.c`.
 
 ## Now
 
@@ -30,3 +30,16 @@ Windows                   lld-link, C runtime and Windows import libs
 The installer provides `lld` and those runtime files. `-san` needs the sanitizer runtime, so that path is settled during this work.
 
 `llvm_link` also uses `fork` / `execvp`, which is unix-only. The same link path must work on Windows.
+
+## Implemented
+
+```text
+linux        ld.lld, Scrt1.o, crti.o, crtn.o, libc, libgcc or compiler-rt when present
+macOS        ld64.lld, the macOS SDK, libSystem
+Windows      ld.lld in MinGW mode, MSYS2 crt2.o, compiler-rt or libgcc
+-san         the built-in LLVM writes the object, lld links the address sanitizer runtime
+s390x        needs lld 18 or newer
+```
+
+Windows uses `ld.lld` because `lld-link` can't link a `.dll` directly.
+`-san` keeps its earlier behavior: the runtime is linked, and the functions are not instrumented.

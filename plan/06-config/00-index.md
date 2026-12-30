@@ -1,6 +1,6 @@
 # Config
 
-Still planning. No files move until we implement.
+Implemented on 2026-12-28.
 
 | # | File | What |
 |--:|---|---|

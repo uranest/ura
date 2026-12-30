@@ -1,6 +1,6 @@
-# config.sh - source it to get the ura-lang commands in your shell:
+# dev.sh - source it to get the ura-lang commands in your shell:
 #
-#   source config.sh
+#   source config/scripts/dev.sh
 #
 # Every command below just runs main.lua, which does the real work.
 #
@@ -32,7 +32,7 @@ if [ -n "$ZSH_VERSION" ]; then
 else
     _ura_self=${BASH_SOURCE[0]}
 fi
-URA_ROOT="$(cd "$(dirname "$_ura_self")" && pwd)"
+URA_ROOT="$(cd "$(dirname "$_ura_self")/.." && pwd)"
 URA_REPO="$(cd "$URA_ROOT/.." && pwd)"
 URA_REPO_PARENT="$(dirname "$URA_REPO")"
 unset _ura_self
@@ -164,6 +164,6 @@ set-llvm() {
     export LLVM_VERSION="$1"
 }
 
-update() { source "$URA_ROOT/config.sh"; }
+update() { source "$URA_ROOT/scripts/dev.sh"; }
 
 printf '\033[0;32m(ura-lang)\033[0m ready — commands: build, tests, tests2, platforms, record, copy, run, extension, set-llvm, update\n'

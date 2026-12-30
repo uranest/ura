@@ -1,9 +1,9 @@
 #!/bin/sh
 # make install: checks for LLVM (with clang) and Lua, offers to install the
 # missing ones with the system's package manager, then builds bin/ura.
-# make check (install.sh check): only reports what is found or missing.
+# make check (deps.sh check): only reports what is found or missing.
 set -e
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 MODE=${1:-install}
 MISSING=0
 
@@ -17,7 +17,7 @@ ask() {
 }
 
 package_manager() {
-    for manager in apt-get dnf pacman zypper brew; do
+    for manager in apt-get dnf pacman zypper apk brew; do
         if command -v "$manager" >/dev/null 2>&1; then
             echo "$manager"
             return
@@ -31,6 +31,7 @@ install_packages() {
         dnf) sudo dnf install -y "$@" ;;
         pacman) sudo pacman -S --needed --noconfirm "$@" ;;
         zypper) sudo zypper install -y "$@" ;;
+        apk) sudo apk add "$@" ;;
         brew) brew install "$@" ;;
     esac
 }
@@ -68,11 +69,28 @@ llvm_versions() {
     done | sort -u | tr '\n' ' '
 }
 
-has_lua() {
-    command -v lua >/dev/null 2>&1
+lua_name() {
+    for name in lua lua5.4 lua5.3 lua5.5; do
+        if command -v "$name" >/dev/null 2>&1; then
+            echo "$name"
+            return
+        fi
+    done
 }
 
-# require <name> <check> <apt-get> <dnf> <pacman> <zypper> <brew>
+has_lua() {
+    [ -n "$(lua_name)" ]
+}
+
+has_lld() {
+    for found in $(command -v ld.lld ld64.lld 2>/dev/null) /usr/bin/ld.lld-* /usr/lib/llvm*/bin/ld.lld \
+        /opt/homebrew/opt/lld/bin/ld64.lld /usr/local/opt/lld/bin/ld64.lld "$HOME"/.local/opt/*/bin/ld.lld; do
+        [ -x "$found" ] && return 0
+    done
+    return 1
+}
+
+# require <name> <check> <apt-get> <dnf> <pacman> <zypper> <brew> <apk>
 require() {
     name=$1
     check=$2
@@ -95,6 +113,7 @@ require() {
         pacman) packages=$5 ;;
         zypper) packages=$6 ;;
         brew) packages=$7 ;;
+        apk) packages=$8 ;;
     esac
     if [ ! -t 0 ] && [ "${URA_YES:-}" != 1 ]; then
         echo "$name is required: install $packages with $MANAGER, then run make install again"
@@ -109,17 +128,18 @@ require() {
 }
 
 MANAGER=$(package_manager)
-echo "ura builds with LLVM 12 to 23 on Linux; the recorded tests need LLVM 12 (make dev LLVM=12, or set-llvm 12 inside make dev)"
-require "LLVM (with clang)" has_llvm "llvm-dev clang" "llvm-devel clang" "llvm clang" "llvm-devel clang" "llvm"
+echo "ura builds with LLVM 12 to 23; the recorded tests need LLVM 12 (make dev LLVM=12, or set-llvm 12 inside make dev)"
+require "LLVM (with clang)" has_llvm "llvm-dev clang" "llvm-devel clang" "llvm clang" "llvm-devel clang" "llvm" "llvm-dev clang"
 echo "  LLVM versions found: $(llvm_versions)"
-require "Lua" has_lua "lua5.4" "lua" "lua" "lua54" "lua"
+require "lld" has_lld "lld" "lld" "lld" "lld" "lld" "lld"
+require "Lua" has_lua "lua5.4" "lua" "lua" "lua54" "lua" "lua5.4"
 
 if [ "$MODE" = check ]; then
     if [ -x bin/ura ]; then echo "bin/ura: built"; else echo "bin/ura: not built (make install)"; fi
     exit "$MISSING"
 fi
 
-lua config/main.lua build
+"$(lua_name)" config/main.lua build
 echo "ura is installed: ~/.local/bin/ura (keep that folder on PATH)"
-echo "shell completion: installed under ~/.local/share (see build output)"
+echo "shell completion: answered by the installed ura (see build output)"
 echo "dev shell: make dev"

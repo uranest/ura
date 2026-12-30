@@ -4,7 +4,7 @@
 # Recorded LLVM IR matches LLVM 12. A newer LLVM fails the suite.
 set -eu
 
-ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 
 export LLVM_VERSION=12

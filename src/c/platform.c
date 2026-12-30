@@ -441,12 +441,11 @@ char *ura_release_asset(void) {
 
 char *installer_command(char *prefix) {
 #if WINDOWS_MACHINE
-    return fmt(
-        "powershell -NoProfile -Command \"$env:URA_PREFIX='%s'; irm https://uranest.github.io/website/install.ps1 | iex\"",
-        prefix
-    );
+    return fmt("powershell -NoProfile -Command \"$env:URA_PREFIX='%s'; "
+               "irm https://uranest.github.io/website/install.ps1 | iex\"", prefix);
 #else
-    return fmt("URA_PREFIX='%s' sh -c \"curl -fsSL https://uranest.github.io/website/install.sh | sh\"", prefix);
+    return fmt("URA_PREFIX='%s' sh -c \"curl -fsSL "
+               "https://uranest.github.io/website/install.sh | sh\"", prefix);
 #endif
 }
 
@@ -551,11 +550,10 @@ char *find_system_library(char *name) {
         return framework;
 
     //     macOS keeps its own libraries in the dyld cache
-    char *system[] = { "c", "m", "dl", "pthread", "z", "curl", "sqlite3", "iconv", "ncurses" };
-    for (size_t i = 0; i < sizeof(system) / sizeof(*system); i++) {
-        if (strcmp2(name, system[i]))
-            return fmt("-l%s", name);
-    }
+    bool cond0 = includes2(name, "c", "m", "dl", "pthread", NULL);
+    bool cond1 = includes2(name, "z", "curl", "sqlite3", "iconv", "ncurses", NULL);
+    if (cond0 || cond1)
+        return fmt("-l%s", name);
 #endif
 
     return NULL;
@@ -601,12 +599,413 @@ char *library_runtime_path(char *folder, char *program) {
     }
     return NULL;
 #else
-    bool is_system = strcmp2(folder, "/usr/lib") || strcmp2(folder, "/usr/lib64") || strstr(folder, "-linux-gnu");
+    bool is_system = includes2(folder, "/usr/lib", "/usr/lib64", NULL) || strstr(folder, "-linux-gnu");
     if (is_system)
         return NULL;
 
-    return fmt("-Wl,-rpath,%s", folder);
+    return folder;
 #endif
+}
+
+/* ============================================================ */
+/*  LINKING                                                     */
+/* ============================================================ */
+
+//     the names toolchains give this architecture
+#if defined(__aarch64__) || defined(__arm64__) || defined(_M_ARM64)
+#    define TOOLCHAIN_ARCH "aarch64"
+#    define DEBIAN_ARCH    "aarch64-linux-gnu"
+#    define LINUX_LOADER   "/lib/ld-linux-aarch64.so.1"
+#    define WINDOWS_TARGET "arm64pe"
+#elif defined(__riscv)
+#    define TOOLCHAIN_ARCH "riscv64"
+#    define DEBIAN_ARCH    "riscv64-linux-gnu"
+#    define LINUX_LOADER   "/lib/ld-linux-riscv64-lp64d.so.1"
+#elif defined(__i386__) || defined(_M_IX86)
+#    define TOOLCHAIN_ARCH "i386"
+#    define DEBIAN_ARCH    "i386-linux-gnu"
+#    define LINUX_LOADER   "/lib/ld-linux.so.2"
+#    define WINDOWS_TARGET "i386pe"
+#elif defined(__arm__)
+#    define TOOLCHAIN_ARCH "armhf"
+#    define DEBIAN_ARCH    "arm-linux-gnueabihf"
+#    define LINUX_LOADER   "/lib/ld-linux-armhf.so.3"
+#    define WINDOWS_TARGET "thumb2pe"
+#elif defined(__powerpc64__) || defined(__ppc64__)
+#    define TOOLCHAIN_ARCH "powerpc64le"
+#    define DEBIAN_ARCH    "powerpc64le-linux-gnu"
+#    define LINUX_LOADER   "/lib64/ld64.so.2"
+#elif defined(__s390x__)
+#    define TOOLCHAIN_ARCH "s390x"
+#    define DEBIAN_ARCH    "s390x-linux-gnu"
+#    define LINUX_LOADER   "/lib/ld64.so.1"
+#else
+#    define TOOLCHAIN_ARCH "x86_64"
+#    define DEBIAN_ARCH    "x86_64-linux-gnu"
+#    define LINUX_LOADER   "/lib64/ld-linux-x86-64.so.2"
+#    define WINDOWS_TARGET "i386pep"
+#endif
+
+//     /usr/lib/gcc     libgcc.a     /usr/lib/gcc/x86_64-linux-gnu/15/libgcc.a
+//     a clang_rt file may carry the architecture in its name or its folder
+char *find_file(char *folder, char *name, int depth) {
+    char *path = fmt("%s/%s", folder, name);
+    bool is_clang = strstr(name, "clang_rt.") != NULL;
+
+    if (is_clang) {
+        char *dot = strchr(strstr(name, "clang_rt.") + 9, '.');
+        char *tagged = fmt("%s/%.*s-%s%s", folder, (int)(dot - name), name, TOOLCHAIN_ARCH, dot);
+        if (access(tagged, F_OK) == 0)
+            return tagged;
+
+        char *triple = folder_name(folder);
+        char *arch = strcmp2(TOOLCHAIN_ARCH, "armhf") ? "arm" : TOOLCHAIN_ARCH;
+        bool is_ours = strncmp2(triple, arch, strlen(arch)) || strcmp2(triple, "darwin");
+        if (is_ours && access(path, F_OK) == 0)
+            return path;
+    } else if (access(path, F_OK) == 0) {
+        return path;
+    }
+
+    DIR *d = depth > 0 ? opendir(folder) : NULL;
+    if (d == NULL)
+        return NULL;
+
+    char *found = NULL;
+    for (struct dirent *entry = readdir(d); entry && found == NULL; entry = readdir(d)) {
+        if (entry->d_name[0] == '.')
+            continue;
+
+        //     /usr/lib/gcc/aarch64-linux-gnu     another architecture's runtime
+        char *inner = fmt("%s/%s", folder, entry->d_name);
+        char *arch = strcmp2(TOOLCHAIN_ARCH, "i386") ? "i" : strcmp2(TOOLCHAIN_ARCH, "armhf") ? "arm" : TOOLCHAIN_ARCH;
+        bool cond0 = ends_with(folder, "/gcc") && !strncmp2(entry->d_name, arch, strlen(arch));
+        if (cond0)
+            continue;
+
+        if (is_dir(inner))
+            found = find_file(inner, name, depth - 1);
+    }
+
+    closedir(d);
+    return found;
+}
+
+//     lld and the C runtime files of this OS
+//     NULL when one of them is missing
+char **link_command(char *object, char *program) {
+    char *linker_name = APPLE_MACHINE ? "ld64.lld" : "ld.lld";
+    char *local = fmt("%s/.local/opt", home2());
+
+    char *linker = find_binary(linker_name);
+    for (int major = 30; linker == NULL && major >= 12; major--) {
+        linker = find_binary(fmt("%s-%d", linker_name, major));
+        if (linker == NULL)
+            linker = find_file(fmt("/usr/lib/llvm-%d/bin", major), linker_name, 0);
+    }
+
+    char *homes[] = {
+        local,
+        "/opt/homebrew/opt/lld",
+        "/opt/homebrew/opt/llvm",
+        "/usr/local/opt/lld",
+        "/usr/local/opt/llvm",
+        "C:/msys64/ucrt64",
+        "C:/msys64/clang64",
+        "C:/msys64/clangarm64",
+        "C:/msys64/mingw64",
+        "C:/Program Files/LLVM",
+    };
+    for (size_t i = 0; linker == NULL && i < sizeof(homes) / sizeof(*homes); i++)
+        linker = find_file(homes[i], fmt("bin/%s%s", linker_name, EXE_EXTENSION), i == 0 ? 1 : 0);
+
+    if (linker == NULL) {
+        assert_error_at(NULL, 0, 0, fmt("can't find %s", linker_name), "install lld, or run the ura installer again");
+        return NULL;
+    }
+
+#if defined(__s390x__)
+    //     lld learned s390x in version 18
+    char *version = shell_line(fmt("\"%s\" --version", linker));
+    char *number = strstr(version, "LLD ");
+    if (number && llvm_major(number, 4) < 18) {
+        assert_error_at(NULL, 0, 0, "s390x needs lld 18 or newer", "install a newer lld");
+        return NULL;
+    }
+#endif
+
+    char *prefix = dirname2(dirname2(realpath2(linker)));
+    char *toolchains[] = {
+        fmt("%s/lib", prefix),
+        fmt("%s/lib64", prefix),
+        fmt("/usr/lib/llvm-%d/lib", LLVM_VERSION_MAJOR),
+        fmt("%s/llvm-%d/lib", local, LLVM_VERSION_MAJOR),
+        "/usr/lib",
+        "/usr/lib64",
+        "/opt/homebrew/opt/llvm/lib",
+        "/usr/local/opt/llvm/lib",
+    };
+
+    //     compiler builtins and the sanitizer runtime
+    char *builtins = NULL;
+    char *sanitizer = NULL;
+    bool wants_sanitizer = ura.flags & URA_SAN;
+    char *sanitizer_name = APPLE_MACHINE ? "libclang_rt.asan_osx_dynamic.dylib"
+                         : WINDOWS_MACHINE ? "libclang_rt.asan_dynamic.dll.a"
+                         : "libclang_rt.asan.a";
+
+    for (size_t i = 0; i < sizeof(toolchains) / sizeof(*toolchains); i++) {
+        char *clang = fmt("%s/clang", toolchains[i]);
+        char *gcc = fmt("%s/gcc", toolchains[i]);
+
+        if (builtins == NULL)
+            builtins = find_file(gcc, "libgcc.a", 2);
+        if (builtins == NULL)
+            builtins = find_file(clang, APPLE_MACHINE ? "libclang_rt.osx.a" : "libclang_rt.builtins.a", 3);
+
+        if (wants_sanitizer && sanitizer == NULL)
+            sanitizer = find_file(clang, sanitizer_name, 3);
+    }
+
+    for (int major = 30; wants_sanitizer && sanitizer == NULL && major >= 12; major--) {
+        sanitizer = find_file(fmt("/usr/lib/llvm-%d/lib/clang", major), sanitizer_name, 3);
+        if (sanitizer == NULL)
+            sanitizer = find_file(fmt("%s/llvm-%d/lib/clang", local, major), sanitizer_name, 3);
+    }
+
+    expand(char *, argv);
+    zero_init(argv);
+    append(argv, linker);
+    append(argv, "-o");
+    append(argv, ends_with(program, EXE_EXTENSION) ? program : fmt("%s%s", program, EXE_EXTENSION));
+
+    char *runtime = NULL;
+    char *end = NULL;
+
+#if WINDOWS_MACHINE
+    char *runtimes[] = {
+        fmt("%s/lib", prefix),
+        fmt("%s/%s-w64-mingw32/lib", prefix, TOOLCHAIN_ARCH),
+        "C:/msys64/ucrt64/lib",
+        "C:/msys64/clang64/lib",
+        "C:/msys64/clangarm64/lib",
+        "C:/msys64/mingw64/lib",
+    };
+    for (size_t i = 0; runtime == NULL && i < sizeof(runtimes) / sizeof(*runtimes); i++) {
+        if (find_file(runtimes[i], "crt2.o", 0))
+            runtime = runtimes[i];
+    }
+
+    if (runtime && builtins == NULL) {
+        builtins = find_file(fmt("%s/gcc", runtime), "libgcc.a", 2);
+        if (builtins == NULL)
+            builtins = find_file(fmt("%s/clang", runtime), "libclang_rt.builtins.a", 3);
+    }
+
+    if (runtime == NULL || builtins == NULL) {
+        assert_error_at(NULL, 0, 0, "can't find the C runtime", "install the MSYS2 crt and compiler-rt packages");
+        return NULL;
+    }
+
+    char *begin = find_file(runtime, "crtbegin.o", 0);
+    end = find_file(runtime, "crtend.o", 0);
+    if (begin == NULL) {
+        begin = find_file(dirname2(builtins), "crtbegin.o", 0);
+        end = find_file(dirname2(builtins), "crtend.o", 0);
+    }
+
+    append(argv, "-m");
+    append(argv, WINDOWS_TARGET);
+    append(argv, fmt("%s/crt2.o", runtime));
+    if (begin)
+        append(argv, begin);
+    append(argv, fmt("-L%s", runtime));
+
+#elif APPLE_MACHINE
+    runtime = getenv("SDKROOT");
+    if (runtime == NULL || runtime[0] == 0)
+        runtime = shell_line("xcrun --show-sdk-path");
+    if (runtime[0] == 0) {
+        assert_error_at(NULL, 0, 0, "can't find the macOS SDK", "run xcode-select --install");
+        return NULL;
+    }
+
+    char *version = shell_line("xcrun --sdk macosx --show-sdk-version");
+    char *start[] = { "-arch", ARCH_NAME, "-platform_version", "macos", "11.0", version, "-syslibroot", runtime };
+    for (size_t i = 0; i < sizeof(start) / sizeof(*start); i++)
+        append(argv, start[i]);
+
+    append(argv, fmt("-L%s/usr/lib", runtime));
+    append(argv, fmt("-F%s/System/Library/Frameworks", runtime));
+    append(argv, "-L/opt/homebrew/lib");
+    append(argv, "-L/usr/local/lib");
+
+#else
+    char *runtimes[] = { "/usr/lib/" DEBIAN_ARCH, sizeof(void *) == 8 ? "/usr/lib64" : "/usr/lib32", "/usr/lib", "/lib" };
+    for (size_t i = 0; runtime == NULL && i < sizeof(runtimes) / sizeof(*runtimes); i++) {
+        if (find_file(runtimes[i], "crt1.o", 0))
+            runtime = runtimes[i];
+    }
+    if (runtime == NULL) {
+        assert_error_at(NULL, 0, 0, "can't find the C runtime", "install the libc development files");
+        return NULL;
+    }
+
+    char *loader = LINUX_LOADER;
+    char *musl = fmt("/lib/ld-musl-%s.so.1", TOOLCHAIN_ARCH);
+    if (access(loader, F_OK) != 0 && access(musl, F_OK) == 0)
+        loader = musl;
+
+    if (wants_sanitizer && sanitizer == NULL)
+        sanitizer = ucg_find_lib_in(runtime, "asan");
+
+    //     older sanitizer runtimes need a fixed address
+    char *sanitizer_static = NULL;
+    if (sanitizer && ends_with(sanitizer, ".a"))
+        sanitizer_static = find_file(dirname2(sanitizer), "libclang_rt.asan_static.a", 0);
+    bool is_old_sanitizer = sanitizer && ends_with(sanitizer, ".a") && sanitizer_static == NULL;
+    bool is_pie = !is_old_sanitizer && find_file(runtime, "Scrt1.o", 0);
+
+    char *start[] = { "-z", "relro", "--hash-style=gnu", "--eh-frame-hdr", "-dynamic-linker", loader };
+    for (size_t i = 0; i < sizeof(start) / sizeof(*start); i++)
+        append(argv, start[i]);
+    if (is_pie)
+        append(argv, "-pie");
+
+    append(argv, fmt("%s/%s", runtime, is_pie ? "Scrt1.o" : "crt1.o"));
+    append(argv, fmt("%s/crti.o", runtime));
+
+    if (builtins) {
+        char *folder = dirname2(builtins);
+        bool is_gcc = ends_with(builtins, "libgcc.a");
+        char *begin = find_file(folder, is_gcc ? (is_pie ? "crtbeginS.o" : "crtbegin.o") : "clang_rt.crtbegin.o", 0);
+        end = find_file(folder, is_gcc ? (is_pie ? "crtendS.o" : "crtend.o") : "clang_rt.crtend.o", 0);
+        if (begin)
+            append(argv, begin);
+        append(argv, fmt("-L%s", folder));
+    }
+
+    append(argv, fmt("-L%s", runtime));
+    append(argv, "-L/usr/local/lib");
+    append(argv, sizeof(void *) == 8 ? "-L/usr/lib64" : "-L/usr/lib32");
+    append(argv, "-L/usr/lib");
+    append(argv, "-L/lib");
+
+    if (sanitizer_static) {
+        append(argv, "--whole-archive");
+        append(argv, sanitizer_static);
+        append(argv, "--no-whole-archive");
+    }
+#endif
+
+    if (wants_sanitizer) {
+        if (sanitizer == NULL) {
+            assert_error_at(NULL, 0, 0, "can't find the sanitizer runtime", "install compiler-rt");
+            return NULL;
+        }
+
+        bool is_static = ends_with(sanitizer, ".a") && LINUX_MACHINE;
+        if (is_static) {
+            append(argv, "--whole-archive");
+            append(argv, sanitizer);
+            append(argv, "--no-whole-archive");
+            append(argv, "--export-dynamic");
+        } else {
+            append(argv, sanitizer);
+            if (APPLE_MACHINE) {
+                append(argv, "-rpath");
+                append(argv, dirname2(sanitizer));
+            }
+
+            char *folder = dirname2(sanitizer);
+            char *thunk = WINDOWS_MACHINE ? find_file(folder, "libclang_rt.asan_dynamic_runtime_thunk.a", 0) : NULL;
+            if (thunk) {
+                append(argv, "--whole-archive");
+                append(argv, thunk);
+                append(argv, "--no-whole-archive");
+            }
+        }
+    }
+
+    append(argv, object);
+
+    for (int i = 0; i < ucg.libs_count; i++) {
+        char *lib = ucg.libs[i];
+        if (strncmp2(lib, "-l", 2)) {
+            append(argv, lib);
+            continue;
+        }
+
+        //     static LLVM     its .a files, the C++ runtime, its system libraries
+        if (strncmp2(folder_name(lib), "llvm-config", 11)) {
+            char *cxx = APPLE_MACHINE ? "-lc++" : WINDOWS_MACHINE ? "" : "-lstdc++";
+            char *files = shell_line(fmt("\"%s\" --link-static --libfiles core native bitwriter passes ipo", lib));
+            char *text = fmt("%s %s %s", files, cxx, shell_line(fmt("\"%s\" --link-static --system-libs", lib)));
+            for (char *word = strtok(text, " \r\n"); word; word = strtok(NULL, " \r\n")) {
+                char *found = LINUX_MACHINE && strncmp2(word, "-l", 2) ? ucg_find_lib(word + 2, NULL) : NULL;
+                append(argv, found ? found : word);
+            }
+            continue;
+        }
+
+        if (ends_with(lib, ".framework")) {
+            append(argv, "-framework");
+            append(argv, file_stem(lib));
+            continue;
+        }
+
+        append(argv, lib);
+
+        char *runtime_path = library_runtime_path(realpath2(dirname2(lib)), program);
+        if (runtime_path) {
+            append(argv, "-rpath");
+            append(argv, runtime_path);
+            if (LINUX_MACHINE)
+                append(argv, "--disable-new-dtags");
+        }
+    }
+
+#if WINDOWS_MACHINE
+    char *finish[] = { "-lmingw32", builtins, "-lmoldname", "-lmingwex", "-lmsvcrt",
+                       "-ladvapi32", "-lshell32", "-luser32", "-lkernel32" };
+    for (size_t i = 0; i < sizeof(finish) / sizeof(*finish); i++)
+        append(argv, finish[i]);
+
+    char *unwind = find_file(runtime, "libunwind.a", 0);
+    if (unwind)
+        append(argv, unwind);
+
+#elif APPLE_MACHINE
+    append(argv, "-lSystem");
+    if (builtins)
+        append(argv, builtins);
+
+#else
+    if (wants_sanitizer) {
+        char *needed[] = { "-lpthread", "-lrt", "-lm", "-ldl" };
+        for (size_t i = 0; i < sizeof(needed) / sizeof(*needed); i++)
+            append(argv, needed[i]);
+    }
+
+    if (builtins)
+        append(argv, builtins);
+    append(argv, "-lc");
+
+    char *shared = find_file(runtime, "libgcc_s.so.1", 0);
+    if (shared) {
+        append(argv, "--as-needed");
+        append(argv, shared);
+        append(argv, "--no-as-needed");
+    }
+#endif
+
+    if (end)
+        append(argv, end);
+    if (LINUX_MACHINE)
+        append(argv, fmt("%s/crtn.o", runtime));
+
+    append(argv, NULL);
+    return argv;
 }
 
 /* ============================================================ */
@@ -803,12 +1202,9 @@ char *c_symbol(char *name) {
     }
 
 #elif APPLE_MACHINE && X86_MACHINE
-    char *inode64[] = { "stat", "fstat", "lstat", "opendir", "readdir" };
-
-    for (size_t i = 0; i < sizeof(inode64) / sizeof(*inode64); i++) {
-        if (strcmp2(name, inode64[i]))
-            return fmt("%s$INODE64", name);
-    }
+    bool cond0 = includes2(name, "stat", "fstat", "lstat", "opendir", "readdir", NULL);
+    if (cond0)
+        return fmt("%s$INODE64", name);
 #endif
 
     return name;

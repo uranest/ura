@@ -4,10 +4,10 @@
 PIN := $(if $(LLVM),LLVM_VERSION=$(LLVM))
 
 install:
-	@$(PIN) sh config/install.sh
+	@$(PIN) sh config/scripts/deps.sh
 
 check:
-	@sh config/install.sh check
+	@sh config/scripts/deps.sh check
 
 dev:
-	@$(PIN) bash --rcfile config/config.sh -i
+	@$(PIN) bash --rcfile config/scripts/dev.sh -i

@@ -1,6 +1,6 @@
 # Public install of Ura and its tools
 
-Still planning. The public installer should put `ura` on the machine and also install what `ura` needs to compile, on linux, macOS, and Windows.
+Implemented on 2026-12-28. The public installer should put `ura` on the machine and also install what `ura` needs to compile, on linux, macOS, and Windows.
 
 ## What exists today
 

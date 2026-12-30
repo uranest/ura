@@ -683,7 +683,7 @@ A later release replaces the installed compiler with `ura upgrade`.
 
 Docs and the installer live at [uranest.github.io/website](https://uranest.github.io/website). The compiler repo is [uranest/ura](https://github.com/uranest/ura).
 
-Linux. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
+Linux, macOS, and Windows. Source builds use clang and LLVM 12 to 23. Recorded tests need `set-llvm 12`.
 
 ```
 make dev

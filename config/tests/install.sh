@@ -41,7 +41,7 @@ fi
 expect "vsix packaged for the installer" test -f "$EDITORS_SRC/ura-lang-0.5.0.vsix" -o -f "$EDITORS_SRC/vscode/ura-lang-0.5.0.vsix"
 
 # LLVM 12 to 23 is the supported source-build range.
-if sh "$ROOT/config/install.sh" check | grep -q "LLVM 12 to 23"; then
+if sh "$ROOT/config/scripts/deps.sh" check | grep -q "LLVM 12 to 23"; then
   ok "source install names LLVM 12 to 23"
 else
   bad "source install names LLVM 12 to 23"

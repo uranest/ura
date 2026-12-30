@@ -9347,7 +9347,9 @@ void llvm_compile(void) {
             Value *args = arena_alloc(count + 1, sizeof(Value));
             for (int j = 0; j < count; j++) {
                 args[j] = llvm_value(inst->args[j]);
-                if (fn->type == PROTO && j < fn->params_count && (fn->params[j]->flags & UCG_C_WIDTH))
+                bool cond1 = fn->type == PROTO && j < fn->params_count;
+                bool cond2 = cond1 && (fn->params[j]->flags & UCG_C_WIDTH);
+                if (cond2)
                     args[j] = LLVMBuildIntCast2(lmb, args[j], c_width_type(fn->params[j]->data_type), false, "");
             }
             TypeRef fty = fn->lltype;
@@ -9630,7 +9632,7 @@ void ucg_scan_llvm(char *dir) {
         } else {
             if (!strncmp2(file, "llvm-config", 11)) {
                 bool is_home = strncmp2(file, "llvm-", 5) || strncmp2(file, "llvm@", 5);
-                if (!is_home && !strcmp2(file, "llvm") && !strcmp2(file, "LLVM"))
+                if (!is_home && !includes2(file, "llvm", "LLVM", NULL))
                     continue;
                 config = fmt("%s/bin/llvm-config%s", config, EXE_EXTENSION);
             }
@@ -9677,7 +9679,7 @@ char *ucg_find_lib(char *name, ucgFile *file) {
         if (from[i][0] == '<')
             continue;
         char *dir = dirname2(from[i]);
-        while (!strcmp2(dir, home2()) && !strcmp2(dir, dirname2(dir))) {
+        while (!includes2(dir, home2(), dirname2(dir), NULL)) {
             char *path = ucg_find_lib_in(fmt("%s/native", dir), name);
             if (path)
                 return path;
@@ -9728,82 +9730,17 @@ void ucg_link(char *path) {
 
 void llvm_link(char *name) {
     char *object = fmt("%s.o", name);
-    char *ir = fmt("%s.ll", name);
-    char *input = object;
     char *error = NULL;
-    Module mod = ucg.module;
-    TargetMachine machine = ucg.machine;
 
-    //     -san     write .ll     clang instruments
-    if ((ura.flags & URA_SAN)) {
-        bool failed = LLVMPrintModuleToFile(mod, ir, &error);
-        if (failed) {
-            assert_error_at(NULL, 0, 0, fmt("can't write %s: %s", ir, error), NULL);
-            return;
-        }
-        input = ir;
-    } else {
-        CodeGenFileType kind = LLVMObjectFile;
-        bool failed = LLVMTargetMachineEmitToFile(machine, mod, object, kind, &error);
-        if (failed) {
-            assert_error_at(NULL, 0, 0, fmt("can't write %s: %s", object, error), NULL);
-            return;
-        }
+    bool failed = LLVMTargetMachineEmitToFile(ucg.machine, ucg.module, object, LLVMObjectFile, &error);
+    if (failed) {
+        assert_error_at(NULL, 0, 0, fmt("can't write %s: %s", object, error), NULL);
+        return;
     }
 
-    expand(char *, argv);
-    zero_init(argv);
-    append(argv, "clang");
-    if ((ura.flags & URA_SAN)) {
-        append(argv, "-g");
-        append(argv, "-fsanitize=address,undefined");
-        append(argv, "-fno-sanitize-recover=undefined");
-        append(argv, "-fno-omit-frame-pointer");
-    }
-    if (ura.opt) {
-        append(argv, fmt("-O%c", ura.opt));
-    }
-    append(argv, input);
-    append(argv, "-o");
-    append(argv, ends_with(name, EXE_EXTENSION) ? name : fmt("%s%s", name, EXE_EXTENSION));
-    for (int i = 0; i < ucg.libs_count; i++) {
-        char *lib = ucg.libs[i];
-        if (strncmp2(lib, "-l", 2)) {
-            append(argv, lib);
-            continue;
-        }
-        char *dir = realpath2(dirname2(lib));
-        //     static LLVM     its .a files, the C++ runtime, its system libraries
-        if (strncmp2(folder_name(lib), "llvm-config", 11)) {
-            char *cxx = APPLE_MACHINE ? "-lc++" : WINDOWS_MACHINE ? "" : "-lstdc++";
-            char *files = shell_line(fmt("\"%s\" --link-static --libfiles core native bitwriter passes ipo", lib));
-            char *text = fmt("%s %s %s", files, cxx, shell_line(fmt("\"%s\" --link-static --system-libs", lib)));
-            for (char *word = strtok(text, " \r\n"); word; word = strtok(NULL, " \r\n")) {
-                char *found = LINUX_MACHINE && strncmp2(word, "-l", 2) ? ucg_find_lib(word + 2, NULL) : NULL;
-                append(argv, found ? found : word);
-            }
-            continue;
-        }
-        if (ends_with(lib, ".framework")) {
-            append(argv, "-framework");
-            append(argv, file_stem(lib));
-            continue;
-        }
-        append(argv, lib);
-
-        char *runtime_path = library_runtime_path(dir, name);
-        if (runtime_path) {
-            append(argv, runtime_path);
-            if (LINUX_MACHINE)
-                append(argv, "-Wl,--disable-new-dtags");
-        }
-    }
-    append(argv, NULL);
-
-    int status = run_cmd(argv, "-");
+    char **argv = link_command(object, name);
+    int status = argv ? run_cmd(argv, "-") : 0;
     remove(object);
-    if ((ura.flags & URA_SAN))
-        remove(ir);
 
     if (status != 0)
         assert_error_at(NULL, 0, 0, fmt("linking %s failed", name), NULL);
@@ -10118,6 +10055,99 @@ void ucg_optimize(void) {
     ucg.insts_count = count;
 }
 
+//     ura -complete bash             the hook a shell loads
+//     ura -complete -- in            install init
+//     ura -complete -- main.ura -s   -san
+void ura_complete(char **words, int count) {
+    if (count == 1 && strcmp2(words[0], "bash")) {
+        fputs("_ura() {\n"
+              "    local words=(\"${COMP_WORDS[@]:1:COMP_CWORD}\")\n"
+              "    COMPREPLY=($(ura -complete -- \"${words[@]}\" 2>/dev/null))\n"
+              "    if [ ${#COMPREPLY[@]} -eq 0 ]; then\n"
+              "        compopt -o filenames\n"
+              "        COMPREPLY=($(compgen -f -- \"${COMP_WORDS[COMP_CWORD]}\"))\n"
+              "    fi\n"
+              "}\n"
+              "complete -F _ura ura\n", stdout);
+        return;
+    }
+    if (count == 1 && strcmp2(words[0], "zsh")) {
+        fputs("#compdef ura\n"
+              "local -a found\n"
+              "found=(${(f)\"$(ura -complete -- \"${(@)words[2,CURRENT]}\" 2>/dev/null)\"})\n"
+              "if (( ${#found} )); then compadd -a found; else _files; fi\n", stdout);
+        return;
+    }
+    if (count == 1 && strcmp2(words[0], "powershell")) {
+        fputs("Register-ArgumentCompleter -Native -CommandName ura -ScriptBlock {\n"
+              "    param($word, $command, $cursor)\n"
+              "    $words = @($command.CommandElements | Select-Object -Skip 1 | ForEach-Object { $_.ToString() })\n"
+              "    if ($word -eq '') { $words += '.' }\n"
+              "    $mode = if ($word -eq '') { 'next' } else { '--' }\n"
+              "    ura -complete $mode @words 2>$null | ForEach-Object {\n"
+              "        [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)\n"
+              "    }\n"
+              "}\n", stdout);
+        return;
+    }
+
+    //     PowerShell drops an empty argument, so it sends next and a placeholder
+    bool cond0 = count < 2 || !includes2(words[0], "--", "next", NULL);
+    if (cond0)
+        return;
+    if (strcmp2(words[0], "next"))
+        words[count - 1] = "";
+    words++;
+    count--;
+
+    char *first = words[0];
+    char *current = words[count - 1];
+    char *choices = "";
+
+    bool cond1 = count > 1 && strcmp2(first, "init");
+    bool cond2 = count == 2 && includes2(first, "install", "update", "remove", NULL);
+    bool cond3 = includes2(first, "install", "update", "remove", "list", "upgrade", NULL);
+    bool cond4 = count > 1 && (cond3 || flag_is(words[count - 2], "o"));
+
+    if (cond1) {
+        choices = "-dep -backend -agent";
+    } else if (cond2) {
+        read_lock("ura.lock");
+        for (int i = 0; i < ura.locks_count; i++) {
+            if (!strncmp2(ura.locks[i], "dep ", 4))
+                continue;
+            char *parts[4];
+            lock_words(ura.locks[i] + 4, parts);
+            choices = fmt("%s %s", choices, parts[0]);
+        }
+    } else if (cond4) {
+        return;
+    } else {
+        for (int i = 0; i < count - 1; i++) {
+            if (strcmp2(words[i], "--"))
+                return;
+        }
+        if (count == 1)
+            choices = "init install update upgrade remove list run";
+        if (count > 1 || current[0] == '-') {
+            for (size_t i = 0; i < sizeof(stages) / sizeof(*stages); i++) {
+                choices = fmt("%s -%s", choices, stages[i][0]);
+                if (stages[i][2])
+                    choices = fmt("%s -o%s", choices, stages[i][0]);
+            }
+            choices = fmt("%s -san -O0 -O1 -O2 -O3 -Os -Oz -live -o -help -version", choices);
+        }
+    }
+
+    bool double_dash = strncmp2(current, "--", 2);
+    for (char *choice = strtok(fmt("%s", choices), " "); choice; choice = strtok(NULL, " ")) {
+        if (double_dash && choice[0] == '-')
+            choice = fmt("-%s", choice);
+        if (strncmp2(choice, current, strlen(current)))
+            help("%s\n", choice);
+    }
+}
+
 int main(int ac, char **av) {
     atexit(arena_free);
     atexit(llvm_finish);
@@ -10129,6 +10159,10 @@ int main(int ac, char **av) {
     char *cmd = "";
     if (ac > 1)
         cmd = av[1];
+    if (flag_is(cmd, "complete")) {
+        ura_complete(av + 2, ac - 2);
+        return 0;
+    }
     bool is_init = strcmp2(cmd, "init");
     if (is_init) {
         char *name = NULL;
@@ -10155,8 +10189,7 @@ int main(int ac, char **av) {
         ucg_report_errors();
         return 0;
     }
-    bool is_deps = strcmp2(cmd, "install") || strcmp2(cmd, "update");
-    is_deps = is_deps || strcmp2(cmd, "remove") || strcmp2(cmd, "list");
+    bool is_deps = includes2(cmd, "install", "update", "remove", "list", NULL);
     if (is_deps) {
         ura_deps(cmd, av + 2, ac - 2);
         ucg_report_errors();
@@ -10225,8 +10258,8 @@ int main(int ac, char **av) {
             continue;
         }
         char *name = flag_name(arg);
-        bool is_help = flag_is(arg, "help") || flag_is(arg, "h");
-        bool is_version = flag_is(arg, "version") || flag_is(arg, "v");
+        bool is_help = includes2(name, "help", "h", NULL);
+        bool is_version = includes2(name, "version", "v", NULL);
         bool is_san = flag_is(arg, "san");
         bool is_live = flag_is(arg, "live");
         bool is_out = flag_is(arg, "o");
@@ -10301,8 +10334,7 @@ int main(int ac, char **av) {
                 "  ura -version                  print the ura and LLVM versions\n"
                 "  ura -help                     show this help (also --help)\n"
                 "\n"
-                "shell completion is installed with the build (bash + zsh under\n"
-                "~/.local/share). zsh: add that site-functions dir to fpath once.\n",
+                "  ura -complete bash            shell completion (also zsh, powershell)\n",
                 flags
             ));
         }
@@ -10810,6 +10842,20 @@ __attribute__((sentinel)) bool includes(Type to_find, ...) {
     return found;
 }
 
+//     includes2("list", "install", "list", NULL)     true
+__attribute__((sentinel)) bool includes2(char *to_find, ...) {
+    va_list ap;
+    va_start(ap, to_find);
+    bool found = false;
+    char *str = va_arg(ap, char *);
+    while (str && !found) {
+        found = strcmp2(str, to_find);
+        str = va_arg(ap, char *);
+    }
+    va_end(ap);
+    return found;
+}
+
 // PRINTING
 int line_width(int last_line) {
     int width = 3;
@@ -11262,7 +11308,9 @@ void ftype(ioFile out, Node *type) {
         }
         return;
     }
-    if (token->type == STRUCT && type->declared && token->name && strncmp(token->name, "unnamed", 7) == 0) {
+    bool cond1 = token->type == STRUCT && type->declared && token->name;
+    bool cond2 = cond1 && strncmp2(token->name, "unnamed", 7);
+    if (cond2) {
         Node *decl = type->declared;
         fputc('{', out);
         for (int i = 0; i < decl->children_count; i++) {

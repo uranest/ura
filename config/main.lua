@@ -19,9 +19,9 @@
 --   extension                  package the VS Code extension and install it
 --   set-llvm [version]         list the LLVM versions, or pick the one build uses
 --
--- The code lives in tools/: base.lua (helpers, paths), build.lua, tests.lua.
+-- The code lives in lua/: base.lua (helpers, paths), build.lua, tests.lua, platforms.lua.
 
-package.path = (arg[0]:gsub("\\", "/"):match("^(.*)/[^/]*$") or ".") .. "/tools/?.lua;" .. package.path
+package.path = (arg[0]:gsub("\\", "/"):match("^(.*)/[^/]*$") or ".") .. "/lua/?.lua;" .. package.path
 
 local build = require("build")
 local tests = require("tests")

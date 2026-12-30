@@ -1,4 +1,4 @@
--- tools/base.lua - what build.lua and tests.lua share:
+-- lua/base.lua - what build.lua and tests.lua share:
 -- shell and string helpers, colors and paths.
 
 -- ---------------------------------------------------------------------------
