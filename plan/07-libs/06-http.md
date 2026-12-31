@@ -4,7 +4,7 @@ Still planning. No library code changes until this is implemented.
 
 ## Decision, 2026-12-28
 
-The server is already fine. The client needs a fix.
+The server listen API is already fine. The client needs a fix. Server TLS is still missing; see the 2026-12-31 note below.
 
 ```ura
 use "@/core"
@@ -124,3 +124,18 @@ body.text               request body
 Raw request text stays only for protocol tests that send broken HTTP on purpose.
 
 Listen and each request print through term. See [17-term.md](17-term.md).
+
+## Decision, 2026-12-31: server TLS and Windows
+
+The client already speaks HTTPS with OpenSSL: `Http::Client::tls` or, after the API change, `client.tls()`. The server still listens on plain TCP. The README tells the app to put a proxy in front.
+
+Want: the HTTP server can terminate TLS with the same OpenSSL libraries the client already links. The app gives a certificate and a key. A reverse proxy stays allowed.
+
+```text
+app.tls(cert, key)     optional; listen then speaks HTTPS
+listen                 plain HTTP when tls was not set
+```
+
+Windows HTTP waits on the runtime in [03-runtime/01-platforms.md](../03-runtime/01-platforms.md): threads, mutex, cond, sockets, `fcntl`, and `poll`. Do that after the library API pass, and after `@if os("windows")` is in the libraries.
+
+Cookies stay HttpOnly. `req.session` reads the cookie or Bearer. Sample frontends that read `document.cookie` are UraJS work. See [04-projects/01-open-bugs.md](../04-projects/01-open-bugs.md).

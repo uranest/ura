@@ -25,6 +25,8 @@ _extension/out/
 .claude/
 # Cursor rules, handoff notes, and chat dumps
 .cursor/
+# QEMU virtfs sidecars: Unix uid/gid/mode for 9p shared folders
+.virtfs_metadata/
 PLAN.*
 AGENTS.md
 TODO.md

@@ -1,5 +1,7 @@
 # Native libraries
 
+Implemented on 2026-12-28 in the compiler. App Makefiles that still set `URA_LIBC` are listed in [00-index.md](../00-index.md).
+
 Ura must find C libraries on its own. The user should not set `URA_LIBC`.
 
 Support every LLVM version the machine has, on linux, macOS, and Windows.

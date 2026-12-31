@@ -51,4 +51,10 @@ core     File, Socket, io
 app      File::open, Socket::new, io::out
 ```
 
-No File, Socket, or Status wrappers inside cstd. ISO C works on linux, macOS, and Windows. Unix calls stay in `unix/`. Windows calls stay in `windows/`. `@if os == "windows"` follows the later macro form `os("windows")`.
+No File, Socket, or Status wrappers inside cstd. ISO C works on linux, macOS, and Windows. Unix calls stay in `unix/`. Windows calls stay in `windows/`.
+
+## Left, 2026-12-31
+
+`cstd` still writes `@if os == "windows"`. The compiler now wants `os("windows")`. Change that form first. See [02-compiler/03-macros.md](../02-compiler/03-macros.md).
+
+Windows socket and thread protos stay C names. Core wraps them. Do not add a POSIX shim in `cstd` until the Windows runtime is planned against this file and [03-runtime/01-platforms.md](../03-runtime/01-platforms.md).

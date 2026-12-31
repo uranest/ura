@@ -24,6 +24,20 @@ sock.path = "/var/run/docker.sock"
 
 Windows Docker is a named pipe. `getuid` is unix-only.
 
+## Windows runtime still missing, 2026-12-31
+
+The compiler platform work is on `dev`. The libraries that HTTP needs on Windows are not ready:
+
+```text
+core Thread     start fails: "thread: windows needs pthread"
+core Mutex      Windows path is a no-op
+core Cond       Windows path is a no-op
+core Socket     uses fcntl and poll
+cstd sockets    Winsock types differ from the POSIX names core calls
+```
+
+Plan that runtime here and in [07-libs/18-cstd.md](../07-libs/18-cstd.md). Do not patch `~/.ura/deps` until this note is the source of truth. Library `@if` checks also still use `os == "windows"`. See [02-compiler/03-macros.md](../02-compiler/03-macros.md).
+
 Drop `ansible` from this list. The package is gone.
 
 README now says source builds use clang and LLVM 12 to 23. Recorded tests still need `set-llvm 12`.

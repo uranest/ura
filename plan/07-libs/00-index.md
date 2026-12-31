@@ -9,7 +9,7 @@ Still planning. No library API changes until we implement.
 | 03 | [03-same-use.md](03-same-use.md) | One way to start and use every library |
 | 04 | [04-names.md](04-names.md) | Short type names for app code; clash alias `type Table = Orm::Table` |
 | 05 | [05-left.md](05-left.md) | Review status and what comes after |
-| 06 | [06-http.md](06-http.md) | Server `listen`, Client `new` then `connect()`, `send({method, url, ...})` |
+| 06 | [06-http.md](06-http.md) | Server `listen`, Client `new` then `connect()`, `send({method, url, ...})`, later server TLS |
 | 07 | [07-docker.md](07-docker.md) | `new(name, image, opts)`, `connect` |
 | 08 | [08-orm.md](08-orm.md) | `connect`, `db.table(name, cols)` with unnamed structs |
 | 09 | [09-json.md](09-json.md) | `Json::new({...})` with plain values |

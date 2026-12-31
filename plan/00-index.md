@@ -4,6 +4,8 @@ Working notes for Ura. Start here, then open the numbered folder.
 
 Old files `PLAN.md`, `PLAN.XX2.md`, and `PLAN.XXX.md` were merged into this folder on 2026-12-28.
 
+The plan comes first. Implementation waits until the notes match the tree.
+
 ## Order now
 
 | # | Folder | What |
@@ -17,27 +19,41 @@ Old files `PLAN.md`, `PLAN.XX2.md`, and `PLAN.XXX.md` were merged into this fold
 | 07 | [07-libs](07-libs/) | Same way to use every library, short type names, C errors as `Status` or `Promise` |
 | 99 | [99-archive](99-archive/) | Condensed old handoff notes |
 
+## Done on `dev`
+
+These landed after the plan folder was written.
+
+```text
+1  checkout is dev; urac2 is gone
+2  native library hunt; no URA_LIBC in the compiler
+3  platform work in the compiler: LLVM, OS, arch
+4  tests live in lang/, errors/, packages/, programs/
+5  config/ layout, completion from the installed ura
+6  user compile links with lld
+7  @if os("linux"), lib("SDL2"), bin("clang")
+```
+
+`fallback-operator` was merged into `dev` and the remote branch is deleted. The `?` operator stays.
+
 ## Next, unless we decide otherwise
 
-1. Move to `dev` and delete `urac2`
-2. Native libraries: all LLVM versions, all OS, no `URA_LIBC`, compiler finds each package's `native/`
-3. Platforms: every LLVM version, OS, and architecture
-4. Tests: `lang/` `errors/` `packages/` `programs/`, complex programs, then run each OS
-5. Config: clean `config/`, copy `bin/ura` to `~/.local/bin/ura`, completion from the installed binary, public installer sets up everything `ura` needs on each OS
-6. Link: user compile links with `lld`
-7. Macros: `@if os("linux")`, `lib("SDL2")`, `bin("clang")`
-8. Language: `operator clean` may return nothing or `Status`, overloads on different unnamed structs, error on clashing short type names
-9. Libraries: File `open(path, mode)`, Socket `new(host, port)` then `connect()`, Server `open(port)` and `new(port)` then `listen()`, Process and Thread via `Pool` and `@run`, Array `size()`, Address, Mutex, and Cond errors, destructor `operator clean` instead of app `close()`, C number or pointer becomes `Status` or `Promise`, HTTP server `listen`, Client `new` then `connect()`, `send({method, url, ...})`, Docker `new(name, image, opts)`, ORM `db.table(name, cols)`, JSON `new({...})`, Graphics `Window::open` with `event()` and `pixel({x, y})`, Llama `open`, AI `send({mode, text})`, CSV `parse(file)`, GPU `open`, test `serve({cmd, port, ms})`, term `hit({code, method, url, ms})`, cstd stays C protos, llvm UCG-style builder with the rest covered during its refactor
-10. Fix the project bugs in `04-projects`
-11. Rewrite: split `src/ura` by the C compiler steps, review after each step
+1. Macros leftover: libraries still write `@if os == "windows"`. Move them to `os("windows")`.
+2. Language: `operator clean` may return nothing or `Status`, overloads on different unnamed structs, error on clashing short type names
+3. Libraries: File `open(path, mode)`, Socket `new(host, port)` then `connect()`, Server `open(port)` and `new(port)` then `listen()`, Process and Thread via `Pool` and `@run`, Array `size()`, Address, Mutex, and Cond errors, destructor `operator clean` instead of app `close()`, C number or pointer becomes `Status` or `Promise`, HTTP server `listen`, Client `new` then `connect()`, `send({method, url, ...})`, Docker `new(name, image, opts)`, ORM `db.table(name, cols)`, JSON `new({...})`, Graphics `Window::open` with `event()` and `pixel({x, y})`, Llama `open`, AI `send({mode, text})`, CSV `parse(file)`, GPU `open`, test `serve({cmd, port, ms})`, term `hit({code, method, url, ms})`, cstd stays C protos, llvm UCG-style builder with the rest covered during its refactor
+4. HTTP after that API: server TLS, Windows sockets/threads/locks used by HTTP. See [07-libs/06-http.md](07-libs/06-http.md)
+5. Fix the project bugs in `04-projects`. Study and lantern frontends are UraJS work
+6. Tests leftover: empty numbered folders, drop duplicate basics, run each OS
+7. Rewrite: split `src/ura` by the C compiler steps, review after each step
+
+Do not start the Windows runtime or server TLS before those plan notes are the source of truth.
 
 ## This checkout
 
 ```text
-branch     fallback-operator, plan is to move to dev
+branch     dev
 compiler   bin/ura 0.5.0
-rewrite    bin/ura-rewrite, older than 50 src/ura files
-leftover   src/ura/urac2 (delete), src/ura/c/
+rewrite    src/ura/compiler; bin/ura-rewrite is built by tests2
+leftover   src/ura/c/
 ```
 
 ## End

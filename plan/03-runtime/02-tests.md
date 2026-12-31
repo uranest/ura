@@ -2,7 +2,11 @@
 
 Implemented on 2026-12-28. The complex tests live in `programs/programs.md`.
 
-Opening `tests/` today shows 14 folders. Each topic is a folder that holds one `.md` file plus its recordings.
+## Now, 2026-12-31
+
+`tests/` has `lang/`, `errors/`, `packages/`, and `programs/`. Empty numbered folders still sit beside them, plus leftover `tests/install`. Drop those empty folders. Duplicate basics are still listed below. Suites on macOS, Windows, and other arches are still not recorded as run.
+
+Opening `tests/` on 2026-12-28 showed 14 folders. Each topic was a folder that held one `.md` file plus its recordings.
 
 ```text
 01-basics  02-arrays  03-structs  04-templates

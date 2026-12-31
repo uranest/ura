@@ -1,24 +1,24 @@
 # Branch
 
-This checkout is `fallback-operator`.
+`fallback-operator` added `?` and this plan folder. Both PRs are merged.
 
 ```text
 e136c799  Add the ? fallback operator for specs.
 PR 27     merged 2026-12-25
+PR 29     merged 2026-12-28
+tip       34558540  Add the C-shaped rewrite draft in src/ura/c.
 ```
 
-`?` is already on `origin/dev`. Local `dev` is behind `origin/dev`. Local `main` is behind `origin/main`.
+The tip is an ancestor of `origin/dev`. Later `dev` commits already did native libraries, platforms, tests, config, and `lld`.
 
 ## Decision, 2026-12-28
 
 Move to `dev` before compiler work. Update local `dev` from `origin/dev` first.
 
-## Library repos
+## Now, 2026-12-31
 
-Decision, 2026-12-28. Start each library in `projects/libs` from its latest `main`. Make the changes on a new branch, then merge that branch into `main`.
+The checkout is `dev`. `uranest/ura` no longer has `fallback-operator`.
 
-```text
-detached commit      core, cstd, db, http, json, llvm, postgres, sqlite
-fallback-operator    orm, clickhouse
-remote not fetched   cuda, gpu, opencl, vulkan
-```
+Library repos: start each library in `projects/libs` from its latest `main`. Make the changes on a new branch, then merge that branch into `main`.
+
+These library remotes still have a merged `fallback-operator` branch: `core`, `http`, `orm`.

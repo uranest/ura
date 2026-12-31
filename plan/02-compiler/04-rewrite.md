@@ -59,7 +59,7 @@ Work one step at a time. After each step, stop. The user reviews that code befor
 
 ```text
 src/ura/compiler/     current rewrite, different logic
-src/ura/c/            untracked C-shaped draft
+src/ura/c/            C-shaped draft, still in the tree
 ```
 
 ## Rule
