@@ -513,7 +513,7 @@ use "@/core"
 
 fn main() i32:
     io::out($"argc: {os::argc}\n")
-    io::out($"argv: {os::argv.len()}\n")
+    io::out($"argv: {os::argv.size()}\n")
     return 0
 ```
 

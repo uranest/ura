@@ -56,6 +56,8 @@
 - 138 — ura: ura::argc is public
 - 139 — @run: needs a worker pool
 - 140 — @end: orphan @end is rejected
+- 141 — unnamed struct: a call that fits two overloads is ambiguous
+- 142 — type alias: Table from two aliases is a clash
 
 ---
 
@@ -1109,6 +1111,52 @@ fn main() i32:
 // error: orphan @end
 fn main() i32:
     @end
+    return 0
+```
+
+---
+
+## 141 — unnamed struct: a call that fits two overloads is ambiguous
+
+```ura
+// error: 'date' is ambiguous
+use "@/core"
+
+fn date(d {y i32, extra i32}) String:
+    return "a"
+
+fn date(d {y i32, other i32}) String:
+    return "b"
+
+fn main() i32:
+    io::out(date({y: 1}).chars())
+    io::out("\n")
+    return 0
+```
+
+---
+
+## 142 — type alias: Table from two aliases is a clash
+
+```ura
+// error: 'Table' comes from both Orm::Table and csv::Table
+use "@/core"
+
+mod Orm:
+    struct Table:
+        n i32
+
+mod csv:
+    struct Table:
+        m i32
+
+type Table = Orm::Table
+type Table = csv::Table
+
+fn main() i32:
+    t Table
+    t.n = 1
+    io::out($"{t.n}\n")
     return 0
 ```
 

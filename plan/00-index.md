@@ -37,13 +37,13 @@ These landed after the plan folder was written.
 
 ## Next, unless we decide otherwise
 
-1. Macros leftover: libraries still write `@if os == "windows"`. Move them to `os("windows")`.
-2. Language: `operator clean` may return nothing or `Status`, overloads on different unnamed structs, error on clashing short type names
-3. Libraries: File `open(path, mode)`, Socket `new(host, port)` then `connect()`, Server `open(port)` and `new(port)` then `listen()`, Process and Thread via `Pool` and `@run`, Array `size()`, Address, Mutex, and Cond errors, destructor `operator clean` instead of app `close()`, C number or pointer becomes `Status` or `Promise`, HTTP server `listen`, Client `new` then `connect()`, `send({method, url, ...})`, Docker `new(name, image, opts)`, ORM `db.table(name, cols)`, JSON `new({...})`, Graphics `Window::open` with `event()` and `pixel({x, y})`, Llama `open`, AI `send({mode, text})`, CSV `parse(file)`, GPU `open`, test `serve({cmd, port, ms})`, term `hit({code, method, url, ms})`, cstd stays C protos, llvm UCG-style builder with the rest covered during its refactor
+1. Macros leftover: local `~/.ura/deps` libraries now write `os("windows")`. Those edits sit on uncommitted `macros` branches.
+2. Language: packs, spec operators, `operator clean` returning `Status`, unnamed struct overloads, and short-name clash errors are in the C compiler. Postfix `?` is still planning. Value match + `io::fatal` is still open. See [02-compiler/11-now.md](02-compiler/11-now.md).
+3. Libraries: File `open(path, mode)`, Socket `new(host, port)` then `connect()`, Server `open(port)` and `new(port)` then `listen()`, Process and Thread via `Pool` and `@run`, Array `size()`, Address, Mutex, and Cond errors, destructor `operator clean` instead of app `close()`, C number or pointer becomes `Status` or `Promise`, HTTP server `listen`, Client `new` then `connect()`, `send({method, url, ...})`, Docker `new(name, image, opts)`, ORM `db.table(name, cols)`, JSON stays `object` / `put` / `parse`, Graphics `Window::open` with `event()` and `pixel({x, y})`, Llama `open`, AI `send({mode, text})`, CSV `parse(file)`, GPU `open`, test `serve({cmd, port, ms})`, term `hit({code, method, url, ms})`, cstd stays C protos, llvm UCG-style builder with the rest covered during its refactor
 4. HTTP after that API: server TLS, Windows sockets/threads/locks used by HTTP. See [07-libs/06-http.md](07-libs/06-http.md)
 5. Fix the project bugs in `04-projects`. Study and lantern frontends are UraJS work
 6. Tests leftover: empty numbered folders, drop duplicate basics, run each OS
-7. Rewrite: split `src/ura` by the C compiler steps, review after each step
+7. Rewrite: split `src/ura` by the C compiler steps, review after each step. Null `T[]` checks in `src/ura/c/` still wait on [02-compiler/09-empty.md](02-compiler/09-empty.md)
 
 Do not start the Windows runtime or server TLS before those plan notes are the source of truth.
 
@@ -54,6 +54,7 @@ branch     dev
 compiler   bin/ura 0.5.0
 rewrite    src/ura/compiler; bin/ura-rewrite is built by tests2
 leftover   src/ura/c/
+stopped    2027-01-01, see 02-compiler/11-now.md
 ```
 
 ## End

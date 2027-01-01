@@ -937,7 +937,7 @@ aborting due to 1 error
 ```stdout
 ```
 ```stderr
-error: 'operator clean' takes one &Struct and returns nothing
+error: 'operator clean' takes one &Struct and returns nothing or Status
 at test.ura:7:1
   |
 7 | operator clean(value &Box, extra i32) void:

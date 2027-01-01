@@ -73,8 +73,9 @@ fn prepare(path String) bool:
 
 fn parseAll():
     self.expandMacros()
-    self.takeTemplates()
+    //     packs rewrite before instances, so Array<T> packs get instantiated
     self.injectAny()
+    self.takeTemplates()
     self.findInstances()
     self.plantInstances()
     self.stampTypes()

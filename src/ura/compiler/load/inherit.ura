@@ -88,9 +88,13 @@ fn pasteFrom(at i32):
             copy Token = src
             copy.space = src.space - space + child.space
             copy.setFlag(Flag::TOKEN_INHERITED, True)
-            if src.type == Type::ID:
-                if src.name == name:
-                    copy.name = child.name
+            isName bool = src.type == Type::ID and src.name == name
+            isParam bool = False
+            if j > 0:
+                isParam = self.tokens[j - 1].type == Type::ID
+            rename bool = isName and not isParam
+            if rename:
+                copy.name = child.name
             items.push(copy)
             j += 1
         body i32 = self.findDots(self.findStructAt(child.name)) + 1 + taken
@@ -160,8 +164,26 @@ fn injectAny():
             i += 1
             continue
         self.tokens[fnAt].setFlag(Flag::TOKEN_PACK, True)
-        need = True
         name Token = self.tokens[i + 1]
+        typeAt i32 = i + 2
+        typeEnd i32 = typeAt
+        while typeEnd < self.tokens.size:
+            kind Type = self.tokens[typeEnd].type
+            stop bool = includes(kind, Type::RPARENT, Type::COMA, Type::DOTS, Type::LAST)
+            if stop:
+                break
+            typeEnd += 1
+        typeLen i32 = typeEnd - typeAt
+        typed bool = typeLen > 0
+        if not typed:
+            need = True
+        t i32 = 0
+        while typed and t < typeLen:
+            tok Token = self.tokens[typeAt + t]
+            isAnyName bool = tok.type == Type::ID and tok.name == "Any"
+            if isAnyName:
+                need = True
+            t += 1
         items Array<Token>
         items.push(name)
         items.push({
@@ -197,23 +219,29 @@ fn injectAny():
             index: name.index,
             string: name.string
         })
-        items.push({
-            type: Type::ID,
-            name: "Any",
-            file: name.file,
-            line: name.line,
-            space: name.space,
-            s: name.s,
-            e: name.e,
-            flags: Flag::TOKEN_TYPE.put(name.flags, True),
-            parent: name.parent,
-            ucg: name.ucg,
-            tk_index: name.tk_index,
-            bits: name.bits,
-            num: name.num,
-            index: name.index,
-            string: name.string
-        })
+        if typed:
+            t = 0
+            while t < typeLen:
+                items.push(self.tokens[typeAt + t])
+                t += 1
+        if not typed:
+            items.push({
+                type: Type::ID,
+                name: "Any",
+                file: name.file,
+                line: name.line,
+                space: name.space,
+                s: name.s,
+                e: name.e,
+                flags: Flag::TOKEN_TYPE.put(name.flags, True),
+                parent: name.parent,
+                ucg: name.ucg,
+                tk_index: name.tk_index,
+                bits: name.bits,
+                num: name.num,
+                index: name.index,
+                string: name.string
+            })
         items.push({
             type: Type::GT,
             file: name.file,
@@ -230,7 +258,7 @@ fn injectAny():
             index: name.index,
             string: name.string
         })
-        self.replaceTokens(i, i + 2, items)
-        i += 5
+        self.replaceTokens(i, typeEnd, items)
+        i += items.size
     if need:
         self.injectAnyStruct()

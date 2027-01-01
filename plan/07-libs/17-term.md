@@ -1,6 +1,6 @@
 # Term
 
-Still planning. No library code changes until this is implemented.
+Local `~/.ura/deps/term@0.0.1` uses `hit({code, method, url, ms})`.
 
 ## Decision, 2026-12-28
 

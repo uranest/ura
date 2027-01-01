@@ -824,3 +824,37 @@ aborting due to 1 error
 1
 ```
 
+## 141 — unnamed struct: a call that fits two overloads is ambiguous
+
+```stdout
+```
+```stderr
+error: 'date' is ambiguous
+at test.ura:11:13
+   |
+11 |     io::out(date({y: 1}).chars())
+   |             ^^^^
+help: use fields that fit only one form
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 142 — type alias: Table from two aliases is a clash
+
+```stdout
+```
+```stderr
+error: 'Table' comes from both Orm::Table and csv::Table
+at test.ura:16:7
+   |
+16 |     t Table
+   |       ^^^^^
+help: pick one, like: type Table = Orm::Table
+aborting due to 1 error
+```
+```status
+1
+```
+

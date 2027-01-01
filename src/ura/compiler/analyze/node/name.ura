@@ -234,7 +234,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
               case none():  False
     if not hasSpec:
         if leftKind == Type::ID:
-            alias Maybe<&Node> = self.findNamed(Type::TYPE_ALIAS, left.token.name)
+            alias Maybe<&Node> = self.findAlias(left.token, left.token.name)
             hasAlias bool = match alias:
                             case some(_): True
                             case none():  False
@@ -279,7 +279,7 @@ fn analyzeNodeDoubleDots(at &Node, kind Type):
                case none():  False
     if not hasOwner:
         if leftKind == Type::ID:
-            alias Maybe<&Node> = self.findNamed(Type::TYPE_ALIAS, left.token.name)
+            alias Maybe<&Node> = self.findAlias(left.token, left.token.name)
             hasAlias bool = match alias:
                             case some(_): True
                             case none():  False
@@ -384,7 +384,7 @@ fn analyzeNodeAccess(at &Node, kind Type):
     if isStruct:
         typeLive &Node = at
         typeLive = typeAt ? &typeLive
-        isStruct = self.kindOf(typeLive) == Type::STRUCT
+        isStruct = includes(self.kindOf(typeLive), Type::STRUCT, Type::SPEC)
     if not isStruct:
         if self.assertAccess(at):
             typeLive &Node = at
@@ -394,8 +394,7 @@ fn analyzeNodeAccess(at &Node, kind Type):
             at.value_type = typeLive.data_type()
         return
     args Array<&Node>
-    args.push(leftAt)
-    args.push(rightAt)
+    args.push(leftAt, rightAt)
     fnGot Maybe<&Node> = self.findFn(Maybe<&Node>::none(), Type::LBRACK, "", args, 2)
     ok bool = match fnGot:
               case some(_): True
@@ -464,13 +463,12 @@ fn analyzeNodeAccess(at &Node, kind Type):
                        case some(_): True
                        case none():  False
         if hasItem:
-            pushAt &Node = at
-            pushAt = push ? &pushAt
-            hasItem = pushAt.params.size >= 2
-        if hasItem:
-            pushAt &Node = at
-            pushAt = push ? &pushAt
-            at.value_type = pushAt.params[1].data_type()
+            item Maybe<&Node> = self.pushItem(push)
+            hasItem = match item:
+                      case some(_): True
+                      case none():  False
+            if hasItem:
+                at.value_type = item
     call.value_type = at.value_type
 
 fn analyzeNodeAddr(at &Node, kind Type):

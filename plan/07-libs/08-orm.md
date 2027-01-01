@@ -1,6 +1,6 @@
 # ORM
 
-Still planning. No library code changes until this is implemented.
+Local `~/.ura/deps/orm@0.0.1` uses `new` then `connect`, and `db.table(name, cols)`.
 
 ## Decision, 2026-12-28
 

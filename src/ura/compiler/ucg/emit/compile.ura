@@ -16,8 +16,7 @@ fn llvmCompile():
             wantsArgs = self.code[j].params.size == 0
         if wantsArgs:
             types.clear()
-            types.push(self.llvm.int(32))
-            types.push(self.llvm.ptr(self.llvm.ptr(self.llvm.int(8))))
+            types.push(self.llvm.int(32), self.llvm.ptr(self.llvm.ptr(self.llvm.int(8))))
         ret LLVMType = asType(self.llvmTypeOf(self.code[j].ret()))
         //     fn main():     the process status is i32, so a void main returns 0
         if isMain:
@@ -54,8 +53,7 @@ fn llvmCompile():
         word LLVMType = self.llvm.int(align * 8)
         room LLVMType = self.llvm.array(word, ((size + (align as u64) - 1) / (align as u64)) as u32)
         fields Array<LLVMType>
-        fields.push(self.llvm.int(32))
-        fields.push(room)
+        fields.push(self.llvm.int(32), room)
         self.llvm.body(asType(self.llvmTypeOf(self.code[j])), fields)
     for n in Range::new(0, self.code.size):
         kind Type = self.code[n].type
@@ -154,8 +152,7 @@ fn llvmCompile():
             ty LLVMType = asType(self.llvmPointedType(self.code[n].left()))
             zero LLVMValue = self.llvm.int(self.llvm.int(32), 0)
             path Array<LLVMValue>
-            path.push(zero)
-            path.push(asValue(self.llvmValueOf(self.code[n].right())))
+            path.push(zero, asValue(self.llvmValueOf(self.code[n].right())))
             if self.code[n].name.size == 0:
                 self.code[n].elem = self.llvm.gep(ty, base, path).raw
             else:
@@ -212,14 +209,12 @@ fn llvmCompile():
             zero LLVMValue = self.llvm.int(int32, 0)
             for j in Range::new(0, self.code[n].items.size):
                 path Array<LLVMValue>
-                path.push(zero)
-                path.push(self.llvm.int(int32, j as u64))
+                path.push(zero, self.llvm.int(int32, j as u64))
                 at LLVMValue = self.llvm.gep(ty, slot, path)
                 got i8[] = self.llvmValueOf(self.code[n].items[j])
                 self.llvm.store(asValue(got), at)
             path Array<LLVMValue>
-            path.push(zero)
-            path.push(zero)
+            path.push(zero, zero)
             self.code[n].elem = self.llvm.gep(ty, slot, path).raw
             continue
         isOp bool = includes(kind, Type::ADD, Type::SUB, Type::MUL, Type::DIV, Type::MOD, Type::BAND, Type::BOR, Type::BXOR, Type::LSHIFT, Type::RSHIFT, Type::EQ, Type::NQ, Type::GT, Type::LT, Type::GE, Type::LE, Type::AND, Type::OR, Type::ASSIGN)

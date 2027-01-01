@@ -5,7 +5,7 @@
 ```ucg
 ```
 
-## 002 — struct: destructor must return void
+## 002 — struct: destructor must return nothing or Status
 
 ```ucg
 ```

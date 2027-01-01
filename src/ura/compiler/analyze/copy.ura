@@ -305,7 +305,7 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
     if wantStruct:
         typeAt &Node = literal
         typeAt = typeGot ? &typeAt
-        wantStruct = self.kindOf(typeAt) == Type::STRUCT
+        wantStruct = includes(self.kindOf(typeAt), Type::STRUCT, Type::SPEC)
     if wantStruct:
         typeAt &Node = literal
         typeAt = typeGot ? &typeAt
@@ -402,9 +402,7 @@ fn setLiteralType(literalGot Maybe<&Node>, typeGot Maybe<&Node>):
                 hasItem = pushAt.params.size >= 2
             item Maybe<&Node> = Maybe<&Node>::none()
             if hasItem:
-                pushAt &Node = literal
-                pushAt = push ? &pushAt
-                item = pushAt.params[1].data_type()
+                item = self.pushItem(push)
             takesValue bool = match item:
                               case some(_): True
                               case none():  False
@@ -676,8 +674,7 @@ fn analyzeCopy(valueGot Maybe<&Node>, typeGot Maybe<&Node>, isReturn bool) Maybe
     dest.token.type = Type::ID
     dest.value_type = typeGot
     args Array<&Node>
-    args.push(dest)
-    args.push(value)
+    args.push(dest, value)
     fnAt Maybe<&Node> = self.findFn(Maybe<&Node>::none(), Type::ASSIGN, "", args, 2)
     hasFn bool = match fnAt:
                  case some(_): True

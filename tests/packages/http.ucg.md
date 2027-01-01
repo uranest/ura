@@ -70260,12 +70260,24 @@ struct Maybe<&Heap>.none()
 struct Maybe<&Heap>.some(value &Heap)
 spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct Array<HeapChunk>(data HeapChunk[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Mutex>.pending()
+struct Promise<Mutex>.ok(value Mutex)
+struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Mutex>.fail(text String)
+spec Promise<Mutex>(Promise<Mutex>.pending, Promise<Mutex>.ok, Promise<Mutex>.fail)
+struct Status.pending()
+struct Status.ok()
+struct Status.fail(text String)
+spec Status(Status.pending, Status.ok, Status.fail)
 struct Mutex(data i8[], ready u1)
 struct Heap(chunks Array<HeapChunk>, chunkBytes i32, isArena u1, cursor i32, held i32, limit i32, lock Mutex, bare u1)
 thread_local global alloc.current &Heap
-struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+struct in_addr(s_addr u32)
+struct sockaddr_in(sin_family u16, sin_port u16, sin_addr in_addr, sin_zero i64)
 struct Range(start i32, stop i32, step i32)
-struct Socket(fd i32)
+struct Address(raw sockaddr_in)
+struct Socket(fd i32, live u1, addr Address, hasAddr u1)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Maybe<&Map<String,String>>.none()
 struct Maybe<&Map<String,String>>.some(value &Map<String,String>)
@@ -70279,11 +70291,13 @@ struct Promise<Http::Request>.ok(value Request)
 struct Promise<Http::Request>.fail(text String)
 spec Promise<Http::Request>(Promise<Http::Request>.pending, Promise<Http::Request>.ok, Promise<Http::Request>.fail)
 struct Request(method String, path String, version String, body String, socket Socket, headers Map<String,String>, params Map<String,String>, args Map<String,String>, peer String, trusted u1)
-struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.S_IRUSR i32
 global cstd.S_IWUSR i32
 global max.i256Type i256
 global os.argv Array<String>
+global term.hideSeq String
+global term.showSeq String
+global passMark String
 struct Mem<i8>.ok(ptr i8[])
 struct Mem<i8>.err()
 spec Mem<i8>(Mem<i8>.ok, Mem<i8>.err)
@@ -70299,6 +70313,13 @@ spec Mem<String>(Mem<String>.ok, Mem<String>.err)
 struct Mem<Map<String,String>>.ok(ptr Map<String,String>[])
 struct Mem<Map<String,String>>.err()
 spec Mem<Map<String,String>>(Mem<Map<String,String>>.ok, Mem<Map<String,String>>.err)
+proto __errno_location() &i32
+fn cstd.errno() i32:
+    t0 = call __errno_location()
+    t1 = load t0
+    return t1
+end
+proto strerror(code i32) i8[]
 proto strlen(text i8[]) u64
 proto memcmp(a i8[], b i8[], n u64) i32
 proto memcpy(dst i8[], src i8[], n u64) i8[]
@@ -70306,10 +70327,51 @@ proto memset(ptr i8[], value i32, n u64) i8[]
 proto dprintf(fd i32, format i8[], ...) i32
 proto calloc(count u64, size u64) i8[]
 proto free(ptr i8[]) void
+proto close(fd i32) i32
 proto pthread_mutex_init(mutex i8[], attr i8[]) i32
 proto pthread_mutex_destroy(mutex i8[]) i32
 proto pthread_mutex_lock(mutex i8[]) i32
 proto pthread_mutex_unlock(mutex i8[]) i32
+fn errnoText(call String) String:
+    declare reason String
+    t0 = load alloc.current
+    t1 = array []
+    t2 = nq t0, t1
+    if:
+    then t2:
+        t3 = attr reason, 3 i32
+        t4 = attr t3, 0 i32
+        t4 = 1 i32
+        t5 = attr t3, 1 i32
+        t6 = cast t5 to &Maybe<&Heap>.some
+        t7 = attr t6, 0 i32
+        t7 = t0
+    end
+    t8 = call cstd.errno()
+    t9 = call strerror(t8)
+    t10 = call String.new(t9)
+    reason = t10
+    t11 = array ""
+    t12 = ref call
+    t13 = call operator$(t12)
+    t14 = array ": "
+    t15 = ref reason
+    t16 = call operator$(t15)
+    t17 = array ""
+    t18 = format "%s%s%s%s%s", t11, t13, t14, t16, t17
+    declare copy String
+    t19 = ref copy
+    call operator=(t19, t18)
+    t20 = load copy
+    free t18
+    t21 = ref reason
+    t22 = cast t21 to &Array<char>
+    call operator.clean(t22)
+    t23 = ref call
+    t24 = cast t23 to &Array<char>
+    call operator.clean(t24)
+    return t20
+end
 fn Heap.hold(self &Heap) void:
     if:
         t0 = load self
@@ -70325,19 +70387,125 @@ fn Heap.hold(self &Heap) void:
         t6 = load t5
         t7 = not t6
     then t7:
-        t8 = load self
-        t9 = attr t8, 6 i32
-        t10 = call Mutex.new()
-        t11 = load self
-        t12 = attr t11, 6 i32
-        t13 = ref t12
-        call operator.clean(t13)
-        t9 = t10
+        t8 = call Mutex.new()
+        declare new.value Promise<Mutex>
+        new.value = t8
+        t9 = attr new.value, 0 i32
+        t10 = load t9
+        if:
+            t11 = eq t10, 1 i32
+        then t11:
+            t12 = attr new.value, 1 i32
+            t13 = cast t12 to &Promise<Mutex>.ok
+            declare got &Mutex
+            t14 = attr t13, 0 i32
+            got = t14
+            t15 = load self
+            t16 = attr t15, 6 i32
+            t17 = load got
+            t18 = ref t17
+            declare copy Mutex
+            t19 = ref copy
+            call operator=(t19, t18)
+            t20 = load copy
+            t21 = load self
+            t22 = attr t21, 6 i32
+            t23 = ref t22
+            call operator.clean(t23)
+            t16 = t20
+        elif:
+            t24 = eq t10, 2 i32
+        then t24:
+            t25 = attr new.value, 1 i32
+            t26 = cast t25 to &Promise<Mutex>.fail
+            declare _ &String
+            t27 = attr t26, 0 i32
+            _ = t27
+            t28 = attr new.value, 0 i32
+            t29 = load t28
+            if:
+                t30 = eq t29, 1 i32
+            then t30:
+                t31 = attr new.value, 1 i32
+                t32 = cast t31 to &Promise<Mutex>.ok
+                t33 = attr t32, 0 i32
+                t34 = ref t33
+                call operator.clean(t34)
+            elif:
+                t35 = eq t29, 2 i32
+            then t35:
+                t36 = attr new.value, 1 i32
+                t37 = cast t36 to &Promise<Mutex>.fail
+                t38 = attr t37, 0 i32
+                t39 = ref t38
+                t40 = cast t39 to &Array<char>
+                call operator.clean(t40)
+            end
+            return
+        elif:
+            t41 = eq t10, 0 i32
+        then t41:
+            t42 = attr new.value, 0 i32
+            t43 = load t42
+            if:
+                t44 = eq t43, 1 i32
+            then t44:
+                t45 = attr new.value, 1 i32
+                t46 = cast t45 to &Promise<Mutex>.ok
+                t47 = attr t46, 0 i32
+                t48 = ref t47
+                call operator.clean(t48)
+            elif:
+                t49 = eq t43, 2 i32
+            then t49:
+                t50 = attr new.value, 1 i32
+                t51 = cast t50 to &Promise<Mutex>.fail
+                t52 = attr t51, 0 i32
+                t53 = ref t52
+                t54 = cast t53 to &Array<char>
+                call operator.clean(t54)
+            end
+            return
+        end
+        t55 = attr new.value, 0 i32
+        t56 = load t55
+        if:
+            t57 = eq t56, 1 i32
+        then t57:
+            t58 = attr new.value, 1 i32
+            t59 = cast t58 to &Promise<Mutex>.ok
+            t60 = attr t59, 0 i32
+            t61 = ref t60
+            call operator.clean(t61)
+        elif:
+            t62 = eq t56, 2 i32
+        then t62:
+            t63 = attr new.value, 1 i32
+            t64 = cast t63 to &Promise<Mutex>.fail
+            t65 = attr t64, 0 i32
+            t66 = ref t65
+            t67 = cast t66 to &Array<char>
+            call operator.clean(t67)
+        end
     end
-    t14 = load self
-    t15 = attr t14, 6 i32
-    t16 = ref t15
-    call Mutex.lock(t16)
+    t68 = load self
+    t69 = attr t68, 6 i32
+    t70 = ref t69
+    t71 = call Mutex.lock(t70)
+    declare lock.value Status
+    lock.value = t71
+    t72 = attr lock.value, 0 i32
+    t73 = load t72
+    if:
+        t74 = eq t73, 2 i32
+    then t74:
+        t75 = attr lock.value, 1 i32
+        t76 = cast t75 to &Status.fail
+        t77 = attr t76, 0 i32
+        t78 = ref t77
+        t79 = cast t78 to &Array<char>
+        call operator.clean(t79)
+    end
     return
 end
 fn Heap.drop(self &Heap) void:
@@ -70351,7 +70519,21 @@ fn Heap.drop(self &Heap) void:
     t3 = load self
     t4 = attr t3, 6 i32
     t5 = ref t4
-    call Mutex.unlock(t5)
+    t6 = call Mutex.unlock(t5)
+    declare unlock.value Status
+    unlock.value = t6
+    t7 = attr unlock.value, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 2 i32
+    then t9:
+        t10 = attr unlock.value, 1 i32
+        t11 = cast t10 to &Status.fail
+        t12 = attr t11, 0 i32
+        t13 = ref t12
+        t14 = cast t13 to &Array<char>
+        call operator.clean(t14)
+    end
     return
 end
 fn Heap.addChunk(self &Heap, need i32) void:
@@ -70785,7 +70967,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1624 i8[]
+    declare match.1875 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -70806,9 +70988,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1624 = t29
+        match.1875 = t29
     end
-    t30 = load match.1624
+    t30 = load match.1875
     grown = t30
     if:
         t31 = load self
@@ -71707,7 +71889,7 @@ fn os.args() Array<String>:
     t20 = load res
     return t20
 end
-fn Mutex.new() Mutex:
+fn Mutex.new() Promise<Mutex>:
     declare empty Mutex
     t0 = attr empty, 0 i32
     t1 = attr empty, 1 i32
@@ -71721,60 +71903,218 @@ fn Mutex.new() Mutex:
         t6 = array []
         t7 = eq t5, t6
     then t7:
-        t8 = load empty
-        return t8
+        declare attr Promise<Mutex>
+        t8 = attr attr, 0 i32
+        t8 = 2 i32
+        t9 = attr attr, 1 i32
+        t10 = cast t9 to &Promise<Mutex>.fail
+        t11 = array "mutex: out of memory"
+        declare copy String
+        t12 = ref copy
+        call operator=(t12, t11)
+        t13 = load copy
+        t14 = attr t10, 0 i32
+        t14 = t13
+        t15 = load attr
+        t16 = ref empty
+        call operator.clean(t16)
+        return t15
     end
+    declare code i32
+    t17 = load data
+    t18 = array []
+    t19 = call pthread_mutex_init(t17, t18)
+    code = t19
     if:
-        t9 = load data
-        t10 = array []
-        t11 = call pthread_mutex_init(t9, t10)
-        t12 = nq t11, 0 i32
-    then t12:
-        t13 = load data
-        call free(t13)
-        t14 = load empty
-        return t14
+        t20 = load code
+        t21 = nq t20, 0 i32
+    then t21:
+        t22 = load data
+        call free(t22)
+        declare attr Promise<Mutex>
+        t23 = attr attr, 0 i32
+        t23 = 2 i32
+        t24 = attr attr, 1 i32
+        t25 = cast t24 to &Promise<Mutex>.fail
+        t26 = array "mutex: "
+        t27 = load code
+        t28 = call strerror(t27)
+        t29 = call String.new(t28)
+        declare new.value String
+        new.value = t29
+        t30 = ref new.value
+        t31 = call operator$(t30)
+        t32 = array ""
+        t33 = format "%s%s%s", t26, t31, t32
+        declare copy String
+        t34 = ref copy
+        call operator=(t34, t33)
+        t35 = load copy
+        t36 = attr t25, 0 i32
+        t36 = t35
+        t37 = load attr
+        free t33
+        t38 = ref new.value
+        t39 = cast t38 to &Array<char>
+        call operator.clean(t39)
+        t40 = ref empty
+        call operator.clean(t40)
+        return t37
     end
+    declare attr Promise<Mutex>
+    t41 = attr attr, 0 i32
+    t41 = 1 i32
+    t42 = attr attr, 1 i32
+    t43 = cast t42 to &Promise<Mutex>.ok
     declare attr Mutex
-    t15 = load data
-    t16 = attr attr, 0 i32
-    t16 = t15
-    t17 = attr attr, 1 i32
-    t17 = 1 u1
-    t18 = load attr
-    t19 = ref empty
-    call operator.clean(t19)
-    return t18
+    t44 = load data
+    t45 = attr attr, 0 i32
+    t45 = t44
+    t46 = attr attr, 1 i32
+    t46 = 1 u1
+    t47 = load attr
+    t48 = attr t43, 0 i32
+    t48 = t47
+    t49 = load attr
+    t50 = ref empty
+    call operator.clean(t50)
+    return t49
 end
-fn Mutex.lock(self &Mutex) void:
+fn Mutex.lock(self &Mutex) Status:
     if:
         t0 = load self
         t1 = attr t0, 1 i32
         t2 = load t1
         t3 = not t2
     then t3:
-        return
+        declare attr Status
+        t4 = attr attr, 0 i32
+        t4 = 2 i32
+        t5 = attr attr, 1 i32
+        t6 = cast t5 to &Status.fail
+        t7 = array "mutex: not ready"
+        declare copy String
+        t8 = ref copy
+        call operator=(t8, t7)
+        t9 = load copy
+        t10 = attr t6, 0 i32
+        t10 = t9
+        t11 = load attr
+        return t11
     end
-    t4 = load self
-    t5 = attr t4, 0 i32
-    t6 = load t5
-    t7 = call pthread_mutex_lock(t6)
-    return
+    declare code i32
+    t12 = load self
+    t13 = attr t12, 0 i32
+    t14 = load t13
+    t15 = call pthread_mutex_lock(t14)
+    code = t15
+    if:
+        t16 = load code
+        t17 = nq t16, 0 i32
+    then t17:
+        declare attr Status
+        t18 = attr attr, 0 i32
+        t18 = 2 i32
+        t19 = attr attr, 1 i32
+        t20 = cast t19 to &Status.fail
+        t21 = array "mutex lock: "
+        t22 = load code
+        t23 = call strerror(t22)
+        t24 = call String.new(t23)
+        declare new.value String
+        new.value = t24
+        t25 = ref new.value
+        t26 = call operator$(t25)
+        t27 = array ""
+        t28 = format "%s%s%s", t21, t26, t27
+        declare copy String
+        t29 = ref copy
+        call operator=(t29, t28)
+        t30 = load copy
+        t31 = attr t20, 0 i32
+        t31 = t30
+        t32 = load attr
+        free t28
+        t33 = ref new.value
+        t34 = cast t33 to &Array<char>
+        call operator.clean(t34)
+        return t32
+    end
+    declare attr Status
+    t35 = attr attr, 0 i32
+    t35 = 1 i32
+    t36 = attr attr, 1 i32
+    t37 = cast t36 to &Status.ok
+    t38 = load attr
+    return t38
 end
-fn Mutex.unlock(self &Mutex) void:
+fn Mutex.unlock(self &Mutex) Status:
     if:
         t0 = load self
         t1 = attr t0, 1 i32
         t2 = load t1
         t3 = not t2
     then t3:
-        return
+        declare attr Status
+        t4 = attr attr, 0 i32
+        t4 = 2 i32
+        t5 = attr attr, 1 i32
+        t6 = cast t5 to &Status.fail
+        t7 = array "mutex: not ready"
+        declare copy String
+        t8 = ref copy
+        call operator=(t8, t7)
+        t9 = load copy
+        t10 = attr t6, 0 i32
+        t10 = t9
+        t11 = load attr
+        return t11
     end
-    t4 = load self
-    t5 = attr t4, 0 i32
-    t6 = load t5
-    t7 = call pthread_mutex_unlock(t6)
-    return
+    declare code i32
+    t12 = load self
+    t13 = attr t12, 0 i32
+    t14 = load t13
+    t15 = call pthread_mutex_unlock(t14)
+    code = t15
+    if:
+        t16 = load code
+        t17 = nq t16, 0 i32
+    then t17:
+        declare attr Status
+        t18 = attr attr, 0 i32
+        t18 = 2 i32
+        t19 = attr attr, 1 i32
+        t20 = cast t19 to &Status.fail
+        t21 = array "mutex unlock: "
+        t22 = load code
+        t23 = call strerror(t22)
+        t24 = call String.new(t23)
+        declare new.value String
+        new.value = t24
+        t25 = ref new.value
+        t26 = call operator$(t25)
+        t27 = array ""
+        t28 = format "%s%s%s", t21, t26, t27
+        declare copy String
+        t29 = ref copy
+        call operator=(t29, t28)
+        t30 = load copy
+        t31 = attr t20, 0 i32
+        t31 = t30
+        t32 = load attr
+        free t28
+        t33 = ref new.value
+        t34 = cast t33 to &Array<char>
+        call operator.clean(t34)
+        return t32
+    end
+    declare attr Status
+    t35 = attr attr, 0 i32
+    t35 = 1 i32
+    t36 = attr attr, 1 i32
+    t37 = cast t36 to &Status.ok
+    t38 = load attr
+    return t38
 end
 fn Mutex.close(self &Mutex) void:
     if:
@@ -71810,11 +72150,187 @@ fn Mutex.close(self &Mutex) void:
     t20 = 0 u1
     return
 end
+fn operator=(left &Mutex, right &Mutex) void:
+    declare same u1
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load right
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    t6 = eq t2, t5
+    same = t6
+    if:
+        t7 = load same
+    then t7:
+        return
+    end
+    if:
+        t8 = load left
+        t9 = attr t8, 1 i32
+        t10 = load t9
+    then t10:
+        t11 = load left
+        t12 = ref t11
+        call Mutex.close(t12)
+    end
+    t13 = load left
+    t14 = attr t13, 0 i32
+    t15 = load right
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t14 = t17
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = load right
+    t21 = attr t20, 1 i32
+    t22 = load t21
+    t19 = t22
+    t23 = load right
+    t24 = attr t23, 0 i32
+    t25 = array []
+    t24 = t25
+    t26 = load right
+    t27 = attr t26, 1 i32
+    t27 = 0 u1
+    return
+end
 fn operator.clean(gate &Mutex) void:
     t0 = load gate
     t1 = ref t0
     call Mutex.close(t1)
     return
+end
+fn Socket.close(self &Socket) Status:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 u1
+    then t3:
+        declare attr Status
+        t4 = attr attr, 0 i32
+        t4 = 1 i32
+        t5 = attr attr, 1 i32
+        t6 = cast t5 to &Status.ok
+        t7 = load attr
+        return t7
+    end
+    if:
+        t8 = load self
+        t9 = attr t8, 0 i32
+        t10 = load t9
+        t11 = lt t10, 0 i32
+    then t11:
+        t12 = load self
+        t13 = attr t12, 1 i32
+        t13 = 0 u1
+        declare attr Status
+        t14 = attr attr, 0 i32
+        t14 = 1 i32
+        t15 = attr attr, 1 i32
+        t16 = cast t15 to &Status.ok
+        t17 = load attr
+        return t17
+    end
+    declare code i32
+    t18 = load self
+    t19 = attr t18, 0 i32
+    t20 = load t19
+    t21 = call close(t20)
+    code = t21
+    t22 = load self
+    t23 = attr t22, 0 i32
+    t23 = -1 i32
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t25 = 0 u1
+    if:
+        t26 = load code
+        t27 = lt t26, 0 i32
+    then t27:
+        declare attr Status
+        t28 = attr attr, 0 i32
+        t28 = 2 i32
+        t29 = attr attr, 1 i32
+        t30 = cast t29 to &Status.fail
+        t31 = array "close"
+        declare copy String
+        t32 = ref copy
+        call operator=(t32, t31)
+        t33 = load copy
+        t34 = call errnoText(t33)
+        t35 = attr t30, 0 i32
+        t35 = t34
+        t36 = load attr
+        return t36
+    end
+    declare attr Status
+    t37 = attr attr, 0 i32
+    t37 = 1 i32
+    t38 = attr attr, 1 i32
+    t39 = cast t38 to &Status.ok
+    t40 = load attr
+    return t40
+end
+fn operator=(left &Socket, right &Socket) void:
+    t0 = load left
+    t1 = ref t0
+    t2 = call Socket.close(t1)
+    declare close.value Status
+    close.value = t2
+    t3 = attr close.value, 0 i32
+    t4 = load t3
+    if:
+        t5 = eq t4, 2 i32
+    then t5:
+        t6 = attr close.value, 1 i32
+        t7 = cast t6 to &Status.fail
+        t8 = attr t7, 0 i32
+        t9 = ref t8
+        t10 = cast t9 to &Array<char>
+        call operator.clean(t10)
+    end
+    t11 = load left
+    t12 = attr t11, 0 i32
+    t13 = load right
+    t14 = attr t13, 0 i32
+    t15 = load t14
+    t12 = t15
+    t16 = load left
+    t17 = attr t16, 1 i32
+    t18 = load right
+    t19 = attr t18, 1 i32
+    t20 = load t19
+    t17 = t20
+    t21 = load left
+    t22 = attr t21, 2 i32
+    t23 = load right
+    t24 = attr t23, 2 i32
+    t25 = load t24
+    t22 = t25
+    t26 = load left
+    t27 = attr t26, 3 i32
+    t28 = load right
+    t29 = attr t28, 3 i32
+    t30 = load t29
+    t27 = t30
+    t31 = load right
+    t32 = attr t31, 0 i32
+    t32 = -1 i32
+    t33 = load right
+    t34 = attr t33, 1 i32
+    t34 = 0 u1
+    t35 = load right
+    t36 = attr t35, 3 i32
+    t36 = 0 u1
+    return
+end
+fn operator.clean(sock &Socket) Status:
+    t0 = load sock
+    t1 = ref t0
+    t2 = call Socket.close(t1)
+    return t2
 end
 fn byteAt(text &String, i i32) i8:
     if:
@@ -71891,115 +72407,158 @@ fn headerAdd(bag &Map<String,String>, name String, value String) void:
         call operator.clean(t20)
         return
     end
-    t21 = load bag
-    t22 = ref t21
-    t23 = ref key
-    declare copy String
-    t24 = ref copy
-    call operator=(t24, t23)
-    t25 = load copy
-    t26 = call Map<String,String>.get(t22, t25)
-    declare get.value Maybe<String>
-    get.value = t26
-    t27 = attr get.value, 0 i32
-    t28 = load t27
     if:
-        t29 = eq t28, 1 i32
-    then t29:
-        t30 = attr get.value, 1 i32
-        t31 = cast t30 to &Maybe<String>.some
-        declare prev &String
-        t32 = attr t31, 0 i32
-        prev = t32
+        t21 = load bag
+        t22 = ref t21
+        t23 = ref key
+        declare copy String
+        t24 = ref copy
+        call operator=(t24, t23)
+        t25 = load copy
+        t26 = call Map<String,String>.contains(t22, t25)
+    then t26:
+        declare prev String
+        t27 = load alloc.current
+        t28 = array []
+        t29 = nq t27, t28
         if:
-            t33 = ref key
-            t34 = array "cookie"
-            t35 = call operator==(t33, t34)
-        then t35:
-            t36 = load bag
-            t37 = ref t36
-            t38 = ref key
-            declare copy String
-            t39 = ref copy
-            call operator=(t39, t38)
-            t40 = load copy
-            t41 = array ""
-            t42 = load prev
-            t43 = ref t42
-            t44 = call operator$(t43)
-            t45 = array "; "
-            t46 = ref value
-            t47 = call operator$(t46)
-            t48 = array ""
-            t49 = format "%s%s%s%s%s", t41, t44, t45, t47, t48
-            declare copy String
-            t50 = ref copy
-            call operator=(t50, t49)
-            t51 = load copy
-            call Map<String,String>.put(t37, t40, t51)
-            free t49
-        else:
-            t52 = load bag
-            t53 = ref t52
-            t54 = ref key
-            declare copy String
-            t55 = ref copy
-            call operator=(t55, t54)
-            t56 = load copy
-            t57 = array ""
-            t58 = load prev
-            t59 = ref t58
-            t60 = call operator$(t59)
-            t61 = array ", "
-            t62 = ref value
-            t63 = call operator$(t62)
-            t64 = array ""
-            t65 = format "%s%s%s%s%s", t57, t60, t61, t63, t64
-            declare copy String
-            t66 = ref copy
-            call operator=(t66, t65)
-            t67 = load copy
-            call Map<String,String>.put(t53, t56, t67)
-            free t65
+        then t29:
+            t30 = attr prev, 3 i32
+            t31 = attr t30, 0 i32
+            t31 = 1 i32
+            t32 = attr t30, 1 i32
+            t33 = cast t32 to &Maybe<&Heap>.some
+            t34 = attr t33, 0 i32
+            t34 = t27
         end
-    elif:
-        t68 = eq t28, 0 i32
-    then t68:
-        t69 = load bag
-        t70 = ref t69
-        t71 = ref key
+        declare match.20081 String
+        t35 = load bag
+        t36 = ref t35
+        t37 = ref key
         declare copy String
-        t72 = ref copy
-        call operator=(t72, t71)
-        t73 = load copy
-        t74 = ref value
+        t38 = ref copy
+        call operator=(t38, t37)
+        t39 = load copy
+        t40 = call Map<String,String>.get(t36, t39)
+        declare get.value Maybe<String>
+        get.value = t40
+        t41 = attr get.value, 0 i32
+        t42 = load t41
+        if:
+            t43 = eq t42, 0 i32
+        then t43:
+            t44 = array ""
+            declare copy String
+            t45 = ref copy
+            call operator=(t45, t44)
+            t46 = load copy
+            match.20081 = t46
+        elif:
+            t47 = eq t42, 1 i32
+        then t47:
+            t48 = attr get.value, 1 i32
+            t49 = cast t48 to &Maybe<String>.some
+            declare __coalesce0 &String
+            t50 = attr t49, 0 i32
+            __coalesce0 = t50
+            t51 = load __coalesce0
+            t52 = ref t51
+            declare copy String
+            t53 = ref copy
+            call operator=(t53, t52)
+            t54 = load copy
+            match.20081 = t54
+        end
+        t55 = load match.20081
+        prev = t55
+        t56 = attr get.value, 0 i32
+        t57 = load t56
+        if:
+            t58 = eq t57, 1 i32
+        then t58:
+            t59 = attr get.value, 1 i32
+            t60 = cast t59 to &Maybe<String>.some
+            t61 = attr t60, 0 i32
+            t62 = ref t61
+            t63 = cast t62 to &Array<char>
+            call operator.clean(t63)
+        end
+        if:
+            t64 = ref key
+            t65 = array "cookie"
+            t66 = call operator==(t64, t65)
+        then t66:
+            t67 = load bag
+            t68 = ref t67
+            t69 = ref key
+            declare copy String
+            t70 = ref copy
+            call operator=(t70, t69)
+            t71 = load copy
+            t72 = array ""
+            t73 = ref prev
+            t74 = call operator$(t73)
+            t75 = array "; "
+            t76 = ref value
+            t77 = call operator$(t76)
+            t78 = array ""
+            t79 = format "%s%s%s%s%s", t72, t74, t75, t77, t78
+            declare copy String
+            t80 = ref copy
+            call operator=(t80, t79)
+            t81 = load copy
+            call Map<String,String>.put(t68, t71, t81)
+            free t79
+        else:
+            t82 = load bag
+            t83 = ref t82
+            t84 = ref key
+            declare copy String
+            t85 = ref copy
+            call operator=(t85, t84)
+            t86 = load copy
+            t87 = array ""
+            t88 = ref prev
+            t89 = call operator$(t88)
+            t90 = array ", "
+            t91 = ref value
+            t92 = call operator$(t91)
+            t93 = array ""
+            t94 = format "%s%s%s%s%s", t87, t89, t90, t92, t93
+            declare copy String
+            t95 = ref copy
+            call operator=(t95, t94)
+            t96 = load copy
+            call Map<String,String>.put(t83, t86, t96)
+            free t94
+        end
+        t97 = ref prev
+        t98 = cast t97 to &Array<char>
+        call operator.clean(t98)
+    else:
+        t99 = load bag
+        t100 = ref t99
+        t101 = ref key
         declare copy String
-        t75 = ref copy
-        call operator=(t75, t74)
-        t76 = load copy
-        call Map<String,String>.put(t70, t73, t76)
+        t102 = ref copy
+        call operator=(t102, t101)
+        t103 = load copy
+        t104 = ref value
+        declare copy String
+        t105 = ref copy
+        call operator=(t105, t104)
+        t106 = load copy
+        call Map<String,String>.put(t100, t103, t106)
     end
-    t77 = attr get.value, 0 i32
-    t78 = load t77
-    if:
-        t79 = eq t78, 1 i32
-    then t79:
-        t80 = attr get.value, 1 i32
-        t81 = cast t80 to &Maybe<String>.some
-        t82 = attr t81, 0 i32
-        t83 = ref t82
-        t84 = cast t83 to &Array<char>
-        call operator.clean(t84)
-    end
-    t85 = ref key
-    t86 = cast t85 to &Array<char>
-    call operator.clean(t86)
-    t87 = ref value
-    t88 = cast t87 to &Array<char>
-    call operator.clean(t88)
-    t89 = ref name
-    t90 = cast t89 to &Array<char>
-    call operator.clean(t90)
+    t107 = ref key
+    t108 = cast t107 to &Array<char>
+    call operator.clean(t108)
+    t109 = ref value
+    t110 = cast t109 to &Array<char>
+    call operator.clean(t110)
+    t111 = ref name
+    t112 = cast t111 to &Array<char>
+    call operator.clean(t112)
     return
 end
 fn hexNibble(c i8) i32:
@@ -72433,8 +72992,7 @@ end
 fn Request.parse(raw String, socket Socket) Promise<Http::Request>:
     declare end i32
     t0 = ref raw
-    t1 = array "
-\n"
+    t1 = array "\n"
     t2 = call String.find(t0, t1)
     end = t2
     if:
@@ -72454,9 +73012,25 @@ fn Request.parse(raw String, socket Socket) Promise<Http::Request>:
         t11 = attr t7, 0 i32
         t11 = t10
         t12 = load attr
-        t13 = ref raw
-        t14 = cast t13 to &Array<char>
-        call operator.clean(t14)
+        t13 = ref socket
+        t14 = call operator.clean(t13)
+        declare clean.ret Status
+        clean.ret = t14
+        t15 = attr clean.ret, 0 i32
+        t16 = load t15
+        if:
+            t17 = eq t16, 2 i32
+        then t17:
+            t18 = attr clean.ret, 1 i32
+            t19 = cast t18 to &Status.fail
+            t20 = attr t19, 0 i32
+            t21 = ref t20
+            t22 = cast t21 to &Array<char>
+            call operator.clean(t22)
+        end
+        t23 = ref raw
+        t24 = cast t23 to &Array<char>
+        call operator.clean(t24)
         return t12
     end
     declare sp1 i32
@@ -72464,711 +73038,761 @@ fn Request.parse(raw String, socket Socket) Promise<Http::Request>:
     declare i i32
     i = 0 i32
     while:
-        t15 = load i
-        t16 = load end
-        t17 = lt t15, t16
-    then t17:
+        t25 = load i
+        t26 = load end
+        t27 = lt t25, t26
+    then t27:
         if:
-            t18 = attr raw, 0 i32
-            t19 = load t18
-            t20 = load i
-            t21 = access t19, t20
-            t22 = load t21
-            t23 = eq t22, 32 i8
-        then t23:
-            t24 = load i
-            sp1 = t24
+            t28 = attr raw, 0 i32
+            t29 = load t28
+            t30 = load i
+            t31 = access t29, t30
+            t32 = load t31
+            t33 = eq t32, 32 i8
+        then t33:
+            t34 = load i
+            sp1 = t34
             break
         end
-        t25 = load i
-        t26 = add t25, 1 i32
-        i = t26
+        t35 = load i
+        t36 = add t35, 1 i32
+        i = t36
     end
     if:
-        t27 = load sp1
-        t28 = lt t27, 0 i32
-    then t28:
+        t37 = load sp1
+        t38 = lt t37, 0 i32
+    then t38:
         declare attr Promise<Http::Request>
-        t29 = attr attr, 0 i32
-        t29 = 2 i32
-        t30 = attr attr, 1 i32
-        t31 = cast t30 to &Promise<Http::Request>.fail
-        t32 = array "http: missing method\n"
+        t39 = attr attr, 0 i32
+        t39 = 2 i32
+        t40 = attr attr, 1 i32
+        t41 = cast t40 to &Promise<Http::Request>.fail
+        t42 = array "http: missing method\n"
         declare copy String
-        t33 = ref copy
-        call operator=(t33, t32)
-        t34 = load copy
-        t35 = attr t31, 0 i32
-        t35 = t34
-        t36 = load attr
-        t37 = ref raw
-        t38 = cast t37 to &Array<char>
-        call operator.clean(t38)
-        return t36
+        t43 = ref copy
+        call operator=(t43, t42)
+        t44 = load copy
+        t45 = attr t41, 0 i32
+        t45 = t44
+        t46 = load attr
+        t47 = ref socket
+        t48 = call operator.clean(t47)
+        declare clean.ret Status
+        clean.ret = t48
+        t49 = attr clean.ret, 0 i32
+        t50 = load t49
+        if:
+            t51 = eq t50, 2 i32
+        then t51:
+            t52 = attr clean.ret, 1 i32
+            t53 = cast t52 to &Status.fail
+            t54 = attr t53, 0 i32
+            t55 = ref t54
+            t56 = cast t55 to &Array<char>
+            call operator.clean(t56)
+        end
+        t57 = ref raw
+        t58 = cast t57 to &Array<char>
+        call operator.clean(t58)
+        return t46
     end
     declare sp2 i32
     sp2 = -1 i32
-    t39 = load sp1
-    t40 = add t39, 1 i32
-    i = t40
+    t59 = load sp1
+    t60 = add t59, 1 i32
+    i = t60
     while:
-        t41 = load i
-        t42 = load end
-        t43 = lt t41, t42
-    then t43:
+        t61 = load i
+        t62 = load end
+        t63 = lt t61, t62
+    then t63:
         if:
-            t44 = attr raw, 0 i32
-            t45 = load t44
-            t46 = load i
-            t47 = access t45, t46
-            t48 = load t47
-            t49 = eq t48, 32 i8
-        then t49:
-            t50 = load i
-            sp2 = t50
+            t64 = attr raw, 0 i32
+            t65 = load t64
+            t66 = load i
+            t67 = access t65, t66
+            t68 = load t67
+            t69 = eq t68, 32 i8
+        then t69:
+            t70 = load i
+            sp2 = t70
             break
         end
-        t51 = load i
-        t52 = add t51, 1 i32
-        i = t52
+        t71 = load i
+        t72 = add t71, 1 i32
+        i = t72
     end
     if:
-        t53 = load sp2
-        t54 = lt t53, 0 i32
-    then t54:
+        t73 = load sp2
+        t74 = lt t73, 0 i32
+    then t74:
         declare attr Promise<Http::Request>
-        t55 = attr attr, 0 i32
-        t55 = 2 i32
-        t56 = attr attr, 1 i32
-        t57 = cast t56 to &Promise<Http::Request>.fail
-        t58 = array "http: missing path\n"
+        t75 = attr attr, 0 i32
+        t75 = 2 i32
+        t76 = attr attr, 1 i32
+        t77 = cast t76 to &Promise<Http::Request>.fail
+        t78 = array "http: missing path\n"
         declare copy String
-        t59 = ref copy
-        call operator=(t59, t58)
-        t60 = load copy
-        t61 = attr t57, 0 i32
-        t61 = t60
-        t62 = load attr
-        t63 = ref raw
-        t64 = cast t63 to &Array<char>
-        call operator.clean(t64)
-        return t62
+        t79 = ref copy
+        call operator=(t79, t78)
+        t80 = load copy
+        t81 = attr t77, 0 i32
+        t81 = t80
+        t82 = load attr
+        t83 = ref socket
+        t84 = call operator.clean(t83)
+        declare clean.ret Status
+        clean.ret = t84
+        t85 = attr clean.ret, 0 i32
+        t86 = load t85
+        if:
+            t87 = eq t86, 2 i32
+        then t87:
+            t88 = attr clean.ret, 1 i32
+            t89 = cast t88 to &Status.fail
+            t90 = attr t89, 0 i32
+            t91 = ref t90
+            t92 = cast t91 to &Array<char>
+            call operator.clean(t92)
+        end
+        t93 = ref raw
+        t94 = cast t93 to &Array<char>
+        call operator.clean(t94)
+        return t82
     end
     declare method String
-    t65 = load alloc.current
-    t66 = array []
-    t67 = nq t65, t66
+    t95 = load alloc.current
+    t96 = array []
+    t97 = nq t95, t96
     if:
-    then t67:
-        t68 = attr method, 3 i32
-        t69 = attr t68, 0 i32
-        t69 = 1 i32
-        t70 = attr t68, 1 i32
-        t71 = cast t70 to &Maybe<&Heap>.some
-        t72 = attr t71, 0 i32
-        t72 = t65
-    end
-    t73 = ref raw
-    t74 = load sp1
-    t75 = call String.substr(t73, 0 i32, t74)
-    method = t75
-    declare path String
-    t76 = load alloc.current
-    t77 = array []
-    t78 = nq t76, t77
-    if:
-    then t78:
-        t79 = attr path, 3 i32
-        t80 = attr t79, 0 i32
-        t80 = 1 i32
-        t81 = attr t79, 1 i32
-        t82 = cast t81 to &Maybe<&Heap>.some
-        t83 = attr t82, 0 i32
-        t83 = t76
-    end
-    t84 = ref raw
-    t85 = load sp1
-    t86 = add t85, 1 i32
-    t87 = load sp2
-    t88 = load sp1
-    t89 = sub t87, t88
-    t90 = sub t89, 1 i32
-    t91 = call String.substr(t84, t86, t90)
-    path = t91
-    declare version String
-    t92 = load alloc.current
-    t93 = array []
-    t94 = nq t92, t93
-    if:
-    then t94:
-        t95 = attr version, 3 i32
-        t96 = attr t95, 0 i32
-        t96 = 1 i32
-        t97 = attr t95, 1 i32
-        t98 = cast t97 to &Maybe<&Heap>.some
+    then t97:
+        t98 = attr method, 3 i32
         t99 = attr t98, 0 i32
-        t99 = t92
+        t99 = 1 i32
+        t100 = attr t98, 1 i32
+        t101 = cast t100 to &Maybe<&Heap>.some
+        t102 = attr t101, 0 i32
+        t102 = t95
     end
-    t100 = ref raw
-    t101 = load sp2
-    t102 = add t101, 1 i32
-    t103 = load end
-    t104 = load sp2
-    t105 = sub t103, t104
-    t106 = sub t105, 1 i32
-    t107 = call String.substr(t100, t102, t106)
-    version = t107
-    declare body String
-    t108 = load alloc.current
-    t109 = array []
-    t110 = nq t108, t109
+    t103 = ref raw
+    t104 = load sp1
+    t105 = call String.substr(t103, 0 i32, t104)
+    method = t105
+    declare path String
+    t106 = load alloc.current
+    t107 = array []
+    t108 = nq t106, t107
     if:
-    then t110:
-        t111 = attr body, 3 i32
-        t112 = attr t111, 0 i32
-        t112 = 1 i32
-        t113 = attr t111, 1 i32
-        t114 = cast t113 to &Maybe<&Heap>.some
-        t115 = attr t114, 0 i32
-        t115 = t108
+    then t108:
+        t109 = attr path, 3 i32
+        t110 = attr t109, 0 i32
+        t110 = 1 i32
+        t111 = attr t109, 1 i32
+        t112 = cast t111 to &Maybe<&Heap>.some
+        t113 = attr t112, 0 i32
+        t113 = t106
+    end
+    t114 = ref raw
+    t115 = load sp1
+    t116 = add t115, 1 i32
+    t117 = load sp2
+    t118 = load sp1
+    t119 = sub t117, t118
+    t120 = sub t119, 1 i32
+    t121 = call String.substr(t114, t116, t120)
+    path = t121
+    declare version String
+    t122 = load alloc.current
+    t123 = array []
+    t124 = nq t122, t123
+    if:
+    then t124:
+        t125 = attr version, 3 i32
+        t126 = attr t125, 0 i32
+        t126 = 1 i32
+        t127 = attr t125, 1 i32
+        t128 = cast t127 to &Maybe<&Heap>.some
+        t129 = attr t128, 0 i32
+        t129 = t122
+    end
+    t130 = ref raw
+    t131 = load sp2
+    t132 = add t131, 1 i32
+    t133 = load end
+    t134 = load sp2
+    t135 = sub t133, t134
+    t136 = sub t135, 1 i32
+    t137 = call String.substr(t130, t132, t136)
+    version = t137
+    declare body String
+    t138 = load alloc.current
+    t139 = array []
+    t140 = nq t138, t139
+    if:
+    then t140:
+        t141 = attr body, 3 i32
+        t142 = attr t141, 0 i32
+        t142 = 1 i32
+        t143 = attr t141, 1 i32
+        t144 = cast t143 to &Maybe<&Heap>.some
+        t145 = attr t144, 0 i32
+        t145 = t138
     end
     declare headers Map<String,String>
-    t116 = load alloc.current
-    t117 = array []
-    t118 = nq t116, t117
+    t146 = load alloc.current
+    t147 = array []
+    t148 = nq t146, t147
     if:
-    then t118:
-        t119 = attr headers, 9 i32
-        t120 = attr t119, 0 i32
-        t120 = 1 i32
-        t121 = attr t119, 1 i32
-        t122 = cast t121 to &Maybe<&Heap>.some
-        t123 = attr t122, 0 i32
-        t123 = t116
-    end
-    t124 = attr headers, 0 i32
-    t125 = load alloc.current
-    t126 = array []
-    t127 = nq t125, t126
-    if:
-    then t127:
-        t128 = attr t124, 3 i32
-        t129 = attr t128, 0 i32
-        t129 = 1 i32
-        t130 = attr t128, 1 i32
-        t131 = cast t130 to &Maybe<&Heap>.some
-        t132 = attr t131, 0 i32
-        t132 = t125
-    end
-    t133 = attr headers, 1 i32
-    t134 = load alloc.current
-    t135 = array []
-    t136 = nq t134, t135
-    if:
-    then t136:
-        t137 = attr t133, 3 i32
-        t138 = attr t137, 0 i32
-        t138 = 1 i32
-        t139 = attr t137, 1 i32
-        t140 = cast t139 to &Maybe<&Heap>.some
-        t141 = attr t140, 0 i32
-        t141 = t134
-    end
-    t142 = attr headers, 2 i32
-    t143 = attr headers, 3 i32
-    t144 = attr headers, 4 i32
-    t145 = attr headers, 5 i32
-    t146 = attr headers, 6 i32
-    t147 = attr headers, 7 i32
-    t148 = attr headers, 8 i32
-    t149 = load alloc.current
-    t150 = array []
-    t151 = nq t149, t150
-    if:
-    then t151:
-        t152 = attr t148, 3 i32
+    then t148:
+        t149 = attr headers, 9 i32
+        t150 = attr t149, 0 i32
+        t150 = 1 i32
+        t151 = attr t149, 1 i32
+        t152 = cast t151 to &Maybe<&Heap>.some
         t153 = attr t152, 0 i32
-        t153 = 1 i32
-        t154 = attr t152, 1 i32
-        t155 = cast t154 to &Maybe<&Heap>.some
-        t156 = attr t155, 0 i32
-        t156 = t149
+        t153 = t146
     end
-    t157 = attr headers, 9 i32
-    t158 = call Map<String,String>.new()
-    headers = t158
+    t154 = attr headers, 0 i32
+    t155 = load alloc.current
+    t156 = array []
+    t157 = nq t155, t156
+    if:
+    then t157:
+        t158 = attr t154, 3 i32
+        t159 = attr t158, 0 i32
+        t159 = 1 i32
+        t160 = attr t158, 1 i32
+        t161 = cast t160 to &Maybe<&Heap>.some
+        t162 = attr t161, 0 i32
+        t162 = t155
+    end
+    t163 = attr headers, 1 i32
+    t164 = load alloc.current
+    t165 = array []
+    t166 = nq t164, t165
+    if:
+    then t166:
+        t167 = attr t163, 3 i32
+        t168 = attr t167, 0 i32
+        t168 = 1 i32
+        t169 = attr t167, 1 i32
+        t170 = cast t169 to &Maybe<&Heap>.some
+        t171 = attr t170, 0 i32
+        t171 = t164
+    end
+    t172 = attr headers, 2 i32
+    t173 = attr headers, 3 i32
+    t174 = attr headers, 4 i32
+    t175 = attr headers, 5 i32
+    t176 = attr headers, 6 i32
+    t177 = attr headers, 7 i32
+    t178 = attr headers, 8 i32
+    t179 = load alloc.current
+    t180 = array []
+    t181 = nq t179, t180
+    if:
+    then t181:
+        t182 = attr t178, 3 i32
+        t183 = attr t182, 0 i32
+        t183 = 1 i32
+        t184 = attr t182, 1 i32
+        t185 = cast t184 to &Maybe<&Heap>.some
+        t186 = attr t185, 0 i32
+        t186 = t179
+    end
+    t187 = attr headers, 9 i32
+    t188 = call Map<String,String>.new()
+    headers = t188
     declare params Map<String,String>
-    t159 = load alloc.current
-    t160 = array []
-    t161 = nq t159, t160
+    t189 = load alloc.current
+    t190 = array []
+    t191 = nq t189, t190
     if:
-    then t161:
-        t162 = attr params, 9 i32
-        t163 = attr t162, 0 i32
-        t163 = 1 i32
-        t164 = attr t162, 1 i32
-        t165 = cast t164 to &Maybe<&Heap>.some
-        t166 = attr t165, 0 i32
-        t166 = t159
-    end
-    t167 = attr params, 0 i32
-    t168 = load alloc.current
-    t169 = array []
-    t170 = nq t168, t169
-    if:
-    then t170:
-        t171 = attr t167, 3 i32
-        t172 = attr t171, 0 i32
-        t172 = 1 i32
-        t173 = attr t171, 1 i32
-        t174 = cast t173 to &Maybe<&Heap>.some
-        t175 = attr t174, 0 i32
-        t175 = t168
-    end
-    t176 = attr params, 1 i32
-    t177 = load alloc.current
-    t178 = array []
-    t179 = nq t177, t178
-    if:
-    then t179:
-        t180 = attr t176, 3 i32
-        t181 = attr t180, 0 i32
-        t181 = 1 i32
-        t182 = attr t180, 1 i32
-        t183 = cast t182 to &Maybe<&Heap>.some
-        t184 = attr t183, 0 i32
-        t184 = t177
-    end
-    t185 = attr params, 2 i32
-    t186 = attr params, 3 i32
-    t187 = attr params, 4 i32
-    t188 = attr params, 5 i32
-    t189 = attr params, 6 i32
-    t190 = attr params, 7 i32
-    t191 = attr params, 8 i32
-    t192 = load alloc.current
-    t193 = array []
-    t194 = nq t192, t193
-    if:
-    then t194:
-        t195 = attr t191, 3 i32
+    then t191:
+        t192 = attr params, 9 i32
+        t193 = attr t192, 0 i32
+        t193 = 1 i32
+        t194 = attr t192, 1 i32
+        t195 = cast t194 to &Maybe<&Heap>.some
         t196 = attr t195, 0 i32
-        t196 = 1 i32
-        t197 = attr t195, 1 i32
-        t198 = cast t197 to &Maybe<&Heap>.some
-        t199 = attr t198, 0 i32
-        t199 = t192
+        t196 = t189
     end
-    t200 = attr params, 9 i32
-    t201 = call Map<String,String>.new()
-    params = t201
+    t197 = attr params, 0 i32
+    t198 = load alloc.current
+    t199 = array []
+    t200 = nq t198, t199
+    if:
+    then t200:
+        t201 = attr t197, 3 i32
+        t202 = attr t201, 0 i32
+        t202 = 1 i32
+        t203 = attr t201, 1 i32
+        t204 = cast t203 to &Maybe<&Heap>.some
+        t205 = attr t204, 0 i32
+        t205 = t198
+    end
+    t206 = attr params, 1 i32
+    t207 = load alloc.current
+    t208 = array []
+    t209 = nq t207, t208
+    if:
+    then t209:
+        t210 = attr t206, 3 i32
+        t211 = attr t210, 0 i32
+        t211 = 1 i32
+        t212 = attr t210, 1 i32
+        t213 = cast t212 to &Maybe<&Heap>.some
+        t214 = attr t213, 0 i32
+        t214 = t207
+    end
+    t215 = attr params, 2 i32
+    t216 = attr params, 3 i32
+    t217 = attr params, 4 i32
+    t218 = attr params, 5 i32
+    t219 = attr params, 6 i32
+    t220 = attr params, 7 i32
+    t221 = attr params, 8 i32
+    t222 = load alloc.current
+    t223 = array []
+    t224 = nq t222, t223
+    if:
+    then t224:
+        t225 = attr t221, 3 i32
+        t226 = attr t225, 0 i32
+        t226 = 1 i32
+        t227 = attr t225, 1 i32
+        t228 = cast t227 to &Maybe<&Heap>.some
+        t229 = attr t228, 0 i32
+        t229 = t222
+    end
+    t230 = attr params, 9 i32
+    t231 = call Map<String,String>.new()
+    params = t231
     declare args Map<String,String>
-    t202 = load alloc.current
-    t203 = array []
-    t204 = nq t202, t203
+    t232 = load alloc.current
+    t233 = array []
+    t234 = nq t232, t233
     if:
-    then t204:
-        t205 = attr args, 9 i32
-        t206 = attr t205, 0 i32
-        t206 = 1 i32
-        t207 = attr t205, 1 i32
-        t208 = cast t207 to &Maybe<&Heap>.some
-        t209 = attr t208, 0 i32
-        t209 = t202
-    end
-    t210 = attr args, 0 i32
-    t211 = load alloc.current
-    t212 = array []
-    t213 = nq t211, t212
-    if:
-    then t213:
-        t214 = attr t210, 3 i32
-        t215 = attr t214, 0 i32
-        t215 = 1 i32
-        t216 = attr t214, 1 i32
-        t217 = cast t216 to &Maybe<&Heap>.some
-        t218 = attr t217, 0 i32
-        t218 = t211
-    end
-    t219 = attr args, 1 i32
-    t220 = load alloc.current
-    t221 = array []
-    t222 = nq t220, t221
-    if:
-    then t222:
-        t223 = attr t219, 3 i32
-        t224 = attr t223, 0 i32
-        t224 = 1 i32
-        t225 = attr t223, 1 i32
-        t226 = cast t225 to &Maybe<&Heap>.some
-        t227 = attr t226, 0 i32
-        t227 = t220
-    end
-    t228 = attr args, 2 i32
-    t229 = attr args, 3 i32
-    t230 = attr args, 4 i32
-    t231 = attr args, 5 i32
-    t232 = attr args, 6 i32
-    t233 = attr args, 7 i32
-    t234 = attr args, 8 i32
-    t235 = load alloc.current
-    t236 = array []
-    t237 = nq t235, t236
-    if:
-    then t237:
-        t238 = attr t234, 3 i32
+    then t234:
+        t235 = attr args, 9 i32
+        t236 = attr t235, 0 i32
+        t236 = 1 i32
+        t237 = attr t235, 1 i32
+        t238 = cast t237 to &Maybe<&Heap>.some
         t239 = attr t238, 0 i32
-        t239 = 1 i32
-        t240 = attr t238, 1 i32
-        t241 = cast t240 to &Maybe<&Heap>.some
-        t242 = attr t241, 0 i32
-        t242 = t235
+        t239 = t232
     end
-    t243 = attr args, 9 i32
-    t244 = call Map<String,String>.new()
-    args = t244
+    t240 = attr args, 0 i32
+    t241 = load alloc.current
+    t242 = array []
+    t243 = nq t241, t242
     if:
-        t245 = ref path
-        t246 = array "?"
-        t247 = call String.find(t245, t246)
-        t248 = ge t247, 0 i32
-    then t248:
-        t249 = ref path
-        declare copy String
-        t250 = ref copy
-        call operator=(t250, t249)
-        t251 = load copy
-        t252 = call readQuery(t251)
-        t253 = ref args
-        call operator.clean(t253)
-        t254 = attr args, 8 i32
-        t255 = ref t254
-        call operator.clean(t255)
-        t256 = attr args, 1 i32
-        t257 = ref t256
-        t258 = cast t257 to &Array<char>
-        call operator.clean(t258)
-        t259 = attr args, 0 i32
-        t260 = ref t259
-        t261 = cast t260 to &Array<char>
-        call operator.clean(t261)
-        args = t252
+    then t243:
+        t244 = attr t240, 3 i32
+        t245 = attr t244, 0 i32
+        t245 = 1 i32
+        t246 = attr t244, 1 i32
+        t247 = cast t246 to &Maybe<&Heap>.some
+        t248 = attr t247, 0 i32
+        t248 = t241
     end
-    declare sepMark String
-    t262 = load alloc.current
-    t263 = array []
-    t264 = nq t262, t263
+    t249 = attr args, 1 i32
+    t250 = load alloc.current
+    t251 = array []
+    t252 = nq t250, t251
     if:
-    then t264:
-        t265 = attr sepMark, 3 i32
-        t266 = attr t265, 0 i32
-        t266 = 1 i32
-        t267 = attr t265, 1 i32
-        t268 = cast t267 to &Maybe<&Heap>.some
+    then t252:
+        t253 = attr t249, 3 i32
+        t254 = attr t253, 0 i32
+        t254 = 1 i32
+        t255 = attr t253, 1 i32
+        t256 = cast t255 to &Maybe<&Heap>.some
+        t257 = attr t256, 0 i32
+        t257 = t250
+    end
+    t258 = attr args, 2 i32
+    t259 = attr args, 3 i32
+    t260 = attr args, 4 i32
+    t261 = attr args, 5 i32
+    t262 = attr args, 6 i32
+    t263 = attr args, 7 i32
+    t264 = attr args, 8 i32
+    t265 = load alloc.current
+    t266 = array []
+    t267 = nq t265, t266
+    if:
+    then t267:
+        t268 = attr t264, 3 i32
         t269 = attr t268, 0 i32
-        t269 = t262
+        t269 = 1 i32
+        t270 = attr t268, 1 i32
+        t271 = cast t270 to &Maybe<&Heap>.some
+        t272 = attr t271, 0 i32
+        t272 = t265
     end
-    t270 = array "
-\n
-\n"
-    declare copy String
-    t271 = ref copy
-    call operator=(t271, t270)
-    t272 = load copy
-    sepMark = t272
-    declare sep i32
-    t273 = ref raw
-    t274 = ref sepMark
-    t275 = call operator$(t274)
-    t276 = call String.find(t273, t275)
-    sep = t276
+    t273 = attr args, 9 i32
+    t274 = call Map<String,String>.new()
+    args = t274
     if:
-        t277 = load sep
+        t275 = ref path
+        t276 = array "?"
+        t277 = call String.find(t275, t276)
         t278 = ge t277, 0 i32
     then t278:
-        t279 = ref raw
-        t280 = load sep
-        t281 = add t280, 4 i32
-        t282 = attr raw, 1 i32
-        t283 = load t282
-        t284 = load sep
-        t285 = sub t283, t284
-        t286 = sub t285, 4 i32
-        t287 = call String.substr(t279, t281, t286)
-        t288 = ref body
-        t289 = cast t288 to &Array<char>
-        call operator.clean(t289)
-        body = t287
-        t290 = load end
-        t291 = add t290, 2 i32
-        i = t291
+        t279 = ref path
+        declare copy String
+        t280 = ref copy
+        call operator=(t280, t279)
+        t281 = load copy
+        t282 = call readQuery(t281)
+        t283 = ref args
+        call operator.clean(t283)
+        t284 = attr args, 8 i32
+        t285 = ref t284
+        call operator.clean(t285)
+        t286 = attr args, 1 i32
+        t287 = ref t286
+        t288 = cast t287 to &Array<char>
+        call operator.clean(t288)
+        t289 = attr args, 0 i32
+        t290 = ref t289
+        t291 = cast t290 to &Array<char>
+        call operator.clean(t291)
+        args = t282
+    end
+    declare sepMark String
+    t292 = load alloc.current
+    t293 = array []
+    t294 = nq t292, t293
+    if:
+    then t294:
+        t295 = attr sepMark, 3 i32
+        t296 = attr t295, 0 i32
+        t296 = 1 i32
+        t297 = attr t295, 1 i32
+        t298 = cast t297 to &Maybe<&Heap>.some
+        t299 = attr t298, 0 i32
+        t299 = t292
+    end
+    t300 = array "\n\n"
+    declare copy String
+    t301 = ref copy
+    call operator=(t301, t300)
+    t302 = load copy
+    sepMark = t302
+    declare sep i32
+    t303 = ref raw
+    t304 = ref sepMark
+    t305 = call operator$(t304)
+    t306 = call String.find(t303, t305)
+    sep = t306
+    if:
+        t307 = load sep
+        t308 = ge t307, 0 i32
+    then t308:
+        t309 = ref raw
+        t310 = load sep
+        t311 = add t310, 4 i32
+        t312 = attr raw, 1 i32
+        t313 = load t312
+        t314 = load sep
+        t315 = sub t313, t314
+        t316 = sub t315, 4 i32
+        t317 = call String.substr(t309, t311, t316)
+        t318 = ref body
+        t319 = cast t318 to &Array<char>
+        call operator.clean(t319)
+        body = t317
+        t320 = load end
+        t321 = add t320, 2 i32
+        i = t321
         while:
-            t292 = load i
-            t293 = load sep
-            t294 = lt t292, t293
-        then t294:
+            t322 = load i
+            t323 = load sep
+            t324 = lt t322, t323
+        then t324:
             declare lineEnd i32
-            t295 = load i
-            lineEnd = t295
+            t325 = load i
+            lineEnd = t325
             while:
-                t296 = load lineEnd
-                t297 = load sep
-                t298 = lt t296, t297
-                t299 = attr raw, 0 i32
-                t300 = load t299
-                t301 = load lineEnd
-                t302 = access t300, t301
-                t303 = load t302
-                t304 = nq t303, 13 i8
-                t305 = and t298, t304
-            then t305:
-                t306 = load lineEnd
-                t307 = add t306, 1 i32
-                lineEnd = t307
+                t326 = load lineEnd
+                t327 = load sep
+                t328 = lt t326, t327
+                t329 = attr raw, 0 i32
+                t330 = load t329
+                t331 = load lineEnd
+                t332 = access t330, t331
+                t333 = load t332
+                t334 = nq t333, 13 i8
+                t335 = and t328, t334
+            then t335:
+                t336 = load lineEnd
+                t337 = add t336, 1 i32
+                lineEnd = t337
             end
             declare colon i32
             colon = -1 i32
             declare at i32
-            t308 = load i
-            at = t308
+            t338 = load i
+            at = t338
             while:
-                t309 = load at
-                t310 = load lineEnd
-                t311 = lt t309, t310
-            then t311:
+                t339 = load at
+                t340 = load lineEnd
+                t341 = lt t339, t340
+            then t341:
                 if:
-                    t312 = attr raw, 0 i32
-                    t313 = load t312
-                    t314 = load at
-                    t315 = access t313, t314
-                    t316 = load t315
-                    t317 = eq t316, 58 i8
-                then t317:
-                    t318 = load at
-                    colon = t318
+                    t342 = attr raw, 0 i32
+                    t343 = load t342
+                    t344 = load at
+                    t345 = access t343, t344
+                    t346 = load t345
+                    t347 = eq t346, 58 i8
+                then t347:
+                    t348 = load at
+                    colon = t348
                     break
                 end
-                t319 = load at
-                t320 = add t319, 1 i32
-                at = t320
+                t349 = load at
+                t350 = add t349, 1 i32
+                at = t350
             end
             if:
-                t321 = load colon
-                t322 = load i
-                t323 = gt t321, t322
-            then t323:
-                declare name String
-                t324 = load alloc.current
-                t325 = array []
-                t326 = nq t324, t325
-                if:
-                then t326:
-                    t327 = attr name, 3 i32
-                    t328 = attr t327, 0 i32
-                    t328 = 1 i32
-                    t329 = attr t327, 1 i32
-                    t330 = cast t329 to &Maybe<&Heap>.some
-                    t331 = attr t330, 0 i32
-                    t331 = t324
-                end
-                t332 = ref raw
-                t333 = load i
-                t334 = load colon
-                t335 = load i
-                t336 = sub t334, t335
-                t337 = call String.substr(t332, t333, t336)
-                declare substr.value String
-                substr.value = t337
-                t338 = ref substr.value
-                t339 = call String.trim(t338)
-                name = t339
-                t340 = ref substr.value
-                t341 = cast t340 to &Array<char>
-                call operator.clean(t341)
-                declare value String
-                t342 = load alloc.current
-                t343 = array []
-                t344 = nq t342, t343
-                if:
-                then t344:
-                    t345 = attr value, 3 i32
-                    t346 = attr t345, 0 i32
-                    t346 = 1 i32
-                    t347 = attr t345, 1 i32
-                    t348 = cast t347 to &Maybe<&Heap>.some
-                    t349 = attr t348, 0 i32
-                    t349 = t342
-                end
-                t350 = ref raw
                 t351 = load colon
-                t352 = add t351, 1 i32
-                t353 = load lineEnd
-                t354 = load colon
-                t355 = sub t353, t354
-                t356 = sub t355, 1 i32
-                t357 = call String.substr(t350, t352, t356)
+                t352 = load i
+                t353 = gt t351, t352
+            then t353:
+                declare name String
+                t354 = load alloc.current
+                t355 = array []
+                t356 = nq t354, t355
+                if:
+                then t356:
+                    t357 = attr name, 3 i32
+                    t358 = attr t357, 0 i32
+                    t358 = 1 i32
+                    t359 = attr t357, 1 i32
+                    t360 = cast t359 to &Maybe<&Heap>.some
+                    t361 = attr t360, 0 i32
+                    t361 = t354
+                end
+                t362 = ref raw
+                t363 = load i
+                t364 = load colon
+                t365 = load i
+                t366 = sub t364, t365
+                t367 = call String.substr(t362, t363, t366)
                 declare substr.value String
-                substr.value = t357
-                t358 = ref substr.value
-                t359 = call String.trim(t358)
-                value = t359
-                t360 = ref substr.value
-                t361 = cast t360 to &Array<char>
-                call operator.clean(t361)
-                t362 = ref headers
-                t363 = ref name
+                substr.value = t367
+                t368 = ref substr.value
+                t369 = call String.trim(t368)
+                name = t369
+                t370 = ref substr.value
+                t371 = cast t370 to &Array<char>
+                call operator.clean(t371)
+                declare value String
+                t372 = load alloc.current
+                t373 = array []
+                t374 = nq t372, t373
+                if:
+                then t374:
+                    t375 = attr value, 3 i32
+                    t376 = attr t375, 0 i32
+                    t376 = 1 i32
+                    t377 = attr t375, 1 i32
+                    t378 = cast t377 to &Maybe<&Heap>.some
+                    t379 = attr t378, 0 i32
+                    t379 = t372
+                end
+                t380 = ref raw
+                t381 = load colon
+                t382 = add t381, 1 i32
+                t383 = load lineEnd
+                t384 = load colon
+                t385 = sub t383, t384
+                t386 = sub t385, 1 i32
+                t387 = call String.substr(t380, t382, t386)
+                declare substr.value String
+                substr.value = t387
+                t388 = ref substr.value
+                t389 = call String.trim(t388)
+                value = t389
+                t390 = ref substr.value
+                t391 = cast t390 to &Array<char>
+                call operator.clean(t391)
+                t392 = ref headers
+                t393 = ref name
                 declare copy String
-                t364 = ref copy
-                call operator=(t364, t363)
-                t365 = load copy
-                t366 = ref value
+                t394 = ref copy
+                call operator=(t394, t393)
+                t395 = load copy
+                t396 = ref value
                 declare copy String
-                t367 = ref copy
-                call operator=(t367, t366)
-                t368 = load copy
-                call headerAdd(t362, t365, t368)
-                t369 = ref value
-                t370 = cast t369 to &Array<char>
-                call operator.clean(t370)
-                t371 = ref name
-                t372 = cast t371 to &Array<char>
-                call operator.clean(t372)
+                t397 = ref copy
+                call operator=(t397, t396)
+                t398 = load copy
+                call headerAdd(t392, t395, t398)
+                t399 = ref value
+                t400 = cast t399 to &Array<char>
+                call operator.clean(t400)
+                t401 = ref name
+                t402 = cast t401 to &Array<char>
+                call operator.clean(t402)
             end
             if:
-                t373 = load lineEnd
-                t374 = add t373, 2 i32
-                t375 = load sep
-                t376 = le t374, t375
-            then t376:
-                t377 = load lineEnd
-                t378 = add t377, 2 i32
-                i = t378
+                t403 = load lineEnd
+                t404 = add t403, 2 i32
+                t405 = load sep
+                t406 = le t404, t405
+            then t406:
+                t407 = load lineEnd
+                t408 = add t407, 2 i32
+                i = t408
             else:
-                t379 = load sep
-                i = t379
+                t409 = load sep
+                i = t409
             end
         end
     end
     declare attr Promise<Http::Request>
-    t380 = attr attr, 0 i32
-    t380 = 1 i32
-    t381 = attr attr, 1 i32
-    t382 = cast t381 to &Promise<Http::Request>.ok
+    t410 = attr attr, 0 i32
+    t410 = 1 i32
+    t411 = attr attr, 1 i32
+    t412 = cast t411 to &Promise<Http::Request>.ok
     declare attr Request
-    t383 = ref method
+    t413 = ref method
     declare copy String
-    t384 = ref copy
-    call operator=(t384, t383)
-    t385 = load copy
-    t386 = attr attr, 0 i32
-    t386 = t385
-    t387 = ref path
+    t414 = ref copy
+    call operator=(t414, t413)
+    t415 = load copy
+    t416 = attr attr, 0 i32
+    t416 = t415
+    t417 = ref path
     declare copy String
-    t388 = ref copy
-    call operator=(t388, t387)
-    t389 = load copy
-    t390 = attr attr, 1 i32
-    t390 = t389
-    t391 = ref version
+    t418 = ref copy
+    call operator=(t418, t417)
+    t419 = load copy
+    t420 = attr attr, 1 i32
+    t420 = t419
+    t421 = ref version
     declare copy String
-    t392 = ref copy
-    call operator=(t392, t391)
-    t393 = load copy
-    t394 = attr attr, 2 i32
-    t394 = t393
-    t395 = ref body
+    t422 = ref copy
+    call operator=(t422, t421)
+    t423 = load copy
+    t424 = attr attr, 2 i32
+    t424 = t423
+    t425 = ref body
     declare copy String
-    t396 = ref copy
-    call operator=(t396, t395)
-    t397 = load copy
-    t398 = attr attr, 3 i32
-    t398 = t397
-    t399 = load socket
-    t400 = attr attr, 4 i32
-    t400 = t399
-    t401 = ref headers
+    t426 = ref copy
+    call operator=(t426, t425)
+    t427 = load copy
+    t428 = attr attr, 3 i32
+    t428 = t427
+    t429 = ref socket
+    declare copy Socket
+    t430 = ref copy
+    call operator=(t430, t429)
+    t431 = load copy
+    t432 = attr attr, 4 i32
+    t432 = t431
+    t433 = ref headers
     declare copy Map<String,String>
-    t402 = ref copy
-    call operator=(t402, t401)
-    t403 = load copy
-    t404 = attr attr, 5 i32
-    t404 = t403
-    t405 = ref params
+    t434 = ref copy
+    call operator=(t434, t433)
+    t435 = load copy
+    t436 = attr attr, 5 i32
+    t436 = t435
+    t437 = ref params
     declare copy Map<String,String>
-    t406 = ref copy
-    call operator=(t406, t405)
-    t407 = load copy
-    t408 = attr attr, 6 i32
-    t408 = t407
-    t409 = ref args
+    t438 = ref copy
+    call operator=(t438, t437)
+    t439 = load copy
+    t440 = attr attr, 6 i32
+    t440 = t439
+    t441 = ref args
     declare copy Map<String,String>
-    t410 = ref copy
-    call operator=(t410, t409)
-    t411 = load copy
-    t412 = attr attr, 7 i32
-    t412 = t411
-    t413 = load attr
-    t414 = attr t382, 0 i32
-    t414 = t413
-    t415 = load attr
-    t416 = ref sepMark
-    t417 = cast t416 to &Array<char>
-    call operator.clean(t417)
-    t418 = ref args
-    call operator.clean(t418)
-    t419 = attr args, 8 i32
-    t420 = ref t419
-    call operator.clean(t420)
-    t421 = attr args, 1 i32
-    t422 = ref t421
-    t423 = cast t422 to &Array<char>
-    call operator.clean(t423)
-    t424 = attr args, 0 i32
-    t425 = ref t424
-    t426 = cast t425 to &Array<char>
-    call operator.clean(t426)
-    t427 = ref params
-    call operator.clean(t427)
-    t428 = attr params, 8 i32
-    t429 = ref t428
-    call operator.clean(t429)
-    t430 = attr params, 1 i32
-    t431 = ref t430
-    t432 = cast t431 to &Array<char>
-    call operator.clean(t432)
-    t433 = attr params, 0 i32
-    t434 = ref t433
-    t435 = cast t434 to &Array<char>
-    call operator.clean(t435)
-    t436 = ref headers
-    call operator.clean(t436)
-    t437 = attr headers, 8 i32
-    t438 = ref t437
-    call operator.clean(t438)
-    t439 = attr headers, 1 i32
-    t440 = ref t439
-    t441 = cast t440 to &Array<char>
-    call operator.clean(t441)
-    t442 = attr headers, 0 i32
-    t443 = ref t442
-    t444 = cast t443 to &Array<char>
-    call operator.clean(t444)
-    t445 = ref body
-    t446 = cast t445 to &Array<char>
-    call operator.clean(t446)
-    t447 = ref version
-    t448 = cast t447 to &Array<char>
-    call operator.clean(t448)
-    t449 = ref path
-    t450 = cast t449 to &Array<char>
+    t442 = ref copy
+    call operator=(t442, t441)
+    t443 = load copy
+    t444 = attr attr, 7 i32
+    t444 = t443
+    t445 = load attr
+    t446 = attr t412, 0 i32
+    t446 = t445
+    t447 = load attr
+    t448 = ref sepMark
+    t449 = cast t448 to &Array<char>
+    call operator.clean(t449)
+    t450 = ref args
     call operator.clean(t450)
-    t451 = ref method
-    t452 = cast t451 to &Array<char>
+    t451 = attr args, 8 i32
+    t452 = ref t451
     call operator.clean(t452)
-    t453 = ref raw
-    t454 = cast t453 to &Array<char>
-    call operator.clean(t454)
-    return t415
+    t453 = attr args, 1 i32
+    t454 = ref t453
+    t455 = cast t454 to &Array<char>
+    call operator.clean(t455)
+    t456 = attr args, 0 i32
+    t457 = ref t456
+    t458 = cast t457 to &Array<char>
+    call operator.clean(t458)
+    t459 = ref params
+    call operator.clean(t459)
+    t460 = attr params, 8 i32
+    t461 = ref t460
+    call operator.clean(t461)
+    t462 = attr params, 1 i32
+    t463 = ref t462
+    t464 = cast t463 to &Array<char>
+    call operator.clean(t464)
+    t465 = attr params, 0 i32
+    t466 = ref t465
+    t467 = cast t466 to &Array<char>
+    call operator.clean(t467)
+    t468 = ref headers
+    call operator.clean(t468)
+    t469 = attr headers, 8 i32
+    t470 = ref t469
+    call operator.clean(t470)
+    t471 = attr headers, 1 i32
+    t472 = ref t471
+    t473 = cast t472 to &Array<char>
+    call operator.clean(t473)
+    t474 = attr headers, 0 i32
+    t475 = ref t474
+    t476 = cast t475 to &Array<char>
+    call operator.clean(t476)
+    t477 = ref body
+    t478 = cast t477 to &Array<char>
+    call operator.clean(t478)
+    t479 = ref version
+    t480 = cast t479 to &Array<char>
+    call operator.clean(t480)
+    t481 = ref path
+    t482 = cast t481 to &Array<char>
+    call operator.clean(t482)
+    t483 = ref method
+    t484 = cast t483 to &Array<char>
+    call operator.clean(t484)
+    t485 = ref socket
+    t486 = call operator.clean(t485)
+    declare clean.ret Status
+    clean.ret = t486
+    t487 = attr clean.ret, 0 i32
+    t488 = load t487
+    if:
+        t489 = eq t488, 2 i32
+    then t489:
+        t490 = attr clean.ret, 1 i32
+        t491 = cast t490 to &Status.fail
+        t492 = attr t491, 0 i32
+        t493 = ref t492
+        t494 = cast t493 to &Array<char>
+        call operator.clean(t494)
+    end
+    t495 = ref raw
+    t496 = cast t495 to &Array<char>
+    call operator.clean(t496)
+    return t447
 end
 fn main() i32:
     cstd.S_IRUSR = 256 i32
@@ -73189,732 +73813,1031 @@ fn main() i32:
     t12 = load ura.argc
     t13 = call os.args()
     os.argv = t13
-    t14 = array [1116352408 u32, 1899447441 u32, 3049323471 u32, 3921009573 u32, 961987163 u32, 1508970993 u32, 2453635748 u32, 2870763221 u32, 3624381080 u32, 310598401 u32, 607225278 u32, 1426881987 u32, 1925078388 u32, 2162078206 u32, 2614888103 u32, 3248222580 u32, 3835390401 u32, 4022224774 u32, 264347078 u32, 604807628 u32, 770255983 u32, 1249150122 u32, 1555081692 u32, 1996064986 u32, 2554220882 u32, 2821834349 u32, 2952996808 u32, 3210313671 u32, 3336571891 u32, 3584528711 u32, 113926993 u32, 338241895 u32, 666307205 u32, 773529912 u32, 1294757372 u32, 1396182291 u32, 1695183700 u32, 1986661051 u32, 2177026350 u32, 2456956037 u32, 2730485921 u32, 2820302411 u32, 3259730800 u32, 3345764771 u32, 3516065817 u32, 3600352804 u32, 4094571909 u32, 275423344 u32, 430227734 u32, 506948616 u32, 659060556 u32, 883997877 u32, 958139571 u32, 1322822218 u32, 1537002063 u32, 1747873779 u32, 1955562222 u32, 2024104815 u32, 2227730452 u32, 2361852424 u32, 2428436474 u32, 2756734187 u32, 3204031479 u32, 3329325298 u32]
-    t15 = array [1779033703 u32, 3144134277 u32, 1013904242 u32, 2773480762 u32, 1359893119 u32, 2600822924 u32, 528734635 u32, 1541459225 u32]
-    t16 = load cstd.S_IRUSR
-    t17 = load cstd.S_IWUSR
-    t18 = or t16, t17
+    t14 = array "[?25l"
+    declare copy String
+    t15 = ref copy
+    call operator=(t15, t14)
+    t16 = load copy
+    term.hideSeq = t16
+    t17 = array "[?25h"
+    declare copy String
+    t18 = ref copy
+    call operator=(t18, t17)
+    t19 = load copy
+    term.showSeq = t19
+    t20 = array [1116352408 u32, 1899447441 u32, 3049323471 u32, 3921009573 u32, 961987163 u32, 1508970993 u32, 2453635748 u32, 2870763221 u32, 3624381080 u32, 310598401 u32, 607225278 u32, 1426881987 u32, 1925078388 u32, 2162078206 u32, 2614888103 u32, 3248222580 u32, 3835390401 u32, 4022224774 u32, 264347078 u32, 604807628 u32, 770255983 u32, 1249150122 u32, 1555081692 u32, 1996064986 u32, 2554220882 u32, 2821834349 u32, 2952996808 u32, 3210313671 u32, 3336571891 u32, 3584528711 u32, 113926993 u32, 338241895 u32, 666307205 u32, 773529912 u32, 1294757372 u32, 1396182291 u32, 1695183700 u32, 1986661051 u32, 2177026350 u32, 2456956037 u32, 2730485921 u32, 2820302411 u32, 3259730800 u32, 3345764771 u32, 3516065817 u32, 3600352804 u32, 4094571909 u32, 275423344 u32, 430227734 u32, 506948616 u32, 659060556 u32, 883997877 u32, 958139571 u32, 1322822218 u32, 1537002063 u32, 1747873779 u32, 1955562222 u32, 2024104815 u32, 2227730452 u32, 2361852424 u32, 2428436474 u32, 2756734187 u32, 3204031479 u32, 3329325298 u32]
+    t21 = array [1779033703 u32, 3144134277 u32, 1013904242 u32, 2773480762 u32, 1359893119 u32, 2600822924 u32, 528734635 u32, 1541459225 u32]
+    t22 = load cstd.S_IRUSR
+    t23 = load cstd.S_IWUSR
+    t24 = or t22, t23
+    t25 = array "$pbkdf2-sha256$"
+    declare copy String
+    t26 = ref copy
+    call operator=(t26, t25)
+    t27 = load copy
+    passMark = t27
     declare sock Socket
-    t19 = attr sock, 0 i32
+    t28 = attr sock, 0 i32
+    t29 = attr sock, 1 i32
+    t30 = attr sock, 2 i32
+    t31 = attr t30, 0 i32
+    t32 = attr t31, 0 i32
+    t33 = attr t31, 1 i32
+    t34 = attr t31, 2 i32
+    t35 = attr t34, 0 i32
+    t36 = attr t31, 3 i32
+    t37 = attr sock, 3 i32
     declare cases Array<String>
-    t20 = load alloc.current
-    t21 = array []
-    t22 = nq t20, t21
+    t38 = load alloc.current
+    t39 = array []
+    t40 = nq t38, t39
     if:
-    then t22:
-        t23 = attr cases, 3 i32
-        t24 = attr t23, 0 i32
-        t24 = 1 i32
-        t25 = attr t23, 1 i32
-        t26 = cast t25 to &Maybe<&Heap>.some
-        t27 = attr t26, 0 i32
-        t27 = t20
+    then t40:
+        t41 = attr cases, 3 i32
+        t42 = attr t41, 0 i32
+        t42 = 1 i32
+        t43 = attr t41, 1 i32
+        t44 = cast t43 to &Maybe<&Heap>.some
+        t45 = attr t44, 0 i32
+        t45 = t38
     end
-    t28 = ref cases
-    t29 = array "GET / HTTP/1.0
-\n
-\n"
-    t30 = call String.new(t29)
-    call Array<String>.push(t28, t30)
-    t31 = ref cases
-    t32 = array "HEAD /x HTTP/1.1
-\n
-\n"
-    t33 = call String.new(t32)
-    call Array<String>.push(t31, t33)
-    t34 = ref cases
-    t35 = array "DELETE /a/b/c HTTP/1.1
-\nHost: z
-\n
-\n"
-    t36 = call String.new(t35)
-    call Array<String>.push(t34, t36)
-    t37 = ref cases
-    t38 = array "PUT /q?a=1&b=2 HTTP/1.1
-\n
-\npayload"
-    t39 = call String.new(t38)
-    call Array<String>.push(t37, t39)
+    t46 = ref cases
+    declare list Array<String>
+    t47 = array "GET / HTTP/1.0\n\n"
+    t48 = call String.new(t47)
+    t49 = ref list
+    call Array<String>.push(t49, t48)
+    t50 = array "HEAD /x HTTP/1.1\n\n"
+    t51 = call String.new(t50)
+    t52 = ref list
+    call Array<String>.push(t52, t51)
+    t53 = array "DELETE /a/b/c HTTP/1.1\nHost: z\n\n"
+    t54 = call String.new(t53)
+    t55 = ref list
+    call Array<String>.push(t55, t54)
+    t56 = array "PUT /q?a=1&b=2 HTTP/1.1\n\npayload"
+    t57 = call String.new(t56)
+    t58 = ref list
+    call Array<String>.push(t58, t57)
+    t59 = load list
+    call Array<String>.push(t46, t59)
     declare i i32
     i = 0 i32
     while:
-        t40 = load i
-        t41 = ref cases
-        t42 = call Array<String>.size(t41)
-        t43 = lt t40, t42
-    then t43:
-        t44 = ref cases
-        t45 = load i
-        t46 = call operator[](t44, t45)
-        t47 = load t46
-        t48 = ref t46
+        t60 = load i
+        t61 = ref cases
+        t62 = call Array<String>.size(t61)
+        t63 = lt t60, t62
+    then t63:
+        t64 = ref cases
+        t65 = load i
+        t66 = call operator[](t64, t65)
+        t67 = load t66
+        t68 = ref t66
         declare copy String
-        t49 = ref copy
-        call operator=(t49, t48)
-        t50 = load copy
-        t51 = load sock
-        t52 = call Request.parse(t50, t51)
+        t69 = ref copy
+        call operator=(t69, t68)
+        t70 = load copy
+        t71 = ref sock
+        declare copy Socket
+        t72 = ref copy
+        call operator=(t72, t71)
+        t73 = load copy
+        t74 = call Request.parse(t70, t73)
         declare parse.value Promise<Http::Request>
-        parse.value = t52
-        t53 = attr parse.value, 0 i32
-        t54 = load t53
+        parse.value = t74
+        t75 = attr parse.value, 0 i32
+        t76 = load t75
         if:
-            t55 = eq t54, 2 i32
-        then t55:
-            t56 = attr parse.value, 1 i32
-            t57 = cast t56 to &Promise<Http::Request>.fail
+            t77 = eq t76, 2 i32
+        then t77:
+            t78 = attr parse.value, 1 i32
+            t79 = cast t78 to &Promise<Http::Request>.fail
             declare _ &String
-            t58 = attr t57, 0 i32
-            _ = t58
-            t59 = attr parse.value, 0 i32
-            t60 = load t59
+            t80 = attr t79, 0 i32
+            _ = t80
+            t81 = attr parse.value, 0 i32
+            t82 = load t81
             if:
-                t61 = eq t60, 1 i32
-            then t61:
-                t62 = attr parse.value, 1 i32
-                t63 = cast t62 to &Promise<Http::Request>.ok
-                t64 = attr t63, 0 i32
-                t65 = attr t64, 8 i32
-                t66 = ref t65
-                t67 = cast t66 to &Array<char>
-                call operator.clean(t67)
-                t68 = attr t64, 7 i32
-                t69 = ref t68
-                call operator.clean(t69)
-                t70 = attr t68, 8 i32
-                t71 = ref t70
-                call operator.clean(t71)
-                t72 = attr t68, 1 i32
-                t73 = ref t72
-                t74 = cast t73 to &Array<char>
-                call operator.clean(t74)
-                t75 = attr t68, 0 i32
-                t76 = ref t75
-                t77 = cast t76 to &Array<char>
-                call operator.clean(t77)
-                t78 = attr t64, 6 i32
-                t79 = ref t78
-                call operator.clean(t79)
-                t80 = attr t78, 8 i32
-                t81 = ref t80
-                call operator.clean(t81)
-                t82 = attr t78, 1 i32
-                t83 = ref t82
-                t84 = cast t83 to &Array<char>
-                call operator.clean(t84)
-                t85 = attr t78, 0 i32
-                t86 = ref t85
-                t87 = cast t86 to &Array<char>
-                call operator.clean(t87)
-                t88 = attr t64, 5 i32
-                t89 = ref t88
+                t83 = eq t82, 1 i32
+            then t83:
+                t84 = attr parse.value, 1 i32
+                t85 = cast t84 to &Promise<Http::Request>.ok
+                t86 = attr t85, 0 i32
+                t87 = attr t86, 8 i32
+                t88 = ref t87
+                t89 = cast t88 to &Array<char>
                 call operator.clean(t89)
-                t90 = attr t88, 8 i32
+                t90 = attr t86, 7 i32
                 t91 = ref t90
                 call operator.clean(t91)
-                t92 = attr t88, 1 i32
+                t92 = attr t90, 8 i32
                 t93 = ref t92
-                t94 = cast t93 to &Array<char>
-                call operator.clean(t94)
-                t95 = attr t88, 0 i32
-                t96 = ref t95
-                t97 = cast t96 to &Array<char>
-                call operator.clean(t97)
-                t98 = attr t64, 3 i32
-                t99 = ref t98
-                t100 = cast t99 to &Array<char>
-                call operator.clean(t100)
-                t101 = attr t64, 2 i32
-                t102 = ref t101
-                t103 = cast t102 to &Array<char>
+                call operator.clean(t93)
+                t94 = attr t90, 1 i32
+                t95 = ref t94
+                t96 = cast t95 to &Array<char>
+                call operator.clean(t96)
+                t97 = attr t90, 0 i32
+                t98 = ref t97
+                t99 = cast t98 to &Array<char>
+                call operator.clean(t99)
+                t100 = attr t86, 6 i32
+                t101 = ref t100
+                call operator.clean(t101)
+                t102 = attr t100, 8 i32
+                t103 = ref t102
                 call operator.clean(t103)
-                t104 = attr t64, 1 i32
+                t104 = attr t100, 1 i32
                 t105 = ref t104
                 t106 = cast t105 to &Array<char>
                 call operator.clean(t106)
-                t107 = attr t64, 0 i32
+                t107 = attr t100, 0 i32
                 t108 = ref t107
                 t109 = cast t108 to &Array<char>
                 call operator.clean(t109)
+                t110 = attr t86, 5 i32
+                t111 = ref t110
+                call operator.clean(t111)
+                t112 = attr t110, 8 i32
+                t113 = ref t112
+                call operator.clean(t113)
+                t114 = attr t110, 1 i32
+                t115 = ref t114
+                t116 = cast t115 to &Array<char>
+                call operator.clean(t116)
+                t117 = attr t110, 0 i32
+                t118 = ref t117
+                t119 = cast t118 to &Array<char>
+                call operator.clean(t119)
+                t120 = attr t86, 4 i32
+                t121 = ref t120
+                t122 = call operator.clean(t121)
+                declare clean.ret Status
+                clean.ret = t122
+                t123 = attr clean.ret, 0 i32
+                t124 = load t123
+                if:
+                    t125 = eq t124, 2 i32
+                then t125:
+                    t126 = attr clean.ret, 1 i32
+                    t127 = cast t126 to &Status.fail
+                    t128 = attr t127, 0 i32
+                    t129 = ref t128
+                    t130 = cast t129 to &Array<char>
+                    call operator.clean(t130)
+                end
+                t131 = attr t86, 3 i32
+                t132 = ref t131
+                t133 = cast t132 to &Array<char>
+                call operator.clean(t133)
+                t134 = attr t86, 2 i32
+                t135 = ref t134
+                t136 = cast t135 to &Array<char>
+                call operator.clean(t136)
+                t137 = attr t86, 1 i32
+                t138 = ref t137
+                t139 = cast t138 to &Array<char>
+                call operator.clean(t139)
+                t140 = attr t86, 0 i32
+                t141 = ref t140
+                t142 = cast t141 to &Array<char>
+                call operator.clean(t142)
             elif:
-                t110 = eq t60, 2 i32
-            then t110:
-                t111 = attr parse.value, 1 i32
-                t112 = cast t111 to &Promise<Http::Request>.fail
-                t113 = attr t112, 0 i32
-                t114 = ref t113
-                t115 = cast t114 to &Array<char>
-                call operator.clean(t115)
+                t143 = eq t82, 2 i32
+            then t143:
+                t144 = attr parse.value, 1 i32
+                t145 = cast t144 to &Promise<Http::Request>.fail
+                t146 = attr t145, 0 i32
+                t147 = ref t146
+                t148 = cast t147 to &Array<char>
+                call operator.clean(t148)
             end
-            t116 = ref cases
-            call operator.clean(t116)
-            t117 = ref os.argv
-            call operator.clean(t117)
+            t149 = ref cases
+            call operator.clean(t149)
+            t150 = ref sock
+            t151 = call operator.clean(t150)
+            declare clean.ret Status
+            clean.ret = t151
+            t152 = attr clean.ret, 0 i32
+            t153 = load t152
+            if:
+                t154 = eq t153, 2 i32
+            then t154:
+                t155 = attr clean.ret, 1 i32
+                t156 = cast t155 to &Status.fail
+                t157 = attr t156, 0 i32
+                t158 = ref t157
+                t159 = cast t158 to &Array<char>
+                call operator.clean(t159)
+            end
+            t160 = ref passMark
+            t161 = cast t160 to &Array<char>
+            call operator.clean(t161)
+            t162 = ref term.showSeq
+            t163 = cast t162 to &Array<char>
+            call operator.clean(t163)
+            t164 = ref term.hideSeq
+            t165 = cast t164 to &Array<char>
+            call operator.clean(t165)
+            t166 = ref os.argv
+            call operator.clean(t166)
             return 1 i32
         elif:
-            t118 = eq t54, 0 i32
-        then t118:
-            t119 = attr parse.value, 0 i32
-            t120 = load t119
+            t167 = eq t76, 0 i32
+        then t167:
+            t168 = attr parse.value, 0 i32
+            t169 = load t168
             if:
-                t121 = eq t120, 1 i32
-            then t121:
-                t122 = attr parse.value, 1 i32
-                t123 = cast t122 to &Promise<Http::Request>.ok
-                t124 = attr t123, 0 i32
-                t125 = attr t124, 8 i32
-                t126 = ref t125
-                t127 = cast t126 to &Array<char>
-                call operator.clean(t127)
-                t128 = attr t124, 7 i32
-                t129 = ref t128
-                call operator.clean(t129)
-                t130 = attr t128, 8 i32
-                t131 = ref t130
-                call operator.clean(t131)
-                t132 = attr t128, 1 i32
-                t133 = ref t132
-                t134 = cast t133 to &Array<char>
-                call operator.clean(t134)
-                t135 = attr t128, 0 i32
-                t136 = ref t135
-                t137 = cast t136 to &Array<char>
-                call operator.clean(t137)
-                t138 = attr t124, 6 i32
-                t139 = ref t138
-                call operator.clean(t139)
-                t140 = attr t138, 8 i32
-                t141 = ref t140
-                call operator.clean(t141)
-                t142 = attr t138, 1 i32
-                t143 = ref t142
-                t144 = cast t143 to &Array<char>
-                call operator.clean(t144)
-                t145 = attr t138, 0 i32
-                t146 = ref t145
-                t147 = cast t146 to &Array<char>
-                call operator.clean(t147)
-                t148 = attr t124, 5 i32
-                t149 = ref t148
-                call operator.clean(t149)
-                t150 = attr t148, 8 i32
-                t151 = ref t150
-                call operator.clean(t151)
-                t152 = attr t148, 1 i32
-                t153 = ref t152
-                t154 = cast t153 to &Array<char>
-                call operator.clean(t154)
-                t155 = attr t148, 0 i32
-                t156 = ref t155
-                t157 = cast t156 to &Array<char>
-                call operator.clean(t157)
-                t158 = attr t124, 3 i32
-                t159 = ref t158
-                t160 = cast t159 to &Array<char>
-                call operator.clean(t160)
-                t161 = attr t124, 2 i32
-                t162 = ref t161
-                t163 = cast t162 to &Array<char>
-                call operator.clean(t163)
-                t164 = attr t124, 1 i32
-                t165 = ref t164
-                t166 = cast t165 to &Array<char>
-                call operator.clean(t166)
-                t167 = attr t124, 0 i32
-                t168 = ref t167
-                t169 = cast t168 to &Array<char>
-                call operator.clean(t169)
-            elif:
-                t170 = eq t120, 2 i32
+                t170 = eq t169, 1 i32
             then t170:
                 t171 = attr parse.value, 1 i32
-                t172 = cast t171 to &Promise<Http::Request>.fail
+                t172 = cast t171 to &Promise<Http::Request>.ok
                 t173 = attr t172, 0 i32
-                t174 = ref t173
-                t175 = cast t174 to &Array<char>
-                call operator.clean(t175)
+                t174 = attr t173, 8 i32
+                t175 = ref t174
+                t176 = cast t175 to &Array<char>
+                call operator.clean(t176)
+                t177 = attr t173, 7 i32
+                t178 = ref t177
+                call operator.clean(t178)
+                t179 = attr t177, 8 i32
+                t180 = ref t179
+                call operator.clean(t180)
+                t181 = attr t177, 1 i32
+                t182 = ref t181
+                t183 = cast t182 to &Array<char>
+                call operator.clean(t183)
+                t184 = attr t177, 0 i32
+                t185 = ref t184
+                t186 = cast t185 to &Array<char>
+                call operator.clean(t186)
+                t187 = attr t173, 6 i32
+                t188 = ref t187
+                call operator.clean(t188)
+                t189 = attr t187, 8 i32
+                t190 = ref t189
+                call operator.clean(t190)
+                t191 = attr t187, 1 i32
+                t192 = ref t191
+                t193 = cast t192 to &Array<char>
+                call operator.clean(t193)
+                t194 = attr t187, 0 i32
+                t195 = ref t194
+                t196 = cast t195 to &Array<char>
+                call operator.clean(t196)
+                t197 = attr t173, 5 i32
+                t198 = ref t197
+                call operator.clean(t198)
+                t199 = attr t197, 8 i32
+                t200 = ref t199
+                call operator.clean(t200)
+                t201 = attr t197, 1 i32
+                t202 = ref t201
+                t203 = cast t202 to &Array<char>
+                call operator.clean(t203)
+                t204 = attr t197, 0 i32
+                t205 = ref t204
+                t206 = cast t205 to &Array<char>
+                call operator.clean(t206)
+                t207 = attr t173, 4 i32
+                t208 = ref t207
+                t209 = call operator.clean(t208)
+                declare clean.ret Status
+                clean.ret = t209
+                t210 = attr clean.ret, 0 i32
+                t211 = load t210
+                if:
+                    t212 = eq t211, 2 i32
+                then t212:
+                    t213 = attr clean.ret, 1 i32
+                    t214 = cast t213 to &Status.fail
+                    t215 = attr t214, 0 i32
+                    t216 = ref t215
+                    t217 = cast t216 to &Array<char>
+                    call operator.clean(t217)
+                end
+                t218 = attr t173, 3 i32
+                t219 = ref t218
+                t220 = cast t219 to &Array<char>
+                call operator.clean(t220)
+                t221 = attr t173, 2 i32
+                t222 = ref t221
+                t223 = cast t222 to &Array<char>
+                call operator.clean(t223)
+                t224 = attr t173, 1 i32
+                t225 = ref t224
+                t226 = cast t225 to &Array<char>
+                call operator.clean(t226)
+                t227 = attr t173, 0 i32
+                t228 = ref t227
+                t229 = cast t228 to &Array<char>
+                call operator.clean(t229)
+            elif:
+                t230 = eq t169, 2 i32
+            then t230:
+                t231 = attr parse.value, 1 i32
+                t232 = cast t231 to &Promise<Http::Request>.fail
+                t233 = attr t232, 0 i32
+                t234 = ref t233
+                t235 = cast t234 to &Array<char>
+                call operator.clean(t235)
             end
-            t176 = ref cases
-            call operator.clean(t176)
-            t177 = ref os.argv
-            call operator.clean(t177)
+            t236 = ref cases
+            call operator.clean(t236)
+            t237 = ref sock
+            t238 = call operator.clean(t237)
+            declare clean.ret Status
+            clean.ret = t238
+            t239 = attr clean.ret, 0 i32
+            t240 = load t239
+            if:
+                t241 = eq t240, 2 i32
+            then t241:
+                t242 = attr clean.ret, 1 i32
+                t243 = cast t242 to &Status.fail
+                t244 = attr t243, 0 i32
+                t245 = ref t244
+                t246 = cast t245 to &Array<char>
+                call operator.clean(t246)
+            end
+            t247 = ref passMark
+            t248 = cast t247 to &Array<char>
+            call operator.clean(t248)
+            t249 = ref term.showSeq
+            t250 = cast t249 to &Array<char>
+            call operator.clean(t250)
+            t251 = ref term.hideSeq
+            t252 = cast t251 to &Array<char>
+            call operator.clean(t252)
+            t253 = ref os.argv
+            call operator.clean(t253)
             return 2 i32
         elif:
-            t178 = eq t54, 1 i32
-        then t178:
-            t179 = attr parse.value, 1 i32
-            t180 = cast t179 to &Promise<Http::Request>.ok
-            declare r &Request
-            t181 = attr t180, 0 i32
-            r = t181
-            if:
-                t182 = load r
-                t183 = attr t182, 0 i32
-                t184 = attr t183, 1 i32
-                t185 = load t184
-                t186 = eq t185, 0 i32
-                t187 = load r
-                t188 = attr t187, 1 i32
-                t189 = attr t188, 1 i32
-                t190 = load t189
-                t191 = eq t190, 0 i32
-                t192 = or t186, t191
-            then t192:
-                t193 = attr parse.value, 0 i32
-                t194 = load t193
-                if:
-                    t195 = eq t194, 1 i32
-                then t195:
-                    t196 = attr parse.value, 1 i32
-                    t197 = cast t196 to &Promise<Http::Request>.ok
-                    t198 = attr t197, 0 i32
-                    t199 = attr t198, 8 i32
-                    t200 = ref t199
-                    t201 = cast t200 to &Array<char>
-                    call operator.clean(t201)
-                    t202 = attr t198, 7 i32
-                    t203 = ref t202
-                    call operator.clean(t203)
-                    t204 = attr t202, 8 i32
-                    t205 = ref t204
-                    call operator.clean(t205)
-                    t206 = attr t202, 1 i32
-                    t207 = ref t206
-                    t208 = cast t207 to &Array<char>
-                    call operator.clean(t208)
-                    t209 = attr t202, 0 i32
-                    t210 = ref t209
-                    t211 = cast t210 to &Array<char>
-                    call operator.clean(t211)
-                    t212 = attr t198, 6 i32
-                    t213 = ref t212
-                    call operator.clean(t213)
-                    t214 = attr t212, 8 i32
-                    t215 = ref t214
-                    call operator.clean(t215)
-                    t216 = attr t212, 1 i32
-                    t217 = ref t216
-                    t218 = cast t217 to &Array<char>
-                    call operator.clean(t218)
-                    t219 = attr t212, 0 i32
-                    t220 = ref t219
-                    t221 = cast t220 to &Array<char>
-                    call operator.clean(t221)
-                    t222 = attr t198, 5 i32
-                    t223 = ref t222
-                    call operator.clean(t223)
-                    t224 = attr t222, 8 i32
-                    t225 = ref t224
-                    call operator.clean(t225)
-                    t226 = attr t222, 1 i32
-                    t227 = ref t226
-                    t228 = cast t227 to &Array<char>
-                    call operator.clean(t228)
-                    t229 = attr t222, 0 i32
-                    t230 = ref t229
-                    t231 = cast t230 to &Array<char>
-                    call operator.clean(t231)
-                    t232 = attr t198, 3 i32
-                    t233 = ref t232
-                    t234 = cast t233 to &Array<char>
-                    call operator.clean(t234)
-                    t235 = attr t198, 2 i32
-                    t236 = ref t235
-                    t237 = cast t236 to &Array<char>
-                    call operator.clean(t237)
-                    t238 = attr t198, 1 i32
-                    t239 = ref t238
-                    t240 = cast t239 to &Array<char>
-                    call operator.clean(t240)
-                    t241 = attr t198, 0 i32
-                    t242 = ref t241
-                    t243 = cast t242 to &Array<char>
-                    call operator.clean(t243)
-                elif:
-                    t244 = eq t194, 2 i32
-                then t244:
-                    t245 = attr parse.value, 1 i32
-                    t246 = cast t245 to &Promise<Http::Request>.fail
-                    t247 = attr t246, 0 i32
-                    t248 = ref t247
-                    t249 = cast t248 to &Array<char>
-                    call operator.clean(t249)
-                end
-                t250 = ref cases
-                call operator.clean(t250)
-                t251 = ref os.argv
-                call operator.clean(t251)
-                return 3 i32
-            end
-        end
-        t252 = attr parse.value, 0 i32
-        t253 = load t252
-        if:
-            t254 = eq t253, 1 i32
+            t254 = eq t76, 1 i32
         then t254:
             t255 = attr parse.value, 1 i32
             t256 = cast t255 to &Promise<Http::Request>.ok
+            declare r &Request
             t257 = attr t256, 0 i32
-            t258 = attr t257, 8 i32
-            t259 = ref t258
-            t260 = cast t259 to &Array<char>
-            call operator.clean(t260)
-            t261 = attr t257, 7 i32
-            t262 = ref t261
-            call operator.clean(t262)
-            t263 = attr t261, 8 i32
-            t264 = ref t263
-            call operator.clean(t264)
-            t265 = attr t261, 1 i32
-            t266 = ref t265
-            t267 = cast t266 to &Array<char>
-            call operator.clean(t267)
-            t268 = attr t261, 0 i32
-            t269 = ref t268
-            t270 = cast t269 to &Array<char>
-            call operator.clean(t270)
-            t271 = attr t257, 6 i32
-            t272 = ref t271
-            call operator.clean(t272)
-            t273 = attr t271, 8 i32
-            t274 = ref t273
-            call operator.clean(t274)
-            t275 = attr t271, 1 i32
-            t276 = ref t275
-            t277 = cast t276 to &Array<char>
-            call operator.clean(t277)
-            t278 = attr t271, 0 i32
-            t279 = ref t278
-            t280 = cast t279 to &Array<char>
-            call operator.clean(t280)
-            t281 = attr t257, 5 i32
-            t282 = ref t281
-            call operator.clean(t282)
-            t283 = attr t281, 8 i32
-            t284 = ref t283
-            call operator.clean(t284)
-            t285 = attr t281, 1 i32
-            t286 = ref t285
-            t287 = cast t286 to &Array<char>
-            call operator.clean(t287)
-            t288 = attr t281, 0 i32
-            t289 = ref t288
-            t290 = cast t289 to &Array<char>
-            call operator.clean(t290)
-            t291 = attr t257, 3 i32
-            t292 = ref t291
-            t293 = cast t292 to &Array<char>
-            call operator.clean(t293)
-            t294 = attr t257, 2 i32
-            t295 = ref t294
-            t296 = cast t295 to &Array<char>
-            call operator.clean(t296)
-            t297 = attr t257, 1 i32
-            t298 = ref t297
-            t299 = cast t298 to &Array<char>
-            call operator.clean(t299)
-            t300 = attr t257, 0 i32
-            t301 = ref t300
-            t302 = cast t301 to &Array<char>
-            call operator.clean(t302)
-        elif:
-            t303 = eq t253, 2 i32
-        then t303:
-            t304 = attr parse.value, 1 i32
-            t305 = cast t304 to &Promise<Http::Request>.fail
-            t306 = attr t305, 0 i32
-            t307 = ref t306
-            t308 = cast t307 to &Array<char>
-            call operator.clean(t308)
+            r = t257
+            if:
+                t258 = load r
+                t259 = attr t258, 0 i32
+                t260 = attr t259, 1 i32
+                t261 = load t260
+                t262 = eq t261, 0 i32
+                t263 = load r
+                t264 = attr t263, 1 i32
+                t265 = attr t264, 1 i32
+                t266 = load t265
+                t267 = eq t266, 0 i32
+                t268 = or t262, t267
+            then t268:
+                t269 = attr parse.value, 0 i32
+                t270 = load t269
+                if:
+                    t271 = eq t270, 1 i32
+                then t271:
+                    t272 = attr parse.value, 1 i32
+                    t273 = cast t272 to &Promise<Http::Request>.ok
+                    t274 = attr t273, 0 i32
+                    t275 = attr t274, 8 i32
+                    t276 = ref t275
+                    t277 = cast t276 to &Array<char>
+                    call operator.clean(t277)
+                    t278 = attr t274, 7 i32
+                    t279 = ref t278
+                    call operator.clean(t279)
+                    t280 = attr t278, 8 i32
+                    t281 = ref t280
+                    call operator.clean(t281)
+                    t282 = attr t278, 1 i32
+                    t283 = ref t282
+                    t284 = cast t283 to &Array<char>
+                    call operator.clean(t284)
+                    t285 = attr t278, 0 i32
+                    t286 = ref t285
+                    t287 = cast t286 to &Array<char>
+                    call operator.clean(t287)
+                    t288 = attr t274, 6 i32
+                    t289 = ref t288
+                    call operator.clean(t289)
+                    t290 = attr t288, 8 i32
+                    t291 = ref t290
+                    call operator.clean(t291)
+                    t292 = attr t288, 1 i32
+                    t293 = ref t292
+                    t294 = cast t293 to &Array<char>
+                    call operator.clean(t294)
+                    t295 = attr t288, 0 i32
+                    t296 = ref t295
+                    t297 = cast t296 to &Array<char>
+                    call operator.clean(t297)
+                    t298 = attr t274, 5 i32
+                    t299 = ref t298
+                    call operator.clean(t299)
+                    t300 = attr t298, 8 i32
+                    t301 = ref t300
+                    call operator.clean(t301)
+                    t302 = attr t298, 1 i32
+                    t303 = ref t302
+                    t304 = cast t303 to &Array<char>
+                    call operator.clean(t304)
+                    t305 = attr t298, 0 i32
+                    t306 = ref t305
+                    t307 = cast t306 to &Array<char>
+                    call operator.clean(t307)
+                    t308 = attr t274, 4 i32
+                    t309 = ref t308
+                    t310 = call operator.clean(t309)
+                    declare clean.ret Status
+                    clean.ret = t310
+                    t311 = attr clean.ret, 0 i32
+                    t312 = load t311
+                    if:
+                        t313 = eq t312, 2 i32
+                    then t313:
+                        t314 = attr clean.ret, 1 i32
+                        t315 = cast t314 to &Status.fail
+                        t316 = attr t315, 0 i32
+                        t317 = ref t316
+                        t318 = cast t317 to &Array<char>
+                        call operator.clean(t318)
+                    end
+                    t319 = attr t274, 3 i32
+                    t320 = ref t319
+                    t321 = cast t320 to &Array<char>
+                    call operator.clean(t321)
+                    t322 = attr t274, 2 i32
+                    t323 = ref t322
+                    t324 = cast t323 to &Array<char>
+                    call operator.clean(t324)
+                    t325 = attr t274, 1 i32
+                    t326 = ref t325
+                    t327 = cast t326 to &Array<char>
+                    call operator.clean(t327)
+                    t328 = attr t274, 0 i32
+                    t329 = ref t328
+                    t330 = cast t329 to &Array<char>
+                    call operator.clean(t330)
+                elif:
+                    t331 = eq t270, 2 i32
+                then t331:
+                    t332 = attr parse.value, 1 i32
+                    t333 = cast t332 to &Promise<Http::Request>.fail
+                    t334 = attr t333, 0 i32
+                    t335 = ref t334
+                    t336 = cast t335 to &Array<char>
+                    call operator.clean(t336)
+                end
+                t337 = ref cases
+                call operator.clean(t337)
+                t338 = ref sock
+                t339 = call operator.clean(t338)
+                declare clean.ret Status
+                clean.ret = t339
+                t340 = attr clean.ret, 0 i32
+                t341 = load t340
+                if:
+                    t342 = eq t341, 2 i32
+                then t342:
+                    t343 = attr clean.ret, 1 i32
+                    t344 = cast t343 to &Status.fail
+                    t345 = attr t344, 0 i32
+                    t346 = ref t345
+                    t347 = cast t346 to &Array<char>
+                    call operator.clean(t347)
+                end
+                t348 = ref passMark
+                t349 = cast t348 to &Array<char>
+                call operator.clean(t349)
+                t350 = ref term.showSeq
+                t351 = cast t350 to &Array<char>
+                call operator.clean(t351)
+                t352 = ref term.hideSeq
+                t353 = cast t352 to &Array<char>
+                call operator.clean(t353)
+                t354 = ref os.argv
+                call operator.clean(t354)
+                return 3 i32
+            end
         end
-        t309 = load i
-        t310 = add t309, 1 i32
-        i = t310
-    end
-    t311 = array "GET"
-    t312 = call String.new(t311)
-    t313 = load sock
-    t314 = call Request.parse(t312, t313)
-    declare parse.value Promise<Http::Request>
-    parse.value = t314
-    t315 = attr parse.value, 0 i32
-    t316 = load t315
-    if:
-        t317 = eq t316, 2 i32
-    then t317:
-        t318 = attr parse.value, 1 i32
-        t319 = cast t318 to &Promise<Http::Request>.fail
-        declare _ &String
-        t320 = attr t319, 0 i32
-        _ = t320
-    elif:
-        t321 = eq t316, 1 i32
-    then t321:
-        t322 = attr parse.value, 1 i32
-        t323 = cast t322 to &Promise<Http::Request>.ok
-        declare _ &Request
-        t324 = attr t323, 0 i32
-        _ = t324
-        t325 = attr parse.value, 0 i32
-        t326 = load t325
+        t355 = attr parse.value, 0 i32
+        t356 = load t355
         if:
-            t327 = eq t326, 1 i32
-        then t327:
-            t328 = attr parse.value, 1 i32
-            t329 = cast t328 to &Promise<Http::Request>.ok
-            t330 = attr t329, 0 i32
-            t331 = attr t330, 8 i32
-            t332 = ref t331
-            t333 = cast t332 to &Array<char>
-            call operator.clean(t333)
-            t334 = attr t330, 7 i32
-            t335 = ref t334
-            call operator.clean(t335)
-            t336 = attr t334, 8 i32
-            t337 = ref t336
-            call operator.clean(t337)
-            t338 = attr t334, 1 i32
-            t339 = ref t338
-            t340 = cast t339 to &Array<char>
-            call operator.clean(t340)
-            t341 = attr t334, 0 i32
-            t342 = ref t341
-            t343 = cast t342 to &Array<char>
-            call operator.clean(t343)
-            t344 = attr t330, 6 i32
-            t345 = ref t344
-            call operator.clean(t345)
-            t346 = attr t344, 8 i32
-            t347 = ref t346
-            call operator.clean(t347)
-            t348 = attr t344, 1 i32
-            t349 = ref t348
-            t350 = cast t349 to &Array<char>
-            call operator.clean(t350)
-            t351 = attr t344, 0 i32
-            t352 = ref t351
-            t353 = cast t352 to &Array<char>
-            call operator.clean(t353)
-            t354 = attr t330, 5 i32
-            t355 = ref t354
-            call operator.clean(t355)
-            t356 = attr t354, 8 i32
-            t357 = ref t356
-            call operator.clean(t357)
-            t358 = attr t354, 1 i32
-            t359 = ref t358
-            t360 = cast t359 to &Array<char>
-            call operator.clean(t360)
-            t361 = attr t354, 0 i32
+            t357 = eq t356, 1 i32
+        then t357:
+            t358 = attr parse.value, 1 i32
+            t359 = cast t358 to &Promise<Http::Request>.ok
+            t360 = attr t359, 0 i32
+            t361 = attr t360, 8 i32
             t362 = ref t361
             t363 = cast t362 to &Array<char>
             call operator.clean(t363)
-            t364 = attr t330, 3 i32
+            t364 = attr t360, 7 i32
             t365 = ref t364
-            t366 = cast t365 to &Array<char>
-            call operator.clean(t366)
-            t367 = attr t330, 2 i32
-            t368 = ref t367
-            t369 = cast t368 to &Array<char>
-            call operator.clean(t369)
-            t370 = attr t330, 1 i32
-            t371 = ref t370
-            t372 = cast t371 to &Array<char>
-            call operator.clean(t372)
-            t373 = attr t330, 0 i32
-            t374 = ref t373
-            t375 = cast t374 to &Array<char>
+            call operator.clean(t365)
+            t366 = attr t364, 8 i32
+            t367 = ref t366
+            call operator.clean(t367)
+            t368 = attr t364, 1 i32
+            t369 = ref t368
+            t370 = cast t369 to &Array<char>
+            call operator.clean(t370)
+            t371 = attr t364, 0 i32
+            t372 = ref t371
+            t373 = cast t372 to &Array<char>
+            call operator.clean(t373)
+            t374 = attr t360, 6 i32
+            t375 = ref t374
             call operator.clean(t375)
-        elif:
-            t376 = eq t326, 2 i32
-        then t376:
-            t377 = attr parse.value, 1 i32
-            t378 = cast t377 to &Promise<Http::Request>.fail
-            t379 = attr t378, 0 i32
-            t380 = ref t379
-            t381 = cast t380 to &Array<char>
-            call operator.clean(t381)
-        end
-        t382 = ref cases
-        call operator.clean(t382)
-        t383 = ref os.argv
-        call operator.clean(t383)
-        return 4 i32
-    elif:
-        t384 = eq t316, 0 i32
-    then t384:
-        t385 = attr parse.value, 0 i32
-        t386 = load t385
-        if:
-            t387 = eq t386, 1 i32
-        then t387:
-            t388 = attr parse.value, 1 i32
-            t389 = cast t388 to &Promise<Http::Request>.ok
-            t390 = attr t389, 0 i32
-            t391 = attr t390, 8 i32
+            t376 = attr t374, 8 i32
+            t377 = ref t376
+            call operator.clean(t377)
+            t378 = attr t374, 1 i32
+            t379 = ref t378
+            t380 = cast t379 to &Array<char>
+            call operator.clean(t380)
+            t381 = attr t374, 0 i32
+            t382 = ref t381
+            t383 = cast t382 to &Array<char>
+            call operator.clean(t383)
+            t384 = attr t360, 5 i32
+            t385 = ref t384
+            call operator.clean(t385)
+            t386 = attr t384, 8 i32
+            t387 = ref t386
+            call operator.clean(t387)
+            t388 = attr t384, 1 i32
+            t389 = ref t388
+            t390 = cast t389 to &Array<char>
+            call operator.clean(t390)
+            t391 = attr t384, 0 i32
             t392 = ref t391
             t393 = cast t392 to &Array<char>
             call operator.clean(t393)
-            t394 = attr t390, 7 i32
+            t394 = attr t360, 4 i32
             t395 = ref t394
-            call operator.clean(t395)
-            t396 = attr t394, 8 i32
-            t397 = ref t396
-            call operator.clean(t397)
-            t398 = attr t394, 1 i32
-            t399 = ref t398
-            t400 = cast t399 to &Array<char>
-            call operator.clean(t400)
-            t401 = attr t394, 0 i32
-            t402 = ref t401
-            t403 = cast t402 to &Array<char>
-            call operator.clean(t403)
-            t404 = attr t390, 6 i32
-            t405 = ref t404
-            call operator.clean(t405)
-            t406 = attr t404, 8 i32
-            t407 = ref t406
+            t396 = call operator.clean(t395)
+            declare clean.ret Status
+            clean.ret = t396
+            t397 = attr clean.ret, 0 i32
+            t398 = load t397
+            if:
+                t399 = eq t398, 2 i32
+            then t399:
+                t400 = attr clean.ret, 1 i32
+                t401 = cast t400 to &Status.fail
+                t402 = attr t401, 0 i32
+                t403 = ref t402
+                t404 = cast t403 to &Array<char>
+                call operator.clean(t404)
+            end
+            t405 = attr t360, 3 i32
+            t406 = ref t405
+            t407 = cast t406 to &Array<char>
             call operator.clean(t407)
-            t408 = attr t404, 1 i32
+            t408 = attr t360, 2 i32
             t409 = ref t408
             t410 = cast t409 to &Array<char>
             call operator.clean(t410)
-            t411 = attr t404, 0 i32
+            t411 = attr t360, 1 i32
             t412 = ref t411
             t413 = cast t412 to &Array<char>
             call operator.clean(t413)
-            t414 = attr t390, 5 i32
+            t414 = attr t360, 0 i32
             t415 = ref t414
-            call operator.clean(t415)
-            t416 = attr t414, 8 i32
-            t417 = ref t416
-            call operator.clean(t417)
-            t418 = attr t414, 1 i32
-            t419 = ref t418
-            t420 = cast t419 to &Array<char>
-            call operator.clean(t420)
-            t421 = attr t414, 0 i32
-            t422 = ref t421
-            t423 = cast t422 to &Array<char>
-            call operator.clean(t423)
-            t424 = attr t390, 3 i32
-            t425 = ref t424
-            t426 = cast t425 to &Array<char>
-            call operator.clean(t426)
-            t427 = attr t390, 2 i32
-            t428 = ref t427
-            t429 = cast t428 to &Array<char>
-            call operator.clean(t429)
-            t430 = attr t390, 1 i32
-            t431 = ref t430
-            t432 = cast t431 to &Array<char>
-            call operator.clean(t432)
-            t433 = attr t390, 0 i32
-            t434 = ref t433
-            t435 = cast t434 to &Array<char>
-            call operator.clean(t435)
+            t416 = cast t415 to &Array<char>
+            call operator.clean(t416)
         elif:
-            t436 = eq t386, 2 i32
-        then t436:
-            t437 = attr parse.value, 1 i32
-            t438 = cast t437 to &Promise<Http::Request>.fail
-            t439 = attr t438, 0 i32
-            t440 = ref t439
-            t441 = cast t440 to &Array<char>
-            call operator.clean(t441)
+            t417 = eq t356, 2 i32
+        then t417:
+            t418 = attr parse.value, 1 i32
+            t419 = cast t418 to &Promise<Http::Request>.fail
+            t420 = attr t419, 0 i32
+            t421 = ref t420
+            t422 = cast t421 to &Array<char>
+            call operator.clean(t422)
         end
-        t442 = ref cases
-        call operator.clean(t442)
-        t443 = ref os.argv
-        call operator.clean(t443)
+        t423 = load i
+        t424 = add t423, 1 i32
+        i = t424
+    end
+    t425 = array "GET"
+    t426 = call String.new(t425)
+    t427 = ref sock
+    declare copy Socket
+    t428 = ref copy
+    call operator=(t428, t427)
+    t429 = load copy
+    t430 = call Request.parse(t426, t429)
+    declare parse.value Promise<Http::Request>
+    parse.value = t430
+    t431 = attr parse.value, 0 i32
+    t432 = load t431
+    if:
+        t433 = eq t432, 2 i32
+    then t433:
+        t434 = attr parse.value, 1 i32
+        t435 = cast t434 to &Promise<Http::Request>.fail
+        declare _ &String
+        t436 = attr t435, 0 i32
+        _ = t436
+    elif:
+        t437 = eq t432, 1 i32
+    then t437:
+        t438 = attr parse.value, 1 i32
+        t439 = cast t438 to &Promise<Http::Request>.ok
+        declare _ &Request
+        t440 = attr t439, 0 i32
+        _ = t440
+        t441 = attr parse.value, 0 i32
+        t442 = load t441
+        if:
+            t443 = eq t442, 1 i32
+        then t443:
+            t444 = attr parse.value, 1 i32
+            t445 = cast t444 to &Promise<Http::Request>.ok
+            t446 = attr t445, 0 i32
+            t447 = attr t446, 8 i32
+            t448 = ref t447
+            t449 = cast t448 to &Array<char>
+            call operator.clean(t449)
+            t450 = attr t446, 7 i32
+            t451 = ref t450
+            call operator.clean(t451)
+            t452 = attr t450, 8 i32
+            t453 = ref t452
+            call operator.clean(t453)
+            t454 = attr t450, 1 i32
+            t455 = ref t454
+            t456 = cast t455 to &Array<char>
+            call operator.clean(t456)
+            t457 = attr t450, 0 i32
+            t458 = ref t457
+            t459 = cast t458 to &Array<char>
+            call operator.clean(t459)
+            t460 = attr t446, 6 i32
+            t461 = ref t460
+            call operator.clean(t461)
+            t462 = attr t460, 8 i32
+            t463 = ref t462
+            call operator.clean(t463)
+            t464 = attr t460, 1 i32
+            t465 = ref t464
+            t466 = cast t465 to &Array<char>
+            call operator.clean(t466)
+            t467 = attr t460, 0 i32
+            t468 = ref t467
+            t469 = cast t468 to &Array<char>
+            call operator.clean(t469)
+            t470 = attr t446, 5 i32
+            t471 = ref t470
+            call operator.clean(t471)
+            t472 = attr t470, 8 i32
+            t473 = ref t472
+            call operator.clean(t473)
+            t474 = attr t470, 1 i32
+            t475 = ref t474
+            t476 = cast t475 to &Array<char>
+            call operator.clean(t476)
+            t477 = attr t470, 0 i32
+            t478 = ref t477
+            t479 = cast t478 to &Array<char>
+            call operator.clean(t479)
+            t480 = attr t446, 4 i32
+            t481 = ref t480
+            t482 = call operator.clean(t481)
+            declare clean.ret Status
+            clean.ret = t482
+            t483 = attr clean.ret, 0 i32
+            t484 = load t483
+            if:
+                t485 = eq t484, 2 i32
+            then t485:
+                t486 = attr clean.ret, 1 i32
+                t487 = cast t486 to &Status.fail
+                t488 = attr t487, 0 i32
+                t489 = ref t488
+                t490 = cast t489 to &Array<char>
+                call operator.clean(t490)
+            end
+            t491 = attr t446, 3 i32
+            t492 = ref t491
+            t493 = cast t492 to &Array<char>
+            call operator.clean(t493)
+            t494 = attr t446, 2 i32
+            t495 = ref t494
+            t496 = cast t495 to &Array<char>
+            call operator.clean(t496)
+            t497 = attr t446, 1 i32
+            t498 = ref t497
+            t499 = cast t498 to &Array<char>
+            call operator.clean(t499)
+            t500 = attr t446, 0 i32
+            t501 = ref t500
+            t502 = cast t501 to &Array<char>
+            call operator.clean(t502)
+        elif:
+            t503 = eq t442, 2 i32
+        then t503:
+            t504 = attr parse.value, 1 i32
+            t505 = cast t504 to &Promise<Http::Request>.fail
+            t506 = attr t505, 0 i32
+            t507 = ref t506
+            t508 = cast t507 to &Array<char>
+            call operator.clean(t508)
+        end
+        t509 = ref cases
+        call operator.clean(t509)
+        t510 = ref sock
+        t511 = call operator.clean(t510)
+        declare clean.ret Status
+        clean.ret = t511
+        t512 = attr clean.ret, 0 i32
+        t513 = load t512
+        if:
+            t514 = eq t513, 2 i32
+        then t514:
+            t515 = attr clean.ret, 1 i32
+            t516 = cast t515 to &Status.fail
+            t517 = attr t516, 0 i32
+            t518 = ref t517
+            t519 = cast t518 to &Array<char>
+            call operator.clean(t519)
+        end
+        t520 = ref passMark
+        t521 = cast t520 to &Array<char>
+        call operator.clean(t521)
+        t522 = ref term.showSeq
+        t523 = cast t522 to &Array<char>
+        call operator.clean(t523)
+        t524 = ref term.hideSeq
+        t525 = cast t524 to &Array<char>
+        call operator.clean(t525)
+        t526 = ref os.argv
+        call operator.clean(t526)
+        return 4 i32
+    elif:
+        t527 = eq t432, 0 i32
+    then t527:
+        t528 = attr parse.value, 0 i32
+        t529 = load t528
+        if:
+            t530 = eq t529, 1 i32
+        then t530:
+            t531 = attr parse.value, 1 i32
+            t532 = cast t531 to &Promise<Http::Request>.ok
+            t533 = attr t532, 0 i32
+            t534 = attr t533, 8 i32
+            t535 = ref t534
+            t536 = cast t535 to &Array<char>
+            call operator.clean(t536)
+            t537 = attr t533, 7 i32
+            t538 = ref t537
+            call operator.clean(t538)
+            t539 = attr t537, 8 i32
+            t540 = ref t539
+            call operator.clean(t540)
+            t541 = attr t537, 1 i32
+            t542 = ref t541
+            t543 = cast t542 to &Array<char>
+            call operator.clean(t543)
+            t544 = attr t537, 0 i32
+            t545 = ref t544
+            t546 = cast t545 to &Array<char>
+            call operator.clean(t546)
+            t547 = attr t533, 6 i32
+            t548 = ref t547
+            call operator.clean(t548)
+            t549 = attr t547, 8 i32
+            t550 = ref t549
+            call operator.clean(t550)
+            t551 = attr t547, 1 i32
+            t552 = ref t551
+            t553 = cast t552 to &Array<char>
+            call operator.clean(t553)
+            t554 = attr t547, 0 i32
+            t555 = ref t554
+            t556 = cast t555 to &Array<char>
+            call operator.clean(t556)
+            t557 = attr t533, 5 i32
+            t558 = ref t557
+            call operator.clean(t558)
+            t559 = attr t557, 8 i32
+            t560 = ref t559
+            call operator.clean(t560)
+            t561 = attr t557, 1 i32
+            t562 = ref t561
+            t563 = cast t562 to &Array<char>
+            call operator.clean(t563)
+            t564 = attr t557, 0 i32
+            t565 = ref t564
+            t566 = cast t565 to &Array<char>
+            call operator.clean(t566)
+            t567 = attr t533, 4 i32
+            t568 = ref t567
+            t569 = call operator.clean(t568)
+            declare clean.ret Status
+            clean.ret = t569
+            t570 = attr clean.ret, 0 i32
+            t571 = load t570
+            if:
+                t572 = eq t571, 2 i32
+            then t572:
+                t573 = attr clean.ret, 1 i32
+                t574 = cast t573 to &Status.fail
+                t575 = attr t574, 0 i32
+                t576 = ref t575
+                t577 = cast t576 to &Array<char>
+                call operator.clean(t577)
+            end
+            t578 = attr t533, 3 i32
+            t579 = ref t578
+            t580 = cast t579 to &Array<char>
+            call operator.clean(t580)
+            t581 = attr t533, 2 i32
+            t582 = ref t581
+            t583 = cast t582 to &Array<char>
+            call operator.clean(t583)
+            t584 = attr t533, 1 i32
+            t585 = ref t584
+            t586 = cast t585 to &Array<char>
+            call operator.clean(t586)
+            t587 = attr t533, 0 i32
+            t588 = ref t587
+            t589 = cast t588 to &Array<char>
+            call operator.clean(t589)
+        elif:
+            t590 = eq t529, 2 i32
+        then t590:
+            t591 = attr parse.value, 1 i32
+            t592 = cast t591 to &Promise<Http::Request>.fail
+            t593 = attr t592, 0 i32
+            t594 = ref t593
+            t595 = cast t594 to &Array<char>
+            call operator.clean(t595)
+        end
+        t596 = ref cases
+        call operator.clean(t596)
+        t597 = ref sock
+        t598 = call operator.clean(t597)
+        declare clean.ret Status
+        clean.ret = t598
+        t599 = attr clean.ret, 0 i32
+        t600 = load t599
+        if:
+            t601 = eq t600, 2 i32
+        then t601:
+            t602 = attr clean.ret, 1 i32
+            t603 = cast t602 to &Status.fail
+            t604 = attr t603, 0 i32
+            t605 = ref t604
+            t606 = cast t605 to &Array<char>
+            call operator.clean(t606)
+        end
+        t607 = ref passMark
+        t608 = cast t607 to &Array<char>
+        call operator.clean(t608)
+        t609 = ref term.showSeq
+        t610 = cast t609 to &Array<char>
+        call operator.clean(t610)
+        t611 = ref term.hideSeq
+        t612 = cast t611 to &Array<char>
+        call operator.clean(t612)
+        t613 = ref os.argv
+        call operator.clean(t613)
         return 5 i32
     end
-    t444 = attr parse.value, 0 i32
-    t445 = load t444
+    t614 = attr parse.value, 0 i32
+    t615 = load t614
     if:
-        t446 = eq t445, 1 i32
-    then t446:
-        t447 = attr parse.value, 1 i32
-        t448 = cast t447 to &Promise<Http::Request>.ok
-        t449 = attr t448, 0 i32
-        t450 = attr t449, 8 i32
-        t451 = ref t450
-        t452 = cast t451 to &Array<char>
-        call operator.clean(t452)
-        t453 = attr t449, 7 i32
-        t454 = ref t453
-        call operator.clean(t454)
-        t455 = attr t453, 8 i32
-        t456 = ref t455
-        call operator.clean(t456)
-        t457 = attr t453, 1 i32
-        t458 = ref t457
-        t459 = cast t458 to &Array<char>
-        call operator.clean(t459)
-        t460 = attr t453, 0 i32
-        t461 = ref t460
-        t462 = cast t461 to &Array<char>
-        call operator.clean(t462)
-        t463 = attr t449, 6 i32
-        t464 = ref t463
-        call operator.clean(t464)
-        t465 = attr t463, 8 i32
-        t466 = ref t465
-        call operator.clean(t466)
-        t467 = attr t463, 1 i32
-        t468 = ref t467
-        t469 = cast t468 to &Array<char>
-        call operator.clean(t469)
-        t470 = attr t463, 0 i32
-        t471 = ref t470
-        t472 = cast t471 to &Array<char>
-        call operator.clean(t472)
-        t473 = attr t449, 5 i32
-        t474 = ref t473
-        call operator.clean(t474)
-        t475 = attr t473, 8 i32
-        t476 = ref t475
-        call operator.clean(t476)
-        t477 = attr t473, 1 i32
-        t478 = ref t477
-        t479 = cast t478 to &Array<char>
-        call operator.clean(t479)
-        t480 = attr t473, 0 i32
-        t481 = ref t480
-        t482 = cast t481 to &Array<char>
-        call operator.clean(t482)
-        t483 = attr t449, 3 i32
-        t484 = ref t483
-        t485 = cast t484 to &Array<char>
-        call operator.clean(t485)
-        t486 = attr t449, 2 i32
-        t487 = ref t486
-        t488 = cast t487 to &Array<char>
-        call operator.clean(t488)
-        t489 = attr t449, 1 i32
-        t490 = ref t489
-        t491 = cast t490 to &Array<char>
-        call operator.clean(t491)
-        t492 = attr t449, 0 i32
-        t493 = ref t492
-        t494 = cast t493 to &Array<char>
-        call operator.clean(t494)
+        t616 = eq t615, 1 i32
+    then t616:
+        t617 = attr parse.value, 1 i32
+        t618 = cast t617 to &Promise<Http::Request>.ok
+        t619 = attr t618, 0 i32
+        t620 = attr t619, 8 i32
+        t621 = ref t620
+        t622 = cast t621 to &Array<char>
+        call operator.clean(t622)
+        t623 = attr t619, 7 i32
+        t624 = ref t623
+        call operator.clean(t624)
+        t625 = attr t623, 8 i32
+        t626 = ref t625
+        call operator.clean(t626)
+        t627 = attr t623, 1 i32
+        t628 = ref t627
+        t629 = cast t628 to &Array<char>
+        call operator.clean(t629)
+        t630 = attr t623, 0 i32
+        t631 = ref t630
+        t632 = cast t631 to &Array<char>
+        call operator.clean(t632)
+        t633 = attr t619, 6 i32
+        t634 = ref t633
+        call operator.clean(t634)
+        t635 = attr t633, 8 i32
+        t636 = ref t635
+        call operator.clean(t636)
+        t637 = attr t633, 1 i32
+        t638 = ref t637
+        t639 = cast t638 to &Array<char>
+        call operator.clean(t639)
+        t640 = attr t633, 0 i32
+        t641 = ref t640
+        t642 = cast t641 to &Array<char>
+        call operator.clean(t642)
+        t643 = attr t619, 5 i32
+        t644 = ref t643
+        call operator.clean(t644)
+        t645 = attr t643, 8 i32
+        t646 = ref t645
+        call operator.clean(t646)
+        t647 = attr t643, 1 i32
+        t648 = ref t647
+        t649 = cast t648 to &Array<char>
+        call operator.clean(t649)
+        t650 = attr t643, 0 i32
+        t651 = ref t650
+        t652 = cast t651 to &Array<char>
+        call operator.clean(t652)
+        t653 = attr t619, 4 i32
+        t654 = ref t653
+        t655 = call operator.clean(t654)
+        declare clean.ret Status
+        clean.ret = t655
+        t656 = attr clean.ret, 0 i32
+        t657 = load t656
+        if:
+            t658 = eq t657, 2 i32
+        then t658:
+            t659 = attr clean.ret, 1 i32
+            t660 = cast t659 to &Status.fail
+            t661 = attr t660, 0 i32
+            t662 = ref t661
+            t663 = cast t662 to &Array<char>
+            call operator.clean(t663)
+        end
+        t664 = attr t619, 3 i32
+        t665 = ref t664
+        t666 = cast t665 to &Array<char>
+        call operator.clean(t666)
+        t667 = attr t619, 2 i32
+        t668 = ref t667
+        t669 = cast t668 to &Array<char>
+        call operator.clean(t669)
+        t670 = attr t619, 1 i32
+        t671 = ref t670
+        t672 = cast t671 to &Array<char>
+        call operator.clean(t672)
+        t673 = attr t619, 0 i32
+        t674 = ref t673
+        t675 = cast t674 to &Array<char>
+        call operator.clean(t675)
     elif:
-        t495 = eq t445, 2 i32
-    then t495:
-        t496 = attr parse.value, 1 i32
-        t497 = cast t496 to &Promise<Http::Request>.fail
-        t498 = attr t497, 0 i32
-        t499 = ref t498
-        t500 = cast t499 to &Array<char>
-        call operator.clean(t500)
+        t676 = eq t615, 2 i32
+    then t676:
+        t677 = attr parse.value, 1 i32
+        t678 = cast t677 to &Promise<Http::Request>.fail
+        t679 = attr t678, 0 i32
+        t680 = ref t679
+        t681 = cast t680 to &Array<char>
+        call operator.clean(t681)
     end
-    t501 = array "ok\n"
-    call io.out(t501)
-    t502 = ref cases
-    call operator.clean(t502)
-    t503 = ref os.argv
-    call operator.clean(t503)
+    t682 = array "ok\n"
+    call io.out(t682)
+    t683 = ref cases
+    call operator.clean(t683)
+    t684 = ref sock
+    t685 = call operator.clean(t684)
+    declare clean.ret Status
+    clean.ret = t685
+    t686 = attr clean.ret, 0 i32
+    t687 = load t686
+    if:
+        t688 = eq t687, 2 i32
+    then t688:
+        t689 = attr clean.ret, 1 i32
+        t690 = cast t689 to &Status.fail
+        t691 = attr t690, 0 i32
+        t692 = ref t691
+        t693 = cast t692 to &Array<char>
+        call operator.clean(t693)
+    end
+    t694 = ref passMark
+    t695 = cast t694 to &Array<char>
+    call operator.clean(t695)
+    t696 = ref term.showSeq
+    t697 = cast t696 to &Array<char>
+    call operator.clean(t697)
+    t698 = ref term.hideSeq
+    t699 = cast t698 to &Array<char>
+    call operator.clean(t699)
+    t700 = ref os.argv
+    call operator.clean(t700)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -74010,7 +74933,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.48824 HeapChunk[]
+    declare match.67054 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -74031,9 +74954,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.48824 = t29
+        match.67054 = t29
     end
-    t30 = load match.48824
+    t30 = load match.67054
     grown = t30
     if:
         t31 = load self
@@ -74330,7 +75253,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.50583 String[]
+    declare match.68904 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -74351,9 +75274,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.50583 = t29
+        match.68904 = t29
     end
-    t30 = load match.50583
+    t30 = load match.68904
     grown = t30
     if:
         t31 = load self
@@ -74459,6 +75382,45 @@ fn Array<String>.push(self &Array<String>, value String) void:
     call operator.clean(t38)
     return
 end
+fn Array<String>.push(self &Array<String>, args Array<String>) void:
+    t0 = ref args
+    declare value.index i32
+    value.index = 0 i32
+    declare value String
+    t1 = load alloc.current
+    t2 = array []
+    t3 = nq t1, t2
+    if:
+    then t3:
+        t4 = attr value, 3 i32
+        t5 = attr t4, 0 i32
+        t5 = 1 i32
+        t6 = attr t4, 1 i32
+        t7 = cast t6 to &Maybe<&Heap>.some
+        t8 = attr t7, 0 i32
+        t8 = t1
+    end
+    while:
+        t9 = ref value.index
+        t10 = ref value
+        t11 = call operator.in(t0, t9, t10)
+    then t11:
+        t12 = load self
+        t13 = ref t12
+        t14 = ref value
+        declare copy String
+        t15 = ref copy
+        call operator=(t15, t14)
+        t16 = load copy
+        call Array<String>.push(t13, t16)
+    end
+    t17 = ref value
+    t18 = cast t17 to &Array<char>
+    call operator.clean(t18)
+    t19 = ref args
+    call operator.clean(t19)
+    return
+end
 fn Array<String>.clear(self &Array<String>) void:
     while:
         t0 = load self
@@ -74548,6 +75510,41 @@ fn operator[](list &Array<String>, index i32) &String:
     t5 = ref t4
     return t5
 end
+fn operator.in(list &Array<String>, i &i32, item &String) u1:
+    if:
+        t0 = load i
+        t1 = load t0
+        t2 = load list
+        t3 = attr t2, 1 i32
+        t4 = load t3
+        t5 = ge t1, t4
+    then t5:
+        return 0 u1
+    end
+    t6 = load item
+    t7 = load list
+    t8 = attr t7, 0 i32
+    t9 = load t8
+    t10 = load i
+    t11 = load t10
+    t12 = access t9, t11
+    t13 = ref t12
+    declare copy String
+    t14 = ref copy
+    call operator=(t14, t13)
+    t15 = load copy
+    t16 = load item
+    t17 = ref t16
+    t18 = cast t17 to &Array<char>
+    call operator.clean(t18)
+    t6 = t15
+    t19 = load i
+    t20 = load i
+    t21 = load t20
+    t22 = add t21, 1 i32
+    t19 = t22
+    return 1 u1
+end
 fn operator.clean(list &Array<String>) void:
     t0 = load list
     t1 = ref t0
@@ -74583,115 +75580,53 @@ fn operator.clean(list &Array<String>) void:
     return
 end
 fn Map<String,String>.new() Map<String,String>:
-    declare empty Map<String,String>
-    t0 = load alloc.current
-    t1 = array []
-    t2 = nq t0, t1
-    if:
-    then t2:
-        t3 = attr empty, 9 i32
-        t4 = attr t3, 0 i32
-        t4 = 1 i32
-        t5 = attr t3, 1 i32
-        t6 = cast t5 to &Maybe<&Heap>.some
-        t7 = attr t6, 0 i32
-        t7 = t0
-    end
-    t8 = attr empty, 0 i32
-    t9 = load alloc.current
-    t10 = array []
-    t11 = nq t9, t10
-    if:
-    then t11:
-        t12 = attr t8, 3 i32
-        t13 = attr t12, 0 i32
-        t13 = 1 i32
-        t14 = attr t12, 1 i32
-        t15 = cast t14 to &Maybe<&Heap>.some
-        t16 = attr t15, 0 i32
-        t16 = t9
-    end
-    t17 = attr empty, 1 i32
-    t18 = load alloc.current
-    t19 = array []
-    t20 = nq t18, t19
-    if:
-    then t20:
-        t21 = attr t17, 3 i32
-        t22 = attr t21, 0 i32
-        t22 = 1 i32
-        t23 = attr t21, 1 i32
-        t24 = cast t23 to &Maybe<&Heap>.some
-        t25 = attr t24, 0 i32
-        t25 = t18
-    end
-    t26 = attr empty, 2 i32
-    t27 = attr empty, 3 i32
-    t28 = attr empty, 4 i32
-    t29 = attr empty, 5 i32
-    t30 = attr empty, 6 i32
-    t31 = attr empty, 7 i32
-    t32 = attr empty, 8 i32
-    t33 = load alloc.current
-    t34 = array []
-    t35 = nq t33, t34
-    if:
-    then t35:
-        t36 = attr t32, 3 i32
-        t37 = attr t36, 0 i32
-        t37 = 1 i32
-        t38 = attr t36, 1 i32
-        t39 = cast t38 to &Maybe<&Heap>.some
-        t40 = attr t39, 0 i32
-        t40 = t33
-    end
-    t41 = attr empty, 9 i32
-    t42 = attr empty, 6 i32
+    declare attr Map<String,String>
     declare attr Maybe<&Map<String,String>>
-    t43 = attr attr, 0 i32
-    t43 = 0 i32
-    t44 = attr attr, 1 i32
-    t45 = cast t44 to &Maybe<&Map<String,String>>.none
-    t46 = load attr
-    t42 = t46
-    t47 = attr empty, 7 i32
-    t47 = 0 i32
-    t48 = attr empty, 2 i32
+    t0 = attr attr, 0 i32
+    t0 = 0 i32
+    t1 = attr attr, 1 i32
+    t2 = cast t1 to &Maybe<&Map<String,String>>.none
+    t3 = load attr
+    t4 = attr attr, 2 i32
+    t4 = t3
     declare attr Maybe<&Map<String,String>>
-    t49 = attr attr, 0 i32
-    t49 = 0 i32
-    t50 = attr attr, 1 i32
-    t51 = cast t50 to &Maybe<&Map<String,String>>.none
-    t52 = load attr
-    t48 = t52
-    t53 = attr empty, 3 i32
+    t5 = attr attr, 0 i32
+    t5 = 0 i32
+    t6 = attr attr, 1 i32
+    t7 = cast t6 to &Maybe<&Map<String,String>>.none
+    t8 = load attr
+    t9 = attr attr, 3 i32
+    t9 = t8
     declare attr Maybe<&Map<String,String>>
-    t54 = attr attr, 0 i32
-    t54 = 0 i32
-    t55 = attr attr, 1 i32
-    t56 = cast t55 to &Maybe<&Map<String,String>>.none
-    t57 = load attr
-    t53 = t57
-    t58 = attr empty, 4 i32
+    t10 = attr attr, 0 i32
+    t10 = 0 i32
+    t11 = attr attr, 1 i32
+    t12 = cast t11 to &Maybe<&Map<String,String>>.none
+    t13 = load attr
+    t14 = attr attr, 4 i32
+    t14 = t13
+    t15 = attr attr, 5 i32
+    t15 = 0 u1
     declare attr Maybe<&Map<String,String>>
-    t59 = attr attr, 0 i32
-    t59 = 0 i32
-    t60 = attr attr, 1 i32
-    t61 = cast t60 to &Maybe<&Map<String,String>>.none
-    t62 = load attr
-    t58 = t62
-    t63 = attr empty, 5 i32
-    t63 = 0 u1
-    t64 = attr empty, 9 i32
+    t16 = attr attr, 0 i32
+    t16 = 0 i32
+    t17 = attr attr, 1 i32
+    t18 = cast t17 to &Maybe<&Map<String,String>>.none
+    t19 = load attr
+    t20 = attr attr, 6 i32
+    t20 = t19
+    t21 = attr attr, 7 i32
+    t21 = 0 i32
     declare attr Maybe<&Heap>
-    t65 = attr attr, 0 i32
-    t65 = 0 i32
-    t66 = attr attr, 1 i32
-    t67 = cast t66 to &Maybe<&Heap>.none
-    t68 = load attr
-    t64 = t68
-    t69 = load empty
-    return t69
+    t22 = attr attr, 0 i32
+    t22 = 0 i32
+    t23 = attr attr, 1 i32
+    t24 = cast t23 to &Maybe<&Heap>.none
+    t25 = load attr
+    t26 = attr attr, 9 i32
+    t26 = t25
+    t27 = load attr
+    return t27
 end
 fn Map<String,String>.find(self &Map<String,String>, key String) Maybe<&Map<String,String>>:
     declare edge Maybe<&Map<String,String>>
@@ -74842,7 +75777,7 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         held = t38
     end
     declare node &Map<String,String>
-    declare match.56923 &Map<String,String>
+    declare match.76366 &Map<String,String>
     t39 = attr held, 0 i32
     t40 = load t39
     if:
@@ -74871,9 +75806,9 @@ fn Map<String,String>.alloc(self &Map<String,String>, key String, value String) 
         got = t53
         t54 = load got
         t55 = load t54
-        match.56923 = t55
+        match.76366 = t55
     end
-    t56 = load match.56923
+    t56 = load match.76366
     node = t56
     t57 = load node
     t58 = attr t57, 0 i32
@@ -75304,6 +76239,44 @@ fn Map<String,String>.steal(self &Map<String,String>, src &Map<String,String>) v
     t46 = ref t45
     call Array<String>.clear(t46)
     return
+end
+fn Map<String,String>.contains(self &Map<String,String>, key String) u1:
+    t0 = load self
+    t1 = ref t0
+    t2 = ref key
+    declare copy String
+    t3 = ref copy
+    call operator=(t3, t2)
+    t4 = load copy
+    t5 = call Map<String,String>.find(t1, t4)
+    declare find.value Maybe<&Map<String,String>>
+    find.value = t5
+    t6 = attr find.value, 0 i32
+    t7 = load t6
+    if:
+        t8 = eq t7, 1 i32
+    then t8:
+        t9 = attr find.value, 1 i32
+        t10 = cast t9 to &Maybe<&Map<String,String>>.some
+        declare node &&Map<String,String>
+        t11 = attr t10, 0 i32
+        node = t11
+        t12 = ref key
+        t13 = cast t12 to &Array<char>
+        call operator.clean(t13)
+        return 1 u1
+    elif:
+        t14 = eq t7, 0 i32
+    then t14:
+        t15 = ref key
+        t16 = cast t15 to &Array<char>
+        call operator.clean(t16)
+        return 0 u1
+    end
+    t17 = ref key
+    t18 = cast t17 to &Array<char>
+    call operator.clean(t18)
+    return 0 u1
 end
 fn Map<String,String>.get(self &Map<String,String>, key String) Maybe<String>:
     t0 = load self
@@ -76684,7 +77657,7 @@ fn Raw<Map<String,String>>.alloc(count i32) Mem<Map<String,String>>:
 end
 fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
     declare slots Map<String,String>[]
-    declare match.67195 Map<String,String>[]
+    declare match.88826 Map<String,String>[]
     t0 = call Raw<Map<String,String>>.alloc(1 i32)
     declare alloc.value Mem<Map<String,String>>
     alloc.value = t0
@@ -76713,9 +77686,9 @@ fn Raw<Map<String,String>>.one() Maybe<&Map<String,String>>:
         got = t12
         t13 = load got
         t14 = load t13
-        match.67195 = t14
+        match.88826 = t14
     end
-    t15 = load match.67195
+    t15 = load match.88826
     slots = t15
     declare item &Map<String,String>
     t16 = load slots

@@ -2,6 +2,10 @@
 
 Implemented on 2026-12-28. The complex tests live in `programs/programs.md`.
 
+## Now, 2027-01-01
+
+Language tests `197`–`206` cover spec operators and passed on this machine. Many older recordings fail here because core dumps now mention extra types such as `Promise<Mutex>`. Re-record on LLVM 12 before treating the full suite as green.
+
 ## Now, 2026-12-31
 
 `tests/` has `lang/`, `errors/`, `packages/`, and `programs/`. Empty numbered folders still sit beside them, plus leftover `tests/install`. Drop those empty folders. Duplicate basics are still listed below. Suites on macOS, Windows, and other arches are still not recorded as run.

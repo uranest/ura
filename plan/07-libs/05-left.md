@@ -14,7 +14,7 @@ Address, Mutex, and Cond are decided in [01-core.md](01-core.md).
 
 ## Outside this folder
 
-The compiler list in [plan/00-index.md](../00-index.md) still waits on language `operator clean`, unnamed struct overloads, rewrite, leftover test folders, project bugs, and the library `@if os("windows")` move. Native libs, config, `lld`, and `urac2` are done.
+The compiler list in [plan/00-index.md](../00-index.md) still waits on rewrite, leftover test folders, project bugs, and the library API pass. Local libraries already write `@if os("windows")`. `operator clean` may return `Status`. Unnamed struct overloads work. Short-name clashes are reported. Native libs, config, `lld`, and `urac2` are done.
 
 ## End
 

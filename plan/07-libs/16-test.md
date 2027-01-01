@@ -1,6 +1,6 @@
 # Test
 
-Still planning. No library code changes until this is implemented.
+Local `~/.ura/deps/test@0.0.1` uses `serve({cmd, port, ms})`, `run({cmd})`, and `Kid`.
 
 ## Decision, 2026-12-28
 

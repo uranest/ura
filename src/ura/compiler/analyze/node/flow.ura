@@ -239,7 +239,7 @@ fn analyzeNodeAssign(at &Node, kind Type):
     if isStruct:
         wantAt &Node = at
         wantAt = want ? &wantAt
-        isStruct = self.kindOf(wantAt) == Type::STRUCT
+        isStruct = includes(self.kindOf(wantAt), Type::STRUCT, Type::SPEC)
     if isStruct:
         if kind != Type::ASSIGN:
             self.analyzeOperator(at)

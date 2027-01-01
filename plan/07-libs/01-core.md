@@ -1,6 +1,8 @@
 # Core: File, Socket, Server, Process, Thread, Array, Address, Mutex, Cond, and destructor
 
-Still planning. These sit above the other library notes.
+Implementation started 2026-12-31. Local `core` already has some of these edits.
+
+`File::create` and `File::append` are gone from local `core`. Write with `File::open(path, "w")`. Append with `File::open(path, "a")`.
 
 ## File
 

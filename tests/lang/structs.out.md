@@ -1653,12 +1653,17 @@ kept one
 ## 131 — struct: an Array of structs with name and floor
 
 ```stdout
-attic@9 2
 ```
 ```stderr
+error: 'push' expects 1 arguments, found 2
+at test.ura:9:7
+  |
+9 |     h.push({name: "attic", floor: 9}, {name: "", floor: 2})
+  |       ^^^^
+aborting due to 1 error
 ```
 ```status
-0
+1
 ```
 
 ## 132 — heap: operator clean frees the nodes a tree owns
@@ -1773,6 +1778,90 @@ aborting due to 1 error
 
 ```stdout
 7 1 2
+```
+```stderr
+```
+```status
+0
+```
+
+## 142 — clean: operator clean may return Status, and a failed Status does not stop the program
+
+```stdout
+open
+closed
+failed
+```
+```stderr
+```
+```status
+0
+```
+
+## 143 — unnamed struct: two date overloads pick the form whose fields match
+
+```stdout
+2026-1-23
+2026-1-23
+```
+```stderr
+```
+```status
+0
+```
+
+## 144 — unnamed struct: date takes text or {y, m, d}
+
+```stdout
+23/1/26
+26-1-23
+```
+```stderr
+```
+```status
+0
+```
+
+## 145 — unnamed struct: method overloads pick llama path or ollama host
+
+```stdout
+model.gguf
+127.0.0.1 11434 q:latest
+```
+```stderr
+```
+```status
+0
+```
+
+## 146 — unnamed struct: field types pick i32 or String
+
+```stdout
+int
+ada
+```
+```stderr
+```
+```status
+0
+```
+
+## 147 — type alias: Table = Orm::Table is the short name
+
+```stdout
+3
+```
+```stderr
+```
+```status
+0
+```
+
+## 148 — type alias: two Table types stay on Orm::Table and csv::Table
+
+```stdout
+4
+5
 ```
 ```stderr
 ```

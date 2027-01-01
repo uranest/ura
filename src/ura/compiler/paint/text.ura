@@ -8,8 +8,7 @@ fn ftokenText(token &Token, pad i32) String:
         return out
     isNumber bool = includes(token.type, Type::INT, Type::FLOAT)
     if isNumber and token.isType():
-        out.push(' ')
-        out.push(token.typeChar())
+        out.push(' ', token.typeChar())
         bits String = $"{token.bits}"
         out.join(bits.chars())
         return out

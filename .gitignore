@@ -23,8 +23,10 @@ _extension/out/
 !editors/vscode/*.vsix
 # Claude Code leftovers, including the empty folder the Linux sandbox recreates
 .claude/
-# Cursor rules, handoff notes, and chat dumps
-.cursor/
+# Cursor chat dumps. Project rules stay in .cursor/rules.
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
 # QEMU virtfs sidecars: Unix uid/gid/mode for 9p shared folders
 .virtfs_metadata/
 PLAN.*

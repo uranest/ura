@@ -1,6 +1,6 @@
 # Destructor: `operator clean`
 
-Still planning. No compiler or library code changes until this is implemented.
+Local libraries now shut in `operator clean`. Postgres, Clickhouse, Http, Client, Gpu, and Kid have destructors.
 
 ## Decision, 2026-12-28
 
@@ -41,7 +41,7 @@ When `main` ends, the file destructor runs. If close failed, the compiler drops 
 
 An early shut is a smaller block. The value dies at the end of that block.
 
-The compiler today requires `operator clean` to return nothing. That check goes away. See [02-compiler/07-clean.md](../02-compiler/07-clean.md).
+The C compiler now allows `operator clean` to return nothing or `Status`. See [02-compiler/07-clean.md](../02-compiler/07-clean.md).
 
 Every resource that had `close()` follows this rule: File, Socket, Server, Pool, Window, Sqlite, Postgres, Clickhouse, Mongo, Db, Orm, Http, Docker, Llama, Ai, Gpu, Vulkan, OpenCL, Cuda, Kid.
 

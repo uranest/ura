@@ -196,9 +196,7 @@ fn codegenNodeFor(at &Node, kind Type):
     leftAt = at.left() ? &leftAt
     leftUcg &Ucg = call
     leftUcg = leftAt.token.ucg ? &leftUcg
-    call.args.push(leftUcg)
-    call.args.push(index)
-    call.args.push(value)
+    call.args.push(leftUcg, index, value)
     then &Ucg = self.ucgBloc(Type::THEN, head)
     then.cond(call)
     self.codegenBody(at, 1)

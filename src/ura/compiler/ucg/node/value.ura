@@ -24,6 +24,81 @@ fn codegenNodeStringValue(at &Node, kind Type):
     array.flags = Flag::UCG_TEXT.put(array.flags, True)
     at.token.ucg = Maybe<&Ucg>::some(array)
 
+fn listSet(typeGot Maybe<&Node>) Maybe<&Node>:
+    treeAt &Node = match self.tree:
+                   case none():    return Maybe<&Node>::none()
+                   case some(got): got
+    typeNone bool = match typeGot:
+                    case none():  True
+                    case some(_): False
+    if typeNone:
+        return Maybe<&Node>::none()
+    typeAt &Node = treeAt
+    typeAt = typeGot ? &typeAt
+    for n in Range::new(0, treeAt.children.size):
+        fnAt &Node = treeAt.children[n]
+        named bool = self.kindOf(fnAt) == Type::FN_DEC
+        if named:
+            named = fnAt.token.name == "operator[]="
+        owns bool = named and self.slotOwner(fnAt, typeAt)
+        if not owns:
+            continue
+        if fnAt.params.size < 3:
+            continue
+        want Maybe<&Node> = fnAt.params[1].data_type()
+        wantNone bool = match want:
+                        case none():  True
+                        case some(_): False
+        if wantNone:
+            continue
+        wantAt &Node = fnAt
+        wantAt = want ? &wantAt
+        isRef bool = self.kindOf(wantAt) == Type::REF
+        if isRef:
+            inner Maybe<&Node> = wantAt.data_type()
+            innerNone bool = match inner:
+                             case none():  True
+                             case some(_): False
+            if innerNone:
+                continue
+            wantAt = inner ? &wantAt
+        isI32 bool = self.kindOf(wantAt) == Type::INT
+        if isI32:
+            isI32 = wantAt.token.bits == 32
+        if isI32:
+            isI32 = not wantAt.token.isUint()
+        if isI32:
+            return Maybe<&Node>::some(fnAt)
+    return Maybe<&Node>::none()
+
+//     [10, 20]     pack list     fill through operator[]=
+fn fillPackList(list &Ucg, at &Node):
+    setGot Maybe<&Node> = self.listSet(at.value_type)
+    hasSet bool = match setGot:
+                  case some(_): True
+                  case none():  False
+    if hasSet:
+        setAt &Node = at
+        setAt = setGot ? &setAt
+        hasSet = match setAt.token.ucg:
+                 case some(_): True
+                 case none():  False
+    if not hasSet:
+        return
+    setAt &Node = at
+    setAt = setGot ? &setAt
+    i32t &Node = self.newType(Type::INT, 32, False)
+    for i in Range::new(0, at.children.size):
+        self.codegenNode(at.children[i])
+        selfAddr &Ucg = self.ucgInst(Type::ADDR, "", list, Maybe<&Ucg>::none())
+        fnUcg Maybe<&Ucg> = setAt.token.ucg
+        call &Ucg = self.ucgInst(Type::FN_CALL, "", fnUcg, Maybe<&Ucg>::none())
+        call.args.push(selfAddr)
+        call.args.push(self.codegenValue(i32t, $"{i}"))
+        childUcg &Ucg = list
+        childUcg = at.children[i].token.ucg ? &childUcg
+        call.args.push(childUcg)
+
 fn codegenNodeArrayValue(at &Node, kind Type):
     if kind != Type::ARRAY_VALUE:
         return
@@ -35,7 +110,7 @@ fn codegenNodeArrayValue(at &Node, kind Type):
                  case some(_): True
                  case none():  False
     if isList:
-        isList = self.kindOf(at.value_type) == Type::STRUCT
+        isList = includes(self.kindOf(at.value_type), Type::STRUCT, Type::SPEC)
     if isList:
         declAt &Node = at
         declAt = at.declared() ? &declAt
@@ -44,35 +119,47 @@ fn codegenNodeArrayValue(at &Node, kind Type):
             isSlot = declAt.token.name == "operator[]="
         typeAt &Ucg = self.codegenTypeOf(at.value_type)
         slot &Ucg = self.ucgInst(Type::VAR, "list", typeAt, Maybe<&Ucg>::none())
-        for n in Range::new(0, at.children.size):
-            child &Node = at.children[n]
-            if isSlot:
-                childLeft &Node = child
-                childLeft = child.left() ? &childLeft
-                self.codegenNode(childLeft.children[0])
-                self.codegenNode(child.right())
-            else:
-                self.codegenNode(child)
-            addr &Ucg = self.ucgInst(Type::ADDR, "", slot, Maybe<&Ucg>::none())
-            fnAt Maybe<&Ucg> = declAt.token.ucg
-            call &Ucg = self.ucgInst(Type::FN_CALL, "", fnAt, Maybe<&Ucg>::none())
-            call.args.push(addr)
-            if isSlot:
-                childLeft &Node = child
-                childLeft = child.left() ? &childLeft
-                item &Node = childLeft.children[0]
-                itemUcg &Ucg = slot
-                itemUcg = item.token.ucg ? &itemUcg
-                call.args.push(itemUcg)
-                rightAt &Node = child
-                rightAt = child.right() ? &rightAt
-                rightUcg &Ucg = slot
-                rightUcg = rightAt.token.ucg ? &rightUcg
-                call.args.push(rightUcg)
-            else:
-                childUcg &Ucg = slot
-                childUcg = child.token.ucg ? &childUcg
-                call.args.push(childUcg)
+        isPack bool = declAt.token.isPack() and not isSlot
+        want Maybe<&Node> = Maybe<&Node>::none()
+        if isPack:
+            want = self.listItem(at.value_type)
+        packList bool = isPack
+        if packList:
+            packList = match want:
+                       case some(_): True
+                       case none():  False
+        if packList:
+            self.fillPackList(slot, at)
+        if not packList:
+            for n in Range::new(0, at.children.size):
+                child &Node = at.children[n]
+                if isSlot:
+                    childLeft &Node = child
+                    childLeft = child.left() ? &childLeft
+                    self.codegenNode(childLeft.children[0])
+                    self.codegenNode(child.right())
+                else:
+                    self.codegenNode(child)
+                addr &Ucg = self.ucgInst(Type::ADDR, "", slot, Maybe<&Ucg>::none())
+                fnAt Maybe<&Ucg> = declAt.token.ucg
+                call &Ucg = self.ucgInst(Type::FN_CALL, "", fnAt, Maybe<&Ucg>::none())
+                call.args.push(addr)
+                if isSlot:
+                    childLeft &Node = child
+                    childLeft = child.left() ? &childLeft
+                    item &Node = childLeft.children[0]
+                    itemUcg &Ucg = slot
+                    itemUcg = item.token.ucg ? &itemUcg
+                    call.args.push(itemUcg)
+                    rightAt &Node = child
+                    rightAt = child.right() ? &rightAt
+                    rightUcg &Ucg = slot
+                    rightUcg = rightAt.token.ucg ? &rightUcg
+                    call.args.push(rightUcg)
+                else:
+                    childUcg &Ucg = slot
+                    childUcg = child.token.ucg ? &childUcg
+                    call.args.push(childUcg)
         at.token.ucg = Maybe<&Ucg>::some(self.ucgInst(Type::DREF, "", slot, Maybe<&Ucg>::none()))
         return
     for i in Range::new(0, at.children.size):
@@ -104,8 +191,10 @@ fn codegenNodeStructValue(at &Node, kind Type):
         self.ucgInst(Type::ASSIGN, "", tag, specIndex)
         room &Ucg = self.ucgInst(Type::DOT, "attr", slot, self.codegenValue(i32t, "1"))
         ref &Ucg = self.ucgNew(Type::REF)
-        ref.to_ref(declAt.token.ucg)
+        declUcg Maybe<&Ucg> = declAt.token.ucg
+        ref.to_ref(declUcg)
         base = self.ucgInst(Type::CAST, "", room, ref)
+
     for i in Range::new(0, at.children.size):
         field &Node = at.children[i]
         hasLeft bool = match field.left():

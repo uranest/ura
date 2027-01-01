@@ -317,7 +317,7 @@ fn analyzeType(typeAt &Node):
         isBare = typeAt.token.name.size > 0
     alias Maybe<&Node> = Maybe<&Node>::none()
     if isBare:
-        alias = self.findNamed(Type::TYPE_ALIAS, typeAt.token.name)
+        alias = self.findAlias(typeAt.token, typeAt.token.name)
     hasAlias bool = match alias:
                     case some(_): True
                     case none():  False

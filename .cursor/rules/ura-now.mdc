@@ -1,0 +1,32 @@
+---
+description: Current Ura compiler state, open bugs, and standing constraints
+alwaysApply: true
+---
+
+# Ura now, 2027-01-01
+
+Checkout is `dev`. Production compiler is `src/c`. Rewrite is `src/ura`. Recordings use `LLVM_VERSION=12` on linux x86_64.
+
+## Standing constraints
+
+- Do not hardcode library, type, function, or case names in the compiler (`String`, `Array`, `exit`, `fail`, `ok`, `Json`, …).
+- No shortcuts. No unsolicited language features. `never` was rejected and removed.
+- Do not edit `ura.lock` hashes. Do not commit unless asked.
+
+## In the tree, not yet on `origin/dev` until this stop
+
+- Variadic packs: `...args T` rewrites to `args Array<T>`. `Array.push` and `String.push` take a pack. Pack fill uses `operator[]=`.
+- Specs can overload the same ordinary operators as structs: `+`, `==`, `$`, `[]`, `+=`, `[]=`, `in`. Operators stay outside the spec. `operator ?` is still rejected.
+- `operator clean` may return nothing or `Status`. Match works on structs with `operator ==`.
+
+## Still open
+
+- Value match + `io::fatal`: `leaves()` only walks Ura `FN_DEC` bodies. Proto `cstd::exit` is `void`, so a branch that calls `io::fatal` still errors `this branch gives no value`. Do not hardcode `exit`/`abort`. Do not invent `never`.
+- Pack rewrite still writes the name `Array` in `inject_any`. That is leftover hardcoding.
+- Postfix `?` is planning only. Keep-case spelling is unwritten. `?` must not key on `fail`.
+- Error-handling design is discussion only: keep `spec` and `match`; ordinary spec operators are in; `?` unwrap is not.
+- Many recorded tests fail on this machine because core dumps now mention extra types such as `Promise<Mutex>`. Spec operator tests `language` 197–206 passed.
+
+## USB
+
+Keep the USB root as `ubuntu`, `windows`, and `workspace`. Projects live in `workspace`.

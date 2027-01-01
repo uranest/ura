@@ -1,5 +1,73 @@
 fn enterScope(at &Node): self.scopeStack.push(at)
 
+fn listItem(typeGot Maybe<&Node>) Maybe<&Node>:
+    typeAt Maybe<&Node> = typeGot
+    isRef bool = self.kindOf(typeAt) == Type::REF
+    if isRef:
+        match typeAt:
+            case some(got): typeAt = got.data_type()
+            case none():
+    isArr bool = self.kindOf(typeAt) == Type::ARRAY
+    if isArr:
+        match typeAt:
+            case some(got): return got.data_type()
+            case none():    return Maybe<&Node>::none()
+    isStruct bool = self.kindOf(typeAt) == Type::STRUCT
+    if isStruct:
+        match typeAt:
+            case some(got):
+                hasDecl bool = match got.declared():
+                               case some(_): True
+                               case none():  False
+                isStruct = hasDecl
+            case none(): isStruct = False
+    if not isStruct:
+        return Maybe<&Node>::none()
+    live &Node = match typeAt:
+                 case none():    return Maybe<&Node>::none()
+                 case some(got): got
+    declAt &Node = live
+    declAt = live.declared() ? &declAt
+    data Maybe<&Node> = self.findChild(declAt, Type::DECLARE, "data")
+    hasData bool = match data:
+                   case some(_): True
+                   case none():  False
+    if not hasData:
+        return Maybe<&Node>::none()
+    dataAt &Node = live
+    dataAt = data ? &dataAt
+    dataType Maybe<&Node> = dataAt.data_type()
+    isDataArr bool = self.kindOf(dataType) == Type::ARRAY
+    if not isDataArr:
+        return Maybe<&Node>::none()
+    match dataType:
+        case some(got): return got.data_type()
+        case none():    return Maybe<&Node>::none()
+
+fn pushItem(pushGot Maybe<&Node>) Maybe<&Node>:
+    hasPush bool = match pushGot:
+                   case some(_): True
+                   case none():  False
+    if not hasPush:
+        return Maybe<&Node>::none()
+    pushAt &Node = match pushGot:
+                   case none():    return Maybe<&Node>::none()
+                   case some(got): got
+    hasParam bool = pushAt.params.size >= 2
+    if not hasParam:
+        return Maybe<&Node>::none()
+    typeAt Maybe<&Node> = pushAt.params[1].data_type()
+    pack bool = pushAt.token.isPack()
+    if not pack:
+        return typeAt
+    item Maybe<&Node> = self.listItem(typeAt)
+    hasItem bool = match item:
+                   case some(_): True
+                   case none():  False
+    if hasItem:
+        return item
+    return typeAt
+
 fn analyzeChildren(at &Node):
     i i32 = 0
     while i < at.children.size:
@@ -33,6 +101,185 @@ fn findNamed(kind Type, name String) Maybe<&Node>:
                    case none():    return Maybe<&Node>::none()
                    case some(got): got
     return self.findChild(treeAt, kind, name)
+
+fn pkgOfPath(path String) String:
+    at i32 = path.find("/@/")
+    if at >= 0:
+        name String = path.substr(at + 3, path.size - (at + 3))
+        cut i32 = name.find("/")
+        if cut >= 0:
+            return name.substr(0, cut)
+        return name
+    deps i32 = path.find("/.ura/deps/")
+    if deps >= 0:
+        name String = path.substr(deps + 11, path.size - (deps + 11))
+        cut i32 = name.find("/")
+        atVer i32 = name.find("@")
+        if atVer >= 0:
+            if cut < 0 or atVer < cut:
+                cut = atVer
+        if cut >= 0:
+            return name.substr(0, cut)
+        return name
+    return ""
+
+fn fileUses(file String, pkg String) bool:
+    if file.size == 0 or pkg.size == 0:
+        return False
+    for i in Range::new(0, self.useFrom.size):
+        sameFile bool = self.useFrom[i] == file
+        samePkg bool = self.usePkg[i] == pkg
+        if sameFile and samePkg:
+            return True
+    return False
+
+fn aliasTarget(aliasGot Maybe<&Node>) String:
+    hasAlias bool = match aliasGot:
+                    case some(_): True
+                    case none():  False
+    if not hasAlias:
+        return "T"
+    alias &Node = match aliasGot:
+                  case none():    return "T"
+                  case some(got): got
+    typeGot Maybe<&Node> = alias.data_type()
+    hasType bool = match typeGot:
+                   case some(_): True
+                   case none():  False
+    if not hasType:
+        return "T"
+    typeAt &Node = alias
+    typeAt = typeGot ? &typeAt
+    text String = ""
+    for i in Range::new(0, typeAt.children.size):
+        if typeAt.children[i].token.name.size > 0:
+            text = $"{text}{typeAt.children[i].token.name}::"
+    if typeAt.token.name.size > 0:
+        text = $"{text}{typeAt.token.name}"
+    if text.size == 0:
+        return "T"
+    return text
+
+fn aliasVisible(alias &Node, file String) bool:
+    if alias.token.filePath() == file:
+        return True
+    pkg String = self.pkgOfPath(alias.token.filePath())
+    return self.fileUses(file, pkg)
+
+fn findAlias(at Token, name String) Maybe<&Node>:
+    i i32 = self.scopeStack.size - 1
+    while i >= 0:
+        found Maybe<&Node> = self.findChild(self.scopeStack[i], Type::TYPE_ALIAS, name)
+        hit bool = match found:
+                   case some(_): True
+                   case none():  False
+        if hit:
+            return found
+        i -= 1
+    treeAt &Node = match self.tree:
+                   case none():    return Maybe<&Node>::none()
+                   case some(got): got
+    local Maybe<&Node> = Maybe<&Node>::none()
+    locals i32 = 0
+    seen Maybe<&Node> = Maybe<&Node>::none()
+    other Maybe<&Node> = Maybe<&Node>::none()
+    visibles i32 = 0
+    file String = at.filePath()
+    for n in Range::new(0, treeAt.children.size):
+        child &Node = treeAt.children[n]
+        isAlias bool = self.kindOf(child) == Type::TYPE_ALIAS
+        same bool = isAlias
+        if same:
+            same = child.token.name == name
+        if not same:
+            continue
+        mine bool = child.token.filePath() == file
+        if mine:
+            locals += 1
+            local = Maybe<&Node>::some(child)
+            continue
+        if not self.aliasVisible(child, file):
+            continue
+        visibles += 1
+        hasSeen bool = match seen:
+                       case some(_): True
+                       case none():  False
+        if not hasSeen:
+            seen = Maybe<&Node>::some(child)
+        else:
+            hasOther bool = match other:
+                            case some(_): True
+                            case none():  False
+            if not hasOther:
+                other = Maybe<&Node>::some(child)
+    if locals == 1:
+        return local
+    clash bool = locals > 1
+    if not clash:
+        if locals == 0:
+            clash = visibles > 1
+    if clash:
+        first Maybe<&Node> = local
+        hasLocal bool = match local:
+                        case some(_): True
+                        case none():  False
+        if not hasLocal:
+            first = seen
+        second Maybe<&Node> = other
+        if locals > 1:
+            first = Maybe<&Node>::none()
+            second = Maybe<&Node>::none()
+            for n in Range::new(0, treeAt.children.size):
+                child &Node = treeAt.children[n]
+                isAlias bool = self.kindOf(child) == Type::TYPE_ALIAS
+                same bool = isAlias
+                if same:
+                    same = child.token.name == name
+                mine bool = same
+                if mine:
+                    mine = child.token.filePath() == file
+                if not mine:
+                    continue
+                hasFirst bool = match first:
+                                case some(_): True
+                                case none():  False
+                if not hasFirst:
+                    first = Maybe<&Node>::some(child)
+                else:
+                    second = Maybe<&Node>::some(child)
+                    break
+        left String = "one"
+        right String = "another"
+        hasFirst bool = match first:
+                        case some(_): True
+                        case none():  False
+        hasSecond bool = match second:
+                         case some(_): True
+                         case none():  False
+        if hasFirst:
+            firstAt &Node = treeAt
+            firstAt = first ? &firstAt
+            pkg1 String = self.pkgOfPath(firstAt.token.filePath())
+            if pkg1.size > 0:
+                left = pkg1
+            else:
+                left = self.aliasTarget(first)
+        if hasSecond:
+            secondAt &Node = treeAt
+            secondAt = second ? &secondAt
+            pkg2 String = self.pkgOfPath(secondAt.token.filePath())
+            if pkg2.size > 0:
+                right = pkg2
+            else:
+                right = self.aliasTarget(second)
+        msg String = $"'{name}' comes from both {left} and {right}"
+        fix String = $"pick one, like: type {name} = {self.aliasTarget(first)}"
+        self.fail(at, msg, fix)
+        return first
+    if locals == 0:
+        if visibles == 1:
+            return seen
+    return Maybe<&Node>::none()
 
 fn findParent(owner &Node) Maybe<&Node>:
     name String = owner.token.parent
@@ -229,17 +476,34 @@ fn fitsTypes(fnAt &Node, args Array<&Node>, count i32, isOp bool, text bool) boo
     ok bool = isOp or isVarg or isPack
     if not ok:
         ok = expected == count
+    last i32 = fixed
+    if isPack:
+        last = count
+    pack Maybe<&Node> = Maybe<&Node>::none()
+    hasPackParam bool = isPack and fnAt.params.size > 0
+    if hasPackParam:
+        pack = self.listItem(fnAt.params[fnAt.params.size - 1].data_type())
     j i32 = 0
     while True:
         more bool = ok
         if more:
-            more = j < fixed
+            more = j < last
         if more:
             more = j < count
         if not more:
             break
         found Maybe<&Node> = args[j].value_type
-        typeAt Maybe<&Node> = fnAt.params[j].data_type()
+        typeAt Maybe<&Node> = Maybe<&Node>::none()
+        inParams bool = j < fnAt.params.size
+        if inParams:
+            typeAt = fnAt.params[j].data_type()
+        extra bool = isPack and j >= fixed
+        if extra:
+            typeAt = pack
+        wantAny bool = self.isAnyType(typeAt)
+        if wantAny:
+            j += 1
+            continue
         isRef bool = match typeAt:
                      case none():    False
                      case some(got): self.kindOf(got) == Type::REF
@@ -258,6 +522,17 @@ fn fitsTypes(fnAt &Node, args Array<&Node>, count i32, isOp bool, text bool) boo
             typeLive &Node = fnAt
             typeLive = typeAt ? &typeLive
             typeAt = typeLive.data_type()
+        isValue bool = self.kindOf(args[j]) == Type::STRUCT_VALUE
+        if isValue:
+            isValue = match found:
+                      case some(_): False
+                      case none():  True
+        if isValue:
+            unnamedFit bool = self.fitsStructValue(args[j], typeAt)
+            namedFit bool = self.fitsNamedValue(args[j], typeAt)
+            ok = unnamedFit or namedFit
+            j += 1
+            continue
         cond bool = self.fitsLiteral(args[j], typeAt) or self.sameType(found, typeAt)
         isName bool = self.kindOf(args[j]) == Type::ID
         if isName:
@@ -407,3 +682,183 @@ fn findFn(scope Maybe<&Node>, symbol Type, name String, args Array<&Node>, count
 
 fn findFn(scope &Node, symbol Type, name String, args Array<&Node>, count i32) Maybe<&Node>:
     return self.findFn(Maybe<&Node>::some(scope), symbol, name, args, count)
+
+//     {y: 26}     field value fits the struct field
+fn fitsField(value &Node, typeGot Maybe<&Node>) bool:
+    typeNone bool = match typeGot:
+                    case none():  True
+                    case some(_): False
+    if typeNone:
+        return True
+    nested bool = self.kindOf(value) == Type::STRUCT_VALUE
+    if nested:
+        nested = match value.value_type:
+                 case some(_): False
+                 case none():  True
+    if nested:
+        unnamedFit bool = self.fitsStructValue(value, typeGot)
+        namedFit bool = self.fitsNamedValue(value, typeGot)
+        return unnamedFit or namedFit
+    found Maybe<&Node> = value.value_type
+    foundNone bool = match found:
+                     case none():  True
+                     case some(_): False
+    if foundNone:
+        return True
+    typeAt &Node = value
+    typeAt = typeGot ? &typeAt
+    cond bool = self.fitsLiteral(value, typeGot) or self.sameType(found, typeGot)
+    isText bool = self.isByteArray(found)
+    if isText:
+        isText = typeAt.token.name == "String"
+    return cond or self.canWiden(found, typeGot) or isText
+
+//     {host: 1}     named struct, every given name is a field
+fn fitsNamedValue(value &Node, typeGot Maybe<&Node>) bool:
+    typeNone bool = match typeGot:
+                    case none():  True
+                    case some(_): False
+    if typeNone:
+        return False
+    typeAt &Node = value
+    typeAt = typeGot ? &typeAt
+    if self.kindOf(typeAt) == Type::REF:
+        held Maybe<&Node> = typeAt.data_type()
+        heldNone bool = match held:
+                        case none():  True
+                        case some(_): False
+        if heldNone:
+            return False
+        typeAt = held ? &typeAt
+    isStruct bool = self.kindOf(typeAt) == Type::STRUCT
+    if isStruct:
+        isStruct = match typeAt.declared():
+                   case some(_): True
+                   case none():  False
+    if not isStruct:
+        return False
+    decl &Node = typeAt
+    decl = typeAt.declared() ? &decl
+    isUnnamed bool = decl.token.name.startsWith("unnamed")
+    if isUnnamed:
+        return False
+    for i in Range::new(0, value.children.size):
+        attr &Node = value.children[i]
+        found Maybe<&Node> = self.findChild(decl, Type::DECLARE, attr.token.name)
+        missing bool = match found:
+                       case some(_): False
+                       case none():  True
+        if missing:
+            return False
+        field &Node = attr
+        field = found ? &field
+        hasLeft bool = match attr.left():
+                       case some(_): True
+                       case none():  False
+        if hasLeft:
+            leftAt &Node = attr
+            leftAt = attr.left() ? &leftAt
+            if not self.fitsField(leftAt, field.data_type()):
+                return False
+    return True
+
+//     {y: 26, m: 1}     every name is a field of the param struct
+fn fitsStructValue(value &Node, typeGot Maybe<&Node>) bool:
+    typeNone bool = match typeGot:
+                    case none():  True
+                    case some(_): False
+    if typeNone:
+        return False
+    typeAt &Node = value
+    typeAt = typeGot ? &typeAt
+    if self.kindOf(typeAt) == Type::REF:
+        held Maybe<&Node> = typeAt.data_type()
+        heldNone bool = match held:
+                        case none():  True
+                        case some(_): False
+        if heldNone:
+            return False
+        typeAt = held ? &typeAt
+    isStruct bool = self.kindOf(typeAt) == Type::STRUCT
+    if isStruct:
+        isStruct = match typeAt.declared():
+                   case some(_): True
+                   case none():  False
+    if not isStruct:
+        return False
+    decl &Node = typeAt
+    decl = typeAt.declared() ? &decl
+    //     Point     named structs keep the first fitting overload
+    isUnnamed bool = decl.token.name.startsWith("unnamed")
+    if not isUnnamed:
+        return False
+    for i in Range::new(0, value.children.size):
+        attr &Node = value.children[i]
+        found Maybe<&Node> = self.findChild(decl, Type::DECLARE, attr.token.name)
+        missing bool = match found:
+                       case some(_): False
+                       case none():  True
+        if missing:
+            return False
+        field &Node = attr
+        field = found ? &field
+        hasLeft bool = match attr.left():
+                       case some(_): True
+                       case none():  False
+        if hasLeft:
+            leftAt &Node = attr
+            leftAt = attr.left() ? &leftAt
+            if not self.fitsField(leftAt, field.data_type()):
+                return False
+    return True
+
+//     date({year: 26})     how many overloads fit this call
+fn countFits(scopeGot Maybe<&Node>, symbol Type, name String, args Array<&Node>, count i32) i32:
+    isOp bool = name.size == 0
+    word String = name
+    if isOp:
+        word = self.opWord(symbol)
+    size i32 = count
+    if symbol == Type::IN:
+        size = 3
+    scopeAt &Node = match self.tree:
+                    case none():    return 0
+                    case some(got): got
+    hasScope bool = match scopeGot:
+                    case some(_): True
+                    case none():  False
+    if hasScope:
+        scopeAt = scopeGot ? &scopeAt
+    fits i32 = 0
+    for n in Range::new(0, scopeAt.children.size):
+        kind Type = self.kindOf(scopeAt.children[n])
+        isFn bool = includes(kind, Type::FN_DEC, Type::PROTO)
+        hasName bool = isFn
+        if hasName:
+            hasName = scopeAt.children[n].token.name == word
+        isBody bool = kind == Type::FN_DEC
+        rightSize bool = isBody
+        if rightSize:
+            rightSize = scopeAt.children[n].params.size == size
+        cond bool = hasName
+        if cond:
+            if isOp:
+                cond = rightSize
+        if not cond:
+            continue
+        isIn bool = symbol == Type::IN
+        hasRefs bool = not isIn
+        if isIn:
+            p1 Maybe<&Node> = scopeAt.children[n].params[1].data_type()
+            p2 Maybe<&Node> = scopeAt.children[n].params[2].data_type()
+            hasRefs = match p1:
+                      case none():    False
+                      case some(got): self.kindOf(got) == Type::REF
+            if hasRefs:
+                hasRefs = match p2:
+                          case none():    False
+                          case some(got): self.kindOf(got) == Type::REF
+        if hasRefs:
+            if self.fitsTypes(scopeAt.children[n], args, count, isOp, not isOp):
+                fits += 1
+    return fits

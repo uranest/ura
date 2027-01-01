@@ -2050,6 +2050,7 @@ bool ura_use_path(char *name) {
                 path = fmt("%s/.ura/deps/%s/%s.ura", home2(), folder, name + 2);
         }
     }
+    ura.last_use_path = path;
     bool ok = ura_use_file(path);
     for (int i = first; i < ura.tokens_count; i++)
         ura.tokens[i]->space += space;
@@ -2085,6 +2086,15 @@ void ura_paste(void) {
             if (strncmp2(text, "@/", 2))
                 fix = fmt("install it first, like: ura install %s", text + 2);
             assert_error(path, fmt("can't find '%s'", text), fix);
+        }
+        //     use "@/orm"     Table from orm is visible in this file
+        if (ok) {
+            char *pkg = path->string;
+            if (strncmp2(pkg, "@/", 2))
+                pkg = pkg + 2;
+            append(ura.use_files, token->file);
+            append(ura.use_pkgs, pkg);
+            append(ura.use_paths, ura.last_use_path);
         }
         int count = ura.tokens_count - first;
         Token **items = NULL;
@@ -2444,7 +2454,8 @@ Node *intern_unnamed(Node *decl) {
     }
     decl->token->name = fmt("unnamed%d", count);
     decl->token->string = sig;
-    assert_attrs(decl);
+    if (decl->children_count)
+        assert_attrs(decl);
     append(ura.tree->children, decl);
     return decl;
 }
@@ -2677,7 +2688,16 @@ Node *parse_spec(Node *node) {
     int tag = 0;
     while (true) {
         Token *name = peek(0);
-        bool cond0 = name->type != ID || !inside(token->space);
+        bool inside_spec = inside(token->space);
+        bool is_op = inside_spec && name->type == OPERATOR;
+        if (is_op) {
+            char *msg = "'operator' must be declared outside the spec";
+            char *fix = "move it out, like: operator == (left &%s, right &%s) bool:";
+            assert_error(name, msg, fmt(fix, token->name, token->name));
+            parse_prime();
+            continue;
+        }
+        bool cond0 = name->type != ID || !inside_spec;
         if (cond0)
             break;
         Node *one = new_node(next());
@@ -3488,7 +3508,12 @@ void parse_from(int at) {
             copy->space = src->space - space + child->space;
             copy->flags |= TOKEN_INHERITED;
             bool is_name = src->type == ID && strcmp2(src->name, name);
-            if (is_name)
+            //     args Array<char>     pack of items, keep Array<char>
+            //     fn clone() Array<char>     parent type becomes String
+            Token *prev = j > 0 ? ura.tokens[j - 1] : NULL;
+            bool is_param = prev && prev->type == ID;
+            bool rename = is_name && !is_param;
+            if (rename)
                 copy->name = child->name;
             append(items, copy);
         }
@@ -3956,7 +3981,7 @@ Token *owner_fn(int at) {
     return NULL;
 }
 
-void inject_any_struct(void) {
+void inject_text(char *path, char *buff) {
     int last_at = ura.tokens_count;
     for (int i = 0; i < ura.tokens_count; i++) {
         if (ura.tokens[i]->type == LAST)
@@ -3970,8 +3995,8 @@ void inject_any_struct(void) {
     int line = ura.line;
     int space = ura.space;
     ucgFile *file = arena_alloc(1, sizeof(ucgFile));
-    file->path = "<any>";
-    file->buff = "struct Any:\n    type String\n    size u64\n    data i8[]\n";
+    file->path = path;
+    file->buff = buff;
     file->len = strlen(file->buff);
     append(ucg.files, file);
     ura.file = file;
@@ -3994,8 +4019,12 @@ void inject_any_struct(void) {
     ura.space = space;
 }
 
+void inject_any_struct(void) {
+    inject_text("<any>", "struct Any:\n    type String\n    size u64\n    data i8[]\n");
+}
+
 void inject_any(void) {
-    bool need = false;
+    bool need_any = false;
     for (int i = 0; i < ura.tokens_count; i++) {
         bool is_dots = ura.tokens[i]->type == VARIADIC;
         bool has_name = is_dots && i + 1 < ura.tokens_count && ura.tokens[i + 1]->type == ID;
@@ -4011,19 +4040,51 @@ void inject_any(void) {
         if (!is_fn)
             continue;
         fn->flags |= TOKEN_PACK;
-        need = true;
         Token *name = ura.tokens[i + 1];
+        //     ...args          Array<Any>
+        //     ...args i32      Array<i32>
+        //     ...args char[]   Array<char[]>
+        int type_at = i + 2;
+        int type_end = type_at;
+        while (type_end < ura.tokens_count) {
+            Type kind = ura.tokens[type_end]->type;
+            bool stop = includes(kind, RPARENT, COMA, DOTS, LAST, NULL);
+            if (stop)
+                break;
+            type_end++;
+        }
+        int type_len = type_end - type_at;
+        bool typed = type_len > 0;
+        if (!typed)
+            need_any = true;
+        for (int t = 0; typed && t < type_len; t++) {
+            Token *tok = ura.tokens[type_at + t];
+            bool is_any_name = tok->type == ID && tok->name && strcmp2(tok->name, "Any");
+            if (is_any_name)
+                need_any = true;
+        }
         Token *array = copy_token(name, ID);
         array->name = "Array";
         Token *lt = copy_token(name, LT);
-        Token *any = copy_token(name, ID);
-        any->name = "Any";
         Token *gt = copy_token(name, GT);
-        Token *items[] = { name, array, lt, any, gt };
-        replace_tokens(i, i + 2, items, 5);
-        i += 4;
+        int count = 4 + (typed ? type_len : 1);
+        Token **items = arena_alloc(count, sizeof(Token *));
+        items[0] = name;
+        items[1] = array;
+        items[2] = lt;
+        if (typed) {
+            for (int t = 0; t < type_len; t++)
+                items[3 + t] = ura.tokens[type_at + t];
+        } else {
+            Token *any = copy_token(name, ID);
+            any->name = "Any";
+            items[3] = any;
+        }
+        items[count - 1] = gt;
+        replace_tokens(i, type_end, items, count);
+        i += count - 1;
     }
-    if (need)
+    if (need_any)
         inject_any_struct();
 }
 
@@ -4032,8 +4093,9 @@ void ura_parse(void) {
     root->name = "ura-scope";
     ura.tree = new_node(root);
     find_tokens(MACRO_IF, parse_macro);
-    find_tokens(TEMPLATE, parse_template);
+    //     packs rewrite before instances, so Array<T> packs get instantiated
     inject_any();
+    find_tokens(TEMPLATE, parse_template);
     find_instances();
     plant_instances();
     find_types();
@@ -4154,15 +4216,73 @@ Node *bool_type(void) {
 }
 
 bool is_any(Node *type) {
-    bool is_struct = type && type->token->type == STRUCT && type->token->name;
-    return is_struct && strcmp2(type->token->name, "Any");
+    bool cond0 = type && ura.pack_type;
+    if (!cond0)
+        return false;
+    bool cond1 = type->token->type == STRUCT;
+    if (!cond1)
+        return false;
+    bool cond2 = type->declared && type->declared == ura.pack_type;
+    if (cond2)
+        return true;
+    bool cond3 = type->token->name && ura.pack_type->token->name;
+    bool cond4 = cond3 && strcmp2(type->token->name, ura.pack_type->token->name);
+    return cond4;
 }
 
 Node *any_type(void) {
     Node *type = new_type(STRUCT, 0, false);
-    type->token->name = "Any";
-    type->declared = find_named(STRUCT, "Any");
+    if (ura.pack_type) {
+        type->token->name = ura.pack_type->token->name;
+        type->declared = ura.pack_type;
+    }
     return type;
+}
+
+Ucg *pack_ucg(void) {
+    if (ura.pack_type == NULL)
+        return NULL;
+    return ura.pack_type->token->ucg;
+}
+
+bool assign_on(Node *at, Node *to, Node *from) {
+    bool cond0 = at == NULL;
+    if (cond0)
+        return false;
+    for (int i = 0; i < at->children_count; i++) {
+        Node *fn = at->children[i];
+        bool cond1 = fn->token->type == FN_DEC;
+        bool cond2 = cond1 && fn->token->name;
+        bool cond3 = cond2 && strcmp2(fn->token->name, "operator=");
+        bool cond4 = cond3 && fn->params_count == 2;
+        if (cond4) {
+            Node *left = fn->params[0]->data_type;
+            Node *right = fn->params[1]->data_type;
+            bool cond5 = left && left->token->type == REF;
+            if (cond5)
+                left = left->data_type;
+            bool cond6 = right && right->token->type == REF;
+            if (cond6)
+                right = right->data_type;
+            bool cond7 = left && right;
+            bool cond8 = cond7 && same_type(left, to);
+            bool cond9 = cond8 && same_type(right, from);
+            if (cond9)
+                return true;
+        }
+        if (assign_on(fn, to, from))
+            return true;
+    }
+    return false;
+}
+
+bool has_assign(Node *to, Node *from) {
+    bool cond0 = to == NULL;
+    bool cond1 = from == NULL;
+    bool cond2 = cond0 || cond1;
+    if (cond2)
+        return false;
+    return assign_on(ura.tree, to, from);
 }
 
 bool same_type(Node *left, Node *right) {
@@ -4344,6 +4464,41 @@ Node *find_child(Node *scope, Type type, char *name) {
     return NULL;
 }
 
+//     Array<i32>     data i32[]     item is i32
+//     i32[]          item is i32
+Node *list_item(Node *type) {
+    bool is_ref = type && type->token->type == REF;
+    if (is_ref)
+        type = type->data_type;
+    bool is_arr = type && type->token->type == ARRAY;
+    if (is_arr)
+        return type->data_type;
+    bool is_struct = type && type->token->type == STRUCT && type->declared;
+    if (!is_struct)
+        return NULL;
+    Node *data = find_child(type->declared, DECLARE, "data");
+    bool has = data && data->data_type && data->data_type->token->type == ARRAY;
+    if (!has)
+        return NULL;
+    return data->data_type->data_type;
+}
+
+//     fn push(value T)         item is T
+//     fn push(...args T)       item is T, pack is Array<T>
+Node *push_item(Node *push) {
+    bool has = push && push->params_count >= 2 && push->params[1]->data_type;
+    if (!has)
+        return NULL;
+    Node *type = push->params[1]->data_type;
+    bool pack = (push->token->flags & TOKEN_PACK);
+    if (!pack)
+        return type;
+    Node *item = list_item(type);
+    if (item)
+        return item;
+    return type;
+}
+
 Node *find_parent(Node *owner) {
     Node *parent = NULL;
     if (owner->token->parent)
@@ -4387,6 +4542,91 @@ bool fits_child(Node *type, Node *found, bool takes_value) {
 //     f(&dog)       &Dog where &Animal
 //     f(small)      i8 into i32
 //
+//     [1, 2]     fits Array<i32> the same way a declare does
+bool fits_array_value(Node *value, Node *type) {
+    bool is_list = value && value->token->type == ARRAY_VALUE;
+    bool is_struct = type && type->token->type == STRUCT && type->declared;
+    if (!is_list || !is_struct)
+        return false;
+    Node *push = find_fn(type->declared, NONE, "push", NULL, 0);
+    Node *item = push_item(push);
+    bool has_item = item != NULL;
+    if (!has_item)
+        return false;
+    for (int i = 0; i < value->children_count; i++) {
+        if (!fits_field(value->children[i], item))
+            return false;
+    }
+    return true;
+}
+
+//     {y: 26}     field value fits the struct field
+bool fits_field(Node *value, Node *type) {
+    bool is_none = value == NULL || type == NULL;
+    if (is_none)
+        return true;
+    bool nested = value->token->type == STRUCT_VALUE && value->value_type == NULL;
+    if (nested)
+        return fits_struct_value(value, type) || fits_named_value(value, type);
+    if (fits_array_value(value, type))
+        return true;
+    Node *found = value->value_type;
+    if (found == NULL)
+        return true;
+    bool cond0 = fits_literal(value, type) || same_type(found, type);
+    bool is_bytes = is_byte_array(found);
+    bool is_text = is_bytes && has_assign(type, found);
+    bool wide = can_widen(found, type);
+    bool cond1 = cond0 || wide;
+    bool cond2 = cond1 || is_text;
+    return cond2;
+}
+
+//     {host: 1}     named struct, every given name is a field
+bool fits_named_value(Node *value, Node *type) {
+    if (type && type->token->type == REF)
+        type = type->data_type;
+    bool is_struct = type && type->token->type == STRUCT && type->declared;
+    if (!is_struct)
+        return false;
+    Node *decl = type->declared;
+    bool is_unnamed = decl->token->name && strncmp(decl->token->name, "unnamed", 7) == 0;
+    if (is_unnamed)
+        return false;
+    for (int i = 0; i < value->children_count; i++) {
+        Node *attr = value->children[i];
+        Node *found = find_child(decl, DECLARE, attr->token->name);
+        if (found == NULL)
+            return false;
+        if (attr->left && !fits_field(attr->left, found->data_type))
+            return false;
+    }
+    return true;
+}
+
+//     {y: 26, m: 1}     every name is a field of the param struct
+bool fits_struct_value(Node *value, Node *type) {
+    if (type && type->token->type == REF)
+        type = type->data_type;
+    bool is_struct = type && type->token->type == STRUCT && type->declared;
+    if (!is_struct)
+        return false;
+    Node *decl = type->declared;
+    //     Point     named structs keep the first fitting overload
+    bool is_unnamed = decl->token->name && strncmp(decl->token->name, "unnamed", 7) == 0;
+    if (!is_unnamed)
+        return false;
+    for (int i = 0; i < value->children_count; i++) {
+        Node *attr = value->children[i];
+        Node *found = find_child(decl, DECLARE, attr->token->name);
+        if (found == NULL)
+            return false;
+        if (attr->left && !fits_field(attr->left, found->data_type))
+            return false;
+    }
+    return true;
+}
+
 //     a + b         +(&a, &b)
 bool fits_types(Node *fn, Node **args, int count, bool is_op, bool text) {
     int expected = fn->params_count;
@@ -4396,17 +4636,49 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op, bool text) {
     bool cond0 = (fn->token->flags & TOKEN_VARG) && count >= expected;
     bool is_pack = (fn->token->flags & TOKEN_PACK) && count >= fixed;
     bool ok = is_op || cond0 || is_pack || expected == count;
+    int last = fixed;
+    if (is_pack)
+        last = count;
+    Node *pack = NULL;
+    if (is_pack && fn->params_count > 0)
+        pack = list_item(fn->params[fn->params_count - 1]->data_type);
     for (int j = 0; ; j++) {
-        bool cond1 = ok && j < fixed && j < count;
+        bool cond1 = ok && j < last && j < count;
         if (!cond1) break;
         Node *found = args[j]->value_type;
-        Node *type = fn->params[j]->data_type;
+        Node *type = NULL;
+        bool in_params = j < fn->params_count;
+        if (in_params)
+            type = fn->params[j]->data_type;
+        bool extra = is_pack && j >= fixed;
+        if (extra)
+            type = pack;
+        bool missing = extra && type == NULL;
+        if (missing) {
+            ok = false;
+            break;
+        }
+        //     take(x Any)     any value packs
+        bool want_any = is_any(type);
+        if (want_any)
+            continue;
+        //     {year: 26}     no type yet     match the param fields
+        bool is_value = args[j]->token->type == STRUCT_VALUE && found == NULL;
+        if (is_value) {
+            //     {year: 26}     unnamed param     {value: 1, next: 2}     named Node
+            bool unnamed_fit = fits_struct_value(args[j], type);
+            bool named_fit = fits_named_value(args[j], type);
+            ok = unnamed_fit || named_fit;
+            continue;
+        }
         bool is_ref = type && type->token->type == REF;
         bool takes_ref = is_op && is_ref && found && found->token->type != REF;
         bool is_child = fits_child(type, found, is_op);
         if (takes_ref)
             type = type->data_type;
         bool cond2 = fits_literal(args[j], type) || same_type(found, type);
+        //     take([1, 2])     Array param     not operator =
+        cond2 = cond2 || (!is_op && fits_array_value(args[j], type));
         //     T = &Node     name of that ref reads as Node, still fits &Node
         bool is_name = args[j]->token->type == ID && args[j]->declared;
         bool same_ref = is_ref && is_name && has_ref_type(args[j]);
@@ -4417,9 +4689,14 @@ bool fits_types(Node *fn, Node **args, int count, bool is_op, bool text) {
         same_ref = same_ref || call_ref;
         //     "hi"     i8[]     String param via operator =
         //     ages["ada"]     operator, only when no i8[] overload fits
-        bool is_text = text && is_byte_array(found) && type && type->token->name;
-        is_text = is_text && strcmp2(type->token->name, "String");
-        ok = cond2 || same_ref || is_child || can_widen(found, type) || is_text;
+        bool is_bytes = is_byte_array(found);
+        bool is_assign = is_bytes && has_assign(type, found);
+        bool is_text = text && is_assign;
+        bool cond3 = cond2 || same_ref;
+        bool cond4 = cond3 || is_child;
+        bool cond5 = cond4 || can_widen(found, type);
+        bool cond6 = cond5 || is_text;
+        ok = cond6;
     }
     return ok;
 }
@@ -4530,6 +4807,39 @@ Node *find_fn(Node *scope, Type symbol, char *name, Node **args, int count) {
     return named;
 }
 
+//     date({year: 26})     how many overloads fit this call
+int count_fits(Node *scope, Type symbol, char *name, Node **args, int count) {
+    bool is_op = name == NULL;
+    if (is_op)
+        name = op_name(symbol);
+    int size = count;
+    if (symbol == IN)
+        size = 3;
+    if (scope == NULL)
+        scope = ura.tree;
+    int fits = 0;
+    for (int j = 0; j < scope->children_count; j++) {
+        Node *fn = scope->children[j];
+        Type kind = fn->token->type;
+        bool is_fn = includes(kind, FN_DEC, PROTO, NULL);
+        bool has_name = is_fn && fn->token->name && name;
+        bool same = has_name && strcmp2(fn->token->name, name);
+        bool is_body = kind == FN_DEC;
+        bool right_size = is_body && fn->params_count == size;
+        bool cond4 = same && (!is_op || right_size);
+        if (!cond4)
+            continue;
+        bool is_in = symbol == IN;
+        bool is_ref1 = is_in && fn->params[1]->data_type->token->type == REF;
+        bool is_ref2 = is_in && fn->params[2]->data_type->token->type == REF;
+        bool has_refs = !is_in || (is_ref1 && is_ref2);
+        bool cond5 = has_refs && fits_types(fn, args, count, is_op, !is_op);
+        if (cond5)
+            fits++;
+    }
+    return fits;
+}
+
 Node *find_owner(Node *call) {
     Token *token = call->token;
     for (int i = ura.scopes_count - 1; ; i--) {
@@ -4562,6 +4872,163 @@ Node *find_named(Type type, char *name) {
             return found;
     }
     return find_child(ura.tree, type, name);
+}
+
+//     /tmp/app/@/orm/_.ura     orm
+//     ~/.ura/deps/orm@0.0.1/_.ura     orm
+char *pkg_of_path(char *path) {
+    if (path == NULL)
+        return NULL;
+    char *at = strstr(path, "/@/");
+    if (at) {
+        char *name = at + 3;
+        return fmt("%.*s", (int)strcspn(name, "/"), name);
+    }
+    char *deps = strstr(path, "/.ura/deps/");
+    if (deps) {
+        char *name = deps + strlen("/.ura/deps/");
+        return fmt("%.*s", (int)strcspn(name, "/@"), name);
+    }
+    return NULL;
+}
+
+bool file_uses(ucgFile *file, char *pkg) {
+    bool none = file == NULL || pkg == NULL;
+    if (none)
+        return false;
+    for (int i = 0; i < ura.use_files_count; i++) {
+        bool same_file = ura.use_files[i] == file;
+        bool same_pkg = ura.use_pkgs[i] && strcmp2(ura.use_pkgs[i], pkg);
+        if (same_file && same_pkg)
+            return true;
+    }
+    return false;
+}
+
+//     type Table = Orm::Table     Orm::Table
+char *alias_target(Node *alias) {
+    Node *type = alias ? alias->data_type : NULL;
+    if (type == NULL)
+        return "T";
+    char *text = "";
+    for (int i = 0; i < type->children_count; i++) {
+        if (type->children[i]->token->name)
+            text = fmt("%s%s::", text, type->children[i]->token->name);
+    }
+    if (type->token->name)
+        text = fmt("%s%s", text, type->token->name);
+    if (text[0] == 0)
+        return "T";
+    return text;
+}
+
+bool alias_visible(Node *alias, ucgFile *file) {
+    bool none = alias == NULL || alias->token->file == NULL || file == NULL;
+    if (none)
+        return false;
+    if (alias->token->file == file)
+        return true;
+    char *pkg = pkg_of_path(alias->token->file->path);
+    char *here = pkg_of_path(file->path);
+    bool same_pkg = pkg && here && strcmp2(pkg, here);
+    if (same_pkg)
+        return true;
+    if (file_uses(file, pkg))
+        return true;
+    char *path = alias->token->file->path;
+    for (int i = 0; i < ura.use_files_count; i++) {
+        bool same_file = ura.use_files[i] == file && ura.use_paths[i] && path;
+        if (!same_file)
+            continue;
+        if (strcmp2(ura.use_paths[i], path))
+            return true;
+        char *dir = dirname2(ura.use_paths[i]);
+        bool under = dir && strncmp2(path, dir, strlen(dir));
+        if (under)
+            return true;
+    }
+    return false;
+}
+
+//     Table     local type Table wins
+//     two packages     clash when the name is used
+Node *find_alias(Token *at, char *name) {
+    for (int i = ura.scopes_count - 1; i >= 0; i--) {
+        Node *found = find_child(ura.scopes[i], TYPE_ALIAS, name);
+        if (found)
+            return found;
+    }
+    if (ura.tree == NULL || at == NULL)
+        return find_named(TYPE_ALIAS, name);
+    Node *local = NULL;
+    int locals = 0;
+    Node *seen = NULL;
+    Node *other = NULL;
+    int visibles = 0;
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *child = ura.tree->children[i];
+        bool is_alias = child->token->type == TYPE_ALIAS && child->token->name;
+        bool same = is_alias && strcmp2(child->token->name, name);
+        if (!same)
+            continue;
+        bool mine = child->token->file && at->file && child->token->file == at->file;
+        if (mine) {
+            locals++;
+            local = child;
+            continue;
+        }
+        if (!alias_visible(child, at->file))
+            continue;
+        visibles++;
+        if (seen == NULL)
+            seen = child;
+        else if (other == NULL)
+            other = child;
+    }
+    bool pick = locals == 1;
+    if (pick)
+        return local;
+    bool clash = locals > 1 || (locals == 0 && visibles > 1);
+    if (clash) {
+        char *left = "one";
+        char *right = "another";
+        Node *first = local ? local : seen;
+        Node *second = locals > 1 ? local : other;
+        if (locals > 1) {
+            first = NULL;
+            for (int i = 0; i < ura.tree->children_count; i++) {
+                Node *child = ura.tree->children[i];
+                bool is_alias = child->token->type == TYPE_ALIAS && child->token->name;
+                bool same = is_alias && strcmp2(child->token->name, name);
+                bool mine = same && child->token->file && at->file && child->token->file == at->file;
+                if (!mine)
+                    continue;
+                if (first == NULL)
+                    first = child;
+                else {
+                    second = child;
+                    break;
+                }
+            }
+        }
+        char *pkg1 = first && first->token->file ? pkg_of_path(first->token->file->path) : NULL;
+        char *pkg2 = second && second->token->file ? pkg_of_path(second->token->file->path) : NULL;
+        if (pkg1)
+            left = pkg1;
+        else if (first)
+            left = alias_target(first);
+        if (pkg2)
+            right = pkg2;
+        else if (second)
+            right = alias_target(second);
+        char *msg = fmt("'%s' comes from both %s and %s", name, left, right);
+        char *fix = fmt("pick one, like: type %s = %s", name, alias_target(first));
+        assert_error(at, msg, fix);
+        return first;
+    }
+    if (locals == 0 && visibles == 1)
+        return seen;
+    return NULL;
 }
 
 Node *find_module(Node *path) {
@@ -4602,7 +5069,7 @@ void analyze_type(Node *type) {
     bool is_bare = type->children_count == 0 && token->name;
     Node *alias = NULL;
     if (is_bare)
-        alias = find_named(TYPE_ALIAS, token->name);
+        alias = find_alias(token, token->name);
     if (alias && alias->data_type) {
         analyze_type(alias->data_type);
         type[0] = alias->data_type[0];
@@ -4796,6 +5263,30 @@ void inject_instance(Node *expr, Node *want) {
     id->token->name = want->token->name;
 }
 
+//     Map::new()     needs Map<K, V> from the place
+bool is_open_instance(Node *expr) {
+    if (expr == NULL || expr->token->type != DOUBLE_DOTS)
+        return false;
+    Node *id = expr->left;
+    while (id && id->token->type == DOUBLE_DOTS)
+        id = id->left;
+    bool named = id && id->token->type == ID && id->token->name;
+    if (!named)
+        return false;
+    if (strchr(id->token->name, '<'))
+        return false;
+    return find_template(id->token->name) != NULL;
+}
+
+void fill_place(Node *value, Node *want) {
+    if (value == NULL)
+        return;
+    bool open = is_open_instance(value);
+    inject_instance(value, want);
+    if (open)
+        ura_analyze(value);
+}
+
 bool slot_owner(Node *fn, Node *type) {
     bool has = fn && fn->params_count >= 3 && fn->params[0]->data_type;
     if (!has)
@@ -4895,7 +5386,7 @@ void set_literal_type(Node *literal, Node *type) {
         else
             all_slot = false;
     }
-    bool want_struct = type && type->token->type == STRUCT && type->declared;
+    bool want_struct = takes_operator(type) && type->declared;
     if (any_slot && !all_slot) {
         assert_error(literal->token, "indexed and plain items can't mix in one literal", "[ [1] = 10 ]");
         return;
@@ -4926,8 +5417,10 @@ void set_literal_type(Node *literal, Node *type) {
     }
     bool cond0 = is_array && type && type->token->type == ARRAY;
     if (cond0) {
-        for (int i = 0; i < literal->children_count; i++)
+        for (int i = 0; i < literal->children_count; i++) {
+            fill_place(literal->children[i], type->data_type);
             set_literal_type(literal->children[i], type->data_type);
+        }
         literal->value_type = type;
         return;
     }
@@ -4939,14 +5432,13 @@ void set_literal_type(Node *literal, Node *type) {
     Node *push = NULL;
     if (has_decl)
         push = find_fn(type->declared, NONE, "push", NULL, 0);
-    bool has_item = push && push->params_count >= 2;
-    Node *item = NULL;
-    if (has_item)
-        item = push->params[1]->data_type;
+    Node *item = push_item(push);
+    bool has_item = item != NULL;
     bool takes_value = item && item->token->type != REF;
     bool fits = takes_value;
     for (int i = 0; fits && i < literal->children_count; i++) {
         Node *child = literal->children[i];
+        fill_place(child, item);
         set_literal_type(child, item);
         child = widen(child, item);
         //     ["NONE"]     i8[]     push wants String     same as a call arg
@@ -4983,6 +5475,7 @@ void set_literal_type(Node *literal, Node *type) {
                 assert_error(name, msg, "write it like: {name, age} = value");
                 continue;
             }
+            fill_place(attr->left, want);
             attr->left = analyze_copy(attr->left, want, false);
             set_literal_type(attr->left, want);
             attr->left = widen(attr->left, want);
@@ -5004,6 +5497,40 @@ void set_literal_type(Node *literal, Node *type) {
     }
     if (fits_literal(literal, type))
         literal->value_type = type;
+}
+
+Node *type_of_decl(Node *decl) {
+    Node *type = new_node(copy_token(decl->token, STRUCT));
+    type->token->flags |= TOKEN_TYPE;
+    type->declared = decl;
+    return type;
+}
+
+//     {Image: "x", n: 1}     no place type     name the fields from the values
+void infer_struct_value(Node *literal) {
+    if (literal == NULL || literal->token->type != STRUCT_VALUE)
+        return;
+    if (literal->value_type)
+        return;
+    Node *decl = new_node(copy_token(literal->token, STRUCT));
+    for (int i = 0; i < literal->children_count; i++) {
+        Node *attr = literal->children[i];
+        Node *value = attr->left;
+        if (value == NULL)
+            return;
+        if (value->token->type == STRUCT_VALUE)
+            infer_struct_value(value);
+        if (value->value_type == NULL)
+            return;
+        Token *name = copy_token(attr->token, DECLARE);
+        Node *field = new_node(name);
+        field->data_type = value->value_type;
+        append(decl->children, field);
+    }
+    Node *found = intern_unnamed(decl);
+    analyze_scope(found);
+    Node *type = type_of_decl(found);
+    set_literal_type(literal, type);
 }
 
 bool can_widen(Node *from, Node *to) {
@@ -5047,14 +5574,18 @@ Node *widen(Node *value, Node *type) {
     return new_cast(value, type);
 }
 
+//     Vec + Vec     Pair == Pair     both look up a user operator
+bool takes_operator(Node *type) {
+    return type && includes(type->token->type, STRUCT, SPEC, NULL);
+}
+
 bool analyze_operands(Node *node) {
     ura_analyze(node->left);
     ura_analyze(node->right);
     if (!assert_value(node->right, node->token))
         return false;
     Node *type = node->left->value_type;
-    bool cond0 = type && type->token->type == STRUCT;
-    if (cond0) {
+    if (takes_operator(type)) {
         analyze_operator(node);
         return false;
     }
@@ -5084,8 +5615,14 @@ Node *new_any(Node *value) {
 void pack_args(Node *node, int fixed) {
     Node *list = new_node(copy_token(node->token, ARRAY_VALUE));
     Node *want = node->declared->params[node->declared->params_count - 1]->data_type;
-    for (int i = fixed; i < node->children_count; i++)
-        append(list->children, new_any(node->children[i]));
+    Node *item = list_item(want);
+    bool any_pack = is_any(item);
+    for (int i = fixed; i < node->children_count; i++) {
+        Node *extra = node->children[i];
+        if (any_pack)
+            extra = new_any(extra);
+        append(list->children, extra);
+    }
     set_literal_type(list, want);
     node->children_count = fixed;
     append(node->children, list);
@@ -5108,6 +5645,14 @@ void convert_args(Node *node) {
         if (i >= fixed)
             break;
         Node *type = fn->params[i]->data_type;
+        bool want_any = is_any(type);
+        if (want_any) {
+            infer_struct_value(arg);
+            if (!is_any(arg->value_type))
+                arg = new_any(arg);
+            node->children[i] = arg;
+            continue;
+        }
         arg = analyze_copy(arg, type, false);
         //     T = &Node     name of that ref keeps the ref
         bool want_ref = type && type->token->type == REF;
@@ -5136,6 +5681,10 @@ void convert_args(Node *node) {
 //
 //     clean, no operator =     can't copy     double free
 Node *analyze_copy(Node *value, Node *type, bool is_return) {
+    //     [1, 2]     set_literal_type fills Array     the list is a temp
+    bool is_list = value && value->token->type == ARRAY_VALUE;
+    if (is_list)
+        return value;
     Node *from = value->value_type;
     bool is_named = type && includes(type->token->type, STRUCT, SPEC, NULL);
     bool is_struct = is_named && from;
@@ -5529,6 +6078,11 @@ void analyze_call(Node *node, Node *scope) {
         ura_analyze(arg);
         arg->value_type = fn_type_of(arg);
     }
+    //     date({year: 26})     type the field values before overload pick
+    for (int i = start; i < node->children_count; i++) {
+        if (node->children[i]->token->type == STRUCT_VALUE)
+            ura_analyze(node->children[i]);
+    }
     //     f fn(i32) i32 = square
     //     f(1)     use the variable, not a fn named f
     Node *fn_var = NULL;
@@ -5564,8 +6118,13 @@ void analyze_call(Node *node, Node *scope) {
         if (node->children[i]->token->type == FN_DEC)
             continue;
         bool is_slot = i < fn->params_count;
-        bool is_pack = (fn->token->flags & TOKEN_PACK) && i == fn->params_count - 1;
-        if (is_slot && !is_pack)
+        bool is_pack = (fn->token->flags & TOKEN_PACK) && fn->params_count > 0;
+        bool pack_extra = is_pack && i >= fn->params_count - 1;
+        if (pack_extra) {
+            Node *item = list_item(fn->params[fn->params_count - 1]->data_type);
+            inject_instance(node->children[i], item);
+        }
+        if (is_slot && !pack_extra)
             inject_instance(node->children[i], fn->params[i]->data_type);
         ura_analyze(node->children[i]);
     }
@@ -5576,6 +6135,17 @@ void analyze_call(Node *node, Node *scope) {
     }
     if (owner && !fn_var)
         node->declared = find_fn(owner, NONE, name, args, node->children_count);
+    //     date({y: 1})     two overloads both have y
+    bool has_value = false;
+    for (int i = start; i < node->children_count; i++) {
+        if (node->children[i]->token->type == STRUCT_VALUE)
+            has_value = true;
+    }
+    bool many = has_value && owner && !fn_var;
+    many = many && count_fits(owner, NONE, name, args, node->children_count) > 1;
+    if (many)
+        assert_error(node->token, fmt("'%s' is ambiguous", name),
+            "use fields that fit only one form");
     //     nope()     undeclared     still report
     bool ok = owner && assert_call(node, scope);
     if (ok)
@@ -5596,10 +6166,8 @@ void analyze_call(Node *node, Node *scope) {
         Node *push = NULL;
         if (has_decl)
             push = find_fn(recv->declared, NONE, "push", NULL, 0);
-        bool has_item = push && push->params_count >= 2;
-        Node *item = NULL;
-        if (has_item)
-            item = push->params[1]->data_type;
+        Node *item = push_item(push);
+        bool has_item = item != NULL;
         bool keep = item && item->token->type == REF;
         if (keep)
             node->value_type = item;
@@ -6137,7 +6705,7 @@ void ura_analyze(Node *node) {
             spec = inside;
         //     type Opt = Maybe<i32>     Opt::none()
         if (spec == NULL && left->type == ID) {
-            Node *alias = find_named(TYPE_ALIAS, left->name);
+            Node *alias = find_alias(left, left->name);
             if (alias && alias->data_type) {
                 analyze_type(alias->data_type);
                 Node *target = alias->data_type;
@@ -6157,7 +6725,7 @@ void ura_analyze(Node *node) {
         if (owner == NULL && is_struct)
             owner = inside;
         if (owner == NULL && left->type == ID) {
-            Node *alias = find_named(TYPE_ALIAS, left->name);
+            Node *alias = find_alias(left, left->name);
             if (alias && alias->data_type) {
                 analyze_type(alias->data_type);
                 Node *target = alias->data_type;
@@ -6207,7 +6775,7 @@ void ura_analyze(Node *node) {
         ura_analyze(node->right);
         Node *type = node->left->value_type;
         Node *index = node->right->value_type;
-        bool is_struct = type && type->token->type == STRUCT;
+        bool is_struct = takes_operator(type);
         bool cond4 = !is_struct || index == NULL;
         if (cond4) {
             if (assert_access(node))
@@ -6239,9 +6807,10 @@ void ura_analyze(Node *node) {
         Node *push = NULL;
         if (has_decl)
             push = find_fn(arr->declared, NONE, "push", NULL, 0);
-        bool has_item = push && push->params_count >= 2;
+        Node *item = push_item(push);
+        bool has_item = item != NULL;
         if (has_item)
-            node->value_type = push->params[1]->data_type;
+            node->value_type = item;
         call->value_type = node->value_type;
         break;
     }
@@ -6324,7 +6893,8 @@ void ura_analyze(Node *node) {
                 child->value_type = child->right->value_type;
                 continue;
             }
-            ura_analyze(child);
+            if (!is_open_instance(child))
+                ura_analyze(child);
         }
         Node *array = new_type(ARRAY, 0, false);
         if (node->children_count)
@@ -6344,8 +6914,9 @@ void ura_analyze(Node *node) {
     case STRUCT_VALUE: {
         //     {x: 1, y: 2}     type comes from the place
         for (int i = 0; i < node->children_count; i++) {
-            if (node->children[i]->left)
-                ura_analyze(node->children[i]->left);
+            Node *value = node->children[i]->left;
+            if (value && !is_open_instance(value))
+                ura_analyze(value);
         }
         break;
     }
@@ -6475,8 +7046,8 @@ void ura_analyze(Node *node) {
         cond6 = cond6 && !already;
         if (cond6)
             node->right = new_addr(node->right);
-        bool is_struct = want && want->token->type == STRUCT;
-        //     a += b     structs     a = +(&a, &b)
+        bool is_struct = takes_operator(want);
+        //     a += b     structs and specs     a = +(&a, &b)
         bool cond7 = is_struct && base_op[node->token->type];
         if (cond7) {
             analyze_operator(node);
@@ -6573,6 +7144,15 @@ void ura_analyze(Node *node) {
                     continue;
                 set_literal_type(value, subject);
                 branch->params[j] = widen(value, subject);
+                //     case "serial":     same as kind == "serial"
+                bool is_struct = subject && subject->token->type == STRUCT;
+                if (is_struct) {
+                    Node *eq = new_node(copy_token(branch->params[j]->token, EQ));
+                    eq->left = node->left;
+                    eq->right = branch->params[j];
+                    ura_analyze(eq);
+                    branch->params[j] = eq;
+                }
             }
             enter_scope(branch);
             for (int j = 0; j < branch->children_count; j++)
@@ -7363,6 +7943,12 @@ void codegen_clean(Ucg *target, Node *type) {
         }
         Ucg *call = ucg_inst(FN_CALL, NULL, clean->token->ucg, NULL);
         append(call->args, self);
+        //     Status from operator clean is dropped, then cleaned
+        if (clean->ret_type && needs_clean(clean->ret_type)) {
+            Ucg *held = ucg_inst(VAR, "clean.ret", codegen_type_of(clean->ret_type), NULL);
+            ucg_inst(ASSIGN, NULL, held, call);
+            codegen_clean(held, clean->ret_type);
+        }
     }
     Node *owner = type->declared;
     for (int i = owner->children_count - 1; i >= 0; i--) {
@@ -7537,24 +8123,19 @@ Ucg *codegen_unic(Ucg *code) {
     return text;
 }
 
-//     Array / String / Map     borrow alloc.current
-//     Maybe zero               none()     Heap.chunks stays on Raw
-bool name_is_array(char *name) {
-    char *head = "Array";
-    if (name == NULL)
-        return false;
-    for (int i = 0; head[i]; i++) {
-        if (name[i] != head[i])
-            return false;
-    }
-    return name[5] == '\0' || name[5] == '<';
-}
-
+//     data T[] + size     borrow alloc.current
+//     Maybe zero          none()     Heap.chunks stays on Raw
 bool type_is_array(Node *type) {
-    if (type == NULL || type->token->type != STRUCT)
+    bool cond0 = type == NULL || type->token->type != STRUCT;
+    if (cond0)
         return false;
     for (Node *up = type->declared; up; up = find_parent(up)) {
-        if (name_is_array(up->token->name))
+        Node *data = find_child(up, DECLARE, "data");
+        Node *size = find_child(up, DECLARE, "size");
+        bool cond1 = data && data->data_type && data->data_type->token->type == ARRAY;
+        bool cond2 = size && size->data_type && size->data_type->token->type == INT;
+        bool cond3 = cond1 && cond2;
+        if (cond3)
             return true;
     }
     return false;
@@ -7636,6 +8217,46 @@ void stamp_value(Ucg *base, Node *type, int depth) {
 
 void stamp_array(Node *decl) {
     stamp_value(decl->token->ucg, decl->data_type, 0);
+}
+
+//     [10, 20]     pack list     fill through operator[]=
+Node *list_set(Node *type) {
+    bool has_tree = ura.tree != NULL;
+    if (!has_tree)
+        return NULL;
+    for (int j = 0; j < ura.tree->children_count; j++) {
+        Node *fn = ura.tree->children[j];
+        bool named = fn->token->type == FN_DEC && fn->token->name;
+        named = named && strcmp2(fn->token->name, "operator[]=");
+        bool owns = named && slot_owner(fn, type);
+        if (!owns)
+            continue;
+        Node *want = fn->params[1]->data_type;
+        bool is_ref = want && want->token->type == REF;
+        if (is_ref)
+            want = want->data_type;
+        bool is_i32 = want && want->token->type == INT && want->token->bits == 32;
+        is_i32 = is_i32 && !(want->token->flags & TOKEN_UINT);
+        if (is_i32)
+            return fn;
+    }
+    return NULL;
+}
+
+void fill_pack_list(Ucg *list, Node *node) {
+    Node *set = list_set(node->value_type);
+    bool has_set = set && set->token->ucg;
+    if (!has_set)
+        return;
+    Node *i32 = new_type(INT, 32, false);
+    for (int i = 0; i < node->children_count; i++) {
+        ura_codegen(node->children[i]);
+        Ucg *self = ucg_inst(ADDR, NULL, list, NULL);
+        Ucg *call = ucg_inst(FN_CALL, NULL, set->token->ucg, NULL);
+        append(call->args, self);
+        append(call->args, codegen_value(i32, fmt("%d", i)));
+        append(call->args, node->children[i]->token->ucg);
+    }
 }
 
 //     x = a + 1          t0 = load a
@@ -7850,31 +8471,41 @@ void ura_codegen(Node *node) {
     }
     case ARRAY_VALUE: {
         //     list Array<i32> = [10, 20, 30]
-        //         ->  list; list.push(10); list.push(20); list.push(30)
+        //         ->  list; list[i] = item     pack push
+        //         ->  list; list.push(10); ...     one-arg push
         bool is_list = node->declared && node->value_type;
-        is_list = is_list && node->value_type->token->type == STRUCT;
+        is_list = is_list && takes_operator(node->value_type);
         if (is_list) {
             bool is_slot = node->declared->token->name != NULL;
             is_slot = is_slot && strcmp2(node->declared->token->name, "operator[]=");
             Ucg *type = codegen_type_of(node->value_type);
             Ucg *var = ucg_inst(VAR, "list", type, NULL);
-            for (int i = 0; i < node->children_count; i++) {
-                Node *child = node->children[i];
-                if (is_slot) {
-                    ura_codegen(child->left->children[0]);
-                    ura_codegen(child->right);
-                } else {
-                    ura_codegen(child);
-                }
-                Ucg *self = ucg_inst(ADDR, NULL, var, NULL);
-                Ucg *fn = node->declared->token->ucg;
-                Ucg *call = ucg_inst(FN_CALL, NULL, fn, NULL);
-                append(call->args, self);
-                if (is_slot) {
-                    append(call->args, child->left->children[0]->token->ucg);
-                    append(call->args, child->right->token->ucg);
-                } else {
-                    append(call->args, child->token->ucg);
+            bool is_pack = (node->declared->token->flags & TOKEN_PACK) && !is_slot;
+            Node *want = NULL;
+            if (is_pack)
+                want = list_item(node->value_type);
+            bool pack_list = is_pack && want;
+            if (pack_list)
+                fill_pack_list(var, node);
+            if (!pack_list) {
+                for (int i = 0; i < node->children_count; i++) {
+                    Node *child = node->children[i];
+                    if (is_slot) {
+                        ura_codegen(child->left->children[0]);
+                        ura_codegen(child->right);
+                    } else {
+                        ura_codegen(child);
+                    }
+                    Ucg *self = ucg_inst(ADDR, NULL, var, NULL);
+                    Ucg *fn = node->declared->token->ucg;
+                    Ucg *call = ucg_inst(FN_CALL, NULL, fn, NULL);
+                    append(call->args, self);
+                    if (is_slot) {
+                        append(call->args, child->left->children[0]->token->ucg);
+                        append(call->args, child->right->token->ucg);
+                    } else {
+                        append(call->args, child->token->ucg);
+                    }
                 }
             }
             node->token->ucg = ucg_inst(DREF, NULL, var, NULL);
@@ -7989,7 +8620,7 @@ void ura_codegen(Node *node) {
         bool from_uint = node->left->value_type && (node->left->value_type->token->flags & TOKEN_UINT);
         FLAG_PUT(cast->flags, UCG_UINT, from_uint);
         if (is_any(node->left->value_type)) {
-            cast->value = "Any";
+            FLAG_PUT(cast->flags, UCG_PACK, true);
             cast->name = fmt("%T", node->value_type);
         }
         node->token->ucg = cast;
@@ -8288,7 +8919,10 @@ void ura_codegen(Node *node) {
                     ura_codegen(param);
                     value = param->token->ucg;
                 }
-                Ucg *same = ucg_inst(EQ, NULL, subject, value);
+                Ucg *same = value;
+                bool raw_eq = type && includes(type->token->type, INT, ENUM, NULL);
+                if (is_spec || raw_eq)
+                    same = ucg_inst(EQ, NULL, subject, value);
                 if (cond == NULL)
                     cond = same;
                 else
@@ -8386,7 +9020,7 @@ void ura_codegen(Node *node) {
         ura_codegen(node->children[0]);
         if (is_any(node->value_type)) {
             Ucg *pack = ucg_inst(ANY, "copy", node->children[0]->token->ucg, NULL);
-            pack->value = "Any";
+            FLAG_PUT(pack->flags, UCG_PACK, true);
             node->token->ucg = pack;
             break;
         }
@@ -8765,7 +9399,11 @@ void llvm_memcpy(Value dest, Value src, Value size) {
 }
 
 Value llvm_string_text(Value str_ptr) {
-    Ucg *found = find_struct_ucg("String");
+    Ucg *pack = pack_ucg();
+    bool cond0 = pack && pack->attrs_count;
+    Ucg *found = NULL;
+    if (cond0)
+        found = pack->attrs[0]->data_type;
     TypeRef body = found ? llvm_type(found) : LLVMTypeOf(str_ptr);
     Value zero = LLVMConstInt(LLVMInt32TypeInContext(ucg.ctx), 0, 0);
     Value path[2] = { zero, zero };
@@ -8786,18 +9424,14 @@ void llvm_set_string(Value str_ptr, Value text) {
 }
 
 void llvm_copy_string(Value dest, Value src) {
-    Ucg *str = find_struct_ucg("String");
+    Ucg *pack = pack_ucg();
+    bool cond0 = pack && pack->attrs_count;
+    Ucg *str = NULL;
+    if (cond0)
+        str = pack->attrs[0]->data_type;
     if (str == NULL)
         return;
-    Ucg *ref = ucg_new(REF);
-    ref->to_ref = str;
-    Ucg *fn = find_assign(ref);
-    if (fn == NULL)
-        fn = find_assign(str);
-    if (fn == NULL)
-        return;
-    Value args[] = { dest, src };
-    LLVMBuildCall2(ucg.builder, fn->lltype, fn->elem, args, 2, "");
+    llvm_copy_struct(dest, src, str);
 }
 
 void llvm_copy_struct(Value dest, Value src, Ucg *type) {
@@ -8817,7 +9451,7 @@ void llvm_copy_struct(Value dest, Value src, Ucg *type) {
 
 void llvm_any_copy(Ucg *inst) {
     Builder lmb = ucg.builder;
-    Ucg *any = find_struct_ucg("Any");
+    Ucg *any = pack_ucg();
     TypeRef type = llvm_type(any);
     Value src = llvm_slot_at(inst->left);
     Value dest = llvm_alloc(type, "any");
@@ -8847,13 +9481,13 @@ void llvm_any_copy(Ucg *inst) {
 }
 
 void llvm_any(Ucg *inst) {
-    bool is_copy = inst->value && strcmp2(inst->value, "Any");
+    bool is_copy = inst->flags & UCG_PACK;
     if (is_copy) {
         llvm_any_copy(inst);
         return;
     }
     Builder lmb = ucg.builder;
-    Ucg *any = find_struct_ucg("Any");
+    Ucg *any = pack_ucg();
     TypeRef type = llvm_type(any);
     Value dest = llvm_alloc(type, "any");
     LLVMBuildStore(lmb, LLVMConstNull(type), dest);
@@ -8882,7 +9516,7 @@ void llvm_any(Ucg *inst) {
 void llvm_any_cast(Ucg *inst) {
     Builder lmb = ucg.builder;
     Context ctx = ucg.ctx;
-    Ucg *any = find_struct_ucg("Any");
+    Ucg *any = pack_ucg();
     TypeRef type = llvm_type(any);
     Value src = llvm_slot_at(inst->left);
     Value zero = LLVMConstInt(LLVMInt32TypeInContext(ctx), 0, 0);
@@ -8918,11 +9552,7 @@ void llvm_any_cast(Ucg *inst) {
         Value typed = LLVMBuildBitCast(lmb, buff, LLVMPointerType(to, 0), "");
         Value dest = llvm_alloc(to, "cast");
         LLVMBuildStore(lmb, LLVMConstNull(to), dest);
-        bool is_str = inst->to_type->name && strcmp2(inst->to_type->name, "String");
-        if (is_str)
-            llvm_copy_string(dest, typed);
-        else
-            llvm_copy_struct(dest, typed, inst->to_type);
+        llvm_copy_struct(dest, typed, inst->to_type);
         inst->elem = LLVMBuildLoad2(lmb, to, dest, "");
         return;
     }
@@ -8931,7 +9561,7 @@ void llvm_any_cast(Ucg *inst) {
 }
 
 void llvm_cast(Ucg *inst) {
-    bool from_any = inst->value && strcmp2(inst->value, "Any");
+    bool from_any = inst->flags & UCG_PACK;
     if (from_any) {
         llvm_any_cast(inst);
         return;
@@ -9229,12 +9859,12 @@ void llvm_assert(Ucg *inst) {
 //     break        br end
 //     continue     br loop
 //     end          br loop
+
 void llvm_compile(void) {
     Module mod = ucg.module;
     Context ctx = ucg.ctx;
     Builder lmb = ucg.builder;
     bool main_returns_zero = 0;
-
     for (int i = 0; i < ucg.insts_count; i++) {
         Ucg *fn = ucg.insts[i];
         bool cond0 = includes(fn->type, FN_DEC, PROTO, NULL);
@@ -9746,7 +10376,7 @@ void llvm_link(char *name) {
         assert_error_at(NULL, 0, 0, fmt("linking %s failed", name), NULL);
 }
 // ERRORS
-//     error: 'operator clean' takes one &Struct and returns nothing
+//     error: 'operator clean' takes one &Struct and returns nothing or Status
 //     at test.ura:7:1
 //       |
 //     7 | operator clean(value &Box) i32:
@@ -10400,6 +11030,15 @@ int main(int ac, char **av) {
 
     // PARSE
     ura_parse();
+    ura.pack_type = NULL;
+    for (int i = 0; i < ura.tree->children_count; i++) {
+        Node *child = ura.tree->children[i];
+        bool cond0 = child->token->type == STRUCT && child->token->file;
+        bool cond1 = cond0 && child->token->file->path;
+        bool cond2 = cond1 && strcmp2(child->token->file->path, "<any>");
+        if (cond2)
+            ura.pack_type = child;
+    }
     ucg_report_errors();
     drop_overridden(ura.tree);
     add_self(ura.tree);

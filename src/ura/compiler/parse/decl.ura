@@ -265,9 +265,16 @@ fn parseSpec(node &Node) &Node:
     tag i32 = 0
     while True:
         name Token = self.peek(0)
+        insideSpec bool = self.inside(node.token.space)
+        isOp bool = insideSpec and name.type == Type::OPERATOR
+        if isOp:
+            specName String = node.token.name
+            self.fail(name, "'operator' must be declared outside the spec", $"move it out, like: operator == (left &{specName}, right &{specName}) bool:")
+            self.parsePrime()
+            continue
         stop bool = name.type != Type::ID
         if not stop:
-            stop = not self.inside(node.token.space)
+            stop = not insideSpec
         if stop:
             break
         one &Node = self.addNode(self.next())

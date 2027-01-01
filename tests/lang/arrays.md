@@ -1399,9 +1399,7 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     a Array<i32>
-    a.push(1)
-    a.push(2)
-    a.push(3)
+    a.push(1, 2, 3)
     a.insert(0, 0)
     a.insert(2, 7)
     a[0] = 10
@@ -1417,8 +1415,7 @@ fn main() i32:
     a.clear()
     io::out($"{a.size()} {a.isEmpty()}\n")
     c Array<i8>
-    c.push('h')
-    c.push('i')
+    c.push('h', 'i')
     io::out($"{c[0]}{c[1]} {typeof(c)}\n")
     return 0
 ```

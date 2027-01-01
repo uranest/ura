@@ -59,10 +59,7 @@ fn expandTabs(raw String) String:
     i i32 = 0
     while i < raw.size:
         if raw.data[i] == '\t':
-            out.push(' ')
-            out.push(' ')
-            out.push(' ')
-            out.push(' ')
+            out.push(' ', ' ', ' ', ' ')
         else:
             out.push(raw.data[i])
         i += 1
@@ -131,6 +128,11 @@ fn pasteUses():
             continue
         first i32 = self.tokens.size
         self.loadFile(found)
+        pkg String = pathTok.string
+        if pkg.startsWith("@/"):
+            pkg = pkg.substr(2, pkg.size - 2)
+        self.useFrom.push(token.filePath())
+        self.usePkg.push(pkg)
         items Array<Token>
         for k in Range::new(first, self.tokens.size):
             item Token = self.tokens[k]

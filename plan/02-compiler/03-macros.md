@@ -55,8 +55,8 @@ The old forms go away:
 
 The C compiler accepts only the call form. Tests and the ura README use it.
 
-## Left, 2026-12-31
+## Done locally, 2026-12-31
 
-Installed libraries still write `@if os == "windows"` and `@if os == "macos"`. That includes `cstd`, `core`, and others under `~/.ura/deps` and `projects/libs`. The current compiler rejects that form.
+Local libraries under `~/.ura/deps` now write `os("linux")`, `os("macos")`, and `os("windows")`. That includes `cstd`, `core`, and the other packages that used the old form. The same conversion is on `ansible`, the website samples, and `projects/apps/agent/LANGUAGE.md`.
 
-Move those files to `os("windows")` before more library or Windows work. `cstd` is first, because the other packages load it.
+Those library edits sit on uncommitted `macros` branches. `cstd` was first, because the other packages load it.

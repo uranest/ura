@@ -58,6 +58,7 @@
 - 054 — assert: the condition must be a bool
 - 055 — assert: the message must be a string
 - 056 — pack: `...args` holds mixed extras as `Any`
+- 061 — pack: `...args i32` holds extras as `Array<i32>`
 - 057 — pack: a Ura fn with bare `...` is rejected
 - 058 — io: out and err write to the two streams
 - 059 — io: err then exit 1
@@ -1210,6 +1211,28 @@ fn dump(...args):
 fn main() i32:
     text String = "hi"
     dump(7, text)
+    return 0
+```
+
+---
+
+## 061 — pack: `...args i32` holds extras as `Array<i32>`
+
+```ura
+// stdout: 12
+// stdout: 12
+// expect: 0
+use "@/core"
+
+fn sum(...args i32) i32:
+    total i32 = 0
+    for n in args:
+        total += n
+    return total
+
+fn main() i32:
+    io::out($"{sum(4, 8)}\n")
+    io::out($"{sum(1, 2, 3, 6)}\n")
     return 0
 ```
 

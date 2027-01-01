@@ -27,6 +27,8 @@ struct Compiler:
     captures Array<&Node>
     holds Array<&Node>
     libs Array<String>
+    useFrom Array<String>
+    usePkg Array<String>
     llvms Array<String>
     llvmMajors Array<i32>
     llvmsRead bool

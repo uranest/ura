@@ -397,7 +397,8 @@ True
 ```stdout
 ```
 ```stderr
-Segmentation fault (core dumped)
+timeout: the monitored command dumped core
+Segmentation fault
 ```
 ```status
 139
@@ -712,7 +713,8 @@ ok
 ```
 ```stderr
 test.ura:4: assertion failed
-Aborted (core dumped)
+timeout: the monitored command dumped core
+Aborted
 ```
 ```status
 134
@@ -724,7 +726,8 @@ Aborted (core dumped)
 ```
 ```stderr
 test.ura:5: assertion failed: n is 0
-Aborted (core dumped)
+timeout: the monitored command dumped core
+Aborted
 ```
 ```status
 134
@@ -824,5 +827,17 @@ no file
 ```
 ```status
 2
+```
+
+## 061 — pack: `...args i32` holds extras as `Array<i32>`
+
+```stdout
+12
+12
+```
+```stderr
+```
+```status
+0
 ```
 

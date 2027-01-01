@@ -626,12 +626,22 @@ fn assertTreeNode(node &Node):
                     match typeLive.data_type():
                         case some(got): isValue = self.kindOf(got) == Type::STRUCT
                         case none():
-            hasRet bool = match node.ret_type():
-                          case some(_): True
-                          case none():  False
-            ok bool = isValue and not hasRet
+            retOk bool = True
+            match node.ret_type():
+                case none():
+                case some(ret):
+                    retOk = False
+                    retKind Type = self.kindOf(ret)
+                    named bool = retKind == Type::SPEC or retKind == Type::STRUCT
+                    if named and ret.token.name == "Status":
+                        retOk = True
+                    if named and ret.token.name.endsWith(".Status"):
+                        retOk = True
+                    if named and ret.token.name.endsWith("::Status"):
+                        retOk = True
+            ok bool = isValue and retOk
             msg String = "'operator clean' takes one &Struct "
-                "and returns nothing"
+                "and returns nothing or Status"
             self.assertTrue(ok, token, msg, "write it like: operator clean (value &Vec):")
 
         if kind != Type::SCOPE: self.enterScope(node)

@@ -1,6 +1,6 @@
 # GPU
 
-Still planning. No library code changes until this is implemented.
+Local `~/.ura/deps/gpu@0.0.1` uses `Gpu::open()`. Vulkan, OpenCL, and CUDA use the same `open` call.
 
 ## Decision, 2026-12-28
 

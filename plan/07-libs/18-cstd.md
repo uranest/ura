@@ -1,6 +1,6 @@
 # cstd
 
-Still planning. No library code changes until this is implemented.
+Local `cstd` stays C protos. Apps use `File`, `Socket`, and `io`.
 
 ## Decision, 2026-12-28
 
@@ -55,6 +55,6 @@ No File, Socket, or Status wrappers inside cstd. ISO C works on linux, macOS, an
 
 ## Left, 2026-12-31
 
-`cstd` still writes `@if os == "windows"`. The compiler now wants `os("windows")`. Change that form first. See [02-compiler/03-macros.md](../02-compiler/03-macros.md).
+Local `cstd` now writes `os("windows")`. That edit is uncommitted on the local `macros` branch. See [02-compiler/03-macros.md](../02-compiler/03-macros.md).
 
 Windows socket and thread protos stay C names. Core wraps them. Do not add a POSIX shim in `cstd` until the Windows runtime is planned against this file and [03-runtime/01-platforms.md](../03-runtime/01-platforms.md).

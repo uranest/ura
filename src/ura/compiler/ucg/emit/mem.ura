@@ -94,8 +94,7 @@ fn llvmStringText(strPtr i8[]) i8[]:
         body = asType(self.llvmTypeOf(found))
     zero LLVMValue = self.llvm.int(self.llvm.int(32), 0)
     path Array<LLVMValue>
-    path.push(zero)
-    path.push(zero)
+    path.push(zero, zero)
     data LLVMValue = self.llvm.gep(body, asValue(strPtr), path)
     arr LLVMType = self.llvm.ptr(self.llvm.int(8))
     return self.llvm.load(arr, data).raw
@@ -110,8 +109,7 @@ fn llvmSetString(strPtr i8[], text i8[]):
                 case none():    return
                 case some(got): got
     args Array<i8[]>
-    args.push(strPtr)
-    args.push(text)
+    args.push(strPtr, text)
     self.llvmCall(fnAt.lltype, fnAt.elem, args)
 
 fn llvmCopyString(dest i8[], src i8[]):
@@ -131,8 +129,7 @@ fn llvmCopyString(dest i8[], src i8[]):
                 case none():    return
                 case some(got): got
     args Array<i8[]>
-    args.push(dest)
-    args.push(src)
+    args.push(dest, src)
     self.llvmCall(fnAt.lltype, fnAt.elem, args)
 
 fn llvmCopyStruct(dest i8[], src i8[], typeAt Maybe<&Ucg>):
@@ -152,8 +149,7 @@ fn llvmCopyStruct(dest i8[], src i8[], typeAt Maybe<&Ucg>):
                     case none():    return
                     case some(got): got
         args Array<i8[]>
-        args.push(dest)
-        args.push(src)
+        args.push(dest, src)
         self.llvmCall(fnAt.lltype, fnAt.elem, args)
         return
     size LLVMValue = self.llvm.size(asType(self.llvmTypeOf(typeAt)))

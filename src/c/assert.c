@@ -668,11 +668,11 @@ bool assert_address(Node *node) {
 
 bool assert_match(Node *node) {
     Node *subject = node->left->value_type;
-    bool is_known = subject && includes(subject->token->type, INT, ENUM, SPEC, NULL);
+    bool is_known = subject && includes(subject->token->type, INT, ENUM, SPEC, STRUCT, NULL);
     bool ok = is_known || subject == NULL;
     if (!ok) {
         Token *token = node->left->token;
-        char *fix = "match works on integers, enums and specs";
+        char *fix = "match works on integers, enums, specs, and structs with operator ==";
         assert_error(token, fmt("can't match on '%T'", subject), fix);
     }
     return ok;
@@ -794,8 +794,16 @@ void ura_assert(Node *node) {
                 type = node->params[0]->data_type;
             bool is_ref = type && type->token->type == REF;
             bool is_value = is_ref && type->data_type->token->type == STRUCT;
-            bool ok = is_value && node->ret_type == NULL;
-            char *msg = "'operator clean' takes one &Struct and returns nothing";
+            bool ret_ok = node->ret_type == NULL;
+            if (!ret_ok && node->ret_type->token && node->ret_type->token->name) {
+                bool named = includes(node->ret_type->token->type, SPEC, STRUCT, NULL);
+                char *ret_name = node->ret_type->token->name;
+                bool is_status = strcmp2(ret_name, "Status") || ends_with(ret_name, ".Status") ||
+                    ends_with(ret_name, "::Status");
+                ret_ok = named && is_status;
+            }
+            bool ok = is_value && ret_ok;
+            char *msg = "'operator clean' takes one &Struct and returns nothing or Status";
             char *fix = "write it like: operator clean (value &Vec):";
             assert_true(ok, token, msg, fix);
         }

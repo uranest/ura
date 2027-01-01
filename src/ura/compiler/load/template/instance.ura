@@ -166,8 +166,7 @@ fn parseInstance(at i32):
         self.tokens[self.pos].type = Type::GT
         self.tokens[self.pos].e = shift.s + 1
         halves Array<Token>
-        halves.push(self.tokens[self.pos])
-        halves.push(second)
+        halves.push(self.tokens[self.pos], second)
         self.replaceTokens(self.pos, self.pos + 1, halves)
     self.expect(Type::GT, $"expected '>' after the types of '{name.name}'", ">")
     end i32 = self.pos

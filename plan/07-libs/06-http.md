@@ -1,6 +1,6 @@
 # HTTP
 
-Still planning. No library code changes until this is implemented.
+Local `http@0.0.2` uses Client `new` then `connect()`, and `send({...})`. Server TLS is still later.
 
 ## Decision, 2026-12-28
 

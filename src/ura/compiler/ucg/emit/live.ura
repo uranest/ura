@@ -24,7 +24,9 @@ fn liveScan(dir String):
 fn liveWatch(name String) i32:
     self.liveScan(os::cwd())
     stamp Stamp = Stamp::new(self.files)
-    pool Pool = Pool::process(1)
+    pool Pool = match Pool::process(1):
+                case fail(_): return 1
+                case ok(got): got
     pid i32 = 0
     if self.runAfter:
         liveWrite(name, self.run_args)

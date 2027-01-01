@@ -22,12 +22,12 @@ aborting due to 2 errors
 1
 ```
 
-## 002 — struct: destructor must return void
+## 002 — struct: destructor must return nothing or Status
 
 ```stdout
 ```
 ```stderr
-error: 'operator clean' takes one &Struct and returns nothing
+error: 'operator clean' takes one &Struct and returns nothing or Status
 at test.ura:7:1
   |
 7 | operator clean(value &Box) i32:

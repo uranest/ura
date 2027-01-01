@@ -3,7 +3,7 @@
 ## index
 
 - 001 — lexer: an index with nothing in it
-- 002 — struct: destructor must return void
+- 002 — struct: destructor must return nothing or Status
 - 003 — call: a & param needs &x
 - 004 — array: array size is not an integer
 - 005 — array: indexed and plain items can't mix in one literal
@@ -28,7 +28,7 @@ fn main() i32:
 
 ---
 
-## 002 — struct: destructor must return void
+## 002 — struct: destructor must return nothing or Status
 
 ```ura
 // error: Destructor 'clean' returns void; clean the return type

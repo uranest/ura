@@ -64,16 +64,21 @@ fn convertArgs(node &Node):
     list &Node = self.addNode(self.tokenOf(node))
     list.token.type = Type::ARRAY_VALUE
     want Maybe<&Node> = fnAt.params[fnAt.params.size - 1].data_type()
+    item Maybe<&Node> = self.listItem(want)
+    anyPack bool = self.isAnyType(item)
     i i32 = fixed
     while i < node.children.size:
-        any &Node = self.addNode(self.tokenOf(node.children[i]))
-        any.token.type = Type::ANY
-        any.left(node.children[i])
-        anyType &Node = self.newType(Type::STRUCT, 0, False)
-        anyType.token.name = "Any"
-        anyType.declared(self.findNamed(Type::STRUCT, "Any"))
-        any.value_type = Maybe<&Node>::some(anyType)
-        self.addChild(list, any)
+        if anyPack:
+            any &Node = self.addNode(self.tokenOf(node.children[i]))
+            any.token.type = Type::ANY
+            any.left(node.children[i])
+            anyType &Node = self.newType(Type::STRUCT, 0, False)
+            anyType.token.name = "Any"
+            anyType.declared(self.findNamed(Type::STRUCT, "Any"))
+            any.value_type = Maybe<&Node>::some(anyType)
+            self.addChild(list, any)
+        if not anyPack:
+            self.addChild(list, node.children[i])
         i += 1
 
     self.setLiteralType(list, want)
@@ -93,8 +98,7 @@ fn analyzeOperator(node &Node):
     if not self.hasGot(rightAt.value_type): return
 
     args Array<&Node>
-    args.push(leftAt)
-    args.push(rightAt)
+    args.push(leftAt, rightAt)
     fnGot Maybe<&Node> = self.findFn(Maybe<&Node>::none(), node.token.type, "", args, 2)
     if not self.assertOperator(node, fnGot): return
     fnAt &Node = match fnGot:
@@ -128,7 +132,7 @@ fn analyzeOperands(node &Node) bool:
     rightAt &Node = match node.right():
                     case none():    return False
                     case some(got): got
-    if self.kindOf(leftAt.value_type) == Type::STRUCT:
+    if includes(self.kindOf(leftAt.value_type), Type::STRUCT, Type::SPEC):
         self.analyzeOperator(node)
         return False
 
@@ -220,9 +224,13 @@ fn analyzeCallArgs(node &Node, start i32, fnGot Maybe<&Node>):
         if self.hasGot(fnGot):
             fnAt &Node = self.gotOr(fnGot, node)
             isSlot bool = i < fnAt.params.size
-            isPack bool = fnAt.token.isPack() and i == fnAt.params.size - 1
-            if isSlot and not isPack:
-                arg Maybe<&Node> = Maybe<&Node>::some(node.children[i])
+            isPack bool = fnAt.token.isPack() and fnAt.params.size > 0
+            packExtra bool = isPack and i >= fnAt.params.size - 1
+            arg Maybe<&Node> = Maybe<&Node>::some(node.children[i])
+            if packExtra:
+                item Maybe<&Node> = self.listItem(fnAt.params[fnAt.params.size - 1].data_type())
+                self.injectInstance(arg, item)
+            if isSlot and not packExtra:
                 self.injectInstance(arg, fnAt.params[i].data_type())
         self.analyzeNode(node.children[i])
 
@@ -244,8 +252,11 @@ fn keepPushItem(node &Node):
     if not self.hasGot(push): return
 
     pushAt &Node = self.gotOr(push, node)
-    if pushAt.params.size < 2: return
-    item Maybe<&Node> = pushAt.params[1].data_type()
+    item Maybe<&Node> = self.pushItem(push)
+    hasItem bool = match item:
+                   case some(_): True
+                   case none():  False
+    if not hasItem: return
     if self.kindOf(item) == Type::REF:
         node.value_type = item
 
@@ -283,6 +294,11 @@ fn analyzeCall(node &Node, scope Maybe<&Node>):
         self.analyzeNode(arg)
         arg.value_type = Maybe<&Node>::some(self.fnTypeOf(arg))
 
+    //     date({year: 26})     type the field values before overload pick
+    for i in Range::new(start, node.children.size):
+        if self.kindOf(node.children[i]) == Type::STRUCT_VALUE:
+            self.analyzeNode(node.children[i])
+
     //     f fn(i32) i32 = square
     //     f(1)     use the variable, not a fn named f
     fnVar Maybe<&Node> = Maybe<&Node>::none()
@@ -305,6 +321,17 @@ fn analyzeCall(node &Node, scope Maybe<&Node>):
         if not self.hasGot(fnVar):
             ownerAt &Node = self.gotOr(owner, node)
             node.declared(self.findFn(ownerAt, Type::NONE, name, args, args.size))
+
+    //     date({y: 1})     two overloads both have y
+    hasValue bool = False
+    for i in Range::new(start, node.children.size):
+        if self.kindOf(node.children[i]) == Type::STRUCT_VALUE:
+            hasValue = True
+    many bool = hasValue and self.hasGot(owner) and not self.hasGot(fnVar)
+    if many:
+        many = self.countFits(owner, Type::NONE, name, args, args.size) > 1
+    if many:
+        self.fail(self.tokenOf(node), $"'{name}' is ambiguous", "use fields that fit only one form")
 
     //     nope()     undeclared     still report
     //     User.get()     owner is missing     C stops before assert_call

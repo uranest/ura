@@ -1,6 +1,6 @@
 # CSV
 
-Still planning. No library code changes until this is implemented.
+Local `~/.ura/deps/csv@0.0.1` uses `csv::parse(file)` and `csv::date({y, m, d})`.
 
 ## Decision, 2026-12-28: parse a File
 

@@ -1,6 +1,6 @@
 # Llama
 
-Still planning. No library code changes until this is implemented.
+Local `~/.ura/deps/llama@0.0.1` uses `Llama::open` and `ask`. The destructor shuts the model.
 
 ## Decision, 2026-12-28
 

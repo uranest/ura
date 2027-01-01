@@ -36,7 +36,7 @@ core Socket     uses fcntl and poll
 cstd sockets    Winsock types differ from the POSIX names core calls
 ```
 
-Plan that runtime here and in [07-libs/18-cstd.md](../07-libs/18-cstd.md). Do not patch `~/.ura/deps` until this note is the source of truth. Library `@if` checks also still use `os == "windows"`. See [02-compiler/03-macros.md](../02-compiler/03-macros.md).
+Plan that runtime here and in [07-libs/18-cstd.md](../07-libs/18-cstd.md). Do not patch `~/.ura/deps` for Windows threads or sockets until this note is the source of truth. Local library `@if` checks already use `os("windows")`. See [02-compiler/03-macros.md](../02-compiler/03-macros.md).
 
 Drop `ansible` from this list. The package is gone.
 

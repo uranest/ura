@@ -1,6 +1,6 @@
 # Docker
 
-Still planning. No library code changes until this is implemented.
+Local `docker@0.0.1` uses `Container::new(name, image, opts)` and `Image::new(name)`.
 
 ## Decision, 2026-12-28
 

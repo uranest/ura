@@ -591,7 +591,14 @@ fn parse_spec(node &Node) &Node:
     tag i32 = 0
     while True:
         name &Token = peek(0)
-        cond0 bool = name.type != Type::ID or not inside(token.space)
+        inside_spec bool = inside(token.space)
+        is_op bool = inside_spec and name.type == Type::OPERATOR
+        if is_op:
+            spec_name String = token.name
+            assert_error(name, "'operator' must be declared outside the spec", $"move it out, like: operator == (left &{spec_name}, right &{spec_name}) bool:")
+            parse_prime()
+            continue
+        cond0 bool = name.type != Type::ID or not inside_spec
         if cond0:
             break
         one &Node = new_node(next())
@@ -1522,8 +1529,7 @@ fn parse_instance(pos i32):
         shift.type = Type::GT
         shift.e = shift.s + 1
         halves Array<&Token>
-        halves.push(shift)
-        halves.push(second)
+        halves.push(shift, second)
         replace_tokens(ura.exe_pos, ura.exe_pos + 1, halves, 2)
     expect(Type::GT, $"expected '>' after the types of '{name.name}'", ">")
     end i32 = ura.exe_pos
@@ -1835,11 +1841,7 @@ fn inject_any():
         any.name = "Any"
         gt &Token = copy_token(name, Type::GT)
         items Array<&Token>
-        items.push(name)
-        items.push(array)
-        items.push(lt)
-        items.push(any)
-        items.push(gt)
+        items.push(name, array, lt, any, gt)
         replace_tokens(i, i + 2, items, 5)
         i += 5
     if need:

@@ -1,6 +1,6 @@
 # llvm
 
-Still planning. No library code changes until this is implemented.
+`LLVM::new` returns `{ctx, module, builder}`. `func<T>` waits on method templates in the compiler.
 
 ## Decision, 2026-12-28
 

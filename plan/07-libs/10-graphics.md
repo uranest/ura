@@ -1,6 +1,6 @@
 # Graphics
 
-Still planning. No library code changes until this is implemented.
+Local `~/.ura/deps/graphics@0.0.1` uses one `Window` struct. SDL2, OpenGL, and raylib fill the native helpers.
 
 ## Decision, 2026-12-28
 

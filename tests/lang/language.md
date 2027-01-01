@@ -198,6 +198,16 @@
 - 194 — spec: ? uses the first case as the miss
 - 195 — Maybe: ? falls back to a struct literal
 - 196 — Maybe: ? reads an array item once
+- 197 — spec: operator + on two specs
+- 198 — spec: operator == and != on two specs
+- 199 — spec: operator $ prints a spec
+- 200 — spec: operator [] reads and writes through the address
+- 201 — spec: operator += changes the left spec
+- 202 — spec: a spec without the operator is an error
+- 203 — spec: an operator inside a spec is an error
+- 204 — spec: a template spec can declare operator ==
+- 205 — spec: for over a spec that has operator in
+- 206 — spec: indexed literal uses operator []=
 
 ---
 
@@ -3636,8 +3646,7 @@ struct World:
 
     pub fn new() World:
         w World
-        w.grid.push([0, 0, 0])
-        w.grid.push([0, 0, 9])
+        w.grid.push([0, 0, 0], [0, 0, 9])
         for i in Range::new(0, 3):
             r Room
             r.floor = i
@@ -3858,9 +3867,7 @@ struct Node:
 
 fn main() i32:
     nodes Array<Node>
-    nodes.push({value: 10, next: 1})
-    nodes.push({value: 20, next: 2})
-    nodes.push({value: 30, next: -1})
+    nodes.push({value: 10, next: 1}, {value: 20, next: 2}, {value: 30, next: -1})
     cur i32 = 0
     sum i32 = 0
     while cur >= 0:
@@ -3882,9 +3889,7 @@ enum Slot: HEAD, BODY, LEGS
 
 fn main() i32:
     gear Array<i32>
-    gear.push(0)
-    gear.push(0)
-    gear.push(0)
+    gear.push(0, 0, 0)
     gear[Slot::HEAD as i32] = 5
     gear[Slot::LEGS as i32] = 9
     io::out($"{gear[Slot::HEAD as i32] + gear[Slot::LEGS as i32]} {Slot::LEGS - Slot::HEAD}\n")
@@ -3919,10 +3924,7 @@ fn depth(nodes &Array<Tree>, at i32) i32:
 
 fn main() i32:
     nodes Array<Tree>
-    nodes.push({value: 1, left: 1, right: 2})
-    nodes.push({value: 2, left: 3, right: -1})
-    nodes.push({value: 3, left: -1, right: -1})
-    nodes.push({value: 4, left: -1, right: -1})
+    nodes.push({value: 1, left: 1, right: 2}, {value: 2, left: 3, right: -1}, {value: 3, left: -1, right: -1}, {value: 4, left: -1, right: -1})
     return sum(&nodes, 0) * 10 + depth(&nodes, 0)
 ```
 
@@ -3949,9 +3951,7 @@ fn find(nodes &Array<Node>, head i32, v i32) i32:
 
 fn main() i32:
     nodes Array<Node>
-    nodes.push({value: 5, next: 1})
-    nodes.push({value: 8, next: 2})
-    nodes.push({value: 13, next: -1})
+    nodes.push({value: 5, next: 1}, {value: 8, next: 2}, {value: 13, next: -1})
     r i32 = find(&nodes, 0, 13) * 10 + find(&nodes, 0, 8)
     if find(&nodes, 0, 99) == -1: r += 100
     return r
@@ -3971,8 +3971,7 @@ struct Node:
 
 fn main() i32:
     nodes Array<Node>
-    nodes.push({value: 0, next: 1})
-    nodes.push({value: 0, next: -1})
+    nodes.push({value: 0, next: 1}, {value: 0, next: -1})
     nodes[nodes[0].next].value += 5
     nodes[nodes[0].next].value *= 3
     nodes[1].value -= 1
@@ -4000,9 +3999,7 @@ struct Item:
 
 fn main() i32:
     items Array<Item>
-    items.push({worth: 5, next: 1})
-    items.push({worth: 7, next: 2})
-    items.push({worth: 9, next: -1})
+    items.push({worth: 5, next: 1}, {worth: 7, next: 2}, {worth: 9, next: -1})
     items[0].show()
     items[items[0].next].show()
     items[items[1].next].show()
@@ -4025,9 +4022,7 @@ struct Node:
 
 fn main() i32:
     nodes Array<Node>
-    nodes.push({value: 1, next: 1})
-    nodes.push({value: 2, next: 2})
-    nodes.push({value: 3, next: -1})
+    nodes.push({value: 1, next: 1}, {value: 2, next: 2}, {value: 3, next: -1})
     nodes[nodes[0].next].value = 20
     io::out($"{nodes[1].value} {nodes[2].value} {nodes[1].value}\n")
     return 0
@@ -4047,9 +4042,7 @@ struct Node:
 
 fn main() i32:
     nodes Array<Node>
-    nodes.push({value: 1, next: 1})
-    nodes.push({value: 2, next: 2})
-    nodes.push({value: 3, next: -1})
+    nodes.push({value: 1, next: 1}, {value: 2, next: 2}, {value: 3, next: -1})
     cur i32 = 0
     sum i32 = 0
     while cur >= 0:
@@ -4118,9 +4111,7 @@ fn walk(nodes &Array<Tree>, at i32, count &i32) i32:
 
 fn main() i32:
     nodes Array<Tree>
-    nodes.push({value: 5, left: 1, right: -1})
-    nodes.push({value: 6, left: -1, right: 2})
-    nodes.push({value: 7, left: -1, right: -1})
+    nodes.push({value: 5, left: 1, right: -1}, {value: 6, left: -1, right: 2}, {value: 7, left: -1, right: -1})
     n i32 = 0
     s i32 = walk(&nodes, 0, &n)
     return s * 10 + n
@@ -4146,9 +4137,7 @@ fn print_rev(nodes &Array<Node>, at i32):
 
 fn main() i32:
     nodes Array<Node>
-    nodes.push({value: 1, next: 1})
-    nodes.push({value: 2, next: 2})
-    nodes.push({value: 3, next: -1})
+    nodes.push({value: 1, next: 1}, {value: 2, next: 2}, {value: 3, next: -1})
     print_rev(&nodes, 0)
     io::out("\n")
     return nodes[0].value + nodes[1].value + nodes[2].value
@@ -4188,11 +4177,7 @@ fn depth(nodes &Array<Tree>, at i32) i32:
 
 fn main() i32:
     nodes Array<Tree>
-    nodes.push({value: 50, left: -1, right: -1})
-    nodes.push({value: 30, left: -1, right: -1})
-    nodes.push({value: 70, left: -1, right: -1})
-    nodes.push({value: 20, left: -1, right: -1})
-    nodes.push({value: 40, left: -1, right: -1})
+    nodes.push({value: 50, left: -1, right: -1}, {value: 30, left: -1, right: -1}, {value: 70, left: -1, right: -1}, {value: 20, left: -1, right: -1}, {value: 40, left: -1, right: -1})
     insert(&nodes, 0, 1)
     insert(&nodes, 0, 2)
     insert(&nodes, 0, 3)
@@ -4287,9 +4272,7 @@ fn main() i32:
     io::out($"{s.size()} {s.isEmpty()}\n")
 
     s2 String = ""
-    s2.push('X')
-    s2.push('Y')
-    s2.push('Z')
+    s2.push('X', 'Y', 'Z')
     io::out($"{s2} {s2.size()}\n")
 
     c char = s2.pop()
@@ -4943,7 +4926,7 @@ fn main() i32:
     @heap a:
     xs Array<i32>
     xs.push(7)
-    io::out($"{xs.len()}\n")
+    io::out($"{xs.size()}\n")
     @end
     return 0
 ```
@@ -4960,7 +4943,9 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    pool Pool = Pool::thread(2)
+    pool Pool = match Pool::thread(2):
+                case fail(why): io::fatal(why)
+                case ok(got): got
     @run pool:
     io::out("one\n")
     @end
@@ -4984,7 +4969,9 @@ fn main() i32:
 use "@/core"
 fn main() i32:
     n i32 = 0
-    pool Pool = Pool::thread(2)
+    pool Pool = match Pool::thread(2):
+                case fail(why): io::fatal(why)
+                case ok(got): got
     @run pool:
     n += 1
     @end
@@ -5002,8 +4989,12 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    t Pool = Pool::thread(4)
-    p Pool = Pool::process(2)
+    t Pool = match Pool::thread(4):
+             case fail(why): io::fatal(why)
+             case ok(got): got
+    p Pool = match Pool::process(2):
+             case fail(why): io::fatal(why)
+             case ok(got): got
     io::out($"t={t.size()} p={p.size()}\n")
     return 0
 ```
@@ -5188,7 +5179,9 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    pool Pool = Pool::process(2)
+    pool Pool = match Pool::process(2):
+                case fail(why): io::fatal(why)
+                case ok(got): got
     @run pool:
     io::out("job\n")
     @end
@@ -5205,7 +5198,9 @@ fn main() i32:
 // expect: 0
 use "@/core"
 fn main() i32:
-    p Pool = Pool::process()
+    p Pool = match Pool::process():
+             case fail(why): io::fatal(why)
+             case ok(got): got
     io::out($"{p.size()}\n")
     return 0
 ```
@@ -5391,10 +5386,279 @@ use "@/core"
 
 fn main() i32:
     xs Array<Maybe<i32>>
-    xs.push(Maybe::some(4))
-    xs.push(Maybe<i32>::none())
+    xs.push(Maybe::some(4), Maybe<i32>::none())
     io::out($"{xs[0] ? 0}\n")
     io::out($"{xs[1] ? 7}\n")
+    return 0
+```
+
+---
+
+## 197 — spec: operator + on two specs
+
+```ura
+// stdout: 3 7
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+spec Pair:
+    both(x i32, y i32)
+
+operator + (left &Pair, right &Pair) Pair:
+    match left:
+        case both(x, y):
+            match right:
+                case both(a, b):
+                    return Pair::both(x + a, y + b)
+    return Pair::both(0, 0)
+
+fn main() i32:
+    a Pair = Pair::both(1, 2)
+    b Pair = Pair::both(2, 5)
+    c Pair = a + b
+    match c:
+        case both(x, y):
+            printf("%d %d\n", x, y)
+    return 0
+```
+
+---
+
+## 198 — spec: operator == and != on two specs
+
+```ura
+// stdout: equal
+// stdout: different
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+spec Pair:
+    both(x i32, y i32)
+
+operator == (left &Pair, right &Pair) bool:
+    match left:
+        case both(x, y):
+            match right:
+                case both(a, b):
+                    return x == a and y == b
+    return False
+
+operator != (left &Pair, right &Pair) bool:
+    return (left == right) == False
+
+fn main() i32:
+    a Pair = Pair::both(1, 2)
+    b Pair = Pair::both(1, 2)
+    if a == b:
+        printf("equal\n")
+    b = Pair::both(1, 9)
+    if a != b:
+        printf("different\n")
+    return 0
+```
+
+---
+
+## 199 — spec: operator $ prints a spec
+
+```ura
+// stdout: 1,2
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+spec Pair:
+    both(x i32, y i32)
+
+operator $ (value &Pair) i8[]:
+    return "1,2"
+
+fn main() i32:
+    a Pair = Pair::both(1, 2)
+    printf("%s\n", $"{a}")
+    return 0
+```
+
+---
+
+## 200 — spec: operator [] reads and writes through the address
+
+```ura
+// stdout: 5 8
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+spec Slot:
+    some(n i32)
+
+operator [] (slot &Slot, i i32) &i32:
+    match slot:
+        case some(n):
+            return &n
+    n i32 = 0
+    return &n
+
+fn main() i32:
+    a Slot = Slot::some(5)
+    printf("%d ", a[0])
+    a[0] = 8
+    printf("%d\n", a[0])
+    return 0
+```
+
+---
+
+## 201 — spec: operator += changes the left spec
+
+```ura
+// stdout: 4 6
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+spec Pair:
+    both(x i32, y i32)
+
+operator += (left &Pair, right &Pair):
+    match left:
+        case both(x, y):
+            match right:
+                case both(a, b):
+                    x = x + a
+                    y = y + b
+
+fn main() i32:
+    a Pair = Pair::both(1, 2)
+    b Pair = Pair::both(3, 4)
+    a += b
+    match a:
+        case both(x, y):
+            printf("%d %d\n", x, y)
+    return 0
+```
+
+---
+
+## 202 — spec: a spec without the operator is an error
+
+```ura
+// error: 'Pair' has no operator '+' that takes 'Pair'
+spec Pair:
+    both(x i32, y i32)
+
+fn main() i32:
+    a Pair = Pair::both(1, 2)
+    b Pair = Pair::both(3, 4)
+    c Pair = a + b
+    return 0
+```
+
+---
+
+## 203 — spec: an operator inside a spec is an error
+
+```ura
+// error: 'operator' must be declared outside the spec
+spec Pair:
+    both(x i32, y i32)
+    operator == (left &Pair, right &Pair) bool:
+        return True
+
+fn main() i32:
+    return 0
+```
+
+---
+
+## 204 — spec: a template spec can declare operator ==
+
+```ura
+// stdout: same
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+template<T>:
+    spec Slot:
+        empty()
+        some(value T)
+
+    operator == (left &Slot<T>, right &Slot<T>) bool:
+        match left:
+            case empty():
+                match right:
+                    case empty():
+                        return True
+                    case some(b):
+                        return False
+            case some(a):
+                match right:
+                    case empty():
+                        return False
+                    case some(b):
+                        return a == b
+        return False
+
+fn main() i32:
+    a Slot<i32> = Slot::some(4)
+    b Slot<i32> = Slot::some(4)
+    if a == b:
+        printf("same\n")
+    return 0
+```
+
+---
+
+## 205 — spec: for over a spec that has operator in
+
+```ura
+// stdout: 1
+// stdout: 2
+// stdout: 3
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+spec Count:
+    upto(n i32)
+
+operator in (count &Count, i &i32, item &i32) bool:
+    match count:
+        case upto(n):
+            if i >= n:
+                return False
+            item = i + 1
+            i = i + 1
+            return True
+    return False
+
+fn main() i32:
+    c Count = Count::upto(3)
+    for x in c:
+        printf("%d\n", x)
+    return 0
+```
+
+---
+
+## 206 — spec: indexed literal uses operator []=
+
+```ura
+// stdout: 10
+// expect: 0
+proto printf(fmt i8[], ...) i32
+
+spec Slot:
+    some(n i32)
+
+operator []= (slot &Slot, i i32, value i32):
+    match slot:
+        case some(n):
+            n = value
+
+fn main() i32:
+    a Slot = [
+        [0] = 10
+    ]
+    match a:
+        case some(n):
+            printf("%d\n", n)
     return 0
 ```
 

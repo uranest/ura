@@ -52,9 +52,7 @@ fn llvmFormat(at &Ucg):
     i64Ty LLVMType = self.llvm.int(64)
     text LLVMType = self.llvm.ptr(self.llvm.int(8))
     params Array<LLVMType>
-    params.push(text)
-    params.push(i64Ty)
-    params.push(text)
+    params.push(text, i64Ty, text)
     printType LLVMType = self.llvm.func(i32Ty, params, True)
     allocParams Array<LLVMType>
     allocParams.push(i64Ty)
@@ -62,9 +60,7 @@ fn llvmFormat(at &Ucg):
     printFn i8[] = self.llvmExtern("snprintf", printType.raw)
     allocFn i8[] = self.llvmExtern("malloc", allocType.raw)
     args Array<i8[]>
-    args.push(self.llvm.zero(text).raw)
-    args.push(self.llvm.int(i64Ty, 0).raw)
-    args.push(self.llvm.text(at.value).raw)
+    args.push(self.llvm.zero(text).raw, self.llvm.int(i64Ty, 0).raw, self.llvm.text(at.value).raw)
     for i in Range::new(0, at.args.size):
         value LLVMValue = asValue(self.llvmValueOf(at.args[i]))
         if self.llvm.type(value).raw == self.llvm.int(1).raw:
@@ -100,8 +96,7 @@ fn llvmAssert(at &Ucg):
     i32Ty LLVMType = self.llvm.int(32)
     text LLVMType = self.llvm.ptr(self.llvm.int(8))
     params Array<LLVMType>
-    params.push(i32Ty)
-    params.push(text)
+    params.push(i32Ty, text)
     printType LLVMType = self.llvm.func(i32Ty, params, True)
     printFn i8[] = self.llvmExtern("dprintf", printType.raw)
     path String = "ura"
@@ -114,10 +109,7 @@ fn llvmAssert(at &Ucg):
         form = "%s:%d: assertion failed: %s\n"
     fmtVal LLVMValue = self.llvm.text(form)
     args Array<i8[]>
-    args.push(self.llvm.int(i32Ty, 2).raw)
-    args.push(fmtVal.raw)
-    args.push(file.raw)
-    args.push(line.raw)
+    args.push(self.llvm.int(i32Ty, 2).raw, fmtVal.raw, file.raw, line.raw)
     if at.value.size > 0:
         args.push(self.llvm.text(at.value).raw)
     self.llvmCall(printType.raw, printFn, args)

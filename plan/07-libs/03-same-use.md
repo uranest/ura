@@ -104,10 +104,8 @@ Decision, 2026-12-28. Details in [14-gpu.md](14-gpu.md).
 These stay local values. `new` is enough. No `connect`. JSON details are in [09-json.md](09-json.md). CSV `parse` takes text or a `File`; see [13-csv.md](13-csv.md). llvm details are in [19-llvm.md](19-llvm.md).
 
 ```ura
-body Json = Json::new({
-    Image: "postgres:16",
-    AttachStdout: True
-})
+body Json = Json::object()
+body.put("Image", Json::text("postgres:16"))
 llvm LLVM = LLVM::new("hello")
 name String = String::new("ura")
 color Color = Color::new(255, 0, 0, 255)

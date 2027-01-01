@@ -84484,19 +84484,28 @@ declare i8* @malloc(i64)
 %Mutex = type { i8*, i1 }
 %"Array<String>" = type { %String*, i32, i32, %"Maybe<&Heap>" }
 %String = type { i8*, i32, i32, %"Maybe<&Heap>" }
+%"Maybe<&Heap>.some" = type { %Heap* }
+%"Array<char>" = type { i8*, i32, i32, %"Maybe<&Heap>" }
+%"Promise<Mutex>" = type { i32, [4 x i64] }
+%Status = type { i32, [4 x i64] }
+%"Promise<Mutex>.ok" = type { %Mutex }
+%"Promise<Mutex>.fail" = type { %String }
+%Status.fail = type { %String }
 %"Mem<i8>" = type { i32, [1 x i64] }
 %"Mem<i8>.ok" = type { i8* }
 %"Mem<char>" = type { i32, [1 x i64] }
-%"Maybe<&Heap>.some" = type { %Heap* }
 %"Mem<char>.ok" = type { i8* }
 %Range = type { i32, i32, i32 }
-%"Array<char>" = type { i8*, i32, i32, %"Maybe<&Heap>" }
+%Status.ok = type {}
+%Socket = type { i32, i1, %Address, i1 }
+%Address = type { %sockaddr_in }
+%sockaddr_in = type { i16, i16, %in_addr, i64 }
+%in_addr = type { i32 }
 %"Map<String,String>" = type { %String, %String, %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>", i1, %"Maybe<&Map<String,String>>", i32, %"Array<String>", %"Maybe<&Heap>" }
 %"Maybe<&Map<String,String>>" = type { i32, [1 x i64] }
 %"Maybe<String>" = type { i32, [4 x i64] }
 %"Maybe<String>.some" = type { %String }
-%"Promise<Http::Request>" = type { i32, [94 x i64] }
-%Socket = type { i32 }
+%"Promise<Http::Request>" = type { i32, [97 x i64] }
 %Request = type { %String, %String, %String, %String, %Socket, %"Map<String,String>", %"Map<String,String>", %"Map<String,String>", %String, i1 }
 %"Promise<Http::Request>.fail" = type { %String }
 %"Promise<Http::Request>.ok" = type { %Request }
@@ -84523,43 +84532,78 @@ declare i8* @malloc(i64)
 @cstd.S_IWUSR = global i32 0
 @max.i256Type = global i256 0
 @os.argv = global %"Array<String>" zeroinitializer
+@term.hideSeq = global %String zeroinitializer
+@term.showSeq = global %String zeroinitializer
+@passMark = global %String zeroinitializer
 @str = private global [1 x i8] zeroinitializer
-@str.9 = private global [3 x i8] c"%s\00"
-@str.10 = private global [7 x i8] c"cookie\00"
-@str.11 = private global [1 x i8] zeroinitializer
-@str.12 = private global [3 x i8] c"; \00"
-@str.13 = private global [1 x i8] zeroinitializer
+@str.14 = private global [3 x i8] c": \00"
+@str.15 = private global [1 x i8] zeroinitializer
 @0 = private unnamed_addr constant [11 x i8] c"%s%s%s%s%s\00", align 1
-@str.14 = private global [1 x i8] zeroinitializer
-@str.15 = private global [3 x i8] c", \00"
 @str.16 = private global [1 x i8] zeroinitializer
-@1 = private unnamed_addr constant [11 x i8] c"%s%s%s%s%s\00", align 1
-@str.17 = private global [2 x i8] c"?\00"
-@str.18 = private global [2 x i8] c"#\00"
-@str.19 = private global [2 x i8] c"=\00"
+@str.17 = private global [3 x i8] c"%s\00"
+@str.18 = private global [21 x i8] c"mutex: out of memory\00"
+@str.19 = private global [8 x i8] c"mutex: \00"
 @str.20 = private global [1 x i8] zeroinitializer
-@str.21 = private global [3 x i8] c"\0D\0A\00"
-@str.22 = private global [24 x i8] c"http: bad request line\0A\00"
-@str.23 = private global [22 x i8] c"http: missing method\0A\00"
-@str.24 = private global [20 x i8] c"http: missing path\0A\00"
-@str.25 = private global [2 x i8] c"?\00"
-@str.26 = private global [5 x i8] c"\0D\0A\0D\0A\00"
-@str.27 = private global [5 x i8] c"\1B[0m\00"
-@str.28 = private global [5 x i8] c"\1B[1m\00"
-@str.29 = private global [5 x i8] c"\1B[2m\00"
-@str.30 = private global [6 x i8] c"\1B[31m\00"
-@str.31 = private global [6 x i8] c"\1B[32m\00"
-@str.32 = private global [6 x i8] c"\1B[33m\00"
-@str.33 = private global [6 x i8] c"\1B[34m\00"
-@str.34 = private global [6 x i8] c"\1B[35m\00"
-@str.35 = private global [6 x i8] c"\1B[36m\00"
-@str.36 = private global [6 x i8] c"\1B[37m\00"
-@str.37 = private global [19 x i8] c"GET / HTTP/1.0\0D\0A\0D\0A\00"
-@str.38 = private global [21 x i8] c"HEAD /x HTTP/1.1\0D\0A\0D\0A\00"
-@str.39 = private global [36 x i8] c"DELETE /a/b/c HTTP/1.1\0D\0AHost: z\0D\0A\0D\0A\00"
-@str.40 = private global [35 x i8] c"PUT /q?a=1&b=2 HTTP/1.1\0D\0A\0D\0Apayload\00"
-@str.41 = private global [4 x i8] c"GET\00"
-@str.42 = private global [4 x i8] c"ok\0A\00"
+@1 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
+@str.21 = private global [17 x i8] c"mutex: not ready\00"
+@str.22 = private global [13 x i8] c"mutex lock: \00"
+@str.23 = private global [1 x i8] zeroinitializer
+@2 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
+@str.24 = private global [17 x i8] c"mutex: not ready\00"
+@str.25 = private global [15 x i8] c"mutex unlock: \00"
+@str.26 = private global [1 x i8] zeroinitializer
+@3 = private unnamed_addr constant [7 x i8] c"%s%s%s\00", align 1
+@str.27 = private global [6 x i8] c"close\00"
+@str.28 = private global [1 x i8] zeroinitializer
+@str.29 = private global [7 x i8] c"cookie\00"
+@str.30 = private global [1 x i8] zeroinitializer
+@str.31 = private global [3 x i8] c"; \00"
+@str.32 = private global [1 x i8] zeroinitializer
+@4 = private unnamed_addr constant [11 x i8] c"%s%s%s%s%s\00", align 1
+@str.33 = private global [1 x i8] zeroinitializer
+@str.34 = private global [3 x i8] c", \00"
+@str.35 = private global [1 x i8] zeroinitializer
+@5 = private unnamed_addr constant [11 x i8] c"%s%s%s%s%s\00", align 1
+@str.36 = private global [2 x i8] c"?\00"
+@str.37 = private global [2 x i8] c"#\00"
+@str.38 = private global [2 x i8] c"=\00"
+@str.39 = private global [1 x i8] zeroinitializer
+@str.40 = private global [3 x i8] c"\0D\0A\00"
+@str.41 = private global [24 x i8] c"http: bad request line\0A\00"
+@str.42 = private global [22 x i8] c"http: missing method\0A\00"
+@str.43 = private global [20 x i8] c"http: missing path\0A\00"
+@str.44 = private global [2 x i8] c"?\00"
+@str.45 = private global [5 x i8] c"\0D\0A\0D\0A\00"
+@str.46 = private global [5 x i8] c"\1B[0m\00"
+@str.47 = private global [5 x i8] c"\1B[1m\00"
+@str.48 = private global [5 x i8] c"\1B[2m\00"
+@str.49 = private global [6 x i8] c"\1B[31m\00"
+@str.50 = private global [6 x i8] c"\1B[32m\00"
+@str.51 = private global [6 x i8] c"\1B[33m\00"
+@str.52 = private global [6 x i8] c"\1B[34m\00"
+@str.53 = private global [6 x i8] c"\1B[35m\00"
+@str.54 = private global [6 x i8] c"\1B[36m\00"
+@str.55 = private global [6 x i8] c"\1B[37m\00"
+@str.56 = private global [7 x i8] c"\1B[?25l\00"
+@str.57 = private global [7 x i8] c"\1B[?25h\00"
+@str.58 = private global [16 x i8] c"$pbkdf2-sha256$\00"
+@str.59 = private global [19 x i8] c"GET / HTTP/1.0\0D\0A\0D\0A\00"
+@str.60 = private global [21 x i8] c"HEAD /x HTTP/1.1\0D\0A\0D\0A\00"
+@str.61 = private global [36 x i8] c"DELETE /a/b/c HTTP/1.1\0D\0AHost: z\0D\0A\0D\0A\00"
+@str.62 = private global [35 x i8] c"PUT /q?a=1&b=2 HTTP/1.1\0D\0A\0D\0Apayload\00"
+@str.63 = private global [4 x i8] c"GET\00"
+@str.64 = private global [4 x i8] c"ok\0A\00"
+
+declare i32* @__errno_location()
+
+define i32 @cstd.errno() {
+entry:
+  %0 = call i32* @__errno_location()
+  %1 = load i32, i32* %0, align 4
+  ret i32 %1
+}
+
+declare i8* @strerror(i32)
 
 declare i64 @strlen(i8*)
 
@@ -84575,6 +84619,8 @@ declare i8* @calloc(i64, i64)
 
 declare void @free(i8*)
 
+declare i32 @close(i32)
+
 declare i32 @pthread_mutex_init(i8*, i8*)
 
 declare i32 @pthread_mutex_destroy(i8*)
@@ -84583,9 +84629,57 @@ declare i32 @pthread_mutex_lock(i8*)
 
 declare i32 @pthread_mutex_unlock(i8*)
 
+define %String @errnoText(%String %0) {
+entry:
+  %call = alloca %String, align 8
+  %reason = alloca %String, align 8
+  %copy = alloca %String, align 8
+  store %String %0, %String* %call, align 8
+  %alloc.current = load %Heap*, %Heap** @alloc.current, align 8
+  %1 = icmp ne %Heap* %alloc.current, null
+  br i1 %1, label %then, label %end
+
+then:                                             ; preds = %entry
+  %heap = getelementptr inbounds %String, %String* %reason, i32 0, i32 3
+  %attr = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 0
+  store i32 1, i32* %attr, align 4
+  %attr1 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 1
+  %2 = bitcast [1 x i64]* %attr1 to %"Maybe<&Heap>.some"*
+  %attr2 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %2, i32 0, i32 0
+  store %Heap* %alloc.current, %Heap** %attr2, align 8
+  br label %end
+
+end:                                              ; preds = %then, %entry
+  %3 = call i32 @cstd.errno()
+  %4 = call i8* @strerror(i32 %3)
+  %5 = call %String @String.new(i8* %4)
+  store %String %5, %String* %reason, align 8
+  %6 = call i8* @"operator$"(%String* %call)
+  %7 = call i8* @"operator$"(%String* %reason)
+  %8 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str, i32 0, i32 0), i8* %6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0), i8* %7, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0))
+  %9 = add i32 %8, 1
+  %10 = sext i32 %9 to i64
+  %11 = call i8* @malloc(i64 %10)
+  %12 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %11, i64 %10, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str, i32 0, i32 0), i8* %6, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.14, i32 0, i32 0), i8* %7, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.15, i32 0, i32 0))
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator="(%String* %copy, i8* %11)
+  %copy3 = load %String, %String* %copy, align 8
+  call void @free(i8* %11)
+  %13 = bitcast %String* %reason to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %13)
+  %14 = bitcast %String* %call to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %14)
+  ret %String %copy3
+}
+
 define void @Heap.hold(%Heap* %0) {
 entry:
   %self = alloca %Heap*, align 8
+  %new.value = alloca %"Promise<Mutex>", align 8
+  %got = alloca %Mutex*, align 8
+  %copy = alloca %Mutex, align 8
+  %_ = alloca %String*, align 8
+  %lock.value = alloca %Status, align 8
   store %Heap* %0, %Heap** %self, align 8
   %self1 = load %Heap*, %Heap** %self, align 8
   %attr = getelementptr inbounds %Heap, %Heap* %self1, i32 0, i32 7
@@ -84604,25 +84698,156 @@ end:                                              ; preds = %entry
   br i1 %1, label %then8, label %end3
 
 then8:                                            ; preds = %end
-  %self9 = load %Heap*, %Heap** %self, align 8
-  %attr10 = getelementptr inbounds %Heap, %Heap* %self9, i32 0, i32 6
-  %2 = call %Mutex @Mutex.new()
-  %self11 = load %Heap*, %Heap** %self, align 8
-  %attr12 = getelementptr inbounds %Heap, %Heap* %self11, i32 0, i32 6
-  call void @operator.clean(%Mutex* %attr12)
-  store %Mutex %2, %Mutex* %attr10, align 8
+  %2 = call %"Promise<Mutex>" @Mutex.new()
+  store %"Promise<Mutex>" zeroinitializer, %"Promise<Mutex>"* %new.value, align 8
+  store %"Promise<Mutex>" %2, %"Promise<Mutex>"* %new.value, align 8
+  %attr9 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 0
+  %attr10 = load i32, i32* %attr9, align 4
+  %3 = icmp eq i32 %attr10, 1
+  br i1 %3, label %then12, label %elif
+
+then12:                                           ; preds = %then8
+  %attr13 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 1
+  %4 = bitcast [4 x i64]* %attr13 to %"Promise<Mutex>.ok"*
+  store %Mutex* null, %Mutex** %got, align 8
+  %attr14 = getelementptr inbounds %"Promise<Mutex>.ok", %"Promise<Mutex>.ok"* %4, i32 0, i32 0
+  store %Mutex* %attr14, %Mutex** %got, align 8
+  %self15 = load %Heap*, %Heap** %self, align 8
+  %attr16 = getelementptr inbounds %Heap, %Heap* %self15, i32 0, i32 6
+  %got17 = load %Mutex*, %Mutex** %got, align 8
+  store %Mutex zeroinitializer, %Mutex* %copy, align 8
+  call void @"operator=.3"(%Mutex* %copy, %Mutex* %got17)
+  %copy18 = load %Mutex, %Mutex* %copy, align 8
+  %self19 = load %Heap*, %Heap** %self, align 8
+  %attr20 = getelementptr inbounds %Heap, %Heap* %self19, i32 0, i32 6
+  call void @operator.clean(%Mutex* %attr20)
+  store %Mutex %copy18, %Mutex* %attr16, align 8
+  br label %end11
+
+elif:                                             ; preds = %then8
+  %5 = icmp eq i32 %attr10, 2
+  br i1 %5, label %then21, label %elif22
+
+then21:                                           ; preds = %elif
+  %attr23 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 1
+  %6 = bitcast [4 x i64]* %attr23 to %"Promise<Mutex>.fail"*
+  store %String* null, %String** %_, align 8
+  %attr24 = getelementptr inbounds %"Promise<Mutex>.fail", %"Promise<Mutex>.fail"* %6, i32 0, i32 0
+  store %String* %attr24, %String** %_, align 8
+  %attr25 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 0
+  %attr26 = load i32, i32* %attr25, align 4
+  %7 = icmp eq i32 %attr26, 1
+  br i1 %7, label %then28, label %elif29
+
+elif22:                                           ; preds = %elif
+  %8 = icmp eq i32 %attr10, 0
+  br i1 %8, label %then35, label %end11
+
+then28:                                           ; preds = %then21
+  %attr30 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 1
+  %9 = bitcast [4 x i64]* %attr30 to %"Promise<Mutex>.ok"*
+  %attr31 = getelementptr inbounds %"Promise<Mutex>.ok", %"Promise<Mutex>.ok"* %9, i32 0, i32 0
+  call void @operator.clean(%Mutex* %attr31)
+  br label %end27
+
+elif29:                                           ; preds = %then21
+  %10 = icmp eq i32 %attr26, 2
+  br i1 %10, label %then32, label %end27
+
+then32:                                           ; preds = %elif29
+  %attr33 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 1
+  %11 = bitcast [4 x i64]* %attr33 to %"Promise<Mutex>.fail"*
+  %attr34 = getelementptr inbounds %"Promise<Mutex>.fail", %"Promise<Mutex>.fail"* %11, i32 0, i32 0
+  %12 = bitcast %String* %attr34 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %12)
+  br label %end27
+
+end27:                                            ; preds = %then32, %elif29, %then28
+  ret void
+
+then35:                                           ; preds = %elif22
+  %attr36 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 0
+  %attr37 = load i32, i32* %attr36, align 4
+  %13 = icmp eq i32 %attr37, 1
+  br i1 %13, label %then39, label %elif40
+
+then39:                                           ; preds = %then35
+  %attr41 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 1
+  %14 = bitcast [4 x i64]* %attr41 to %"Promise<Mutex>.ok"*
+  %attr42 = getelementptr inbounds %"Promise<Mutex>.ok", %"Promise<Mutex>.ok"* %14, i32 0, i32 0
+  call void @operator.clean(%Mutex* %attr42)
+  br label %end38
+
+elif40:                                           ; preds = %then35
+  %15 = icmp eq i32 %attr37, 2
+  br i1 %15, label %then43, label %end38
+
+then43:                                           ; preds = %elif40
+  %attr44 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 1
+  %16 = bitcast [4 x i64]* %attr44 to %"Promise<Mutex>.fail"*
+  %attr45 = getelementptr inbounds %"Promise<Mutex>.fail", %"Promise<Mutex>.fail"* %16, i32 0, i32 0
+  %17 = bitcast %String* %attr45 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %17)
+  br label %end38
+
+end38:                                            ; preds = %then43, %elif40, %then39
+  ret void
+
+end11:                                            ; preds = %elif22, %then12
+  %attr46 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 0
+  %attr47 = load i32, i32* %attr46, align 4
+  %18 = icmp eq i32 %attr47, 1
+  br i1 %18, label %then49, label %elif50
+
+then49:                                           ; preds = %end11
+  %attr51 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 1
+  %19 = bitcast [4 x i64]* %attr51 to %"Promise<Mutex>.ok"*
+  %attr52 = getelementptr inbounds %"Promise<Mutex>.ok", %"Promise<Mutex>.ok"* %19, i32 0, i32 0
+  call void @operator.clean(%Mutex* %attr52)
+  br label %end48
+
+elif50:                                           ; preds = %end11
+  %20 = icmp eq i32 %attr47, 2
+  br i1 %20, label %then53, label %end48
+
+then53:                                           ; preds = %elif50
+  %attr54 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %new.value, i32 0, i32 1
+  %21 = bitcast [4 x i64]* %attr54 to %"Promise<Mutex>.fail"*
+  %attr55 = getelementptr inbounds %"Promise<Mutex>.fail", %"Promise<Mutex>.fail"* %21, i32 0, i32 0
+  %22 = bitcast %String* %attr55 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %22)
+  br label %end48
+
+end48:                                            ; preds = %then53, %elif50, %then49
   br label %end3
 
-end3:                                             ; preds = %then8, %end
-  %self13 = load %Heap*, %Heap** %self, align 8
-  %attr14 = getelementptr inbounds %Heap, %Heap* %self13, i32 0, i32 6
-  call void @Mutex.lock(%Mutex* %attr14)
+end3:                                             ; preds = %end48, %end
+  %self56 = load %Heap*, %Heap** %self, align 8
+  %attr57 = getelementptr inbounds %Heap, %Heap* %self56, i32 0, i32 6
+  %23 = call %Status @Mutex.lock(%Mutex* %attr57)
+  store %Status zeroinitializer, %Status* %lock.value, align 8
+  store %Status %23, %Status* %lock.value, align 8
+  %attr58 = getelementptr inbounds %Status, %Status* %lock.value, i32 0, i32 0
+  %attr59 = load i32, i32* %attr58, align 4
+  %24 = icmp eq i32 %attr59, 2
+  br i1 %24, label %then61, label %end60
+
+then61:                                           ; preds = %end3
+  %attr62 = getelementptr inbounds %Status, %Status* %lock.value, i32 0, i32 1
+  %25 = bitcast [4 x i64]* %attr62 to %Status.fail*
+  %attr63 = getelementptr inbounds %Status.fail, %Status.fail* %25, i32 0, i32 0
+  %26 = bitcast %String* %attr63 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %26)
+  br label %end60
+
+end60:                                            ; preds = %then61, %end3
   ret void
 }
 
 define void @Heap.drop(%Heap* %0) {
 entry:
   %self = alloca %Heap*, align 8
+  %unlock.value = alloca %Status, align 8
   store %Heap* %0, %Heap** %self, align 8
   %self1 = load %Heap*, %Heap** %self, align 8
   %attr = getelementptr inbounds %Heap, %Heap* %self1, i32 0, i32 7
@@ -84635,7 +84860,23 @@ then:                                             ; preds = %entry
 end:                                              ; preds = %entry
   %self3 = load %Heap*, %Heap** %self, align 8
   %attr4 = getelementptr inbounds %Heap, %Heap* %self3, i32 0, i32 6
-  call void @Mutex.unlock(%Mutex* %attr4)
+  %1 = call %Status @Mutex.unlock(%Mutex* %attr4)
+  store %Status zeroinitializer, %Status* %unlock.value, align 8
+  store %Status %1, %Status* %unlock.value, align 8
+  %attr5 = getelementptr inbounds %Status, %Status* %unlock.value, i32 0, i32 0
+  %attr6 = load i32, i32* %attr5, align 4
+  %2 = icmp eq i32 %attr6, 2
+  br i1 %2, label %then8, label %end7
+
+then8:                                            ; preds = %end
+  %attr9 = getelementptr inbounds %Status, %Status* %unlock.value, i32 0, i32 1
+  %3 = bitcast [4 x i64]* %attr9 to %Status.fail*
+  %attr10 = getelementptr inbounds %Status.fail, %Status.fail* %3, i32 0, i32 0
+  %4 = bitcast %String* %attr10 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %4)
+  br label %end7
+
+end7:                                             ; preds = %then8, %end
   ret void
 }
 
@@ -85087,7 +85328,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca i8*, align 8
-  %match.1624 = alloca i8*, align 8
+  %match.1875 = alloca i8*, align 8
   %alloc.value = alloca %"Mem<char>", align 8
   %ptr = alloca i8**, align 8
   %copy.value = alloca %"Mem<char>", align 8
@@ -85133,7 +85374,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store i8* null, i8** %match.1624, align 8
+  store i8* null, i8** %match.1875, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<char>" @"Raw<char>.alloc"(i32 %capacity17)
   store %"Mem<char>" zeroinitializer, %"Mem<char>"* %alloc.value, align 8
@@ -85158,12 +85399,12 @@ then23:                                           ; preds = %elif22
   store i8** %attr25, i8*** %ptr, align 8
   %ptr26 = load i8**, i8*** %ptr, align 8
   %ptr27 = load i8*, i8** %ptr26, align 8
-  store i8* %ptr27, i8** %match.1624, align 8
+  store i8* %ptr27, i8** %match.1875, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.162428 = load i8*, i8** %match.1624, align 8
-  store i8* %match.162428, i8** %grown, align 8
+  %match.187528 = load i8*, i8** %match.1875, align 8
+  store i8* %match.187528, i8** %grown, align 8
   %self30 = load %String*, %String** %self, align 8
   %attr31 = getelementptr inbounds %String, %String* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -86003,7 +86244,7 @@ entry:
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %entry
-  ret i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str, i32 0, i32 0)
+  ret i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.16, i32 0, i32 0)
 
 end:                                              ; preds = %entry
   %value3 = load %String*, %String** %value, align 8
@@ -86226,7 +86467,7 @@ entry:
   %text = alloca i8*, align 8
   store i8* %0, i8** %text, align 8
   %text1 = load i8*, i8** %text, align 8
-  %1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.9, i32 0, i32 0), i8* %text1)
+  %1 = call i32 (i32, i8*, ...) @dprintf(i32 1, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.17, i32 0, i32 0), i8* %text1)
   ret void
 }
 
@@ -86279,11 +86520,18 @@ end3:                                             ; preds = %loop
   ret %"Array<String>" %res7
 }
 
-define %Mutex @Mutex.new() {
+define %"Promise<Mutex>" @Mutex.new() {
 entry:
   %empty = alloca %Mutex, align 8
   %data1 = alloca i8*, align 8
-  %attr = alloca %Mutex, align 8
+  %attr = alloca %"Promise<Mutex>", align 8
+  %copy = alloca %String, align 8
+  %code = alloca i32, align 4
+  %attr13 = alloca %"Promise<Mutex>", align 8
+  %new.value = alloca %String, align 8
+  %copy17 = alloca %String, align 8
+  %attr21 = alloca %"Promise<Mutex>", align 8
+  %attr24 = alloca %Mutex, align 8
   store %Mutex zeroinitializer, %Mutex* %empty, align 8
   %data = getelementptr inbounds %Mutex, %Mutex* %empty, i32 0, i32 0
   %ready = getelementptr inbounds %Mutex, %Mutex* %empty, i32 0, i32 1
@@ -86294,36 +86542,89 @@ entry:
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %entry
-  %empty3 = load %Mutex, %Mutex* %empty, align 8
-  ret %Mutex %empty3
-
-end:                                              ; preds = %entry
-  %data5 = load i8*, i8** %data1, align 8
-  %2 = call i32 @pthread_mutex_init(i8* %data5, i8* null)
-  %3 = icmp ne i32 %2, 0
-  br i1 %3, label %then6, label %end4
-
-then6:                                            ; preds = %end
-  %data7 = load i8*, i8** %data1, align 8
-  call void @free(i8* %data7)
-  %empty8 = load %Mutex, %Mutex* %empty, align 8
-  ret %Mutex %empty8
-
-end4:                                             ; preds = %end
-  store %Mutex zeroinitializer, %Mutex* %attr, align 8
-  %data9 = load i8*, i8** %data1, align 8
-  %attr10 = getelementptr inbounds %Mutex, %Mutex* %attr, i32 0, i32 0
-  store i8* %data9, i8** %attr10, align 8
-  %attr11 = getelementptr inbounds %Mutex, %Mutex* %attr, i32 0, i32 1
-  store i1 true, i1* %attr11, align 1
-  %attr12 = load %Mutex, %Mutex* %attr, align 8
+  store %"Promise<Mutex>" zeroinitializer, %"Promise<Mutex>"* %attr, align 8
+  %attr3 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %attr, i32 0, i32 0
+  store i32 2, i32* %attr3, align 4
+  %attr4 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %attr, i32 0, i32 1
+  %2 = bitcast [4 x i64]* %attr4 to %"Promise<Mutex>.fail"*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.18, i32 0, i32 0))
+  %copy5 = load %String, %String* %copy, align 8
+  %attr6 = getelementptr inbounds %"Promise<Mutex>.fail", %"Promise<Mutex>.fail"* %2, i32 0, i32 0
+  store %String %copy5, %String* %attr6, align 8
+  %attr7 = load %"Promise<Mutex>", %"Promise<Mutex>"* %attr, align 8
   call void @operator.clean(%Mutex* %empty)
-  ret %Mutex %attr12
+  ret %"Promise<Mutex>" %attr7
+
+end:                                              ; preds = %entry
+  %data8 = load i8*, i8** %data1, align 8
+  %3 = call i32 @pthread_mutex_init(i8* %data8, i8* null)
+  store i32 %3, i32* %code, align 4
+  %code10 = load i32, i32* %code, align 4
+  %4 = icmp ne i32 %code10, 0
+  br i1 %4, label %then11, label %end9
+
+then11:                                           ; preds = %end
+  %data12 = load i8*, i8** %data1, align 8
+  call void @free(i8* %data12)
+  store %"Promise<Mutex>" zeroinitializer, %"Promise<Mutex>"* %attr13, align 8
+  %attr14 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %attr13, i32 0, i32 0
+  store i32 2, i32* %attr14, align 4
+  %attr15 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %attr13, i32 0, i32 1
+  %5 = bitcast [4 x i64]* %attr15 to %"Promise<Mutex>.fail"*
+  %code16 = load i32, i32* %code, align 4
+  %6 = call i8* @strerror(i32 %code16)
+  %7 = call %String @String.new(i8* %6)
+  store %String zeroinitializer, %String* %new.value, align 8
+  store %String %7, %String* %new.value, align 8
+  %8 = call i8* @"operator$"(%String* %new.value)
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.19, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.20, i32 0, i32 0))
+  %10 = add i32 %9, 1
+  %11 = sext i32 %10 to i64
+  %12 = call i8* @malloc(i64 %11)
+  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %12, i64 %11, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([8 x i8], [8 x i8]* @str.19, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.20, i32 0, i32 0))
+  store %String zeroinitializer, %String* %copy17, align 8
+  call void @"operator="(%String* %copy17, i8* %12)
+  %copy18 = load %String, %String* %copy17, align 8
+  %attr19 = getelementptr inbounds %"Promise<Mutex>.fail", %"Promise<Mutex>.fail"* %5, i32 0, i32 0
+  store %String %copy18, %String* %attr19, align 8
+  %attr20 = load %"Promise<Mutex>", %"Promise<Mutex>"* %attr13, align 8
+  call void @free(i8* %12)
+  %14 = bitcast %String* %new.value to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %14)
+  call void @operator.clean(%Mutex* %empty)
+  ret %"Promise<Mutex>" %attr20
+
+end9:                                             ; preds = %end
+  store %"Promise<Mutex>" zeroinitializer, %"Promise<Mutex>"* %attr21, align 8
+  %attr22 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %attr21, i32 0, i32 0
+  store i32 1, i32* %attr22, align 4
+  %attr23 = getelementptr inbounds %"Promise<Mutex>", %"Promise<Mutex>"* %attr21, i32 0, i32 1
+  %15 = bitcast [4 x i64]* %attr23 to %"Promise<Mutex>.ok"*
+  store %Mutex zeroinitializer, %Mutex* %attr24, align 8
+  %data25 = load i8*, i8** %data1, align 8
+  %attr26 = getelementptr inbounds %Mutex, %Mutex* %attr24, i32 0, i32 0
+  store i8* %data25, i8** %attr26, align 8
+  %attr27 = getelementptr inbounds %Mutex, %Mutex* %attr24, i32 0, i32 1
+  store i1 true, i1* %attr27, align 1
+  %attr28 = load %Mutex, %Mutex* %attr24, align 8
+  %attr29 = getelementptr inbounds %"Promise<Mutex>.ok", %"Promise<Mutex>.ok"* %15, i32 0, i32 0
+  store %Mutex %attr28, %Mutex* %attr29, align 8
+  %attr30 = load %"Promise<Mutex>", %"Promise<Mutex>"* %attr21, align 8
+  call void @operator.clean(%Mutex* %empty)
+  ret %"Promise<Mutex>" %attr30
 }
 
-define void @Mutex.lock(%Mutex* %0) {
+define %Status @Mutex.lock(%Mutex* %0) {
 entry:
   %self = alloca %Mutex*, align 8
+  %attr3 = alloca %Status, align 8
+  %copy = alloca %String, align 8
+  %code = alloca i32, align 4
+  %attr15 = alloca %Status, align 8
+  %new.value = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  %attr23 = alloca %Status, align 8
   store %Mutex* %0, %Mutex** %self, align 8
   %self1 = load %Mutex*, %Mutex** %self, align 8
   %attr = getelementptr inbounds %Mutex, %Mutex* %self1, i32 0, i32 1
@@ -86332,19 +86633,77 @@ entry:
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %entry
-  ret void
+  store %Status zeroinitializer, %Status* %attr3, align 8
+  %attr4 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 0
+  store i32 2, i32* %attr4, align 4
+  %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
+  %2 = bitcast [4 x i64]* %attr5 to %Status.fail*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.21, i32 0, i32 0))
+  %copy6 = load %String, %String* %copy, align 8
+  %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %2, i32 0, i32 0
+  store %String %copy6, %String* %attr7, align 8
+  %attr8 = load %Status, %Status* %attr3, align 8
+  ret %Status %attr8
 
 end:                                              ; preds = %entry
-  %self3 = load %Mutex*, %Mutex** %self, align 8
-  %attr4 = getelementptr inbounds %Mutex, %Mutex* %self3, i32 0, i32 0
-  %attr5 = load i8*, i8** %attr4, align 8
-  %2 = call i32 @pthread_mutex_lock(i8* %attr5)
-  ret void
+  %self9 = load %Mutex*, %Mutex** %self, align 8
+  %attr10 = getelementptr inbounds %Mutex, %Mutex* %self9, i32 0, i32 0
+  %attr11 = load i8*, i8** %attr10, align 8
+  %3 = call i32 @pthread_mutex_lock(i8* %attr11)
+  store i32 %3, i32* %code, align 4
+  %code13 = load i32, i32* %code, align 4
+  %4 = icmp ne i32 %code13, 0
+  br i1 %4, label %then14, label %end12
+
+then14:                                           ; preds = %end
+  store %Status zeroinitializer, %Status* %attr15, align 8
+  %attr16 = getelementptr inbounds %Status, %Status* %attr15, i32 0, i32 0
+  store i32 2, i32* %attr16, align 4
+  %attr17 = getelementptr inbounds %Status, %Status* %attr15, i32 0, i32 1
+  %5 = bitcast [4 x i64]* %attr17 to %Status.fail*
+  %code18 = load i32, i32* %code, align 4
+  %6 = call i8* @strerror(i32 %code18)
+  %7 = call %String @String.new(i8* %6)
+  store %String zeroinitializer, %String* %new.value, align 8
+  store %String %7, %String* %new.value, align 8
+  %8 = call i8* @"operator$"(%String* %new.value)
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.22, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0))
+  %10 = add i32 %9, 1
+  %11 = sext i32 %10 to i64
+  %12 = call i8* @malloc(i64 %11)
+  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %12, i64 %11, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @2, i32 0, i32 0), i8* getelementptr inbounds ([13 x i8], [13 x i8]* @str.22, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.23, i32 0, i32 0))
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator="(%String* %copy19, i8* %12)
+  %copy20 = load %String, %String* %copy19, align 8
+  %attr21 = getelementptr inbounds %Status.fail, %Status.fail* %5, i32 0, i32 0
+  store %String %copy20, %String* %attr21, align 8
+  %attr22 = load %Status, %Status* %attr15, align 8
+  call void @free(i8* %12)
+  %14 = bitcast %String* %new.value to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %14)
+  ret %Status %attr22
+
+end12:                                            ; preds = %end
+  store %Status zeroinitializer, %Status* %attr23, align 8
+  %attr24 = getelementptr inbounds %Status, %Status* %attr23, i32 0, i32 0
+  store i32 1, i32* %attr24, align 4
+  %attr25 = getelementptr inbounds %Status, %Status* %attr23, i32 0, i32 1
+  %15 = bitcast [4 x i64]* %attr25 to %Status.ok*
+  %attr26 = load %Status, %Status* %attr23, align 8
+  ret %Status %attr26
 }
 
-define void @Mutex.unlock(%Mutex* %0) {
+define %Status @Mutex.unlock(%Mutex* %0) {
 entry:
   %self = alloca %Mutex*, align 8
+  %attr3 = alloca %Status, align 8
+  %copy = alloca %String, align 8
+  %code = alloca i32, align 4
+  %attr15 = alloca %Status, align 8
+  %new.value = alloca %String, align 8
+  %copy19 = alloca %String, align 8
+  %attr23 = alloca %Status, align 8
   store %Mutex* %0, %Mutex** %self, align 8
   %self1 = load %Mutex*, %Mutex** %self, align 8
   %attr = getelementptr inbounds %Mutex, %Mutex* %self1, i32 0, i32 1
@@ -86353,14 +86712,65 @@ entry:
   br i1 %1, label %then, label %end
 
 then:                                             ; preds = %entry
-  ret void
+  store %Status zeroinitializer, %Status* %attr3, align 8
+  %attr4 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 0
+  store i32 2, i32* %attr4, align 4
+  %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
+  %2 = bitcast [4 x i64]* %attr5 to %Status.fail*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([17 x i8], [17 x i8]* @str.24, i32 0, i32 0))
+  %copy6 = load %String, %String* %copy, align 8
+  %attr7 = getelementptr inbounds %Status.fail, %Status.fail* %2, i32 0, i32 0
+  store %String %copy6, %String* %attr7, align 8
+  %attr8 = load %Status, %Status* %attr3, align 8
+  ret %Status %attr8
 
 end:                                              ; preds = %entry
-  %self3 = load %Mutex*, %Mutex** %self, align 8
-  %attr4 = getelementptr inbounds %Mutex, %Mutex* %self3, i32 0, i32 0
-  %attr5 = load i8*, i8** %attr4, align 8
-  %2 = call i32 @pthread_mutex_unlock(i8* %attr5)
-  ret void
+  %self9 = load %Mutex*, %Mutex** %self, align 8
+  %attr10 = getelementptr inbounds %Mutex, %Mutex* %self9, i32 0, i32 0
+  %attr11 = load i8*, i8** %attr10, align 8
+  %3 = call i32 @pthread_mutex_unlock(i8* %attr11)
+  store i32 %3, i32* %code, align 4
+  %code13 = load i32, i32* %code, align 4
+  %4 = icmp ne i32 %code13, 0
+  br i1 %4, label %then14, label %end12
+
+then14:                                           ; preds = %end
+  store %Status zeroinitializer, %Status* %attr15, align 8
+  %attr16 = getelementptr inbounds %Status, %Status* %attr15, i32 0, i32 0
+  store i32 2, i32* %attr16, align 4
+  %attr17 = getelementptr inbounds %Status, %Status* %attr15, i32 0, i32 1
+  %5 = bitcast [4 x i64]* %attr17 to %Status.fail*
+  %code18 = load i32, i32* %code, align 4
+  %6 = call i8* @strerror(i32 %code18)
+  %7 = call %String @String.new(i8* %6)
+  store %String zeroinitializer, %String* %new.value, align 8
+  store %String %7, %String* %new.value, align 8
+  %8 = call i8* @"operator$"(%String* %new.value)
+  %9 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([15 x i8], [15 x i8]* @str.25, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.26, i32 0, i32 0))
+  %10 = add i32 %9, 1
+  %11 = sext i32 %10 to i64
+  %12 = call i8* @malloc(i64 %11)
+  %13 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %12, i64 %11, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @3, i32 0, i32 0), i8* getelementptr inbounds ([15 x i8], [15 x i8]* @str.25, i32 0, i32 0), i8* %8, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.26, i32 0, i32 0))
+  store %String zeroinitializer, %String* %copy19, align 8
+  call void @"operator="(%String* %copy19, i8* %12)
+  %copy20 = load %String, %String* %copy19, align 8
+  %attr21 = getelementptr inbounds %Status.fail, %Status.fail* %5, i32 0, i32 0
+  store %String %copy20, %String* %attr21, align 8
+  %attr22 = load %Status, %Status* %attr15, align 8
+  call void @free(i8* %12)
+  %14 = bitcast %String* %new.value to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %14)
+  ret %Status %attr22
+
+end12:                                            ; preds = %end
+  store %Status zeroinitializer, %Status* %attr23, align 8
+  %attr24 = getelementptr inbounds %Status, %Status* %attr23, i32 0, i32 0
+  store i32 1, i32* %attr24, align 4
+  %attr25 = getelementptr inbounds %Status, %Status* %attr23, i32 0, i32 1
+  %15 = bitcast [4 x i64]* %attr25 to %Status.ok*
+  %attr26 = load %Status, %Status* %attr23, align 8
+  ret %Status %attr26
 }
 
 define void @Mutex.close(%Mutex* %0) {
@@ -86404,6 +86814,60 @@ end3:                                             ; preds = %then7, %end
   ret void
 }
 
+define void @"operator=.3"(%Mutex* %0, %Mutex* %1) {
+entry:
+  %left = alloca %Mutex*, align 8
+  %right = alloca %Mutex*, align 8
+  %same = alloca i1, align 1
+  store %Mutex* %0, %Mutex** %left, align 8
+  store %Mutex* %1, %Mutex** %right, align 8
+  %left1 = load %Mutex*, %Mutex** %left, align 8
+  %attr = getelementptr inbounds %Mutex, %Mutex* %left1, i32 0, i32 0
+  %attr2 = load i8*, i8** %attr, align 8
+  %right3 = load %Mutex*, %Mutex** %right, align 8
+  %attr4 = getelementptr inbounds %Mutex, %Mutex* %right3, i32 0, i32 0
+  %attr5 = load i8*, i8** %attr4, align 8
+  %2 = icmp eq i8* %attr2, %attr5
+  store i1 %2, i1* %same, align 1
+  %same6 = load i1, i1* %same, align 1
+  br i1 %same6, label %then, label %end
+
+then:                                             ; preds = %entry
+  ret void
+
+end:                                              ; preds = %entry
+  %left8 = load %Mutex*, %Mutex** %left, align 8
+  %attr9 = getelementptr inbounds %Mutex, %Mutex* %left8, i32 0, i32 1
+  %attr10 = load i1, i1* %attr9, align 1
+  br i1 %attr10, label %then11, label %end7
+
+then11:                                           ; preds = %end
+  %left12 = load %Mutex*, %Mutex** %left, align 8
+  call void @Mutex.close(%Mutex* %left12)
+  br label %end7
+
+end7:                                             ; preds = %then11, %end
+  %left13 = load %Mutex*, %Mutex** %left, align 8
+  %attr14 = getelementptr inbounds %Mutex, %Mutex* %left13, i32 0, i32 0
+  %right15 = load %Mutex*, %Mutex** %right, align 8
+  %attr16 = getelementptr inbounds %Mutex, %Mutex* %right15, i32 0, i32 0
+  %attr17 = load i8*, i8** %attr16, align 8
+  store i8* %attr17, i8** %attr14, align 8
+  %left18 = load %Mutex*, %Mutex** %left, align 8
+  %attr19 = getelementptr inbounds %Mutex, %Mutex* %left18, i32 0, i32 1
+  %right20 = load %Mutex*, %Mutex** %right, align 8
+  %attr21 = getelementptr inbounds %Mutex, %Mutex* %right20, i32 0, i32 1
+  %attr22 = load i1, i1* %attr21, align 1
+  store i1 %attr22, i1* %attr19, align 1
+  %right23 = load %Mutex*, %Mutex** %right, align 8
+  %attr24 = getelementptr inbounds %Mutex, %Mutex* %right23, i32 0, i32 0
+  store i8* null, i8** %attr24, align 8
+  %right25 = load %Mutex*, %Mutex** %right, align 8
+  %attr26 = getelementptr inbounds %Mutex, %Mutex* %right25, i32 0, i32 1
+  store i1 false, i1* %attr26, align 1
+  ret void
+}
+
 define void @operator.clean(%Mutex* %0) {
 entry:
   %gate = alloca %Mutex*, align 8
@@ -86411,6 +86875,161 @@ entry:
   %gate1 = load %Mutex*, %Mutex** %gate, align 8
   call void @Mutex.close(%Mutex* %gate1)
   ret void
+}
+
+define %Status @Socket.close(%Socket* %0) {
+entry:
+  %self = alloca %Socket*, align 8
+  %attr3 = alloca %Status, align 8
+  %attr14 = alloca %Status, align 8
+  %code = alloca i32, align 4
+  %attr28 = alloca %Status, align 8
+  %copy = alloca %String, align 8
+  %attr34 = alloca %Status, align 8
+  store %Socket* %0, %Socket** %self, align 8
+  %self1 = load %Socket*, %Socket** %self, align 8
+  %attr = getelementptr inbounds %Socket, %Socket* %self1, i32 0, i32 1
+  %attr2 = load i1, i1* %attr, align 1
+  %1 = icmp eq i1 %attr2, false
+  br i1 %1, label %then, label %end
+
+then:                                             ; preds = %entry
+  store %Status zeroinitializer, %Status* %attr3, align 8
+  %attr4 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 0
+  store i32 1, i32* %attr4, align 4
+  %attr5 = getelementptr inbounds %Status, %Status* %attr3, i32 0, i32 1
+  %2 = bitcast [4 x i64]* %attr5 to %Status.ok*
+  %attr6 = load %Status, %Status* %attr3, align 8
+  ret %Status %attr6
+
+end:                                              ; preds = %entry
+  %self8 = load %Socket*, %Socket** %self, align 8
+  %attr9 = getelementptr inbounds %Socket, %Socket* %self8, i32 0, i32 0
+  %attr10 = load i32, i32* %attr9, align 4
+  %3 = icmp slt i32 %attr10, 0
+  br i1 %3, label %then11, label %end7
+
+then11:                                           ; preds = %end
+  %self12 = load %Socket*, %Socket** %self, align 8
+  %attr13 = getelementptr inbounds %Socket, %Socket* %self12, i32 0, i32 1
+  store i1 false, i1* %attr13, align 1
+  store %Status zeroinitializer, %Status* %attr14, align 8
+  %attr15 = getelementptr inbounds %Status, %Status* %attr14, i32 0, i32 0
+  store i32 1, i32* %attr15, align 4
+  %attr16 = getelementptr inbounds %Status, %Status* %attr14, i32 0, i32 1
+  %4 = bitcast [4 x i64]* %attr16 to %Status.ok*
+  %attr17 = load %Status, %Status* %attr14, align 8
+  ret %Status %attr17
+
+end7:                                             ; preds = %end
+  %self18 = load %Socket*, %Socket** %self, align 8
+  %attr19 = getelementptr inbounds %Socket, %Socket* %self18, i32 0, i32 0
+  %attr20 = load i32, i32* %attr19, align 4
+  %5 = call i32 @close(i32 %attr20)
+  store i32 %5, i32* %code, align 4
+  %self21 = load %Socket*, %Socket** %self, align 8
+  %attr22 = getelementptr inbounds %Socket, %Socket* %self21, i32 0, i32 0
+  store i32 -1, i32* %attr22, align 4
+  %self23 = load %Socket*, %Socket** %self, align 8
+  %attr24 = getelementptr inbounds %Socket, %Socket* %self23, i32 0, i32 1
+  store i1 false, i1* %attr24, align 1
+  %code26 = load i32, i32* %code, align 4
+  %6 = icmp slt i32 %code26, 0
+  br i1 %6, label %then27, label %end25
+
+then27:                                           ; preds = %end7
+  store %Status zeroinitializer, %Status* %attr28, align 8
+  %attr29 = getelementptr inbounds %Status, %Status* %attr28, i32 0, i32 0
+  store i32 2, i32* %attr29, align 4
+  %attr30 = getelementptr inbounds %Status, %Status* %attr28, i32 0, i32 1
+  %7 = bitcast [4 x i64]* %attr30 to %Status.fail*
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([6 x i8], [6 x i8]* @str.27, i32 0, i32 0))
+  %copy31 = load %String, %String* %copy, align 8
+  %8 = call %String @errnoText(%String %copy31)
+  %attr32 = getelementptr inbounds %Status.fail, %Status.fail* %7, i32 0, i32 0
+  store %String %8, %String* %attr32, align 8
+  %attr33 = load %Status, %Status* %attr28, align 8
+  ret %Status %attr33
+
+end25:                                            ; preds = %end7
+  store %Status zeroinitializer, %Status* %attr34, align 8
+  %attr35 = getelementptr inbounds %Status, %Status* %attr34, i32 0, i32 0
+  store i32 1, i32* %attr35, align 4
+  %attr36 = getelementptr inbounds %Status, %Status* %attr34, i32 0, i32 1
+  %9 = bitcast [4 x i64]* %attr36 to %Status.ok*
+  %attr37 = load %Status, %Status* %attr34, align 8
+  ret %Status %attr37
+}
+
+define void @"operator=.4"(%Socket* %0, %Socket* %1) {
+entry:
+  %left = alloca %Socket*, align 8
+  %right = alloca %Socket*, align 8
+  %close.value = alloca %Status, align 8
+  store %Socket* %0, %Socket** %left, align 8
+  store %Socket* %1, %Socket** %right, align 8
+  %left1 = load %Socket*, %Socket** %left, align 8
+  %2 = call %Status @Socket.close(%Socket* %left1)
+  store %Status zeroinitializer, %Status* %close.value, align 8
+  store %Status %2, %Status* %close.value, align 8
+  %attr = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 0
+  %attr2 = load i32, i32* %attr, align 4
+  %3 = icmp eq i32 %attr2, 2
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %entry
+  %attr3 = getelementptr inbounds %Status, %Status* %close.value, i32 0, i32 1
+  %4 = bitcast [4 x i64]* %attr3 to %Status.fail*
+  %attr4 = getelementptr inbounds %Status.fail, %Status.fail* %4, i32 0, i32 0
+  %5 = bitcast %String* %attr4 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %5)
+  br label %end
+
+end:                                              ; preds = %then, %entry
+  %left5 = load %Socket*, %Socket** %left, align 8
+  %attr6 = getelementptr inbounds %Socket, %Socket* %left5, i32 0, i32 0
+  %right7 = load %Socket*, %Socket** %right, align 8
+  %attr8 = getelementptr inbounds %Socket, %Socket* %right7, i32 0, i32 0
+  %attr9 = load i32, i32* %attr8, align 4
+  store i32 %attr9, i32* %attr6, align 4
+  %left10 = load %Socket*, %Socket** %left, align 8
+  %attr11 = getelementptr inbounds %Socket, %Socket* %left10, i32 0, i32 1
+  %right12 = load %Socket*, %Socket** %right, align 8
+  %attr13 = getelementptr inbounds %Socket, %Socket* %right12, i32 0, i32 1
+  %attr14 = load i1, i1* %attr13, align 1
+  store i1 %attr14, i1* %attr11, align 1
+  %left15 = load %Socket*, %Socket** %left, align 8
+  %attr16 = getelementptr inbounds %Socket, %Socket* %left15, i32 0, i32 2
+  %right17 = load %Socket*, %Socket** %right, align 8
+  %attr18 = getelementptr inbounds %Socket, %Socket* %right17, i32 0, i32 2
+  %attr19 = load %Address, %Address* %attr18, align 8
+  store %Address %attr19, %Address* %attr16, align 8
+  %left20 = load %Socket*, %Socket** %left, align 8
+  %attr21 = getelementptr inbounds %Socket, %Socket* %left20, i32 0, i32 3
+  %right22 = load %Socket*, %Socket** %right, align 8
+  %attr23 = getelementptr inbounds %Socket, %Socket* %right22, i32 0, i32 3
+  %attr24 = load i1, i1* %attr23, align 1
+  store i1 %attr24, i1* %attr21, align 1
+  %right25 = load %Socket*, %Socket** %right, align 8
+  %attr26 = getelementptr inbounds %Socket, %Socket* %right25, i32 0, i32 0
+  store i32 -1, i32* %attr26, align 4
+  %right27 = load %Socket*, %Socket** %right, align 8
+  %attr28 = getelementptr inbounds %Socket, %Socket* %right27, i32 0, i32 1
+  store i1 false, i1* %attr28, align 1
+  %right29 = load %Socket*, %Socket** %right, align 8
+  %attr30 = getelementptr inbounds %Socket, %Socket* %right29, i32 0, i32 3
+  store i1 false, i1* %attr30, align 1
+  ret void
+}
+
+define %Status @operator.clean.5(%Socket* %0) {
+entry:
+  %sock = alloca %Socket*, align 8
+  store %Socket* %0, %Socket** %sock, align 8
+  %sock1 = load %Socket*, %Socket** %sock, align 8
+  %1 = call %Status @Socket.close(%Socket* %sock1)
+  ret %Status %1
 }
 
 define i8 @byteAt(%String* %0, i32 %1) {
@@ -86452,9 +87071,9 @@ entry:
   store %String %1, %String* %trim.value, align 8
   %2 = call %String @String.lower(%String* %trim.value)
   %3 = bitcast %String* %trim.value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %3)
+  call void @operator.clean.6(%"Array<char>"* %3)
   %4 = bitcast %String* %name to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %4)
+  call void @operator.clean.6(%"Array<char>"* %4)
   ret %String %2
 }
 
@@ -86465,15 +87084,20 @@ entry:
   %value = alloca %String, align 8
   %key = alloca %String, align 8
   %copy = alloca %String, align 8
-  %copy9 = alloca %String, align 8
+  %copy10 = alloca %String, align 8
+  %prev = alloca %String, align 8
+  %match.20081 = alloca %String, align 8
+  %copy21 = alloca %String, align 8
   %get.value = alloca %"Maybe<String>", align 8
-  %prev = alloca %String*, align 8
-  %copy20 = alloca %String, align 8
-  %copy23 = alloca %String, align 8
-  %copy26 = alloca %String, align 8
-  %copy29 = alloca %String, align 8
+  %copy27 = alloca %String, align 8
+  %__coalesce0 = alloca %String*, align 8
   %copy33 = alloca %String, align 8
-  %copy35 = alloca %String, align 8
+  %copy46 = alloca %String, align 8
+  %copy48 = alloca %String, align 8
+  %copy51 = alloca %String, align 8
+  %copy53 = alloca %String, align 8
+  %copy56 = alloca %String, align 8
+  %copy58 = alloca %String, align 8
   store %"Map<String,String>"* %0, %"Map<String,String>"** %bag, align 8
   store %String %1, %String* %name, align 8
   store %String %2, %String* %value, align 8
@@ -86504,115 +87128,156 @@ end:                                              ; preds = %then, %entry
 
 then7:                                            ; preds = %end
   %7 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %7)
+  call void @operator.clean.6(%"Array<char>"* %7)
   %8 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %8)
+  call void @operator.clean.6(%"Array<char>"* %8)
   %9 = bitcast %String* %name to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %9)
+  call void @operator.clean.6(%"Array<char>"* %9)
   ret void
 
 end4:                                             ; preds = %end
-  %bag8 = load %"Map<String,String>"*, %"Map<String,String>"** %bag, align 8
-  store %String zeroinitializer, %String* %copy9, align 8
-  call void @"operator=.1"(%String* %copy9, %String* %key)
-  %copy10 = load %String, %String* %copy9, align 8
-  %10 = call %"Maybe<String>" @"Map<String,String>.get"(%"Map<String,String>"* %bag8, %String %copy10)
-  store %"Maybe<String>" zeroinitializer, %"Maybe<String>"* %get.value, align 8
-  store %"Maybe<String>" %10, %"Maybe<String>"* %get.value, align 8
-  %attr11 = getelementptr inbounds %"Maybe<String>", %"Maybe<String>"* %get.value, i32 0, i32 0
-  %attr12 = load i32, i32* %attr11, align 4
-  %11 = icmp eq i32 %attr12, 1
-  br i1 %11, label %then14, label %elif
+  %bag9 = load %"Map<String,String>"*, %"Map<String,String>"** %bag, align 8
+  store %String zeroinitializer, %String* %copy10, align 8
+  call void @"operator=.1"(%String* %copy10, %String* %key)
+  %copy11 = load %String, %String* %copy10, align 8
+  %10 = call i1 @"Map<String,String>.contains"(%"Map<String,String>"* %bag9, %String %copy11)
+  br i1 %10, label %then12, label %else
 
-then14:                                           ; preds = %end4
-  %attr15 = getelementptr inbounds %"Maybe<String>", %"Maybe<String>"* %get.value, i32 0, i32 1
-  %12 = bitcast [4 x i64]* %attr15 to %"Maybe<String>.some"*
-  store %String* null, %String** %prev, align 8
-  %attr16 = getelementptr inbounds %"Maybe<String>.some", %"Maybe<String>.some"* %12, i32 0, i32 0
-  store %String* %attr16, %String** %prev, align 8
-  %13 = call i1 @"operator==.2"(%String* %key, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.10, i32 0, i32 0))
-  br i1 %13, label %then18, label %else
+then12:                                           ; preds = %end4
+  %alloc.current13 = load %Heap*, %Heap** @alloc.current, align 8
+  %11 = icmp ne %Heap* %alloc.current13, null
+  br i1 %11, label %then15, label %end14
 
-elif:                                             ; preds = %end4
-  %14 = icmp eq i32 %attr12, 0
-  br i1 %14, label %then31, label %end13
+else:                                             ; preds = %end4
+  %bag55 = load %"Map<String,String>"*, %"Map<String,String>"** %bag, align 8
+  store %String zeroinitializer, %String* %copy56, align 8
+  call void @"operator=.1"(%String* %copy56, %String* %key)
+  %copy57 = load %String, %String* %copy56, align 8
+  store %String zeroinitializer, %String* %copy58, align 8
+  call void @"operator=.1"(%String* %copy58, %String* %value)
+  %copy59 = load %String, %String* %copy58, align 8
+  call void @"Map<String,String>.put"(%"Map<String,String>"* %bag55, %String %copy57, %String %copy59)
+  br label %end8
 
-then18:                                           ; preds = %then14
-  %bag19 = load %"Map<String,String>"*, %"Map<String,String>"** %bag, align 8
-  store %String zeroinitializer, %String* %copy20, align 8
-  call void @"operator=.1"(%String* %copy20, %String* %key)
-  %copy21 = load %String, %String* %copy20, align 8
-  %prev22 = load %String*, %String** %prev, align 8
-  %15 = call i8* @"operator$"(%String* %prev22)
-  %16 = call i8* @"operator$"(%String* %value)
-  %17 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.11, i32 0, i32 0), i8* %15, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.12, i32 0, i32 0), i8* %16, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0))
-  %18 = add i32 %17, 1
-  %19 = sext i32 %18 to i64
-  %20 = call i8* @malloc(i64 %19)
-  %21 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %20, i64 %19, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @0, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.11, i32 0, i32 0), i8* %15, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.12, i32 0, i32 0), i8* %16, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.13, i32 0, i32 0))
-  store %String zeroinitializer, %String* %copy23, align 8
-  call void @"operator="(%String* %copy23, i8* %20)
-  %copy24 = load %String, %String* %copy23, align 8
-  call void @"Map<String,String>.put"(%"Map<String,String>"* %bag19, %String %copy21, %String %copy24)
-  call void @free(i8* %20)
-  br label %end17
-
-else:                                             ; preds = %then14
-  %bag25 = load %"Map<String,String>"*, %"Map<String,String>"** %bag, align 8
-  store %String zeroinitializer, %String* %copy26, align 8
-  call void @"operator=.1"(%String* %copy26, %String* %key)
-  %copy27 = load %String, %String* %copy26, align 8
-  %prev28 = load %String*, %String** %prev, align 8
-  %22 = call i8* @"operator$"(%String* %prev28)
-  %23 = call i8* @"operator$"(%String* %value)
-  %24 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.14, i32 0, i32 0), i8* %22, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.15, i32 0, i32 0), i8* %23, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.16, i32 0, i32 0))
-  %25 = add i32 %24, 1
-  %26 = sext i32 %25 to i64
-  %27 = call i8* @malloc(i64 %26)
-  %28 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %27, i64 %26, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @1, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.14, i32 0, i32 0), i8* %22, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.15, i32 0, i32 0), i8* %23, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.16, i32 0, i32 0))
-  store %String zeroinitializer, %String* %copy29, align 8
-  call void @"operator="(%String* %copy29, i8* %27)
-  %copy30 = load %String, %String* %copy29, align 8
-  call void @"Map<String,String>.put"(%"Map<String,String>"* %bag25, %String %copy27, %String %copy30)
-  call void @free(i8* %27)
-  br label %end17
-
-end17:                                            ; preds = %else, %then18
-  br label %end13
-
-then31:                                           ; preds = %elif
-  %bag32 = load %"Map<String,String>"*, %"Map<String,String>"** %bag, align 8
-  store %String zeroinitializer, %String* %copy33, align 8
-  call void @"operator=.1"(%String* %copy33, %String* %key)
-  %copy34 = load %String, %String* %copy33, align 8
-  store %String zeroinitializer, %String* %copy35, align 8
-  call void @"operator=.1"(%String* %copy35, %String* %value)
-  %copy36 = load %String, %String* %copy35, align 8
-  call void @"Map<String,String>.put"(%"Map<String,String>"* %bag32, %String %copy34, %String %copy36)
-  br label %end13
-
-end13:                                            ; preds = %then31, %elif, %end17
-  %attr37 = getelementptr inbounds %"Maybe<String>", %"Maybe<String>"* %get.value, i32 0, i32 0
-  %attr38 = load i32, i32* %attr37, align 4
-  %29 = icmp eq i32 %attr38, 1
-  br i1 %29, label %then40, label %end39
-
-then40:                                           ; preds = %end13
-  %attr41 = getelementptr inbounds %"Maybe<String>", %"Maybe<String>"* %get.value, i32 0, i32 1
-  %30 = bitcast [4 x i64]* %attr41 to %"Maybe<String>.some"*
-  %attr42 = getelementptr inbounds %"Maybe<String>.some", %"Maybe<String>.some"* %30, i32 0, i32 0
-  %31 = bitcast %String* %attr42 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %31)
-  br label %end39
-
-end39:                                            ; preds = %then40, %end13
-  %32 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %32)
-  %33 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %33)
-  %34 = bitcast %String* %name to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %34)
+end8:                                             ; preds = %else, %end42
+  %12 = bitcast %String* %key to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %12)
+  %13 = bitcast %String* %value to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %13)
+  %14 = bitcast %String* %name to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %14)
   ret void
+
+then15:                                           ; preds = %then12
+  %heap16 = getelementptr inbounds %String, %String* %prev, i32 0, i32 3
+  %attr17 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap16, i32 0, i32 0
+  store i32 1, i32* %attr17, align 4
+  %attr18 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap16, i32 0, i32 1
+  %15 = bitcast [1 x i64]* %attr18 to %"Maybe<&Heap>.some"*
+  %attr19 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %15, i32 0, i32 0
+  store %Heap* %alloc.current13, %Heap** %attr19, align 8
+  br label %end14
+
+end14:                                            ; preds = %then15, %then12
+  store %String zeroinitializer, %String* %match.20081, align 8
+  %bag20 = load %"Map<String,String>"*, %"Map<String,String>"** %bag, align 8
+  store %String zeroinitializer, %String* %copy21, align 8
+  call void @"operator=.1"(%String* %copy21, %String* %key)
+  %copy22 = load %String, %String* %copy21, align 8
+  %16 = call %"Maybe<String>" @"Map<String,String>.get"(%"Map<String,String>"* %bag20, %String %copy22)
+  store %"Maybe<String>" zeroinitializer, %"Maybe<String>"* %get.value, align 8
+  store %"Maybe<String>" %16, %"Maybe<String>"* %get.value, align 8
+  %attr23 = getelementptr inbounds %"Maybe<String>", %"Maybe<String>"* %get.value, i32 0, i32 0
+  %attr24 = load i32, i32* %attr23, align 4
+  %17 = icmp eq i32 %attr24, 0
+  br i1 %17, label %then26, label %elif
+
+then26:                                           ; preds = %end14
+  store %String zeroinitializer, %String* %copy27, align 8
+  call void @"operator="(%String* %copy27, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.28, i32 0, i32 0))
+  %copy28 = load %String, %String* %copy27, align 8
+  store %String %copy28, %String* %match.20081, align 8
+  br label %end25
+
+elif:                                             ; preds = %end14
+  %18 = icmp eq i32 %attr24, 1
+  br i1 %18, label %then29, label %end25
+
+then29:                                           ; preds = %elif
+  %attr30 = getelementptr inbounds %"Maybe<String>", %"Maybe<String>"* %get.value, i32 0, i32 1
+  %19 = bitcast [4 x i64]* %attr30 to %"Maybe<String>.some"*
+  store %String* null, %String** %__coalesce0, align 8
+  %attr31 = getelementptr inbounds %"Maybe<String>.some", %"Maybe<String>.some"* %19, i32 0, i32 0
+  store %String* %attr31, %String** %__coalesce0, align 8
+  %__coalesce032 = load %String*, %String** %__coalesce0, align 8
+  store %String zeroinitializer, %String* %copy33, align 8
+  call void @"operator=.1"(%String* %copy33, %String* %__coalesce032)
+  %copy34 = load %String, %String* %copy33, align 8
+  store %String %copy34, %String* %match.20081, align 8
+  br label %end25
+
+end25:                                            ; preds = %then29, %elif, %then26
+  %match.2008135 = load %String, %String* %match.20081, align 8
+  store %String %match.2008135, %String* %prev, align 8
+  %attr36 = getelementptr inbounds %"Maybe<String>", %"Maybe<String>"* %get.value, i32 0, i32 0
+  %attr37 = load i32, i32* %attr36, align 4
+  %20 = icmp eq i32 %attr37, 1
+  br i1 %20, label %then39, label %end38
+
+then39:                                           ; preds = %end25
+  %attr40 = getelementptr inbounds %"Maybe<String>", %"Maybe<String>"* %get.value, i32 0, i32 1
+  %21 = bitcast [4 x i64]* %attr40 to %"Maybe<String>.some"*
+  %attr41 = getelementptr inbounds %"Maybe<String>.some", %"Maybe<String>.some"* %21, i32 0, i32 0
+  %22 = bitcast %String* %attr41 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %22)
+  br label %end38
+
+end38:                                            ; preds = %then39, %end25
+  %23 = call i1 @"operator==.2"(%String* %key, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.29, i32 0, i32 0))
+  br i1 %23, label %then43, label %else44
+
+then43:                                           ; preds = %end38
+  %bag45 = load %"Map<String,String>"*, %"Map<String,String>"** %bag, align 8
+  store %String zeroinitializer, %String* %copy46, align 8
+  call void @"operator=.1"(%String* %copy46, %String* %key)
+  %copy47 = load %String, %String* %copy46, align 8
+  %24 = call i8* @"operator$"(%String* %prev)
+  %25 = call i8* @"operator$"(%String* %value)
+  %26 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.30, i32 0, i32 0), i8* %24, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.31, i32 0, i32 0), i8* %25, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.32, i32 0, i32 0))
+  %27 = add i32 %26, 1
+  %28 = sext i32 %27 to i64
+  %29 = call i8* @malloc(i64 %28)
+  %30 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %29, i64 %28, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @4, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.30, i32 0, i32 0), i8* %24, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.31, i32 0, i32 0), i8* %25, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.32, i32 0, i32 0))
+  store %String zeroinitializer, %String* %copy48, align 8
+  call void @"operator="(%String* %copy48, i8* %29)
+  %copy49 = load %String, %String* %copy48, align 8
+  call void @"Map<String,String>.put"(%"Map<String,String>"* %bag45, %String %copy47, %String %copy49)
+  call void @free(i8* %29)
+  br label %end42
+
+else44:                                           ; preds = %end38
+  %bag50 = load %"Map<String,String>"*, %"Map<String,String>"** %bag, align 8
+  store %String zeroinitializer, %String* %copy51, align 8
+  call void @"operator=.1"(%String* %copy51, %String* %key)
+  %copy52 = load %String, %String* %copy51, align 8
+  %31 = call i8* @"operator$"(%String* %prev)
+  %32 = call i8* @"operator$"(%String* %value)
+  %33 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* null, i64 0, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.33, i32 0, i32 0), i8* %31, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.34, i32 0, i32 0), i8* %32, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.35, i32 0, i32 0))
+  %34 = add i32 %33, 1
+  %35 = sext i32 %34 to i64
+  %36 = call i8* @malloc(i64 %35)
+  %37 = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %36, i64 %35, i8* getelementptr inbounds ([11 x i8], [11 x i8]* @5, i32 0, i32 0), i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.33, i32 0, i32 0), i8* %31, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.34, i32 0, i32 0), i8* %32, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.35, i32 0, i32 0))
+  store %String zeroinitializer, %String* %copy53, align 8
+  call void @"operator="(%String* %copy53, i8* %36)
+  %copy54 = load %String, %String* %copy53, align 8
+  call void @"Map<String,String>.put"(%"Map<String,String>"* %bag50, %String %copy52, %String %copy54)
+  call void @free(i8* %36)
+  br label %end42
+
+end42:                                            ; preds = %else44, %then43
+  %38 = bitcast %String* %prev to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %38)
+  br label %end8
 }
 
 define i32 @hexNibble(i8 %0) {
@@ -86765,7 +87430,7 @@ end12:                                            ; preds = %else, %end30, %then
 end3:                                             ; preds = %loop
   %out41 = load %String, %String* %out, align 8
   %17 = bitcast %String* %text to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %17)
+  call void @operator.clean.6(%"Array<char>"* %17)
   ret %String %out41
 
 then33:                                           ; preds = %then19
@@ -86879,7 +87544,7 @@ end18:                                            ; preds = %then19, %end11
   %heap24 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %bag, i32 0, i32 9
   %9 = call %"Map<String,String>" @"Map<String,String>.new"()
   store %"Map<String,String>" %9, %"Map<String,String>"* %bag, align 8
-  %10 = call i32 @String.find(%String* %path, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.17, i32 0, i32 0))
+  %10 = call i32 @String.find(%String* %path, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.36, i32 0, i32 0))
   store i32 %10, i32* %q, align 4
   %q26 = load i32, i32* %q, align 4
   %11 = icmp slt i32 %q26, 0
@@ -86888,7 +87553,7 @@ end18:                                            ; preds = %then19, %end11
 then27:                                           ; preds = %end18
   %bag28 = load %"Map<String,String>", %"Map<String,String>"* %bag, align 8
   %12 = bitcast %String* %path to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %12)
+  call void @operator.clean.6(%"Array<char>"* %12)
   ret %"Map<String,String>" %bag28
 
 end25:                                            ; preds = %end18
@@ -86916,7 +87581,7 @@ end30:                                            ; preds = %then31, %end25
   %17 = sub i32 %16, 1
   %18 = call %String @String.substr(%String* %path, i32 %15, i32 %17)
   store %String %18, %String* %raw, align 8
-  %19 = call i32 @String.find(%String* %raw, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.18, i32 0, i32 0))
+  %19 = call i32 @String.find(%String* %raw, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.37, i32 0, i32 0))
   store i32 %19, i32* %hash, align 4
   %hash41 = load i32, i32* %hash, align 4
   %20 = icmp sge i32 %hash41, 0
@@ -86926,7 +87591,7 @@ then42:                                           ; preds = %end30
   %hash43 = load i32, i32* %hash, align 4
   %21 = call %String @String.substr(%String* %raw, i32 0, i32 %hash43)
   %22 = bitcast %String* %raw to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %22)
+  call void @operator.clean.6(%"Array<char>"* %22)
   store %String %21, %String* %raw, align 8
   br label %end40
 
@@ -86991,7 +87656,7 @@ end59:                                            ; preds = %then60, %end51
   br i1 %33, label %then71, label %end68
 
 then71:                                           ; preds = %end59
-  %34 = call i32 @String.find(%String* %part, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.19, i32 0, i32 0))
+  %34 = call i32 @String.find(%String* %part, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.38, i32 0, i32 0))
   store i32 %34, i32* %eq, align 4
   %eq73 = load i32, i32* %eq, align 4
   %35 = icmp slt i32 %eq73, 0
@@ -87003,7 +87668,7 @@ then74:                                           ; preds = %then71
   %copy75 = load %String, %String* %copy, align 8
   %36 = call %String @urlDecode(%String %copy75)
   store %String zeroinitializer, %String* %copy76, align 8
-  call void @"operator="(%String* %copy76, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.20, i32 0, i32 0))
+  call void @"operator="(%String* %copy76, i8* getelementptr inbounds ([1 x i8], [1 x i8]* @str.39, i32 0, i32 0))
   %copy77 = load %String, %String* %copy76, align 8
   call void @"Map<String,String>.put"(%"Map<String,String>"* %bag, %String %36, %String %copy77)
   br label %end72
@@ -87070,9 +87735,9 @@ then102:                                          ; preds = %end89
 
 end99:                                            ; preds = %then102, %end89
   %49 = bitcast %String* %value87 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %49)
+  call void @operator.clean.6(%"Array<char>"* %49)
   %50 = bitcast %String* %key78 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %50)
+  call void @operator.clean.6(%"Array<char>"* %50)
   br label %end72
 
 end72:                                            ; preds = %end99, %then74
@@ -87083,15 +87748,15 @@ end68:                                            ; preds = %end72, %end59
   %51 = add i32 %i107, 1
   store i32 %51, i32* %i, align 4
   %52 = bitcast %String* %part to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %52)
+  call void @operator.clean.6(%"Array<char>"* %52)
   br label %loop
 
 end44:                                            ; preds = %loop
   %bag108 = load %"Map<String,String>", %"Map<String,String>"* %bag, align 8
   %53 = bitcast %String* %raw to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %53)
+  call void @operator.clean.6(%"Array<char>"* %53)
   %54 = bitcast %String* %path to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %54)
+  call void @operator.clean.6(%"Array<char>"* %54)
   ret %"Map<String,String>" %bag108
 }
 
@@ -87102,13 +87767,16 @@ entry:
   %end = alloca i32, align 4
   %attr = alloca %"Promise<Http::Request>", align 8
   %copy = alloca %String, align 8
+  %clean.ret = alloca %Status, align 8
   %sp1 = alloca i32, align 4
   %i = alloca i32, align 4
-  %attr23 = alloca %"Promise<Http::Request>", align 8
-  %copy26 = alloca %String, align 8
+  %attr29 = alloca %"Promise<Http::Request>", align 8
+  %copy32 = alloca %String, align 8
+  %clean.ret36 = alloca %Status, align 8
   %sp2 = alloca i32, align 4
-  %attr48 = alloca %"Promise<Http::Request>", align 8
-  %copy51 = alloca %String, align 8
+  %attr61 = alloca %"Promise<Http::Request>", align 8
+  %copy64 = alloca %String, align 8
+  %clean.ret68 = alloca %Status, align 8
   %method = alloca %String, align 8
   %path = alloca %String, align 8
   %version = alloca %String, align 8
@@ -87116,31 +87784,33 @@ entry:
   %headers = alloca %"Map<String,String>", align 8
   %params = alloca %"Map<String,String>", align 8
   %args = alloca %"Map<String,String>", align 8
-  %copy195 = alloca %String, align 8
+  %copy215 = alloca %String, align 8
   %sepMark = alloca %String, align 8
-  %copy207 = alloca %String, align 8
+  %copy227 = alloca %String, align 8
   %sep = alloca i32, align 4
   %lineEnd = alloca i32, align 4
   %colon = alloca i32, align 4
   %at = alloca i32, align 4
   %name = alloca %String, align 8
   %substr.value = alloca %String, align 8
-  %value263 = alloca %String, align 8
-  %substr.value274 = alloca %String, align 8
-  %copy275 = alloca %String, align 8
-  %copy277 = alloca %String, align 8
-  %attr285 = alloca %"Promise<Http::Request>", align 8
-  %attr288 = alloca %Request, align 8
-  %copy289 = alloca %String, align 8
-  %copy292 = alloca %String, align 8
+  %value283 = alloca %String, align 8
+  %substr.value294 = alloca %String, align 8
   %copy295 = alloca %String, align 8
-  %copy298 = alloca %String, align 8
-  %copy303 = alloca %"Map<String,String>", align 8
-  %copy306 = alloca %"Map<String,String>", align 8
-  %copy309 = alloca %"Map<String,String>", align 8
+  %copy297 = alloca %String, align 8
+  %attr305 = alloca %"Promise<Http::Request>", align 8
+  %attr308 = alloca %Request, align 8
+  %copy309 = alloca %String, align 8
+  %copy312 = alloca %String, align 8
+  %copy315 = alloca %String, align 8
+  %copy318 = alloca %String, align 8
+  %copy321 = alloca %Socket, align 8
+  %copy324 = alloca %"Map<String,String>", align 8
+  %copy327 = alloca %"Map<String,String>", align 8
+  %copy330 = alloca %"Map<String,String>", align 8
+  %clean.ret345 = alloca %Status, align 8
   store %String %0, %String* %raw, align 8
-  store %Socket %1, %Socket* %socket, align 4
-  %2 = call i32 @String.find(%String* %raw, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.21, i32 0, i32 0))
+  store %Socket %1, %Socket* %socket, align 8
+  %2 = call i32 @String.find(%String* %raw, i8* getelementptr inbounds ([3 x i8], [3 x i8]* @str.40, i32 0, i32 0))
   store i32 %2, i32* %end, align 4
   %end2 = load i32, i32* %end, align 4
   %3 = icmp slt i32 %end2, 0
@@ -87151,15 +87821,32 @@ then:                                             ; preds = %entry
   %attr3 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr, i32 0, i32 0
   store i32 2, i32* %attr3, align 4
   %attr4 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr, i32 0, i32 1
-  %4 = bitcast [94 x i64]* %attr4 to %"Promise<Http::Request>.fail"*
+  %4 = bitcast [97 x i64]* %attr4 to %"Promise<Http::Request>.fail"*
   store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([24 x i8], [24 x i8]* @str.22, i32 0, i32 0))
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([24 x i8], [24 x i8]* @str.41, i32 0, i32 0))
   %copy5 = load %String, %String* %copy, align 8
   %attr6 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %4, i32 0, i32 0
   store %String %copy5, %String* %attr6, align 8
   %attr7 = load %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr, align 8
-  %5 = bitcast %String* %raw to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %5)
+  %5 = call %Status @operator.clean.5(%Socket* %socket)
+  store %Status zeroinitializer, %Status* %clean.ret, align 8
+  store %Status %5, %Status* %clean.ret, align 8
+  %attr8 = getelementptr inbounds %Status, %Status* %clean.ret, i32 0, i32 0
+  %attr9 = load i32, i32* %attr8, align 4
+  %6 = icmp eq i32 %attr9, 2
+  br i1 %6, label %then11, label %end10
+
+then11:                                           ; preds = %then
+  %attr12 = getelementptr inbounds %Status, %Status* %clean.ret, i32 0, i32 1
+  %7 = bitcast [4 x i64]* %attr12 to %Status.fail*
+  %attr13 = getelementptr inbounds %Status.fail, %Status.fail* %7, i32 0, i32 0
+  %8 = bitcast %String* %attr13 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %8)
+  br label %end10
+
+end10:                                            ; preds = %then11, %then
+  %9 = bitcast %String* %raw to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %9)
   ret %"Promise<Http::Request>" %attr7
 
 end1:                                             ; preds = %entry
@@ -87167,179 +87854,166 @@ end1:                                             ; preds = %entry
   store i32 0, i32* %i, align 4
   br label %loop
 
-loop:                                             ; preds = %end12, %end1
-  %i9 = load i32, i32* %i, align 4
-  %end10 = load i32, i32* %end, align 4
-  %6 = icmp slt i32 %i9, %end10
-  br i1 %6, label %then11, label %end8
-
-then11:                                           ; preds = %loop
-  %attr13 = getelementptr inbounds %String, %String* %raw, i32 0, i32 0
-  %attr14 = load i8*, i8** %attr13, align 8
+loop:                                             ; preds = %end18, %end1
   %i15 = load i32, i32* %i, align 4
-  %access = getelementptr inbounds i8, i8* %attr14, i32 %i15
-  %access16 = load i8, i8* %access, align 1
-  %7 = icmp eq i8 %access16, 32
-  br i1 %7, label %then17, label %end12
+  %end16 = load i32, i32* %end, align 4
+  %10 = icmp slt i32 %i15, %end16
+  br i1 %10, label %then17, label %end14
 
-then17:                                           ; preds = %then11
-  %i18 = load i32, i32* %i, align 4
-  store i32 %i18, i32* %sp1, align 4
-  br label %end8
+then17:                                           ; preds = %loop
+  %attr19 = getelementptr inbounds %String, %String* %raw, i32 0, i32 0
+  %attr20 = load i8*, i8** %attr19, align 8
+  %i21 = load i32, i32* %i, align 4
+  %access = getelementptr inbounds i8, i8* %attr20, i32 %i21
+  %access22 = load i8, i8* %access, align 1
+  %11 = icmp eq i8 %access22, 32
+  br i1 %11, label %then23, label %end18
 
-end12:                                            ; preds = %then11
-  %i19 = load i32, i32* %i, align 4
-  %8 = add i32 %i19, 1
-  store i32 %8, i32* %i, align 4
+then23:                                           ; preds = %then17
+  %i24 = load i32, i32* %i, align 4
+  store i32 %i24, i32* %sp1, align 4
+  br label %end14
+
+end18:                                            ; preds = %then17
+  %i25 = load i32, i32* %i, align 4
+  %12 = add i32 %i25, 1
+  store i32 %12, i32* %i, align 4
   br label %loop
 
-end8:                                             ; preds = %then17, %loop
-  %sp121 = load i32, i32* %sp1, align 4
-  %9 = icmp slt i32 %sp121, 0
-  br i1 %9, label %then22, label %end20
+end14:                                            ; preds = %then23, %loop
+  %sp127 = load i32, i32* %sp1, align 4
+  %13 = icmp slt i32 %sp127, 0
+  br i1 %13, label %then28, label %end26
 
-then22:                                           ; preds = %end8
-  store %"Promise<Http::Request>" zeroinitializer, %"Promise<Http::Request>"* %attr23, align 8
-  %attr24 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr23, i32 0, i32 0
-  store i32 2, i32* %attr24, align 4
-  %attr25 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr23, i32 0, i32 1
-  %10 = bitcast [94 x i64]* %attr25 to %"Promise<Http::Request>.fail"*
-  store %String zeroinitializer, %String* %copy26, align 8
-  call void @"operator="(%String* %copy26, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.23, i32 0, i32 0))
-  %copy27 = load %String, %String* %copy26, align 8
-  %attr28 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %10, i32 0, i32 0
-  store %String %copy27, %String* %attr28, align 8
-  %attr29 = load %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr23, align 8
-  %11 = bitcast %String* %raw to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %11)
-  ret %"Promise<Http::Request>" %attr29
+then28:                                           ; preds = %end14
+  store %"Promise<Http::Request>" zeroinitializer, %"Promise<Http::Request>"* %attr29, align 8
+  %attr30 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr29, i32 0, i32 0
+  store i32 2, i32* %attr30, align 4
+  %attr31 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr29, i32 0, i32 1
+  %14 = bitcast [97 x i64]* %attr31 to %"Promise<Http::Request>.fail"*
+  store %String zeroinitializer, %String* %copy32, align 8
+  call void @"operator="(%String* %copy32, i8* getelementptr inbounds ([22 x i8], [22 x i8]* @str.42, i32 0, i32 0))
+  %copy33 = load %String, %String* %copy32, align 8
+  %attr34 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %14, i32 0, i32 0
+  store %String %copy33, %String* %attr34, align 8
+  %attr35 = load %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr29, align 8
+  %15 = call %Status @operator.clean.5(%Socket* %socket)
+  store %Status zeroinitializer, %Status* %clean.ret36, align 8
+  store %Status %15, %Status* %clean.ret36, align 8
+  %attr37 = getelementptr inbounds %Status, %Status* %clean.ret36, i32 0, i32 0
+  %attr38 = load i32, i32* %attr37, align 4
+  %16 = icmp eq i32 %attr38, 2
+  br i1 %16, label %then40, label %end39
 
-end20:                                            ; preds = %end8
+then40:                                           ; preds = %then28
+  %attr41 = getelementptr inbounds %Status, %Status* %clean.ret36, i32 0, i32 1
+  %17 = bitcast [4 x i64]* %attr41 to %Status.fail*
+  %attr42 = getelementptr inbounds %Status.fail, %Status.fail* %17, i32 0, i32 0
+  %18 = bitcast %String* %attr42 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %18)
+  br label %end39
+
+end39:                                            ; preds = %then40, %then28
+  %19 = bitcast %String* %raw to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %19)
+  ret %"Promise<Http::Request>" %attr35
+
+end26:                                            ; preds = %end14
   store i32 -1, i32* %sp2, align 4
-  %sp130 = load i32, i32* %sp1, align 4
-  %12 = add i32 %sp130, 1
-  store i32 %12, i32* %i, align 4
-  br label %loop31
+  %sp143 = load i32, i32* %sp1, align 4
+  %20 = add i32 %sp143, 1
+  store i32 %20, i32* %i, align 4
+  br label %loop44
 
-loop31:                                           ; preds = %end36, %end20
-  %i33 = load i32, i32* %i, align 4
-  %end34 = load i32, i32* %end, align 4
-  %13 = icmp slt i32 %i33, %end34
-  br i1 %13, label %then35, label %end32
+loop44:                                           ; preds = %end49, %end26
+  %i46 = load i32, i32* %i, align 4
+  %end47 = load i32, i32* %end, align 4
+  %21 = icmp slt i32 %i46, %end47
+  br i1 %21, label %then48, label %end45
 
-then35:                                           ; preds = %loop31
-  %attr37 = getelementptr inbounds %String, %String* %raw, i32 0, i32 0
-  %attr38 = load i8*, i8** %attr37, align 8
-  %i39 = load i32, i32* %i, align 4
-  %access40 = getelementptr inbounds i8, i8* %attr38, i32 %i39
-  %access41 = load i8, i8* %access40, align 1
-  %14 = icmp eq i8 %access41, 32
-  br i1 %14, label %then42, label %end36
+then48:                                           ; preds = %loop44
+  %attr50 = getelementptr inbounds %String, %String* %raw, i32 0, i32 0
+  %attr51 = load i8*, i8** %attr50, align 8
+  %i52 = load i32, i32* %i, align 4
+  %access53 = getelementptr inbounds i8, i8* %attr51, i32 %i52
+  %access54 = load i8, i8* %access53, align 1
+  %22 = icmp eq i8 %access54, 32
+  br i1 %22, label %then55, label %end49
 
-then42:                                           ; preds = %then35
-  %i43 = load i32, i32* %i, align 4
-  store i32 %i43, i32* %sp2, align 4
-  br label %end32
+then55:                                           ; preds = %then48
+  %i56 = load i32, i32* %i, align 4
+  store i32 %i56, i32* %sp2, align 4
+  br label %end45
 
-end36:                                            ; preds = %then35
-  %i44 = load i32, i32* %i, align 4
-  %15 = add i32 %i44, 1
-  store i32 %15, i32* %i, align 4
-  br label %loop31
+end49:                                            ; preds = %then48
+  %i57 = load i32, i32* %i, align 4
+  %23 = add i32 %i57, 1
+  store i32 %23, i32* %i, align 4
+  br label %loop44
 
-end32:                                            ; preds = %then42, %loop31
-  %sp246 = load i32, i32* %sp2, align 4
-  %16 = icmp slt i32 %sp246, 0
-  br i1 %16, label %then47, label %end45
+end45:                                            ; preds = %then55, %loop44
+  %sp259 = load i32, i32* %sp2, align 4
+  %24 = icmp slt i32 %sp259, 0
+  br i1 %24, label %then60, label %end58
 
-then47:                                           ; preds = %end32
-  store %"Promise<Http::Request>" zeroinitializer, %"Promise<Http::Request>"* %attr48, align 8
-  %attr49 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr48, i32 0, i32 0
-  store i32 2, i32* %attr49, align 4
-  %attr50 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr48, i32 0, i32 1
-  %17 = bitcast [94 x i64]* %attr50 to %"Promise<Http::Request>.fail"*
-  store %String zeroinitializer, %String* %copy51, align 8
-  call void @"operator="(%String* %copy51, i8* getelementptr inbounds ([20 x i8], [20 x i8]* @str.24, i32 0, i32 0))
-  %copy52 = load %String, %String* %copy51, align 8
-  %attr53 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %17, i32 0, i32 0
-  store %String %copy52, %String* %attr53, align 8
-  %attr54 = load %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr48, align 8
-  %18 = bitcast %String* %raw to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %18)
-  ret %"Promise<Http::Request>" %attr54
+then60:                                           ; preds = %end45
+  store %"Promise<Http::Request>" zeroinitializer, %"Promise<Http::Request>"* %attr61, align 8
+  %attr62 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr61, i32 0, i32 0
+  store i32 2, i32* %attr62, align 4
+  %attr63 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr61, i32 0, i32 1
+  %25 = bitcast [97 x i64]* %attr63 to %"Promise<Http::Request>.fail"*
+  store %String zeroinitializer, %String* %copy64, align 8
+  call void @"operator="(%String* %copy64, i8* getelementptr inbounds ([20 x i8], [20 x i8]* @str.43, i32 0, i32 0))
+  %copy65 = load %String, %String* %copy64, align 8
+  %attr66 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %25, i32 0, i32 0
+  store %String %copy65, %String* %attr66, align 8
+  %attr67 = load %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr61, align 8
+  %26 = call %Status @operator.clean.5(%Socket* %socket)
+  store %Status zeroinitializer, %Status* %clean.ret68, align 8
+  store %Status %26, %Status* %clean.ret68, align 8
+  %attr69 = getelementptr inbounds %Status, %Status* %clean.ret68, i32 0, i32 0
+  %attr70 = load i32, i32* %attr69, align 4
+  %27 = icmp eq i32 %attr70, 2
+  br i1 %27, label %then72, label %end71
 
-end45:                                            ; preds = %end32
+then72:                                           ; preds = %then60
+  %attr73 = getelementptr inbounds %Status, %Status* %clean.ret68, i32 0, i32 1
+  %28 = bitcast [4 x i64]* %attr73 to %Status.fail*
+  %attr74 = getelementptr inbounds %Status.fail, %Status.fail* %28, i32 0, i32 0
+  %29 = bitcast %String* %attr74 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %29)
+  br label %end71
+
+end71:                                            ; preds = %then72, %then60
+  %30 = bitcast %String* %raw to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %30)
+  ret %"Promise<Http::Request>" %attr67
+
+end58:                                            ; preds = %end45
   %alloc.current = load %Heap*, %Heap** @alloc.current, align 8
-  %19 = icmp ne %Heap* %alloc.current, null
-  br i1 %19, label %then56, label %end55
+  %31 = icmp ne %Heap* %alloc.current, null
+  br i1 %31, label %then76, label %end75
 
-then56:                                           ; preds = %end45
+then76:                                           ; preds = %end58
   %heap = getelementptr inbounds %String, %String* %method, i32 0, i32 3
-  %attr57 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 0
-  store i32 1, i32* %attr57, align 4
-  %attr58 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 1
-  %20 = bitcast [1 x i64]* %attr58 to %"Maybe<&Heap>.some"*
-  %attr59 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %20, i32 0, i32 0
-  store %Heap* %alloc.current, %Heap** %attr59, align 8
-  br label %end55
+  %attr77 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 0
+  store i32 1, i32* %attr77, align 4
+  %attr78 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 1
+  %32 = bitcast [1 x i64]* %attr78 to %"Maybe<&Heap>.some"*
+  %attr79 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %32, i32 0, i32 0
+  store %Heap* %alloc.current, %Heap** %attr79, align 8
+  br label %end75
 
-end55:                                            ; preds = %then56, %end45
-  %sp160 = load i32, i32* %sp1, align 4
-  %21 = call %String @String.substr(%String* %raw, i32 0, i32 %sp160)
-  store %String %21, %String* %method, align 8
-  %alloc.current61 = load %Heap*, %Heap** @alloc.current, align 8
-  %22 = icmp ne %Heap* %alloc.current61, null
-  br i1 %22, label %then63, label %end62
-
-then63:                                           ; preds = %end55
-  %heap64 = getelementptr inbounds %String, %String* %path, i32 0, i32 3
-  %attr65 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap64, i32 0, i32 0
-  store i32 1, i32* %attr65, align 4
-  %attr66 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap64, i32 0, i32 1
-  %23 = bitcast [1 x i64]* %attr66 to %"Maybe<&Heap>.some"*
-  %attr67 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %23, i32 0, i32 0
-  store %Heap* %alloc.current61, %Heap** %attr67, align 8
-  br label %end62
-
-end62:                                            ; preds = %then63, %end55
-  %sp168 = load i32, i32* %sp1, align 4
-  %24 = add i32 %sp168, 1
-  %sp269 = load i32, i32* %sp2, align 4
-  %sp170 = load i32, i32* %sp1, align 4
-  %25 = sub i32 %sp269, %sp170
-  %26 = sub i32 %25, 1
-  %27 = call %String @String.substr(%String* %raw, i32 %24, i32 %26)
-  store %String %27, %String* %path, align 8
-  %alloc.current71 = load %Heap*, %Heap** @alloc.current, align 8
-  %28 = icmp ne %Heap* %alloc.current71, null
-  br i1 %28, label %then73, label %end72
-
-then73:                                           ; preds = %end62
-  %heap74 = getelementptr inbounds %String, %String* %version, i32 0, i32 3
-  %attr75 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap74, i32 0, i32 0
-  store i32 1, i32* %attr75, align 4
-  %attr76 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap74, i32 0, i32 1
-  %29 = bitcast [1 x i64]* %attr76 to %"Maybe<&Heap>.some"*
-  %attr77 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %29, i32 0, i32 0
-  store %Heap* %alloc.current71, %Heap** %attr77, align 8
-  br label %end72
-
-end72:                                            ; preds = %then73, %end62
-  %sp278 = load i32, i32* %sp2, align 4
-  %30 = add i32 %sp278, 1
-  %end79 = load i32, i32* %end, align 4
-  %sp280 = load i32, i32* %sp2, align 4
-  %31 = sub i32 %end79, %sp280
-  %32 = sub i32 %31, 1
-  %33 = call %String @String.substr(%String* %raw, i32 %30, i32 %32)
-  store %String %33, %String* %version, align 8
-  store %String zeroinitializer, %String* %body, align 8
+end75:                                            ; preds = %then76, %end58
+  %sp180 = load i32, i32* %sp1, align 4
+  %33 = call %String @String.substr(%String* %raw, i32 0, i32 %sp180)
+  store %String %33, %String* %method, align 8
   %alloc.current81 = load %Heap*, %Heap** @alloc.current, align 8
   %34 = icmp ne %Heap* %alloc.current81, null
   br i1 %34, label %then83, label %end82
 
-then83:                                           ; preds = %end72
-  %heap84 = getelementptr inbounds %String, %String* %body, i32 0, i32 3
+then83:                                           ; preds = %end75
+  %heap84 = getelementptr inbounds %String, %String* %path, i32 0, i32 3
   %attr85 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap84, i32 0, i32 0
   store i32 1, i32* %attr85, align 4
   %attr86 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap84, i32 0, i32 1
@@ -87348,54 +88022,101 @@ then83:                                           ; preds = %end72
   store %Heap* %alloc.current81, %Heap** %attr87, align 8
   br label %end82
 
-end82:                                            ; preds = %then83, %end72
-  %alloc.current88 = load %Heap*, %Heap** @alloc.current, align 8
-  %36 = icmp ne %Heap* %alloc.current88, null
-  br i1 %36, label %then90, label %end89
+end82:                                            ; preds = %then83, %end75
+  %sp188 = load i32, i32* %sp1, align 4
+  %36 = add i32 %sp188, 1
+  %sp289 = load i32, i32* %sp2, align 4
+  %sp190 = load i32, i32* %sp1, align 4
+  %37 = sub i32 %sp289, %sp190
+  %38 = sub i32 %37, 1
+  %39 = call %String @String.substr(%String* %raw, i32 %36, i32 %38)
+  store %String %39, %String* %path, align 8
+  %alloc.current91 = load %Heap*, %Heap** @alloc.current, align 8
+  %40 = icmp ne %Heap* %alloc.current91, null
+  br i1 %40, label %then93, label %end92
 
-then90:                                           ; preds = %end82
-  %heap91 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 9
-  %attr92 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap91, i32 0, i32 0
-  store i32 1, i32* %attr92, align 4
-  %attr93 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap91, i32 0, i32 1
-  %37 = bitcast [1 x i64]* %attr93 to %"Maybe<&Heap>.some"*
-  %attr94 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %37, i32 0, i32 0
-  store %Heap* %alloc.current88, %Heap** %attr94, align 8
-  br label %end89
+then93:                                           ; preds = %end82
+  %heap94 = getelementptr inbounds %String, %String* %version, i32 0, i32 3
+  %attr95 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap94, i32 0, i32 0
+  store i32 1, i32* %attr95, align 4
+  %attr96 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap94, i32 0, i32 1
+  %41 = bitcast [1 x i64]* %attr96 to %"Maybe<&Heap>.some"*
+  %attr97 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %41, i32 0, i32 0
+  store %Heap* %alloc.current91, %Heap** %attr97, align 8
+  br label %end92
 
-end89:                                            ; preds = %then90, %end82
+end92:                                            ; preds = %then93, %end82
+  %sp298 = load i32, i32* %sp2, align 4
+  %42 = add i32 %sp298, 1
+  %end99 = load i32, i32* %end, align 4
+  %sp2100 = load i32, i32* %sp2, align 4
+  %43 = sub i32 %end99, %sp2100
+  %44 = sub i32 %43, 1
+  %45 = call %String @String.substr(%String* %raw, i32 %42, i32 %44)
+  store %String %45, %String* %version, align 8
+  store %String zeroinitializer, %String* %body, align 8
+  %alloc.current101 = load %Heap*, %Heap** @alloc.current, align 8
+  %46 = icmp ne %Heap* %alloc.current101, null
+  br i1 %46, label %then103, label %end102
+
+then103:                                          ; preds = %end92
+  %heap104 = getelementptr inbounds %String, %String* %body, i32 0, i32 3
+  %attr105 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap104, i32 0, i32 0
+  store i32 1, i32* %attr105, align 4
+  %attr106 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap104, i32 0, i32 1
+  %47 = bitcast [1 x i64]* %attr106 to %"Maybe<&Heap>.some"*
+  %attr107 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %47, i32 0, i32 0
+  store %Heap* %alloc.current101, %Heap** %attr107, align 8
+  br label %end102
+
+end102:                                           ; preds = %then103, %end92
+  %alloc.current108 = load %Heap*, %Heap** @alloc.current, align 8
+  %48 = icmp ne %Heap* %alloc.current108, null
+  br i1 %48, label %then110, label %end109
+
+then110:                                          ; preds = %end102
+  %heap111 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 9
+  %attr112 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap111, i32 0, i32 0
+  store i32 1, i32* %attr112, align 4
+  %attr113 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap111, i32 0, i32 1
+  %49 = bitcast [1 x i64]* %attr113 to %"Maybe<&Heap>.some"*
+  %attr114 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %49, i32 0, i32 0
+  store %Heap* %alloc.current108, %Heap** %attr114, align 8
+  br label %end109
+
+end109:                                           ; preds = %then110, %end102
   %key = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 0
-  %alloc.current95 = load %Heap*, %Heap** @alloc.current, align 8
-  %38 = icmp ne %Heap* %alloc.current95, null
-  br i1 %38, label %then97, label %end96
+  %alloc.current115 = load %Heap*, %Heap** @alloc.current, align 8
+  %50 = icmp ne %Heap* %alloc.current115, null
+  br i1 %50, label %then117, label %end116
 
-then97:                                           ; preds = %end89
-  %heap98 = getelementptr inbounds %String, %String* %key, i32 0, i32 3
-  %attr99 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap98, i32 0, i32 0
-  store i32 1, i32* %attr99, align 4
-  %attr100 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap98, i32 0, i32 1
-  %39 = bitcast [1 x i64]* %attr100 to %"Maybe<&Heap>.some"*
-  %attr101 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %39, i32 0, i32 0
-  store %Heap* %alloc.current95, %Heap** %attr101, align 8
-  br label %end96
+then117:                                          ; preds = %end109
+  %heap118 = getelementptr inbounds %String, %String* %key, i32 0, i32 3
+  %attr119 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap118, i32 0, i32 0
+  store i32 1, i32* %attr119, align 4
+  %attr120 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap118, i32 0, i32 1
+  %51 = bitcast [1 x i64]* %attr120 to %"Maybe<&Heap>.some"*
+  %attr121 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %51, i32 0, i32 0
+  store %Heap* %alloc.current115, %Heap** %attr121, align 8
+  br label %end116
 
-end96:                                            ; preds = %then97, %end89
+end116:                                           ; preds = %then117, %end109
   %value = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 1
-  %alloc.current102 = load %Heap*, %Heap** @alloc.current, align 8
-  %40 = icmp ne %Heap* %alloc.current102, null
-  br i1 %40, label %then104, label %end103
+  %alloc.current122 = load %Heap*, %Heap** @alloc.current, align 8
+  %52 = icmp ne %Heap* %alloc.current122, null
+  br i1 %52, label %then124, label %end123
 
-then104:                                          ; preds = %end96
-  %heap105 = getelementptr inbounds %String, %String* %value, i32 0, i32 3
-  %attr106 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap105, i32 0, i32 0
-  store i32 1, i32* %attr106, align 4
-  %attr107 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap105, i32 0, i32 1
-  %41 = bitcast [1 x i64]* %attr107 to %"Maybe<&Heap>.some"*
-  %attr108 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %41, i32 0, i32 0
-  store %Heap* %alloc.current102, %Heap** %attr108, align 8
-  br label %end103
+then124:                                          ; preds = %end116
+  %heap125 = getelementptr inbounds %String, %String* %value, i32 0, i32 3
+  %attr126 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap125, i32 0, i32 0
+  store i32 1, i32* %attr126, align 4
+  %attr127 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap125, i32 0, i32 1
+  %53 = bitcast [1 x i64]* %attr127 to %"Maybe<&Heap>.some"*
+  %attr128 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %53, i32 0, i32 0
+  store %Heap* %alloc.current122, %Heap** %attr128, align 8
+  br label %end123
 
-end103:                                           ; preds = %then104, %end96
+end123:                                           ; preds = %then124, %end116
   %left = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 2
   %right = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 3
   %parent = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 4
@@ -87403,498 +88124,536 @@ end103:                                           ; preds = %then104, %end96
   %root = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 6
   %count = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 7
   %seq = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 8
-  %alloc.current109 = load %Heap*, %Heap** @alloc.current, align 8
-  %42 = icmp ne %Heap* %alloc.current109, null
-  br i1 %42, label %then111, label %end110
+  %alloc.current129 = load %Heap*, %Heap** @alloc.current, align 8
+  %54 = icmp ne %Heap* %alloc.current129, null
+  br i1 %54, label %then131, label %end130
 
-then111:                                          ; preds = %end103
-  %heap112 = getelementptr inbounds %"Array<String>", %"Array<String>"* %seq, i32 0, i32 3
-  %attr113 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap112, i32 0, i32 0
-  store i32 1, i32* %attr113, align 4
-  %attr114 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap112, i32 0, i32 1
-  %43 = bitcast [1 x i64]* %attr114 to %"Maybe<&Heap>.some"*
-  %attr115 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %43, i32 0, i32 0
-  store %Heap* %alloc.current109, %Heap** %attr115, align 8
-  br label %end110
+then131:                                          ; preds = %end123
+  %heap132 = getelementptr inbounds %"Array<String>", %"Array<String>"* %seq, i32 0, i32 3
+  %attr133 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap132, i32 0, i32 0
+  store i32 1, i32* %attr133, align 4
+  %attr134 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap132, i32 0, i32 1
+  %55 = bitcast [1 x i64]* %attr134 to %"Maybe<&Heap>.some"*
+  %attr135 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %55, i32 0, i32 0
+  store %Heap* %alloc.current129, %Heap** %attr135, align 8
+  br label %end130
 
-end110:                                           ; preds = %then111, %end103
-  %heap116 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 9
-  %44 = call %"Map<String,String>" @"Map<String,String>.new"()
-  store %"Map<String,String>" %44, %"Map<String,String>"* %headers, align 8
-  %alloc.current117 = load %Heap*, %Heap** @alloc.current, align 8
-  %45 = icmp ne %Heap* %alloc.current117, null
-  br i1 %45, label %then119, label %end118
+end130:                                           ; preds = %then131, %end123
+  %heap136 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 9
+  %56 = call %"Map<String,String>" @"Map<String,String>.new"()
+  store %"Map<String,String>" %56, %"Map<String,String>"* %headers, align 8
+  %alloc.current137 = load %Heap*, %Heap** @alloc.current, align 8
+  %57 = icmp ne %Heap* %alloc.current137, null
+  br i1 %57, label %then139, label %end138
 
-then119:                                          ; preds = %end110
-  %heap120 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 9
-  %attr121 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap120, i32 0, i32 0
-  store i32 1, i32* %attr121, align 4
-  %attr122 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap120, i32 0, i32 1
-  %46 = bitcast [1 x i64]* %attr122 to %"Maybe<&Heap>.some"*
-  %attr123 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %46, i32 0, i32 0
-  store %Heap* %alloc.current117, %Heap** %attr123, align 8
-  br label %end118
+then139:                                          ; preds = %end130
+  %heap140 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 9
+  %attr141 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap140, i32 0, i32 0
+  store i32 1, i32* %attr141, align 4
+  %attr142 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap140, i32 0, i32 1
+  %58 = bitcast [1 x i64]* %attr142 to %"Maybe<&Heap>.some"*
+  %attr143 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %58, i32 0, i32 0
+  store %Heap* %alloc.current137, %Heap** %attr143, align 8
+  br label %end138
 
-end118:                                           ; preds = %then119, %end110
-  %key124 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 0
-  %alloc.current125 = load %Heap*, %Heap** @alloc.current, align 8
-  %47 = icmp ne %Heap* %alloc.current125, null
-  br i1 %47, label %then127, label %end126
+end138:                                           ; preds = %then139, %end130
+  %key144 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 0
+  %alloc.current145 = load %Heap*, %Heap** @alloc.current, align 8
+  %59 = icmp ne %Heap* %alloc.current145, null
+  br i1 %59, label %then147, label %end146
 
-then127:                                          ; preds = %end118
-  %heap128 = getelementptr inbounds %String, %String* %key124, i32 0, i32 3
-  %attr129 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap128, i32 0, i32 0
-  store i32 1, i32* %attr129, align 4
-  %attr130 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap128, i32 0, i32 1
-  %48 = bitcast [1 x i64]* %attr130 to %"Maybe<&Heap>.some"*
-  %attr131 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %48, i32 0, i32 0
-  store %Heap* %alloc.current125, %Heap** %attr131, align 8
-  br label %end126
+then147:                                          ; preds = %end138
+  %heap148 = getelementptr inbounds %String, %String* %key144, i32 0, i32 3
+  %attr149 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap148, i32 0, i32 0
+  store i32 1, i32* %attr149, align 4
+  %attr150 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap148, i32 0, i32 1
+  %60 = bitcast [1 x i64]* %attr150 to %"Maybe<&Heap>.some"*
+  %attr151 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %60, i32 0, i32 0
+  store %Heap* %alloc.current145, %Heap** %attr151, align 8
+  br label %end146
 
-end126:                                           ; preds = %then127, %end118
-  %value132 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 1
-  %alloc.current133 = load %Heap*, %Heap** @alloc.current, align 8
-  %49 = icmp ne %Heap* %alloc.current133, null
-  br i1 %49, label %then135, label %end134
+end146:                                           ; preds = %then147, %end138
+  %value152 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 1
+  %alloc.current153 = load %Heap*, %Heap** @alloc.current, align 8
+  %61 = icmp ne %Heap* %alloc.current153, null
+  br i1 %61, label %then155, label %end154
 
-then135:                                          ; preds = %end126
-  %heap136 = getelementptr inbounds %String, %String* %value132, i32 0, i32 3
-  %attr137 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap136, i32 0, i32 0
-  store i32 1, i32* %attr137, align 4
-  %attr138 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap136, i32 0, i32 1
-  %50 = bitcast [1 x i64]* %attr138 to %"Maybe<&Heap>.some"*
-  %attr139 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %50, i32 0, i32 0
-  store %Heap* %alloc.current133, %Heap** %attr139, align 8
-  br label %end134
+then155:                                          ; preds = %end146
+  %heap156 = getelementptr inbounds %String, %String* %value152, i32 0, i32 3
+  %attr157 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap156, i32 0, i32 0
+  store i32 1, i32* %attr157, align 4
+  %attr158 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap156, i32 0, i32 1
+  %62 = bitcast [1 x i64]* %attr158 to %"Maybe<&Heap>.some"*
+  %attr159 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %62, i32 0, i32 0
+  store %Heap* %alloc.current153, %Heap** %attr159, align 8
+  br label %end154
 
-end134:                                           ; preds = %then135, %end126
-  %left140 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 2
-  %right141 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 3
-  %parent142 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 4
-  %red143 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 5
-  %root144 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 6
-  %count145 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 7
-  %seq146 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 8
-  %alloc.current147 = load %Heap*, %Heap** @alloc.current, align 8
-  %51 = icmp ne %Heap* %alloc.current147, null
-  br i1 %51, label %then149, label %end148
+end154:                                           ; preds = %then155, %end146
+  %left160 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 2
+  %right161 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 3
+  %parent162 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 4
+  %red163 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 5
+  %root164 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 6
+  %count165 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 7
+  %seq166 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 8
+  %alloc.current167 = load %Heap*, %Heap** @alloc.current, align 8
+  %63 = icmp ne %Heap* %alloc.current167, null
+  br i1 %63, label %then169, label %end168
 
-then149:                                          ; preds = %end134
-  %heap150 = getelementptr inbounds %"Array<String>", %"Array<String>"* %seq146, i32 0, i32 3
-  %attr151 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap150, i32 0, i32 0
-  store i32 1, i32* %attr151, align 4
-  %attr152 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap150, i32 0, i32 1
-  %52 = bitcast [1 x i64]* %attr152 to %"Maybe<&Heap>.some"*
-  %attr153 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %52, i32 0, i32 0
-  store %Heap* %alloc.current147, %Heap** %attr153, align 8
-  br label %end148
+then169:                                          ; preds = %end154
+  %heap170 = getelementptr inbounds %"Array<String>", %"Array<String>"* %seq166, i32 0, i32 3
+  %attr171 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap170, i32 0, i32 0
+  store i32 1, i32* %attr171, align 4
+  %attr172 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap170, i32 0, i32 1
+  %64 = bitcast [1 x i64]* %attr172 to %"Maybe<&Heap>.some"*
+  %attr173 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %64, i32 0, i32 0
+  store %Heap* %alloc.current167, %Heap** %attr173, align 8
+  br label %end168
 
-end148:                                           ; preds = %then149, %end134
-  %heap154 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 9
-  %53 = call %"Map<String,String>" @"Map<String,String>.new"()
-  store %"Map<String,String>" %53, %"Map<String,String>"* %params, align 8
-  %alloc.current155 = load %Heap*, %Heap** @alloc.current, align 8
-  %54 = icmp ne %Heap* %alloc.current155, null
-  br i1 %54, label %then157, label %end156
+end168:                                           ; preds = %then169, %end154
+  %heap174 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 9
+  %65 = call %"Map<String,String>" @"Map<String,String>.new"()
+  store %"Map<String,String>" %65, %"Map<String,String>"* %params, align 8
+  %alloc.current175 = load %Heap*, %Heap** @alloc.current, align 8
+  %66 = icmp ne %Heap* %alloc.current175, null
+  br i1 %66, label %then177, label %end176
 
-then157:                                          ; preds = %end148
-  %heap158 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 9
-  %attr159 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap158, i32 0, i32 0
-  store i32 1, i32* %attr159, align 4
-  %attr160 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap158, i32 0, i32 1
-  %55 = bitcast [1 x i64]* %attr160 to %"Maybe<&Heap>.some"*
-  %attr161 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %55, i32 0, i32 0
-  store %Heap* %alloc.current155, %Heap** %attr161, align 8
-  br label %end156
+then177:                                          ; preds = %end168
+  %heap178 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 9
+  %attr179 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap178, i32 0, i32 0
+  store i32 1, i32* %attr179, align 4
+  %attr180 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap178, i32 0, i32 1
+  %67 = bitcast [1 x i64]* %attr180 to %"Maybe<&Heap>.some"*
+  %attr181 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %67, i32 0, i32 0
+  store %Heap* %alloc.current175, %Heap** %attr181, align 8
+  br label %end176
 
-end156:                                           ; preds = %then157, %end148
-  %key162 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 0
-  %alloc.current163 = load %Heap*, %Heap** @alloc.current, align 8
-  %56 = icmp ne %Heap* %alloc.current163, null
-  br i1 %56, label %then165, label %end164
+end176:                                           ; preds = %then177, %end168
+  %key182 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 0
+  %alloc.current183 = load %Heap*, %Heap** @alloc.current, align 8
+  %68 = icmp ne %Heap* %alloc.current183, null
+  br i1 %68, label %then185, label %end184
 
-then165:                                          ; preds = %end156
-  %heap166 = getelementptr inbounds %String, %String* %key162, i32 0, i32 3
-  %attr167 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap166, i32 0, i32 0
-  store i32 1, i32* %attr167, align 4
-  %attr168 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap166, i32 0, i32 1
-  %57 = bitcast [1 x i64]* %attr168 to %"Maybe<&Heap>.some"*
-  %attr169 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %57, i32 0, i32 0
-  store %Heap* %alloc.current163, %Heap** %attr169, align 8
-  br label %end164
+then185:                                          ; preds = %end176
+  %heap186 = getelementptr inbounds %String, %String* %key182, i32 0, i32 3
+  %attr187 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap186, i32 0, i32 0
+  store i32 1, i32* %attr187, align 4
+  %attr188 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap186, i32 0, i32 1
+  %69 = bitcast [1 x i64]* %attr188 to %"Maybe<&Heap>.some"*
+  %attr189 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %69, i32 0, i32 0
+  store %Heap* %alloc.current183, %Heap** %attr189, align 8
+  br label %end184
 
-end164:                                           ; preds = %then165, %end156
-  %value170 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 1
-  %alloc.current171 = load %Heap*, %Heap** @alloc.current, align 8
-  %58 = icmp ne %Heap* %alloc.current171, null
-  br i1 %58, label %then173, label %end172
+end184:                                           ; preds = %then185, %end176
+  %value190 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 1
+  %alloc.current191 = load %Heap*, %Heap** @alloc.current, align 8
+  %70 = icmp ne %Heap* %alloc.current191, null
+  br i1 %70, label %then193, label %end192
 
-then173:                                          ; preds = %end164
-  %heap174 = getelementptr inbounds %String, %String* %value170, i32 0, i32 3
-  %attr175 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap174, i32 0, i32 0
-  store i32 1, i32* %attr175, align 4
-  %attr176 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap174, i32 0, i32 1
-  %59 = bitcast [1 x i64]* %attr176 to %"Maybe<&Heap>.some"*
-  %attr177 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %59, i32 0, i32 0
-  store %Heap* %alloc.current171, %Heap** %attr177, align 8
-  br label %end172
+then193:                                          ; preds = %end184
+  %heap194 = getelementptr inbounds %String, %String* %value190, i32 0, i32 3
+  %attr195 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap194, i32 0, i32 0
+  store i32 1, i32* %attr195, align 4
+  %attr196 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap194, i32 0, i32 1
+  %71 = bitcast [1 x i64]* %attr196 to %"Maybe<&Heap>.some"*
+  %attr197 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %71, i32 0, i32 0
+  store %Heap* %alloc.current191, %Heap** %attr197, align 8
+  br label %end192
 
-end172:                                           ; preds = %then173, %end164
-  %left178 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 2
-  %right179 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 3
-  %parent180 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 4
-  %red181 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 5
-  %root182 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 6
-  %count183 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 7
-  %seq184 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 8
-  %alloc.current185 = load %Heap*, %Heap** @alloc.current, align 8
-  %60 = icmp ne %Heap* %alloc.current185, null
-  br i1 %60, label %then187, label %end186
+end192:                                           ; preds = %then193, %end184
+  %left198 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 2
+  %right199 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 3
+  %parent200 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 4
+  %red201 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 5
+  %root202 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 6
+  %count203 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 7
+  %seq204 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 8
+  %alloc.current205 = load %Heap*, %Heap** @alloc.current, align 8
+  %72 = icmp ne %Heap* %alloc.current205, null
+  br i1 %72, label %then207, label %end206
 
-then187:                                          ; preds = %end172
-  %heap188 = getelementptr inbounds %"Array<String>", %"Array<String>"* %seq184, i32 0, i32 3
-  %attr189 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap188, i32 0, i32 0
-  store i32 1, i32* %attr189, align 4
-  %attr190 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap188, i32 0, i32 1
-  %61 = bitcast [1 x i64]* %attr190 to %"Maybe<&Heap>.some"*
-  %attr191 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %61, i32 0, i32 0
-  store %Heap* %alloc.current185, %Heap** %attr191, align 8
-  br label %end186
+then207:                                          ; preds = %end192
+  %heap208 = getelementptr inbounds %"Array<String>", %"Array<String>"* %seq204, i32 0, i32 3
+  %attr209 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap208, i32 0, i32 0
+  store i32 1, i32* %attr209, align 4
+  %attr210 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap208, i32 0, i32 1
+  %73 = bitcast [1 x i64]* %attr210 to %"Maybe<&Heap>.some"*
+  %attr211 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %73, i32 0, i32 0
+  store %Heap* %alloc.current205, %Heap** %attr211, align 8
+  br label %end206
 
-end186:                                           ; preds = %then187, %end172
-  %heap192 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 9
-  %62 = call %"Map<String,String>" @"Map<String,String>.new"()
-  store %"Map<String,String>" %62, %"Map<String,String>"* %args, align 8
-  %63 = call i32 @String.find(%String* %path, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.25, i32 0, i32 0))
-  %64 = icmp sge i32 %63, 0
-  br i1 %64, label %then194, label %end193
+end206:                                           ; preds = %then207, %end192
+  %heap212 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 9
+  %74 = call %"Map<String,String>" @"Map<String,String>.new"()
+  store %"Map<String,String>" %74, %"Map<String,String>"* %args, align 8
+  %75 = call i32 @String.find(%String* %path, i8* getelementptr inbounds ([2 x i8], [2 x i8]* @str.44, i32 0, i32 0))
+  %76 = icmp sge i32 %75, 0
+  br i1 %76, label %then214, label %end213
 
-then194:                                          ; preds = %end186
-  store %String zeroinitializer, %String* %copy195, align 8
-  call void @"operator=.1"(%String* %copy195, %String* %path)
-  %copy196 = load %String, %String* %copy195, align 8
-  %65 = call %"Map<String,String>" @readQuery(%String %copy196)
-  call void @operator.clean.8(%"Map<String,String>"* %args)
-  %attr197 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr197)
-  %attr198 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 1
-  %66 = bitcast %String* %attr198 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %66)
-  %attr199 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 0
-  %67 = bitcast %String* %attr199 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %67)
-  store %"Map<String,String>" %65, %"Map<String,String>"* %args, align 8
-  br label %end193
+then214:                                          ; preds = %end206
+  store %String zeroinitializer, %String* %copy215, align 8
+  call void @"operator=.1"(%String* %copy215, %String* %path)
+  %copy216 = load %String, %String* %copy215, align 8
+  %77 = call %"Map<String,String>" @readQuery(%String %copy216)
+  call void @operator.clean.13(%"Map<String,String>"* %args)
+  %attr217 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr217)
+  %attr218 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 1
+  %78 = bitcast %String* %attr218 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %78)
+  %attr219 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 0
+  %79 = bitcast %String* %attr219 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %79)
+  store %"Map<String,String>" %77, %"Map<String,String>"* %args, align 8
+  br label %end213
 
-end193:                                           ; preds = %then194, %end186
-  %alloc.current200 = load %Heap*, %Heap** @alloc.current, align 8
-  %68 = icmp ne %Heap* %alloc.current200, null
-  br i1 %68, label %then202, label %end201
+end213:                                           ; preds = %then214, %end206
+  %alloc.current220 = load %Heap*, %Heap** @alloc.current, align 8
+  %80 = icmp ne %Heap* %alloc.current220, null
+  br i1 %80, label %then222, label %end221
 
-then202:                                          ; preds = %end193
-  %heap203 = getelementptr inbounds %String, %String* %sepMark, i32 0, i32 3
-  %attr204 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap203, i32 0, i32 0
-  store i32 1, i32* %attr204, align 4
-  %attr205 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap203, i32 0, i32 1
-  %69 = bitcast [1 x i64]* %attr205 to %"Maybe<&Heap>.some"*
-  %attr206 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %69, i32 0, i32 0
-  store %Heap* %alloc.current200, %Heap** %attr206, align 8
-  br label %end201
+then222:                                          ; preds = %end213
+  %heap223 = getelementptr inbounds %String, %String* %sepMark, i32 0, i32 3
+  %attr224 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap223, i32 0, i32 0
+  store i32 1, i32* %attr224, align 4
+  %attr225 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap223, i32 0, i32 1
+  %81 = bitcast [1 x i64]* %attr225 to %"Maybe<&Heap>.some"*
+  %attr226 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %81, i32 0, i32 0
+  store %Heap* %alloc.current220, %Heap** %attr226, align 8
+  br label %end221
 
-end201:                                           ; preds = %then202, %end193
-  store %String zeroinitializer, %String* %copy207, align 8
-  call void @"operator="(%String* %copy207, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.26, i32 0, i32 0))
-  %copy208 = load %String, %String* %copy207, align 8
-  store %String %copy208, %String* %sepMark, align 8
-  %70 = call i8* @"operator$"(%String* %sepMark)
-  %71 = call i32 @String.find(%String* %raw, i8* %70)
-  store i32 %71, i32* %sep, align 4
-  %sep210 = load i32, i32* %sep, align 4
-  %72 = icmp sge i32 %sep210, 0
-  br i1 %72, label %then211, label %end209
+end221:                                           ; preds = %then222, %end213
+  store %String zeroinitializer, %String* %copy227, align 8
+  call void @"operator="(%String* %copy227, i8* getelementptr inbounds ([5 x i8], [5 x i8]* @str.45, i32 0, i32 0))
+  %copy228 = load %String, %String* %copy227, align 8
+  store %String %copy228, %String* %sepMark, align 8
+  %82 = call i8* @"operator$"(%String* %sepMark)
+  %83 = call i32 @String.find(%String* %raw, i8* %82)
+  store i32 %83, i32* %sep, align 4
+  %sep230 = load i32, i32* %sep, align 4
+  %84 = icmp sge i32 %sep230, 0
+  br i1 %84, label %then231, label %end229
 
-then211:                                          ; preds = %end201
-  %sep212 = load i32, i32* %sep, align 4
-  %73 = add i32 %sep212, 4
-  %attr213 = getelementptr inbounds %String, %String* %raw, i32 0, i32 1
-  %attr214 = load i32, i32* %attr213, align 4
-  %sep215 = load i32, i32* %sep, align 4
-  %74 = sub i32 %attr214, %sep215
-  %75 = sub i32 %74, 4
-  %76 = call %String @String.substr(%String* %raw, i32 %73, i32 %75)
-  %77 = bitcast %String* %body to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %77)
-  store %String %76, %String* %body, align 8
-  %end216 = load i32, i32* %end, align 4
-  %78 = add i32 %end216, 2
-  store i32 %78, i32* %i, align 4
-  br label %loop217
+then231:                                          ; preds = %end221
+  %sep232 = load i32, i32* %sep, align 4
+  %85 = add i32 %sep232, 4
+  %attr233 = getelementptr inbounds %String, %String* %raw, i32 0, i32 1
+  %attr234 = load i32, i32* %attr233, align 4
+  %sep235 = load i32, i32* %sep, align 4
+  %86 = sub i32 %attr234, %sep235
+  %87 = sub i32 %86, 4
+  %88 = call %String @String.substr(%String* %raw, i32 %85, i32 %87)
+  %89 = bitcast %String* %body to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %89)
+  store %String %88, %String* %body, align 8
+  %end236 = load i32, i32* %end, align 4
+  %90 = add i32 %end236, 2
+  store i32 %90, i32* %i, align 4
+  br label %loop237
 
-loop217:                                          ; preds = %end279, %then211
-  %i219 = load i32, i32* %i, align 4
-  %sep220 = load i32, i32* %sep, align 4
-  %79 = icmp slt i32 %i219, %sep220
-  br i1 %79, label %then221, label %end218
+loop237:                                          ; preds = %end299, %then231
+  %i239 = load i32, i32* %i, align 4
+  %sep240 = load i32, i32* %sep, align 4
+  %91 = icmp slt i32 %i239, %sep240
+  br i1 %91, label %then241, label %end238
 
-then221:                                          ; preds = %loop217
-  %i222 = load i32, i32* %i, align 4
-  store i32 %i222, i32* %lineEnd, align 4
-  br label %loop223
+then241:                                          ; preds = %loop237
+  %i242 = load i32, i32* %i, align 4
+  store i32 %i242, i32* %lineEnd, align 4
+  br label %loop243
 
-loop223:                                          ; preds = %then232, %then221
-  %lineEnd225 = load i32, i32* %lineEnd, align 4
-  %sep226 = load i32, i32* %sep, align 4
-  %80 = icmp slt i32 %lineEnd225, %sep226
-  %attr227 = getelementptr inbounds %String, %String* %raw, i32 0, i32 0
-  %attr228 = load i8*, i8** %attr227, align 8
-  %lineEnd229 = load i32, i32* %lineEnd, align 4
-  %access230 = getelementptr inbounds i8, i8* %attr228, i32 %lineEnd229
-  %access231 = load i8, i8* %access230, align 1
-  %81 = icmp ne i8 %access231, 13
-  %82 = and i1 %80, %81
-  br i1 %82, label %then232, label %end224
+loop243:                                          ; preds = %then252, %then241
+  %lineEnd245 = load i32, i32* %lineEnd, align 4
+  %sep246 = load i32, i32* %sep, align 4
+  %92 = icmp slt i32 %lineEnd245, %sep246
+  %attr247 = getelementptr inbounds %String, %String* %raw, i32 0, i32 0
+  %attr248 = load i8*, i8** %attr247, align 8
+  %lineEnd249 = load i32, i32* %lineEnd, align 4
+  %access250 = getelementptr inbounds i8, i8* %attr248, i32 %lineEnd249
+  %access251 = load i8, i8* %access250, align 1
+  %93 = icmp ne i8 %access251, 13
+  %94 = and i1 %92, %93
+  br i1 %94, label %then252, label %end244
 
-then232:                                          ; preds = %loop223
-  %lineEnd233 = load i32, i32* %lineEnd, align 4
-  %83 = add i32 %lineEnd233, 1
-  store i32 %83, i32* %lineEnd, align 4
-  br label %loop223
+then252:                                          ; preds = %loop243
+  %lineEnd253 = load i32, i32* %lineEnd, align 4
+  %95 = add i32 %lineEnd253, 1
+  store i32 %95, i32* %lineEnd, align 4
+  br label %loop243
 
-end224:                                           ; preds = %loop223
+end244:                                           ; preds = %loop243
   store i32 -1, i32* %colon, align 4
-  %i234 = load i32, i32* %i, align 4
-  store i32 %i234, i32* %at, align 4
-  br label %loop235
+  %i254 = load i32, i32* %i, align 4
+  store i32 %i254, i32* %at, align 4
+  br label %loop255
 
-loop235:                                          ; preds = %end240, %end224
-  %at237 = load i32, i32* %at, align 4
-  %lineEnd238 = load i32, i32* %lineEnd, align 4
-  %84 = icmp slt i32 %at237, %lineEnd238
-  br i1 %84, label %then239, label %end236
+loop255:                                          ; preds = %end260, %end244
+  %at257 = load i32, i32* %at, align 4
+  %lineEnd258 = load i32, i32* %lineEnd, align 4
+  %96 = icmp slt i32 %at257, %lineEnd258
+  br i1 %96, label %then259, label %end256
 
-then239:                                          ; preds = %loop235
-  %attr241 = getelementptr inbounds %String, %String* %raw, i32 0, i32 0
-  %attr242 = load i8*, i8** %attr241, align 8
-  %at243 = load i32, i32* %at, align 4
-  %access244 = getelementptr inbounds i8, i8* %attr242, i32 %at243
-  %access245 = load i8, i8* %access244, align 1
-  %85 = icmp eq i8 %access245, 58
-  br i1 %85, label %then246, label %end240
+then259:                                          ; preds = %loop255
+  %attr261 = getelementptr inbounds %String, %String* %raw, i32 0, i32 0
+  %attr262 = load i8*, i8** %attr261, align 8
+  %at263 = load i32, i32* %at, align 4
+  %access264 = getelementptr inbounds i8, i8* %attr262, i32 %at263
+  %access265 = load i8, i8* %access264, align 1
+  %97 = icmp eq i8 %access265, 58
+  br i1 %97, label %then266, label %end260
 
-then246:                                          ; preds = %then239
-  %at247 = load i32, i32* %at, align 4
-  store i32 %at247, i32* %colon, align 4
-  br label %end236
+then266:                                          ; preds = %then259
+  %at267 = load i32, i32* %at, align 4
+  store i32 %at267, i32* %colon, align 4
+  br label %end256
 
-end240:                                           ; preds = %then239
-  %at248 = load i32, i32* %at, align 4
-  %86 = add i32 %at248, 1
-  store i32 %86, i32* %at, align 4
-  br label %loop235
+end260:                                           ; preds = %then259
+  %at268 = load i32, i32* %at, align 4
+  %98 = add i32 %at268, 1
+  store i32 %98, i32* %at, align 4
+  br label %loop255
 
-end236:                                           ; preds = %then246, %loop235
-  %colon250 = load i32, i32* %colon, align 4
-  %i251 = load i32, i32* %i, align 4
-  %87 = icmp sgt i32 %colon250, %i251
-  br i1 %87, label %then252, label %end249
+end256:                                           ; preds = %then266, %loop255
+  %colon270 = load i32, i32* %colon, align 4
+  %i271 = load i32, i32* %i, align 4
+  %99 = icmp sgt i32 %colon270, %i271
+  br i1 %99, label %then272, label %end269
 
-then252:                                          ; preds = %end236
-  %alloc.current253 = load %Heap*, %Heap** @alloc.current, align 8
-  %88 = icmp ne %Heap* %alloc.current253, null
-  br i1 %88, label %then255, label %end254
+then272:                                          ; preds = %end256
+  %alloc.current273 = load %Heap*, %Heap** @alloc.current, align 8
+  %100 = icmp ne %Heap* %alloc.current273, null
+  br i1 %100, label %then275, label %end274
 
-then255:                                          ; preds = %then252
-  %heap256 = getelementptr inbounds %String, %String* %name, i32 0, i32 3
-  %attr257 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap256, i32 0, i32 0
-  store i32 1, i32* %attr257, align 4
-  %attr258 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap256, i32 0, i32 1
-  %89 = bitcast [1 x i64]* %attr258 to %"Maybe<&Heap>.some"*
-  %attr259 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %89, i32 0, i32 0
-  store %Heap* %alloc.current253, %Heap** %attr259, align 8
-  br label %end254
+then275:                                          ; preds = %then272
+  %heap276 = getelementptr inbounds %String, %String* %name, i32 0, i32 3
+  %attr277 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap276, i32 0, i32 0
+  store i32 1, i32* %attr277, align 4
+  %attr278 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap276, i32 0, i32 1
+  %101 = bitcast [1 x i64]* %attr278 to %"Maybe<&Heap>.some"*
+  %attr279 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %101, i32 0, i32 0
+  store %Heap* %alloc.current273, %Heap** %attr279, align 8
+  br label %end274
 
-end254:                                           ; preds = %then255, %then252
-  %i260 = load i32, i32* %i, align 4
-  %colon261 = load i32, i32* %colon, align 4
-  %i262 = load i32, i32* %i, align 4
-  %90 = sub i32 %colon261, %i262
-  %91 = call %String @String.substr(%String* %raw, i32 %i260, i32 %90)
+end274:                                           ; preds = %then275, %then272
+  %i280 = load i32, i32* %i, align 4
+  %colon281 = load i32, i32* %colon, align 4
+  %i282 = load i32, i32* %i, align 4
+  %102 = sub i32 %colon281, %i282
+  %103 = call %String @String.substr(%String* %raw, i32 %i280, i32 %102)
   store %String zeroinitializer, %String* %substr.value, align 8
-  store %String %91, %String* %substr.value, align 8
-  %92 = call %String @String.trim(%String* %substr.value)
-  store %String %92, %String* %name, align 8
-  %93 = bitcast %String* %substr.value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %93)
-  %alloc.current264 = load %Heap*, %Heap** @alloc.current, align 8
-  %94 = icmp ne %Heap* %alloc.current264, null
-  br i1 %94, label %then266, label %end265
+  store %String %103, %String* %substr.value, align 8
+  %104 = call %String @String.trim(%String* %substr.value)
+  store %String %104, %String* %name, align 8
+  %105 = bitcast %String* %substr.value to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %105)
+  %alloc.current284 = load %Heap*, %Heap** @alloc.current, align 8
+  %106 = icmp ne %Heap* %alloc.current284, null
+  br i1 %106, label %then286, label %end285
 
-then266:                                          ; preds = %end254
-  %heap267 = getelementptr inbounds %String, %String* %value263, i32 0, i32 3
-  %attr268 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap267, i32 0, i32 0
-  store i32 1, i32* %attr268, align 4
-  %attr269 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap267, i32 0, i32 1
-  %95 = bitcast [1 x i64]* %attr269 to %"Maybe<&Heap>.some"*
-  %attr270 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %95, i32 0, i32 0
-  store %Heap* %alloc.current264, %Heap** %attr270, align 8
-  br label %end265
+then286:                                          ; preds = %end274
+  %heap287 = getelementptr inbounds %String, %String* %value283, i32 0, i32 3
+  %attr288 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap287, i32 0, i32 0
+  store i32 1, i32* %attr288, align 4
+  %attr289 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap287, i32 0, i32 1
+  %107 = bitcast [1 x i64]* %attr289 to %"Maybe<&Heap>.some"*
+  %attr290 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %107, i32 0, i32 0
+  store %Heap* %alloc.current284, %Heap** %attr290, align 8
+  br label %end285
 
-end265:                                           ; preds = %then266, %end254
-  %colon271 = load i32, i32* %colon, align 4
-  %96 = add i32 %colon271, 1
-  %lineEnd272 = load i32, i32* %lineEnd, align 4
-  %colon273 = load i32, i32* %colon, align 4
-  %97 = sub i32 %lineEnd272, %colon273
-  %98 = sub i32 %97, 1
-  %99 = call %String @String.substr(%String* %raw, i32 %96, i32 %98)
-  store %String zeroinitializer, %String* %substr.value274, align 8
-  store %String %99, %String* %substr.value274, align 8
-  %100 = call %String @String.trim(%String* %substr.value274)
-  store %String %100, %String* %value263, align 8
-  %101 = bitcast %String* %substr.value274 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %101)
-  store %String zeroinitializer, %String* %copy275, align 8
-  call void @"operator=.1"(%String* %copy275, %String* %name)
-  %copy276 = load %String, %String* %copy275, align 8
-  store %String zeroinitializer, %String* %copy277, align 8
-  call void @"operator=.1"(%String* %copy277, %String* %value263)
-  %copy278 = load %String, %String* %copy277, align 8
-  call void @headerAdd(%"Map<String,String>"* %headers, %String %copy276, %String %copy278)
-  %102 = bitcast %String* %value263 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %102)
-  %103 = bitcast %String* %name to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %103)
-  br label %end249
-
-end249:                                           ; preds = %end265, %end236
-  %lineEnd280 = load i32, i32* %lineEnd, align 4
-  %104 = add i32 %lineEnd280, 2
-  %sep281 = load i32, i32* %sep, align 4
-  %105 = icmp sle i32 %104, %sep281
-  br i1 %105, label %then282, label %else
-
-then282:                                          ; preds = %end249
-  %lineEnd283 = load i32, i32* %lineEnd, align 4
-  %106 = add i32 %lineEnd283, 2
-  store i32 %106, i32* %i, align 4
-  br label %end279
-
-else:                                             ; preds = %end249
-  %sep284 = load i32, i32* %sep, align 4
-  store i32 %sep284, i32* %i, align 4
-  br label %end279
-
-end279:                                           ; preds = %else, %then282
-  br label %loop217
-
-end218:                                           ; preds = %loop217
-  br label %end209
-
-end209:                                           ; preds = %end218, %end201
-  store %"Promise<Http::Request>" zeroinitializer, %"Promise<Http::Request>"* %attr285, align 8
-  %attr286 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr285, i32 0, i32 0
-  store i32 1, i32* %attr286, align 4
-  %attr287 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr285, i32 0, i32 1
-  %107 = bitcast [94 x i64]* %attr287 to %"Promise<Http::Request>.ok"*
-  store %Request zeroinitializer, %Request* %attr288, align 8
-  store %String zeroinitializer, %String* %copy289, align 8
-  call void @"operator=.1"(%String* %copy289, %String* %method)
-  %copy290 = load %String, %String* %copy289, align 8
-  %attr291 = getelementptr inbounds %Request, %Request* %attr288, i32 0, i32 0
-  store %String %copy290, %String* %attr291, align 8
-  store %String zeroinitializer, %String* %copy292, align 8
-  call void @"operator=.1"(%String* %copy292, %String* %path)
-  %copy293 = load %String, %String* %copy292, align 8
-  %attr294 = getelementptr inbounds %Request, %Request* %attr288, i32 0, i32 1
-  store %String %copy293, %String* %attr294, align 8
+end285:                                           ; preds = %then286, %end274
+  %colon291 = load i32, i32* %colon, align 4
+  %108 = add i32 %colon291, 1
+  %lineEnd292 = load i32, i32* %lineEnd, align 4
+  %colon293 = load i32, i32* %colon, align 4
+  %109 = sub i32 %lineEnd292, %colon293
+  %110 = sub i32 %109, 1
+  %111 = call %String @String.substr(%String* %raw, i32 %108, i32 %110)
+  store %String zeroinitializer, %String* %substr.value294, align 8
+  store %String %111, %String* %substr.value294, align 8
+  %112 = call %String @String.trim(%String* %substr.value294)
+  store %String %112, %String* %value283, align 8
+  %113 = bitcast %String* %substr.value294 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %113)
   store %String zeroinitializer, %String* %copy295, align 8
-  call void @"operator=.1"(%String* %copy295, %String* %version)
+  call void @"operator=.1"(%String* %copy295, %String* %name)
   %copy296 = load %String, %String* %copy295, align 8
-  %attr297 = getelementptr inbounds %Request, %Request* %attr288, i32 0, i32 2
-  store %String %copy296, %String* %attr297, align 8
-  store %String zeroinitializer, %String* %copy298, align 8
-  call void @"operator=.1"(%String* %copy298, %String* %body)
-  %copy299 = load %String, %String* %copy298, align 8
-  %attr300 = getelementptr inbounds %Request, %Request* %attr288, i32 0, i32 3
-  store %String %copy299, %String* %attr300, align 8
-  %socket301 = load %Socket, %Socket* %socket, align 4
-  %attr302 = getelementptr inbounds %Request, %Request* %attr288, i32 0, i32 4
-  store %Socket %socket301, %Socket* %attr302, align 4
-  store %"Map<String,String>" zeroinitializer, %"Map<String,String>"* %copy303, align 8
-  call void @"operator=.7"(%"Map<String,String>"* %copy303, %"Map<String,String>"* %headers)
-  %copy304 = load %"Map<String,String>", %"Map<String,String>"* %copy303, align 8
-  %attr305 = getelementptr inbounds %Request, %Request* %attr288, i32 0, i32 5
-  store %"Map<String,String>" %copy304, %"Map<String,String>"* %attr305, align 8
-  store %"Map<String,String>" zeroinitializer, %"Map<String,String>"* %copy306, align 8
-  call void @"operator=.7"(%"Map<String,String>"* %copy306, %"Map<String,String>"* %params)
-  %copy307 = load %"Map<String,String>", %"Map<String,String>"* %copy306, align 8
-  %attr308 = getelementptr inbounds %Request, %Request* %attr288, i32 0, i32 6
-  store %"Map<String,String>" %copy307, %"Map<String,String>"* %attr308, align 8
-  store %"Map<String,String>" zeroinitializer, %"Map<String,String>"* %copy309, align 8
-  call void @"operator=.7"(%"Map<String,String>"* %copy309, %"Map<String,String>"* %args)
-  %copy310 = load %"Map<String,String>", %"Map<String,String>"* %copy309, align 8
-  %attr311 = getelementptr inbounds %Request, %Request* %attr288, i32 0, i32 7
-  store %"Map<String,String>" %copy310, %"Map<String,String>"* %attr311, align 8
-  %attr312 = load %Request, %Request* %attr288, align 8
-  %attr313 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %107, i32 0, i32 0
-  store %Request %attr312, %Request* %attr313, align 8
-  %attr314 = load %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr285, align 8
-  %108 = bitcast %String* %sepMark to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %108)
-  call void @operator.clean.8(%"Map<String,String>"* %args)
-  %attr315 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr315)
-  %attr316 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 1
-  %109 = bitcast %String* %attr316 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %109)
-  %attr317 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 0
-  %110 = bitcast %String* %attr317 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %110)
-  call void @operator.clean.8(%"Map<String,String>"* %params)
-  %attr318 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr318)
-  %attr319 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 1
-  %111 = bitcast %String* %attr319 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %111)
-  %attr320 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 0
-  %112 = bitcast %String* %attr320 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %112)
-  call void @operator.clean.8(%"Map<String,String>"* %headers)
-  %attr321 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr321)
-  %attr322 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 1
-  %113 = bitcast %String* %attr322 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %113)
-  %attr323 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 0
-  %114 = bitcast %String* %attr323 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %114)
-  %115 = bitcast %String* %body to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %115)
-  %116 = bitcast %String* %version to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %116)
-  %117 = bitcast %String* %path to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %117)
-  %118 = bitcast %String* %method to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %118)
-  %119 = bitcast %String* %raw to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %119)
-  ret %"Promise<Http::Request>" %attr314
+  store %String zeroinitializer, %String* %copy297, align 8
+  call void @"operator=.1"(%String* %copy297, %String* %value283)
+  %copy298 = load %String, %String* %copy297, align 8
+  call void @headerAdd(%"Map<String,String>"* %headers, %String %copy296, %String %copy298)
+  %114 = bitcast %String* %value283 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %114)
+  %115 = bitcast %String* %name to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %115)
+  br label %end269
+
+end269:                                           ; preds = %end285, %end256
+  %lineEnd300 = load i32, i32* %lineEnd, align 4
+  %116 = add i32 %lineEnd300, 2
+  %sep301 = load i32, i32* %sep, align 4
+  %117 = icmp sle i32 %116, %sep301
+  br i1 %117, label %then302, label %else
+
+then302:                                          ; preds = %end269
+  %lineEnd303 = load i32, i32* %lineEnd, align 4
+  %118 = add i32 %lineEnd303, 2
+  store i32 %118, i32* %i, align 4
+  br label %end299
+
+else:                                             ; preds = %end269
+  %sep304 = load i32, i32* %sep, align 4
+  store i32 %sep304, i32* %i, align 4
+  br label %end299
+
+end299:                                           ; preds = %else, %then302
+  br label %loop237
+
+end238:                                           ; preds = %loop237
+  br label %end229
+
+end229:                                           ; preds = %end238, %end221
+  store %"Promise<Http::Request>" zeroinitializer, %"Promise<Http::Request>"* %attr305, align 8
+  %attr306 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr305, i32 0, i32 0
+  store i32 1, i32* %attr306, align 4
+  %attr307 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr305, i32 0, i32 1
+  %119 = bitcast [97 x i64]* %attr307 to %"Promise<Http::Request>.ok"*
+  store %Request zeroinitializer, %Request* %attr308, align 8
+  store %String zeroinitializer, %String* %copy309, align 8
+  call void @"operator=.1"(%String* %copy309, %String* %method)
+  %copy310 = load %String, %String* %copy309, align 8
+  %attr311 = getelementptr inbounds %Request, %Request* %attr308, i32 0, i32 0
+  store %String %copy310, %String* %attr311, align 8
+  store %String zeroinitializer, %String* %copy312, align 8
+  call void @"operator=.1"(%String* %copy312, %String* %path)
+  %copy313 = load %String, %String* %copy312, align 8
+  %attr314 = getelementptr inbounds %Request, %Request* %attr308, i32 0, i32 1
+  store %String %copy313, %String* %attr314, align 8
+  store %String zeroinitializer, %String* %copy315, align 8
+  call void @"operator=.1"(%String* %copy315, %String* %version)
+  %copy316 = load %String, %String* %copy315, align 8
+  %attr317 = getelementptr inbounds %Request, %Request* %attr308, i32 0, i32 2
+  store %String %copy316, %String* %attr317, align 8
+  store %String zeroinitializer, %String* %copy318, align 8
+  call void @"operator=.1"(%String* %copy318, %String* %body)
+  %copy319 = load %String, %String* %copy318, align 8
+  %attr320 = getelementptr inbounds %Request, %Request* %attr308, i32 0, i32 3
+  store %String %copy319, %String* %attr320, align 8
+  store %Socket zeroinitializer, %Socket* %copy321, align 8
+  call void @"operator=.4"(%Socket* %copy321, %Socket* %socket)
+  %copy322 = load %Socket, %Socket* %copy321, align 8
+  %attr323 = getelementptr inbounds %Request, %Request* %attr308, i32 0, i32 4
+  store %Socket %copy322, %Socket* %attr323, align 8
+  store %"Map<String,String>" zeroinitializer, %"Map<String,String>"* %copy324, align 8
+  call void @"operator=.12"(%"Map<String,String>"* %copy324, %"Map<String,String>"* %headers)
+  %copy325 = load %"Map<String,String>", %"Map<String,String>"* %copy324, align 8
+  %attr326 = getelementptr inbounds %Request, %Request* %attr308, i32 0, i32 5
+  store %"Map<String,String>" %copy325, %"Map<String,String>"* %attr326, align 8
+  store %"Map<String,String>" zeroinitializer, %"Map<String,String>"* %copy327, align 8
+  call void @"operator=.12"(%"Map<String,String>"* %copy327, %"Map<String,String>"* %params)
+  %copy328 = load %"Map<String,String>", %"Map<String,String>"* %copy327, align 8
+  %attr329 = getelementptr inbounds %Request, %Request* %attr308, i32 0, i32 6
+  store %"Map<String,String>" %copy328, %"Map<String,String>"* %attr329, align 8
+  store %"Map<String,String>" zeroinitializer, %"Map<String,String>"* %copy330, align 8
+  call void @"operator=.12"(%"Map<String,String>"* %copy330, %"Map<String,String>"* %args)
+  %copy331 = load %"Map<String,String>", %"Map<String,String>"* %copy330, align 8
+  %attr332 = getelementptr inbounds %Request, %Request* %attr308, i32 0, i32 7
+  store %"Map<String,String>" %copy331, %"Map<String,String>"* %attr332, align 8
+  %attr333 = load %Request, %Request* %attr308, align 8
+  %attr334 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %119, i32 0, i32 0
+  store %Request %attr333, %Request* %attr334, align 8
+  %attr335 = load %"Promise<Http::Request>", %"Promise<Http::Request>"* %attr305, align 8
+  %120 = bitcast %String* %sepMark to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %120)
+  call void @operator.clean.13(%"Map<String,String>"* %args)
+  %attr336 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr336)
+  %attr337 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 1
+  %121 = bitcast %String* %attr337 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %121)
+  %attr338 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %args, i32 0, i32 0
+  %122 = bitcast %String* %attr338 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %122)
+  call void @operator.clean.13(%"Map<String,String>"* %params)
+  %attr339 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr339)
+  %attr340 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 1
+  %123 = bitcast %String* %attr340 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %123)
+  %attr341 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %params, i32 0, i32 0
+  %124 = bitcast %String* %attr341 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %124)
+  call void @operator.clean.13(%"Map<String,String>"* %headers)
+  %attr342 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr342)
+  %attr343 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 1
+  %125 = bitcast %String* %attr343 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %125)
+  %attr344 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %headers, i32 0, i32 0
+  %126 = bitcast %String* %attr344 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %126)
+  %127 = bitcast %String* %body to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %127)
+  %128 = bitcast %String* %version to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %128)
+  %129 = bitcast %String* %path to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %129)
+  %130 = bitcast %String* %method to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %130)
+  %131 = call %Status @operator.clean.5(%Socket* %socket)
+  store %Status zeroinitializer, %Status* %clean.ret345, align 8
+  store %Status %131, %Status* %clean.ret345, align 8
+  %attr346 = getelementptr inbounds %Status, %Status* %clean.ret345, i32 0, i32 0
+  %attr347 = load i32, i32* %attr346, align 4
+  %132 = icmp eq i32 %attr347, 2
+  br i1 %132, label %then349, label %end348
+
+then349:                                          ; preds = %end229
+  %attr350 = getelementptr inbounds %Status, %Status* %clean.ret345, i32 0, i32 1
+  %133 = bitcast [4 x i64]* %attr350 to %Status.fail*
+  %attr351 = getelementptr inbounds %Status.fail, %Status.fail* %133, i32 0, i32 0
+  %134 = bitcast %String* %attr351 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %134)
+  br label %end348
+
+end348:                                           ; preds = %then349, %end229
+  %135 = bitcast %String* %raw to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %135)
+  ret %"Promise<Http::Request>" %attr335
 }
 
 define i32 @main(i32 %0, i8** %1) {
 entry:
+  %copy = alloca %String, align 8
+  %copy2 = alloca %String, align 8
   %2 = alloca [64 x i32], align 4
   %3 = alloca [8 x i32], align 4
+  %copy4 = alloca %String, align 8
   %sock = alloca %Socket, align 8
   %cases = alloca %"Array<String>", align 8
+  %list = alloca %"Array<String>", align 8
   %i = alloca i32, align 4
-  %copy = alloca %String, align 8
+  %copy13 = alloca %String, align 8
+  %copy15 = alloca %Socket, align 8
   %parse.value = alloca %"Promise<Http::Request>", align 8
   %_ = alloca %String*, align 8
+  %clean.ret = alloca %Status, align 8
+  %clean.ret57 = alloca %Status, align 8
+  %clean.ret87 = alloca %Status, align 8
+  %clean.ret101 = alloca %Status, align 8
   %r = alloca %Request*, align 8
-  %parse.value140 = alloca %"Promise<Http::Request>", align 8
-  %_147 = alloca %String*, align 8
-  %_152 = alloca %Request*, align 8
+  %clean.ret142 = alloca %Status, align 8
+  %clean.ret156 = alloca %Status, align 8
+  %clean.ret184 = alloca %Status, align 8
+  %copy199 = alloca %Socket, align 8
+  %parse.value201 = alloca %"Promise<Http::Request>", align 8
+  %_208 = alloca %String*, align 8
+  %_213 = alloca %Request*, align 8
+  %clean.ret236 = alloca %Status, align 8
+  %clean.ret250 = alloca %Status, align 8
+  %clean.ret279 = alloca %Status, align 8
+  %clean.ret293 = alloca %Status, align 8
+  %clean.ret321 = alloca %Status, align 8
+  %clean.ret335 = alloca %Status, align 8
   store i32 %0, i32* @ura.argc, align 4
   store i8** %1, i8*** @ura.argv, align 8
   store i32 256, i32* @cstd.S_IRUSR, align 4
@@ -87905,6 +88664,14 @@ entry:
   %ura.argc = load i32, i32* @ura.argc, align 4
   %5 = call %"Array<String>" @os.args()
   store %"Array<String>" %5, %"Array<String>"* @os.argv, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator="(%String* %copy, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.56, i32 0, i32 0))
+  %copy1 = load %String, %String* %copy, align 8
+  store %String %copy1, %String* @term.hideSeq, align 8
+  store %String zeroinitializer, %String* %copy2, align 8
+  call void @"operator="(%String* %copy2, i8* getelementptr inbounds ([7 x i8], [7 x i8]* @str.57, i32 0, i32 0))
+  %copy3 = load %String, %String* %copy2, align 8
+  store %String %copy3, %String* @term.showSeq, align 8
   %6 = getelementptr inbounds [64 x i32], [64 x i32]* %2, i32 0, i32 0
   store i32 1116352408, i32* %6, align 4
   %7 = getelementptr inbounds [64 x i32], [64 x i32]* %2, i32 0, i32 1
@@ -88054,8 +88821,21 @@ entry:
   %cstd.S_IRUSR = load i32, i32* @cstd.S_IRUSR, align 4
   %cstd.S_IWUSR = load i32, i32* @cstd.S_IWUSR, align 4
   %80 = or i32 %cstd.S_IRUSR, %cstd.S_IWUSR
-  store %Socket zeroinitializer, %Socket* %sock, align 4
+  store %String zeroinitializer, %String* %copy4, align 8
+  call void @"operator="(%String* %copy4, i8* getelementptr inbounds ([16 x i8], [16 x i8]* @str.58, i32 0, i32 0))
+  %copy5 = load %String, %String* %copy4, align 8
+  store %String %copy5, %String* @passMark, align 8
+  store %Socket zeroinitializer, %Socket* %sock, align 8
   %fd = getelementptr inbounds %Socket, %Socket* %sock, i32 0, i32 0
+  %live = getelementptr inbounds %Socket, %Socket* %sock, i32 0, i32 1
+  %addr = getelementptr inbounds %Socket, %Socket* %sock, i32 0, i32 2
+  %raw = getelementptr inbounds %Address, %Address* %addr, i32 0, i32 0
+  %sin_family = getelementptr inbounds %sockaddr_in, %sockaddr_in* %raw, i32 0, i32 0
+  %sin_port = getelementptr inbounds %sockaddr_in, %sockaddr_in* %raw, i32 0, i32 1
+  %sin_addr = getelementptr inbounds %sockaddr_in, %sockaddr_in* %raw, i32 0, i32 2
+  %s_addr = getelementptr inbounds %in_addr, %in_addr* %sin_addr, i32 0, i32 0
+  %sin_zero = getelementptr inbounds %sockaddr_in, %sockaddr_in* %raw, i32 0, i32 3
+  %hasAddr = getelementptr inbounds %Socket, %Socket* %sock, i32 0, i32 3
   store %"Array<String>" zeroinitializer, %"Array<String>"* %cases, align 8
   %alloc.current = load %Heap*, %Heap** @alloc.current, align 8
   %81 = icmp ne %Heap* %alloc.current, null
@@ -88065,631 +88845,884 @@ then:                                             ; preds = %entry
   %heap = getelementptr inbounds %"Array<String>", %"Array<String>"* %cases, i32 0, i32 3
   %attr = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 0
   store i32 1, i32* %attr, align 4
-  %attr1 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 1
-  %82 = bitcast [1 x i64]* %attr1 to %"Maybe<&Heap>.some"*
-  %attr2 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %82, i32 0, i32 0
-  store %Heap* %alloc.current, %Heap** %attr2, align 8
+  %attr6 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 1
+  %82 = bitcast [1 x i64]* %attr6 to %"Maybe<&Heap>.some"*
+  %attr7 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %82, i32 0, i32 0
+  store %Heap* %alloc.current, %Heap** %attr7, align 8
   br label %end
 
 end:                                              ; preds = %then, %entry
-  %83 = call %String @String.new(i8* getelementptr inbounds ([19 x i8], [19 x i8]* @str.37, i32 0, i32 0))
-  call void @"Array<String>.push"(%"Array<String>"* %cases, %String %83)
-  %84 = call %String @String.new(i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.38, i32 0, i32 0))
-  call void @"Array<String>.push"(%"Array<String>"* %cases, %String %84)
-  %85 = call %String @String.new(i8* getelementptr inbounds ([36 x i8], [36 x i8]* @str.39, i32 0, i32 0))
-  call void @"Array<String>.push"(%"Array<String>"* %cases, %String %85)
-  %86 = call %String @String.new(i8* getelementptr inbounds ([35 x i8], [35 x i8]* @str.40, i32 0, i32 0))
-  call void @"Array<String>.push"(%"Array<String>"* %cases, %String %86)
+  store %"Array<String>" zeroinitializer, %"Array<String>"* %list, align 8
+  %83 = call %String @String.new(i8* getelementptr inbounds ([19 x i8], [19 x i8]* @str.59, i32 0, i32 0))
+  call void @"Array<String>.push"(%"Array<String>"* %list, %String %83)
+  %84 = call %String @String.new(i8* getelementptr inbounds ([21 x i8], [21 x i8]* @str.60, i32 0, i32 0))
+  call void @"Array<String>.push"(%"Array<String>"* %list, %String %84)
+  %85 = call %String @String.new(i8* getelementptr inbounds ([36 x i8], [36 x i8]* @str.61, i32 0, i32 0))
+  call void @"Array<String>.push"(%"Array<String>"* %list, %String %85)
+  %86 = call %String @String.new(i8* getelementptr inbounds ([35 x i8], [35 x i8]* @str.62, i32 0, i32 0))
+  call void @"Array<String>.push"(%"Array<String>"* %list, %String %86)
+  %list8 = load %"Array<String>", %"Array<String>"* %list, align 8
+  call void @"Array<String>.push.7"(%"Array<String>"* %cases, %"Array<String>" %list8)
   store i32 0, i32* %i, align 4
   br label %loop
 
-loop:                                             ; preds = %end113, %end
-  %i4 = load i32, i32* %i, align 4
+loop:                                             ; preds = %end165, %end
+  %i10 = load i32, i32* %i, align 4
   %87 = call i32 @"Array<String>.size"(%"Array<String>"* %cases)
-  %88 = icmp slt i32 %i4, %87
-  br i1 %88, label %then5, label %end3
+  %88 = icmp slt i32 %i10, %87
+  br i1 %88, label %then11, label %end9
 
-then5:                                            ; preds = %loop
-  %i6 = load i32, i32* %i, align 4
-  %89 = call %String* @"operator[].5"(%"Array<String>"* %cases, i32 %i6)
+then11:                                           ; preds = %loop
+  %i12 = load i32, i32* %i, align 4
+  %89 = call %String* @"operator[].9"(%"Array<String>"* %cases, i32 %i12)
   %90 = load %String, %String* %89, align 8
-  store %String zeroinitializer, %String* %copy, align 8
-  call void @"operator=.1"(%String* %copy, %String* %89)
-  %copy7 = load %String, %String* %copy, align 8
-  %sock8 = load %Socket, %Socket* %sock, align 4
-  %91 = call %"Promise<Http::Request>" @Request.parse(%String %copy7, %Socket %sock8)
+  store %String zeroinitializer, %String* %copy13, align 8
+  call void @"operator=.1"(%String* %copy13, %String* %89)
+  %copy14 = load %String, %String* %copy13, align 8
+  store %Socket zeroinitializer, %Socket* %copy15, align 8
+  call void @"operator=.4"(%Socket* %copy15, %Socket* %sock)
+  %copy16 = load %Socket, %Socket* %copy15, align 8
+  %91 = call %"Promise<Http::Request>" @Request.parse(%String %copy14, %Socket %copy16)
   store %"Promise<Http::Request>" zeroinitializer, %"Promise<Http::Request>"* %parse.value, align 8
   store %"Promise<Http::Request>" %91, %"Promise<Http::Request>"* %parse.value, align 8
-  %attr9 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
-  %attr10 = load i32, i32* %attr9, align 4
-  %92 = icmp eq i32 %attr10, 2
-  br i1 %92, label %then12, label %elif
+  %attr17 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
+  %attr18 = load i32, i32* %attr17, align 4
+  %92 = icmp eq i32 %attr18, 2
+  br i1 %92, label %then20, label %elif
 
-then12:                                           ; preds = %then5
-  %attr13 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %93 = bitcast [94 x i64]* %attr13 to %"Promise<Http::Request>.fail"*
+then20:                                           ; preds = %then11
+  %attr21 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
+  %93 = bitcast [97 x i64]* %attr21 to %"Promise<Http::Request>.fail"*
   store %String* null, %String** %_, align 8
-  %attr14 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %93, i32 0, i32 0
-  store %String* %attr14, %String** %_, align 8
-  %attr15 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
-  %attr16 = load i32, i32* %attr15, align 4
-  %94 = icmp eq i32 %attr16, 1
-  br i1 %94, label %then18, label %elif19
+  %attr22 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %93, i32 0, i32 0
+  store %String* %attr22, %String** %_, align 8
+  %attr23 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
+  %attr24 = load i32, i32* %attr23, align 4
+  %94 = icmp eq i32 %attr24, 1
+  br i1 %94, label %then26, label %elif27
 
-elif:                                             ; preds = %then5
-  %95 = icmp eq i32 %attr10, 0
-  br i1 %95, label %then42, label %elif43
+elif:                                             ; preds = %then11
+  %95 = icmp eq i32 %attr18, 0
+  br i1 %95, label %then64, label %elif65
 
-then18:                                           ; preds = %then12
-  %attr20 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %96 = bitcast [94 x i64]* %attr20 to %"Promise<Http::Request>.ok"*
-  %attr21 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %96, i32 0, i32 0
-  %attr22 = getelementptr inbounds %Request, %Request* %attr21, i32 0, i32 8
-  %97 = bitcast %String* %attr22 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %97)
-  %attr23 = getelementptr inbounds %Request, %Request* %attr21, i32 0, i32 7
-  call void @operator.clean.8(%"Map<String,String>"* %attr23)
-  %attr24 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr23, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr24)
-  %attr25 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr23, i32 0, i32 1
-  %98 = bitcast %String* %attr25 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %98)
-  %attr26 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr23, i32 0, i32 0
-  %99 = bitcast %String* %attr26 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %99)
-  %attr27 = getelementptr inbounds %Request, %Request* %attr21, i32 0, i32 6
-  call void @operator.clean.8(%"Map<String,String>"* %attr27)
-  %attr28 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr27, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr28)
-  %attr29 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr27, i32 0, i32 1
-  %100 = bitcast %String* %attr29 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %100)
-  %attr30 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr27, i32 0, i32 0
-  %101 = bitcast %String* %attr30 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %101)
-  %attr31 = getelementptr inbounds %Request, %Request* %attr21, i32 0, i32 5
-  call void @operator.clean.8(%"Map<String,String>"* %attr31)
+then26:                                           ; preds = %then20
+  %attr28 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
+  %96 = bitcast [97 x i64]* %attr28 to %"Promise<Http::Request>.ok"*
+  %attr29 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %96, i32 0, i32 0
+  %attr30 = getelementptr inbounds %Request, %Request* %attr29, i32 0, i32 8
+  %97 = bitcast %String* %attr30 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %97)
+  %attr31 = getelementptr inbounds %Request, %Request* %attr29, i32 0, i32 7
+  call void @operator.clean.13(%"Map<String,String>"* %attr31)
   %attr32 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr31, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr32)
+  call void @operator.clean.11(%"Array<String>"* %attr32)
   %attr33 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr31, i32 0, i32 1
-  %102 = bitcast %String* %attr33 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %102)
+  %98 = bitcast %String* %attr33 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %98)
   %attr34 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr31, i32 0, i32 0
-  %103 = bitcast %String* %attr34 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %103)
-  %attr35 = getelementptr inbounds %Request, %Request* %attr21, i32 0, i32 3
-  %104 = bitcast %String* %attr35 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %104)
-  %attr36 = getelementptr inbounds %Request, %Request* %attr21, i32 0, i32 2
-  %105 = bitcast %String* %attr36 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %105)
-  %attr37 = getelementptr inbounds %Request, %Request* %attr21, i32 0, i32 1
-  %106 = bitcast %String* %attr37 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %106)
-  %attr38 = getelementptr inbounds %Request, %Request* %attr21, i32 0, i32 0
-  %107 = bitcast %String* %attr38 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %107)
-  br label %end17
+  %99 = bitcast %String* %attr34 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %99)
+  %attr35 = getelementptr inbounds %Request, %Request* %attr29, i32 0, i32 6
+  call void @operator.clean.13(%"Map<String,String>"* %attr35)
+  %attr36 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr35, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr36)
+  %attr37 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr35, i32 0, i32 1
+  %100 = bitcast %String* %attr37 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %100)
+  %attr38 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr35, i32 0, i32 0
+  %101 = bitcast %String* %attr38 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %101)
+  %attr39 = getelementptr inbounds %Request, %Request* %attr29, i32 0, i32 5
+  call void @operator.clean.13(%"Map<String,String>"* %attr39)
+  %attr40 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr39, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr40)
+  %attr41 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr39, i32 0, i32 1
+  %102 = bitcast %String* %attr41 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %102)
+  %attr42 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr39, i32 0, i32 0
+  %103 = bitcast %String* %attr42 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %103)
+  %attr43 = getelementptr inbounds %Request, %Request* %attr29, i32 0, i32 4
+  %104 = call %Status @operator.clean.5(%Socket* %attr43)
+  store %Status zeroinitializer, %Status* %clean.ret, align 8
+  store %Status %104, %Status* %clean.ret, align 8
+  %attr44 = getelementptr inbounds %Status, %Status* %clean.ret, i32 0, i32 0
+  %attr45 = load i32, i32* %attr44, align 4
+  %105 = icmp eq i32 %attr45, 2
+  br i1 %105, label %then47, label %end46
 
-elif19:                                           ; preds = %then12
-  %108 = icmp eq i32 %attr16, 2
-  br i1 %108, label %then39, label %end17
+elif27:                                           ; preds = %then20
+  %106 = icmp eq i32 %attr24, 2
+  br i1 %106, label %then54, label %end25
 
-then39:                                           ; preds = %elif19
-  %attr40 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %109 = bitcast [94 x i64]* %attr40 to %"Promise<Http::Request>.fail"*
-  %attr41 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %109, i32 0, i32 0
-  %110 = bitcast %String* %attr41 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %110)
-  br label %end17
+then47:                                           ; preds = %then26
+  %attr48 = getelementptr inbounds %Status, %Status* %clean.ret, i32 0, i32 1
+  %107 = bitcast [4 x i64]* %attr48 to %Status.fail*
+  %attr49 = getelementptr inbounds %Status.fail, %Status.fail* %107, i32 0, i32 0
+  %108 = bitcast %String* %attr49 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %108)
+  br label %end46
 
-end17:                                            ; preds = %then39, %elif19, %then18
-  call void @operator.clean.6(%"Array<String>"* %cases)
-  call void @operator.clean.6(%"Array<String>"* @os.argv)
+end46:                                            ; preds = %then47, %then26
+  %attr50 = getelementptr inbounds %Request, %Request* %attr29, i32 0, i32 3
+  %109 = bitcast %String* %attr50 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %109)
+  %attr51 = getelementptr inbounds %Request, %Request* %attr29, i32 0, i32 2
+  %110 = bitcast %String* %attr51 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %110)
+  %attr52 = getelementptr inbounds %Request, %Request* %attr29, i32 0, i32 1
+  %111 = bitcast %String* %attr52 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %111)
+  %attr53 = getelementptr inbounds %Request, %Request* %attr29, i32 0, i32 0
+  %112 = bitcast %String* %attr53 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %112)
+  br label %end25
+
+then54:                                           ; preds = %elif27
+  %attr55 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
+  %113 = bitcast [97 x i64]* %attr55 to %"Promise<Http::Request>.fail"*
+  %attr56 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %113, i32 0, i32 0
+  %114 = bitcast %String* %attr56 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %114)
+  br label %end25
+
+end25:                                            ; preds = %then54, %elif27, %end46
+  call void @operator.clean.11(%"Array<String>"* %cases)
+  %115 = call %Status @operator.clean.5(%Socket* %sock)
+  store %Status zeroinitializer, %Status* %clean.ret57, align 8
+  store %Status %115, %Status* %clean.ret57, align 8
+  %attr58 = getelementptr inbounds %Status, %Status* %clean.ret57, i32 0, i32 0
+  %attr59 = load i32, i32* %attr58, align 4
+  %116 = icmp eq i32 %attr59, 2
+  br i1 %116, label %then61, label %end60
+
+then61:                                           ; preds = %end25
+  %attr62 = getelementptr inbounds %Status, %Status* %clean.ret57, i32 0, i32 1
+  %117 = bitcast [4 x i64]* %attr62 to %Status.fail*
+  %attr63 = getelementptr inbounds %Status.fail, %Status.fail* %117, i32 0, i32 0
+  %118 = bitcast %String* %attr63 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %118)
+  br label %end60
+
+end60:                                            ; preds = %then61, %end25
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @passMark to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.showSeq to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.hideSeq to %"Array<char>"*))
+  call void @operator.clean.11(%"Array<String>"* @os.argv)
   ret i32 1
 
-then42:                                           ; preds = %elif
-  %attr44 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
-  %attr45 = load i32, i32* %attr44, align 4
-  %111 = icmp eq i32 %attr45, 1
-  br i1 %111, label %then47, label %elif48
+then64:                                           ; preds = %elif
+  %attr66 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
+  %attr67 = load i32, i32* %attr66, align 4
+  %119 = icmp eq i32 %attr67, 1
+  br i1 %119, label %then69, label %elif70
 
-elif43:                                           ; preds = %elif
-  %112 = icmp eq i32 %attr10, 1
-  br i1 %112, label %then71, label %end11
+elif65:                                           ; preds = %elif
+  %120 = icmp eq i32 %attr18, 1
+  br i1 %120, label %then108, label %end19
 
-then47:                                           ; preds = %then42
-  %attr49 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %113 = bitcast [94 x i64]* %attr49 to %"Promise<Http::Request>.ok"*
-  %attr50 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %113, i32 0, i32 0
-  %attr51 = getelementptr inbounds %Request, %Request* %attr50, i32 0, i32 8
-  %114 = bitcast %String* %attr51 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %114)
-  %attr52 = getelementptr inbounds %Request, %Request* %attr50, i32 0, i32 7
-  call void @operator.clean.8(%"Map<String,String>"* %attr52)
-  %attr53 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr52, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr53)
-  %attr54 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr52, i32 0, i32 1
-  %115 = bitcast %String* %attr54 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %115)
-  %attr55 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr52, i32 0, i32 0
-  %116 = bitcast %String* %attr55 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %116)
-  %attr56 = getelementptr inbounds %Request, %Request* %attr50, i32 0, i32 6
-  call void @operator.clean.8(%"Map<String,String>"* %attr56)
-  %attr57 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr56, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr57)
-  %attr58 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr56, i32 0, i32 1
-  %117 = bitcast %String* %attr58 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %117)
-  %attr59 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr56, i32 0, i32 0
-  %118 = bitcast %String* %attr59 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %118)
-  %attr60 = getelementptr inbounds %Request, %Request* %attr50, i32 0, i32 5
-  call void @operator.clean.8(%"Map<String,String>"* %attr60)
-  %attr61 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr60, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr61)
-  %attr62 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr60, i32 0, i32 1
-  %119 = bitcast %String* %attr62 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %119)
-  %attr63 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr60, i32 0, i32 0
-  %120 = bitcast %String* %attr63 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %120)
-  %attr64 = getelementptr inbounds %Request, %Request* %attr50, i32 0, i32 3
-  %121 = bitcast %String* %attr64 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %121)
-  %attr65 = getelementptr inbounds %Request, %Request* %attr50, i32 0, i32 2
-  %122 = bitcast %String* %attr65 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %122)
-  %attr66 = getelementptr inbounds %Request, %Request* %attr50, i32 0, i32 1
-  %123 = bitcast %String* %attr66 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %123)
-  %attr67 = getelementptr inbounds %Request, %Request* %attr50, i32 0, i32 0
-  %124 = bitcast %String* %attr67 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %124)
-  br label %end46
+then69:                                           ; preds = %then64
+  %attr71 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
+  %121 = bitcast [97 x i64]* %attr71 to %"Promise<Http::Request>.ok"*
+  %attr72 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %121, i32 0, i32 0
+  %attr73 = getelementptr inbounds %Request, %Request* %attr72, i32 0, i32 8
+  %122 = bitcast %String* %attr73 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %122)
+  %attr74 = getelementptr inbounds %Request, %Request* %attr72, i32 0, i32 7
+  call void @operator.clean.13(%"Map<String,String>"* %attr74)
+  %attr75 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr74, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr75)
+  %attr76 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr74, i32 0, i32 1
+  %123 = bitcast %String* %attr76 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %123)
+  %attr77 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr74, i32 0, i32 0
+  %124 = bitcast %String* %attr77 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %124)
+  %attr78 = getelementptr inbounds %Request, %Request* %attr72, i32 0, i32 6
+  call void @operator.clean.13(%"Map<String,String>"* %attr78)
+  %attr79 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr78, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr79)
+  %attr80 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr78, i32 0, i32 1
+  %125 = bitcast %String* %attr80 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %125)
+  %attr81 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr78, i32 0, i32 0
+  %126 = bitcast %String* %attr81 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %126)
+  %attr82 = getelementptr inbounds %Request, %Request* %attr72, i32 0, i32 5
+  call void @operator.clean.13(%"Map<String,String>"* %attr82)
+  %attr83 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr82, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr83)
+  %attr84 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr82, i32 0, i32 1
+  %127 = bitcast %String* %attr84 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %127)
+  %attr85 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr82, i32 0, i32 0
+  %128 = bitcast %String* %attr85 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %128)
+  %attr86 = getelementptr inbounds %Request, %Request* %attr72, i32 0, i32 4
+  %129 = call %Status @operator.clean.5(%Socket* %attr86)
+  store %Status zeroinitializer, %Status* %clean.ret87, align 8
+  store %Status %129, %Status* %clean.ret87, align 8
+  %attr88 = getelementptr inbounds %Status, %Status* %clean.ret87, i32 0, i32 0
+  %attr89 = load i32, i32* %attr88, align 4
+  %130 = icmp eq i32 %attr89, 2
+  br i1 %130, label %then91, label %end90
 
-elif48:                                           ; preds = %then42
-  %125 = icmp eq i32 %attr45, 2
-  br i1 %125, label %then68, label %end46
+elif70:                                           ; preds = %then64
+  %131 = icmp eq i32 %attr67, 2
+  br i1 %131, label %then98, label %end68
 
-then68:                                           ; preds = %elif48
-  %attr69 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %126 = bitcast [94 x i64]* %attr69 to %"Promise<Http::Request>.fail"*
-  %attr70 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %126, i32 0, i32 0
-  %127 = bitcast %String* %attr70 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %127)
-  br label %end46
+then91:                                           ; preds = %then69
+  %attr92 = getelementptr inbounds %Status, %Status* %clean.ret87, i32 0, i32 1
+  %132 = bitcast [4 x i64]* %attr92 to %Status.fail*
+  %attr93 = getelementptr inbounds %Status.fail, %Status.fail* %132, i32 0, i32 0
+  %133 = bitcast %String* %attr93 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %133)
+  br label %end90
 
-end46:                                            ; preds = %then68, %elif48, %then47
-  call void @operator.clean.6(%"Array<String>"* %cases)
-  call void @operator.clean.6(%"Array<String>"* @os.argv)
+end90:                                            ; preds = %then91, %then69
+  %attr94 = getelementptr inbounds %Request, %Request* %attr72, i32 0, i32 3
+  %134 = bitcast %String* %attr94 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %134)
+  %attr95 = getelementptr inbounds %Request, %Request* %attr72, i32 0, i32 2
+  %135 = bitcast %String* %attr95 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %135)
+  %attr96 = getelementptr inbounds %Request, %Request* %attr72, i32 0, i32 1
+  %136 = bitcast %String* %attr96 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %136)
+  %attr97 = getelementptr inbounds %Request, %Request* %attr72, i32 0, i32 0
+  %137 = bitcast %String* %attr97 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %137)
+  br label %end68
+
+then98:                                           ; preds = %elif70
+  %attr99 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
+  %138 = bitcast [97 x i64]* %attr99 to %"Promise<Http::Request>.fail"*
+  %attr100 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %138, i32 0, i32 0
+  %139 = bitcast %String* %attr100 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %139)
+  br label %end68
+
+end68:                                            ; preds = %then98, %elif70, %end90
+  call void @operator.clean.11(%"Array<String>"* %cases)
+  %140 = call %Status @operator.clean.5(%Socket* %sock)
+  store %Status zeroinitializer, %Status* %clean.ret101, align 8
+  store %Status %140, %Status* %clean.ret101, align 8
+  %attr102 = getelementptr inbounds %Status, %Status* %clean.ret101, i32 0, i32 0
+  %attr103 = load i32, i32* %attr102, align 4
+  %141 = icmp eq i32 %attr103, 2
+  br i1 %141, label %then105, label %end104
+
+then105:                                          ; preds = %end68
+  %attr106 = getelementptr inbounds %Status, %Status* %clean.ret101, i32 0, i32 1
+  %142 = bitcast [4 x i64]* %attr106 to %Status.fail*
+  %attr107 = getelementptr inbounds %Status.fail, %Status.fail* %142, i32 0, i32 0
+  %143 = bitcast %String* %attr107 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %143)
+  br label %end104
+
+end104:                                           ; preds = %then105, %end68
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @passMark to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.showSeq to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.hideSeq to %"Array<char>"*))
+  call void @operator.clean.11(%"Array<String>"* @os.argv)
   ret i32 2
 
-then71:                                           ; preds = %elif43
-  %attr72 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %128 = bitcast [94 x i64]* %attr72 to %"Promise<Http::Request>.ok"*
-  store %Request* null, %Request** %r, align 8
-  %attr73 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %128, i32 0, i32 0
-  store %Request* %attr73, %Request** %r, align 8
-  %r75 = load %Request*, %Request** %r, align 8
-  %attr76 = getelementptr inbounds %Request, %Request* %r75, i32 0, i32 0
-  %attr77 = getelementptr inbounds %String, %String* %attr76, i32 0, i32 1
-  %attr78 = load i32, i32* %attr77, align 4
-  %129 = icmp eq i32 %attr78, 0
-  %r79 = load %Request*, %Request** %r, align 8
-  %attr80 = getelementptr inbounds %Request, %Request* %r79, i32 0, i32 1
-  %attr81 = getelementptr inbounds %String, %String* %attr80, i32 0, i32 1
-  %attr82 = load i32, i32* %attr81, align 4
-  %130 = icmp eq i32 %attr82, 0
-  %131 = or i1 %129, %130
-  br i1 %131, label %then83, label %end74
-
-then83:                                           ; preds = %then71
-  %attr84 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
-  %attr85 = load i32, i32* %attr84, align 4
-  %132 = icmp eq i32 %attr85, 1
-  br i1 %132, label %then87, label %elif88
-
-then87:                                           ; preds = %then83
-  %attr89 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %133 = bitcast [94 x i64]* %attr89 to %"Promise<Http::Request>.ok"*
-  %attr90 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %133, i32 0, i32 0
-  %attr91 = getelementptr inbounds %Request, %Request* %attr90, i32 0, i32 8
-  %134 = bitcast %String* %attr91 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %134)
-  %attr92 = getelementptr inbounds %Request, %Request* %attr90, i32 0, i32 7
-  call void @operator.clean.8(%"Map<String,String>"* %attr92)
-  %attr93 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr92, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr93)
-  %attr94 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr92, i32 0, i32 1
-  %135 = bitcast %String* %attr94 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %135)
-  %attr95 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr92, i32 0, i32 0
-  %136 = bitcast %String* %attr95 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %136)
-  %attr96 = getelementptr inbounds %Request, %Request* %attr90, i32 0, i32 6
-  call void @operator.clean.8(%"Map<String,String>"* %attr96)
-  %attr97 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr96, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr97)
-  %attr98 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr96, i32 0, i32 1
-  %137 = bitcast %String* %attr98 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %137)
-  %attr99 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr96, i32 0, i32 0
-  %138 = bitcast %String* %attr99 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %138)
-  %attr100 = getelementptr inbounds %Request, %Request* %attr90, i32 0, i32 5
-  call void @operator.clean.8(%"Map<String,String>"* %attr100)
-  %attr101 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr100, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr101)
-  %attr102 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr100, i32 0, i32 1
-  %139 = bitcast %String* %attr102 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %139)
-  %attr103 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr100, i32 0, i32 0
-  %140 = bitcast %String* %attr103 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %140)
-  %attr104 = getelementptr inbounds %Request, %Request* %attr90, i32 0, i32 3
-  %141 = bitcast %String* %attr104 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %141)
-  %attr105 = getelementptr inbounds %Request, %Request* %attr90, i32 0, i32 2
-  %142 = bitcast %String* %attr105 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %142)
-  %attr106 = getelementptr inbounds %Request, %Request* %attr90, i32 0, i32 1
-  %143 = bitcast %String* %attr106 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %143)
-  %attr107 = getelementptr inbounds %Request, %Request* %attr90, i32 0, i32 0
-  %144 = bitcast %String* %attr107 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %144)
-  br label %end86
-
-elif88:                                           ; preds = %then83
-  %145 = icmp eq i32 %attr85, 2
-  br i1 %145, label %then108, label %end86
-
-then108:                                          ; preds = %elif88
+then108:                                          ; preds = %elif65
   %attr109 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %146 = bitcast [94 x i64]* %attr109 to %"Promise<Http::Request>.fail"*
-  %attr110 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %146, i32 0, i32 0
-  %147 = bitcast %String* %attr110 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %147)
-  br label %end86
+  %144 = bitcast [97 x i64]* %attr109 to %"Promise<Http::Request>.ok"*
+  store %Request* null, %Request** %r, align 8
+  %attr110 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %144, i32 0, i32 0
+  store %Request* %attr110, %Request** %r, align 8
+  %r112 = load %Request*, %Request** %r, align 8
+  %attr113 = getelementptr inbounds %Request, %Request* %r112, i32 0, i32 0
+  %attr114 = getelementptr inbounds %String, %String* %attr113, i32 0, i32 1
+  %attr115 = load i32, i32* %attr114, align 4
+  %145 = icmp eq i32 %attr115, 0
+  %r116 = load %Request*, %Request** %r, align 8
+  %attr117 = getelementptr inbounds %Request, %Request* %r116, i32 0, i32 1
+  %attr118 = getelementptr inbounds %String, %String* %attr117, i32 0, i32 1
+  %attr119 = load i32, i32* %attr118, align 4
+  %146 = icmp eq i32 %attr119, 0
+  %147 = or i1 %145, %146
+  br i1 %147, label %then120, label %end111
 
-end86:                                            ; preds = %then108, %elif88, %then87
-  call void @operator.clean.6(%"Array<String>"* %cases)
-  call void @operator.clean.6(%"Array<String>"* @os.argv)
+then120:                                          ; preds = %then108
+  %attr121 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
+  %attr122 = load i32, i32* %attr121, align 4
+  %148 = icmp eq i32 %attr122, 1
+  br i1 %148, label %then124, label %elif125
+
+then124:                                          ; preds = %then120
+  %attr126 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
+  %149 = bitcast [97 x i64]* %attr126 to %"Promise<Http::Request>.ok"*
+  %attr127 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %149, i32 0, i32 0
+  %attr128 = getelementptr inbounds %Request, %Request* %attr127, i32 0, i32 8
+  %150 = bitcast %String* %attr128 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %150)
+  %attr129 = getelementptr inbounds %Request, %Request* %attr127, i32 0, i32 7
+  call void @operator.clean.13(%"Map<String,String>"* %attr129)
+  %attr130 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr129, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr130)
+  %attr131 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr129, i32 0, i32 1
+  %151 = bitcast %String* %attr131 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %151)
+  %attr132 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr129, i32 0, i32 0
+  %152 = bitcast %String* %attr132 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %152)
+  %attr133 = getelementptr inbounds %Request, %Request* %attr127, i32 0, i32 6
+  call void @operator.clean.13(%"Map<String,String>"* %attr133)
+  %attr134 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr133, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr134)
+  %attr135 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr133, i32 0, i32 1
+  %153 = bitcast %String* %attr135 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %153)
+  %attr136 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr133, i32 0, i32 0
+  %154 = bitcast %String* %attr136 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %154)
+  %attr137 = getelementptr inbounds %Request, %Request* %attr127, i32 0, i32 5
+  call void @operator.clean.13(%"Map<String,String>"* %attr137)
+  %attr138 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr137, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr138)
+  %attr139 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr137, i32 0, i32 1
+  %155 = bitcast %String* %attr139 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %155)
+  %attr140 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr137, i32 0, i32 0
+  %156 = bitcast %String* %attr140 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %156)
+  %attr141 = getelementptr inbounds %Request, %Request* %attr127, i32 0, i32 4
+  %157 = call %Status @operator.clean.5(%Socket* %attr141)
+  store %Status zeroinitializer, %Status* %clean.ret142, align 8
+  store %Status %157, %Status* %clean.ret142, align 8
+  %attr143 = getelementptr inbounds %Status, %Status* %clean.ret142, i32 0, i32 0
+  %attr144 = load i32, i32* %attr143, align 4
+  %158 = icmp eq i32 %attr144, 2
+  br i1 %158, label %then146, label %end145
+
+elif125:                                          ; preds = %then120
+  %159 = icmp eq i32 %attr122, 2
+  br i1 %159, label %then153, label %end123
+
+then146:                                          ; preds = %then124
+  %attr147 = getelementptr inbounds %Status, %Status* %clean.ret142, i32 0, i32 1
+  %160 = bitcast [4 x i64]* %attr147 to %Status.fail*
+  %attr148 = getelementptr inbounds %Status.fail, %Status.fail* %160, i32 0, i32 0
+  %161 = bitcast %String* %attr148 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %161)
+  br label %end145
+
+end145:                                           ; preds = %then146, %then124
+  %attr149 = getelementptr inbounds %Request, %Request* %attr127, i32 0, i32 3
+  %162 = bitcast %String* %attr149 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %162)
+  %attr150 = getelementptr inbounds %Request, %Request* %attr127, i32 0, i32 2
+  %163 = bitcast %String* %attr150 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %163)
+  %attr151 = getelementptr inbounds %Request, %Request* %attr127, i32 0, i32 1
+  %164 = bitcast %String* %attr151 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %164)
+  %attr152 = getelementptr inbounds %Request, %Request* %attr127, i32 0, i32 0
+  %165 = bitcast %String* %attr152 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %165)
+  br label %end123
+
+then153:                                          ; preds = %elif125
+  %attr154 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
+  %166 = bitcast [97 x i64]* %attr154 to %"Promise<Http::Request>.fail"*
+  %attr155 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %166, i32 0, i32 0
+  %167 = bitcast %String* %attr155 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %167)
+  br label %end123
+
+end123:                                           ; preds = %then153, %elif125, %end145
+  call void @operator.clean.11(%"Array<String>"* %cases)
+  %168 = call %Status @operator.clean.5(%Socket* %sock)
+  store %Status zeroinitializer, %Status* %clean.ret156, align 8
+  store %Status %168, %Status* %clean.ret156, align 8
+  %attr157 = getelementptr inbounds %Status, %Status* %clean.ret156, i32 0, i32 0
+  %attr158 = load i32, i32* %attr157, align 4
+  %169 = icmp eq i32 %attr158, 2
+  br i1 %169, label %then160, label %end159
+
+then160:                                          ; preds = %end123
+  %attr161 = getelementptr inbounds %Status, %Status* %clean.ret156, i32 0, i32 1
+  %170 = bitcast [4 x i64]* %attr161 to %Status.fail*
+  %attr162 = getelementptr inbounds %Status.fail, %Status.fail* %170, i32 0, i32 0
+  %171 = bitcast %String* %attr162 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %171)
+  br label %end159
+
+end159:                                           ; preds = %then160, %end123
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @passMark to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.showSeq to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.hideSeq to %"Array<char>"*))
+  call void @operator.clean.11(%"Array<String>"* @os.argv)
   ret i32 3
 
-end74:                                            ; preds = %then71
-  br label %end11
+end111:                                           ; preds = %then108
+  br label %end19
 
-end11:                                            ; preds = %end74, %elif43
-  %attr111 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
-  %attr112 = load i32, i32* %attr111, align 4
-  %148 = icmp eq i32 %attr112, 1
-  br i1 %148, label %then114, label %elif115
+end19:                                            ; preds = %end111, %elif65
+  %attr163 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 0
+  %attr164 = load i32, i32* %attr163, align 4
+  %172 = icmp eq i32 %attr164, 1
+  br i1 %172, label %then166, label %elif167
 
-then114:                                          ; preds = %end11
-  %attr116 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %149 = bitcast [94 x i64]* %attr116 to %"Promise<Http::Request>.ok"*
-  %attr117 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %149, i32 0, i32 0
-  %attr118 = getelementptr inbounds %Request, %Request* %attr117, i32 0, i32 8
-  %150 = bitcast %String* %attr118 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %150)
-  %attr119 = getelementptr inbounds %Request, %Request* %attr117, i32 0, i32 7
-  call void @operator.clean.8(%"Map<String,String>"* %attr119)
-  %attr120 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr119, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr120)
-  %attr121 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr119, i32 0, i32 1
-  %151 = bitcast %String* %attr121 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %151)
-  %attr122 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr119, i32 0, i32 0
-  %152 = bitcast %String* %attr122 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %152)
-  %attr123 = getelementptr inbounds %Request, %Request* %attr117, i32 0, i32 6
-  call void @operator.clean.8(%"Map<String,String>"* %attr123)
-  %attr124 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr123, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr124)
-  %attr125 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr123, i32 0, i32 1
-  %153 = bitcast %String* %attr125 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %153)
-  %attr126 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr123, i32 0, i32 0
-  %154 = bitcast %String* %attr126 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %154)
-  %attr127 = getelementptr inbounds %Request, %Request* %attr117, i32 0, i32 5
-  call void @operator.clean.8(%"Map<String,String>"* %attr127)
-  %attr128 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr127, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr128)
-  %attr129 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr127, i32 0, i32 1
-  %155 = bitcast %String* %attr129 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %155)
-  %attr130 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr127, i32 0, i32 0
-  %156 = bitcast %String* %attr130 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %156)
-  %attr131 = getelementptr inbounds %Request, %Request* %attr117, i32 0, i32 3
-  %157 = bitcast %String* %attr131 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %157)
-  %attr132 = getelementptr inbounds %Request, %Request* %attr117, i32 0, i32 2
-  %158 = bitcast %String* %attr132 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %158)
-  %attr133 = getelementptr inbounds %Request, %Request* %attr117, i32 0, i32 1
-  %159 = bitcast %String* %attr133 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %159)
-  %attr134 = getelementptr inbounds %Request, %Request* %attr117, i32 0, i32 0
-  %160 = bitcast %String* %attr134 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %160)
-  br label %end113
+then166:                                          ; preds = %end19
+  %attr168 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
+  %173 = bitcast [97 x i64]* %attr168 to %"Promise<Http::Request>.ok"*
+  %attr169 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %173, i32 0, i32 0
+  %attr170 = getelementptr inbounds %Request, %Request* %attr169, i32 0, i32 8
+  %174 = bitcast %String* %attr170 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %174)
+  %attr171 = getelementptr inbounds %Request, %Request* %attr169, i32 0, i32 7
+  call void @operator.clean.13(%"Map<String,String>"* %attr171)
+  %attr172 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr171, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr172)
+  %attr173 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr171, i32 0, i32 1
+  %175 = bitcast %String* %attr173 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %175)
+  %attr174 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr171, i32 0, i32 0
+  %176 = bitcast %String* %attr174 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %176)
+  %attr175 = getelementptr inbounds %Request, %Request* %attr169, i32 0, i32 6
+  call void @operator.clean.13(%"Map<String,String>"* %attr175)
+  %attr176 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr175, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr176)
+  %attr177 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr175, i32 0, i32 1
+  %177 = bitcast %String* %attr177 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %177)
+  %attr178 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr175, i32 0, i32 0
+  %178 = bitcast %String* %attr178 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %178)
+  %attr179 = getelementptr inbounds %Request, %Request* %attr169, i32 0, i32 5
+  call void @operator.clean.13(%"Map<String,String>"* %attr179)
+  %attr180 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr179, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr180)
+  %attr181 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr179, i32 0, i32 1
+  %179 = bitcast %String* %attr181 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %179)
+  %attr182 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr179, i32 0, i32 0
+  %180 = bitcast %String* %attr182 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %180)
+  %attr183 = getelementptr inbounds %Request, %Request* %attr169, i32 0, i32 4
+  %181 = call %Status @operator.clean.5(%Socket* %attr183)
+  store %Status zeroinitializer, %Status* %clean.ret184, align 8
+  store %Status %181, %Status* %clean.ret184, align 8
+  %attr185 = getelementptr inbounds %Status, %Status* %clean.ret184, i32 0, i32 0
+  %attr186 = load i32, i32* %attr185, align 4
+  %182 = icmp eq i32 %attr186, 2
+  br i1 %182, label %then188, label %end187
 
-elif115:                                          ; preds = %end11
-  %161 = icmp eq i32 %attr112, 2
-  br i1 %161, label %then135, label %end113
+elif167:                                          ; preds = %end19
+  %183 = icmp eq i32 %attr164, 2
+  br i1 %183, label %then195, label %end165
 
-then135:                                          ; preds = %elif115
-  %attr136 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
-  %162 = bitcast [94 x i64]* %attr136 to %"Promise<Http::Request>.fail"*
-  %attr137 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %162, i32 0, i32 0
-  %163 = bitcast %String* %attr137 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %163)
-  br label %end113
+then188:                                          ; preds = %then166
+  %attr189 = getelementptr inbounds %Status, %Status* %clean.ret184, i32 0, i32 1
+  %184 = bitcast [4 x i64]* %attr189 to %Status.fail*
+  %attr190 = getelementptr inbounds %Status.fail, %Status.fail* %184, i32 0, i32 0
+  %185 = bitcast %String* %attr190 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %185)
+  br label %end187
 
-end113:                                           ; preds = %then135, %elif115, %then114
-  %i138 = load i32, i32* %i, align 4
-  %164 = add i32 %i138, 1
-  store i32 %164, i32* %i, align 4
+end187:                                           ; preds = %then188, %then166
+  %attr191 = getelementptr inbounds %Request, %Request* %attr169, i32 0, i32 3
+  %186 = bitcast %String* %attr191 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %186)
+  %attr192 = getelementptr inbounds %Request, %Request* %attr169, i32 0, i32 2
+  %187 = bitcast %String* %attr192 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %187)
+  %attr193 = getelementptr inbounds %Request, %Request* %attr169, i32 0, i32 1
+  %188 = bitcast %String* %attr193 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %188)
+  %attr194 = getelementptr inbounds %Request, %Request* %attr169, i32 0, i32 0
+  %189 = bitcast %String* %attr194 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %189)
+  br label %end165
+
+then195:                                          ; preds = %elif167
+  %attr196 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value, i32 0, i32 1
+  %190 = bitcast [97 x i64]* %attr196 to %"Promise<Http::Request>.fail"*
+  %attr197 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %190, i32 0, i32 0
+  %191 = bitcast %String* %attr197 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %191)
+  br label %end165
+
+end165:                                           ; preds = %then195, %elif167, %end187
+  %i198 = load i32, i32* %i, align 4
+  %192 = add i32 %i198, 1
+  store i32 %192, i32* %i, align 4
   br label %loop
 
-end3:                                             ; preds = %loop
-  %165 = call %String @String.new(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.41, i32 0, i32 0))
-  %sock139 = load %Socket, %Socket* %sock, align 4
-  %166 = call %"Promise<Http::Request>" @Request.parse(%String %165, %Socket %sock139)
-  store %"Promise<Http::Request>" zeroinitializer, %"Promise<Http::Request>"* %parse.value140, align 8
-  store %"Promise<Http::Request>" %166, %"Promise<Http::Request>"* %parse.value140, align 8
-  %attr141 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 0
-  %attr142 = load i32, i32* %attr141, align 4
-  %167 = icmp eq i32 %attr142, 2
-  br i1 %167, label %then144, label %elif145
+end9:                                             ; preds = %loop
+  %193 = call %String @String.new(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.63, i32 0, i32 0))
+  store %Socket zeroinitializer, %Socket* %copy199, align 8
+  call void @"operator=.4"(%Socket* %copy199, %Socket* %sock)
+  %copy200 = load %Socket, %Socket* %copy199, align 8
+  %194 = call %"Promise<Http::Request>" @Request.parse(%String %193, %Socket %copy200)
+  store %"Promise<Http::Request>" zeroinitializer, %"Promise<Http::Request>"* %parse.value201, align 8
+  store %"Promise<Http::Request>" %194, %"Promise<Http::Request>"* %parse.value201, align 8
+  %attr202 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 0
+  %attr203 = load i32, i32* %attr202, align 4
+  %195 = icmp eq i32 %attr203, 2
+  br i1 %195, label %then205, label %elif206
 
-then144:                                          ; preds = %end3
-  %attr146 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 1
-  %168 = bitcast [94 x i64]* %attr146 to %"Promise<Http::Request>.fail"*
-  store %String* null, %String** %_147, align 8
-  %attr148 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %168, i32 0, i32 0
-  store %String* %attr148, %String** %_147, align 8
-  br label %end143
+then205:                                          ; preds = %end9
+  %attr207 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 1
+  %196 = bitcast [97 x i64]* %attr207 to %"Promise<Http::Request>.fail"*
+  store %String* null, %String** %_208, align 8
+  %attr209 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %196, i32 0, i32 0
+  store %String* %attr209, %String** %_208, align 8
+  br label %end204
 
-elif145:                                          ; preds = %end3
-  %169 = icmp eq i32 %attr142, 1
-  br i1 %169, label %then149, label %elif150
+elif206:                                          ; preds = %end9
+  %197 = icmp eq i32 %attr203, 1
+  br i1 %197, label %then210, label %elif211
 
-then149:                                          ; preds = %elif145
-  %attr151 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 1
-  %170 = bitcast [94 x i64]* %attr151 to %"Promise<Http::Request>.ok"*
-  store %Request* null, %Request** %_152, align 8
-  %attr153 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %170, i32 0, i32 0
-  store %Request* %attr153, %Request** %_152, align 8
-  %attr154 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 0
-  %attr155 = load i32, i32* %attr154, align 4
-  %171 = icmp eq i32 %attr155, 1
-  br i1 %171, label %then157, label %elif158
+then210:                                          ; preds = %elif206
+  %attr212 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 1
+  %198 = bitcast [97 x i64]* %attr212 to %"Promise<Http::Request>.ok"*
+  store %Request* null, %Request** %_213, align 8
+  %attr214 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %198, i32 0, i32 0
+  store %Request* %attr214, %Request** %_213, align 8
+  %attr215 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 0
+  %attr216 = load i32, i32* %attr215, align 4
+  %199 = icmp eq i32 %attr216, 1
+  br i1 %199, label %then218, label %elif219
 
-elif150:                                          ; preds = %elif145
-  %172 = icmp eq i32 %attr142, 0
-  br i1 %172, label %then181, label %end143
+elif211:                                          ; preds = %elif206
+  %200 = icmp eq i32 %attr203, 0
+  br i1 %200, label %then257, label %end204
 
-then157:                                          ; preds = %then149
-  %attr159 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 1
-  %173 = bitcast [94 x i64]* %attr159 to %"Promise<Http::Request>.ok"*
-  %attr160 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %173, i32 0, i32 0
-  %attr161 = getelementptr inbounds %Request, %Request* %attr160, i32 0, i32 8
-  %174 = bitcast %String* %attr161 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %174)
-  %attr162 = getelementptr inbounds %Request, %Request* %attr160, i32 0, i32 7
-  call void @operator.clean.8(%"Map<String,String>"* %attr162)
-  %attr163 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr162, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr163)
-  %attr164 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr162, i32 0, i32 1
-  %175 = bitcast %String* %attr164 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %175)
-  %attr165 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr162, i32 0, i32 0
-  %176 = bitcast %String* %attr165 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %176)
-  %attr166 = getelementptr inbounds %Request, %Request* %attr160, i32 0, i32 6
-  call void @operator.clean.8(%"Map<String,String>"* %attr166)
-  %attr167 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr166, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr167)
-  %attr168 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr166, i32 0, i32 1
-  %177 = bitcast %String* %attr168 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %177)
-  %attr169 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr166, i32 0, i32 0
-  %178 = bitcast %String* %attr169 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %178)
-  %attr170 = getelementptr inbounds %Request, %Request* %attr160, i32 0, i32 5
-  call void @operator.clean.8(%"Map<String,String>"* %attr170)
-  %attr171 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr170, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr171)
-  %attr172 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr170, i32 0, i32 1
-  %179 = bitcast %String* %attr172 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %179)
-  %attr173 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr170, i32 0, i32 0
-  %180 = bitcast %String* %attr173 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %180)
-  %attr174 = getelementptr inbounds %Request, %Request* %attr160, i32 0, i32 3
-  %181 = bitcast %String* %attr174 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %181)
-  %attr175 = getelementptr inbounds %Request, %Request* %attr160, i32 0, i32 2
-  %182 = bitcast %String* %attr175 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %182)
-  %attr176 = getelementptr inbounds %Request, %Request* %attr160, i32 0, i32 1
-  %183 = bitcast %String* %attr176 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %183)
-  %attr177 = getelementptr inbounds %Request, %Request* %attr160, i32 0, i32 0
-  %184 = bitcast %String* %attr177 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %184)
-  br label %end156
+then218:                                          ; preds = %then210
+  %attr220 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 1
+  %201 = bitcast [97 x i64]* %attr220 to %"Promise<Http::Request>.ok"*
+  %attr221 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %201, i32 0, i32 0
+  %attr222 = getelementptr inbounds %Request, %Request* %attr221, i32 0, i32 8
+  %202 = bitcast %String* %attr222 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %202)
+  %attr223 = getelementptr inbounds %Request, %Request* %attr221, i32 0, i32 7
+  call void @operator.clean.13(%"Map<String,String>"* %attr223)
+  %attr224 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr223, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr224)
+  %attr225 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr223, i32 0, i32 1
+  %203 = bitcast %String* %attr225 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %203)
+  %attr226 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr223, i32 0, i32 0
+  %204 = bitcast %String* %attr226 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %204)
+  %attr227 = getelementptr inbounds %Request, %Request* %attr221, i32 0, i32 6
+  call void @operator.clean.13(%"Map<String,String>"* %attr227)
+  %attr228 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr227, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr228)
+  %attr229 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr227, i32 0, i32 1
+  %205 = bitcast %String* %attr229 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %205)
+  %attr230 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr227, i32 0, i32 0
+  %206 = bitcast %String* %attr230 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %206)
+  %attr231 = getelementptr inbounds %Request, %Request* %attr221, i32 0, i32 5
+  call void @operator.clean.13(%"Map<String,String>"* %attr231)
+  %attr232 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr231, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr232)
+  %attr233 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr231, i32 0, i32 1
+  %207 = bitcast %String* %attr233 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %207)
+  %attr234 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr231, i32 0, i32 0
+  %208 = bitcast %String* %attr234 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %208)
+  %attr235 = getelementptr inbounds %Request, %Request* %attr221, i32 0, i32 4
+  %209 = call %Status @operator.clean.5(%Socket* %attr235)
+  store %Status zeroinitializer, %Status* %clean.ret236, align 8
+  store %Status %209, %Status* %clean.ret236, align 8
+  %attr237 = getelementptr inbounds %Status, %Status* %clean.ret236, i32 0, i32 0
+  %attr238 = load i32, i32* %attr237, align 4
+  %210 = icmp eq i32 %attr238, 2
+  br i1 %210, label %then240, label %end239
 
-elif158:                                          ; preds = %then149
-  %185 = icmp eq i32 %attr155, 2
-  br i1 %185, label %then178, label %end156
+elif219:                                          ; preds = %then210
+  %211 = icmp eq i32 %attr216, 2
+  br i1 %211, label %then247, label %end217
 
-then178:                                          ; preds = %elif158
-  %attr179 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 1
-  %186 = bitcast [94 x i64]* %attr179 to %"Promise<Http::Request>.fail"*
-  %attr180 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %186, i32 0, i32 0
-  %187 = bitcast %String* %attr180 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %187)
-  br label %end156
+then240:                                          ; preds = %then218
+  %attr241 = getelementptr inbounds %Status, %Status* %clean.ret236, i32 0, i32 1
+  %212 = bitcast [4 x i64]* %attr241 to %Status.fail*
+  %attr242 = getelementptr inbounds %Status.fail, %Status.fail* %212, i32 0, i32 0
+  %213 = bitcast %String* %attr242 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %213)
+  br label %end239
 
-end156:                                           ; preds = %then178, %elif158, %then157
-  call void @operator.clean.6(%"Array<String>"* %cases)
-  call void @operator.clean.6(%"Array<String>"* @os.argv)
+end239:                                           ; preds = %then240, %then218
+  %attr243 = getelementptr inbounds %Request, %Request* %attr221, i32 0, i32 3
+  %214 = bitcast %String* %attr243 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %214)
+  %attr244 = getelementptr inbounds %Request, %Request* %attr221, i32 0, i32 2
+  %215 = bitcast %String* %attr244 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %215)
+  %attr245 = getelementptr inbounds %Request, %Request* %attr221, i32 0, i32 1
+  %216 = bitcast %String* %attr245 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %216)
+  %attr246 = getelementptr inbounds %Request, %Request* %attr221, i32 0, i32 0
+  %217 = bitcast %String* %attr246 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %217)
+  br label %end217
+
+then247:                                          ; preds = %elif219
+  %attr248 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 1
+  %218 = bitcast [97 x i64]* %attr248 to %"Promise<Http::Request>.fail"*
+  %attr249 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %218, i32 0, i32 0
+  %219 = bitcast %String* %attr249 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %219)
+  br label %end217
+
+end217:                                           ; preds = %then247, %elif219, %end239
+  call void @operator.clean.11(%"Array<String>"* %cases)
+  %220 = call %Status @operator.clean.5(%Socket* %sock)
+  store %Status zeroinitializer, %Status* %clean.ret250, align 8
+  store %Status %220, %Status* %clean.ret250, align 8
+  %attr251 = getelementptr inbounds %Status, %Status* %clean.ret250, i32 0, i32 0
+  %attr252 = load i32, i32* %attr251, align 4
+  %221 = icmp eq i32 %attr252, 2
+  br i1 %221, label %then254, label %end253
+
+then254:                                          ; preds = %end217
+  %attr255 = getelementptr inbounds %Status, %Status* %clean.ret250, i32 0, i32 1
+  %222 = bitcast [4 x i64]* %attr255 to %Status.fail*
+  %attr256 = getelementptr inbounds %Status.fail, %Status.fail* %222, i32 0, i32 0
+  %223 = bitcast %String* %attr256 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %223)
+  br label %end253
+
+end253:                                           ; preds = %then254, %end217
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @passMark to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.showSeq to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.hideSeq to %"Array<char>"*))
+  call void @operator.clean.11(%"Array<String>"* @os.argv)
   ret i32 4
 
-then181:                                          ; preds = %elif150
-  %attr182 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 0
-  %attr183 = load i32, i32* %attr182, align 4
-  %188 = icmp eq i32 %attr183, 1
-  br i1 %188, label %then185, label %elif186
+then257:                                          ; preds = %elif211
+  %attr258 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 0
+  %attr259 = load i32, i32* %attr258, align 4
+  %224 = icmp eq i32 %attr259, 1
+  br i1 %224, label %then261, label %elif262
 
-then185:                                          ; preds = %then181
-  %attr187 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 1
-  %189 = bitcast [94 x i64]* %attr187 to %"Promise<Http::Request>.ok"*
-  %attr188 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %189, i32 0, i32 0
-  %attr189 = getelementptr inbounds %Request, %Request* %attr188, i32 0, i32 8
-  %190 = bitcast %String* %attr189 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %190)
-  %attr190 = getelementptr inbounds %Request, %Request* %attr188, i32 0, i32 7
-  call void @operator.clean.8(%"Map<String,String>"* %attr190)
-  %attr191 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr190, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr191)
-  %attr192 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr190, i32 0, i32 1
-  %191 = bitcast %String* %attr192 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %191)
-  %attr193 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr190, i32 0, i32 0
-  %192 = bitcast %String* %attr193 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %192)
-  %attr194 = getelementptr inbounds %Request, %Request* %attr188, i32 0, i32 6
-  call void @operator.clean.8(%"Map<String,String>"* %attr194)
-  %attr195 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr194, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr195)
-  %attr196 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr194, i32 0, i32 1
-  %193 = bitcast %String* %attr196 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %193)
-  %attr197 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr194, i32 0, i32 0
-  %194 = bitcast %String* %attr197 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %194)
-  %attr198 = getelementptr inbounds %Request, %Request* %attr188, i32 0, i32 5
-  call void @operator.clean.8(%"Map<String,String>"* %attr198)
-  %attr199 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr198, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr199)
-  %attr200 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr198, i32 0, i32 1
-  %195 = bitcast %String* %attr200 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %195)
-  %attr201 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr198, i32 0, i32 0
-  %196 = bitcast %String* %attr201 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %196)
-  %attr202 = getelementptr inbounds %Request, %Request* %attr188, i32 0, i32 3
-  %197 = bitcast %String* %attr202 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %197)
-  %attr203 = getelementptr inbounds %Request, %Request* %attr188, i32 0, i32 2
-  %198 = bitcast %String* %attr203 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %198)
-  %attr204 = getelementptr inbounds %Request, %Request* %attr188, i32 0, i32 1
-  %199 = bitcast %String* %attr204 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %199)
-  %attr205 = getelementptr inbounds %Request, %Request* %attr188, i32 0, i32 0
-  %200 = bitcast %String* %attr205 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %200)
-  br label %end184
+then261:                                          ; preds = %then257
+  %attr263 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 1
+  %225 = bitcast [97 x i64]* %attr263 to %"Promise<Http::Request>.ok"*
+  %attr264 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %225, i32 0, i32 0
+  %attr265 = getelementptr inbounds %Request, %Request* %attr264, i32 0, i32 8
+  %226 = bitcast %String* %attr265 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %226)
+  %attr266 = getelementptr inbounds %Request, %Request* %attr264, i32 0, i32 7
+  call void @operator.clean.13(%"Map<String,String>"* %attr266)
+  %attr267 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr266, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr267)
+  %attr268 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr266, i32 0, i32 1
+  %227 = bitcast %String* %attr268 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %227)
+  %attr269 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr266, i32 0, i32 0
+  %228 = bitcast %String* %attr269 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %228)
+  %attr270 = getelementptr inbounds %Request, %Request* %attr264, i32 0, i32 6
+  call void @operator.clean.13(%"Map<String,String>"* %attr270)
+  %attr271 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr270, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr271)
+  %attr272 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr270, i32 0, i32 1
+  %229 = bitcast %String* %attr272 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %229)
+  %attr273 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr270, i32 0, i32 0
+  %230 = bitcast %String* %attr273 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %230)
+  %attr274 = getelementptr inbounds %Request, %Request* %attr264, i32 0, i32 5
+  call void @operator.clean.13(%"Map<String,String>"* %attr274)
+  %attr275 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr274, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr275)
+  %attr276 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr274, i32 0, i32 1
+  %231 = bitcast %String* %attr276 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %231)
+  %attr277 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr274, i32 0, i32 0
+  %232 = bitcast %String* %attr277 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %232)
+  %attr278 = getelementptr inbounds %Request, %Request* %attr264, i32 0, i32 4
+  %233 = call %Status @operator.clean.5(%Socket* %attr278)
+  store %Status zeroinitializer, %Status* %clean.ret279, align 8
+  store %Status %233, %Status* %clean.ret279, align 8
+  %attr280 = getelementptr inbounds %Status, %Status* %clean.ret279, i32 0, i32 0
+  %attr281 = load i32, i32* %attr280, align 4
+  %234 = icmp eq i32 %attr281, 2
+  br i1 %234, label %then283, label %end282
 
-elif186:                                          ; preds = %then181
-  %201 = icmp eq i32 %attr183, 2
-  br i1 %201, label %then206, label %end184
+elif262:                                          ; preds = %then257
+  %235 = icmp eq i32 %attr259, 2
+  br i1 %235, label %then290, label %end260
 
-then206:                                          ; preds = %elif186
-  %attr207 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 1
-  %202 = bitcast [94 x i64]* %attr207 to %"Promise<Http::Request>.fail"*
-  %attr208 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %202, i32 0, i32 0
-  %203 = bitcast %String* %attr208 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %203)
-  br label %end184
+then283:                                          ; preds = %then261
+  %attr284 = getelementptr inbounds %Status, %Status* %clean.ret279, i32 0, i32 1
+  %236 = bitcast [4 x i64]* %attr284 to %Status.fail*
+  %attr285 = getelementptr inbounds %Status.fail, %Status.fail* %236, i32 0, i32 0
+  %237 = bitcast %String* %attr285 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %237)
+  br label %end282
 
-end184:                                           ; preds = %then206, %elif186, %then185
-  call void @operator.clean.6(%"Array<String>"* %cases)
-  call void @operator.clean.6(%"Array<String>"* @os.argv)
+end282:                                           ; preds = %then283, %then261
+  %attr286 = getelementptr inbounds %Request, %Request* %attr264, i32 0, i32 3
+  %238 = bitcast %String* %attr286 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %238)
+  %attr287 = getelementptr inbounds %Request, %Request* %attr264, i32 0, i32 2
+  %239 = bitcast %String* %attr287 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %239)
+  %attr288 = getelementptr inbounds %Request, %Request* %attr264, i32 0, i32 1
+  %240 = bitcast %String* %attr288 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %240)
+  %attr289 = getelementptr inbounds %Request, %Request* %attr264, i32 0, i32 0
+  %241 = bitcast %String* %attr289 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %241)
+  br label %end260
+
+then290:                                          ; preds = %elif262
+  %attr291 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 1
+  %242 = bitcast [97 x i64]* %attr291 to %"Promise<Http::Request>.fail"*
+  %attr292 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %242, i32 0, i32 0
+  %243 = bitcast %String* %attr292 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %243)
+  br label %end260
+
+end260:                                           ; preds = %then290, %elif262, %end282
+  call void @operator.clean.11(%"Array<String>"* %cases)
+  %244 = call %Status @operator.clean.5(%Socket* %sock)
+  store %Status zeroinitializer, %Status* %clean.ret293, align 8
+  store %Status %244, %Status* %clean.ret293, align 8
+  %attr294 = getelementptr inbounds %Status, %Status* %clean.ret293, i32 0, i32 0
+  %attr295 = load i32, i32* %attr294, align 4
+  %245 = icmp eq i32 %attr295, 2
+  br i1 %245, label %then297, label %end296
+
+then297:                                          ; preds = %end260
+  %attr298 = getelementptr inbounds %Status, %Status* %clean.ret293, i32 0, i32 1
+  %246 = bitcast [4 x i64]* %attr298 to %Status.fail*
+  %attr299 = getelementptr inbounds %Status.fail, %Status.fail* %246, i32 0, i32 0
+  %247 = bitcast %String* %attr299 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %247)
+  br label %end296
+
+end296:                                           ; preds = %then297, %end260
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @passMark to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.showSeq to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.hideSeq to %"Array<char>"*))
+  call void @operator.clean.11(%"Array<String>"* @os.argv)
   ret i32 5
 
-end143:                                           ; preds = %elif150, %then144
-  %attr209 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 0
-  %attr210 = load i32, i32* %attr209, align 4
-  %204 = icmp eq i32 %attr210, 1
-  br i1 %204, label %then212, label %elif213
+end204:                                           ; preds = %elif211, %then205
+  %attr300 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 0
+  %attr301 = load i32, i32* %attr300, align 4
+  %248 = icmp eq i32 %attr301, 1
+  br i1 %248, label %then303, label %elif304
 
-then212:                                          ; preds = %end143
-  %attr214 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 1
-  %205 = bitcast [94 x i64]* %attr214 to %"Promise<Http::Request>.ok"*
-  %attr215 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %205, i32 0, i32 0
-  %attr216 = getelementptr inbounds %Request, %Request* %attr215, i32 0, i32 8
-  %206 = bitcast %String* %attr216 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %206)
-  %attr217 = getelementptr inbounds %Request, %Request* %attr215, i32 0, i32 7
-  call void @operator.clean.8(%"Map<String,String>"* %attr217)
-  %attr218 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr217, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr218)
-  %attr219 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr217, i32 0, i32 1
-  %207 = bitcast %String* %attr219 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %207)
-  %attr220 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr217, i32 0, i32 0
-  %208 = bitcast %String* %attr220 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %208)
-  %attr221 = getelementptr inbounds %Request, %Request* %attr215, i32 0, i32 6
-  call void @operator.clean.8(%"Map<String,String>"* %attr221)
-  %attr222 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr221, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr222)
-  %attr223 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr221, i32 0, i32 1
-  %209 = bitcast %String* %attr223 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %209)
-  %attr224 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr221, i32 0, i32 0
-  %210 = bitcast %String* %attr224 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %210)
-  %attr225 = getelementptr inbounds %Request, %Request* %attr215, i32 0, i32 5
-  call void @operator.clean.8(%"Map<String,String>"* %attr225)
-  %attr226 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr225, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr226)
-  %attr227 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr225, i32 0, i32 1
-  %211 = bitcast %String* %attr227 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %211)
-  %attr228 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr225, i32 0, i32 0
-  %212 = bitcast %String* %attr228 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %212)
-  %attr229 = getelementptr inbounds %Request, %Request* %attr215, i32 0, i32 3
-  %213 = bitcast %String* %attr229 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %213)
-  %attr230 = getelementptr inbounds %Request, %Request* %attr215, i32 0, i32 2
-  %214 = bitcast %String* %attr230 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %214)
-  %attr231 = getelementptr inbounds %Request, %Request* %attr215, i32 0, i32 1
-  %215 = bitcast %String* %attr231 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %215)
-  %attr232 = getelementptr inbounds %Request, %Request* %attr215, i32 0, i32 0
-  %216 = bitcast %String* %attr232 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %216)
-  br label %end211
+then303:                                          ; preds = %end204
+  %attr305 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 1
+  %249 = bitcast [97 x i64]* %attr305 to %"Promise<Http::Request>.ok"*
+  %attr306 = getelementptr inbounds %"Promise<Http::Request>.ok", %"Promise<Http::Request>.ok"* %249, i32 0, i32 0
+  %attr307 = getelementptr inbounds %Request, %Request* %attr306, i32 0, i32 8
+  %250 = bitcast %String* %attr307 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %250)
+  %attr308 = getelementptr inbounds %Request, %Request* %attr306, i32 0, i32 7
+  call void @operator.clean.13(%"Map<String,String>"* %attr308)
+  %attr309 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr308, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr309)
+  %attr310 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr308, i32 0, i32 1
+  %251 = bitcast %String* %attr310 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %251)
+  %attr311 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr308, i32 0, i32 0
+  %252 = bitcast %String* %attr311 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %252)
+  %attr312 = getelementptr inbounds %Request, %Request* %attr306, i32 0, i32 6
+  call void @operator.clean.13(%"Map<String,String>"* %attr312)
+  %attr313 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr312, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr313)
+  %attr314 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr312, i32 0, i32 1
+  %253 = bitcast %String* %attr314 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %253)
+  %attr315 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr312, i32 0, i32 0
+  %254 = bitcast %String* %attr315 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %254)
+  %attr316 = getelementptr inbounds %Request, %Request* %attr306, i32 0, i32 5
+  call void @operator.clean.13(%"Map<String,String>"* %attr316)
+  %attr317 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr316, i32 0, i32 8
+  call void @operator.clean.11(%"Array<String>"* %attr317)
+  %attr318 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr316, i32 0, i32 1
+  %255 = bitcast %String* %attr318 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %255)
+  %attr319 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr316, i32 0, i32 0
+  %256 = bitcast %String* %attr319 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %256)
+  %attr320 = getelementptr inbounds %Request, %Request* %attr306, i32 0, i32 4
+  %257 = call %Status @operator.clean.5(%Socket* %attr320)
+  store %Status zeroinitializer, %Status* %clean.ret321, align 8
+  store %Status %257, %Status* %clean.ret321, align 8
+  %attr322 = getelementptr inbounds %Status, %Status* %clean.ret321, i32 0, i32 0
+  %attr323 = load i32, i32* %attr322, align 4
+  %258 = icmp eq i32 %attr323, 2
+  br i1 %258, label %then325, label %end324
 
-elif213:                                          ; preds = %end143
-  %217 = icmp eq i32 %attr210, 2
-  br i1 %217, label %then233, label %end211
+elif304:                                          ; preds = %end204
+  %259 = icmp eq i32 %attr301, 2
+  br i1 %259, label %then332, label %end302
 
-then233:                                          ; preds = %elif213
-  %attr234 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value140, i32 0, i32 1
-  %218 = bitcast [94 x i64]* %attr234 to %"Promise<Http::Request>.fail"*
-  %attr235 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %218, i32 0, i32 0
-  %219 = bitcast %String* %attr235 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %219)
-  br label %end211
+then325:                                          ; preds = %then303
+  %attr326 = getelementptr inbounds %Status, %Status* %clean.ret321, i32 0, i32 1
+  %260 = bitcast [4 x i64]* %attr326 to %Status.fail*
+  %attr327 = getelementptr inbounds %Status.fail, %Status.fail* %260, i32 0, i32 0
+  %261 = bitcast %String* %attr327 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %261)
+  br label %end324
 
-end211:                                           ; preds = %then233, %elif213, %then212
-  call void @io.out(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.42, i32 0, i32 0))
-  call void @operator.clean.6(%"Array<String>"* %cases)
-  call void @operator.clean.6(%"Array<String>"* @os.argv)
+end324:                                           ; preds = %then325, %then303
+  %attr328 = getelementptr inbounds %Request, %Request* %attr306, i32 0, i32 3
+  %262 = bitcast %String* %attr328 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %262)
+  %attr329 = getelementptr inbounds %Request, %Request* %attr306, i32 0, i32 2
+  %263 = bitcast %String* %attr329 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %263)
+  %attr330 = getelementptr inbounds %Request, %Request* %attr306, i32 0, i32 1
+  %264 = bitcast %String* %attr330 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %264)
+  %attr331 = getelementptr inbounds %Request, %Request* %attr306, i32 0, i32 0
+  %265 = bitcast %String* %attr331 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %265)
+  br label %end302
+
+then332:                                          ; preds = %elif304
+  %attr333 = getelementptr inbounds %"Promise<Http::Request>", %"Promise<Http::Request>"* %parse.value201, i32 0, i32 1
+  %266 = bitcast [97 x i64]* %attr333 to %"Promise<Http::Request>.fail"*
+  %attr334 = getelementptr inbounds %"Promise<Http::Request>.fail", %"Promise<Http::Request>.fail"* %266, i32 0, i32 0
+  %267 = bitcast %String* %attr334 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %267)
+  br label %end302
+
+end302:                                           ; preds = %then332, %elif304, %end324
+  call void @io.out(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @str.64, i32 0, i32 0))
+  call void @operator.clean.11(%"Array<String>"* %cases)
+  %268 = call %Status @operator.clean.5(%Socket* %sock)
+  store %Status zeroinitializer, %Status* %clean.ret335, align 8
+  store %Status %268, %Status* %clean.ret335, align 8
+  %attr336 = getelementptr inbounds %Status, %Status* %clean.ret335, i32 0, i32 0
+  %attr337 = load i32, i32* %attr336, align 4
+  %269 = icmp eq i32 %attr337, 2
+  br i1 %269, label %then339, label %end338
+
+then339:                                          ; preds = %end302
+  %attr340 = getelementptr inbounds %Status, %Status* %clean.ret335, i32 0, i32 1
+  %270 = bitcast [4 x i64]* %attr340 to %Status.fail*
+  %attr341 = getelementptr inbounds %Status.fail, %Status.fail* %270, i32 0, i32 0
+  %271 = bitcast %String* %attr341 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %271)
+  br label %end338
+
+end338:                                           ; preds = %then339, %end302
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @passMark to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.showSeq to %"Array<char>"*))
+  call void @operator.clean.6(%"Array<char>"* bitcast (%String* @term.hideSeq to %"Array<char>"*))
+  call void @operator.clean.11(%"Array<String>"* @os.argv)
   ret i32 0
 }
 
@@ -88766,7 +89799,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %HeapChunk*, align 8
-  %match.48824 = alloca %HeapChunk*, align 8
+  %match.67054 = alloca %HeapChunk*, align 8
   %alloc.value = alloca %"Mem<HeapChunk>", align 8
   %ptr = alloca %HeapChunk**, align 8
   %copy.value = alloca %"Mem<HeapChunk>", align 8
@@ -88812,7 +89845,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %HeapChunk* null, %HeapChunk** %match.48824, align 8
+  store %HeapChunk* null, %HeapChunk** %match.67054, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<HeapChunk>" @"Raw<HeapChunk>.alloc"(i32 %capacity17)
   store %"Mem<HeapChunk>" zeroinitializer, %"Mem<HeapChunk>"* %alloc.value, align 8
@@ -88837,12 +89870,12 @@ then23:                                           ; preds = %elif22
   store %HeapChunk** %attr25, %HeapChunk*** %ptr, align 8
   %ptr26 = load %HeapChunk**, %HeapChunk*** %ptr, align 8
   %ptr27 = load %HeapChunk*, %HeapChunk** %ptr26, align 8
-  store %HeapChunk* %ptr27, %HeapChunk** %match.48824, align 8
+  store %HeapChunk* %ptr27, %HeapChunk** %match.67054, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.4882428 = load %HeapChunk*, %HeapChunk** %match.48824, align 8
-  store %HeapChunk* %match.4882428, %HeapChunk** %grown, align 8
+  %match.6705428 = load %HeapChunk*, %HeapChunk** %match.67054, align 8
+  store %HeapChunk* %match.6705428, %HeapChunk** %grown, align 8
   %self30 = load %"Array<HeapChunk>"*, %"Array<HeapChunk>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<HeapChunk>", %"Array<HeapChunk>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -89057,7 +90090,7 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define void @operator.clean.3(%"Array<char>"* %0) {
+define void @operator.clean.6(%"Array<char>"* %0) {
 entry:
   %list = alloca %"Array<char>"*, align 8
   %h = alloca %Heap**, align 8
@@ -89173,7 +90206,7 @@ entry:
   %capacity = alloca i32, align 4
   %h = alloca %Heap**, align 8
   %grown = alloca %String*, align 8
-  %match.50583 = alloca %String*, align 8
+  %match.68904 = alloca %String*, align 8
   %alloc.value = alloca %"Mem<String>", align 8
   %ptr = alloca %String**, align 8
   %copy.value = alloca %"Mem<String>", align 8
@@ -89219,7 +90252,7 @@ then16:                                           ; preds = %elif
   br label %end8
 
 end8:                                             ; preds = %then16, %elif
-  store %String* null, %String** %match.50583, align 8
+  store %String* null, %String** %match.68904, align 8
   %capacity17 = load i32, i32* %capacity, align 4
   %6 = call %"Mem<String>" @"Raw<String>.alloc"(i32 %capacity17)
   store %"Mem<String>" zeroinitializer, %"Mem<String>"* %alloc.value, align 8
@@ -89244,12 +90277,12 @@ then23:                                           ; preds = %elif22
   store %String** %attr25, %String*** %ptr, align 8
   %ptr26 = load %String**, %String*** %ptr, align 8
   %ptr27 = load %String*, %String** %ptr26, align 8
-  store %String* %ptr27, %String** %match.50583, align 8
+  store %String* %ptr27, %String** %match.68904, align 8
   br label %end20
 
 end20:                                            ; preds = %then23, %elif22
-  %match.5058328 = load %String*, %String** %match.50583, align 8
-  store %String* %match.5058328, %String** %grown, align 8
+  %match.6890428 = load %String*, %String** %match.68904, align 8
+  store %String* %match.6890428, %String** %grown, align 8
   %self30 = load %"Array<String>"*, %"Array<String>"** %self, align 8
   %attr31 = getelementptr inbounds %"Array<String>", %"Array<String>"* %self30, i32 0, i32 1
   %attr32 = load i32, i32* %attr31, align 4
@@ -89346,7 +90379,7 @@ end:                                              ; preds = %then, %entry
 
 then17:                                           ; preds = %end
   %6 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %6)
+  call void @operator.clean.6(%"Array<char>"* %6)
   ret void
 
 end10:                                            ; preds = %end
@@ -89367,7 +90400,55 @@ end10:                                            ; preds = %end
   %7 = add i32 %attr27, 1
   store i32 %7, i32* %attr26, align 4
   %8 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %8)
+  call void @operator.clean.6(%"Array<char>"* %8)
+  ret void
+}
+
+define void @"Array<String>.push.7"(%"Array<String>"* %0, %"Array<String>" %1) {
+entry:
+  %self = alloca %"Array<String>"*, align 8
+  %args = alloca %"Array<String>", align 8
+  %value.index = alloca i32, align 4
+  %value = alloca %String, align 8
+  %copy = alloca %String, align 8
+  store %"Array<String>"* %0, %"Array<String>"** %self, align 8
+  store %"Array<String>" %1, %"Array<String>"* %args, align 8
+  store i32 0, i32* %value.index, align 4
+  store i32 0, i32* %value.index, align 4
+  store %String zeroinitializer, %String* %value, align 8
+  %alloc.current = load %Heap*, %Heap** @alloc.current, align 8
+  %2 = icmp ne %Heap* %alloc.current, null
+  br i1 %2, label %then, label %end
+
+then:                                             ; preds = %entry
+  %heap = getelementptr inbounds %String, %String* %value, i32 0, i32 3
+  %attr = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 0
+  store i32 1, i32* %attr, align 4
+  %attr1 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 1
+  %3 = bitcast [1 x i64]* %attr1 to %"Maybe<&Heap>.some"*
+  %attr2 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %3, i32 0, i32 0
+  store %Heap* %alloc.current, %Heap** %attr2, align 8
+  br label %end
+
+end:                                              ; preds = %then, %entry
+  br label %loop
+
+loop:                                             ; preds = %then4, %end
+  %4 = call i1 @operator.in.10(%"Array<String>"* %args, i32* %value.index, %String* %value)
+  br i1 %4, label %then4, label %end3
+
+then4:                                            ; preds = %loop
+  %self5 = load %"Array<String>"*, %"Array<String>"** %self, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %value)
+  %copy6 = load %String, %String* %copy, align 8
+  call void @"Array<String>.push"(%"Array<String>"* %self5, %String %copy6)
+  br label %loop
+
+end3:                                             ; preds = %loop
+  %5 = bitcast %String* %value to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %5)
+  call void @operator.clean.11(%"Array<String>"* %args)
   ret void
 }
 
@@ -89398,7 +90479,7 @@ then:                                             ; preds = %loop
   %attr11 = load i32, i32* %attr10, align 4
   %access = getelementptr inbounds %String, %String* %attr8, i32 %attr11
   %3 = bitcast %String* %access to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %3)
+  call void @operator.clean.6(%"Array<char>"* %3)
   store %String zeroinitializer, %String* %access, align 8
   br label %loop
 
@@ -89416,7 +90497,7 @@ entry:
   ret i32 %attr2
 }
 
-define void @"operator=.4"(%"Array<String>"* %0, %"Array<String>"* %1) {
+define void @"operator=.8"(%"Array<String>"* %0, %"Array<String>"* %1) {
 entry:
   %left = alloca %"Array<String>"*, align 8
   %right = alloca %"Array<String>"*, align 8
@@ -89475,7 +90556,7 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define %String* @"operator[].5"(%"Array<String>"* %0, i32 %1) {
+define %String* @"operator[].9"(%"Array<String>"* %0, i32 %1) {
 entry:
   %list = alloca %"Array<String>"*, align 8
   %index = alloca i32, align 4
@@ -89489,7 +90570,50 @@ entry:
   ret %String* %access
 }
 
-define void @operator.clean.6(%"Array<String>"* %0) {
+define i1 @operator.in.10(%"Array<String>"* %0, i32* %1, %String* %2) {
+entry:
+  %list = alloca %"Array<String>"*, align 8
+  %i = alloca i32*, align 8
+  %item = alloca %String*, align 8
+  %copy = alloca %String, align 8
+  store %"Array<String>"* %0, %"Array<String>"** %list, align 8
+  store i32* %1, i32** %i, align 8
+  store %String* %2, %String** %item, align 8
+  %i1 = load i32*, i32** %i, align 8
+  %i2 = load i32, i32* %i1, align 4
+  %list3 = load %"Array<String>"*, %"Array<String>"** %list, align 8
+  %attr = getelementptr inbounds %"Array<String>", %"Array<String>"* %list3, i32 0, i32 1
+  %attr4 = load i32, i32* %attr, align 4
+  %3 = icmp sge i32 %i2, %attr4
+  br i1 %3, label %then, label %end
+
+then:                                             ; preds = %entry
+  ret i1 false
+
+end:                                              ; preds = %entry
+  %item5 = load %String*, %String** %item, align 8
+  %list6 = load %"Array<String>"*, %"Array<String>"** %list, align 8
+  %attr7 = getelementptr inbounds %"Array<String>", %"Array<String>"* %list6, i32 0, i32 0
+  %attr8 = load %String*, %String** %attr7, align 8
+  %i9 = load i32*, i32** %i, align 8
+  %i10 = load i32, i32* %i9, align 4
+  %access = getelementptr inbounds %String, %String* %attr8, i32 %i10
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %access)
+  %copy11 = load %String, %String* %copy, align 8
+  %item12 = load %String*, %String** %item, align 8
+  %4 = bitcast %String* %item12 to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %4)
+  store %String %copy11, %String* %item5, align 8
+  %i13 = load i32*, i32** %i, align 8
+  %i14 = load i32*, i32** %i, align 8
+  %i15 = load i32, i32* %i14, align 4
+  %5 = add i32 %i15, 1
+  store i32 %5, i32* %i13, align 4
+  ret i1 true
+}
+
+define void @operator.clean.11(%"Array<String>"* %0) {
 entry:
   %list = alloca %"Array<String>"*, align 8
   %h = alloca %Heap**, align 8
@@ -89536,129 +90660,59 @@ end:                                              ; preds = %then12, %elif, %the
 
 define %"Map<String,String>" @"Map<String,String>.new"() {
 entry:
-  %empty = alloca %"Map<String,String>", align 8
-  %attr26 = alloca %"Maybe<&Map<String,String>>", align 8
-  %attr32 = alloca %"Maybe<&Map<String,String>>", align 8
-  %attr37 = alloca %"Maybe<&Map<String,String>>", align 8
-  %attr42 = alloca %"Maybe<&Map<String,String>>", align 8
-  %attr48 = alloca %"Maybe<&Heap>", align 8
-  store %"Map<String,String>" zeroinitializer, %"Map<String,String>"* %empty, align 8
-  %alloc.current = load %Heap*, %Heap** @alloc.current, align 8
-  %0 = icmp ne %Heap* %alloc.current, null
-  br i1 %0, label %then, label %end
-
-then:                                             ; preds = %entry
-  %heap = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 9
-  %attr = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 0
-  store i32 1, i32* %attr, align 4
-  %attr1 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap, i32 0, i32 1
-  %1 = bitcast [1 x i64]* %attr1 to %"Maybe<&Heap>.some"*
-  %attr2 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %1, i32 0, i32 0
-  store %Heap* %alloc.current, %Heap** %attr2, align 8
-  br label %end
-
-end:                                              ; preds = %then, %entry
-  %key = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 0
-  %alloc.current3 = load %Heap*, %Heap** @alloc.current, align 8
-  %2 = icmp ne %Heap* %alloc.current3, null
-  br i1 %2, label %then5, label %end4
-
-then5:                                            ; preds = %end
-  %heap6 = getelementptr inbounds %String, %String* %key, i32 0, i32 3
-  %attr7 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap6, i32 0, i32 0
-  store i32 1, i32* %attr7, align 4
-  %attr8 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap6, i32 0, i32 1
-  %3 = bitcast [1 x i64]* %attr8 to %"Maybe<&Heap>.some"*
-  %attr9 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %3, i32 0, i32 0
-  store %Heap* %alloc.current3, %Heap** %attr9, align 8
-  br label %end4
-
-end4:                                             ; preds = %then5, %end
-  %value = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 1
-  %alloc.current10 = load %Heap*, %Heap** @alloc.current, align 8
-  %4 = icmp ne %Heap* %alloc.current10, null
-  br i1 %4, label %then12, label %end11
-
-then12:                                           ; preds = %end4
-  %heap13 = getelementptr inbounds %String, %String* %value, i32 0, i32 3
-  %attr14 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap13, i32 0, i32 0
-  store i32 1, i32* %attr14, align 4
-  %attr15 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap13, i32 0, i32 1
-  %5 = bitcast [1 x i64]* %attr15 to %"Maybe<&Heap>.some"*
-  %attr16 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %5, i32 0, i32 0
-  store %Heap* %alloc.current10, %Heap** %attr16, align 8
-  br label %end11
-
-end11:                                            ; preds = %then12, %end4
-  %left = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 2
-  %right = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 3
-  %parent = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 4
-  %red = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 5
-  %root = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 6
-  %count = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 7
-  %seq = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 8
-  %alloc.current17 = load %Heap*, %Heap** @alloc.current, align 8
-  %6 = icmp ne %Heap* %alloc.current17, null
-  br i1 %6, label %then19, label %end18
-
-then19:                                           ; preds = %end11
-  %heap20 = getelementptr inbounds %"Array<String>", %"Array<String>"* %seq, i32 0, i32 3
-  %attr21 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap20, i32 0, i32 0
-  store i32 1, i32* %attr21, align 4
-  %attr22 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %heap20, i32 0, i32 1
-  %7 = bitcast [1 x i64]* %attr22 to %"Maybe<&Heap>.some"*
-  %attr23 = getelementptr inbounds %"Maybe<&Heap>.some", %"Maybe<&Heap>.some"* %7, i32 0, i32 0
-  store %Heap* %alloc.current17, %Heap** %attr23, align 8
-  br label %end18
-
-end18:                                            ; preds = %then19, %end11
-  %heap24 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 9
-  %attr25 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 6
-  store %"Maybe<&Map<String,String>>" zeroinitializer, %"Maybe<&Map<String,String>>"* %attr26, align 8
-  %attr27 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr26, i32 0, i32 0
-  store i32 0, i32* %attr27, align 4
-  %attr28 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr26, i32 0, i32 1
-  %8 = bitcast [1 x i64]* %attr28 to %"Maybe<&Map<String,String>>.none"*
-  %attr29 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr26, align 8
-  store %"Maybe<&Map<String,String>>" %attr29, %"Maybe<&Map<String,String>>"* %attr25, align 8
-  %attr30 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 7
-  store i32 0, i32* %attr30, align 4
-  %attr31 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 2
-  store %"Maybe<&Map<String,String>>" zeroinitializer, %"Maybe<&Map<String,String>>"* %attr32, align 8
-  %attr33 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr32, i32 0, i32 0
-  store i32 0, i32* %attr33, align 4
-  %attr34 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr32, i32 0, i32 1
-  %9 = bitcast [1 x i64]* %attr34 to %"Maybe<&Map<String,String>>.none"*
-  %attr35 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr32, align 8
-  store %"Maybe<&Map<String,String>>" %attr35, %"Maybe<&Map<String,String>>"* %attr31, align 8
-  %attr36 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 3
-  store %"Maybe<&Map<String,String>>" zeroinitializer, %"Maybe<&Map<String,String>>"* %attr37, align 8
-  %attr38 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr37, i32 0, i32 0
-  store i32 0, i32* %attr38, align 4
-  %attr39 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr37, i32 0, i32 1
-  %10 = bitcast [1 x i64]* %attr39 to %"Maybe<&Map<String,String>>.none"*
-  %attr40 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr37, align 8
-  store %"Maybe<&Map<String,String>>" %attr40, %"Maybe<&Map<String,String>>"* %attr36, align 8
-  %attr41 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 4
-  store %"Maybe<&Map<String,String>>" zeroinitializer, %"Maybe<&Map<String,String>>"* %attr42, align 8
-  %attr43 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr42, i32 0, i32 0
-  store i32 0, i32* %attr43, align 4
-  %attr44 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr42, i32 0, i32 1
-  %11 = bitcast [1 x i64]* %attr44 to %"Maybe<&Map<String,String>>.none"*
-  %attr45 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr42, align 8
-  store %"Maybe<&Map<String,String>>" %attr45, %"Maybe<&Map<String,String>>"* %attr41, align 8
-  %attr46 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 5
-  store i1 false, i1* %attr46, align 1
-  %attr47 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %empty, i32 0, i32 9
-  store %"Maybe<&Heap>" zeroinitializer, %"Maybe<&Heap>"* %attr48, align 8
-  %attr49 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr48, i32 0, i32 0
-  store i32 0, i32* %attr49, align 4
-  %attr50 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr48, i32 0, i32 1
-  %12 = bitcast [1 x i64]* %attr50 to %"Maybe<&Heap>.none"*
-  %attr51 = load %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr48, align 8
-  store %"Maybe<&Heap>" %attr51, %"Maybe<&Heap>"* %attr47, align 8
-  %empty52 = load %"Map<String,String>", %"Map<String,String>"* %empty, align 8
-  ret %"Map<String,String>" %empty52
+  %attr = alloca %"Map<String,String>", align 8
+  %attr1 = alloca %"Maybe<&Map<String,String>>", align 8
+  %attr6 = alloca %"Maybe<&Map<String,String>>", align 8
+  %attr11 = alloca %"Maybe<&Map<String,String>>", align 8
+  %attr17 = alloca %"Maybe<&Map<String,String>>", align 8
+  %attr23 = alloca %"Maybe<&Heap>", align 8
+  store %"Map<String,String>" zeroinitializer, %"Map<String,String>"* %attr, align 8
+  store %"Maybe<&Map<String,String>>" zeroinitializer, %"Maybe<&Map<String,String>>"* %attr1, align 8
+  %attr2 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr1, i32 0, i32 0
+  store i32 0, i32* %attr2, align 4
+  %attr3 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr1, i32 0, i32 1
+  %0 = bitcast [1 x i64]* %attr3 to %"Maybe<&Map<String,String>>.none"*
+  %attr4 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr1, align 8
+  %attr5 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr, i32 0, i32 2
+  store %"Maybe<&Map<String,String>>" %attr4, %"Maybe<&Map<String,String>>"* %attr5, align 8
+  store %"Maybe<&Map<String,String>>" zeroinitializer, %"Maybe<&Map<String,String>>"* %attr6, align 8
+  %attr7 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr6, i32 0, i32 0
+  store i32 0, i32* %attr7, align 4
+  %attr8 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr6, i32 0, i32 1
+  %1 = bitcast [1 x i64]* %attr8 to %"Maybe<&Map<String,String>>.none"*
+  %attr9 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr6, align 8
+  %attr10 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr, i32 0, i32 3
+  store %"Maybe<&Map<String,String>>" %attr9, %"Maybe<&Map<String,String>>"* %attr10, align 8
+  store %"Maybe<&Map<String,String>>" zeroinitializer, %"Maybe<&Map<String,String>>"* %attr11, align 8
+  %attr12 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr11, i32 0, i32 0
+  store i32 0, i32* %attr12, align 4
+  %attr13 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr11, i32 0, i32 1
+  %2 = bitcast [1 x i64]* %attr13 to %"Maybe<&Map<String,String>>.none"*
+  %attr14 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr11, align 8
+  %attr15 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr, i32 0, i32 4
+  store %"Maybe<&Map<String,String>>" %attr14, %"Maybe<&Map<String,String>>"* %attr15, align 8
+  %attr16 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr, i32 0, i32 5
+  store i1 false, i1* %attr16, align 1
+  store %"Maybe<&Map<String,String>>" zeroinitializer, %"Maybe<&Map<String,String>>"* %attr17, align 8
+  %attr18 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr17, i32 0, i32 0
+  store i32 0, i32* %attr18, align 4
+  %attr19 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr17, i32 0, i32 1
+  %3 = bitcast [1 x i64]* %attr19 to %"Maybe<&Map<String,String>>.none"*
+  %attr20 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr17, align 8
+  %attr21 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr, i32 0, i32 6
+  store %"Maybe<&Map<String,String>>" %attr20, %"Maybe<&Map<String,String>>"* %attr21, align 8
+  %attr22 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr, i32 0, i32 7
+  store i32 0, i32* %attr22, align 4
+  store %"Maybe<&Heap>" zeroinitializer, %"Maybe<&Heap>"* %attr23, align 8
+  %attr24 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr23, i32 0, i32 0
+  store i32 0, i32* %attr24, align 4
+  %attr25 = getelementptr inbounds %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr23, i32 0, i32 1
+  %4 = bitcast [1 x i64]* %attr25 to %"Maybe<&Heap>.none"*
+  %attr26 = load %"Maybe<&Heap>", %"Maybe<&Heap>"* %attr23, align 8
+  %attr27 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %attr, i32 0, i32 9
+  store %"Maybe<&Heap>" %attr26, %"Maybe<&Heap>"* %attr27, align 8
+  %attr28 = load %"Map<String,String>", %"Map<String,String>"* %attr, align 8
+  ret %"Map<String,String>" %attr28
 }
 
 define %"Maybe<&Map<String,String>>" @"Map<String,String>.find"(%"Map<String,String>"* %0, %String %1) {
@@ -89711,7 +90765,7 @@ then8:                                            ; preds = %elif
 then15:                                           ; preds = %then8
   %edge16 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %edge, align 8
   %6 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %6)
+  call void @operator.clean.6(%"Array<char>"* %6)
   ret %"Maybe<&Map<String,String>>" %edge16
 
 end11:                                            ; preds = %then8
@@ -89751,7 +90805,7 @@ end:                                              ; preds = %loop
   %8 = bitcast [1 x i64]* %attr32 to %"Maybe<&Map<String,String>>.none"*
   %attr33 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr30, align 8
   %9 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %9)
+  call void @operator.clean.6(%"Array<char>"* %9)
   ret %"Maybe<&Map<String,String>>" %attr33
 }
 
@@ -89779,7 +90833,7 @@ entry:
   %heapItem = alloca %"Map<String,String>"*, align 8
   %attr21 = alloca %"Maybe<&Map<String,String>>", align 8
   %node = alloca %"Map<String,String>"*, align 8
-  %match.56923 = alloca %"Map<String,String>"*, align 8
+  %match.76366 = alloca %"Map<String,String>"*, align 8
   %attr33 = alloca %"Maybe<&Map<String,String>>", align 8
   %got = alloca %"Map<String,String>"**, align 8
   %copy = alloca %String, align 8
@@ -89834,9 +90888,9 @@ then15:                                           ; preds = %then
   %10 = bitcast [1 x i64]* %attr18 to %"Maybe<&Map<String,String>>.none"*
   %attr19 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr16, align 8
   %11 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %11)
+  call void @operator.clean.6(%"Array<char>"* %11)
   %12 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %12)
+  call void @operator.clean.6(%"Array<char>"* %12)
   ret %"Maybe<&Map<String,String>>" %attr19
 
 end13:                                            ; preds = %then
@@ -89861,7 +90915,7 @@ then27:                                           ; preds = %elif
   br label %end
 
 end:                                              ; preds = %then27, %elif, %end13
-  store %"Map<String,String>"* null, %"Map<String,String>"** %match.56923, align 8
+  store %"Map<String,String>"* null, %"Map<String,String>"** %match.76366, align 8
   %attr28 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %held, i32 0, i32 0
   %attr29 = load i32, i32* %attr28, align 4
   %16 = icmp eq i32 %attr29, 0
@@ -89875,9 +90929,9 @@ then31:                                           ; preds = %end
   %17 = bitcast [1 x i64]* %attr35 to %"Maybe<&Map<String,String>>.none"*
   %attr36 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr33, align 8
   %18 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %18)
+  call void @operator.clean.6(%"Array<char>"* %18)
   %19 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %19)
+  call void @operator.clean.6(%"Array<char>"* %19)
   ret %"Maybe<&Map<String,String>>" %attr36
 
 elif32:                                           ; preds = %end
@@ -89892,12 +90946,12 @@ then37:                                           ; preds = %elif32
   store %"Map<String,String>"** %attr39, %"Map<String,String>"*** %got, align 8
   %got40 = load %"Map<String,String>"**, %"Map<String,String>"*** %got, align 8
   %got41 = load %"Map<String,String>"*, %"Map<String,String>"** %got40, align 8
-  store %"Map<String,String>"* %got41, %"Map<String,String>"** %match.56923, align 8
+  store %"Map<String,String>"* %got41, %"Map<String,String>"** %match.76366, align 8
   br label %end30
 
 end30:                                            ; preds = %then37, %elif32
-  %match.5692342 = load %"Map<String,String>"*, %"Map<String,String>"** %match.56923, align 8
-  store %"Map<String,String>"* %match.5692342, %"Map<String,String>"** %node, align 8
+  %match.7636642 = load %"Map<String,String>"*, %"Map<String,String>"** %match.76366, align 8
+  store %"Map<String,String>"* %match.7636642, %"Map<String,String>"** %node, align 8
   %node43 = load %"Map<String,String>"*, %"Map<String,String>"** %node, align 8
   %attr44 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %node43, i32 0, i32 0
   store %String zeroinitializer, %String* %copy, align 8
@@ -89906,7 +90960,7 @@ end30:                                            ; preds = %then37, %elif32
   %node46 = load %"Map<String,String>"*, %"Map<String,String>"** %node, align 8
   %attr47 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %node46, i32 0, i32 0
   %22 = bitcast %String* %attr47 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %22)
+  call void @operator.clean.6(%"Array<char>"* %22)
   store %String %copy45, %String* %attr44, align 8
   %node48 = load %"Map<String,String>"*, %"Map<String,String>"** %node, align 8
   %attr49 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %node48, i32 0, i32 1
@@ -89916,7 +90970,7 @@ end30:                                            ; preds = %then37, %elif32
   %node52 = load %"Map<String,String>"*, %"Map<String,String>"** %node, align 8
   %attr53 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %node52, i32 0, i32 1
   %23 = bitcast %String* %attr53 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %23)
+  call void @operator.clean.6(%"Array<char>"* %23)
   store %String %copy51, %String* %attr49, align 8
   %node54 = load %"Map<String,String>"*, %"Map<String,String>"** %node, align 8
   %attr55 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %node54, i32 0, i32 2
@@ -89976,9 +91030,9 @@ end30:                                            ; preds = %then37, %elif32
   store %"Map<String,String>"* %node90, %"Map<String,String>"** %attr91, align 8
   %attr92 = load %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %attr87, align 8
   %29 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %29)
+  call void @operator.clean.6(%"Array<char>"* %29)
   %30 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %30)
+  call void @operator.clean.6(%"Array<char>"* %30)
   ret %"Maybe<&Map<String,String>>" %attr92
 }
 
@@ -89992,12 +91046,12 @@ entry:
   %node1 = load %"Map<String,String>"*, %"Map<String,String>"** %node, align 8
   %attr = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %node1, i32 0, i32 0
   %2 = bitcast %String* %attr to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %2)
+  call void @operator.clean.6(%"Array<char>"* %2)
   store %String zeroinitializer, %String* %attr, align 8
   %node2 = load %"Map<String,String>"*, %"Map<String,String>"** %node, align 8
   %attr3 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %node2, i32 0, i32 1
   %3 = bitcast %String* %attr3 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %3)
+  call void @operator.clean.6(%"Array<char>"* %3)
   store %String zeroinitializer, %String* %attr3, align 8
   %self4 = load %"Map<String,String>"*, %"Map<String,String>"** %self, align 8
   %attr5 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %self4, i32 0, i32 9
@@ -90124,12 +91178,12 @@ then:                                             ; preds = %entry
   %node12 = load %"Map<String,String>"*, %"Map<String,String>"** %node11, align 8
   %attr13 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %node12, i32 0, i32 1
   %6 = bitcast %String* %attr13 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %6)
+  call void @operator.clean.6(%"Array<char>"* %6)
   store %String %copy10, %String* %attr8, align 8
   %7 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %7)
+  call void @operator.clean.6(%"Array<char>"* %7)
   %8 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %8)
+  call void @operator.clean.6(%"Array<char>"* %8)
   ret void
 
 elif:                                             ; preds = %entry
@@ -90157,9 +91211,9 @@ end:                                              ; preds = %then14, %elif
 
 then23:                                           ; preds = %end
   %12 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %12)
+  call void @operator.clean.6(%"Array<char>"* %12)
   %13 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %13)
+  call void @operator.clean.6(%"Array<char>"* %13)
   ret void
 
 elif24:                                           ; preds = %end
@@ -90195,9 +91249,9 @@ then25:                                           ; preds = %elif24
 
 end22:                                            ; preds = %then25, %elif24
   %17 = bitcast %String* %value to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %17)
+  call void @operator.clean.6(%"Array<char>"* %17)
   %18 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %18)
+  call void @operator.clean.6(%"Array<char>"* %18)
   ret void
 }
 
@@ -90345,11 +91399,11 @@ end:                                              ; preds = %then10, %elif, %the
   %src25 = load %"Map<String,String>"*, %"Map<String,String>"** %src, align 8
   %attr26 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %src25, i32 0, i32 8
   store %"Array<String>" zeroinitializer, %"Array<String>"* %copy, align 8
-  call void @"operator=.4"(%"Array<String>"* %copy, %"Array<String>"* %attr26)
+  call void @"operator=.8"(%"Array<String>"* %copy, %"Array<String>"* %attr26)
   %copy27 = load %"Array<String>", %"Array<String>"* %copy, align 8
   %self28 = load %"Map<String,String>"*, %"Map<String,String>"** %self, align 8
   %attr29 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %self28, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr29)
+  call void @operator.clean.11(%"Array<String>"* %attr29)
   store %"Array<String>" %copy27, %"Array<String>"* %attr24, align 8
   %src30 = load %"Map<String,String>"*, %"Map<String,String>"** %src, align 8
   %attr31 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %src30, i32 0, i32 6
@@ -90367,6 +91421,52 @@ end:                                              ; preds = %then10, %elif, %the
   %attr39 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %src38, i32 0, i32 8
   call void @"Array<String>.clear"(%"Array<String>"* %attr39)
   ret void
+}
+
+define i1 @"Map<String,String>.contains"(%"Map<String,String>"* %0, %String %1) {
+entry:
+  %self = alloca %"Map<String,String>"*, align 8
+  %key = alloca %String, align 8
+  %copy = alloca %String, align 8
+  %find.value = alloca %"Maybe<&Map<String,String>>", align 8
+  %node = alloca %"Map<String,String>"**, align 8
+  store %"Map<String,String>"* %0, %"Map<String,String>"** %self, align 8
+  store %String %1, %String* %key, align 8
+  %self1 = load %"Map<String,String>"*, %"Map<String,String>"** %self, align 8
+  store %String zeroinitializer, %String* %copy, align 8
+  call void @"operator=.1"(%String* %copy, %String* %key)
+  %copy2 = load %String, %String* %copy, align 8
+  %2 = call %"Maybe<&Map<String,String>>" @"Map<String,String>.find"(%"Map<String,String>"* %self1, %String %copy2)
+  store %"Maybe<&Map<String,String>>" zeroinitializer, %"Maybe<&Map<String,String>>"* %find.value, align 8
+  store %"Maybe<&Map<String,String>>" %2, %"Maybe<&Map<String,String>>"* %find.value, align 8
+  %attr = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %find.value, i32 0, i32 0
+  %attr3 = load i32, i32* %attr, align 4
+  %3 = icmp eq i32 %attr3, 1
+  br i1 %3, label %then, label %elif
+
+then:                                             ; preds = %entry
+  %attr4 = getelementptr inbounds %"Maybe<&Map<String,String>>", %"Maybe<&Map<String,String>>"* %find.value, i32 0, i32 1
+  %4 = bitcast [1 x i64]* %attr4 to %"Maybe<&Map<String,String>>.some"*
+  store %"Map<String,String>"** null, %"Map<String,String>"*** %node, align 8
+  %attr5 = getelementptr inbounds %"Maybe<&Map<String,String>>.some", %"Maybe<&Map<String,String>>.some"* %4, i32 0, i32 0
+  store %"Map<String,String>"** %attr5, %"Map<String,String>"*** %node, align 8
+  %5 = bitcast %String* %key to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %5)
+  ret i1 true
+
+elif:                                             ; preds = %entry
+  %6 = icmp eq i32 %attr3, 0
+  br i1 %6, label %then6, label %end
+
+then6:                                            ; preds = %elif
+  %7 = bitcast %String* %key to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %7)
+  ret i1 false
+
+end:                                              ; preds = %elif
+  %8 = bitcast %String* %key to %"Array<char>"*
+  call void @operator.clean.6(%"Array<char>"* %8)
+  ret i1 false
 }
 
 define %"Maybe<String>" @"Map<String,String>.get"(%"Map<String,String>"* %0, %String %1) {
@@ -90414,7 +91514,7 @@ then:                                             ; preds = %entry
   store %String %copy13, %String* %attr14, align 8
   %attr15 = load %"Maybe<String>", %"Maybe<String>"* %attr6, align 8
   %6 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %6)
+  call void @operator.clean.6(%"Array<char>"* %6)
   ret %"Maybe<String>" %attr15
 
 elif:                                             ; preds = %entry
@@ -90429,12 +91529,12 @@ then16:                                           ; preds = %elif
   %8 = bitcast [4 x i64]* %attr19 to %"Maybe<String>.none"*
   %attr20 = load %"Maybe<String>", %"Maybe<String>"* %attr17, align 8
   %9 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %9)
+  call void @operator.clean.6(%"Array<char>"* %9)
   ret %"Maybe<String>" %attr20
 
 end:                                              ; preds = %elif
   %10 = bitcast %String* %key to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %10)
+  call void @operator.clean.6(%"Array<char>"* %10)
   ret %"Maybe<String>" zeroinitializer
 }
 
@@ -91607,7 +92707,7 @@ end:                                              ; preds = %loop
   ret void
 }
 
-define void @"operator=.7"(%"Map<String,String>"* %0, %"Map<String,String>"* %1) {
+define void @"operator=.12"(%"Map<String,String>"* %0, %"Map<String,String>"* %1) {
 entry:
   %left = alloca %"Map<String,String>"*, align 8
   %right = alloca %"Map<String,String>"*, align 8
@@ -91692,19 +92792,19 @@ end20:                                            ; preds = %then21, %end11
   call void @"Map<String,String>.take"(%"Map<String,String>"* %next, %"Maybe<&Map<String,String>>" %attr29)
   %left30 = load %"Map<String,String>"*, %"Map<String,String>"** %left, align 8
   call void @"Map<String,String>.steal"(%"Map<String,String>"* %left30, %"Map<String,String>"* %next)
-  call void @operator.clean.8(%"Map<String,String>"* %next)
+  call void @operator.clean.13(%"Map<String,String>"* %next)
   %attr31 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %next, i32 0, i32 8
-  call void @operator.clean.6(%"Array<String>"* %attr31)
+  call void @operator.clean.11(%"Array<String>"* %attr31)
   %attr32 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %next, i32 0, i32 1
   %11 = bitcast %String* %attr32 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %11)
+  call void @operator.clean.6(%"Array<char>"* %11)
   %attr33 = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %next, i32 0, i32 0
   %12 = bitcast %String* %attr33 to %"Array<char>"*
-  call void @operator.clean.3(%"Array<char>"* %12)
+  call void @operator.clean.6(%"Array<char>"* %12)
   ret void
 }
 
-define void @operator.clean.8(%"Map<String,String>"* %0) {
+define void @operator.clean.13(%"Map<String,String>"* %0) {
 entry:
   %m = alloca %"Map<String,String>"*, align 8
   store %"Map<String,String>"* %0, %"Map<String,String>"** %m, align 8
@@ -92104,14 +93204,14 @@ end6:                                             ; preds = %end
 define %"Maybe<&Map<String,String>>" @"Raw<Map<String,String>>.one"() {
 entry:
   %slots = alloca %"Map<String,String>"*, align 8
-  %match.67195 = alloca %"Map<String,String>"*, align 8
+  %match.88826 = alloca %"Map<String,String>"*, align 8
   %alloc.value = alloca %"Mem<Map<String,String>>", align 8
   %empty = alloca %"Maybe<&Map<String,String>>", align 8
   %attr2 = alloca %"Maybe<&Map<String,String>>", align 8
   %got = alloca %"Map<String,String>"**, align 8
   %item = alloca %"Map<String,String>"*, align 8
   %attr14 = alloca %"Maybe<&Map<String,String>>", align 8
-  store %"Map<String,String>"* null, %"Map<String,String>"** %match.67195, align 8
+  store %"Map<String,String>"* null, %"Map<String,String>"** %match.88826, align 8
   %0 = call %"Mem<Map<String,String>>" @"Raw<Map<String,String>>.alloc"(i32 1)
   store %"Mem<Map<String,String>>" zeroinitializer, %"Mem<Map<String,String>>"* %alloc.value, align 8
   store %"Mem<Map<String,String>>" %0, %"Mem<Map<String,String>>"* %alloc.value, align 8
@@ -92143,12 +93243,12 @@ then7:                                            ; preds = %elif
   store %"Map<String,String>"** %attr9, %"Map<String,String>"*** %got, align 8
   %got10 = load %"Map<String,String>"**, %"Map<String,String>"*** %got, align 8
   %got11 = load %"Map<String,String>"*, %"Map<String,String>"** %got10, align 8
-  store %"Map<String,String>"* %got11, %"Map<String,String>"** %match.67195, align 8
+  store %"Map<String,String>"* %got11, %"Map<String,String>"** %match.88826, align 8
   br label %end
 
 end:                                              ; preds = %then7, %elif
-  %match.6719512 = load %"Map<String,String>"*, %"Map<String,String>"** %match.67195, align 8
-  store %"Map<String,String>"* %match.6719512, %"Map<String,String>"** %slots, align 8
+  %match.8882612 = load %"Map<String,String>"*, %"Map<String,String>"** %match.88826, align 8
+  store %"Map<String,String>"* %match.8882612, %"Map<String,String>"** %slots, align 8
   %slots13 = load %"Map<String,String>"*, %"Map<String,String>"** %slots, align 8
   %access = getelementptr inbounds %"Map<String,String>", %"Map<String,String>"* %slots13, i32 0
   store %"Map<String,String>"* %access, %"Map<String,String>"** %item, align 8

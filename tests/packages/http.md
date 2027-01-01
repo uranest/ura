@@ -294,10 +294,7 @@ use "@/http"
 fn main() i32:
     sock Socket
     cases Array<String>
-    cases.push(String::new("GET / HTTP/1.0\r\n\r\n"))
-    cases.push(String::new("HEAD /x HTTP/1.1\r\n\r\n"))
-    cases.push(String::new("DELETE /a/b/c HTTP/1.1\r\nHost: z\r\n\r\n"))
-    cases.push(String::new("PUT /q?a=1&b=2 HTTP/1.1\r\n\r\npayload"))
+    cases.push(String::new("GET / HTTP/1.0\r\n\r\n"), String::new("HEAD /x HTTP/1.1\r\n\r\n"), String::new("DELETE /a/b/c HTTP/1.1\r\nHost: z\r\n\r\n"), String::new("PUT /q?a=1&b=2 HTTP/1.1\r\n\r\npayload"))
 
     i i32 = 0
     while i < cases.size():

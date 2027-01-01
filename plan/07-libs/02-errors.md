@@ -79,3 +79,7 @@ match sock.connect():
 ```
 
 `Promise` keeps `pending` where the call can wait. `Status` is for a call that either finished or failed. A destructor `Status` is dropped. See [15-clean.md](15-clean.md).
+
+## Stopped, 2027-01-01
+
+Core still returns `Promise` and `Status` with `pending`. A `Result` split was discussed and not started. Specs can overload ordinary operators. `match` stays the handler for every spec.

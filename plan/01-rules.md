@@ -14,3 +14,6 @@ From the Dec 23 handoff, still in force.
 | Replies | Short, with tables. |
 | READMEs | Visual projects get a screenshot or GIF. One review per README, every line checked. |
 | Ura traps | `and` / `or` do not short-circuit. A global can override a local. |
+| Compiler state | `ura` and `ucg` are the only compiler globals. New mutable state goes on those structs. Lookup tables stay tables. |
+| Names | Do not hardcode library, type, function, or case names in the compiler. |
+| Features | Do not invent a language feature unless asked. `never` was rejected. |

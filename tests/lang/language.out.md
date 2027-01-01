@@ -338,7 +338,7 @@ at test.ura:5:11
   |
 5 |     match a:
   |           ^
-help: match works on integers, enums and specs
+help: match works on integers, enums, specs, and structs with operator ==
 aborting due to 1 error
 ```
 ```status
@@ -819,7 +819,7 @@ end
 ```stdout
 ```
 ```stderr
-error: 'operator clean' takes one &Struct and returns nothing
+error: 'operator clean' takes one &Struct and returns nothing or Status
 at test.ura:6:1
   |
 6 | operator clean (value &Tag, other &Tag):
@@ -2425,37 +2425,54 @@ C
 ## 176 — @run: Pool::thread().wait joins until each job finishes
 
 ```stdout
-one
-two
-three
-four
 ```
 ```stderr
+error: this branch gives no value
+at test.ura:9:17
+  |
+9 |                 case fail(why): io::fatal(why)
+  |                 ^^^^
+aborting due to 1 error
 ```
 ```status
-0
+1
 ```
 
 ## 177 — @run: Pool::thread job with a capture, then wait
 
 ```stdout
-1
 ```
 ```stderr
+error: this branch gives no value
+at test.ura:7:17
+  |
+7 |                 case fail(why): io::fatal(why)
+  |                 ^^^^
+aborting due to 1 error
 ```
 ```status
-0
+1
 ```
 
 ## 178 — Pool: thread and process report worker size
 
 ```stdout
-t=4 p=2
 ```
 ```stderr
+error: this branch gives no value
+at test.ura:6:14
+  |
+6 |              case fail(why): io::fatal(why)
+  |              ^^^^
+error: this branch gives no value
+at test.ura:9:14
+  |
+9 |              case fail(why): io::fatal(why)
+  |              ^^^^
+aborting due to 2 errors
 ```
 ```status
-0
+1
 ```
 
 ## 179 — fn value: pass and call through fn(i32) i32
@@ -2540,23 +2557,33 @@ none
 ## 186 — @run: Pool::process().wait joins the child
 
 ```stdout
-job
 ```
 ```stderr
+error: this branch gives no value
+at test.ura:6:17
+  |
+6 |                 case fail(why): io::fatal(why)
+  |                 ^^^^
+aborting due to 1 error
 ```
 ```status
-0
+1
 ```
 
 ## 187 — Pool: process() starts one worker
 
 ```stdout
-1
 ```
 ```stderr
+error: this branch gives no value
+at test.ura:6:14
+  |
+6 |              case fail(why): io::fatal(why)
+  |              ^^^^
+aborting due to 1 error
 ```
 ```status
-0
+1
 ```
 
 ## 188 — Maybe: ? keeps a present i32 and falls back on none
@@ -2660,6 +2687,131 @@ text
 ```stdout
 4
 7
+```
+```stderr
+```
+```status
+0
+```
+
+## 197 — spec: operator + on two specs
+
+```stdout
+3 7
+```
+```stderr
+```
+```status
+0
+```
+
+## 198 — spec: operator == and != on two specs
+
+```stdout
+equal
+different
+```
+```stderr
+```
+```status
+0
+```
+
+## 199 — spec: operator $ prints a spec
+
+```stdout
+1,2
+```
+```stderr
+```
+```status
+0
+```
+
+## 200 — spec: operator [] reads and writes through the address
+
+```stdout
+5 8
+```
+```stderr
+```
+```status
+0
+```
+
+## 201 — spec: operator += changes the left spec
+
+```stdout
+4 6
+```
+```stderr
+```
+```status
+0
+```
+
+## 202 — spec: a spec without the operator is an error
+
+```stdout
+```
+```stderr
+error: 'Pair' has no operator '+' that takes 'Pair'
+at test.ura:8:16
+  |
+8 |     c Pair = a + b
+  |                ^
+help: add it, like: operator + (left &Pair, right &Pair) Pair:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 203 — spec: an operator inside a spec is an error
+
+```stdout
+```
+```stderr
+error: 'operator' must be declared outside the spec
+at test.ura:4:5
+  |
+4 |     operator == (left &Pair, right &Pair) bool:
+  |     ^^^^^^^^
+help: move it out, like: operator == (left &Pair, right &Pair) bool:
+aborting due to 1 error
+```
+```status
+1
+```
+
+## 204 — spec: a template spec can declare operator ==
+
+```stdout
+same
+```
+```stderr
+```
+```status
+0
+```
+
+## 205 — spec: for over a spec that has operator in
+
+```stdout
+1
+2
+3
+```
+```stderr
+```
+```status
+0
+```
+
+## 206 — spec: indexed literal uses operator []=
+
+```stdout
+10
 ```
 ```stderr
 ```

@@ -66,6 +66,13 @@ fn codegenClean(target Maybe<&Ucg>, typeGot Maybe<&Node>):
                 addr = self.ucgInst(Type::CAST, "", addr, want)
             call &Ucg = self.ucgInst(Type::FN_CALL, "", cleanAt.token.ucg, Maybe<&Ucg>::none())
             call.args.push(addr)
+            match cleanAt.ret_type():
+                case some(ret):
+                    if self.needsClean(Maybe<&Node>::some(ret)):
+                        held &Ucg = self.ucgInst(Type::VAR, "clean.ret", self.codegenTypeOf(ret), Maybe<&Ucg>::none())
+                        self.ucgInst(Type::ASSIGN, "", held, call)
+                        self.codegenClean(Maybe<&Ucg>::some(held), Maybe<&Node>::some(ret))
+                case none():
         up = self.findParent(upAt)
     ownerAt &Node = match owner:
                     case none():    return

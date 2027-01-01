@@ -58,8 +58,7 @@ struct Token:
             return out
         isNumber bool = includes(self.type, Type::INT, Type::FLOAT)
         if isNumber and self.isType():
-            out.push(' ')
-            out.push(self.typeChar())
+            out.push(' ', self.typeChar())
             bits String = $"{self.bits}"
             out.join(bits.chars())
             return out
@@ -136,8 +135,7 @@ fn quoteText(text String) String:
         elif c == '\t':
             out.join("\\t")
         elif c == '"' or c == '\\':
-            out.push('\\')
-            out.push(c)
+            out.push('\\', c)
         else:
             out.push(c)
     out.push('"')

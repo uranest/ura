@@ -1,6 +1,6 @@
 # Short type names
 
-Still planning.
+The C compiler reports a short-name clash. Library short names still wait on the library pass.
 
 `Http::Client` and `Docker::Container` are the real types. The module path makes app code look long.
 
@@ -89,7 +89,7 @@ There is no `SQL` library in this tree. The ORM type is `Orm::Table`.
 
 ## Decision, 2026-12-28: clash error
 
-Today two libraries with the same short name silently pick one. The compiler will report the clash when the app uses that name without choosing:
+Two libraries with the same short name used to pick one. The compiler reports the clash when the app uses that name without choosing:
 
 ```text
 error: 'Table' comes from both orm and csv
@@ -97,6 +97,10 @@ help: pick one, like: type Table = Orm::Table
 ```
 
 A short name only reaches a file that writes `use "@/name"` itself. Library code uses the full module path, so `db` can load both `sqlite` and `postgres` without a clash.
+
+## Implemented, 2026-12-31
+
+Using `Table` after `use "@/orm"` and `use "@/csv"` reports `'Table' comes from both orm and csv`. `type Table = Orm::Table` picks one. A file that only uses `db` does not see those short names.
 
 ## Clash today
 

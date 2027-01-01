@@ -143,6 +143,13 @@
 - 139 — unnamed struct error: unpack asks for a field the type does not have
 - 140 — struct: a pub variable is set before top-level code reads it
 - 141 — struct: two structs and a plain variable can share a pub name
+- 142 — clean: operator clean may return Status, and a failed Status does not stop the program
+- 143 — unnamed struct: two date overloads pick the form whose fields match
+- 144 — unnamed struct: date takes text or {y, m, d}
+- 145 — unnamed struct: method overloads pick llama path or ollama host
+- 146 — unnamed struct: field types pick i32 or String
+- 147 — type alias: Table = Orm::Table is the short name
+- 148 — type alias: two Table types stay on Orm::Table and csv::Table
 
 ---
 
@@ -3155,10 +3162,7 @@ struct Title from Text:
 fn main() i32:
     t Text
     t.label = "greeting"
-    t.push('h')
-    t.push('i')
-    t.push(' ')
-    t.push('u')
+    t.push('h', 'i', ' ', 'u')
     loud Text = t.shout()
     title Title
     title.push('z')
@@ -3198,8 +3202,7 @@ fn total(a Array<i32>) i32:
 fn main() i32:
     grid Array<Array<i32>>
     row Array<i32> = make(3)
-    grid.push(row)
-    grid.push(make(2))
+    grid.push(row, make(2))
     grid[0].push(9)
     copy Array<i32> = grid[0]
     copy.push(5)
@@ -3665,8 +3668,7 @@ struct Room:
     floor i32
 fn main() i32:
     h Array<Room>
-    h.push({name: "attic", floor: 9})
-    h.push({name: "", floor: 2})
+    h.push({name: "attic", floor: 9}, {name: "", floor: 2})
     io::out($"{h[0].name}@{h[0].floor} {h[1].floor}\n")
     return 0
 ```
@@ -3903,5 +3905,194 @@ struct Right:
 mode i32 = 7
 left Left
 io::out($"{mode} {left.get()} {Right::mode}\n")
+```
+
+---
+
+## 142 — clean: operator clean may return Status, and a failed Status does not stop the program
+
+```ura
+// stdout: open
+// stdout: closed
+// stdout: failed
+// expect: 0
+use "@/core"
+
+struct Note:
+    live bool
+
+operator clean (note &Note) Status:
+    if not note.live:
+        io::out("failed\n")
+        return Status::fail("already shut\n")
+    note.live = False
+    io::out("closed\n")
+    return Status::ok()
+
+fn shut(live bool):
+    note Note = {live: live}
+
+fn main() i32:
+    io::out("open\n")
+    shut(True)
+    shut(False)
+    return 0
+```
+
+---
+
+## 143 — unnamed struct: two date overloads pick the form whose fields match
+
+```ura
+// stdout: 2026-1-23
+// stdout: 2026-1-23
+// expect: 0
+use "@/core"
+
+fn date(d {y i32, m i32, d i32}) String:
+    return $"2026-{d.m}-{d.d}"
+
+fn date(d {year i32, month i32, day i32}) String:
+    return $"2026-{d.month}-{d.day}"
+
+fn main() i32:
+    io::out(date({y: 26, m: 1, d: 23}).chars())
+    io::out("\n")
+    io::out(date({year: 26, month: 1, day: 23}).chars())
+    io::out("\n")
+    return 0
+```
+
+---
+
+## 144 — unnamed struct: date takes text or {y, m, d}
+
+```ura
+// stdout: 23/1/26
+// stdout: 26-1-23
+// expect: 0
+use "@/core"
+
+fn date(text String) String:
+    return text
+
+fn date(d {y i32, m i32, d i32}) String:
+    return $"{d.y}-{d.m}-{d.d}"
+
+fn main() i32:
+    io::out(date("23/1/26").chars())
+    io::out("\n")
+    io::out(date({y: 26, m: 1, d: 23}).chars())
+    io::out("\n")
+    return 0
+```
+
+---
+
+## 145 — unnamed struct: method overloads pick llama path or ollama host
+
+```ura
+// stdout: model.gguf
+// stdout: 127.0.0.1 11434 q:latest
+// expect: 0
+use "@/core"
+
+struct Ai:
+    n i32
+
+    fn open(opts {path String}):
+        io::out(opts.path.chars())
+        io::out("\n")
+
+    fn open(opts {host String, port i32, model String}):
+        io::out(opts.host.chars())
+        io::out(" ")
+        io::out($"{opts.port}")
+        io::out(" ")
+        io::out(opts.model.chars())
+        io::out("\n")
+
+fn main() i32:
+    mind Ai = {n: 1}
+    mind.open({path: "model.gguf"})
+    mind.open({host: "127.0.0.1", port: 11434, model: "q:latest"})
+    return 0
+```
+
+---
+
+## 146 — unnamed struct: field types pick i32 or String
+
+```ura
+// stdout: int
+// stdout: ada
+// expect: 0
+use "@/core"
+
+fn date(d {y i32}) String:
+    return "int"
+
+fn date(d {y String}) String:
+    return d.y
+
+fn main() i32:
+    io::out(date({y: 26}).chars())
+    io::out("\n")
+    io::out(date({y: "ada"}).chars())
+    io::out("\n")
+    return 0
+```
+
+---
+
+## 147 — type alias: Table = Orm::Table is the short name
+
+```ura
+// stdout: 3
+// expect: 0
+use "@/core"
+
+mod Orm:
+    struct Table:
+        n i32
+
+type Table = Orm::Table
+
+fn main() i32:
+    t Table
+    t.n = 3
+    io::out($"{t.n}\n")
+    return 0
+```
+
+---
+
+## 148 — type alias: two Table types stay on Orm::Table and csv::Table
+
+```ura
+// stdout: 4
+// stdout: 5
+// expect: 0
+use "@/core"
+
+mod Orm:
+    struct Table:
+        n i32
+
+mod csv:
+    struct Table:
+        m i32
+
+type Table = Orm::Table
+type Sheet = csv::Table
+
+fn main() i32:
+    t Orm::Table
+    t.n = 4
+    io::out($"{t.n}\n")
+    u csv::Table
+    u.m = 5
+    io::out($"{u.m}\n")
+    return 0
 ```
 

@@ -1,6 +1,6 @@
 # Libraries
 
-Still planning. No library API changes until we implement.
+Implementation started 2026-12-31. Core first, then the other libraries.
 
 | # | File | What |
 |--:|---|---|
@@ -12,7 +12,7 @@ Still planning. No library API changes until we implement.
 | 06 | [06-http.md](06-http.md) | Server `listen`, Client `new` then `connect()`, `send({method, url, ...})`, later server TLS |
 | 07 | [07-docker.md](07-docker.md) | `new(name, image, opts)`, `connect` |
 | 08 | [08-orm.md](08-orm.md) | `connect`, `db.table(name, cols)` with unnamed structs |
-| 09 | [09-json.md](09-json.md) | `Json::new({...})` with plain values |
+| 09 | [09-json.md](09-json.md) | Keep `Json::object()`, `put`, `encode`, `parse` |
 | 10 | [10-graphics.md](10-graphics.md) | `Window::open`, `event()`, `pixel({x, y})` |
 | 11 | [11-llama.md](11-llama.md) | `Llama::open`, one `ask` |
 | 12 | [12-ai.md](12-ai.md) | `send({mode, text})`, `system` / `user` / `agent` |

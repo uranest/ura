@@ -69,5 +69,6 @@ same structs     Token Node Ucg GlobalUra GlobalUcg
 same functions   ura_parse ura_analyze ura_normalize ura_codegen
 same order       paste parse analyze assert normalize codegen llvm
 Ura tools        struct Array String enum match @heap
+null T[]         x == []
 no new pipeline
 ```

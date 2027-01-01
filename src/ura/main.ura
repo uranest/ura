@@ -55,7 +55,7 @@ fn liveWrite(name String, args Array<String>):
     for i in Range::new(0, args.size):
         text.join(args[i].chars())
         text.push('\n')
-    file File = match File::create("/tmp/ura-live-exec.txt"):
+    file File = match File::open("/tmp/ura-live-exec.txt", "w"):
                 case fail(_):
                     return
                 case pending():
