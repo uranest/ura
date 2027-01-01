@@ -615,7 +615,7 @@ bool assert_call(Node *node, Node *scope) {
     }
     int expected = node->declared->params_count;
     bool is_varg = (node->declared->token->flags & TOKEN_VARG);
-    bool is_pack = (node->declared->token->flags & TOKEN_PACK);
+    bool is_pack = has_pack(node->declared);
     int least = expected;
     if (is_pack && least > 0)
         least -= 1;
@@ -751,6 +751,9 @@ bool assert_value_match(Node *node) {
 void assert_cast(Node *node) {
     Node *from = node->left->value_type;
     Node *to = node->value_type;
+    bool pack_list = (node->token->flags & TOKEN_PACK);
+    if (pack_list)
+        return;
     if (from == NULL || to == NULL || same_type(from, to))
         return;
     if (is_any(from))

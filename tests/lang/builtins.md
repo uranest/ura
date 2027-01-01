@@ -58,7 +58,9 @@
 - 054 — assert: the condition must be a bool
 - 055 — assert: the message must be a string
 - 056 — pack: `...args` holds mixed extras as `Any`
-- 061 — pack: `...args i32` holds extras as `Array<i32>`
+- 061 — pack: `...args i32` holds extras as `i32[]`
+- 062 — pack: `args.size` is the extra count
+- 063 — pack: a pack fills a list param of the same item type
 - 057 — pack: a Ura fn with bare `...` is rejected
 - 058 — io: out and err write to the two streams
 - 059 — io: err then exit 1
@@ -1216,7 +1218,7 @@ fn main() i32:
 
 ---
 
-## 061 — pack: `...args i32` holds extras as `Array<i32>`
+## 061 — pack: `...args i32` holds extras as `i32[]`
 
 ```ura
 // stdout: 12
@@ -1233,6 +1235,54 @@ fn sum(...args i32) i32:
 fn main() i32:
     io::out($"{sum(4, 8)}\n")
     io::out($"{sum(1, 2, 3, 6)}\n")
+    return 0
+```
+
+---
+
+## 062 — pack: `args.size` is the extra count
+
+```ura
+// stdout: 3
+// stdout: 0
+// expect: 0
+use "@/core"
+
+fn nsize(...args i32) i32:
+    return args.size
+
+fn main() i32:
+    io::out($"{nsize(1, 2, 3)}\n")
+    io::out($"{nsize()}\n")
+    return 0
+```
+
+---
+
+## 063 — pack: a pack fills a list param of the same item type
+
+```ura
+// stdout: 2 4 5
+// stdout: 2
+// stdout: 0
+// expect: 0
+use "@/core"
+
+fn take(xs Array<i32>) i32:
+    io::out($"{xs.size}")
+    if xs.size > 0:
+        io::out($" {xs[0]}")
+    if xs.size > 1:
+        io::out($" {xs[1]}")
+    io::out("\n")
+    return xs.size
+
+fn pass(...args i32) i32:
+    return take(args)
+
+fn main() i32:
+    io::out($"{pass(4, 5)}\n")
+    io::out($"{pass()}\n")
     return 0
 ```
 

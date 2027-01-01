@@ -4,7 +4,7 @@ Implemented on 2026-12-28. The complex tests live in `programs/programs.md`.
 
 ## Now, 2027-01-01
 
-Language tests `197`–`206` cover spec operators and passed on this machine. Many older recordings fail here because core dumps now mention extra types such as `Promise<Mutex>`. Re-record on LLVM 12 before treating the full suite as green.
+Language tests `197`–`206` cover spec operators and passed on this machine. Pack tests `builtins` 056, 057, and 061 passed after packs became `T[]`, and those three recordings still match. Pack `args.size` and passing a pack to a list param work. Many older recordings fail here because core dumps now mention extra types such as `Promise<Mutex>`, and because pack dumps now show `args T[]` with a hidden `args.n`. Re-record on LLVM 12 before treating the full suite as green.
 
 ## Now, 2026-12-31
 

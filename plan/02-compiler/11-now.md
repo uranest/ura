@@ -6,7 +6,7 @@ Stopped on 2027-01-01. This note is the current tree, not a new design.
 
 | Piece | State |
 |---|---|
-| Packs | `...args T` becomes `args Array<T>`. `Array.push(...args T)` and `String.push(...args char)`. Fill uses `operator[]=`. |
+| Packs | `...args T` becomes `args T[]`. Untyped `...args` becomes `Any[]`. The callee gets a hidden length. `for x in args` walks the pack. `args.size` is that length. A pack fills a list param of the same item type. `Array.push(...args T)` and `String.push(...args char)`. |
 | Spec operators | Specs look up ordinary operators the same way structs do: `+`, `==`, `$`, `[]`, `+=`, `[]=`, `in`. |
 | `operator ?` | Still rejected. Unwrap is not an operator. |
 | `operator clean` | One `&Struct`, returns nothing or `Status`. |
@@ -41,8 +41,6 @@ n i32 = match Promise<i32>::ok(3):
 ```
 
 `io::fatal` ends in proto `cstd::exit`. `leaves()` only walks Ura functions. Proto `exit` is `void`. Hardcoding `exit`/`abort` was rejected. `never` was rejected and removed.
-
-Pack rewrite still injects the name `Array`. That violates the no-hardcoded-names rule.
 
 ## Design, not implemented
 

@@ -636,6 +636,7 @@ struct GlobalUcg {
     Ucg *argv_gb;
     Ucg *alloc_gb;
     Ucg *thread_gb;
+    Ucg *pack_len;
     expand(char *, libs);
     //     libLLVM-18.so     or llvm-12/bin/llvm-config when LLVM is static
     expand(char *, llvms);
@@ -654,12 +655,22 @@ struct GlobalUcg {
 /*  PROTOTYPES                                                  */
 /* ============================================================ */
 
-//     ura_analyze     main.c
+//     ura_parse       parse.c      lexer, tokenizer, AST
+//     ura_analyze     analyze.c    analyze and normalize
 //     ura_assert      assert.c     reads ura
+//     ura_codegen     ucg.c        UCG, LLVM, error report
 //     spawn_cmd       platform.c   per OS
 extern GlobalUra ura;
 extern GlobalUcg ucg;
 extern Type base_op[];
+extern Keyword keywords[];
+extern Keyword specials[];
+extern Keyword sources[];
+extern int precedence[];
+extern char *escaped[];
+extern char *stages[4][3];
+extern char *ucg_words[];
+extern char *code_words[];
 
 // prototype start
 Node *add_receiver(Node *node);
@@ -904,7 +915,14 @@ void drop_overridden(Node *node);
 void enter_scope(Node *node);
 void exit_scope(void);
 void fill_pack_list(Ucg *list, Node *node);
+Ucg *fill_list_from_pack(Ucg *arr, Node *list_type);
 void fill_place(Node *value, Node *want);
+bool has_pack(Node *fn);
+bool is_pack_fn(Node *fn);
+bool pack_fits_list(Node *arg, Node *type);
+bool pack_iter(Node *iter);
+Ucg *pack_len_value(void);
+Ucg *codegen_any_copy(Ucg *got);
 void find_instances(void);
 void find_tokens(Type type, void (* parse)(int));
 void find_types(void);

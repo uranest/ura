@@ -101167,7 +101167,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct Array<HeapChunk>(data HeapChunk[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Promise<Mutex>.pending()
 struct Promise<Mutex>.ok(value Mutex)
-struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Promise<Mutex>.fail(text String)
 spec Promise<Mutex>(Promise<Mutex>.pending, Promise<Mutex>.ok, Promise<Mutex>.fail)
@@ -101179,8 +101178,8 @@ struct Mutex(data i8[], ready u1)
 struct Heap(chunks Array<HeapChunk>, chunkBytes i32, isArena u1, cursor i32, held i32, limit i32, lock Mutex, bare u1)
 struct Range(start i32, stop i32, step i32)
 struct Any(type String, size u64, data i8[])
+struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
-struct Array<Any>(data Any[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.S_IRUSR i32
 global cstd.S_IWUSR i32
 global max.i256Type i256
@@ -101197,9 +101196,6 @@ spec Mem<char>(Mem<char>.ok, Mem<char>.err)
 struct Mem<String>.ok(ptr String[])
 struct Mem<String>.err()
 spec Mem<String>(Mem<String>.ok, Mem<String>.err)
-struct Mem<Any>.ok(ptr Any[])
-struct Mem<Any>.err()
-spec Mem<Any>(Mem<Any>.ok, Mem<Any>.err)
 proto strerror(code i32) i8[]
 proto strlen(text i8[]) u64
 proto memcmp(a i8[], b i8[], n u64) i32
@@ -101436,16 +101432,17 @@ fn Heap.addChunk(self &Heap, need i32) void:
         t37 = attr attr, 2 i32
         t37 = 0 i32
         t38 = load attr
-        call Array<HeapChunk>.push(t31, t38)
-        t39 = load self
-        t40 = attr t39, 4 i32
-        t41 = load cap
-        t42 = load t40
-        t43 = add t42, t41
-        t40 = t43
+        t39 = array [t38]
+        call Array<HeapChunk>.push(t31, t39, 1 i32)
+        t40 = load self
+        t41 = attr t40, 4 i32
+        t42 = load cap
+        t43 = load t41
+        t44 = add t43, t42
+        t41 = t44
     elif:
-        t44 = eq t24, 1 i32
-    then t44:
+        t45 = eq t24, 1 i32
+    then t45:
         return
     end
     return
@@ -101807,7 +101804,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1746 i8[]
+    declare match.1740 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -101828,9 +101825,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1746 = t29
+        match.1740 = t29
     end
-    t30 = load match.1746
+    t30 = load match.1740
     grown = t30
     if:
         t31 = load self
@@ -102199,10 +102196,11 @@ fn os.args() Array<String>:
         t9 = access t7, t8
         t10 = load t9
         t11 = call String.new(t10)
-        call Array<String>.push(t6, t11)
+        t12 = array [t11]
+        call Array<String>.push(t6, t12, 1 i32)
     end
-    t12 = load res
-    return t12
+    t13 = load res
+    return t13
 end
 fn Mutex.new() Promise<Mutex>:
     declare empty Mutex
@@ -102514,74 +102512,79 @@ fn operator.clean(gate &Mutex) void:
     call Mutex.close(t1)
     return
 end
-fn dump(args Array<Any>) void:
+fn dump(args Any[], args.n i32) void:
     t0 = ref args
     declare a.index i32
     a.index = 0 i32
     declare a Any
     while:
-        t1 = ref a.index
-        t2 = ref a
-        t3 = call operator.in(t0, t1, t2)
+        t1 = load a.index
+        t2 = load args.n
+        t3 = lt t1, t2
     then t3:
-        t4 = array ""
-        t5 = attr a, 0 i32
-        t6 = ref t5
-        t7 = call operator$(t6)
-        t8 = array " "
-        t9 = attr a, 1 i32
-        t10 = load t9
-        t11 = array ""
-        t12 = format "%s%s%s%llu%s", t4, t7, t8, t10, t11
-        call io.out(t12)
-        free t12
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        t7 = any t6
+        a = t7
+        t8 = add t1, 1 i32
+        a.index = t8
+        t9 = array ""
+        t10 = attr a, 0 i32
+        t11 = ref t10
+        t12 = call operator$(t11)
+        t13 = array " "
+        t14 = attr a, 1 i32
+        t15 = load t14
+        t16 = array ""
+        t17 = format "%s%s%s%llu%s", t9, t12, t13, t15, t16
+        call io.out(t17)
+        free t17
         if:
-            t13 = attr a, 0 i32
-            t14 = ref t13
-            t15 = array "i32"
-            t16 = call operator==(t14, t15)
-        then t16:
-            t17 = array " "
-            t18 = load a
-            t19 = cast t18 to i32
-            t20 = array ""
-            t21 = format "%s%d%s", t17, t19, t20
-            call io.out(t21)
-            free t21
+            t18 = attr a, 0 i32
+            t19 = ref t18
+            t20 = array "i32"
+            t21 = call operator==(t19, t20)
+        then t21:
+            t22 = array " "
+            t23 = load a
+            t24 = cast t23 to i32
+            t25 = array ""
+            t26 = format "%s%d%s", t22, t24, t25
+            call io.out(t26)
+            free t26
         end
         if:
-            t22 = attr a, 0 i32
-            t23 = ref t22
-            t24 = array "String"
-            t25 = call operator==(t23, t24)
-        then t25:
-            t26 = array " "
-            t27 = load a
-            t28 = cast t27 to String
+            t27 = attr a, 0 i32
+            t28 = ref t27
+            t29 = array "String"
+            t30 = call operator==(t28, t29)
+        then t30:
+            t31 = array " "
+            t32 = load a
+            t33 = cast t32 to String
             declare value String
-            value = t28
-            t29 = ref value
-            t30 = call operator$(t29)
-            t31 = array ""
-            t32 = format "%s%s%s", t26, t30, t31
-            call io.out(t32)
-            free t32
-            t33 = ref value
-            t34 = cast t33 to &Array<char>
-            call operator.clean(t34)
+            value = t33
+            t34 = ref value
+            t35 = call operator$(t34)
+            t36 = array ""
+            t37 = format "%s%s%s", t31, t35, t36
+            call io.out(t37)
+            free t37
+            t38 = ref value
+            t39 = cast t38 to &Array<char>
+            call operator.clean(t39)
         end
-        t35 = array "\n"
-        call io.out(t35)
+        t40 = array "\n"
+        call io.out(t40)
     end
-    t36 = attr a, 0 i32
-    t37 = ref t36
-    t38 = cast t37 to &Array<char>
-    call operator.clean(t38)
-    t39 = attr a, 2 i32
-    t40 = load t39
-    free t40
-    t41 = ref args
-    call operator.clean(t41)
+    t41 = attr a, 0 i32
+    t42 = ref t41
+    t43 = cast t42 to &Array<char>
+    call operator.clean(t43)
+    t44 = attr a, 2 i32
+    t45 = load t44
+    free t45
     return
 end
 fn main() i32:
@@ -102613,21 +102616,16 @@ fn main() i32:
     call operator=(t18, t17)
     t19 = load copy
     text = t19
-    declare list Array<Any>
     t20 = any 7 i32
-    t21 = ref list
-    call Array<Any>.push(t21, t20)
-    t22 = load text
-    t23 = any t22
-    t24 = ref list
-    call Array<Any>.push(t24, t23)
-    t25 = load list
-    call dump(t25)
-    t26 = ref text
-    t27 = cast t26 to &Array<char>
-    call operator.clean(t27)
-    t28 = ref os.argv
-    call operator.clean(t28)
+    t21 = load text
+    t22 = any t21
+    t23 = array [t20, t22]
+    call dump(t23, 2 i32)
+    t24 = ref text
+    t25 = cast t24 to &Array<char>
+    call operator.clean(t25)
+    t26 = ref os.argv
+    call operator.clean(t26)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -102723,7 +102721,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.13313 HeapChunk[]
+    declare match.13309 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -102744,9 +102742,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.13313 = t29
+        match.13309 = t29
     end
-    t30 = load match.13313
+    t30 = load match.13309
     grown = t30
     if:
         t31 = load self
@@ -102796,50 +102794,66 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     t58 = t59
     return
 end
-fn Array<HeapChunk>.push(self &Array<HeapChunk>, value HeapChunk) void:
-    if:
-        t0 = load self
-        t1 = attr t0, 1 i32
-        t2 = load t1
-        t3 = load self
-        t4 = attr t3, 2 i32
-        t5 = load t4
-        t6 = eq t2, t5
-    then t6:
-        t7 = load self
-        t8 = ref t7
-        t9 = load self
-        t10 = attr t9, 1 i32
-        t11 = load t10
-        t12 = mul t11, 2 i32
-        t13 = add t12, 2 i32
-        call Array<HeapChunk>.reserve(t8, t13)
+fn Array<HeapChunk>.push(self &Array<HeapChunk>, args HeapChunk[], args.n i32) void:
+    t0 = ref args
+    declare value.index i32
+    value.index = 0 i32
+    declare value HeapChunk
+    while:
+        t1 = load value.index
+        t2 = load args.n
+        t3 = lt t1, t2
+    then t3:
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        value = t6
+        t7 = add t1, 1 i32
+        value.index = t7
+        if:
+            t8 = load self
+            t9 = attr t8, 1 i32
+            t10 = load t9
+            t11 = load self
+            t12 = attr t11, 2 i32
+            t13 = load t12
+            t14 = eq t10, t13
+        then t14:
+            t15 = load self
+            t16 = ref t15
+            t17 = load self
+            t18 = attr t17, 1 i32
+            t19 = load t18
+            t20 = mul t19, 2 i32
+            t21 = add t20, 2 i32
+            call Array<HeapChunk>.reserve(t16, t21)
+        end
+        if:
+            t22 = load self
+            t23 = attr t22, 1 i32
+            t24 = load t23
+            t25 = load self
+            t26 = attr t25, 2 i32
+            t27 = load t26
+            t28 = eq t24, t27
+        then t28:
+            return
+        end
+        t29 = load self
+        t30 = attr t29, 0 i32
+        t31 = load t30
+        t32 = load self
+        t33 = attr t32, 1 i32
+        t34 = load t33
+        t35 = access t31, t34
+        t36 = load value
+        t35 = t36
+        t37 = load self
+        t38 = attr t37, 1 i32
+        t39 = load t38
+        t40 = add t39, 1 i32
+        t38 = t40
     end
-    if:
-        t14 = load self
-        t15 = attr t14, 1 i32
-        t16 = load t15
-        t17 = load self
-        t18 = attr t17, 2 i32
-        t19 = load t18
-        t20 = eq t16, t19
-    then t20:
-        return
-    end
-    t21 = load self
-    t22 = attr t21, 0 i32
-    t23 = load t22
-    t24 = load self
-    t25 = attr t24, 1 i32
-    t26 = load t25
-    t27 = access t23, t26
-    t28 = load value
-    t27 = t28
-    t29 = load self
-    t30 = attr t29, 1 i32
-    t31 = load t30
-    t32 = add t31, 1 i32
-    t30 = t32
     return
 end
 fn operator[](list &Array<HeapChunk>, index i32) &HeapChunk:
@@ -103043,7 +103057,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.15125 String[]
+    declare match.15117 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -103064,9 +103078,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.15125 = t29
+        match.15117 = t29
     end
-    t30 = load match.15125
+    t30 = load match.15117
     grown = t30
     if:
         t31 = load self
@@ -103116,60 +103130,77 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     t58 = t59
     return
 end
-fn Array<String>.push(self &Array<String>, value String) void:
-    if:
-        t0 = load self
-        t1 = attr t0, 1 i32
-        t2 = load t1
-        t3 = load self
-        t4 = attr t3, 2 i32
-        t5 = load t4
-        t6 = eq t2, t5
-    then t6:
-        t7 = load self
-        t8 = ref t7
-        t9 = load self
-        t10 = attr t9, 1 i32
-        t11 = load t10
-        t12 = mul t11, 2 i32
-        t13 = add t12, 2 i32
-        call Array<String>.reserve(t8, t13)
+fn Array<String>.push(self &Array<String>, args String[], args.n i32) void:
+    t0 = ref args
+    declare value.index i32
+    value.index = 0 i32
+    declare value String
+    while:
+        t1 = load value.index
+        t2 = load args.n
+        t3 = lt t1, t2
+    then t3:
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        declare copy String
+        t7 = ref copy
+        call operator=(t7, t5)
+        t8 = load copy
+        value = t8
+        t9 = add t1, 1 i32
+        value.index = t9
+        if:
+            t10 = load self
+            t11 = attr t10, 1 i32
+            t12 = load t11
+            t13 = load self
+            t14 = attr t13, 2 i32
+            t15 = load t14
+            t16 = eq t12, t15
+        then t16:
+            t17 = load self
+            t18 = ref t17
+            t19 = load self
+            t20 = attr t19, 1 i32
+            t21 = load t20
+            t22 = mul t21, 2 i32
+            t23 = add t22, 2 i32
+            call Array<String>.reserve(t18, t23)
+        end
+        if:
+            t24 = load self
+            t25 = attr t24, 1 i32
+            t26 = load t25
+            t27 = load self
+            t28 = attr t27, 2 i32
+            t29 = load t28
+            t30 = eq t26, t29
+        then t30:
+            return
+        end
+        t31 = load self
+        t32 = attr t31, 0 i32
+        t33 = load t32
+        t34 = load self
+        t35 = attr t34, 1 i32
+        t36 = load t35
+        t37 = access t33, t36
+        t38 = ref value
+        declare copy String
+        t39 = ref copy
+        call operator=(t39, t38)
+        t40 = load copy
+        t37 = t40
+        t41 = load self
+        t42 = attr t41, 1 i32
+        t43 = load t42
+        t44 = add t43, 1 i32
+        t42 = t44
     end
-    if:
-        t14 = load self
-        t15 = attr t14, 1 i32
-        t16 = load t15
-        t17 = load self
-        t18 = attr t17, 2 i32
-        t19 = load t18
-        t20 = eq t16, t19
-    then t20:
-        t21 = ref value
-        t22 = cast t21 to &Array<char>
-        call operator.clean(t22)
-        return
-    end
-    t23 = load self
-    t24 = attr t23, 0 i32
-    t25 = load t24
-    t26 = load self
-    t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = access t25, t28
-    t30 = ref value
-    declare copy String
-    t31 = ref copy
-    call operator=(t31, t30)
-    t32 = load copy
-    t29 = t32
-    t33 = load self
-    t34 = attr t33, 1 i32
-    t35 = load t34
-    t36 = add t35, 1 i32
-    t34 = t36
-    t37 = ref value
-    t38 = cast t37 to &Array<char>
-    call operator.clean(t38)
+    t45 = ref value
+    t46 = cast t45 to &Array<char>
+    call operator.clean(t46)
     return
 end
 fn Array<String>.clear(self &Array<String>) void:
@@ -103202,333 +103233,6 @@ fn operator.clean(list &Array<String>) void:
     t0 = load list
     t1 = ref t0
     call Array<String>.clear(t1)
-    t2 = load list
-    t3 = attr t2, 3 i32
-    t4 = attr t3, 0 i32
-    t5 = load t4
-    if:
-        t6 = eq t5, 1 i32
-    then t6:
-        t7 = attr t3, 1 i32
-        t8 = cast t7 to &Maybe<&Heap>.some
-        declare h &&Heap
-        t9 = attr t8, 0 i32
-        h = t9
-        t10 = load h
-        t11 = load t10
-        t12 = load list
-        t13 = attr t12, 0 i32
-        t14 = load t13
-        t15 = cast t14 to i8[]
-        call Heap.free(t11, t15)
-    elif:
-        t16 = eq t5, 0 i32
-    then t16:
-        t17 = load list
-        t18 = attr t17, 0 i32
-        t19 = load t18
-        t20 = cast t19 to i8[]
-        call free(t20)
-    end
-    return
-end
-fn Array<Any>.grow(self &Array<Any>, h &Heap, capacity i32) void:
-    declare bytes i32
-    t0 = load capacity
-    t1 = cast t0 to u64
-    t2 = sizeof Any
-    t3 = mul t1, t2
-    t4 = cast t3 to i32
-    bytes = t4
-    declare grown Any[]
-    t5 = load h
-    t6 = ref t5
-    t7 = load bytes
-    t8 = call Heap.alloc(t6, t7)
-    t9 = cast t8 to Any[]
-    grown = t9
-    if:
-        t10 = load grown
-        t11 = array []
-        t12 = eq t10, t11
-    then t12:
-        return
-    end
-    if:
-        t13 = load self
-        t14 = attr t13, 1 i32
-        t15 = load t14
-        t16 = gt t15, 0 i32
-    then t16:
-        t17 = load grown
-        t18 = cast t17 to i8[]
-        t19 = load self
-        t20 = attr t19, 0 i32
-        t21 = load t20
-        t22 = cast t21 to i8[]
-        t23 = load self
-        t24 = attr t23, 1 i32
-        t25 = load t24
-        t26 = cast t25 to u64
-        t27 = sizeof Any
-        t28 = mul t26, t27
-        t29 = call memcpy(t18, t22, t28)
-    end
-    t30 = load h
-    t31 = ref t30
-    t32 = load self
-    t33 = attr t32, 0 i32
-    t34 = load t33
-    t35 = cast t34 to i8[]
-    call Heap.free(t31, t35)
-    t36 = load self
-    t37 = attr t36, 0 i32
-    t38 = load grown
-    t37 = t38
-    t39 = load self
-    t40 = attr t39, 2 i32
-    t41 = load capacity
-    t40 = t41
-    return
-end
-fn Array<Any>.reserve(self &Array<Any>, capacity i32) void:
-    if:
-        t0 = load capacity
-        t1 = load self
-        t2 = attr t1, 2 i32
-        t3 = load t2
-        t4 = le t0, t3
-    then t4:
-        return
-    end
-    t5 = load self
-    t6 = attr t5, 3 i32
-    t7 = attr t6, 0 i32
-    t8 = load t7
-    if:
-        t9 = eq t8, 1 i32
-    then t9:
-        t10 = attr t6, 1 i32
-        t11 = cast t10 to &Maybe<&Heap>.some
-        declare h &&Heap
-        t12 = attr t11, 0 i32
-        h = t12
-        t13 = load self
-        t14 = ref t13
-        t15 = load h
-        t16 = load t15
-        t17 = load capacity
-        call Array<Any>.grow(t14, t16, t17)
-        return
-    elif:
-        t18 = eq t8, 0 i32
-    then t18:
-    end
-    declare grown Any[]
-    declare match.20831 Any[]
-    t19 = load capacity
-    t20 = call Raw<Any>.alloc(t19)
-    declare alloc.value Mem<Any>
-    alloc.value = t20
-    t21 = attr alloc.value, 0 i32
-    t22 = load t21
-    if:
-        t23 = eq t22, 1 i32
-    then t23:
-        return
-    elif:
-        t24 = eq t22, 0 i32
-    then t24:
-        t25 = attr alloc.value, 1 i32
-        t26 = cast t25 to &Mem<Any>.ok
-        declare ptr &Any[]
-        t27 = attr t26, 0 i32
-        ptr = t27
-        t28 = load ptr
-        t29 = load t28
-        match.20831 = t29
-    end
-    t30 = load match.20831
-    grown = t30
-    if:
-        t31 = load self
-        t32 = attr t31, 1 i32
-        t33 = load t32
-        t34 = gt t33, 0 i32
-    then t34:
-        t35 = load grown
-        t36 = load self
-        t37 = attr t36, 0 i32
-        t38 = load t37
-        t39 = load self
-        t40 = attr t39, 1 i32
-        t41 = load t40
-        t42 = call Raw<Any>.copy(t35, t38, t41)
-        declare copy.value Mem<Any>
-        copy.value = t42
-        t43 = attr copy.value, 0 i32
-        t44 = load t43
-        if:
-            t45 = eq t44, 1 i32
-        then t45:
-            t46 = load grown
-            call Raw<Any>.release(t46)
-            return
-        elif:
-            t47 = eq t44, 0 i32
-        then t47:
-            t48 = attr copy.value, 1 i32
-            t49 = cast t48 to &Mem<Any>.ok
-            declare p &Any[]
-            t50 = attr t49, 0 i32
-            p = t50
-        end
-    end
-    t51 = load self
-    t52 = attr t51, 0 i32
-    t53 = load t52
-    call Raw<Any>.release(t53)
-    t54 = load self
-    t55 = attr t54, 0 i32
-    t56 = load grown
-    t55 = t56
-    t57 = load self
-    t58 = attr t57, 2 i32
-    t59 = load capacity
-    t58 = t59
-    return
-end
-fn Array<Any>.push(self &Array<Any>, value Any) void:
-    if:
-        t0 = load self
-        t1 = attr t0, 1 i32
-        t2 = load t1
-        t3 = load self
-        t4 = attr t3, 2 i32
-        t5 = load t4
-        t6 = eq t2, t5
-    then t6:
-        t7 = load self
-        t8 = ref t7
-        t9 = load self
-        t10 = attr t9, 1 i32
-        t11 = load t10
-        t12 = mul t11, 2 i32
-        t13 = add t12, 2 i32
-        call Array<Any>.reserve(t8, t13)
-    end
-    if:
-        t14 = load self
-        t15 = attr t14, 1 i32
-        t16 = load t15
-        t17 = load self
-        t18 = attr t17, 2 i32
-        t19 = load t18
-        t20 = eq t16, t19
-    then t20:
-        t21 = attr value, 0 i32
-        t22 = ref t21
-        t23 = cast t22 to &Array<char>
-        call operator.clean(t23)
-        t24 = attr value, 2 i32
-        t25 = load t24
-        free t25
-        return
-    end
-    t26 = load self
-    t27 = attr t26, 0 i32
-    t28 = load t27
-    t29 = load self
-    t30 = attr t29, 1 i32
-    t31 = load t30
-    t32 = access t28, t31
-    t33 = load value
-    t34 = any t33
-    t32 = t34
-    t35 = load self
-    t36 = attr t35, 1 i32
-    t37 = load t36
-    t38 = add t37, 1 i32
-    t36 = t38
-    t39 = attr value, 0 i32
-    t40 = ref t39
-    t41 = cast t40 to &Array<char>
-    call operator.clean(t41)
-    t42 = attr value, 2 i32
-    t43 = load t42
-    free t43
-    return
-end
-fn Array<Any>.clear(self &Array<Any>) void:
-    while:
-        t0 = load self
-        t1 = attr t0, 1 i32
-        t2 = load t1
-        t3 = gt t2, 0 i32
-    then t3:
-        t4 = load self
-        t5 = attr t4, 1 i32
-        t6 = load t5
-        t7 = sub t6, 1 i32
-        t5 = t7
-        t8 = load self
-        t9 = attr t8, 0 i32
-        t10 = load t9
-        t11 = load self
-        t12 = attr t11, 1 i32
-        t13 = load t12
-        t14 = access t10, t13
-        t15 = attr t14, 0 i32
-        t16 = ref t15
-        t17 = cast t16 to &Array<char>
-        call operator.clean(t17)
-        t18 = attr t14, 2 i32
-        t19 = load t18
-        free t19
-        t14 = 0 Any
-    end
-    return
-end
-fn operator.in(list &Array<Any>, i &i32, item &Any) u1:
-    if:
-        t0 = load i
-        t1 = load t0
-        t2 = load list
-        t3 = attr t2, 1 i32
-        t4 = load t3
-        t5 = ge t1, t4
-    then t5:
-        return 0 u1
-    end
-    t6 = load item
-    t7 = load list
-    t8 = attr t7, 0 i32
-    t9 = load t8
-    t10 = load i
-    t11 = load t10
-    t12 = access t9, t11
-    t13 = load t12
-    t14 = any t13
-    t15 = load item
-    t16 = attr t15, 0 i32
-    t17 = ref t16
-    t18 = cast t17 to &Array<char>
-    call operator.clean(t18)
-    t19 = attr t15, 2 i32
-    t20 = load t19
-    free t20
-    t6 = t14
-    t21 = load i
-    t22 = load i
-    t23 = load t22
-    t24 = add t23, 1 i32
-    t21 = t24
-    return 1 u1
-end
-fn operator.clean(list &Array<Any>) void:
-    t0 = load list
-    t1 = ref t0
-    call Array<Any>.clear(t1)
     t2 = load list
     t3 = attr t2, 3 i32
     t4 = attr t3, 0 i32
@@ -103827,97 +103531,6 @@ fn Raw<String>.copy(dst String[], src String[], count i32) Mem<String>:
     return t28
 end
 fn Raw<String>.release(data String[]) void:
-    t0 = load data
-    t1 = cast t0 to i8[]
-    call free(t1)
-    return
-end
-fn Raw<Any>.alloc(count i32) Mem<Any>:
-    if:
-        t0 = load count
-        t1 = lt t0, 0 i32
-    then t1:
-        declare attr Mem<Any>
-        t2 = attr attr, 0 i32
-        t2 = 1 i32
-        t3 = attr attr, 1 i32
-        t4 = cast t3 to &Mem<Any>.err
-        t5 = load attr
-        return t5
-    end
-    declare raw i8[]
-    t6 = load count
-    t7 = cast t6 to u64
-    t8 = sizeof Any
-    t9 = call calloc(t7, t8)
-    raw = t9
-    if:
-        t10 = load raw
-        t11 = array []
-        t12 = eq t10, t11
-    then t12:
-        declare attr Mem<Any>
-        t13 = attr attr, 0 i32
-        t13 = 1 i32
-        t14 = attr attr, 1 i32
-        t15 = cast t14 to &Mem<Any>.err
-        t16 = load attr
-        return t16
-    end
-    declare attr Mem<Any>
-    t17 = attr attr, 0 i32
-    t17 = 0 i32
-    t18 = attr attr, 1 i32
-    t19 = cast t18 to &Mem<Any>.ok
-    t20 = load raw
-    t21 = cast t20 to Any[]
-    t22 = attr t19, 0 i32
-    t22 = t21
-    t23 = load attr
-    return t23
-end
-fn Raw<Any>.copy(dst Any[], src Any[], count i32) Mem<Any>:
-    if:
-        t0 = load count
-        t1 = lt t0, 0 i32
-        t2 = load dst
-        t3 = array []
-        t4 = eq t2, t3
-        t5 = or t1, t4
-        t6 = load src
-        t7 = array []
-        t8 = eq t6, t7
-        t9 = or t5, t8
-    then t9:
-        declare attr Mem<Any>
-        t10 = attr attr, 0 i32
-        t10 = 1 i32
-        t11 = attr attr, 1 i32
-        t12 = cast t11 to &Mem<Any>.err
-        t13 = load attr
-        return t13
-    end
-    t14 = load dst
-    t15 = cast t14 to i8[]
-    t16 = load src
-    t17 = cast t16 to i8[]
-    t18 = load count
-    t19 = cast t18 to u64
-    t20 = sizeof Any
-    t21 = mul t19, t20
-    t22 = call memcpy(t15, t17, t21)
-    declare attr Mem<Any>
-    t23 = attr attr, 0 i32
-    t23 = 0 i32
-    t24 = attr attr, 1 i32
-    t25 = cast t24 to &Mem<Any>.ok
-    t26 = load dst
-    t27 = attr t25, 0 i32
-    t27 = t26
-    t28 = load attr
-    return t28
-end
-fn Raw<Any>.release(data Any[]) void:
     t0 = load data
     t1 = cast t0 to i8[]
     call free(t1)
@@ -110840,7 +110453,7 @@ fn Raw<String>.release(data String[]) void:
 end
 ```
 
-## 061 — pack: `...args i32` holds extras as `Array<i32>`
+## 061 — pack: `...args i32` holds extras as `i32[]`
 
 ```ucg
 global ura.argc i32
@@ -110852,7 +110465,6 @@ spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
 struct Array<HeapChunk>(data HeapChunk[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Promise<Mutex>.pending()
 struct Promise<Mutex>.ok(value Mutex)
-struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Promise<Mutex>.fail(text String)
 spec Promise<Mutex>(Promise<Mutex>.pending, Promise<Mutex>.ok, Promise<Mutex>.fail)
@@ -110863,7 +110475,7 @@ spec Status(Status.pending, Status.ok, Status.fail)
 struct Mutex(data i8[], ready u1)
 struct Heap(chunks Array<HeapChunk>, chunkBytes i32, isArena u1, cursor i32, held i32, limit i32, lock Mutex, bare u1)
 struct Range(start i32, stop i32, step i32)
-struct Array<i32>(data i32[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
 struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
 global cstd.S_IRUSR i32
 global cstd.S_IWUSR i32
@@ -110881,9 +110493,6 @@ spec Mem<char>(Mem<char>.ok, Mem<char>.err)
 struct Mem<String>.ok(ptr String[])
 struct Mem<String>.err()
 spec Mem<String>(Mem<String>.ok, Mem<String>.err)
-struct Mem<i32>.ok(ptr i32[])
-struct Mem<i32>.err()
-spec Mem<i32>(Mem<i32>.ok, Mem<i32>.err)
 proto strerror(code i32) i8[]
 proto strlen(text i8[]) u64
 proto memcpy(dst i8[], src i8[], n u64) i8[]
@@ -111119,16 +110728,17 @@ fn Heap.addChunk(self &Heap, need i32) void:
         t37 = attr attr, 2 i32
         t37 = 0 i32
         t38 = load attr
-        call Array<HeapChunk>.push(t31, t38)
-        t39 = load self
-        t40 = attr t39, 4 i32
-        t41 = load cap
-        t42 = load t40
-        t43 = add t42, t41
-        t40 = t43
+        t39 = array [t38]
+        call Array<HeapChunk>.push(t31, t39, 1 i32)
+        t40 = load self
+        t41 = attr t40, 4 i32
+        t42 = load cap
+        t43 = load t41
+        t44 = add t43, t42
+        t41 = t44
     elif:
-        t44 = eq t24, 1 i32
-    then t44:
+        t45 = eq t24, 1 i32
+    then t45:
         return
     end
     return
@@ -111490,7 +111100,7 @@ fn String.reserve(self &String, capacity i32) void:
     then t18:
     end
     declare grown i8[]
-    declare match.1738 i8[]
+    declare match.1739 i8[]
     t19 = load capacity
     t20 = call Raw<char>.alloc(t19)
     declare alloc.value Mem<char>
@@ -111511,9 +111121,9 @@ fn String.reserve(self &String, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.1738 = t29
+        match.1739 = t29
     end
-    t30 = load match.1738
+    t30 = load match.1739
     grown = t30
     if:
         t31 = load self
@@ -111838,10 +111448,11 @@ fn os.args() Array<String>:
         t9 = access t7, t8
         t10 = load t9
         t11 = call String.new(t10)
-        call Array<String>.push(t6, t11)
+        t12 = array [t11]
+        call Array<String>.push(t6, t12, 1 i32)
     end
-    t12 = load res
-    return t12
+    t13 = load res
+    return t13
 end
 fn Mutex.new() Promise<Mutex>:
     declare empty Mutex
@@ -112153,7 +111764,7 @@ fn operator.clean(gate &Mutex) void:
     call Mutex.close(t1)
     return
 end
-fn sum(args Array<i32>) i32:
+fn sum(args i32[], args.n i32) i32:
     declare total i32
     total = 0 i32
     t0 = ref args
@@ -112161,19 +111772,23 @@ fn sum(args Array<i32>) i32:
     n.index = 0 i32
     declare n i32
     while:
-        t1 = ref n.index
-        t2 = ref n
-        t3 = call operator.in(t0, t1, t2)
+        t1 = load n.index
+        t2 = load args.n
+        t3 = lt t1, t2
     then t3:
-        t4 = load n
-        t5 = load total
-        t6 = add t5, t4
-        total = t6
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        n = t6
+        t7 = add t1, 1 i32
+        n.index = t7
+        t8 = load n
+        t9 = load total
+        t10 = add t9, t8
+        total = t10
     end
-    t7 = load total
-    t8 = ref args
-    call operator.clean(t8)
-    return t7
+    t11 = load total
+    return t11
 end
 fn main() i32:
     cstd.S_IRUSR = 256 i32
@@ -112198,35 +111813,21 @@ fn main() i32:
     t15 = load cstd.S_IWUSR
     t16 = or t14, t15
     t17 = array ""
-    declare list Array<i32>
-    t18 = ref list
-    call Array<i32>.push(t18, 4 i32)
-    t19 = ref list
-    call Array<i32>.push(t19, 8 i32)
-    t20 = load list
-    t21 = call sum(t20)
-    t22 = array "\n"
-    t23 = format "%s%d%s", t17, t21, t22
-    call io.out(t23)
-    free t23
-    t24 = array ""
-    declare list Array<i32>
-    t25 = ref list
-    call Array<i32>.push(t25, 1 i32)
-    t26 = ref list
-    call Array<i32>.push(t26, 2 i32)
-    t27 = ref list
-    call Array<i32>.push(t27, 3 i32)
-    t28 = ref list
-    call Array<i32>.push(t28, 6 i32)
-    t29 = load list
-    t30 = call sum(t29)
-    t31 = array "\n"
-    t32 = format "%s%d%s", t24, t30, t31
-    call io.out(t32)
-    free t32
-    t33 = ref os.argv
-    call operator.clean(t33)
+    t18 = array [4 i32, 8 i32]
+    t19 = call sum(t18, 2 i32)
+    t20 = array "\n"
+    t21 = format "%s%d%s", t17, t19, t20
+    call io.out(t21)
+    free t21
+    t22 = array ""
+    t23 = array [1 i32, 2 i32, 3 i32, 6 i32]
+    t24 = call sum(t23, 4 i32)
+    t25 = array "\n"
+    t26 = format "%s%d%s", t22, t24, t25
+    call io.out(t26)
+    free t26
+    t27 = ref os.argv
+    call operator.clean(t27)
     return 0 i32
 end
 fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
@@ -112322,7 +111923,7 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     then t18:
     end
     declare grown HeapChunk[]
-    declare match.13265 HeapChunk[]
+    declare match.13258 HeapChunk[]
     t19 = load capacity
     t20 = call Raw<HeapChunk>.alloc(t19)
     declare alloc.value Mem<HeapChunk>
@@ -112343,9 +111944,9 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.13265 = t29
+        match.13258 = t29
     end
-    t30 = load match.13265
+    t30 = load match.13258
     grown = t30
     if:
         t31 = load self
@@ -112395,50 +111996,66 @@ fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
     t58 = t59
     return
 end
-fn Array<HeapChunk>.push(self &Array<HeapChunk>, value HeapChunk) void:
-    if:
-        t0 = load self
-        t1 = attr t0, 1 i32
-        t2 = load t1
-        t3 = load self
-        t4 = attr t3, 2 i32
-        t5 = load t4
-        t6 = eq t2, t5
-    then t6:
-        t7 = load self
-        t8 = ref t7
-        t9 = load self
-        t10 = attr t9, 1 i32
-        t11 = load t10
-        t12 = mul t11, 2 i32
-        t13 = add t12, 2 i32
-        call Array<HeapChunk>.reserve(t8, t13)
+fn Array<HeapChunk>.push(self &Array<HeapChunk>, args HeapChunk[], args.n i32) void:
+    t0 = ref args
+    declare value.index i32
+    value.index = 0 i32
+    declare value HeapChunk
+    while:
+        t1 = load value.index
+        t2 = load args.n
+        t3 = lt t1, t2
+    then t3:
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        value = t6
+        t7 = add t1, 1 i32
+        value.index = t7
+        if:
+            t8 = load self
+            t9 = attr t8, 1 i32
+            t10 = load t9
+            t11 = load self
+            t12 = attr t11, 2 i32
+            t13 = load t12
+            t14 = eq t10, t13
+        then t14:
+            t15 = load self
+            t16 = ref t15
+            t17 = load self
+            t18 = attr t17, 1 i32
+            t19 = load t18
+            t20 = mul t19, 2 i32
+            t21 = add t20, 2 i32
+            call Array<HeapChunk>.reserve(t16, t21)
+        end
+        if:
+            t22 = load self
+            t23 = attr t22, 1 i32
+            t24 = load t23
+            t25 = load self
+            t26 = attr t25, 2 i32
+            t27 = load t26
+            t28 = eq t24, t27
+        then t28:
+            return
+        end
+        t29 = load self
+        t30 = attr t29, 0 i32
+        t31 = load t30
+        t32 = load self
+        t33 = attr t32, 1 i32
+        t34 = load t33
+        t35 = access t31, t34
+        t36 = load value
+        t35 = t36
+        t37 = load self
+        t38 = attr t37, 1 i32
+        t39 = load t38
+        t40 = add t39, 1 i32
+        t38 = t40
     end
-    if:
-        t14 = load self
-        t15 = attr t14, 1 i32
-        t16 = load t15
-        t17 = load self
-        t18 = attr t17, 2 i32
-        t19 = load t18
-        t20 = eq t16, t19
-    then t20:
-        return
-    end
-    t21 = load self
-    t22 = attr t21, 0 i32
-    t23 = load t22
-    t24 = load self
-    t25 = attr t24, 1 i32
-    t26 = load t25
-    t27 = access t23, t26
-    t28 = load value
-    t27 = t28
-    t29 = load self
-    t30 = attr t29, 1 i32
-    t31 = load t30
-    t32 = add t31, 1 i32
-    t30 = t32
     return
 end
 fn operator[](list &Array<HeapChunk>, index i32) &HeapChunk:
@@ -112642,7 +112259,7 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     then t18:
     end
     declare grown String[]
-    declare match.15077 String[]
+    declare match.15066 String[]
     t19 = load capacity
     t20 = call Raw<String>.alloc(t19)
     declare alloc.value Mem<String>
@@ -112663,9 +112280,9 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.15077 = t29
+        match.15066 = t29
     end
-    t30 = load match.15077
+    t30 = load match.15066
     grown = t30
     if:
         t31 = load self
@@ -112715,60 +112332,4674 @@ fn Array<String>.reserve(self &Array<String>, capacity i32) void:
     t58 = t59
     return
 end
-fn Array<String>.push(self &Array<String>, value String) void:
+fn Array<String>.push(self &Array<String>, args String[], args.n i32) void:
+    t0 = ref args
+    declare value.index i32
+    value.index = 0 i32
+    declare value String
+    while:
+        t1 = load value.index
+        t2 = load args.n
+        t3 = lt t1, t2
+    then t3:
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        declare copy String
+        t7 = ref copy
+        call operator=(t7, t5)
+        t8 = load copy
+        value = t8
+        t9 = add t1, 1 i32
+        value.index = t9
+        if:
+            t10 = load self
+            t11 = attr t10, 1 i32
+            t12 = load t11
+            t13 = load self
+            t14 = attr t13, 2 i32
+            t15 = load t14
+            t16 = eq t12, t15
+        then t16:
+            t17 = load self
+            t18 = ref t17
+            t19 = load self
+            t20 = attr t19, 1 i32
+            t21 = load t20
+            t22 = mul t21, 2 i32
+            t23 = add t22, 2 i32
+            call Array<String>.reserve(t18, t23)
+        end
+        if:
+            t24 = load self
+            t25 = attr t24, 1 i32
+            t26 = load t25
+            t27 = load self
+            t28 = attr t27, 2 i32
+            t29 = load t28
+            t30 = eq t26, t29
+        then t30:
+            return
+        end
+        t31 = load self
+        t32 = attr t31, 0 i32
+        t33 = load t32
+        t34 = load self
+        t35 = attr t34, 1 i32
+        t36 = load t35
+        t37 = access t33, t36
+        t38 = ref value
+        declare copy String
+        t39 = ref copy
+        call operator=(t39, t38)
+        t40 = load copy
+        t37 = t40
+        t41 = load self
+        t42 = attr t41, 1 i32
+        t43 = load t42
+        t44 = add t43, 1 i32
+        t42 = t44
+    end
+    t45 = ref value
+    t46 = cast t45 to &Array<char>
+    call operator.clean(t46)
+    return
+end
+fn Array<String>.clear(self &Array<String>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+        t8 = load self
+        t9 = attr t8, 0 i32
+        t10 = load t9
+        t11 = load self
+        t12 = attr t11, 1 i32
+        t13 = load t12
+        t14 = access t10, t13
+        t15 = ref t14
+        t16 = cast t15 to &Array<char>
+        call operator.clean(t16)
+        t14 = 0 String
+    end
+    return
+end
+fn operator.clean(list &Array<String>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<String>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 3 i32
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr t3, 1 i32
+        t8 = cast t7 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t9 = attr t8, 0 i32
+        h = t9
+        t10 = load h
+        t11 = load t10
+        t12 = load list
+        t13 = attr t12, 0 i32
+        t14 = load t13
+        t15 = cast t14 to i8[]
+        call Heap.free(t11, t15)
+    elif:
+        t16 = eq t5, 0 i32
+    then t16:
+        t17 = load list
+        t18 = attr t17, 0 i32
+        t19 = load t18
+        t20 = cast t19 to i8[]
+        call free(t20)
+    end
+    return
+end
+fn Raw<HeapChunk>.alloc(count i32) Mem<HeapChunk>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<HeapChunk>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<HeapChunk>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof HeapChunk
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<HeapChunk>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<HeapChunk>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<HeapChunk>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<HeapChunk>.ok
+    t20 = load raw
+    t21 = cast t20 to HeapChunk[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Raw<HeapChunk>.copy(dst HeapChunk[], src HeapChunk[], count i32) Mem<HeapChunk>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<HeapChunk>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<HeapChunk>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof HeapChunk
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<HeapChunk>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<HeapChunk>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Raw<HeapChunk>.release(data HeapChunk[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Raw<char>.alloc(count i32) Mem<char>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<char>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<char>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof i8
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<char>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<char>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<char>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<char>.ok
+    t20 = load raw
+    t21 = cast t20 to i8[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Raw<char>.copy(dst i8[], src i8[], count i32) Mem<char>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<char>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<char>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof i8
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<char>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<char>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Raw<char>.release(data i8[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Raw<String>.alloc(count i32) Mem<String>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<String>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<String>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof String
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<String>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<String>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<String>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<String>.ok
+    t20 = load raw
+    t21 = cast t20 to String[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Raw<String>.copy(dst String[], src String[], count i32) Mem<String>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<String>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<String>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof String
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<String>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<String>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Raw<String>.release(data String[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+```
+
+## 062 — pack: `args.size` is the extra count
+
+```ucg
+global ura.argc i32
+global ura.argv i8[][]
+struct HeapChunk(data i8[], capacity i32, used i32)
+struct Maybe<&Heap>.none()
+struct Maybe<&Heap>.some(value &Heap)
+spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
+struct Array<HeapChunk>(data HeapChunk[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Mutex>.pending()
+struct Promise<Mutex>.ok(value Mutex)
+struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Mutex>.fail(text String)
+spec Promise<Mutex>(Promise<Mutex>.pending, Promise<Mutex>.ok, Promise<Mutex>.fail)
+struct Status.pending()
+struct Status.ok()
+struct Status.fail(text String)
+spec Status(Status.pending, Status.ok, Status.fail)
+struct Mutex(data i8[], ready u1)
+struct Heap(chunks Array<HeapChunk>, chunkBytes i32, isArena u1, cursor i32, held i32, limit i32, lock Mutex, bare u1)
+struct Range(start i32, stop i32, step i32)
+struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
+global max.i256Type i256
+global os.argv Array<String>
+struct Mem<i8>.ok(ptr i8[])
+struct Mem<i8>.err()
+spec Mem<i8>(Mem<i8>.ok, Mem<i8>.err)
+struct Mem<HeapChunk>.ok(ptr HeapChunk[])
+struct Mem<HeapChunk>.err()
+spec Mem<HeapChunk>(Mem<HeapChunk>.ok, Mem<HeapChunk>.err)
+struct Mem<char>.ok(ptr i8[])
+struct Mem<char>.err()
+spec Mem<char>(Mem<char>.ok, Mem<char>.err)
+struct Mem<String>.ok(ptr String[])
+struct Mem<String>.err()
+spec Mem<String>(Mem<String>.ok, Mem<String>.err)
+proto strerror(code i32) i8[]
+proto strlen(text i8[]) u64
+proto memcpy(dst i8[], src i8[], n u64) i8[]
+proto memset(ptr i8[], value i32, n u64) i8[]
+proto dprintf(fd i32, format i8[], ...) i32
+proto calloc(count u64, size u64) i8[]
+proto free(ptr i8[]) void
+proto pthread_mutex_init(mutex i8[], attr i8[]) i32
+proto pthread_mutex_destroy(mutex i8[]) i32
+proto pthread_mutex_lock(mutex i8[]) i32
+proto pthread_mutex_unlock(mutex i8[]) i32
+fn Heap.hold(self &Heap) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 7 i32
+        t2 = load t1
+    then t2:
+        return
+    end
+    if:
+        t3 = load self
+        t4 = attr t3, 6 i32
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = not t6
+    then t7:
+        t8 = call Mutex.new()
+        declare new.value Promise<Mutex>
+        new.value = t8
+        t9 = attr new.value, 0 i32
+        t10 = load t9
+        if:
+            t11 = eq t10, 1 i32
+        then t11:
+            t12 = attr new.value, 1 i32
+            t13 = cast t12 to &Promise<Mutex>.ok
+            declare got &Mutex
+            t14 = attr t13, 0 i32
+            got = t14
+            t15 = load self
+            t16 = attr t15, 6 i32
+            t17 = load got
+            t18 = ref t17
+            declare copy Mutex
+            t19 = ref copy
+            call operator=(t19, t18)
+            t20 = load copy
+            t21 = load self
+            t22 = attr t21, 6 i32
+            t23 = ref t22
+            call operator.clean(t23)
+            t16 = t20
+        elif:
+            t24 = eq t10, 2 i32
+        then t24:
+            t25 = attr new.value, 1 i32
+            t26 = cast t25 to &Promise<Mutex>.fail
+            declare _ &String
+            t27 = attr t26, 0 i32
+            _ = t27
+            t28 = attr new.value, 0 i32
+            t29 = load t28
+            if:
+                t30 = eq t29, 1 i32
+            then t30:
+                t31 = attr new.value, 1 i32
+                t32 = cast t31 to &Promise<Mutex>.ok
+                t33 = attr t32, 0 i32
+                t34 = ref t33
+                call operator.clean(t34)
+            elif:
+                t35 = eq t29, 2 i32
+            then t35:
+                t36 = attr new.value, 1 i32
+                t37 = cast t36 to &Promise<Mutex>.fail
+                t38 = attr t37, 0 i32
+                t39 = ref t38
+                t40 = cast t39 to &Array<char>
+                call operator.clean(t40)
+            end
+            return
+        elif:
+            t41 = eq t10, 0 i32
+        then t41:
+            t42 = attr new.value, 0 i32
+            t43 = load t42
+            if:
+                t44 = eq t43, 1 i32
+            then t44:
+                t45 = attr new.value, 1 i32
+                t46 = cast t45 to &Promise<Mutex>.ok
+                t47 = attr t46, 0 i32
+                t48 = ref t47
+                call operator.clean(t48)
+            elif:
+                t49 = eq t43, 2 i32
+            then t49:
+                t50 = attr new.value, 1 i32
+                t51 = cast t50 to &Promise<Mutex>.fail
+                t52 = attr t51, 0 i32
+                t53 = ref t52
+                t54 = cast t53 to &Array<char>
+                call operator.clean(t54)
+            end
+            return
+        end
+        t55 = attr new.value, 0 i32
+        t56 = load t55
+        if:
+            t57 = eq t56, 1 i32
+        then t57:
+            t58 = attr new.value, 1 i32
+            t59 = cast t58 to &Promise<Mutex>.ok
+            t60 = attr t59, 0 i32
+            t61 = ref t60
+            call operator.clean(t61)
+        elif:
+            t62 = eq t56, 2 i32
+        then t62:
+            t63 = attr new.value, 1 i32
+            t64 = cast t63 to &Promise<Mutex>.fail
+            t65 = attr t64, 0 i32
+            t66 = ref t65
+            t67 = cast t66 to &Array<char>
+            call operator.clean(t67)
+        end
+    end
+    t68 = load self
+    t69 = attr t68, 6 i32
+    t70 = ref t69
+    t71 = call Mutex.lock(t70)
+    declare lock.value Status
+    lock.value = t71
+    t72 = attr lock.value, 0 i32
+    t73 = load t72
+    if:
+        t74 = eq t73, 2 i32
+    then t74:
+        t75 = attr lock.value, 1 i32
+        t76 = cast t75 to &Status.fail
+        t77 = attr t76, 0 i32
+        t78 = ref t77
+        t79 = cast t78 to &Array<char>
+        call operator.clean(t79)
+    end
+    return
+end
+fn Heap.drop(self &Heap) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 7 i32
+        t2 = load t1
+    then t2:
+        return
+    end
+    t3 = load self
+    t4 = attr t3, 6 i32
+    t5 = ref t4
+    t6 = call Mutex.unlock(t5)
+    declare unlock.value Status
+    unlock.value = t6
+    t7 = attr unlock.value, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 2 i32
+    then t9:
+        t10 = attr unlock.value, 1 i32
+        t11 = cast t10 to &Status.fail
+        t12 = attr t11, 0 i32
+        t13 = ref t12
+        t14 = cast t13 to &Array<char>
+        call operator.clean(t14)
+    end
+    return
+end
+fn Heap.addChunk(self &Heap, need i32) void:
+    declare cap i32
+    t0 = load self
+    t1 = attr t0, 1 i32
+    t2 = load t1
+    cap = t2
+    if:
+        t3 = load need
+        t4 = load cap
+        t5 = gt t3, t4
+    then t5:
+        t6 = load need
+        cap = t6
+    end
+    if:
+        t7 = load self
+        t8 = attr t7, 5 i32
+        t9 = load t8
+        t10 = gt t9, 0 i32
+        t11 = load self
+        t12 = attr t11, 4 i32
+        t13 = load t12
+        t14 = load cap
+        t15 = add t13, t14
+        t16 = load self
+        t17 = attr t16, 5 i32
+        t18 = load t17
+        t19 = gt t15, t18
+        t20 = and t10, t19
+    then t20:
+        return
+    end
+    t21 = load cap
+    t22 = call Raw<i8>.alloc(t21)
+    declare alloc.value Mem<i8>
+    alloc.value = t22
+    t23 = attr alloc.value, 0 i32
+    t24 = load t23
+    if:
+        t25 = eq t24, 0 i32
+    then t25:
+        t26 = attr alloc.value, 1 i32
+        t27 = cast t26 to &Mem<i8>.ok
+        declare p &i8[]
+        t28 = attr t27, 0 i32
+        p = t28
+        t29 = load self
+        t30 = attr t29, 0 i32
+        t31 = ref t30
+        declare attr HeapChunk
+        t32 = load p
+        t33 = load t32
+        t34 = attr attr, 0 i32
+        t34 = t33
+        t35 = load cap
+        t36 = attr attr, 1 i32
+        t36 = t35
+        t37 = attr attr, 2 i32
+        t37 = 0 i32
+        t38 = load attr
+        t39 = array [t38]
+        call Array<HeapChunk>.push(t31, t39, 1 i32)
+        t40 = load self
+        t41 = attr t40, 4 i32
+        t42 = load cap
+        t43 = load t41
+        t44 = add t43, t42
+        t41 = t44
+    elif:
+        t45 = eq t24, 1 i32
+    then t45:
+        return
+    end
+    return
+end
+fn Heap.bump(self &Heap, index i32, bytes i32) i8[]:
+    if:
+        t0 = load index
+        t1 = lt t0, 0 i32
+        t2 = load index
+        t3 = load self
+        t4 = attr t3, 0 i32
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = ge t2, t6
+        t8 = or t1, t7
+    then t8:
+        declare empty i8[]
+        t9 = array []
+        empty = t9
+        t10 = load empty
+        return t10
+    end
+    declare pad i32
+    t11 = load self
+    t12 = attr t11, 0 i32
+    t13 = ref t12
+    t14 = load index
+    t15 = call operator[](t13, t14)
+    t16 = load t15
+    t17 = attr t15, 2 i32
+    t18 = load t17
+    t19 = mod t18, 8 i32
+    t20 = sub 8 i32, t19
+    t21 = mod t20, 8 i32
+    pad = t21
+    if:
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = ref t23
+        t25 = load index
+        t26 = call operator[](t24, t25)
+        t27 = load t26
+        t28 = attr t26, 2 i32
+        t29 = load t28
+        t30 = load pad
+        t31 = add t29, t30
+        t32 = load bytes
+        t33 = add t31, t32
+        t34 = load self
+        t35 = attr t34, 0 i32
+        t36 = ref t35
+        t37 = load index
+        t38 = call operator[](t36, t37)
+        t39 = load t38
+        t40 = attr t38, 1 i32
+        t41 = load t40
+        t42 = gt t33, t41
+    then t42:
+        declare empty i8[]
+        t43 = array []
+        empty = t43
+        t44 = load empty
+        return t44
+    end
+    t45 = load self
+    t46 = attr t45, 0 i32
+    t47 = ref t46
+    t48 = load index
+    t49 = call operator[](t47, t48)
+    t50 = load t49
+    t51 = attr t49, 2 i32
+    t52 = load pad
+    t53 = load t51
+    t54 = add t53, t52
+    t51 = t54
+    declare start i32
+    t55 = load self
+    t56 = attr t55, 0 i32
+    t57 = ref t56
+    t58 = load index
+    t59 = call operator[](t57, t58)
+    t60 = load t59
+    t61 = attr t59, 2 i32
+    t62 = load t61
+    start = t62
+    t63 = load self
+    t64 = attr t63, 0 i32
+    t65 = ref t64
+    t66 = load index
+    t67 = call operator[](t65, t66)
+    t68 = load t67
+    t69 = attr t67, 2 i32
+    t70 = load bytes
+    t71 = load t69
+    t72 = add t71, t70
+    t69 = t72
+    declare got i8[]
+    t73 = load self
+    t74 = attr t73, 0 i32
+    t75 = ref t74
+    t76 = load index
+    t77 = call operator[](t75, t76)
+    t78 = load t77
+    t79 = attr t77, 0 i32
+    t80 = load t79
+    t81 = load start
+    t82 = access t80, t81
+    t83 = ref t82
+    t84 = cast t83 to i8[]
+    got = t84
+    t85 = load got
+    t86 = load bytes
+    t87 = cast t86 to u64
+    t88 = call memset(t85, 0 i32, t87)
+    t89 = load got
+    return t89
+end
+fn Heap.alloc(self &Heap, bytes i32) i8[]:
+    if:
+        t0 = load bytes
+        t1 = le t0, 0 i32
+    then t1:
+        t2 = array []
+        return t2
+    end
+    t3 = load self
+    t4 = ref t3
+    call Heap.hold(t4)
+    if:
+        t5 = load self
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = not t7
+    then t8:
+        t9 = load bytes
+        t10 = call Raw<i8>.alloc(t9)
+        declare alloc.value Mem<i8>
+        alloc.value = t10
+        t11 = attr alloc.value, 0 i32
+        t12 = load t11
+        if:
+            t13 = eq t12, 0 i32
+        then t13:
+            t14 = attr alloc.value, 1 i32
+            t15 = cast t14 to &Mem<i8>.ok
+            declare p &i8[]
+            t16 = attr t15, 0 i32
+            p = t16
+            t17 = load self
+            t18 = ref t17
+            call Heap.drop(t18)
+            t19 = load p
+            t20 = load t19
+            return t20
+        elif:
+            t21 = eq t12, 1 i32
+        then t21:
+            t22 = load self
+            t23 = ref t22
+            call Heap.drop(t23)
+            t24 = array []
+            return t24
+        end
+    end
+    while:
+        t25 = load self
+        t26 = attr t25, 3 i32
+        t27 = load t26
+        t28 = load self
+        t29 = attr t28, 0 i32
+        t30 = attr t29, 1 i32
+        t31 = load t30
+        t32 = lt t27, t31
+    then t32:
+        declare got i8[]
+        t33 = load self
+        t34 = ref t33
+        t35 = load self
+        t36 = attr t35, 3 i32
+        t37 = load t36
+        t38 = load bytes
+        t39 = call Heap.bump(t34, t37, t38)
+        got = t39
+        if:
+            t40 = load got
+            t41 = array []
+            t42 = nq t40, t41
+        then t42:
+            t43 = load self
+            t44 = ref t43
+            call Heap.drop(t44)
+            t45 = load got
+            return t45
+        end
+        t46 = load self
+        t47 = attr t46, 3 i32
+        t48 = load t47
+        t49 = add t48, 1 i32
+        t47 = t49
+    end
+    t50 = load self
+    t51 = ref t50
+    t52 = load bytes
+    call Heap.addChunk(t51, t52)
+    if:
+        t53 = load self
+        t54 = attr t53, 0 i32
+        t55 = attr t54, 1 i32
+        t56 = load t55
+        t57 = eq t56, 0 i32
+    then t57:
+        t58 = load self
+        t59 = ref t58
+        call Heap.drop(t59)
+        t60 = array []
+        return t60
+    end
+    t61 = load self
+    t62 = attr t61, 3 i32
+    t63 = load self
+    t64 = attr t63, 0 i32
+    t65 = attr t64, 1 i32
+    t66 = load t65
+    t67 = sub t66, 1 i32
+    t62 = t67
+    declare grown i8[]
+    t68 = load self
+    t69 = ref t68
+    t70 = load self
+    t71 = attr t70, 3 i32
+    t72 = load t71
+    t73 = load bytes
+    t74 = call Heap.bump(t69, t72, t73)
+    grown = t74
+    t75 = load self
+    t76 = ref t75
+    call Heap.drop(t76)
+    t77 = load grown
+    return t77
+end
+fn Heap.free(self &Heap, data i8[]) void:
+    if:
+        t0 = load data
+        t1 = array []
+        t2 = eq t0, t1
+    then t2:
+        return
+    end
+    t3 = load self
+    t4 = ref t3
+    call Heap.hold(t4)
+    if:
+        t5 = load self
+        t6 = attr t5, 2 i32
+        t7 = load t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        call Heap.drop(t9)
+        return
+    end
+    t10 = load self
+    t11 = ref t10
+    call Heap.drop(t11)
+    t12 = load data
+    call Raw<i8>.release(t12)
+    return
+end
+fn String.grow(self &String, h &Heap, capacity i32) void:
+    declare bytes i32
+    t0 = load capacity
+    t1 = cast t0 to u64
+    t2 = sizeof i8
+    t3 = mul t1, t2
+    t4 = cast t3 to i32
+    bytes = t4
+    declare grown i8[]
+    t5 = load h
+    t6 = ref t5
+    t7 = load bytes
+    t8 = call Heap.alloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load grown
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        return
+    end
+    if:
+        t13 = load self
+        t14 = attr t13, 1 i32
+        t15 = load t14
+        t16 = gt t15, 0 i32
+    then t16:
+        t17 = load grown
+        t18 = cast t17 to i8[]
+        t19 = load self
+        t20 = attr t19, 0 i32
+        t21 = load t20
+        t22 = cast t21 to i8[]
+        t23 = load self
+        t24 = attr t23, 1 i32
+        t25 = load t24
+        t26 = cast t25 to u64
+        t27 = sizeof i8
+        t28 = mul t26, t27
+        t29 = call memcpy(t18, t22, t28)
+    end
+    t30 = load h
+    t31 = ref t30
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load t33
+    t35 = cast t34 to i8[]
+    call Heap.free(t31, t35)
+    t36 = load self
+    t37 = attr t36, 0 i32
+    t38 = load grown
+    t37 = t38
+    t39 = load self
+    t40 = attr t39, 2 i32
+    t41 = load capacity
+    t40 = t41
+    return
+end
+fn String.reserve(self &String, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    t5 = load self
+    t6 = attr t5, 3 i32
+    t7 = attr t6, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 1 i32
+    then t9:
+        t10 = attr t6, 1 i32
+        t11 = cast t10 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t12 = attr t11, 0 i32
+        h = t12
+        t13 = load self
+        t14 = ref t13
+        t15 = load h
+        t16 = load t15
+        t17 = load capacity
+        call String.grow(t14, t16, t17)
+        return
+    elif:
+        t18 = eq t8, 0 i32
+    then t18:
+    end
+    declare grown i8[]
+    declare match.1739 i8[]
+    t19 = load capacity
+    t20 = call Raw<char>.alloc(t19)
+    declare alloc.value Mem<char>
+    alloc.value = t20
+    t21 = attr alloc.value, 0 i32
+    t22 = load t21
+    if:
+        t23 = eq t22, 1 i32
+    then t23:
+        return
+    elif:
+        t24 = eq t22, 0 i32
+    then t24:
+        t25 = attr alloc.value, 1 i32
+        t26 = cast t25 to &Mem<char>.ok
+        declare ptr &i8[]
+        t27 = attr t26, 0 i32
+        ptr = t27
+        t28 = load ptr
+        t29 = load t28
+        match.1739 = t29
+    end
+    t30 = load match.1739
+    grown = t30
+    if:
+        t31 = load self
+        t32 = attr t31, 1 i32
+        t33 = load t32
+        t34 = gt t33, 0 i32
+    then t34:
+        t35 = load grown
+        t36 = load self
+        t37 = attr t36, 0 i32
+        t38 = load t37
+        t39 = load self
+        t40 = attr t39, 1 i32
+        t41 = load t40
+        t42 = call Raw<char>.copy(t35, t38, t41)
+        declare copy.value Mem<char>
+        copy.value = t42
+        t43 = attr copy.value, 0 i32
+        t44 = load t43
+        if:
+            t45 = eq t44, 1 i32
+        then t45:
+            t46 = load grown
+            call Raw<char>.release(t46)
+            return
+        elif:
+            t47 = eq t44, 0 i32
+        then t47:
+            t48 = attr copy.value, 1 i32
+            t49 = cast t48 to &Mem<char>.ok
+            declare p &i8[]
+            t50 = attr t49, 0 i32
+            p = t50
+        end
+    end
+    t51 = load self
+    t52 = attr t51, 0 i32
+    t53 = load t52
+    call Raw<char>.release(t53)
+    t54 = load self
+    t55 = attr t54, 0 i32
+    t56 = load grown
+    t55 = t56
+    t57 = load self
+    t58 = attr t57, 2 i32
+    t59 = load capacity
+    t58 = t59
+    return
+end
+fn String.new(text i8[]) String:
+    declare result String
+    t0 = load text
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    result = t2
+    t3 = load result
+    return t3
+end
+fn String.room(self &String, need i32) u1:
+    if:
+        t0 = load need
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = gt t0, t3
+    then t4:
+        declare want i32
+        t5 = load self
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
+    end
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
+end
+fn String.endText(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 2 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 0 i32
+        t6 = load t5
+        t7 = load self
+        t8 = attr t7, 1 i32
+        t9 = load t8
+        t10 = access t6, t9
+        t11 = cast 0 i32 to i8
+        t10 = t11
+    end
+    return
+end
+fn String.putBytes(self &String, src i8[], count i32) void:
+    t0 = load self
+    t1 = attr t0, 1 i32
+    t1 = 0 i32
+    if:
+        t2 = load count
+        t3 = le t2, 0 i32
+        t4 = load src
+        t5 = array []
+        t6 = eq t4, t5
+        t7 = or t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        call String.endText(t9)
+        return
+    end
+    if:
+        t10 = load self
+        t11 = ref t10
+        t12 = load count
+        t13 = add t12, 1 i32
+        t14 = call String.room(t11, t13)
+        t15 = not t14
+    then t15:
+        return
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = cast t18 to i8[]
+    t20 = load src
+    t21 = load count
+    t22 = cast t21 to u64
+    t23 = call memcpy(t19, t20, t22)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load count
+    t25 = t26
+    t27 = load self
+    t28 = ref t27
+    call String.endText(t28)
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    declare count i32
+    count = 0 i32
+    if:
+        t0 = load right
+        t1 = array []
+        t2 = nq t0, t1
+    then t2:
+        t3 = load right
+        t4 = call strlen(t3)
+        t5 = cast t4 to i32
+        count = t5
+    end
+    t6 = load left
+    t7 = ref t6
+    t8 = load right
+    t9 = load count
+    call String.putBytes(t7, t8, t9)
+    return
+end
+fn operator=(left &String, right &String) void:
+    if:
+        t0 = load left
+        t1 = attr t0, 0 i32
+        t2 = load t1
+        t3 = load right
+        t4 = attr t3, 0 i32
+        t5 = load t4
+        t6 = eq t2, t5
+    then t6:
+        return
+    end
+    t7 = load left
+    t8 = ref t7
+    t9 = load right
+    t10 = attr t9, 0 i32
+    t11 = load t10
+    t12 = cast t11 to i8[]
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = load t14
+    call String.putBytes(t8, t12, t15)
+    return
+end
+fn operator$(value &String) i8[]:
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
+end
+fn Range.new(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn os.args() Array<String>:
+    declare res Array<String>
+    t0 = load ura.argc
+    t1 = call Range.new(0 i32, t0)
+    declare new.value Range
+    new.value = t1
+    t2 = ref new.value
+    declare i.index i32
+    i.index = 0 i32
+    declare i i32
+    while:
+        t3 = ref i.index
+        t4 = ref i
+        t5 = call operator.in(t2, t3, t4)
+    then t5:
+        t6 = ref res
+        t7 = load ura.argv
+        t8 = load i
+        t9 = access t7, t8
+        t10 = load t9
+        t11 = call String.new(t10)
+        t12 = array [t11]
+        call Array<String>.push(t6, t12, 1 i32)
+    end
+    t13 = load res
+    return t13
+end
+fn Mutex.new() Promise<Mutex>:
+    declare empty Mutex
+    declare data i8[]
+    t0 = cast 1 i32 to u64
+    t1 = cast 40 i32 to u64
+    t2 = call calloc(t0, t1)
+    data = t2
+    if:
+        t3 = load data
+        t4 = array []
+        t5 = eq t3, t4
+    then t5:
+        declare attr Promise<Mutex>
+        t6 = attr attr, 0 i32
+        t6 = 2 i32
+        t7 = attr attr, 1 i32
+        t8 = cast t7 to &Promise<Mutex>.fail
+        t9 = array "mutex: out of memory"
+        declare copy String
+        t10 = ref copy
+        call operator=(t10, t9)
+        t11 = load copy
+        t12 = attr t8, 0 i32
+        t12 = t11
+        t13 = load attr
+        t14 = ref empty
+        call operator.clean(t14)
+        return t13
+    end
+    declare code i32
+    t15 = load data
+    t16 = array []
+    t17 = call pthread_mutex_init(t15, t16)
+    code = t17
+    if:
+        t18 = load code
+        t19 = nq t18, 0 i32
+    then t19:
+        t20 = load data
+        call free(t20)
+        declare attr Promise<Mutex>
+        t21 = attr attr, 0 i32
+        t21 = 2 i32
+        t22 = attr attr, 1 i32
+        t23 = cast t22 to &Promise<Mutex>.fail
+        t24 = array "mutex: "
+        t25 = load code
+        t26 = call strerror(t25)
+        t27 = call String.new(t26)
+        declare new.value String
+        new.value = t27
+        t28 = ref new.value
+        t29 = call operator$(t28)
+        t30 = array ""
+        t31 = format "%s%s%s", t24, t29, t30
+        declare copy String
+        t32 = ref copy
+        call operator=(t32, t31)
+        t33 = load copy
+        t34 = attr t23, 0 i32
+        t34 = t33
+        t35 = load attr
+        free t31
+        t36 = ref new.value
+        t37 = cast t36 to &Array<char>
+        call operator.clean(t37)
+        t38 = ref empty
+        call operator.clean(t38)
+        return t35
+    end
+    declare attr Promise<Mutex>
+    t39 = attr attr, 0 i32
+    t39 = 1 i32
+    t40 = attr attr, 1 i32
+    t41 = cast t40 to &Promise<Mutex>.ok
+    declare attr Mutex
+    t42 = load data
+    t43 = attr attr, 0 i32
+    t43 = t42
+    t44 = attr attr, 1 i32
+    t44 = 1 u1
+    t45 = load attr
+    t46 = attr t41, 0 i32
+    t46 = t45
+    t47 = load attr
+    t48 = ref empty
+    call operator.clean(t48)
+    return t47
+end
+fn Mutex.lock(self &Mutex) Status:
     if:
         t0 = load self
         t1 = attr t0, 1 i32
         t2 = load t1
+        t3 = not t2
+    then t3:
+        declare attr Status
+        t4 = attr attr, 0 i32
+        t4 = 2 i32
+        t5 = attr attr, 1 i32
+        t6 = cast t5 to &Status.fail
+        t7 = array "mutex: not ready"
+        declare copy String
+        t8 = ref copy
+        call operator=(t8, t7)
+        t9 = load copy
+        t10 = attr t6, 0 i32
+        t10 = t9
+        t11 = load attr
+        return t11
+    end
+    declare code i32
+    t12 = load self
+    t13 = attr t12, 0 i32
+    t14 = load t13
+    t15 = call pthread_mutex_lock(t14)
+    code = t15
+    if:
+        t16 = load code
+        t17 = nq t16, 0 i32
+    then t17:
+        declare attr Status
+        t18 = attr attr, 0 i32
+        t18 = 2 i32
+        t19 = attr attr, 1 i32
+        t20 = cast t19 to &Status.fail
+        t21 = array "mutex lock: "
+        t22 = load code
+        t23 = call strerror(t22)
+        t24 = call String.new(t23)
+        declare new.value String
+        new.value = t24
+        t25 = ref new.value
+        t26 = call operator$(t25)
+        t27 = array ""
+        t28 = format "%s%s%s", t21, t26, t27
+        declare copy String
+        t29 = ref copy
+        call operator=(t29, t28)
+        t30 = load copy
+        t31 = attr t20, 0 i32
+        t31 = t30
+        t32 = load attr
+        free t28
+        t33 = ref new.value
+        t34 = cast t33 to &Array<char>
+        call operator.clean(t34)
+        return t32
+    end
+    declare attr Status
+    t35 = attr attr, 0 i32
+    t35 = 1 i32
+    t36 = attr attr, 1 i32
+    t37 = cast t36 to &Status.ok
+    t38 = load attr
+    return t38
+end
+fn Mutex.unlock(self &Mutex) Status:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = not t2
+    then t3:
+        declare attr Status
+        t4 = attr attr, 0 i32
+        t4 = 2 i32
+        t5 = attr attr, 1 i32
+        t6 = cast t5 to &Status.fail
+        t7 = array "mutex: not ready"
+        declare copy String
+        t8 = ref copy
+        call operator=(t8, t7)
+        t9 = load copy
+        t10 = attr t6, 0 i32
+        t10 = t9
+        t11 = load attr
+        return t11
+    end
+    declare code i32
+    t12 = load self
+    t13 = attr t12, 0 i32
+    t14 = load t13
+    t15 = call pthread_mutex_unlock(t14)
+    code = t15
+    if:
+        t16 = load code
+        t17 = nq t16, 0 i32
+    then t17:
+        declare attr Status
+        t18 = attr attr, 0 i32
+        t18 = 2 i32
+        t19 = attr attr, 1 i32
+        t20 = cast t19 to &Status.fail
+        t21 = array "mutex unlock: "
+        t22 = load code
+        t23 = call strerror(t22)
+        t24 = call String.new(t23)
+        declare new.value String
+        new.value = t24
+        t25 = ref new.value
+        t26 = call operator$(t25)
+        t27 = array ""
+        t28 = format "%s%s%s", t21, t26, t27
+        declare copy String
+        t29 = ref copy
+        call operator=(t29, t28)
+        t30 = load copy
+        t31 = attr t20, 0 i32
+        t31 = t30
+        t32 = load attr
+        free t28
+        t33 = ref new.value
+        t34 = cast t33 to &Array<char>
+        call operator.clean(t34)
+        return t32
+    end
+    declare attr Status
+    t35 = attr attr, 0 i32
+    t35 = 1 i32
+    t36 = attr attr, 1 i32
+    t37 = cast t36 to &Status.ok
+    t38 = load attr
+    return t38
+end
+fn Mutex.close(self &Mutex) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = not t2
+    then t3:
+        return
+    end
+    if:
+        t4 = load self
+        t5 = attr t4, 0 i32
+        t6 = load t5
+        t7 = array []
+        t8 = nq t6, t7
+    then t8:
+        t9 = load self
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = call pthread_mutex_destroy(t11)
+        t13 = load self
+        t14 = attr t13, 0 i32
+        t15 = load t14
+        call free(t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = array []
+    t17 = t18
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t20 = 0 u1
+    return
+end
+fn operator=(left &Mutex, right &Mutex) void:
+    declare same u1
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load right
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    t6 = eq t2, t5
+    same = t6
+    if:
+        t7 = load same
+    then t7:
+        return
+    end
+    if:
+        t8 = load left
+        t9 = attr t8, 1 i32
+        t10 = load t9
+    then t10:
+        t11 = load left
+        t12 = ref t11
+        call Mutex.close(t12)
+    end
+    t13 = load left
+    t14 = attr t13, 0 i32
+    t15 = load right
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t14 = t17
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = load right
+    t21 = attr t20, 1 i32
+    t22 = load t21
+    t19 = t22
+    t23 = load right
+    t24 = attr t23, 0 i32
+    t25 = array []
+    t24 = t25
+    t26 = load right
+    t27 = attr t26, 1 i32
+    t27 = 0 u1
+    return
+end
+fn operator.clean(gate &Mutex) void:
+    t0 = load gate
+    t1 = ref t0
+    call Mutex.close(t1)
+    return
+end
+fn nsize(args i32[], args.n i32) i32:
+    t0 = load args.n
+    return t0
+end
+fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
+    max.i256Type = 57896044618658097711785492504343953926634992332820282019728792003956564819967 i256
+    t0 = load max.i256Type
+    t1 = sub -1 i256, t0
+    t2 = array "[0m"
+    t3 = array "[1m"
+    t4 = array "[2m"
+    t5 = array "[31m"
+    t6 = array "[32m"
+    t7 = array "[33m"
+    t8 = array "[34m"
+    t9 = array "[35m"
+    t10 = array "[36m"
+    t11 = array "[37m"
+    t12 = load ura.argc
+    t13 = call os.args()
+    os.argv = t13
+    t14 = load cstd.S_IRUSR
+    t15 = load cstd.S_IWUSR
+    t16 = or t14, t15
+    t17 = array ""
+    t18 = array [1 i32, 2 i32, 3 i32]
+    t19 = call nsize(t18, 3 i32)
+    t20 = array "\n"
+    t21 = format "%s%d%s", t17, t19, t20
+    call io.out(t21)
+    free t21
+    t22 = array ""
+    t23 = array []
+    t24 = call nsize(t23, 0 i32)
+    t25 = array "\n"
+    t26 = format "%s%d%s", t22, t24, t25
+    call io.out(t26)
+    free t26
+    t27 = ref os.argv
+    call operator.clean(t27)
+    return 0 i32
+end
+fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
+    declare bytes i32
+    t0 = load capacity
+    t1 = cast t0 to u64
+    t2 = sizeof HeapChunk
+    t3 = mul t1, t2
+    t4 = cast t3 to i32
+    bytes = t4
+    declare grown HeapChunk[]
+    t5 = load h
+    t6 = ref t5
+    t7 = load bytes
+    t8 = call Heap.alloc(t6, t7)
+    t9 = cast t8 to HeapChunk[]
+    grown = t9
+    if:
+        t10 = load grown
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        return
+    end
+    if:
+        t13 = load self
+        t14 = attr t13, 1 i32
+        t15 = load t14
+        t16 = gt t15, 0 i32
+    then t16:
+        t17 = load grown
+        t18 = cast t17 to i8[]
+        t19 = load self
+        t20 = attr t19, 0 i32
+        t21 = load t20
+        t22 = cast t21 to i8[]
+        t23 = load self
+        t24 = attr t23, 1 i32
+        t25 = load t24
+        t26 = cast t25 to u64
+        t27 = sizeof HeapChunk
+        t28 = mul t26, t27
+        t29 = call memcpy(t18, t22, t28)
+    end
+    t30 = load h
+    t31 = ref t30
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load t33
+    t35 = cast t34 to i8[]
+    call Heap.free(t31, t35)
+    t36 = load self
+    t37 = attr t36, 0 i32
+    t38 = load grown
+    t37 = t38
+    t39 = load self
+    t40 = attr t39, 2 i32
+    t41 = load capacity
+    t40 = t41
+    return
+end
+fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    t5 = load self
+    t6 = attr t5, 3 i32
+    t7 = attr t6, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 1 i32
+    then t9:
+        t10 = attr t6, 1 i32
+        t11 = cast t10 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t12 = attr t11, 0 i32
+        h = t12
+        t13 = load self
+        t14 = ref t13
+        t15 = load h
+        t16 = load t15
+        t17 = load capacity
+        call Array<HeapChunk>.grow(t14, t16, t17)
+        return
+    elif:
+        t18 = eq t8, 0 i32
+    then t18:
+    end
+    declare grown HeapChunk[]
+    declare match.13236 HeapChunk[]
+    t19 = load capacity
+    t20 = call Raw<HeapChunk>.alloc(t19)
+    declare alloc.value Mem<HeapChunk>
+    alloc.value = t20
+    t21 = attr alloc.value, 0 i32
+    t22 = load t21
+    if:
+        t23 = eq t22, 1 i32
+    then t23:
+        return
+    elif:
+        t24 = eq t22, 0 i32
+    then t24:
+        t25 = attr alloc.value, 1 i32
+        t26 = cast t25 to &Mem<HeapChunk>.ok
+        declare ptr &HeapChunk[]
+        t27 = attr t26, 0 i32
+        ptr = t27
+        t28 = load ptr
+        t29 = load t28
+        match.13236 = t29
+    end
+    t30 = load match.13236
+    grown = t30
+    if:
+        t31 = load self
+        t32 = attr t31, 1 i32
+        t33 = load t32
+        t34 = gt t33, 0 i32
+    then t34:
+        t35 = load grown
+        t36 = load self
+        t37 = attr t36, 0 i32
+        t38 = load t37
+        t39 = load self
+        t40 = attr t39, 1 i32
+        t41 = load t40
+        t42 = call Raw<HeapChunk>.copy(t35, t38, t41)
+        declare copy.value Mem<HeapChunk>
+        copy.value = t42
+        t43 = attr copy.value, 0 i32
+        t44 = load t43
+        if:
+            t45 = eq t44, 1 i32
+        then t45:
+            t46 = load grown
+            call Raw<HeapChunk>.release(t46)
+            return
+        elif:
+            t47 = eq t44, 0 i32
+        then t47:
+            t48 = attr copy.value, 1 i32
+            t49 = cast t48 to &Mem<HeapChunk>.ok
+            declare p &HeapChunk[]
+            t50 = attr t49, 0 i32
+            p = t50
+        end
+    end
+    t51 = load self
+    t52 = attr t51, 0 i32
+    t53 = load t52
+    call Raw<HeapChunk>.release(t53)
+    t54 = load self
+    t55 = attr t54, 0 i32
+    t56 = load grown
+    t55 = t56
+    t57 = load self
+    t58 = attr t57, 2 i32
+    t59 = load capacity
+    t58 = t59
+    return
+end
+fn Array<HeapChunk>.push(self &Array<HeapChunk>, args HeapChunk[], args.n i32) void:
+    t0 = ref args
+    declare value.index i32
+    value.index = 0 i32
+    declare value HeapChunk
+    while:
+        t1 = load value.index
+        t2 = load args.n
+        t3 = lt t1, t2
+    then t3:
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        value = t6
+        t7 = add t1, 1 i32
+        value.index = t7
+        if:
+            t8 = load self
+            t9 = attr t8, 1 i32
+            t10 = load t9
+            t11 = load self
+            t12 = attr t11, 2 i32
+            t13 = load t12
+            t14 = eq t10, t13
+        then t14:
+            t15 = load self
+            t16 = ref t15
+            t17 = load self
+            t18 = attr t17, 1 i32
+            t19 = load t18
+            t20 = mul t19, 2 i32
+            t21 = add t20, 2 i32
+            call Array<HeapChunk>.reserve(t16, t21)
+        end
+        if:
+            t22 = load self
+            t23 = attr t22, 1 i32
+            t24 = load t23
+            t25 = load self
+            t26 = attr t25, 2 i32
+            t27 = load t26
+            t28 = eq t24, t27
+        then t28:
+            return
+        end
+        t29 = load self
+        t30 = attr t29, 0 i32
+        t31 = load t30
+        t32 = load self
+        t33 = attr t32, 1 i32
+        t34 = load t33
+        t35 = access t31, t34
+        t36 = load value
+        t35 = t36
+        t37 = load self
+        t38 = attr t37, 1 i32
+        t39 = load t38
+        t40 = add t39, 1 i32
+        t38 = t40
+    end
+    return
+end
+fn operator[](list &Array<HeapChunk>, index i32) &HeapChunk:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn Raw<i8>.alloc(count i32) Mem<i8>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<i8>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<i8>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof i8
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<i8>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<i8>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<i8>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<i8>.ok
+    t20 = load raw
+    t21 = cast t20 to i8[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Raw<i8>.release(data i8[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 3 i32
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr t3, 1 i32
+        t8 = cast t7 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t9 = attr t8, 0 i32
+        h = t9
+        t10 = load h
+        t11 = load t10
+        t12 = load list
+        t13 = attr t12, 0 i32
+        t14 = load t13
+        t15 = cast t14 to i8[]
+        call Heap.free(t11, t15)
+    elif:
+        t16 = eq t5, 0 i32
+    then t16:
+        t17 = load list
+        t18 = attr t17, 0 i32
+        t19 = load t18
+        t20 = cast t19 to i8[]
+        call free(t20)
+    end
+    return
+end
+fn Array<String>.grow(self &Array<String>, h &Heap, capacity i32) void:
+    declare bytes i32
+    t0 = load capacity
+    t1 = cast t0 to u64
+    t2 = sizeof String
+    t3 = mul t1, t2
+    t4 = cast t3 to i32
+    bytes = t4
+    declare grown String[]
+    t5 = load h
+    t6 = ref t5
+    t7 = load bytes
+    t8 = call Heap.alloc(t6, t7)
+    t9 = cast t8 to String[]
+    grown = t9
+    if:
+        t10 = load grown
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        return
+    end
+    if:
+        t13 = load self
+        t14 = attr t13, 1 i32
+        t15 = load t14
+        t16 = gt t15, 0 i32
+    then t16:
+        t17 = load grown
+        t18 = cast t17 to i8[]
+        t19 = load self
+        t20 = attr t19, 0 i32
+        t21 = load t20
+        t22 = cast t21 to i8[]
+        t23 = load self
+        t24 = attr t23, 1 i32
+        t25 = load t24
+        t26 = cast t25 to u64
+        t27 = sizeof String
+        t28 = mul t26, t27
+        t29 = call memcpy(t18, t22, t28)
+    end
+    t30 = load h
+    t31 = ref t30
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load t33
+    t35 = cast t34 to i8[]
+    call Heap.free(t31, t35)
+    t36 = load self
+    t37 = attr t36, 0 i32
+    t38 = load grown
+    t37 = t38
+    t39 = load self
+    t40 = attr t39, 2 i32
+    t41 = load capacity
+    t40 = t41
+    return
+end
+fn Array<String>.reserve(self &Array<String>, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    t5 = load self
+    t6 = attr t5, 3 i32
+    t7 = attr t6, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 1 i32
+    then t9:
+        t10 = attr t6, 1 i32
+        t11 = cast t10 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t12 = attr t11, 0 i32
+        h = t12
+        t13 = load self
+        t14 = ref t13
+        t15 = load h
+        t16 = load t15
+        t17 = load capacity
+        call Array<String>.grow(t14, t16, t17)
+        return
+    elif:
+        t18 = eq t8, 0 i32
+    then t18:
+    end
+    declare grown String[]
+    declare match.15044 String[]
+    t19 = load capacity
+    t20 = call Raw<String>.alloc(t19)
+    declare alloc.value Mem<String>
+    alloc.value = t20
+    t21 = attr alloc.value, 0 i32
+    t22 = load t21
+    if:
+        t23 = eq t22, 1 i32
+    then t23:
+        return
+    elif:
+        t24 = eq t22, 0 i32
+    then t24:
+        t25 = attr alloc.value, 1 i32
+        t26 = cast t25 to &Mem<String>.ok
+        declare ptr &String[]
+        t27 = attr t26, 0 i32
+        ptr = t27
+        t28 = load ptr
+        t29 = load t28
+        match.15044 = t29
+    end
+    t30 = load match.15044
+    grown = t30
+    if:
+        t31 = load self
+        t32 = attr t31, 1 i32
+        t33 = load t32
+        t34 = gt t33, 0 i32
+    then t34:
+        t35 = load grown
+        t36 = load self
+        t37 = attr t36, 0 i32
+        t38 = load t37
+        t39 = load self
+        t40 = attr t39, 1 i32
+        t41 = load t40
+        t42 = call Raw<String>.copy(t35, t38, t41)
+        declare copy.value Mem<String>
+        copy.value = t42
+        t43 = attr copy.value, 0 i32
+        t44 = load t43
+        if:
+            t45 = eq t44, 1 i32
+        then t45:
+            t46 = load grown
+            call Raw<String>.release(t46)
+            return
+        elif:
+            t47 = eq t44, 0 i32
+        then t47:
+            t48 = attr copy.value, 1 i32
+            t49 = cast t48 to &Mem<String>.ok
+            declare p &String[]
+            t50 = attr t49, 0 i32
+            p = t50
+        end
+    end
+    t51 = load self
+    t52 = attr t51, 0 i32
+    t53 = load t52
+    call Raw<String>.release(t53)
+    t54 = load self
+    t55 = attr t54, 0 i32
+    t56 = load grown
+    t55 = t56
+    t57 = load self
+    t58 = attr t57, 2 i32
+    t59 = load capacity
+    t58 = t59
+    return
+end
+fn Array<String>.push(self &Array<String>, args String[], args.n i32) void:
+    t0 = ref args
+    declare value.index i32
+    value.index = 0 i32
+    declare value String
+    while:
+        t1 = load value.index
+        t2 = load args.n
+        t3 = lt t1, t2
+    then t3:
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        declare copy String
+        t7 = ref copy
+        call operator=(t7, t5)
+        t8 = load copy
+        value = t8
+        t9 = add t1, 1 i32
+        value.index = t9
+        if:
+            t10 = load self
+            t11 = attr t10, 1 i32
+            t12 = load t11
+            t13 = load self
+            t14 = attr t13, 2 i32
+            t15 = load t14
+            t16 = eq t12, t15
+        then t16:
+            t17 = load self
+            t18 = ref t17
+            t19 = load self
+            t20 = attr t19, 1 i32
+            t21 = load t20
+            t22 = mul t21, 2 i32
+            t23 = add t22, 2 i32
+            call Array<String>.reserve(t18, t23)
+        end
+        if:
+            t24 = load self
+            t25 = attr t24, 1 i32
+            t26 = load t25
+            t27 = load self
+            t28 = attr t27, 2 i32
+            t29 = load t28
+            t30 = eq t26, t29
+        then t30:
+            return
+        end
+        t31 = load self
+        t32 = attr t31, 0 i32
+        t33 = load t32
+        t34 = load self
+        t35 = attr t34, 1 i32
+        t36 = load t35
+        t37 = access t33, t36
+        t38 = ref value
+        declare copy String
+        t39 = ref copy
+        call operator=(t39, t38)
+        t40 = load copy
+        t37 = t40
+        t41 = load self
+        t42 = attr t41, 1 i32
+        t43 = load t42
+        t44 = add t43, 1 i32
+        t42 = t44
+    end
+    t45 = ref value
+    t46 = cast t45 to &Array<char>
+    call operator.clean(t46)
+    return
+end
+fn Array<String>.clear(self &Array<String>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+        t8 = load self
+        t9 = attr t8, 0 i32
+        t10 = load t9
+        t11 = load self
+        t12 = attr t11, 1 i32
+        t13 = load t12
+        t14 = access t10, t13
+        t15 = ref t14
+        t16 = cast t15 to &Array<char>
+        call operator.clean(t16)
+        t14 = 0 String
+    end
+    return
+end
+fn operator.clean(list &Array<String>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<String>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 3 i32
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr t3, 1 i32
+        t8 = cast t7 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t9 = attr t8, 0 i32
+        h = t9
+        t10 = load h
+        t11 = load t10
+        t12 = load list
+        t13 = attr t12, 0 i32
+        t14 = load t13
+        t15 = cast t14 to i8[]
+        call Heap.free(t11, t15)
+    elif:
+        t16 = eq t5, 0 i32
+    then t16:
+        t17 = load list
+        t18 = attr t17, 0 i32
+        t19 = load t18
+        t20 = cast t19 to i8[]
+        call free(t20)
+    end
+    return
+end
+fn Raw<HeapChunk>.alloc(count i32) Mem<HeapChunk>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<HeapChunk>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<HeapChunk>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof HeapChunk
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<HeapChunk>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<HeapChunk>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<HeapChunk>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<HeapChunk>.ok
+    t20 = load raw
+    t21 = cast t20 to HeapChunk[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Raw<HeapChunk>.copy(dst HeapChunk[], src HeapChunk[], count i32) Mem<HeapChunk>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<HeapChunk>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<HeapChunk>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof HeapChunk
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<HeapChunk>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<HeapChunk>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Raw<HeapChunk>.release(data HeapChunk[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Raw<char>.alloc(count i32) Mem<char>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<char>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<char>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof i8
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<char>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<char>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<char>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<char>.ok
+    t20 = load raw
+    t21 = cast t20 to i8[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Raw<char>.copy(dst i8[], src i8[], count i32) Mem<char>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<char>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<char>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof i8
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<char>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<char>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Raw<char>.release(data i8[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Raw<String>.alloc(count i32) Mem<String>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<String>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<String>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof String
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<String>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<String>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<String>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<String>.ok
+    t20 = load raw
+    t21 = cast t20 to String[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Raw<String>.copy(dst String[], src String[], count i32) Mem<String>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+        t2 = load dst
+        t3 = array []
+        t4 = eq t2, t3
+        t5 = or t1, t4
+        t6 = load src
+        t7 = array []
+        t8 = eq t6, t7
+        t9 = or t5, t8
+    then t9:
+        declare attr Mem<String>
+        t10 = attr attr, 0 i32
+        t10 = 1 i32
+        t11 = attr attr, 1 i32
+        t12 = cast t11 to &Mem<String>.err
+        t13 = load attr
+        return t13
+    end
+    t14 = load dst
+    t15 = cast t14 to i8[]
+    t16 = load src
+    t17 = cast t16 to i8[]
+    t18 = load count
+    t19 = cast t18 to u64
+    t20 = sizeof String
+    t21 = mul t19, t20
+    t22 = call memcpy(t15, t17, t21)
+    declare attr Mem<String>
+    t23 = attr attr, 0 i32
+    t23 = 0 i32
+    t24 = attr attr, 1 i32
+    t25 = cast t24 to &Mem<String>.ok
+    t26 = load dst
+    t27 = attr t25, 0 i32
+    t27 = t26
+    t28 = load attr
+    return t28
+end
+fn Raw<String>.release(data String[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+```
+
+## 063 — pack: a pack fills a list param of the same item type
+
+```ucg
+global ura.argc i32
+global ura.argv i8[][]
+struct HeapChunk(data i8[], capacity i32, used i32)
+struct Maybe<&Heap>.none()
+struct Maybe<&Heap>.some(value &Heap)
+spec Maybe<&Heap>(Maybe<&Heap>.none, Maybe<&Heap>.some)
+struct Array<HeapChunk>(data HeapChunk[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Mutex>.pending()
+struct Promise<Mutex>.ok(value Mutex)
+struct String(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Promise<Mutex>.fail(text String)
+spec Promise<Mutex>(Promise<Mutex>.pending, Promise<Mutex>.ok, Promise<Mutex>.fail)
+struct Status.pending()
+struct Status.ok()
+struct Status.fail(text String)
+spec Status(Status.pending, Status.ok, Status.fail)
+struct Mutex(data i8[], ready u1)
+struct Heap(chunks Array<HeapChunk>, chunkBytes i32, isArena u1, cursor i32, held i32, limit i32, lock Mutex, bare u1)
+struct Range(start i32, stop i32, step i32)
+struct Array<i32>(data i32[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Array<char>(data i8[], size i32, capacity i32, heap Maybe<&Heap>)
+struct Array<String>(data String[], size i32, capacity i32, heap Maybe<&Heap>)
+global cstd.S_IRUSR i32
+global cstd.S_IWUSR i32
+global max.i256Type i256
+global os.argv Array<String>
+struct Mem<i8>.ok(ptr i8[])
+struct Mem<i8>.err()
+spec Mem<i8>(Mem<i8>.ok, Mem<i8>.err)
+struct Mem<HeapChunk>.ok(ptr HeapChunk[])
+struct Mem<HeapChunk>.err()
+spec Mem<HeapChunk>(Mem<HeapChunk>.ok, Mem<HeapChunk>.err)
+struct Mem<char>.ok(ptr i8[])
+struct Mem<char>.err()
+spec Mem<char>(Mem<char>.ok, Mem<char>.err)
+struct Mem<String>.ok(ptr String[])
+struct Mem<String>.err()
+spec Mem<String>(Mem<String>.ok, Mem<String>.err)
+struct Mem<i32>.ok(ptr i32[])
+struct Mem<i32>.err()
+spec Mem<i32>(Mem<i32>.ok, Mem<i32>.err)
+proto strerror(code i32) i8[]
+proto strlen(text i8[]) u64
+proto memcpy(dst i8[], src i8[], n u64) i8[]
+proto memset(ptr i8[], value i32, n u64) i8[]
+proto dprintf(fd i32, format i8[], ...) i32
+proto calloc(count u64, size u64) i8[]
+proto free(ptr i8[]) void
+proto pthread_mutex_init(mutex i8[], attr i8[]) i32
+proto pthread_mutex_destroy(mutex i8[]) i32
+proto pthread_mutex_lock(mutex i8[]) i32
+proto pthread_mutex_unlock(mutex i8[]) i32
+fn Heap.hold(self &Heap) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 7 i32
+        t2 = load t1
+    then t2:
+        return
+    end
+    if:
         t3 = load self
-        t4 = attr t3, 2 i32
+        t4 = attr t3, 6 i32
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = not t6
+    then t7:
+        t8 = call Mutex.new()
+        declare new.value Promise<Mutex>
+        new.value = t8
+        t9 = attr new.value, 0 i32
+        t10 = load t9
+        if:
+            t11 = eq t10, 1 i32
+        then t11:
+            t12 = attr new.value, 1 i32
+            t13 = cast t12 to &Promise<Mutex>.ok
+            declare got &Mutex
+            t14 = attr t13, 0 i32
+            got = t14
+            t15 = load self
+            t16 = attr t15, 6 i32
+            t17 = load got
+            t18 = ref t17
+            declare copy Mutex
+            t19 = ref copy
+            call operator=(t19, t18)
+            t20 = load copy
+            t21 = load self
+            t22 = attr t21, 6 i32
+            t23 = ref t22
+            call operator.clean(t23)
+            t16 = t20
+        elif:
+            t24 = eq t10, 2 i32
+        then t24:
+            t25 = attr new.value, 1 i32
+            t26 = cast t25 to &Promise<Mutex>.fail
+            declare _ &String
+            t27 = attr t26, 0 i32
+            _ = t27
+            t28 = attr new.value, 0 i32
+            t29 = load t28
+            if:
+                t30 = eq t29, 1 i32
+            then t30:
+                t31 = attr new.value, 1 i32
+                t32 = cast t31 to &Promise<Mutex>.ok
+                t33 = attr t32, 0 i32
+                t34 = ref t33
+                call operator.clean(t34)
+            elif:
+                t35 = eq t29, 2 i32
+            then t35:
+                t36 = attr new.value, 1 i32
+                t37 = cast t36 to &Promise<Mutex>.fail
+                t38 = attr t37, 0 i32
+                t39 = ref t38
+                t40 = cast t39 to &Array<char>
+                call operator.clean(t40)
+            end
+            return
+        elif:
+            t41 = eq t10, 0 i32
+        then t41:
+            t42 = attr new.value, 0 i32
+            t43 = load t42
+            if:
+                t44 = eq t43, 1 i32
+            then t44:
+                t45 = attr new.value, 1 i32
+                t46 = cast t45 to &Promise<Mutex>.ok
+                t47 = attr t46, 0 i32
+                t48 = ref t47
+                call operator.clean(t48)
+            elif:
+                t49 = eq t43, 2 i32
+            then t49:
+                t50 = attr new.value, 1 i32
+                t51 = cast t50 to &Promise<Mutex>.fail
+                t52 = attr t51, 0 i32
+                t53 = ref t52
+                t54 = cast t53 to &Array<char>
+                call operator.clean(t54)
+            end
+            return
+        end
+        t55 = attr new.value, 0 i32
+        t56 = load t55
+        if:
+            t57 = eq t56, 1 i32
+        then t57:
+            t58 = attr new.value, 1 i32
+            t59 = cast t58 to &Promise<Mutex>.ok
+            t60 = attr t59, 0 i32
+            t61 = ref t60
+            call operator.clean(t61)
+        elif:
+            t62 = eq t56, 2 i32
+        then t62:
+            t63 = attr new.value, 1 i32
+            t64 = cast t63 to &Promise<Mutex>.fail
+            t65 = attr t64, 0 i32
+            t66 = ref t65
+            t67 = cast t66 to &Array<char>
+            call operator.clean(t67)
+        end
+    end
+    t68 = load self
+    t69 = attr t68, 6 i32
+    t70 = ref t69
+    t71 = call Mutex.lock(t70)
+    declare lock.value Status
+    lock.value = t71
+    t72 = attr lock.value, 0 i32
+    t73 = load t72
+    if:
+        t74 = eq t73, 2 i32
+    then t74:
+        t75 = attr lock.value, 1 i32
+        t76 = cast t75 to &Status.fail
+        t77 = attr t76, 0 i32
+        t78 = ref t77
+        t79 = cast t78 to &Array<char>
+        call operator.clean(t79)
+    end
+    return
+end
+fn Heap.drop(self &Heap) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 7 i32
+        t2 = load t1
+    then t2:
+        return
+    end
+    t3 = load self
+    t4 = attr t3, 6 i32
+    t5 = ref t4
+    t6 = call Mutex.unlock(t5)
+    declare unlock.value Status
+    unlock.value = t6
+    t7 = attr unlock.value, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 2 i32
+    then t9:
+        t10 = attr unlock.value, 1 i32
+        t11 = cast t10 to &Status.fail
+        t12 = attr t11, 0 i32
+        t13 = ref t12
+        t14 = cast t13 to &Array<char>
+        call operator.clean(t14)
+    end
+    return
+end
+fn Heap.addChunk(self &Heap, need i32) void:
+    declare cap i32
+    t0 = load self
+    t1 = attr t0, 1 i32
+    t2 = load t1
+    cap = t2
+    if:
+        t3 = load need
+        t4 = load cap
+        t5 = gt t3, t4
+    then t5:
+        t6 = load need
+        cap = t6
+    end
+    if:
+        t7 = load self
+        t8 = attr t7, 5 i32
+        t9 = load t8
+        t10 = gt t9, 0 i32
+        t11 = load self
+        t12 = attr t11, 4 i32
+        t13 = load t12
+        t14 = load cap
+        t15 = add t13, t14
+        t16 = load self
+        t17 = attr t16, 5 i32
+        t18 = load t17
+        t19 = gt t15, t18
+        t20 = and t10, t19
+    then t20:
+        return
+    end
+    t21 = load cap
+    t22 = call Raw<i8>.alloc(t21)
+    declare alloc.value Mem<i8>
+    alloc.value = t22
+    t23 = attr alloc.value, 0 i32
+    t24 = load t23
+    if:
+        t25 = eq t24, 0 i32
+    then t25:
+        t26 = attr alloc.value, 1 i32
+        t27 = cast t26 to &Mem<i8>.ok
+        declare p &i8[]
+        t28 = attr t27, 0 i32
+        p = t28
+        t29 = load self
+        t30 = attr t29, 0 i32
+        t31 = ref t30
+        declare attr HeapChunk
+        t32 = load p
+        t33 = load t32
+        t34 = attr attr, 0 i32
+        t34 = t33
+        t35 = load cap
+        t36 = attr attr, 1 i32
+        t36 = t35
+        t37 = attr attr, 2 i32
+        t37 = 0 i32
+        t38 = load attr
+        t39 = array [t38]
+        call Array<HeapChunk>.push(t31, t39, 1 i32)
+        t40 = load self
+        t41 = attr t40, 4 i32
+        t42 = load cap
+        t43 = load t41
+        t44 = add t43, t42
+        t41 = t44
+    elif:
+        t45 = eq t24, 1 i32
+    then t45:
+        return
+    end
+    return
+end
+fn Heap.bump(self &Heap, index i32, bytes i32) i8[]:
+    if:
+        t0 = load index
+        t1 = lt t0, 0 i32
+        t2 = load index
+        t3 = load self
+        t4 = attr t3, 0 i32
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = ge t2, t6
+        t8 = or t1, t7
+    then t8:
+        declare empty i8[]
+        t9 = array []
+        empty = t9
+        t10 = load empty
+        return t10
+    end
+    declare pad i32
+    t11 = load self
+    t12 = attr t11, 0 i32
+    t13 = ref t12
+    t14 = load index
+    t15 = call operator[](t13, t14)
+    t16 = load t15
+    t17 = attr t15, 2 i32
+    t18 = load t17
+    t19 = mod t18, 8 i32
+    t20 = sub 8 i32, t19
+    t21 = mod t20, 8 i32
+    pad = t21
+    if:
+        t22 = load self
+        t23 = attr t22, 0 i32
+        t24 = ref t23
+        t25 = load index
+        t26 = call operator[](t24, t25)
+        t27 = load t26
+        t28 = attr t26, 2 i32
+        t29 = load t28
+        t30 = load pad
+        t31 = add t29, t30
+        t32 = load bytes
+        t33 = add t31, t32
+        t34 = load self
+        t35 = attr t34, 0 i32
+        t36 = ref t35
+        t37 = load index
+        t38 = call operator[](t36, t37)
+        t39 = load t38
+        t40 = attr t38, 1 i32
+        t41 = load t40
+        t42 = gt t33, t41
+    then t42:
+        declare empty i8[]
+        t43 = array []
+        empty = t43
+        t44 = load empty
+        return t44
+    end
+    t45 = load self
+    t46 = attr t45, 0 i32
+    t47 = ref t46
+    t48 = load index
+    t49 = call operator[](t47, t48)
+    t50 = load t49
+    t51 = attr t49, 2 i32
+    t52 = load pad
+    t53 = load t51
+    t54 = add t53, t52
+    t51 = t54
+    declare start i32
+    t55 = load self
+    t56 = attr t55, 0 i32
+    t57 = ref t56
+    t58 = load index
+    t59 = call operator[](t57, t58)
+    t60 = load t59
+    t61 = attr t59, 2 i32
+    t62 = load t61
+    start = t62
+    t63 = load self
+    t64 = attr t63, 0 i32
+    t65 = ref t64
+    t66 = load index
+    t67 = call operator[](t65, t66)
+    t68 = load t67
+    t69 = attr t67, 2 i32
+    t70 = load bytes
+    t71 = load t69
+    t72 = add t71, t70
+    t69 = t72
+    declare got i8[]
+    t73 = load self
+    t74 = attr t73, 0 i32
+    t75 = ref t74
+    t76 = load index
+    t77 = call operator[](t75, t76)
+    t78 = load t77
+    t79 = attr t77, 0 i32
+    t80 = load t79
+    t81 = load start
+    t82 = access t80, t81
+    t83 = ref t82
+    t84 = cast t83 to i8[]
+    got = t84
+    t85 = load got
+    t86 = load bytes
+    t87 = cast t86 to u64
+    t88 = call memset(t85, 0 i32, t87)
+    t89 = load got
+    return t89
+end
+fn Heap.alloc(self &Heap, bytes i32) i8[]:
+    if:
+        t0 = load bytes
+        t1 = le t0, 0 i32
+    then t1:
+        t2 = array []
+        return t2
+    end
+    t3 = load self
+    t4 = ref t3
+    call Heap.hold(t4)
+    if:
+        t5 = load self
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = not t7
+    then t8:
+        t9 = load bytes
+        t10 = call Raw<i8>.alloc(t9)
+        declare alloc.value Mem<i8>
+        alloc.value = t10
+        t11 = attr alloc.value, 0 i32
+        t12 = load t11
+        if:
+            t13 = eq t12, 0 i32
+        then t13:
+            t14 = attr alloc.value, 1 i32
+            t15 = cast t14 to &Mem<i8>.ok
+            declare p &i8[]
+            t16 = attr t15, 0 i32
+            p = t16
+            t17 = load self
+            t18 = ref t17
+            call Heap.drop(t18)
+            t19 = load p
+            t20 = load t19
+            return t20
+        elif:
+            t21 = eq t12, 1 i32
+        then t21:
+            t22 = load self
+            t23 = ref t22
+            call Heap.drop(t23)
+            t24 = array []
+            return t24
+        end
+    end
+    while:
+        t25 = load self
+        t26 = attr t25, 3 i32
+        t27 = load t26
+        t28 = load self
+        t29 = attr t28, 0 i32
+        t30 = attr t29, 1 i32
+        t31 = load t30
+        t32 = lt t27, t31
+    then t32:
+        declare got i8[]
+        t33 = load self
+        t34 = ref t33
+        t35 = load self
+        t36 = attr t35, 3 i32
+        t37 = load t36
+        t38 = load bytes
+        t39 = call Heap.bump(t34, t37, t38)
+        got = t39
+        if:
+            t40 = load got
+            t41 = array []
+            t42 = nq t40, t41
+        then t42:
+            t43 = load self
+            t44 = ref t43
+            call Heap.drop(t44)
+            t45 = load got
+            return t45
+        end
+        t46 = load self
+        t47 = attr t46, 3 i32
+        t48 = load t47
+        t49 = add t48, 1 i32
+        t47 = t49
+    end
+    t50 = load self
+    t51 = ref t50
+    t52 = load bytes
+    call Heap.addChunk(t51, t52)
+    if:
+        t53 = load self
+        t54 = attr t53, 0 i32
+        t55 = attr t54, 1 i32
+        t56 = load t55
+        t57 = eq t56, 0 i32
+    then t57:
+        t58 = load self
+        t59 = ref t58
+        call Heap.drop(t59)
+        t60 = array []
+        return t60
+    end
+    t61 = load self
+    t62 = attr t61, 3 i32
+    t63 = load self
+    t64 = attr t63, 0 i32
+    t65 = attr t64, 1 i32
+    t66 = load t65
+    t67 = sub t66, 1 i32
+    t62 = t67
+    declare grown i8[]
+    t68 = load self
+    t69 = ref t68
+    t70 = load self
+    t71 = attr t70, 3 i32
+    t72 = load t71
+    t73 = load bytes
+    t74 = call Heap.bump(t69, t72, t73)
+    grown = t74
+    t75 = load self
+    t76 = ref t75
+    call Heap.drop(t76)
+    t77 = load grown
+    return t77
+end
+fn Heap.free(self &Heap, data i8[]) void:
+    if:
+        t0 = load data
+        t1 = array []
+        t2 = eq t0, t1
+    then t2:
+        return
+    end
+    t3 = load self
+    t4 = ref t3
+    call Heap.hold(t4)
+    if:
+        t5 = load self
+        t6 = attr t5, 2 i32
+        t7 = load t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        call Heap.drop(t9)
+        return
+    end
+    t10 = load self
+    t11 = ref t10
+    call Heap.drop(t11)
+    t12 = load data
+    call Raw<i8>.release(t12)
+    return
+end
+fn String.grow(self &String, h &Heap, capacity i32) void:
+    declare bytes i32
+    t0 = load capacity
+    t1 = cast t0 to u64
+    t2 = sizeof i8
+    t3 = mul t1, t2
+    t4 = cast t3 to i32
+    bytes = t4
+    declare grown i8[]
+    t5 = load h
+    t6 = ref t5
+    t7 = load bytes
+    t8 = call Heap.alloc(t6, t7)
+    t9 = cast t8 to i8[]
+    grown = t9
+    if:
+        t10 = load grown
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        return
+    end
+    if:
+        t13 = load self
+        t14 = attr t13, 1 i32
+        t15 = load t14
+        t16 = gt t15, 0 i32
+    then t16:
+        t17 = load grown
+        t18 = cast t17 to i8[]
+        t19 = load self
+        t20 = attr t19, 0 i32
+        t21 = load t20
+        t22 = cast t21 to i8[]
+        t23 = load self
+        t24 = attr t23, 1 i32
+        t25 = load t24
+        t26 = cast t25 to u64
+        t27 = sizeof i8
+        t28 = mul t26, t27
+        t29 = call memcpy(t18, t22, t28)
+    end
+    t30 = load h
+    t31 = ref t30
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load t33
+    t35 = cast t34 to i8[]
+    call Heap.free(t31, t35)
+    t36 = load self
+    t37 = attr t36, 0 i32
+    t38 = load grown
+    t37 = t38
+    t39 = load self
+    t40 = attr t39, 2 i32
+    t41 = load capacity
+    t40 = t41
+    return
+end
+fn String.reserve(self &String, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    t5 = load self
+    t6 = attr t5, 3 i32
+    t7 = attr t6, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 1 i32
+    then t9:
+        t10 = attr t6, 1 i32
+        t11 = cast t10 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t12 = attr t11, 0 i32
+        h = t12
+        t13 = load self
+        t14 = ref t13
+        t15 = load h
+        t16 = load t15
+        t17 = load capacity
+        call String.grow(t14, t16, t17)
+        return
+    elif:
+        t18 = eq t8, 0 i32
+    then t18:
+    end
+    declare grown i8[]
+    declare match.1739 i8[]
+    t19 = load capacity
+    t20 = call Raw<char>.alloc(t19)
+    declare alloc.value Mem<char>
+    alloc.value = t20
+    t21 = attr alloc.value, 0 i32
+    t22 = load t21
+    if:
+        t23 = eq t22, 1 i32
+    then t23:
+        return
+    elif:
+        t24 = eq t22, 0 i32
+    then t24:
+        t25 = attr alloc.value, 1 i32
+        t26 = cast t25 to &Mem<char>.ok
+        declare ptr &i8[]
+        t27 = attr t26, 0 i32
+        ptr = t27
+        t28 = load ptr
+        t29 = load t28
+        match.1739 = t29
+    end
+    t30 = load match.1739
+    grown = t30
+    if:
+        t31 = load self
+        t32 = attr t31, 1 i32
+        t33 = load t32
+        t34 = gt t33, 0 i32
+    then t34:
+        t35 = load grown
+        t36 = load self
+        t37 = attr t36, 0 i32
+        t38 = load t37
+        t39 = load self
+        t40 = attr t39, 1 i32
+        t41 = load t40
+        t42 = call Raw<char>.copy(t35, t38, t41)
+        declare copy.value Mem<char>
+        copy.value = t42
+        t43 = attr copy.value, 0 i32
+        t44 = load t43
+        if:
+            t45 = eq t44, 1 i32
+        then t45:
+            t46 = load grown
+            call Raw<char>.release(t46)
+            return
+        elif:
+            t47 = eq t44, 0 i32
+        then t47:
+            t48 = attr copy.value, 1 i32
+            t49 = cast t48 to &Mem<char>.ok
+            declare p &i8[]
+            t50 = attr t49, 0 i32
+            p = t50
+        end
+    end
+    t51 = load self
+    t52 = attr t51, 0 i32
+    t53 = load t52
+    call Raw<char>.release(t53)
+    t54 = load self
+    t55 = attr t54, 0 i32
+    t56 = load grown
+    t55 = t56
+    t57 = load self
+    t58 = attr t57, 2 i32
+    t59 = load capacity
+    t58 = t59
+    return
+end
+fn String.new(text i8[]) String:
+    declare result String
+    t0 = load text
+    declare copy String
+    t1 = ref copy
+    call operator=(t1, t0)
+    t2 = load copy
+    result = t2
+    t3 = load result
+    return t3
+end
+fn String.room(self &String, need i32) u1:
+    if:
+        t0 = load need
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = gt t0, t3
+    then t4:
+        declare want i32
+        t5 = load self
+        t6 = attr t5, 2 i32
+        t7 = load t6
+        t8 = mul t7, 2 i32
+        want = t8
+        if:
+            t9 = load want
+            t10 = lt t9, 8 i32
+        then t10:
+            want = 8 i32
+        end
+        if:
+            t11 = load want
+            t12 = load need
+            t13 = lt t11, t12
+        then t13:
+            t14 = load need
+            want = t14
+        end
+        t15 = load self
+        t16 = ref t15
+        t17 = load want
+        call String.reserve(t16, t17)
+    end
+    t18 = load need
+    t19 = load self
+    t20 = attr t19, 2 i32
+    t21 = load t20
+    t22 = le t18, t21
+    return t22
+end
+fn String.endText(self &String) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 2 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 0 i32
+        t6 = load t5
+        t7 = load self
+        t8 = attr t7, 1 i32
+        t9 = load t8
+        t10 = access t6, t9
+        t11 = cast 0 i32 to i8
+        t10 = t11
+    end
+    return
+end
+fn String.putBytes(self &String, src i8[], count i32) void:
+    t0 = load self
+    t1 = attr t0, 1 i32
+    t1 = 0 i32
+    if:
+        t2 = load count
+        t3 = le t2, 0 i32
+        t4 = load src
+        t5 = array []
+        t6 = eq t4, t5
+        t7 = or t3, t6
+    then t7:
+        t8 = load self
+        t9 = ref t8
+        call String.endText(t9)
+        return
+    end
+    if:
+        t10 = load self
+        t11 = ref t10
+        t12 = load count
+        t13 = add t12, 1 i32
+        t14 = call String.room(t11, t13)
+        t15 = not t14
+    then t15:
+        return
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = load t17
+    t19 = cast t18 to i8[]
+    t20 = load src
+    t21 = load count
+    t22 = cast t21 to u64
+    t23 = call memcpy(t19, t20, t22)
+    t24 = load self
+    t25 = attr t24, 1 i32
+    t26 = load count
+    t25 = t26
+    t27 = load self
+    t28 = ref t27
+    call String.endText(t28)
+    return
+end
+fn operator=(left &String, right i8[]) void:
+    declare count i32
+    count = 0 i32
+    if:
+        t0 = load right
+        t1 = array []
+        t2 = nq t0, t1
+    then t2:
+        t3 = load right
+        t4 = call strlen(t3)
+        t5 = cast t4 to i32
+        count = t5
+    end
+    t6 = load left
+    t7 = ref t6
+    t8 = load right
+    t9 = load count
+    call String.putBytes(t7, t8, t9)
+    return
+end
+fn operator=(left &String, right &String) void:
+    if:
+        t0 = load left
+        t1 = attr t0, 0 i32
+        t2 = load t1
+        t3 = load right
+        t4 = attr t3, 0 i32
         t5 = load t4
         t6 = eq t2, t5
     then t6:
-        t7 = load self
-        t8 = ref t7
-        t9 = load self
-        t10 = attr t9, 1 i32
-        t11 = load t10
-        t12 = mul t11, 2 i32
-        t13 = add t12, 2 i32
-        call Array<String>.reserve(t8, t13)
-    end
-    if:
-        t14 = load self
-        t15 = attr t14, 1 i32
-        t16 = load t15
-        t17 = load self
-        t18 = attr t17, 2 i32
-        t19 = load t18
-        t20 = eq t16, t19
-    then t20:
-        t21 = ref value
-        t22 = cast t21 to &Array<char>
-        call operator.clean(t22)
         return
     end
-    t23 = load self
+    t7 = load left
+    t8 = ref t7
+    t9 = load right
+    t10 = attr t9, 0 i32
+    t11 = load t10
+    t12 = cast t11 to i8[]
+    t13 = load right
+    t14 = attr t13, 1 i32
+    t15 = load t14
+    call String.putBytes(t8, t12, t15)
+    return
+end
+fn operator$(value &String) i8[]:
+    if:
+        t0 = load value
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = eq t2, 0 i32
+    then t3:
+        t4 = array ""
+        return t4
+    end
+    t5 = load value
+    t6 = attr t5, 0 i32
+    t7 = load t6
+    t8 = cast t7 to i8[]
+    return t8
+end
+fn Range.new(start i32, stop i32) Range:
+    declare r Range
+    declare attr Range
+    t0 = load start
+    t1 = attr attr, 0 i32
+    t1 = t0
+    t2 = load stop
+    t3 = attr attr, 1 i32
+    t3 = t2
+    t4 = attr attr, 2 i32
+    t4 = 1 i32
+    t5 = load attr
+    r = t5
+    if:
+        t6 = load stop
+        t7 = load start
+        t8 = lt t6, t7
+    then t8:
+        t9 = attr r, 2 i32
+        t9 = -1 i32
+    end
+    t10 = load r
+    return t10
+end
+fn operator.in(r &Range, i &i32, n &i32) u1:
+    declare at i32
+    t0 = load r
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load i
+    t4 = load t3
+    t5 = load r
+    t6 = attr t5, 2 i32
+    t7 = load t6
+    t8 = mul t4, t7
+    t9 = add t2, t8
+    at = t9
+    if:
+        t10 = load r
+        t11 = attr t10, 2 i32
+        t12 = load t11
+        t13 = gt t12, 0 i32
+        t14 = load at
+        t15 = load r
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+        t19 = and t13, t18
+    then t19:
+        return 0 u1
+    end
+    if:
+        t20 = load r
+        t21 = attr t20, 2 i32
+        t22 = load t21
+        t23 = lt t22, 0 i32
+        t24 = load at
+        t25 = load r
+        t26 = attr t25, 1 i32
+        t27 = load t26
+        t28 = le t24, t27
+        t29 = and t23, t28
+    then t29:
+        return 0 u1
+    end
+    t30 = load n
+    t31 = load at
+    t30 = t31
+    t32 = load i
+    t33 = load t32
+    t34 = add t33, 1 i32
+    t32 = t34
+    return 1 u1
+end
+fn io.out(text i8[]) void:
+    t0 = array "%s"
+    t1 = load text
+    t2 = call dprintf(1 i32, t0, t1)
+    return
+end
+fn os.args() Array<String>:
+    declare res Array<String>
+    t0 = load ura.argc
+    t1 = call Range.new(0 i32, t0)
+    declare new.value Range
+    new.value = t1
+    t2 = ref new.value
+    declare i.index i32
+    i.index = 0 i32
+    declare i i32
+    while:
+        t3 = ref i.index
+        t4 = ref i
+        t5 = call operator.in(t2, t3, t4)
+    then t5:
+        t6 = ref res
+        t7 = load ura.argv
+        t8 = load i
+        t9 = access t7, t8
+        t10 = load t9
+        t11 = call String.new(t10)
+        t12 = array [t11]
+        call Array<String>.push(t6, t12, 1 i32)
+    end
+    t13 = load res
+    return t13
+end
+fn Mutex.new() Promise<Mutex>:
+    declare empty Mutex
+    declare data i8[]
+    t0 = cast 1 i32 to u64
+    t1 = cast 40 i32 to u64
+    t2 = call calloc(t0, t1)
+    data = t2
+    if:
+        t3 = load data
+        t4 = array []
+        t5 = eq t3, t4
+    then t5:
+        declare attr Promise<Mutex>
+        t6 = attr attr, 0 i32
+        t6 = 2 i32
+        t7 = attr attr, 1 i32
+        t8 = cast t7 to &Promise<Mutex>.fail
+        t9 = array "mutex: out of memory"
+        declare copy String
+        t10 = ref copy
+        call operator=(t10, t9)
+        t11 = load copy
+        t12 = attr t8, 0 i32
+        t12 = t11
+        t13 = load attr
+        t14 = ref empty
+        call operator.clean(t14)
+        return t13
+    end
+    declare code i32
+    t15 = load data
+    t16 = array []
+    t17 = call pthread_mutex_init(t15, t16)
+    code = t17
+    if:
+        t18 = load code
+        t19 = nq t18, 0 i32
+    then t19:
+        t20 = load data
+        call free(t20)
+        declare attr Promise<Mutex>
+        t21 = attr attr, 0 i32
+        t21 = 2 i32
+        t22 = attr attr, 1 i32
+        t23 = cast t22 to &Promise<Mutex>.fail
+        t24 = array "mutex: "
+        t25 = load code
+        t26 = call strerror(t25)
+        t27 = call String.new(t26)
+        declare new.value String
+        new.value = t27
+        t28 = ref new.value
+        t29 = call operator$(t28)
+        t30 = array ""
+        t31 = format "%s%s%s", t24, t29, t30
+        declare copy String
+        t32 = ref copy
+        call operator=(t32, t31)
+        t33 = load copy
+        t34 = attr t23, 0 i32
+        t34 = t33
+        t35 = load attr
+        free t31
+        t36 = ref new.value
+        t37 = cast t36 to &Array<char>
+        call operator.clean(t37)
+        t38 = ref empty
+        call operator.clean(t38)
+        return t35
+    end
+    declare attr Promise<Mutex>
+    t39 = attr attr, 0 i32
+    t39 = 1 i32
+    t40 = attr attr, 1 i32
+    t41 = cast t40 to &Promise<Mutex>.ok
+    declare attr Mutex
+    t42 = load data
+    t43 = attr attr, 0 i32
+    t43 = t42
+    t44 = attr attr, 1 i32
+    t44 = 1 u1
+    t45 = load attr
+    t46 = attr t41, 0 i32
+    t46 = t45
+    t47 = load attr
+    t48 = ref empty
+    call operator.clean(t48)
+    return t47
+end
+fn Mutex.lock(self &Mutex) Status:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = not t2
+    then t3:
+        declare attr Status
+        t4 = attr attr, 0 i32
+        t4 = 2 i32
+        t5 = attr attr, 1 i32
+        t6 = cast t5 to &Status.fail
+        t7 = array "mutex: not ready"
+        declare copy String
+        t8 = ref copy
+        call operator=(t8, t7)
+        t9 = load copy
+        t10 = attr t6, 0 i32
+        t10 = t9
+        t11 = load attr
+        return t11
+    end
+    declare code i32
+    t12 = load self
+    t13 = attr t12, 0 i32
+    t14 = load t13
+    t15 = call pthread_mutex_lock(t14)
+    code = t15
+    if:
+        t16 = load code
+        t17 = nq t16, 0 i32
+    then t17:
+        declare attr Status
+        t18 = attr attr, 0 i32
+        t18 = 2 i32
+        t19 = attr attr, 1 i32
+        t20 = cast t19 to &Status.fail
+        t21 = array "mutex lock: "
+        t22 = load code
+        t23 = call strerror(t22)
+        t24 = call String.new(t23)
+        declare new.value String
+        new.value = t24
+        t25 = ref new.value
+        t26 = call operator$(t25)
+        t27 = array ""
+        t28 = format "%s%s%s", t21, t26, t27
+        declare copy String
+        t29 = ref copy
+        call operator=(t29, t28)
+        t30 = load copy
+        t31 = attr t20, 0 i32
+        t31 = t30
+        t32 = load attr
+        free t28
+        t33 = ref new.value
+        t34 = cast t33 to &Array<char>
+        call operator.clean(t34)
+        return t32
+    end
+    declare attr Status
+    t35 = attr attr, 0 i32
+    t35 = 1 i32
+    t36 = attr attr, 1 i32
+    t37 = cast t36 to &Status.ok
+    t38 = load attr
+    return t38
+end
+fn Mutex.unlock(self &Mutex) Status:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = not t2
+    then t3:
+        declare attr Status
+        t4 = attr attr, 0 i32
+        t4 = 2 i32
+        t5 = attr attr, 1 i32
+        t6 = cast t5 to &Status.fail
+        t7 = array "mutex: not ready"
+        declare copy String
+        t8 = ref copy
+        call operator=(t8, t7)
+        t9 = load copy
+        t10 = attr t6, 0 i32
+        t10 = t9
+        t11 = load attr
+        return t11
+    end
+    declare code i32
+    t12 = load self
+    t13 = attr t12, 0 i32
+    t14 = load t13
+    t15 = call pthread_mutex_unlock(t14)
+    code = t15
+    if:
+        t16 = load code
+        t17 = nq t16, 0 i32
+    then t17:
+        declare attr Status
+        t18 = attr attr, 0 i32
+        t18 = 2 i32
+        t19 = attr attr, 1 i32
+        t20 = cast t19 to &Status.fail
+        t21 = array "mutex unlock: "
+        t22 = load code
+        t23 = call strerror(t22)
+        t24 = call String.new(t23)
+        declare new.value String
+        new.value = t24
+        t25 = ref new.value
+        t26 = call operator$(t25)
+        t27 = array ""
+        t28 = format "%s%s%s", t21, t26, t27
+        declare copy String
+        t29 = ref copy
+        call operator=(t29, t28)
+        t30 = load copy
+        t31 = attr t20, 0 i32
+        t31 = t30
+        t32 = load attr
+        free t28
+        t33 = ref new.value
+        t34 = cast t33 to &Array<char>
+        call operator.clean(t34)
+        return t32
+    end
+    declare attr Status
+    t35 = attr attr, 0 i32
+    t35 = 1 i32
+    t36 = attr attr, 1 i32
+    t37 = cast t36 to &Status.ok
+    t38 = load attr
+    return t38
+end
+fn Mutex.close(self &Mutex) void:
+    if:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = not t2
+    then t3:
+        return
+    end
+    if:
+        t4 = load self
+        t5 = attr t4, 0 i32
+        t6 = load t5
+        t7 = array []
+        t8 = nq t6, t7
+    then t8:
+        t9 = load self
+        t10 = attr t9, 0 i32
+        t11 = load t10
+        t12 = call pthread_mutex_destroy(t11)
+        t13 = load self
+        t14 = attr t13, 0 i32
+        t15 = load t14
+        call free(t15)
+    end
+    t16 = load self
+    t17 = attr t16, 0 i32
+    t18 = array []
+    t17 = t18
+    t19 = load self
+    t20 = attr t19, 1 i32
+    t20 = 0 u1
+    return
+end
+fn operator=(left &Mutex, right &Mutex) void:
+    declare same u1
+    t0 = load left
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load right
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    t6 = eq t2, t5
+    same = t6
+    if:
+        t7 = load same
+    then t7:
+        return
+    end
+    if:
+        t8 = load left
+        t9 = attr t8, 1 i32
+        t10 = load t9
+    then t10:
+        t11 = load left
+        t12 = ref t11
+        call Mutex.close(t12)
+    end
+    t13 = load left
+    t14 = attr t13, 0 i32
+    t15 = load right
+    t16 = attr t15, 0 i32
+    t17 = load t16
+    t14 = t17
+    t18 = load left
+    t19 = attr t18, 1 i32
+    t20 = load right
+    t21 = attr t20, 1 i32
+    t22 = load t21
+    t19 = t22
+    t23 = load right
     t24 = attr t23, 0 i32
-    t25 = load t24
-    t26 = load self
+    t25 = array []
+    t24 = t25
+    t26 = load right
     t27 = attr t26, 1 i32
-    t28 = load t27
-    t29 = access t25, t28
-    t30 = ref value
-    declare copy String
-    t31 = ref copy
-    call operator=(t31, t30)
-    t32 = load copy
-    t29 = t32
-    t33 = load self
-    t34 = attr t33, 1 i32
-    t35 = load t34
-    t36 = add t35, 1 i32
-    t34 = t36
-    t37 = ref value
-    t38 = cast t37 to &Array<char>
-    call operator.clean(t38)
+    t27 = 0 u1
+    return
+end
+fn operator.clean(gate &Mutex) void:
+    t0 = load gate
+    t1 = ref t0
+    call Mutex.close(t1)
+    return
+end
+fn take(xs Array<i32>) i32:
+    t0 = array ""
+    t1 = attr xs, 1 i32
+    t2 = load t1
+    t3 = array ""
+    t4 = format "%s%d%s", t0, t2, t3
+    call io.out(t4)
+    free t4
+    if:
+        t5 = attr xs, 1 i32
+        t6 = load t5
+        t7 = gt t6, 0 i32
+    then t7:
+        t8 = array " "
+        t9 = ref xs
+        t10 = call operator[](t9, 0 i32)
+        t11 = load t10
+        t12 = load t10
+        t13 = array ""
+        t14 = format "%s%d%s", t8, t12, t13
+        call io.out(t14)
+        free t14
+    end
+    if:
+        t15 = attr xs, 1 i32
+        t16 = load t15
+        t17 = gt t16, 1 i32
+    then t17:
+        t18 = array " "
+        t19 = ref xs
+        t20 = call operator[](t19, 1 i32)
+        t21 = load t20
+        t22 = load t20
+        t23 = array ""
+        t24 = format "%s%d%s", t18, t22, t23
+        call io.out(t24)
+        free t24
+    end
+    t25 = array "\n"
+    call io.out(t25)
+    t26 = attr xs, 1 i32
+    t27 = load t26
+    t28 = ref xs
+    call operator.clean(t28)
+    return t27
+end
+fn pass(args i32[], args.n i32) i32:
+    t0 = load args
+    declare list Array<i32>
+    declare pack.index i32
+    pack.index = 0 i32
+    while:
+        t1 = load pack.index
+        t2 = load args.n
+        t3 = lt t1, t2
+    then t3:
+        t4 = access t0, t1
+        t5 = load t4
+        t6 = ref list
+        call operator[]=(t6, t1, t5)
+        t7 = add t1, 1 i32
+        pack.index = t7
+    end
+    t8 = load list
+    t9 = call take(t8)
+    return t9
+end
+fn main() i32:
+    cstd.S_IRUSR = 256 i32
+    cstd.S_IWUSR = 128 i32
+    max.i256Type = 57896044618658097711785492504343953926634992332820282019728792003956564819967 i256
+    t0 = load max.i256Type
+    t1 = sub -1 i256, t0
+    t2 = array "[0m"
+    t3 = array "[1m"
+    t4 = array "[2m"
+    t5 = array "[31m"
+    t6 = array "[32m"
+    t7 = array "[33m"
+    t8 = array "[34m"
+    t9 = array "[35m"
+    t10 = array "[36m"
+    t11 = array "[37m"
+    t12 = load ura.argc
+    t13 = call os.args()
+    os.argv = t13
+    t14 = load cstd.S_IRUSR
+    t15 = load cstd.S_IWUSR
+    t16 = or t14, t15
+    t17 = array ""
+    t18 = array [4 i32, 5 i32]
+    t19 = call pass(t18, 2 i32)
+    t20 = array "\n"
+    t21 = format "%s%d%s", t17, t19, t20
+    call io.out(t21)
+    free t21
+    t22 = array ""
+    t23 = array []
+    t24 = call pass(t23, 0 i32)
+    t25 = array "\n"
+    t26 = format "%s%d%s", t22, t24, t25
+    call io.out(t26)
+    free t26
+    t27 = ref os.argv
+    call operator.clean(t27)
+    return 0 i32
+end
+fn Array<HeapChunk>.grow(self &Array<HeapChunk>, h &Heap, capacity i32) void:
+    declare bytes i32
+    t0 = load capacity
+    t1 = cast t0 to u64
+    t2 = sizeof HeapChunk
+    t3 = mul t1, t2
+    t4 = cast t3 to i32
+    bytes = t4
+    declare grown HeapChunk[]
+    t5 = load h
+    t6 = ref t5
+    t7 = load bytes
+    t8 = call Heap.alloc(t6, t7)
+    t9 = cast t8 to HeapChunk[]
+    grown = t9
+    if:
+        t10 = load grown
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        return
+    end
+    if:
+        t13 = load self
+        t14 = attr t13, 1 i32
+        t15 = load t14
+        t16 = gt t15, 0 i32
+    then t16:
+        t17 = load grown
+        t18 = cast t17 to i8[]
+        t19 = load self
+        t20 = attr t19, 0 i32
+        t21 = load t20
+        t22 = cast t21 to i8[]
+        t23 = load self
+        t24 = attr t23, 1 i32
+        t25 = load t24
+        t26 = cast t25 to u64
+        t27 = sizeof HeapChunk
+        t28 = mul t26, t27
+        t29 = call memcpy(t18, t22, t28)
+    end
+    t30 = load h
+    t31 = ref t30
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load t33
+    t35 = cast t34 to i8[]
+    call Heap.free(t31, t35)
+    t36 = load self
+    t37 = attr t36, 0 i32
+    t38 = load grown
+    t37 = t38
+    t39 = load self
+    t40 = attr t39, 2 i32
+    t41 = load capacity
+    t40 = t41
+    return
+end
+fn Array<HeapChunk>.reserve(self &Array<HeapChunk>, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    t5 = load self
+    t6 = attr t5, 3 i32
+    t7 = attr t6, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 1 i32
+    then t9:
+        t10 = attr t6, 1 i32
+        t11 = cast t10 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t12 = attr t11, 0 i32
+        h = t12
+        t13 = load self
+        t14 = ref t13
+        t15 = load h
+        t16 = load t15
+        t17 = load capacity
+        call Array<HeapChunk>.grow(t14, t16, t17)
+        return
+    elif:
+        t18 = eq t8, 0 i32
+    then t18:
+    end
+    declare grown HeapChunk[]
+    declare match.13299 HeapChunk[]
+    t19 = load capacity
+    t20 = call Raw<HeapChunk>.alloc(t19)
+    declare alloc.value Mem<HeapChunk>
+    alloc.value = t20
+    t21 = attr alloc.value, 0 i32
+    t22 = load t21
+    if:
+        t23 = eq t22, 1 i32
+    then t23:
+        return
+    elif:
+        t24 = eq t22, 0 i32
+    then t24:
+        t25 = attr alloc.value, 1 i32
+        t26 = cast t25 to &Mem<HeapChunk>.ok
+        declare ptr &HeapChunk[]
+        t27 = attr t26, 0 i32
+        ptr = t27
+        t28 = load ptr
+        t29 = load t28
+        match.13299 = t29
+    end
+    t30 = load match.13299
+    grown = t30
+    if:
+        t31 = load self
+        t32 = attr t31, 1 i32
+        t33 = load t32
+        t34 = gt t33, 0 i32
+    then t34:
+        t35 = load grown
+        t36 = load self
+        t37 = attr t36, 0 i32
+        t38 = load t37
+        t39 = load self
+        t40 = attr t39, 1 i32
+        t41 = load t40
+        t42 = call Raw<HeapChunk>.copy(t35, t38, t41)
+        declare copy.value Mem<HeapChunk>
+        copy.value = t42
+        t43 = attr copy.value, 0 i32
+        t44 = load t43
+        if:
+            t45 = eq t44, 1 i32
+        then t45:
+            t46 = load grown
+            call Raw<HeapChunk>.release(t46)
+            return
+        elif:
+            t47 = eq t44, 0 i32
+        then t47:
+            t48 = attr copy.value, 1 i32
+            t49 = cast t48 to &Mem<HeapChunk>.ok
+            declare p &HeapChunk[]
+            t50 = attr t49, 0 i32
+            p = t50
+        end
+    end
+    t51 = load self
+    t52 = attr t51, 0 i32
+    t53 = load t52
+    call Raw<HeapChunk>.release(t53)
+    t54 = load self
+    t55 = attr t54, 0 i32
+    t56 = load grown
+    t55 = t56
+    t57 = load self
+    t58 = attr t57, 2 i32
+    t59 = load capacity
+    t58 = t59
+    return
+end
+fn Array<HeapChunk>.push(self &Array<HeapChunk>, args HeapChunk[], args.n i32) void:
+    t0 = ref args
+    declare value.index i32
+    value.index = 0 i32
+    declare value HeapChunk
+    while:
+        t1 = load value.index
+        t2 = load args.n
+        t3 = lt t1, t2
+    then t3:
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        value = t6
+        t7 = add t1, 1 i32
+        value.index = t7
+        if:
+            t8 = load self
+            t9 = attr t8, 1 i32
+            t10 = load t9
+            t11 = load self
+            t12 = attr t11, 2 i32
+            t13 = load t12
+            t14 = eq t10, t13
+        then t14:
+            t15 = load self
+            t16 = ref t15
+            t17 = load self
+            t18 = attr t17, 1 i32
+            t19 = load t18
+            t20 = mul t19, 2 i32
+            t21 = add t20, 2 i32
+            call Array<HeapChunk>.reserve(t16, t21)
+        end
+        if:
+            t22 = load self
+            t23 = attr t22, 1 i32
+            t24 = load t23
+            t25 = load self
+            t26 = attr t25, 2 i32
+            t27 = load t26
+            t28 = eq t24, t27
+        then t28:
+            return
+        end
+        t29 = load self
+        t30 = attr t29, 0 i32
+        t31 = load t30
+        t32 = load self
+        t33 = attr t32, 1 i32
+        t34 = load t33
+        t35 = access t31, t34
+        t36 = load value
+        t35 = t36
+        t37 = load self
+        t38 = attr t37, 1 i32
+        t39 = load t38
+        t40 = add t39, 1 i32
+        t38 = t40
+    end
+    return
+end
+fn operator[](list &Array<HeapChunk>, index i32) &HeapChunk:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn Raw<i8>.alloc(count i32) Mem<i8>:
+    if:
+        t0 = load count
+        t1 = lt t0, 0 i32
+    then t1:
+        declare attr Mem<i8>
+        t2 = attr attr, 0 i32
+        t2 = 1 i32
+        t3 = attr attr, 1 i32
+        t4 = cast t3 to &Mem<i8>.err
+        t5 = load attr
+        return t5
+    end
+    declare raw i8[]
+    t6 = load count
+    t7 = cast t6 to u64
+    t8 = sizeof i8
+    t9 = call calloc(t7, t8)
+    raw = t9
+    if:
+        t10 = load raw
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        declare attr Mem<i8>
+        t13 = attr attr, 0 i32
+        t13 = 1 i32
+        t14 = attr attr, 1 i32
+        t15 = cast t14 to &Mem<i8>.err
+        t16 = load attr
+        return t16
+    end
+    declare attr Mem<i8>
+    t17 = attr attr, 0 i32
+    t17 = 0 i32
+    t18 = attr attr, 1 i32
+    t19 = cast t18 to &Mem<i8>.ok
+    t20 = load raw
+    t21 = cast t20 to i8[]
+    t22 = attr t19, 0 i32
+    t22 = t21
+    t23 = load attr
+    return t23
+end
+fn Raw<i8>.release(data i8[]) void:
+    t0 = load data
+    t1 = cast t0 to i8[]
+    call free(t1)
+    return
+end
+fn Array<char>.clear(self &Array<char>) void:
+    while:
+        t0 = load self
+        t1 = attr t0, 1 i32
+        t2 = load t1
+        t3 = gt t2, 0 i32
+    then t3:
+        t4 = load self
+        t5 = attr t4, 1 i32
+        t6 = load t5
+        t7 = sub t6, 1 i32
+        t5 = t7
+    end
+    return
+end
+fn operator.clean(list &Array<char>) void:
+    t0 = load list
+    t1 = ref t0
+    call Array<char>.clear(t1)
+    t2 = load list
+    t3 = attr t2, 3 i32
+    t4 = attr t3, 0 i32
+    t5 = load t4
+    if:
+        t6 = eq t5, 1 i32
+    then t6:
+        t7 = attr t3, 1 i32
+        t8 = cast t7 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t9 = attr t8, 0 i32
+        h = t9
+        t10 = load h
+        t11 = load t10
+        t12 = load list
+        t13 = attr t12, 0 i32
+        t14 = load t13
+        t15 = cast t14 to i8[]
+        call Heap.free(t11, t15)
+    elif:
+        t16 = eq t5, 0 i32
+    then t16:
+        t17 = load list
+        t18 = attr t17, 0 i32
+        t19 = load t18
+        t20 = cast t19 to i8[]
+        call free(t20)
+    end
+    return
+end
+fn Array<String>.grow(self &Array<String>, h &Heap, capacity i32) void:
+    declare bytes i32
+    t0 = load capacity
+    t1 = cast t0 to u64
+    t2 = sizeof String
+    t3 = mul t1, t2
+    t4 = cast t3 to i32
+    bytes = t4
+    declare grown String[]
+    t5 = load h
+    t6 = ref t5
+    t7 = load bytes
+    t8 = call Heap.alloc(t6, t7)
+    t9 = cast t8 to String[]
+    grown = t9
+    if:
+        t10 = load grown
+        t11 = array []
+        t12 = eq t10, t11
+    then t12:
+        return
+    end
+    if:
+        t13 = load self
+        t14 = attr t13, 1 i32
+        t15 = load t14
+        t16 = gt t15, 0 i32
+    then t16:
+        t17 = load grown
+        t18 = cast t17 to i8[]
+        t19 = load self
+        t20 = attr t19, 0 i32
+        t21 = load t20
+        t22 = cast t21 to i8[]
+        t23 = load self
+        t24 = attr t23, 1 i32
+        t25 = load t24
+        t26 = cast t25 to u64
+        t27 = sizeof String
+        t28 = mul t26, t27
+        t29 = call memcpy(t18, t22, t28)
+    end
+    t30 = load h
+    t31 = ref t30
+    t32 = load self
+    t33 = attr t32, 0 i32
+    t34 = load t33
+    t35 = cast t34 to i8[]
+    call Heap.free(t31, t35)
+    t36 = load self
+    t37 = attr t36, 0 i32
+    t38 = load grown
+    t37 = t38
+    t39 = load self
+    t40 = attr t39, 2 i32
+    t41 = load capacity
+    t40 = t41
+    return
+end
+fn Array<String>.reserve(self &Array<String>, capacity i32) void:
+    if:
+        t0 = load capacity
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = le t0, t3
+    then t4:
+        return
+    end
+    t5 = load self
+    t6 = attr t5, 3 i32
+    t7 = attr t6, 0 i32
+    t8 = load t7
+    if:
+        t9 = eq t8, 1 i32
+    then t9:
+        t10 = attr t6, 1 i32
+        t11 = cast t10 to &Maybe<&Heap>.some
+        declare h &&Heap
+        t12 = attr t11, 0 i32
+        h = t12
+        t13 = load self
+        t14 = ref t13
+        t15 = load h
+        t16 = load t15
+        t17 = load capacity
+        call Array<String>.grow(t14, t16, t17)
+        return
+    elif:
+        t18 = eq t8, 0 i32
+    then t18:
+    end
+    declare grown String[]
+    declare match.15107 String[]
+    t19 = load capacity
+    t20 = call Raw<String>.alloc(t19)
+    declare alloc.value Mem<String>
+    alloc.value = t20
+    t21 = attr alloc.value, 0 i32
+    t22 = load t21
+    if:
+        t23 = eq t22, 1 i32
+    then t23:
+        return
+    elif:
+        t24 = eq t22, 0 i32
+    then t24:
+        t25 = attr alloc.value, 1 i32
+        t26 = cast t25 to &Mem<String>.ok
+        declare ptr &String[]
+        t27 = attr t26, 0 i32
+        ptr = t27
+        t28 = load ptr
+        t29 = load t28
+        match.15107 = t29
+    end
+    t30 = load match.15107
+    grown = t30
+    if:
+        t31 = load self
+        t32 = attr t31, 1 i32
+        t33 = load t32
+        t34 = gt t33, 0 i32
+    then t34:
+        t35 = load grown
+        t36 = load self
+        t37 = attr t36, 0 i32
+        t38 = load t37
+        t39 = load self
+        t40 = attr t39, 1 i32
+        t41 = load t40
+        t42 = call Raw<String>.copy(t35, t38, t41)
+        declare copy.value Mem<String>
+        copy.value = t42
+        t43 = attr copy.value, 0 i32
+        t44 = load t43
+        if:
+            t45 = eq t44, 1 i32
+        then t45:
+            t46 = load grown
+            call Raw<String>.release(t46)
+            return
+        elif:
+            t47 = eq t44, 0 i32
+        then t47:
+            t48 = attr copy.value, 1 i32
+            t49 = cast t48 to &Mem<String>.ok
+            declare p &String[]
+            t50 = attr t49, 0 i32
+            p = t50
+        end
+    end
+    t51 = load self
+    t52 = attr t51, 0 i32
+    t53 = load t52
+    call Raw<String>.release(t53)
+    t54 = load self
+    t55 = attr t54, 0 i32
+    t56 = load grown
+    t55 = t56
+    t57 = load self
+    t58 = attr t57, 2 i32
+    t59 = load capacity
+    t58 = t59
+    return
+end
+fn Array<String>.push(self &Array<String>, args String[], args.n i32) void:
+    t0 = ref args
+    declare value.index i32
+    value.index = 0 i32
+    declare value String
+    while:
+        t1 = load value.index
+        t2 = load args.n
+        t3 = lt t1, t2
+    then t3:
+        t4 = load t0
+        t5 = access t4, t1
+        t6 = load t5
+        declare copy String
+        t7 = ref copy
+        call operator=(t7, t5)
+        t8 = load copy
+        value = t8
+        t9 = add t1, 1 i32
+        value.index = t9
+        if:
+            t10 = load self
+            t11 = attr t10, 1 i32
+            t12 = load t11
+            t13 = load self
+            t14 = attr t13, 2 i32
+            t15 = load t14
+            t16 = eq t12, t15
+        then t16:
+            t17 = load self
+            t18 = ref t17
+            t19 = load self
+            t20 = attr t19, 1 i32
+            t21 = load t20
+            t22 = mul t21, 2 i32
+            t23 = add t22, 2 i32
+            call Array<String>.reserve(t18, t23)
+        end
+        if:
+            t24 = load self
+            t25 = attr t24, 1 i32
+            t26 = load t25
+            t27 = load self
+            t28 = attr t27, 2 i32
+            t29 = load t28
+            t30 = eq t26, t29
+        then t30:
+            return
+        end
+        t31 = load self
+        t32 = attr t31, 0 i32
+        t33 = load t32
+        t34 = load self
+        t35 = attr t34, 1 i32
+        t36 = load t35
+        t37 = access t33, t36
+        t38 = ref value
+        declare copy String
+        t39 = ref copy
+        call operator=(t39, t38)
+        t40 = load copy
+        t37 = t40
+        t41 = load self
+        t42 = attr t41, 1 i32
+        t43 = load t42
+        t44 = add t43, 1 i32
+        t42 = t44
+    end
+    t45 = ref value
+    t46 = cast t45 to &Array<char>
+    call operator.clean(t46)
     return
 end
 fn Array<String>.clear(self &Array<String>) void:
@@ -112924,7 +117155,7 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     then t18:
     end
     declare grown i32[]
-    declare match.17852 i32[]
+    declare match.17862 i32[]
     t19 = load capacity
     t20 = call Raw<i32>.alloc(t19)
     declare alloc.value Mem<i32>
@@ -112945,9 +117176,9 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
         ptr = t27
         t28 = load ptr
         t29 = load t28
-        match.17852 = t29
+        match.17862 = t29
     end
-    t30 = load match.17852
+    t30 = load match.17862
     grown = t30
     if:
         t31 = load self
@@ -112997,50 +117228,48 @@ fn Array<i32>.reserve(self &Array<i32>, capacity i32) void:
     t58 = t59
     return
 end
-fn Array<i32>.push(self &Array<i32>, value i32) void:
+fn Array<i32>.resize(self &Array<i32>, size i32) void:
     if:
-        t0 = load self
-        t1 = attr t0, 1 i32
-        t2 = load t1
-        t3 = load self
-        t4 = attr t3, 2 i32
-        t5 = load t4
-        t6 = eq t2, t5
-    then t6:
-        t7 = load self
-        t8 = ref t7
+        t0 = load size
+        t1 = load self
+        t2 = attr t1, 2 i32
+        t3 = load t2
+        t4 = gt t0, t3
+    then t4:
+        t5 = load self
+        t6 = ref t5
+        t7 = load size
+        call Array<i32>.reserve(t6, t7)
+    end
+    if:
+        t8 = load size
         t9 = load self
-        t10 = attr t9, 1 i32
+        t10 = attr t9, 2 i32
         t11 = load t10
-        t12 = mul t11, 2 i32
-        t13 = add t12, 2 i32
-        call Array<i32>.reserve(t8, t13)
+        t12 = gt t8, t11
+    then t12:
+        t13 = load self
+        t14 = attr t13, 2 i32
+        t15 = load t14
+        size = t15
     end
-    if:
-        t14 = load self
-        t15 = attr t14, 1 i32
-        t16 = load t15
-        t17 = load self
-        t18 = attr t17, 2 i32
-        t19 = load t18
-        t20 = eq t16, t19
+    while:
+        t16 = load self
+        t17 = attr t16, 1 i32
+        t18 = load t17
+        t19 = load size
+        t20 = gt t18, t19
     then t20:
-        return
+        t21 = load self
+        t22 = attr t21, 1 i32
+        t23 = load t22
+        t24 = sub t23, 1 i32
+        t22 = t24
     end
-    t21 = load self
-    t22 = attr t21, 0 i32
-    t23 = load t22
-    t24 = load self
-    t25 = attr t24, 1 i32
-    t26 = load t25
-    t27 = access t23, t26
-    t28 = load value
-    t27 = t28
-    t29 = load self
-    t30 = attr t29, 1 i32
-    t31 = load t30
-    t32 = add t31, 1 i32
-    t30 = t32
+    t25 = load self
+    t26 = attr t25, 1 i32
+    t27 = load size
+    t26 = t27
     return
 end
 fn Array<i32>.clear(self &Array<i32>) void:
@@ -113058,32 +117287,63 @@ fn Array<i32>.clear(self &Array<i32>) void:
     end
     return
 end
-fn operator.in(list &Array<i32>, i &i32, item &i32) u1:
+fn operator[](list &Array<i32>, index i32) &i32:
+    t0 = load list
+    t1 = attr t0, 0 i32
+    t2 = load t1
+    t3 = load index
+    t4 = access t2, t3
+    t5 = ref t4
+    return t5
+end
+fn operator[]=(list &Array<i32>, index i32, value i32) void:
     if:
-        t0 = load i
-        t1 = load t0
-        t2 = load list
-        t3 = attr t2, 1 i32
-        t4 = load t3
-        t5 = ge t1, t4
-    then t5:
-        return 0 u1
+        t0 = load index
+        t1 = lt t0, 0 i32
+    then t1:
+        return
     end
-    t6 = load item
-    t7 = load list
-    t8 = attr t7, 0 i32
-    t9 = load t8
-    t10 = load i
-    t11 = load t10
-    t12 = access t9, t11
-    t13 = load t12
-    t6 = t13
-    t14 = load i
-    t15 = load i
-    t16 = load t15
-    t17 = add t16, 1 i32
-    t14 = t17
-    return 1 u1
+    declare held i32
+    t2 = load list
+    t3 = attr t2, 1 i32
+    t4 = load t3
+    held = t4
+    if:
+        t5 = load index
+        t6 = load list
+        t7 = attr t6, 1 i32
+        t8 = load t7
+        t9 = ge t5, t8
+    then t9:
+        t10 = load list
+        t11 = ref t10
+        t12 = load index
+        t13 = add t12, 1 i32
+        call Array<i32>.resize(t11, t13)
+    end
+    if:
+        t14 = load index
+        t15 = load list
+        t16 = attr t15, 1 i32
+        t17 = load t16
+        t18 = ge t14, t17
+    then t18:
+        return
+    end
+    if:
+        t19 = load index
+        t20 = load held
+        t21 = lt t19, t20
+    then t21:
+    end
+    t22 = load list
+    t23 = attr t22, 0 i32
+    t24 = load t23
+    t25 = load index
+    t26 = access t24, t25
+    t27 = load value
+    t26 = t27
+    return
 end
 fn operator.clean(list &Array<i32>) void:
     t0 = load list
@@ -113484,4 +117744,3 @@ fn Raw<i32>.release(data i32[]) void:
     return
 end
 ```
-

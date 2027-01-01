@@ -829,7 +829,7 @@ no file
 2
 ```
 
-## 061 — pack: `...args i32` holds extras as `Array<i32>`
+## 061 — pack: `...args i32` holds extras as `i32[]`
 
 ```stdout
 12
@@ -841,3 +841,28 @@ no file
 0
 ```
 
+## 062 — pack: `args.size` is the extra count
+
+```stdout
+3
+0
+```
+```stderr
+```
+```status
+0
+```
+
+## 063 — pack: a pack fills a list param of the same item type
+
+```stdout
+2 4 5
+2
+0
+0
+```
+```stderr
+```
+```status
+0
+```

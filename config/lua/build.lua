@@ -9,6 +9,14 @@ local trim, starts_with = base.trim, base.starts_with
 local green, die = base.green, base.die
 local REPO, SRC_DIR, BIN_DIR, BIN, REWRITE = base.REPO, base.SRC_DIR, base.BIN_DIR, base.BIN, base.REWRITE
 
+-- production compiler: parse holds lexer/tokenizer/AST, ucg holds UCG and LLVM
+local C_FILES = {
+    "utils.c", "parse.c", "package.c", "analyze.c",
+    "assert.c", "ucg.c",
+    "platform.c", "main.c",
+}
+local C_SOURCES = table.concat(C_FILES, " ")
+
 local ENABLE_SANITIZER = false -- set true to hunt compiler bugs
 
 -- ---------------------------------------------------------------------------
@@ -172,7 +180,7 @@ local function generate_prototypes()
     end
 
     local found = {}
-    for _, file in ipairs({ "main.c", "assert.c", "platform.c" }) do
+    for _, file in ipairs(C_FILES) do
         if read_file(SRC_DIR .. "/" .. file) then append(found, prototypes(file)) end
     end
 
@@ -238,7 +246,7 @@ local function build_binary(source, name, extra_flags, llvm_config)
 
     -- clangd reads this; gitignored, paths are for this machine
     local cmds = {}
-    for _, file in ipairs({ "main.c", "assert.c", "platform.c" }) do
+    for _, file in ipairs(C_FILES) do
         cmds[#cmds + 1] = string.format(
             '  {\n    "directory": %q,\n    "command": %q,\n    "file": %q\n  }',
             SRC_DIR, "clang " .. table.concat(cflags, " ") .. " -c " .. file, file)
@@ -287,7 +295,7 @@ local function install_binary()
 end
 
 local function build(flags)
-    build_binary("main.c assert.c platform.c", "ura", flags)
+    build_binary(C_SOURCES, "ura", flags)
     install_binary()
 end
 
@@ -315,7 +323,7 @@ end
 local function build_rewrite()
     local llvm_config = llvm12_config()
     if c_compiler_stale() then
-        build_binary("main.c assert.c platform.c", "ura", {}, llvm_config)
+        build_binary(C_SOURCES, "ura", {}, llvm_config)
         install_binary()
     end
     if not succeeds("test -x " .. quote(BIN)) then
